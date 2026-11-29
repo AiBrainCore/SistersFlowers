@@ -18,6 +18,8 @@ export const vi = {
     contact: "Liên hệ",
     terms: "Điều khoản",
     returnPolicy: "Chính sách đổi trả",
+    privacy: "Bảo mật",
+    paymentPolicy: "Thanh toán",
     menu: "Menu",
     close: "Đóng",
     language: "Ngôn ngữ",
@@ -299,6 +301,8 @@ export const vi = {
     sending: "Đang gửi…",
     payNote:
       "Thanh toán VietQR (ngân hàng & MoMo) trước khi studio làm bó hoa. Phí giao và tổng cuối được xác nhận trước khi bạn trả. Cần hỏi thêm? Nhắn studio qua Zalo hoặc WhatsApp.",
+    acceptTerms: "Tôi đã đọc và đồng ý với",
+    acceptTermsError: "Vui lòng đồng ý với các chính sách để gửi đơn.",
     fulfillment: "Nhận",
     fulfillmentDelivery: "Giao",
     fulfillmentPickup: "Tại studio",
@@ -516,6 +520,18 @@ export const vi = {
     legalContact: "Gửi câu hỏi",
     rights:
       "© {years} Sisters Flowers. Mọi quyền được bảo lưu.",
+    sellerRights:
+      "© {years} {legalName}. Tên giao dịch Sisters Flowers. Mọi quyền được bảo lưu.",
+  },
+  seller: {
+    kicker: "Chủ sở hữu website",
+    tradeName: "Tên giao dịch",
+    taxCode: "Mã số thuế (MST)",
+    regNumber: "Đăng ký hộ kinh doanh",
+    issuedOn: "cấp ngày",
+    address: "Địa chỉ đăng ký",
+    phone: "Liên hệ",
+    studiosNote: "Studio thực hiện đơn (cùng người bán):",
   },
   payments: {
     methodsTitle: "Phương thức thanh toán",
@@ -558,18 +574,84 @@ export const vi = {
   },
   terms: {
     kicker: "Pháp lý",
-    title: "Điều khoản & bảo mật.",
+    title: "Điều kiện giao dịch.",
     intro:
-      "Điều khoản ngắn cho yêu cầu bó hoa online. Studio xác nhận trước khi thanh toán.",
-    ordersTitle: "Đơn hàng",
+      "Đây là điều kiện giao dịch chung cho đơn bó hoa online của Sisters Flowers tại Việt Nam. Khi đặt hàng, bạn chấp nhận các điều khoản này cùng Chính sách bảo mật, Thanh toán, Giao hàng và Đổi trả.",
+    sellerTitle: "Người bán",
+    sellerBody:
+      "Người bán là Hộ kinh doanh Sister Flower (tên giao dịch Sisters Flowers), mã số thuế (MST) 044192008767, địa chỉ đăng ký 27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng. Studio tại Đà Nẵng và Đà Lạt thực hiện đơn thuộc cùng người bán. Liên hệ: 032 745 3536.",
+    ordersTitle: "Đơn hàng & hợp đồng",
     ordersBody:
-      "Đơn trên website là yêu cầu. Studio xác nhận hoa, thời gian và phí trước khi bạn trả tiền. Giá trên cửa hàng tính bằng VND, xem được không cần đăng nhập.",
-    deliveryTitle: "Giao hàng",
+      "Thanh toán trên website tạo yêu cầu đơn hàng. Studio xác nhận hoa, thời gian, phí giao và số tiền phải trả trước hoặc khi bạn thanh toán. Nếu thiếu loại hoa trong ngày, chúng tôi có thể đề xuất thay thế khi bạn đồng ý. Bạn có thể hủy trước khi hoàn tất thanh toán.",
+    pricesTitle: "Giá cả",
+    pricesBody:
+      "Giá trên cửa hàng tính bằng đồng Việt Nam (VND), xem được không cần đăng nhập. Giá sản phẩm chưa gồm phí giao trừ khi trang sản phẩm ghi rõ. Phí giao tính riêng tại checkout theo thành phố và khoảng cách. Gói giấy tiêu chuẩn đã gồm trong giá sản phẩm. Mọi khoản khác được thể hiện trước khi bạn trả tiền.",
+    inspectionTitle: "Kiểm hàng",
+    inspectionBody:
+      "Khi quy trình cho phép, studio gửi ảnh bó hoa thành phẩm để bạn duyệt trước khi giao hoặc trao. Khi nhận, hãy kiểm tra hư hại do đóng gói hoặc sai đơn rõ ràng. Hoa tươi tiếp tục già sau giao — nở hoặc héo mềm sau giao đúng không phải lỗi.",
+    deliveryTitle: "Giao hàng & nhận tại studio",
     deliveryBody:
-      "Phí giao ước tính theo khoảng cách từ studio thành phố đã chọn và được xác nhận theo địa chỉ của bạn.",
-    privacyTitle: "Bảo mật",
-    privacyBody:
-      "Chúng tôi dùng thông tin liên hệ chỉ để xử lý và xác nhận đơn. Không bán dữ liệu cá nhân.",
+      "Chúng tôi giao trong thành phố đang chọn (Đà Nẵng hoặc Đà Lạt) theo các vùng trên trang Giao hoa. Phí ước tính theo khoảng cách từ studio và được xác nhận theo địa chỉ. Nhận tại studio miễn phí. Giới hạn địa lý và bảng phí xem tại /delivery.",
+    paymentTitle: "Thanh toán",
+    paymentBody:
+      "Phương thức, thời điểm và chi tiết chuyển khoản nằm trong Chính sách thanh toán. Bó hoa được làm sau khi thanh toán VietQR trả trước, trừ khi studio thỏa thuận khác bằng văn bản trên Zalo hoặc WhatsApp.",
+    returnsTitle: "Đổi trả & khiếu nại",
+    returnsBody:
+      "Hoa tươi dễ hỏng. Chính sách đổi trả giải thích khi nào không nhận trả và cách xử lý lỗi thuộc studio. Khiếu nại: gọi hoặc nhắn studio thực hiện đơn ngay khi nhận, kèm ảnh.",
+    dutiesTitle: "Nghĩa vụ các bên",
+    dutiesBody:
+      "Bạn cung cấp thông tin liên hệ và giao hàng chính xác và thanh toán tổng đã xác nhận. Chúng tôi cung cấp bó hoa như đã xác nhận, bảo vệ dữ liệu cá nhân theo Chính sách bảo mật, và phản hồi khiếu nại chất lượng trong giờ làm việc.",
+    lawTitle: "Luật áp dụng",
+    lawBody:
+      "Các điều khoản này tuân theo pháp luật Việt Nam. Về thương mại điện tử, chúng tôi thông báo Bộ Công Thương khi website bán hàng thuộc diện phải thông báo.",
+  },
+  privacy: {
+    kicker: "Bảo mật",
+    title: "Chính sách bảo mật.",
+    intro:
+      "Hộ kinh doanh Sister Flower (Sisters Flowers) thu thập và sử dụng dữ liệu cá nhân như thế nào khi bạn đặt online hoặc liên hệ studio.",
+    collectTitle: "Chúng tôi thu thập gì",
+    collectBody:
+      "Họ tên, số điện thoại, email, địa chỉ giao, thông tin người nhận, ghi chú đơn, tham chiếu thanh toán, và tin nhắn bạn gửi qua website, Zalo, WhatsApp hoặc email. Đăng nhập tài khoản có thể lưu định danh từ email, Google hoặc Zalo.",
+    useTitle: "Mục đích sử dụng",
+    useBody:
+      "Dùng để xác nhận và thực hiện đơn, giao hoặc nhận tại studio, xử lý thanh toán, gửi thông báo giao dịch, xử lý khiếu nại và cải thiện cửa hàng. Chúng tôi không bán dữ liệu cá nhân.",
+    shareTitle: "Chia sẻ",
+    shareBody:
+      "Chỉ chia sẻ với nhà cung cấp cần thiết để vận hành (hosting, email, thanh toán, bản đồ) và khi pháp luật Việt Nam yêu cầu. Nhân viên studio Đà Nẵng và Đà Lạt xem đơn để thực hiện.",
+    keepTitle: "Lưu trữ",
+    keepBody:
+      "Hồ sơ đơn và liên hệ được giữ trong thời gian cần thiết cho thực hiện đơn, kế toán và nghĩa vụ pháp lý, rồi xóa hoặc ẩn danh khi không còn cần.",
+    rightsTitle: "Lựa chọn của bạn",
+    rightsBody:
+      "Bạn có thể yêu cầu sửa thông tin liên hệ, hoặc dừng email không mang tính giao dịch qua liên kết hủy đăng ký. Yêu cầu truy cập hoặc xóa liên hệ marketing: nhắn studio. Hồ sơ đơn giao dịch có thể được giữ khi luật yêu cầu.",
+    contactTitle: "Liên hệ",
+    contactBody:
+      "Câu hỏi về bảo mật: gọi 032 745 3536 hoặc dùng trang Liên hệ. Người bán: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sách, Cam Ly, Đà Lạt.",
+  },
+  paymentPolicy: {
+    kicker: "Thanh toán",
+    title: "Chính sách thanh toán.",
+    intro:
+      "Cách bạn thanh toán đơn Sisters Flowers đặt trên website này.",
+    methodsTitle: "Phương thức",
+    methodsBody:
+      "Chính: VietQR trả trước (ngân hàng Việt Nam và ứng dụng tương thích như MoMo). Phương thức khả dụng theo thành phố hiện ở checkout. Website không hỗ trợ COD hoặc trả sau.",
+    whenTitle: "Khi nào thanh toán",
+    whenBody:
+      "Thanh toán tổng đã xác nhận trước khi studio làm bó hoa, trừ khi thỏa thuận khác trên Zalo hoặc WhatsApp. Sau checkout bạn nhận trang thanh toán với số tiền, tên tài khoản và nội dung chuyển khoản.",
+    amountTitle: "Số tiền & phí",
+    amountBody:
+      "Số phải trả là tổng sản phẩm đã xác nhận cộng phí giao (nếu có). Giá sản phẩm bằng VND, chưa gồm giao trừ khi ghi rõ. Phí ngân hàng/app do nhà cung cấp thanh toán của bạn — chúng tôi không cộng phụ phí thanh toán riêng trên website.",
+    proofTitle: "Xác nhận",
+    proofBody:
+      "Giữ nội dung chuyển khoản. Studio đánh dấu đã thanh toán sau khi xác minh tiền vào. Biên nhận website xác nhận đơn — không phải hóa đơn VAT trừ khi chúng tôi xuất riêng.",
+    failedTitle: "Thanh toán lỗi hoặc chậm",
+    failedBody:
+      "Nếu chưa hoàn tất thanh toán, studio có thể giữ hoặc hủy đơn. Nếu đã chuyển nhưng trạng thái vẫn chờ, hãy nhắn chúng tôi.",
+    contactTitle: "Hỗ trợ",
+    contactBody:
+      "Hỏi về thanh toán: Zalo / WhatsApp / điện thoại trên trang Liên hệ. Tên tài khoản VietQR là tài khoản nhận của hộ kinh doanh.",
   },
   returnPolicy: {
     kicker: "Chính sách",
