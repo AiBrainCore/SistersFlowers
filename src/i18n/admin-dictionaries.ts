@@ -563,7 +563,7 @@ const en = {
     color: "Colour",
     overflowTitle: "Text may not fit",
     previewHint:
-      "Each half has its own closed frame. The centre strip stays empty (no border join, no text) — guides are screen-only, not in the PDF.",
+      "One 60 cm plaque split by an empty centre: rails open toward the gap (not two stamps). Guides are screen-only, not in the PDF.",
     gapLabel: "Empty gap",
     pass1Zone: "Pass 1 (feed this end first)",
     pass2Zone: "Pass 2 (after 180° turn)",
@@ -1176,7 +1176,7 @@ const vi: typeof en = {
     color: "Màu",
     overflowTitle: "Chữ có thể không vừa",
     previewHint:
-      "Mỗi nửa có khung đóng riêng. Dải giữa để trống (không nối viền, không chữ) — đường dẫn chỉ trên màn hình, không vào PDF.",
+      "Một thiệp 60 cm cắt bởi khe trống giữa: viền mở về khe (không phải hai tem). Đường dẫn chỉ trên màn hình, không vào PDF.",
     gapLabel: "Khe trống",
     pass1Zone: "Lượt 1 (đút đầu này trước)",
     pass2Zone: "Lượt 2 (sau khi xoay 180°)",

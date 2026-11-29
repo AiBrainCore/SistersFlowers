@@ -198,15 +198,27 @@ function CardPreview({
           whiteSpace: "pre-wrap",
           lineHeight: 1.35,
           overflow: "hidden",
-          // Closed frame per half only — never a border that spans into the centre gap.
-          border: frame
+          // Open toward the centre gap — one interrupted plaque, not two stamps.
+          borderTop: frame
             ? `2px solid ${CARD_COLOR_HEX[copy.color]}`
-            : template.showModernRule
-              ? "none"
-              : "1px solid transparent",
-          borderRadius: frame ? 28 : 0,
-          outline: frame ? `1px solid ${CARD_COLOR_HEX[copy.color]}` : undefined,
-          outlineOffset: frame ? 3 : undefined,
+            : undefined,
+          borderBottom: frame
+            ? `2px solid ${CARD_COLOR_HEX[copy.color]}`
+            : undefined,
+          borderLeft:
+            frame && side === "left"
+              ? `2px solid ${CARD_COLOR_HEX[copy.color]}`
+              : "none",
+          borderRight:
+            frame && side === "right"
+              ? `2px solid ${CARD_COLOR_HEX[copy.color]}`
+              : "none",
+          borderRadius:
+            frame && side === "left"
+              ? "28px 0 0 28px"
+              : frame && side === "right"
+                ? "0 28px 28px 0"
+                : 0,
         }}
       >
         <div>{copy.text}</div>
