@@ -579,7 +579,7 @@ export const vi = {
       "Đây là điều kiện giao dịch chung cho đơn bó hoa online của Sisters Flowers tại Việt Nam. Khi đặt hàng, bạn chấp nhận các điều khoản này cùng Chính sách bảo mật, Thanh toán, Giao hàng và Đổi trả.",
     sellerTitle: "Người bán",
     sellerBody:
-      "Người bán là Hộ kinh doanh Sister Flower (tên giao dịch Sisters Flowers), mã số thuế (MST) 044192008767, địa chỉ đăng ký 27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng. Studio tại Đà Nẵng và Đà Lạt thực hiện đơn thuộc cùng người bán. Liên hệ: 032 745 3536.",
+      "Người bán là Hộ kinh doanh Sister Flower (tên giao dịch Sisters Flowers), mã số thuế (MST) 044192008767, địa chỉ đăng ký 27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng. Studio tại Đà Nẵng và Đà Lạt thực hiện đơn thuộc cùng người bán. Liên hệ: 0964 889 329.",
     ordersTitle: "Đơn hàng & hợp đồng",
     ordersBody:
       "Thanh toán trên website tạo yêu cầu đơn hàng. Studio xác nhận hoa, thời gian, phí giao và số tiền phải trả trước hoặc khi bạn thanh toán. Nếu thiếu loại hoa trong ngày, chúng tôi có thể đề xuất thay thế khi bạn đồng ý. Bạn có thể hủy trước khi hoàn tất thanh toán.",
@@ -627,7 +627,7 @@ export const vi = {
       "Bạn có thể yêu cầu sửa thông tin liên hệ, hoặc dừng email không mang tính giao dịch qua liên kết hủy đăng ký. Yêu cầu truy cập hoặc xóa liên hệ marketing: nhắn studio. Hồ sơ đơn giao dịch có thể được giữ khi luật yêu cầu.",
     contactTitle: "Liên hệ",
     contactBody:
-      "Câu hỏi về bảo mật: gọi 032 745 3536 hoặc dùng trang Liên hệ. Người bán: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sách, Cam Ly, Đà Lạt.",
+      "Câu hỏi về bảo mật: gọi 0964 889 329 hoặc dùng trang Liên hệ. Người bán: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sách, Cam Ly, Đà Lạt.",
   },
   paymentPolicy: {
     kicker: "Thanh toán",

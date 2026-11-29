@@ -6,7 +6,7 @@
  * Fill `registration` when you have the household business certificate (số / ngày / nơi cấp).
  * When the entity becomes Công ty TNHH, update this file and online.gov.vn together.
  */
-import { STUDIO_CONTACTS, STUDIO_PHONE_DISPLAY } from "@/lib/studio-contacts";
+import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
 
 export type LegalSeller = {
   /** Brand shown in UI */
@@ -60,7 +60,8 @@ export const LEGAL_SELLER: LegalSeller = {
   taxCode: "044192008767",
   addressVi: dalat.addressVi,
   addressEn: dalat.addressEn,
-  phoneDisplay: STUDIO_PHONE_DISPLAY,
+  /** Registered HKD contact (Da Lat line) — not the Da Nang WhatsApp primary. */
+  phoneDisplay: "0964 889 329",
   // registration: { number: "", issuedOn: "YYYY-MM-DD", issuedByVi: "", issuedByEn: "" },
   studios: [
     {
