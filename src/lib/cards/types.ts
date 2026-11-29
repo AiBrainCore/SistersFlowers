@@ -1,11 +1,15 @@
-export type CardTemplateId = "classic" | "botanical" | "modern";
+export type CardTemplateId = "ornate" | "botanical" | "modern";
 
 export type CardAlign = "left" | "center" | "right";
 
-export type CardTextColor = "ink" | "forest" | "citrus";
+/** ink = black; forest = botanical green; crimson = bright celebration red (studio Canva style). */
+export type CardTextColor = "ink" | "forest" | "crimson";
 
 export type CardSideCopy = {
+  /** Main message (may be multiple lines). */
   text: string;
+  /** Optional smaller italic line, e.g. "- FROM NGHE AN WITH LOVE -" */
+  tagline: string;
   align: CardAlign;
   color: CardTextColor;
 };

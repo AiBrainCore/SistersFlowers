@@ -58,7 +58,8 @@ type Labels = {
   generating: string;
   colorInk: string;
   colorForest: string;
-  colorCitrus: string;
+  colorCrimson: string;
+  tagline: string;
   alignLeft: string;
   alignCenter: string;
   alignRight: string;
@@ -103,6 +104,15 @@ function SideFields({
           style={{ width: "100%", minHeight: 96 }}
         />
       </label>
+      <label className="admin-field" style={{ marginTop: 12 }}>
+        <span>{labels.tagline}</span>
+        <input
+          type="text"
+          value={value.tagline}
+          onChange={(e) => onChange({ ...value, tagline: e.target.value })}
+          placeholder="- FROM … WITH LOVE -"
+        />
+      </label>
       <div className="admin-grid-2" style={{ marginTop: 12 }}>
         <label className="admin-field">
           <span>{labels.align}</span>
@@ -127,7 +137,7 @@ function SideFields({
           >
             <option value="ink">{labels.colorInk}</option>
             <option value="forest">{labels.colorForest}</option>
-            <option value="citrus">{labels.colorCitrus}</option>
+            <option value="crimson">{labels.colorCrimson}</option>
           </select>
         </label>
       </div>
@@ -160,6 +170,7 @@ function CardPreview({
     const copy = side === "left" ? job.left : job.right;
     const size =
       (side === "left" ? template.leftSizeMm : template.rightSizeMm) * scale;
+    const frame = template.showOrnateFrame;
     return (
       <div
         style={{
@@ -169,26 +180,48 @@ function CardPreview({
           width: box.w * scale,
           height: box.h * scale,
           display: "flex",
-          alignItems: "center",
-          justifyContent:
+          flexDirection: "column",
+          alignItems:
             copy.align === "left"
               ? "flex-start"
               : copy.align === "right"
                 ? "flex-end"
                 : "center",
-          padding: 8,
+          justifyContent: "center",
+          padding: frame ? 14 : 8,
           boxSizing: "border-box",
           textAlign: copy.align,
           color: CARD_COLOR_HEX[copy.color],
           fontFamily: template.font === "serif" ? "Georgia, serif" : "system-ui, sans-serif",
           fontSize: Math.max(10, size),
-          fontWeight: side === "left" && template.id === "modern" ? 700 : 400,
+          fontWeight: template.id === "ornate" || template.id === "modern" ? 700 : 400,
           whiteSpace: "pre-wrap",
           lineHeight: 1.35,
           overflow: "hidden",
+          // Closed frame per half only — never a border that spans into the centre gap.
+          border: frame
+            ? `2px solid ${CARD_COLOR_HEX[copy.color]}`
+            : template.showModernRule
+              ? "none"
+              : "1px solid transparent",
+          borderRadius: frame ? 28 : 0,
+          outline: frame ? `1px solid ${CARD_COLOR_HEX[copy.color]}` : undefined,
+          outlineOffset: frame ? 3 : undefined,
         }}
       >
-        {copy.text}
+        <div>{copy.text}</div>
+        {copy.tagline.trim() ? (
+          <div
+            style={{
+              marginTop: 8,
+              fontSize: Math.max(9, template.taglineSizeMm * scale),
+              fontWeight: 400,
+              fontStyle: "italic",
+            }}
+          >
+            {copy.tagline}
+          </div>
+        ) : null}
       </div>
     );
   };
@@ -279,7 +312,7 @@ export function CardsWizard({
   labels: Labels;
 }) {
   const [step, setStep] = useState<Step>("template");
-  const [templateId, setTemplateId] = useState<CardTemplateId>("classic");
+  const [templateId, setTemplateId] = useState<CardTemplateId>("ornate");
   const [left, setLeft] = useState<CardSideCopy>(
     CARD_TEMPLATES[0]!.leftDefault,
   );
@@ -422,21 +455,52 @@ export function CardsWizard({
                 style={{
                   height: 72,
                   borderRadius: 8,
-                  background: `linear-gradient(90deg,#fff 0 42%,#f0e6da 42% 58%,#fff 58% 100%)`,
+                  background: t.thumbSrc
+                    ? `center / cover no-repeat url(${t.thumbSrc})`
+                    : `linear-gradient(90deg,#fff 0 42%,#f0e6da 42% 58%,#fff 58% 100%)`,
                   border: "1px solid #e5ddd3",
                   marginBottom: 12,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
                   padding: "0 16px",
-                  color: t.accent,
+                  color: t.thumbSrc ? "transparent" : t.accent,
                   fontFamily: t.font === "serif" ? "Georgia, serif" : "system-ui",
-                  fontSize: 13,
+                  fontSize: 11,
+                  fontWeight: 700,
                 }}
               >
-                <span>{t.leftDefault.text.slice(0, 18)}</span>
-                <span style={{ opacity: 0.35 }}>|</span>
-                <span>{t.rightDefault.text.slice(0, 18)}</span>
+                {!t.thumbSrc ? (
+                  <>
+                    <span
+                      style={{
+                        border: t.showOrnateFrame
+                          ? `1.5px solid ${t.accent}`
+                          : undefined,
+                        borderRadius: 10,
+                        padding: "4px 6px",
+                        maxWidth: "40%",
+                        overflow: "hidden",
+                      }}
+                    >
+                      {t.leftDefault.text.slice(0, 14)}
+                    </span>
+                    <span style={{ opacity: 0.45, fontSize: 9 }}>gap</span>
+                    <span
+                      style={{
+                        border: t.showOrnateFrame
+                          ? `1.5px solid ${t.accent}`
+                          : undefined,
+                        borderRadius: 10,
+                        padding: "4px 6px",
+                        maxWidth: "40%",
+                        overflow: "hidden",
+                      }}
+                    >
+                      {t.rightDefault.text.slice(0, 14)}
+                    </span>
+                  </>
+                ) : null}
               </div>
               <strong style={{ fontFamily: "serif", fontSize: 20 }}>
                 {locale === "vi" ? t.nameVi : t.nameEn}

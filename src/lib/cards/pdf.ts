@@ -24,6 +24,7 @@ export type CardPdfKind = "pass1" | "pass2" | "calibration1" | "calibration2";
 type Fonts = {
   sans: PDFFont;
   sansBold: PDFFont;
+  sansItalic: PDFFont;
   serif: PDFFont;
   serifBold: PDFFont;
 };
@@ -49,15 +50,17 @@ async function loadFonts(doc: PDFDocument): Promise<Fonts> {
   doc.registerFontkit(fontkit);
   const dir = path.join(process.cwd(), "public/fonts/cards");
   // Prefer TTF — OTF/CFF subsetting via fontkit can throw on some builds.
-  const [sansR, sansB, serifR, serifB] = await Promise.all([
+  const [sansR, sansB, sansI, serifR, serifB] = await Promise.all([
     readFile(path.join(dir, "NotoSans-Regular.ttf")),
     readFile(path.join(dir, "NotoSans-Bold.ttf")),
+    readFile(path.join(dir, "NotoSans-Italic.ttf")),
     readFile(path.join(dir, "NotoSerif-Regular.ttf")),
     readFile(path.join(dir, "NotoSerif-Bold.ttf")),
   ]);
   return {
     sans: await doc.embedFont(sansR, { subset: true }),
     sansBold: await doc.embedFont(sansB, { subset: true }),
+    sansItalic: await doc.embedFont(sansI, { subset: true }),
     serif: await doc.embedFont(serifR, { subset: true }),
     serifBold: await doc.embedFont(serifB, { subset: true }),
   };
@@ -189,6 +192,74 @@ function drawTextInBox(
   }
 }
 
+/**
+ * Studio-style elongated cartouche (double stroke, scalloped mid-points).
+ * Drawn fully inside one half — never crosses the centre gap.
+ */
+function drawOrnateCartouche(
+  page: PDFPage,
+  kind: CardPdfKind,
+  box: { x: number; y: number; w: number; h: number },
+  ox: number,
+  oy: number,
+  color: ReturnType<typeof rgb>,
+) {
+  const inset = 3;
+  const x0 = box.x + inset;
+  const y0 = box.y + inset;
+  const x1 = box.x + box.w - inset;
+  const y1 = box.y + box.h - inset;
+  const mx = (x0 + x1) / 2;
+  const my = (y0 + y1) / 2;
+  const bulge = Math.min(14, box.h * 0.08);
+
+  const ring = (pad: number, thickness: number) => {
+    const a = x0 + pad;
+    const b = y0 + pad;
+    const c = x1 - pad;
+    const d = y1 - pad;
+    const midX = (a + c) / 2;
+    const midY = (b + d) / 2;
+    const pts: Array<[number, number]> = [
+      [a + 18, b],
+      [midX - 28, b],
+      [midX, b - bulge + pad * 0.3],
+      [midX + 28, b],
+      [c - 18, b],
+      [c, b + 14],
+      [c + bulge * 0.35 - pad * 0.2, midY],
+      [c, d - 14],
+      [c - 18, d],
+      [midX + 28, d],
+      [midX, d + bulge - pad * 0.3],
+      [midX - 28, d],
+      [a + 18, d],
+      [a, d - 14],
+      [a - bulge * 0.35 + pad * 0.2, midY],
+      [a, b + 14],
+      [a + 18, b],
+    ];
+    for (let i = 0; i < pts.length - 1; i++) {
+      drawLineMm(
+        page,
+        kind,
+        pts[i]![0],
+        pts[i]![1],
+        pts[i + 1]![0],
+        pts[i + 1]![1],
+        ox,
+        oy,
+        { thickness, color, opacity: 0.95 },
+      );
+    }
+    void mx;
+    void my;
+  };
+
+  ring(0, 1.15);
+  ring(2.4, 0.7);
+}
+
 function drawDecor(
   page: PDFPage,
   kind: CardPdfKind,
@@ -200,15 +271,11 @@ function drawDecor(
 ) {
   const template = getCardTemplate(job.templateId);
   const box = side === "left" ? regions.leftContent : regions.rightContent;
-  const ink = colorOf(template.inkDefault);
+  const copy = side === "left" ? job.left : job.right;
+  const ink = colorOf(copy.color || template.inkDefault);
 
-  if (template.showClassicFlourish) {
-    const y = box.y + box.h * 0.82;
-    drawLineMm(page, kind, box.x + box.w * 0.22, y, box.x + box.w * 0.78, y, ox, oy, {
-      thickness: 0.5,
-      color: ink,
-      opacity: 0.55,
-    });
+  if (template.showOrnateFrame) {
+    drawOrnateCartouche(page, kind, box, ox, oy, ink);
   }
 
   if (template.showModernRule) {
@@ -260,24 +327,44 @@ function drawSide(
   const fontBase = template.font === "serif" ? fonts.serif : fonts.sans;
   const fontBold = template.font === "serif" ? fonts.serifBold : fonts.sansBold;
   const font =
-    side === "left" && template.id === "modern" ? fontBold : fontBase;
+    template.id === "ornate" || template.id === "modern" ? fontBold : fontBase;
 
   drawDecor(page, kind, job, regions, side, ox, oy);
-  drawTextInBox(
-    page,
-    kind,
-    font,
-    {
-      x: box.x + 6,
-      y: box.y + box.h * 0.14,
-      w: Math.max(10, box.w - 12),
-      h: box.h * 0.72,
-    },
-    copy,
-    size,
-    ox,
-    oy,
-  );
+
+  const framePad = template.showOrnateFrame ? 14 : 6;
+  const taglineHmm = (copy.tagline || "").trim()
+    ? template.taglineSizeMm * 1.6
+    : 0;
+  const mainBox = {
+    x: box.x + framePad,
+    y: box.y + box.h * 0.16,
+    w: Math.max(10, box.w - framePad * 2),
+    h: box.h * 0.58 - taglineHmm,
+  };
+  drawTextInBox(page, kind, font, mainBox, copy, size, ox, oy);
+
+  if ((copy.tagline || "").trim()) {
+    drawTextInBox(
+      page,
+      kind,
+      fonts.sansItalic,
+      {
+        x: mainBox.x,
+        y: mainBox.y + mainBox.h + 4,
+        w: mainBox.w,
+        h: template.taglineSizeMm * 2.2,
+      },
+      {
+        text: copy.tagline,
+        tagline: "",
+        align: copy.align,
+        color: copy.color,
+      },
+      template.taglineSizeMm,
+      ox,
+      oy,
+    );
+  }
 }
 
 function drawCalibration(

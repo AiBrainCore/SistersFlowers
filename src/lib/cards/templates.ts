@@ -6,6 +6,8 @@ export type CardTemplateMeta = {
   nameVi: string;
   blurbEn: string;
   blurbVi: string;
+  /** Admin thumbnail (optional). */
+  thumbSrc?: string;
   /** Preview swatch accents (CSS). */
   accent: string;
   inkDefault: CardTextColor;
@@ -15,44 +17,59 @@ export type CardTemplateMeta = {
   leftLabelVi: string;
   rightLabelEn: string;
   rightLabelVi: string;
-  /** Relative font role */
   font: "serif" | "sans";
   leftSizeMm: number;
   rightSizeMm: number;
+  taglineSizeMm: number;
+  /** Studio-style double red cartouche around each half. */
+  showOrnateFrame: boolean;
   showBotanical: boolean;
   showModernRule: boolean;
-  showClassicFlourish: boolean;
 };
 
+/**
+ * Templates mirror what the studio already prints (Canva-style ornate red frame),
+ * plus lighter botanical / modern variants.
+ *
+ * CRITICAL two-pass rule: each half gets its **own closed frame**. Never draw a
+ * continuous border, ornament, or text across the centre gap — that strip stays
+ * paper-coloured so imperfect feed alignment does not show a broken join.
+ */
 export const CARD_TEMPLATES: CardTemplateMeta[] = [
   {
-    id: "classic",
-    nameEn: "Classic",
-    nameVi: "Cổ điển",
-    blurbEn: "Elegant black type on paper white — greeting left, signature right.",
-    blurbVi: "Chữ đen thanh lịch trên nền giấy — lời chào trái, chữ ký phải.",
-    accent: "#1a1a1a",
-    inkDefault: "ink",
+    id: "ornate",
+    nameEn: "Ornate red",
+    nameVi: "Đỏ trang trí",
+    blurbEn:
+      "Studio favourite: bright red double cartouche, bold caps message, smaller italic tagline — one frame per half.",
+    blurbVi:
+      "Mẫu tiệm: khung đỏ kép trang trí, chữ in đậm, dòng phụ nghiêng nhỏ — mỗi nửa một khung riêng.",
+    thumbSrc: "/cards/templates/ornate-ref.png",
+    accent: "#d01b24",
+    inkDefault: "crimson",
     leftDefault: {
-      text: "Su gimtadieniu",
+      text: "NHÀ CỐM CHÚC CÁC DÌ YÊU\nKHAI TRƯƠNG HỒNG PHÁT 8386",
+      tagline: "- FROM NGHE AN WITH LOVE -",
       align: "center",
-      color: "ink",
+      color: "crimson",
     },
     rightDefault: {
-      text: "Su meile, šeima",
+      text: "SISTERS FLOWERS\nCHÚC MỪNG",
+      tagline: "- WITH LOVE -",
       align: "center",
-      color: "ink",
+      color: "crimson",
     },
-    leftLabelEn: "Greeting",
-    leftLabelVi: "Lời chào",
-    rightLabelEn: "Names / sign-off",
-    rightLabelVi: "Tên / chữ ký",
-    font: "serif",
-    leftSizeMm: 14,
+    leftLabelEn: "Main lines (left)",
+    leftLabelVi: "Dòng chính (trái)",
+    rightLabelEn: "Main lines (right)",
+    rightLabelVi: "Dòng chính (phải)",
+    font: "sans",
+    leftSizeMm: 11,
     rightSizeMm: 11,
+    taglineSizeMm: 5.5,
+    showOrnateFrame: true,
     showBotanical: false,
     showModernRule: false,
-    showClassicFlourish: true,
   },
   {
     id: "botanical",
@@ -63,12 +80,14 @@ export const CARD_TEMPLATES: CardTemplateMeta[] = [
     accent: "#2f4a3a",
     inkDefault: "forest",
     leftDefault: {
-      text: "Tau, ypatinga proga",
+      text: "CHÚC MỪNG\nNGÀY ĐẶC BIỆT",
+      tagline: "- SISTERS FLOWERS -",
       align: "center",
       color: "forest",
     },
     rightDefault: {
-      text: "Nuo mūsų visų",
+      text: "VỚI YÊU THƯƠNG",
+      tagline: "",
       align: "center",
       color: "forest",
     },
@@ -77,11 +96,12 @@ export const CARD_TEMPLATES: CardTemplateMeta[] = [
     rightLabelEn: "From / name",
     rightLabelVi: "Từ / tên",
     font: "serif",
-    leftSizeMm: 13,
+    leftSizeMm: 12,
     rightSizeMm: 11,
+    taglineSizeMm: 5,
+    showOrnateFrame: false,
     showBotanical: true,
     showModernRule: false,
-    showClassicFlourish: false,
   },
   {
     id: "modern",
@@ -92,12 +112,14 @@ export const CARD_TEMPLATES: CardTemplateMeta[] = [
     accent: "#c24712",
     inkDefault: "ink",
     leftDefault: {
-      text: "AČIŪ",
+      text: "CẢM ƠN",
+      tagline: "",
       align: "center",
       color: "ink",
     },
     rightDefault: {
-      text: "Kad esi",
+      text: "VÌ BẠN",
+      tagline: "",
       align: "center",
       color: "ink",
     },
@@ -106,11 +128,12 @@ export const CARD_TEMPLATES: CardTemplateMeta[] = [
     rightLabelEn: "Name / date / wish",
     rightLabelVi: "Tên / ngày / lời chúc",
     font: "sans",
-    leftSizeMm: 22,
+    leftSizeMm: 20,
     rightSizeMm: 12,
+    taglineSizeMm: 5,
+    showOrnateFrame: false,
     showBotanical: false,
     showModernRule: true,
-    showClassicFlourish: false,
   },
 ];
 
@@ -121,5 +144,5 @@ export function getCardTemplate(id: CardTemplateId) {
 export const CARD_COLOR_HEX: Record<CardTextColor, string> = {
   ink: "#1a1a1a",
   forest: "#2f4a3a",
-  citrus: "#c24712",
+  crimson: "#d01b24",
 };

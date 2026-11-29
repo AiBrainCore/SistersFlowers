@@ -16,9 +16,19 @@ import {
 import type { CardJobInput } from "@/lib/cards/types";
 
 const job: CardJobInput = {
-  templateId: "classic",
-  left: { text: "Su gimtadieniu", align: "center", color: "ink" },
-  right: { text: "Su meile", align: "center", color: "ink" },
+  templateId: "ornate",
+  left: {
+    text: "NHÀ CỐM CHÚC CÁC DÌ YÊU\nKHAI TRƯƠNG HỒNG PHÁT",
+    tagline: "- FROM NGHE AN WITH LOVE -",
+    align: "center",
+    color: "crimson",
+  },
+  right: {
+    text: "SISTERS FLOWERS",
+    tagline: "- WITH LOVE -",
+    align: "center",
+    color: "crimson",
+  },
 };
 
 describe("card layout geometry", () => {
@@ -37,8 +47,9 @@ describe("card layout geometry", () => {
         ...job,
         left: {
           text: "Labas ".repeat(80),
+          tagline: "",
           align: "center",
-          color: "ink",
+          color: "crimson",
         },
       },
       DEFAULT_CALIBRATION,

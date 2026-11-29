@@ -28,16 +28,17 @@ function parseJob(raw: unknown): CardJobInput | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
   const templateId = o.templateId as CardTemplateId;
-  if (!["classic", "botanical", "modern"].includes(templateId)) return null;
+  if (!["ornate", "botanical", "modern"].includes(templateId)) return null;
   const side = (v: unknown) => {
     if (!v || typeof v !== "object") return null;
     const s = v as Record<string, unknown>;
     const align = (s.align as CardAlign) || "center";
     const color = (s.color as CardTextColor) || "ink";
     if (!["left", "center", "right"].includes(align)) return null;
-    if (!["ink", "forest", "citrus"].includes(color)) return null;
+    if (!["ink", "forest", "crimson"].includes(color)) return null;
     return {
       text: typeof s.text === "string" ? s.text : "",
+      tagline: typeof s.tagline === "string" ? s.tagline : "",
       align,
       color,
     };
