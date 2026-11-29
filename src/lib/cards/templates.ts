@@ -28,12 +28,10 @@ export type CardTemplateMeta = {
 };
 
 /**
- * Templates mirror what the studio already prints (Canva-style ornate red frame),
- * plus lighter botanical / modern variants.
+ * Templates mirror studio Canva cards, adapted for two Legal passes.
  *
- * CRITICAL two-pass rule: each half gets its **own closed frame**. Never draw a
- * continuous border, ornament, or text across the centre gap — that strip stays
- * paper-coloured so imperfect feed alignment does not show a broken join.
+ * Ornate = ONE long plaque interrupted by the centre gap (open rails toward
+ * the gap — not two closed stamp frames). Nothing is drawn in the gap.
  */
 export const CARD_TEMPLATES: CardTemplateMeta[] = [
   {
@@ -41,31 +39,31 @@ export const CARD_TEMPLATES: CardTemplateMeta[] = [
     nameEn: "Ornate red",
     nameVi: "Đỏ trang trí",
     blurbEn:
-      "Studio favourite: bright red double cartouche, bold caps message, smaller italic tagline — one frame per half.",
+      "Full 60 cm Canva-style plaque: left + right text, open red rails that stop before the empty centre (no joined border).",
     blurbVi:
-      "Mẫu tiệm: khung đỏ kép trang trí, chữ in đậm, dòng phụ nghiêng nhỏ — mỗi nửa một khung riêng.",
+      "Thiệp 60 cm kiểu Canva: chữ trái + phải, viền đỏ mở về khe giữa trống (không nối khung).",
     thumbSrc: "/cards/templates/ornate-ref.png",
     accent: "#d01b24",
     inkDefault: "crimson",
     leftDefault: {
-      text: "NHÀ CỐM CHÚC CÁC DÌ YÊU\nKHAI TRƯƠNG HỒNG PHÁT 8386",
-      tagline: "- FROM NGHE AN WITH LOVE -",
+      text: "NHÀ CỐM CHÚC CÁC DÌ YÊU",
+      tagline: "",
       align: "center",
       color: "crimson",
     },
     rightDefault: {
-      text: "SISTERS FLOWERS\nCHÚC MỪNG",
-      tagline: "- WITH LOVE -",
+      text: "KHAI TRƯƠNG HỒNG PHÁT 8386",
+      tagline: "- FROM NGHE AN WITH LOVE -",
       align: "center",
       color: "crimson",
     },
-    leftLabelEn: "Main lines (left)",
-    leftLabelVi: "Dòng chính (trái)",
-    rightLabelEn: "Main lines (right)",
-    rightLabelVi: "Dòng chính (phải)",
+    leftLabelEn: "Left half (of the full card)",
+    leftLabelVi: "Nửa trái (của cả thiệp 60 cm)",
+    rightLabelEn: "Right half (of the full card)",
+    rightLabelVi: "Nửa phải (của cả thiệp 60 cm)",
     font: "sans",
-    leftSizeMm: 11,
-    rightSizeMm: 11,
+    leftSizeMm: 13,
+    rightSizeMm: 12,
     taglineSizeMm: 5.5,
     showOrnateFrame: true,
     showBotanical: false,

@@ -192,72 +192,170 @@ function drawTextInBox(
   }
 }
 
+function strokePoly(
+  page: PDFPage,
+  kind: CardPdfKind,
+  pts: Array<[number, number]>,
+  ox: number,
+  oy: number,
+  color: ReturnType<typeof rgb>,
+  thickness: number,
+) {
+  for (let i = 0; i < pts.length - 1; i++) {
+    drawLineMm(
+      page,
+      kind,
+      pts[i]![0],
+      pts[i]![1],
+      pts[i + 1]![0],
+      pts[i + 1]![1],
+      ox,
+      oy,
+      { thickness, color, opacity: 0.95 },
+    );
+  }
+}
+
 /**
- * Studio-style elongated cartouche (double stroke, scalloped mid-points).
- * Drawn fully inside one half — never crosses the centre gap.
+ * One continuous Canva-like cartouche interrupted by the centre gap.
+ *
+ * Left half: ornate OUTER left + top/bottom rails that stop before the gap
+ * (open toward centre — no vertical bar on the gap edge).
+ * Right half: mirror. Never draws across the gap, never two closed stamps.
  */
-function drawOrnateCartouche(
+function drawOrnateOpenPanel(
   page: PDFPage,
   kind: CardPdfKind,
   box: { x: number; y: number; w: number; h: number },
+  side: "left" | "right",
   ox: number,
   oy: number,
   color: ReturnType<typeof rgb>,
 ) {
-  const inset = 3;
-  const x0 = box.x + inset;
+  const inset = 4;
+  const xOuter = side === "left" ? box.x + inset : box.x + box.w - inset;
+  const xInner = side === "left" ? box.x + box.w - inset : box.x + inset;
   const y0 = box.y + inset;
-  const x1 = box.x + box.w - inset;
   const y1 = box.y + box.h - inset;
-  const mx = (x0 + x1) / 2;
-  const my = (y0 + y1) / 2;
-  const bulge = Math.min(14, box.h * 0.08);
+  const midY = (y0 + y1) / 2;
+  const bulge = Math.min(16, box.h * 0.09);
+  const towardGap = side === "left" ? 1 : -1;
 
   const ring = (pad: number, thickness: number) => {
-    const a = x0 + pad;
-    const b = y0 + pad;
-    const c = x1 - pad;
-    const d = y1 - pad;
-    const midX = (a + c) / 2;
-    const midY = (b + d) / 2;
-    const pts: Array<[number, number]> = [
-      [a + 18, b],
-      [midX - 28, b],
-      [midX, b - bulge + pad * 0.3],
-      [midX + 28, b],
-      [c - 18, b],
-      [c, b + 14],
-      [c + bulge * 0.35 - pad * 0.2, midY],
-      [c, d - 14],
-      [c - 18, d],
-      [midX + 28, d],
-      [midX, d + bulge - pad * 0.3],
-      [midX - 28, d],
-      [a + 18, d],
-      [a, d - 14],
-      [a - bulge * 0.35 + pad * 0.2, midY],
-      [a, b + 14],
-      [a + 18, b],
-    ];
-    for (let i = 0; i < pts.length - 1; i++) {
-      drawLineMm(
+    // Outer vertical (away from gap) with mid scallop like the Canva plaque.
+    const xo = xOuter + (side === "left" ? pad : -pad);
+    const xi = xInner - towardGap * pad;
+    const top = y0 + pad;
+    const bot = y1 - pad;
+    const my = midY;
+
+    // Soft terminal near the gap (open end) — small inward tick, not a full side.
+    const tip = 7;
+
+    if (side === "left") {
+      // Outer left scalloped edge (bottom → top via mid bulge outward)
+      strokePoly(
         page,
         kind,
-        pts[i]![0],
-        pts[i]![1],
-        pts[i + 1]![0],
-        pts[i + 1]![1],
+        [
+          [xo, bot - 12],
+          [xo - bulge * 0.15, bot - 4],
+          [xo, bot],
+          [xo - bulge * 0.55, my],
+          [xo, top],
+          [xo - bulge * 0.15, top + 4],
+          [xo, top + 12],
+        ],
         ox,
         oy,
-        { thickness, color, opacity: 0.95 },
+        color,
+        thickness,
+      );
+      // Top rail toward gap, open end
+      strokePoly(
+        page,
+        kind,
+        [
+          [xo, top],
+          [xo + 22, top],
+          [xi - 18, top],
+          [xi - 6, top + 1.5],
+          [xi, top + tip],
+        ],
+        ox,
+        oy,
+        color,
+        thickness,
+      );
+      // Bottom rail toward gap, open end
+      strokePoly(
+        page,
+        kind,
+        [
+          [xo, bot],
+          [xo + 22, bot],
+          [xi - 18, bot],
+          [xi - 6, bot - 1.5],
+          [xi, bot - tip],
+        ],
+        ox,
+        oy,
+        color,
+        thickness,
+      );
+    } else {
+      strokePoly(
+        page,
+        kind,
+        [
+          [xo, top + 12],
+          [xo + bulge * 0.15, top + 4],
+          [xo, top],
+          [xo + bulge * 0.55, my],
+          [xo, bot],
+          [xo + bulge * 0.15, bot - 4],
+          [xo, bot - 12],
+        ],
+        ox,
+        oy,
+        color,
+        thickness,
+      );
+      strokePoly(
+        page,
+        kind,
+        [
+          [xo, top],
+          [xo - 22, top],
+          [xi + 18, top],
+          [xi + 6, top + 1.5],
+          [xi, top + tip],
+        ],
+        ox,
+        oy,
+        color,
+        thickness,
+      );
+      strokePoly(
+        page,
+        kind,
+        [
+          [xo, bot],
+          [xo - 22, bot],
+          [xi + 18, bot],
+          [xi + 6, bot - 1.5],
+          [xi, bot - tip],
+        ],
+        ox,
+        oy,
+        color,
+        thickness,
       );
     }
-    void mx;
-    void my;
   };
 
-  ring(0, 1.15);
-  ring(2.4, 0.7);
+  ring(0, 1.2);
+  ring(2.6, 0.65);
 }
 
 function drawDecor(
@@ -275,7 +373,7 @@ function drawDecor(
   const ink = colorOf(copy.color || template.inkDefault);
 
   if (template.showOrnateFrame) {
-    drawOrnateCartouche(page, kind, box, ox, oy, ink);
+    drawOrnateOpenPanel(page, kind, box, side, ox, oy, ink);
   }
 
   if (template.showModernRule) {

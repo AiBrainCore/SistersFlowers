@@ -6,7 +6,7 @@ Admin: `/admin/cards` · Calibration: `/admin/cards/calibrate`
 
 One physical sheet **210 × 600 mm**. Design is authored in a **600 × 210 mm** coordinate system with a deliberate **empty centre gap** (default 30 mm).
 
-**Never** draw a continuous frame, line, or text across the gap. The ornate red cartouche is a **closed panel on each half** (two separate frames). The centre strip stays paper white on purpose so the two Legal passes do not need a perfect join.
+**Never** draw a continuous frame, line, or text across the gap. Ornate style is **one long plaque interrupted by the gap**: outer scallops + top/bottom rails that **open toward the centre** (not two closed stamp frames). The centre strip stays paper white so feed misalignment does not show a broken join.
 
 Printing uses **two Legal-sized PDFs** (≤ 215.9 × 355.6 mm), not one 600 mm page marked as Legal (Brother would shrink it).
 
