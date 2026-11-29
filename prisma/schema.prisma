@@ -685,3 +685,24 @@ model EmailSuppression {
 
   @@index([createdAt])
 }
+
+/// Two-pass long gift-card print calibration (Brother Legal-length passes).
+model CardPrintProfile {
+  id             String   @id @default(cuid())
+  /// e.g. brother-dcp-t430w
+  printerKey     String
+  /// Optional workstation label (office-mac, …)
+  hostKey        String   @default("default")
+  gapWidthMm     Float    @default(30)
+  outerMarginMm  Float    @default(8)
+  gapSafetyMm    Float    @default(5)
+  pass1OffsetXMm Float    @default(0)
+  pass1OffsetYMm Float    @default(0)
+  pass2OffsetXMm Float    @default(0)
+  pass2OffsetYMm Float    @default(0)
+  notes          String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([printerKey, hostKey])
+}

@@ -1,0 +1,23 @@
+# Long gift cards (600 × 210 mm) — two-pass Legal print
+
+Admin: `/admin/cards` · Calibration: `/admin/cards/calibrate`
+
+## Principle
+
+One physical sheet **210 × 600 mm**. Design is authored in a **600 × 210 mm** coordinate system with a deliberate **empty centre gap** (default 30 mm). Never draw artwork across the gap.
+
+Printing uses **two Legal-sized PDFs** (≤ 215.9 × 355.6 mm), not one 600 mm page marked as Legal (Brother would shrink it).
+
+1. Feed short edge (design `x = 0`) → print pass 1 (left block only).  
+2. Rotate the sheet **180° in plane, same face up** → feed the opposite short edge → print pass 2 (right block, PDF oriented for that feed).
+
+## Stage 1 (this PR)
+
+- In-browser templates + preview + overflow warnings  
+- Download pass 1 / pass 2 PDFs  
+- Calibration PDFs + mm offsets per printer/host  
+- **No** cloud → printer RAW:9100
+
+## Physical verification still required
+
+PDF page size is asserted in tests. Registration on Brother DCP-T430W must be confirmed with real paper after calibration.
