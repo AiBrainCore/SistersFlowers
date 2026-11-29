@@ -36,9 +36,11 @@ export function layoutRegions(
     "gapWidthMm" | "outerMarginMm" | "gapSafetyMm"
   >,
 ): CardLayoutRegions {
+  // Allow 0–1 mm for near-seamless Canva raster splits; templates default ~30.
+  const rawGap = Number(calibration.gapWidthMm);
   const gapWidthMm = Math.min(
     80,
-    Math.max(10, Number(calibration.gapWidthMm) || 30),
+    Math.max(0, Number.isFinite(rawGap) ? rawGap : 30),
   );
   const outer = Math.max(0, Number(calibration.outerMarginMm) || 0);
   const safety = Math.max(0, Number(calibration.gapSafetyMm) || 0);
