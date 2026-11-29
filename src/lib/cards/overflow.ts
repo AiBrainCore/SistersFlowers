@@ -71,18 +71,24 @@ export function detectCardOverflow(
   const template = getCardTemplate(job.templateId);
   const regions = layoutRegions(calibration);
   const warnings: OverflowWarning[] = [];
+  // Frame + tagline reserve height so we never pretend text can use the full half.
+  const framePad = template.showOrnateFrame ? 0.14 : 0.08;
+  const tagReserve = (side: "left" | "right") => {
+    const t = side === "left" ? job.left.tagline : job.right.tagline;
+    return (t || "").trim() ? template.taglineSizeMm * 2.2 : 0;
+  };
   const left = sideOverflow(
     "left",
     job.left.text,
-    regions.leftContent.w,
-    regions.leftContent.h * 0.72,
+    regions.leftContent.w * (template.showOrnateFrame ? 0.82 : 0.92),
+    regions.leftContent.h * (1 - framePad * 2) * 0.58 - tagReserve("left"),
     template.leftSizeMm,
   );
   const right = sideOverflow(
     "right",
     job.right.text,
-    regions.rightContent.w,
-    regions.rightContent.h * 0.72,
+    regions.rightContent.w * (template.showOrnateFrame ? 0.82 : 0.92),
+    regions.rightContent.h * (1 - framePad * 2) * 0.58 - tagReserve("right"),
     template.rightSizeMm,
   );
   if (left) warnings.push(left);

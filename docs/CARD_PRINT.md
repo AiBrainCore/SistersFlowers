@@ -4,7 +4,9 @@ Admin: `/admin/cards` · Calibration: `/admin/cards/calibrate`
 
 ## Principle
 
-One physical sheet **210 × 600 mm**. Design is authored in a **600 × 210 mm** coordinate system with a deliberate **empty centre gap** (default 30 mm). Never draw artwork across the gap.
+One physical sheet **210 × 600 mm**. Design is authored in a **600 × 210 mm** coordinate system with a deliberate **empty centre gap** (default 30 mm).
+
+**Never** draw a continuous frame, line, or text across the gap. The ornate red cartouche is a **closed panel on each half** (two separate frames). The centre strip stays paper white on purpose so the two Legal passes do not need a perfect join.
 
 Printing uses **two Legal-sized PDFs** (≤ 215.9 × 355.6 mm), not one 600 mm page marked as Legal (Brother would shrink it).
 
