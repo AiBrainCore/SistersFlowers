@@ -1,0 +1,60 @@
+import { AdminShell } from "@/app/admin/_shell";
+import { CardsWizard } from "@/components/admin/cards-wizard";
+import { getCardCalibration } from "@/lib/cards/calibration";
+import { getAdminT } from "@/lib/admin-locale";
+
+export default async function AdminCardsPage() {
+  const { locale, t } = await getAdminT();
+  const calibration = await getCardCalibration();
+  const c = t.cards;
+
+  return (
+    <AdminShell title={c.title}>
+      <p style={{ maxWidth: 720, color: "#5c574f", lineHeight: 1.6 }}>
+        {c.intro}
+      </p>
+      <CardsWizard
+        locale={locale}
+        calibration={calibration}
+        labels={{
+          stepTemplate: c.stepTemplate,
+          stepText: c.stepText,
+          stepPreview: c.stepPreview,
+          stepPrint: c.stepPrint,
+          next: c.next,
+          back: c.back,
+          leftText: c.leftText,
+          rightText: c.rightText,
+          align: c.align,
+          color: c.color,
+          overflowTitle: c.overflowTitle,
+          previewHint: c.previewHint,
+          gapLabel: c.gapLabel,
+          pass1Zone: c.pass1Zone,
+          pass2Zone: c.pass2Zone,
+          printIntro: c.printIntro,
+          printPass1: c.printPass1,
+          waitDry: c.waitDry,
+          flipInstruct: c.flipInstruct,
+          confirmFlip: c.confirmFlip,
+          printPass2: c.printPass2,
+          bothSent: c.bothSent,
+          downloadPass1: c.downloadPass1,
+          downloadPass2: c.downloadPass2,
+          downloadBoth: c.downloadBoth,
+          calibrateLink: c.calibrateLink,
+          digitalNote: c.digitalNote,
+          stageNote: c.stageNote,
+          emptyOk: c.emptyOk,
+          generating: c.generating,
+          colorInk: c.colorInk,
+          colorForest: c.colorForest,
+          colorCitrus: c.colorCitrus,
+          alignLeft: c.alignLeft,
+          alignCenter: c.alignCenter,
+          alignRight: c.alignRight,
+        }}
+      />
+    </AdminShell>
+  );
+}
