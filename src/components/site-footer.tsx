@@ -6,17 +6,16 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { BRAND } from "@/lib/brand";
 import { LEGAL_SELLER, sellerLegalName } from "@/lib/legal-seller";
 import { SellerDisclosure } from "@/components/seller-disclosure";
+import { FooterZaloLink } from "@/components/footer-zalo-link";
 
 const BRAND_SINCE = 2020;
 
 export function SiteFooter({
   locale,
   dictionary,
-  whatsappDigits,
 }: {
   locale: Locale;
   dictionary: Dictionary;
-  whatsappDigits: string;
 }) {
   const t = dictionary.footer;
   const nav = dictionary.nav;
@@ -34,16 +33,12 @@ export function SiteFooter({
     { href: `/${locale}/delivery`, label: nav.delivery },
   ];
 
+  // Account first; Zalo (city-aware) rendered separately below.
   const studioLinks = [
+    { href: `/${locale}/account`, label: nav.account },
     { href: `/${locale}/about`, label: nav.about },
     { href: `/${locale}/journal`, label: nav.journal },
     { href: `/${locale}/contact`, label: nav.contact },
-    { href: `/${locale}/account`, label: nav.account },
-    {
-      href: `https://wa.me/${whatsappDigits}`,
-      label: "WhatsApp",
-      external: true,
-    },
   ];
 
   const legalLinks = [
@@ -105,23 +100,12 @@ export function SiteFooter({
           </FooterColumn>
 
           <FooterColumn title={t.colStudio}>
-            {studioLinks.map((item) =>
-              "external" in item && item.external ? (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="min-h-10 inline-flex items-center text-sm text-forest/80 transition hover:text-citrus"
-                >
-                  {item.label}
-                </a>
-              ) : (
-                <FooterLink key={item.href} href={item.href}>
-                  {item.label}
-                </FooterLink>
-              ),
-            )}
+            {studioLinks.map((item) => (
+              <FooterLink key={item.href} href={item.href}>
+                {item.label}
+              </FooterLink>
+            ))}
+            <FooterZaloLink zaloLabel={dictionary.contact.zalo} />
           </FooterColumn>
 
           <FooterColumn title={t.colLegal}>

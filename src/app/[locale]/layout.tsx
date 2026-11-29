@@ -15,8 +15,6 @@ import { LocaleHtmlLang } from "@/components/locale-html-lang";
 import { CityQuerySync } from "@/components/city-query-sync";
 import { ShopBotRoot } from "@/components/shop-bot/ShopBotRoot";
 import { WebMcpTools } from "@/components/webmcp-tools";
-import { STUDIO_PHONE_DIGITS } from "@/lib/studio-contacts";
-
 export function generateStaticParams() {
   return [{ locale: "vi" }, { locale: "en" }];
 }
@@ -54,7 +52,6 @@ export default async function LocaleLayout({
           <SiteFooter
             locale={locale as Locale}
             dictionary={dictionary}
-            whatsappDigits={STUDIO_PHONE_DIGITS}
           />
           <CartDrawerRoot locale={locale as Locale} dictionary={dictionary} />
           <ShopBotRoot locale={locale as Locale} dictionary={dictionary} />
