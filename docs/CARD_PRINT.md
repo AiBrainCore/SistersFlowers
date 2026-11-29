@@ -20,6 +20,16 @@ Printing uses **two Legal-sized PDFs** (≤ 215.9 × 355.6 mm), not one 600 mm p
 - Calibration PDFs + mm offsets per printer/host  
 - **No** cloud → printer RAW:9100
 
+## Canva raster split
+
+Full Canva PNG (exact artwork) can be split into two Legal passes:
+
+```bash
+npm run cards:export-canva-sample
+```
+
+Uses `public/cards/jobs/nha-com-full.png` → `/opt/cursor/artifacts/nha-com-pass{1,2}-gap1mm.pdf` (also gap0 and swapped variants). Gap may be **0 or 1 mm**; near-seamless joins need a physical Brother test — continuous frames/text will still be cut at the split.
+
 ## Physical verification still required
 
 PDF page size is asserted in tests. Registration on Brother DCP-T430W must be confirmed with real paper after calibration.
