@@ -33,8 +33,10 @@ export function JournalRichEditor({
 
   const editor = useEditor({
     extensions: [
+      // TipTap v3 StarterKit already ships Link — disable it so our Link.configure wins.
       StarterKit.configure({
         heading: { levels: [2, 3] },
+        link: false,
       }),
       Link.configure({
         openOnClick: false,
