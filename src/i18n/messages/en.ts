@@ -579,7 +579,7 @@ export const en = {
       "These are the general transaction conditions for Sisters Flowers online bouquet orders in Vietnam. Placing an order means you accept these terms together with our Privacy, Payment, Delivery, and Return policies.",
     sellerTitle: "Seller",
     sellerBody:
-      "The seller is Hộ kinh doanh Sister Flower (trade name Sisters Flowers), tax code (MST) 044192008767, registered at 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong. Studios in Da Nang and Da Lat fulfil orders under this seller. Contact: 032 745 3536.",
+      "The seller is Hộ kinh doanh Sister Flower (trade name Sisters Flowers), tax code (MST) 044192008767, registered at 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong. Studios in Da Nang and Da Lat fulfil orders under this seller. Contact: 0964 889 329.",
     ordersTitle: "Orders & contract",
     ordersBody:
       "Website checkout creates an order request. The studio confirms flowers, timing, delivery fee, and the payable total before or when you pay. We may suggest stem changes if a variety is unavailable that day, with your agreement. You may cancel before payment is completed.",
@@ -627,7 +627,7 @@ export const en = {
       "Ask us to correct contact details, or to stop non-transactional email via the unsubscribe link. For access or deletion requests related to marketing contacts, message the studio. Transactional order records may be retained where the law requires.",
     contactTitle: "Contact",
     contactBody:
-      "Privacy questions: call 032 745 3536 or use the Contact page. Seller: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sach, Cam Ly, Da Lat.",
+      "Privacy questions: call 0964 889 329 or use the Contact page. Seller: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sach, Cam Ly, Da Lat.",
   },
   paymentPolicy: {
     kicker: "Payment",
