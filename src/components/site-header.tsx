@@ -112,10 +112,6 @@ export function SiteHeader({
       href: `/${locale}/workshops`,
       label: dictionary.nav.workshops,
     },
-    {
-      href: `/${locale}/delivery`,
-      label: dictionary.nav.delivery,
-    },
   ];
 
   const dropdownClass =
