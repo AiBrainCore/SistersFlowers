@@ -13,6 +13,13 @@ import { ProductGallery } from "@/components/product-gallery";
 import { SalePrice } from "@/components/sale-price";
 import { buildPageMetadata, productJsonLd, siteUrl } from "@/lib/seo";
 import { hasAnySizePrice } from "@/lib/product-sizes";
+import { ProductEngagementBar } from "@/components/product-engagement";
+import {
+  averageFromSums,
+  engagementFromProduct,
+  getVisitorVote,
+  readVisitorKey,
+} from "@/lib/product-votes";
 
 /** City cookie still forces dynamic; data paths below are short-cached. */
 export const dynamic = "force-dynamic";
@@ -70,7 +77,8 @@ export default async function ProductPage({
     citySlug: activeCity.slug,
   });
   if (!product) notFound();
-  const [others, addons] = await Promise.all([
+  const visitorKey = await readVisitorKey();
+  const [others, addons, myVote] = await Promise.all([
     listRelatedProducts({
       excludeSlug: slug,
       productType: product.productType,
@@ -79,9 +87,14 @@ export default async function ProductPage({
       take: 4,
     }),
     listActiveAddons(),
+    product.id ? getVisitorVote(product.id, visitorKey) : Promise.resolve(null),
   ]);
 
   const pageUrl = siteUrl(`/${locale}/shop/${slug}`);
+  const ratingAverage = averageFromSums(
+    product.ratingSum ?? 0,
+    product.ratingCount ?? 0,
+  );
   const jsonLd = productJsonLd({
     locale,
     name: product.names[locale],
@@ -89,7 +102,16 @@ export default async function ProductPage({
     image: product.image,
     price: product.price,
     url: pageUrl,
+    ratingAverage,
+    ratingCount: product.ratingCount ?? 0,
   });
+  const engagementLabels = {
+    love: t.product.love,
+    loved: t.product.loved,
+    rate: t.product.rate,
+    ratings: t.product.ratings,
+    thanks: t.product.thanks,
+  };
 
   return (
     <div>
@@ -157,6 +179,15 @@ export default async function ProductPage({
               {product.story[locale]}
             </p>
             <p className="mt-3 text-xs text-moss">{t.product.deliveryNote}</p>
+            {product.id ? (
+              <ProductEngagementBar
+                productId={product.id}
+                slug={product.slug}
+                locale={locale}
+                initial={engagementFromProduct(product, myVote)}
+                labels={engagementLabels}
+              />
+            ) : null}
             {!hasAnySizePrice(product.sizePrices) ? (
               <div className="mt-6">
                 <SalePrice
@@ -189,6 +220,7 @@ export default async function ProductPage({
                 product={item}
                 locale={locale}
                 citySlug={activeCity.slug}
+                dictionary={t}
               />
             ))}
           </div>

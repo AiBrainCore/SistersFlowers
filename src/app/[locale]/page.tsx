@@ -184,6 +184,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               product={product}
               locale={locale}
               citySlug={activeCity.slug}
+              dictionary={t}
             />
           ))}
         </div>

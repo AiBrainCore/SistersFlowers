@@ -134,6 +134,7 @@ export default async function ShopPage({
                     locale={locale}
                     citySlug={activeCity.slug}
                     priority={index < 4}
+                    dictionary={t}
                   />
                 ))}
               </div>

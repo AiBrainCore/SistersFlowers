@@ -52,6 +52,10 @@ export type Product = {
   published?: boolean;
   /** Include in Google Merchant product feed (default true). */
   googleShopping?: boolean;
+  /** Guest loves (hearts). */
+  likeCount?: number;
+  ratingSum?: number;
+  ratingCount?: number;
   sortOrder?: number;
   createdAt?: Date;
   updatedAt?: Date;
@@ -104,6 +108,9 @@ export type ProductRecord = {
   aiStatus?: string | null;
   published: boolean;
   googleShopping?: boolean | null;
+  likeCount?: number | null;
+  ratingSum?: number | null;
+  ratingCount?: number | null;
   sortOrder: number;
   createdAt?: Date;
   updatedAt?: Date;
@@ -192,6 +199,9 @@ export function toProduct(record: ProductRecord): Product {
     })),
     published: record.published,
     googleShopping: record.googleShopping !== false,
+    likeCount: record.likeCount ?? 0,
+    ratingSum: record.ratingSum ?? 0,
+    ratingCount: record.ratingCount ?? 0,
     sortOrder: record.sortOrder,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,

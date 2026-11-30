@@ -73,6 +73,11 @@ model Product {
   published  Boolean           @default(true)
   /// Include in Google Merchant / Shopping product feed.
   googleShopping Boolean       @default(true)
+  /// Guest “love” / heart count (denormalized).
+  likeCount  Int               @default(0)
+  /// Sum of 1–5 star votes (denormalized for avg = ratingSum / ratingCount).
+  ratingSum  Int               @default(0)
+  ratingCount Int              @default(0)
   sortOrder  Int               @default(0)
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt
@@ -80,12 +85,33 @@ model Product {
   cityStock  ProductCityAvailability[]
   attributes ProductAttribute[]
   analysis   ProductAnalysis?
+  votes      ProductVote[]
 
   @@index([productType, published])
   @@index([googleShopping, published])
   @@index([sourceKey])
   @@index([aiStatus])
   @@index([contentSource])
+  @@index([likeCount])
+  @@index([ratingCount])
+}
+
+/// One guest vote per product (cookie visitor key): optional like + optional 1–5 stars.
+model ProductVote {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// Stable anonymous id from sf_vote cookie (UUID).
+  visitorKey  String
+  liked       Boolean  @default(false)
+  /// 1–5 when the guest rated; null = no stars yet.
+  stars       Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([productId, visitorKey])
+  @@index([productId, liked])
+  @@index([productId, stars])
 }
 
 /// Singleton-ish Merchant Center feed defaults (one row id = "default").
