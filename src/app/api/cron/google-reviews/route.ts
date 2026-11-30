@@ -31,7 +31,7 @@ async function run(req: Request) {
   if (result.ok && !result.skipped) {
     revalidateTag("google-reviews", { expire: 0 });
   }
-  return NextResponse.json({ ok: result.ok, ...result });
+  return NextResponse.json(result);
 }
 
 export async function POST(req: Request) {
