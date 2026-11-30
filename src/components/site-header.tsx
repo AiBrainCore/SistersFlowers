@@ -109,6 +109,10 @@ export function SiteHeader({
       label: dictionary.nav.servicesHotels,
     },
     {
+      href: `/${locale}/workshops`,
+      label: dictionary.nav.workshops,
+    },
+    {
       href: `/${locale}/delivery`,
       label: dictionary.nav.delivery,
     },
