@@ -73,7 +73,8 @@ export function ProductCard({
             </span>
           </p>
         ) : null}
-        <p className="mt-auto">
+        {/* Price above love/stars — primary commerce signal stays closest to the name. */}
+        <p className="mt-auto pt-1">
           <SalePrice
             price={priced.price}
             compareAt={priced.compareAt}
@@ -83,7 +84,7 @@ export function ProductCard({
           />
         </p>
         {dictionary && product.id ? (
-          <div className="mt-2">
+          <div className="mt-1.5">
             <ProductEngagementBar
               productId={product.id}
               slug={product.slug}
