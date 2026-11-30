@@ -407,6 +407,13 @@ export function SiteHeader({
             >
               {dictionary.nav.journal}
             </Link>
+            <Link
+              href={`/${locale}/workshops`}
+              onClick={closeAll}
+              className="flex min-h-12 items-center border-b border-forest/10 text-[15px] text-forest"
+            >
+              {dictionary.nav.workshops}
+            </Link>
           </nav>
         </div>
       ) : null}

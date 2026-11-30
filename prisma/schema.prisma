@@ -295,6 +295,7 @@ model Order {
   fulfillmentChecklist FulfillmentChecklist?
   /// Staff acknowledged new paid order (clears ops alert)
   acknowledgedAt DateTime?
+  workshopRegistrations WorkshopRegistration[]
 }
 
 /// Reference photos — preferably per order line item.
@@ -731,4 +732,173 @@ model CardPrintProfile {
   updatedAt      DateTime @updatedAt
 
   @@unique([printerKey, hostKey])
+}
+
+/// Workshop / event (admin-managed; public under /[locale]/workshops/[slug]).
+/// Multilingual copy uses JSON maps: { en, vi, ru, ko } — site shell stays vi/en.
+model Workshop {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  /// draft | open | sold_out | closed | past | hidden | archived
+  status          String   @default("draft")
+  /// Accent hex for event page mood (booklet-aligned).
+  accentColor     String   @default("#C24712")
+  organizerName   String   @default("Sisters Flowers")
+  citySlug        String   @default("danang")
+  venueName       String   @default("")
+  venueAddress    String   @default("")
+  /// When false, public copy says address is pending confirmation.
+  venueAddressConfirmed Boolean @default(false)
+  mapsUrl         String   @default("")
+  coverImage      String?
+  coverAlt        Json     @default("{}")
+  /// Localized strings as Json maps {en,vi,ru,ko}
+  title           Json
+  excerpt         Json     @default("{}")
+  description     Json     @default("{}")
+  program         Json     @default("{}")
+  whatYouGet      Json     @default("{}")
+  terms           Json     @default("{}")
+  cancelPolicy    Json     @default("{}")
+  paymentNotes    Json     @default("{}")
+  /// Post-event recap (archive).
+  afterNotes      Json     @default("{}")
+  certificateEnabled Boolean @default(false)
+  certificateName Json     @default("{}")
+  certificateDesc Json     @default("{}")
+  /// Pending-confirmation flags for admin (JSON object of field keys).
+  pendingFlags    Json     @default("{}")
+  sortOrder       Int      @default(0)
+  publishedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  partners        WorkshopPartner[]
+  media           WorkshopMedia[]
+  sessions        WorkshopSession[]
+  packages        WorkshopPackage[]
+  redirects       WorkshopSlugRedirect[]
+  registrations   WorkshopRegistration[]
+
+  @@index([status, publishedAt])
+  @@index([citySlug])
+}
+
+/// Old slug → workshop redirect (printed QR safety).
+model WorkshopSlugRedirect {
+  id         String   @id @default(cuid())
+  fromSlug   String   @unique
+  workshopId String
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([workshopId])
+}
+
+model WorkshopPartner {
+  id         String   @id @default(cuid())
+  workshopId String
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  name       String
+  url        String   @default("")
+  logoUrl    String   @default("")
+  sortOrder  Int      @default(0)
+
+  @@index([workshopId, sortOrder])
+}
+
+model WorkshopMedia {
+  id         String   @id @default(cuid())
+  workshopId String
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  /// image | booklet | after
+  kind       String   @default("image")
+  url        String
+  alt        Json     @default("{}")
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([workshopId, kind, sortOrder])
+}
+
+model WorkshopSession {
+  id         String   @id @default(cuid())
+  workshopId String
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  /// Calendar date (UTC noon stored; display in VN).
+  sessionDate DateTime
+  /// HH:mm local — null/empty = time TBD (“Laikas bus patvirtintas”).
+  startTime  String?
+  capacity   Int      @default(20)
+  label      Json     @default("{}")
+  sortOrder  Int      @default(0)
+  registrations WorkshopRegistration[]
+
+  @@index([workshopId, sessionDate])
+}
+
+model WorkshopPackage {
+  id              String   @id @default(cuid())
+  workshopId      String
+  workshop        Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  slug            String
+  name            Json
+  description     Json     @default("{}")
+  /// Null = price not confirmed — do not show as final publicly.
+  priceVnd        Int?
+  priceConfirmed  Boolean  @default(false)
+  adultsDefault   Int      @default(1)
+  childrenDefault Int      @default(0)
+  treesIncluded   Int      @default(1)
+  drinksIncluded  Int      @default(0)
+  snacksIncluded  Int      @default(0)
+  certificatesCount Int    @default(0)
+  childAgeMax     Int?
+  extrasNote      Json     @default("{}")
+  active          Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  registrations   WorkshopRegistration[]
+
+  @@unique([workshopId, slug])
+  @@index([workshopId, sortOrder])
+}
+
+/// Guest workshop booking — seats = adults + children (physical headcount).
+model WorkshopRegistration {
+  id            String   @id @default(cuid())
+  reference     String   @unique
+  workshopId    String
+  workshop      Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  sessionId     String
+  session       WorkshopSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  packageId     String
+  package       WorkshopPackage @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  locale        String   @default("vi")
+  customerName  String
+  phone         String
+  email         String?
+  adults        Int
+  children      Int      @default(0)
+  /// Physical seats reserved (adults + children).
+  seats         Int
+  trees         Int      @default(1)
+  drinkChoice   String   @default("")
+  allergies     String   @default("")
+  photoConsent  Boolean  @default(false)
+  totalVnd      Int      @default(0)
+  /// held | pending_payment | confirmed | cancelled | expired
+  status        String   @default("held")
+  /// unpaid | pending | paid | expired | refunded
+  paymentStatus String   @default("unpaid")
+  holdExpiresAt DateTime?
+  /// Optional link into shop Order + VietQR PaymentIntent.
+  orderId       String?
+  order         Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([workshopId, sessionId, status])
+  @@index([sessionId, status, holdExpiresAt])
+  @@index([orderId])
+  @@index([reference])
 }

@@ -1,0 +1,478 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { WorkshopRegisterForm } from "@/components/workshop-register-form";
+import { isLocale, type Locale } from "@/i18n/config";
+import { getStorefrontDictionary } from "@/lib/storefront";
+import { buildPageMetadata, siteUrl } from "@/lib/seo";
+import {
+  assertPublicWorkshop,
+  getWorkshopBySlug,
+  sessionAvailability,
+} from "@/lib/workshops/db";
+import {
+  cityLabel,
+  formatVnd,
+  formatWorkshopDate,
+  timeLabel,
+} from "@/lib/workshops/format";
+import { pickLocalized } from "@/lib/workshops/types";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/workshops/[slug]">): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) return {};
+  const found = await getWorkshopBySlug(slug);
+  if (!found || !assertPublicWorkshop(found.workshop.status)) {
+    // Drafts: noindex metadata empty — still allow admin preview? keep private
+    if (found?.workshop.status === "draft") {
+      return { title: "Workshop draft" };
+    }
+    return {};
+  }
+  const w = found.workshop;
+  const title = pickLocalized(w.title, locale);
+  const description = pickLocalized(w.excerpt, locale).slice(0, 160);
+  const meta = buildPageMetadata({
+    locale: locale as Locale,
+    title,
+    description,
+    pathWithoutLocale: `/workshops/${w.slug}`,
+  });
+  if (w.coverImage) {
+    meta.openGraph = {
+      ...meta.openGraph,
+      images: [
+        {
+          url: w.coverImage.startsWith("http")
+            ? w.coverImage
+            : siteUrl(w.coverImage),
+          alt: pickLocalized(w.coverAlt, locale) || title,
+        },
+      ],
+    };
+  }
+  return meta;
+}
+
+export default async function WorkshopDetailPage({
+  params,
+}: PageProps<"/[locale]/workshops/[slug]">) {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) notFound();
+
+  const found = await getWorkshopBySlug(slug);
+  if (!found) notFound();
+
+  const { workshop: w, redirectedFrom } = found;
+  if (redirectedFrom && w.slug !== slug) {
+    redirect(`/${locale}/workshops/${w.slug}`);
+  }
+
+  // Public only — drafts 404 on storefront (admin uses Preview while logged... still 404 unless open)
+  // Allow draft preview via ?preview=1 is out of scope; keep draft private.
+  if (!assertPublicWorkshop(w.status) && w.status !== "draft") {
+    notFound();
+  }
+  // For QR testing before publish: draft still resolves so printed URL works once published;
+  // while draft, show a soft "coming soon" only if someone hits the exact QR early.
+  const isDraft = w.status === "draft" || w.status === "hidden";
+
+  const { dictionary: t } = await getStorefrontDictionary(locale);
+  const accent = w.accentColor || "#C24712";
+  const title = pickLocalized(w.title, locale);
+  const gallery = w.media.filter(
+    (m: { kind: string }) => m.kind === "image" || m.kind === "after",
+  );
+  const booklets = w.media.filter((m: { kind: string }) => m.kind === "booklet");
+  const canRegister = w.status === "open";
+
+  const sessionOpts: Array<{
+    id: string;
+    label: string;
+    dateLabel: string;
+    timeLabel: string;
+    remaining: number;
+    capacity: number;
+  }> = [];
+  for (const s of w.sessions) {
+    const avail = await sessionAvailability(s.id);
+    sessionOpts.push({
+      id: s.id,
+      label:
+        pickLocalized(s.label, locale) ||
+        formatWorkshopDate(s.sessionDate, locale as Locale),
+      dateLabel: formatWorkshopDate(s.sessionDate, locale as Locale),
+      timeLabel: timeLabel(s.startTime, locale as Locale, {
+        timeTbd: t.workshops.timeTbd,
+      }),
+      remaining: avail?.remaining ?? s.capacity,
+      capacity: s.capacity,
+    });
+  }
+
+  const packageOpts = w.packages
+    .filter((p: { active: boolean }) => p.active)
+    .map(
+      (p: {
+        id: string;
+        slug: string;
+        name: unknown;
+        description: unknown;
+        priceConfirmed: boolean;
+        priceVnd: number | null;
+        adultsDefault: number;
+        childrenDefault: number;
+        treesIncluded: number;
+      }) => {
+        const bookable = Boolean(
+          p.priceConfirmed && p.priceVnd != null && p.priceVnd > 0,
+        );
+        return {
+          id: p.id,
+          slug: p.slug,
+          name: pickLocalized(p.name, locale),
+          description: pickLocalized(p.description, locale),
+          priceLabel: bookable
+            ? formatVnd(p.priceVnd!, locale as Locale)
+            : t.workshops.pricePending,
+          priceVnd: p.priceVnd || 0,
+          adultsDefault: p.adultsDefault,
+          childrenDefault: p.childrenDefault,
+          treesIncluded: p.treesIncluded,
+          bookable,
+        };
+      },
+    );
+
+  return (
+    <div>
+      <div
+        className="border-b border-forest/5"
+        style={{
+          background: `linear-gradient(165deg, ${accent}18 0%, #fff8f2 45%, #f3ebe0 100%)`,
+        }}
+      >
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 lg:grid-cols-2 lg:items-start lg:px-8">
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] bg-cream sm:aspect-[5/4]">
+            {w.coverImage ? (
+              <Image
+                src={w.coverImage}
+                alt={pickLocalized(w.coverAlt, locale) || title}
+                fill
+                priority
+                className="object-cover"
+                sizes="(max-width:1024px) 100vw, 50vw"
+              />
+            ) : null}
+          </div>
+
+          <div className="glass flex flex-col rounded-[1.5rem] p-5 sm:p-6">
+            <p className="text-[11px] tracking-[0.24em] uppercase" style={{ color: accent }}>
+              {t.workshops.kicker}
+            </p>
+            <h1 className="serif mt-2 text-3xl text-forest sm:text-4xl">{title}</h1>
+            <p className="mt-3 text-sm leading-6 text-moss">
+              {pickLocalized(w.excerpt, locale)}
+            </p>
+            {isDraft ? (
+              <p className="mt-4 rounded-xl border border-forest/15 bg-white/80 px-3 py-2 text-sm text-moss">
+                Draft — not open for public registration yet.
+              </p>
+            ) : null}
+
+            <dl className="mt-5 space-y-2 text-sm text-moss">
+              <div>
+                <dt className="text-[11px] tracking-[0.12em] uppercase opacity-70">
+                  {t.workshops.organizer}
+                </dt>
+                <dd className="text-forest">{w.organizerName}</dd>
+              </div>
+              {w.partners.length ? (
+                <div>
+                  <dt className="text-[11px] tracking-[0.12em] uppercase opacity-70">
+                    {t.workshops.partner}
+                  </dt>
+                  <dd className="flex flex-wrap items-center gap-3 text-forest">
+                    {w.partners.map(
+                      (p: {
+                        id: string;
+                        name: string;
+                        url: string;
+                        logoUrl: string;
+                      }) => (
+                      <span key={p.id} className="inline-flex items-center gap-2">
+                        {p.logoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={p.logoUrl}
+                            alt={p.name}
+                            className="h-8 w-auto object-contain"
+                          />
+                        ) : null}
+                        {p.url ? (
+                          <a href={p.url} className="underline decoration-citrus/40" target="_blank" rel="noreferrer">
+                            {p.name}
+                          </a>
+                        ) : (
+                          p.name
+                        )}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ) : null}
+              <div>
+                <dt className="text-[11px] tracking-[0.12em] uppercase opacity-70">
+                  {t.workshops.where}
+                </dt>
+                <dd className="text-forest">
+                  {cityLabel(w.citySlug, locale as Locale)}
+                  {w.venueName ? ` · ${w.venueName}` : ""}
+                  <div className="mt-1 text-moss">
+                    {w.venueAddressConfirmed && w.venueAddress
+                      ? w.venueAddress
+                      : t.workshops.addressPending}
+                  </div>
+                  {w.mapsUrl ? (
+                    <a
+                      href={w.mapsUrl}
+                      className="mt-1 inline-flex text-citrus underline"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {t.workshops.maps}
+                    </a>
+                  ) : null}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] tracking-[0.12em] uppercase opacity-70">
+                  {t.workshops.when}
+                </dt>
+                <dd className="space-y-1 text-forest">
+                  {w.sessions.map(
+                    (s: {
+                      id: string;
+                      sessionDate: Date;
+                      startTime: string | null;
+                    }) => (
+                    <div key={s.id}>
+                      {formatWorkshopDate(s.sessionDate, locale as Locale)} ·{" "}
+                      {timeLabel(s.startTime, locale as Locale, {
+                        timeTbd: t.workshops.timeTbd,
+                      })}
+                    </div>
+                  ))}
+                  <div className="text-xs text-moss">
+                    {t.workshops.capacity.replace(
+                      "{count}",
+                      String(w.sessions[0]?.capacity ?? 20),
+                    )}
+                  </div>
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-6">
+              <WorkshopRegisterForm
+                workshopId={w.id}
+                locale={locale as Locale}
+                sessions={sessionOpts}
+                packages={packageOpts}
+                canRegister={canRegister}
+                labels={{
+                  register: t.workshops.register,
+                  registrationClosed: t.workshops.registrationClosed,
+                  soldOut: t.workshops.soldOut,
+                  session: t.workshops.session,
+                  package: t.workshops.package,
+                  adults: t.workshops.adults,
+                  children: t.workshops.children,
+                  trees: t.workshops.trees,
+                  name: t.workshops.name,
+                  phone: t.workshops.phone,
+                  email: t.workshops.email,
+                  drink: t.workshops.drink,
+                  allergies: t.workshops.allergies,
+                  photoConsent: t.workshops.photoConsent,
+                  holdNote: t.workshops.holdNote,
+                  submit: t.workshops.submit,
+                  successTitle: t.workshops.successTitle,
+                  successBody: t.workshops.successBody,
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-3xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
+        {pickLocalized(w.description, locale) ? (
+          <section>
+            <h2 className="serif text-2xl text-forest">{title}</h2>
+            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-moss">
+              {pickLocalized(w.description, locale)}
+            </p>
+          </section>
+        ) : null}
+
+        {pickLocalized(w.program, locale) ? (
+          <section>
+            <h2 className="text-lg font-medium text-forest">{t.workshops.program}</h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
+              {pickLocalized(w.program, locale)}
+            </p>
+          </section>
+        ) : null}
+
+        {pickLocalized(w.whatYouGet, locale) ? (
+          <section>
+            <h2 className="text-lg font-medium text-forest">
+              {t.workshops.whatYouGet}
+            </h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
+              {pickLocalized(w.whatYouGet, locale)}
+            </p>
+          </section>
+        ) : null}
+
+        <section>
+          <h2 className="text-lg font-medium text-forest">{t.workshops.packages}</h2>
+          <ul className="mt-3 space-y-3">
+            {packageOpts.map((p: (typeof packageOpts)[number]) => (
+              <li
+                key={p.id}
+                className="rounded-2xl border border-forest/10 bg-white/70 px-4 py-3"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <strong className="text-forest">{p.name}</strong>
+                  <span className="text-sm font-semibold text-citrus">
+                    {p.priceLabel}
+                  </span>
+                </div>
+                {p.description ? (
+                  <p className="mt-1 text-sm text-moss">{p.description}</p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {w.certificateEnabled && pickLocalized(w.certificateName, locale) ? (
+          <section>
+            <h2 className="text-lg font-medium text-forest">
+              {t.workshops.certificate}
+            </h2>
+            <p className="mt-1 font-medium text-forest">
+              {pickLocalized(w.certificateName, locale)}
+            </p>
+            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
+              {pickLocalized(w.certificateDesc, locale)}
+            </p>
+          </section>
+        ) : null}
+
+        {booklets.length ? (
+          <section>
+            <h2 className="text-lg font-medium text-forest">
+              {t.workshops.booklets}
+            </h2>
+            <ul className="mt-2 space-y-2">
+              {booklets.map(
+                (b: { id: string; url: string; alt: unknown }) => (
+                <li key={b.id}>
+                  <a
+                    href={b.url}
+                    className="text-citrus underline"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {pickLocalized(b.alt, locale) || "PDF"}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {gallery.length ? (
+          <section>
+            <h2 className="text-lg font-medium text-forest">
+              {t.workshops.gallery}
+            </h2>
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {gallery.map(
+                (g: { id: string; url: string; alt: unknown }) => (
+                <div
+                  key={g.id}
+                  className="relative aspect-square overflow-hidden rounded-xl bg-cream"
+                >
+                  <Image
+                    src={g.url}
+                    alt={pickLocalized(g.alt, locale) || title}
+                    fill
+                    className="object-cover"
+                    sizes="33vw"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {pickLocalized(w.terms, locale) ? (
+          <section>
+            <h2 className="text-lg font-medium text-forest">{t.workshops.terms}</h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
+              {pickLocalized(w.terms, locale)}
+            </p>
+          </section>
+        ) : null}
+        {pickLocalized(w.cancelPolicy, locale) ? (
+          <section>
+            <h2 className="text-lg font-medium text-forest">
+              {t.workshops.cancelPolicy}
+            </h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
+              {pickLocalized(w.cancelPolicy, locale)}
+            </p>
+          </section>
+        ) : null}
+        {pickLocalized(w.paymentNotes, locale) ? (
+          <section>
+            <h2 className="text-lg font-medium text-forest">
+              {t.workshops.paymentNotes}
+            </h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
+              {pickLocalized(w.paymentNotes, locale)}
+            </p>
+          </section>
+        ) : null}
+        {pickLocalized(w.afterNotes, locale) ? (
+          <section>
+            <h2 className="text-lg font-medium text-forest">
+              {t.workshops.afterNotes}
+            </h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
+              {pickLocalized(w.afterNotes, locale)}
+            </p>
+          </section>
+        ) : null}
+
+        <p>
+          <Link
+            href={`/${locale}/workshops`}
+            className="text-[11px] tracking-[0.14em] text-citrus uppercase"
+          >
+            {t.workshops.backToList}
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}

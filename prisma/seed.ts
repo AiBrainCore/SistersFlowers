@@ -261,6 +261,19 @@ async function main() {
   } else {
     console.log("Skipped journal seed (DATABASE_URL is not Postgres)");
   }
+
+  if (dbUrl.startsWith("postgres")) {
+    const workshops = spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "scripts", "seed-workshop-christmas.mjs")],
+      { cwd: REPO_ROOT, stdio: "inherit", env: process.env },
+    );
+    if (workshops.status !== 0) {
+      throw new Error(`workshop christmas seed failed (exit ${workshops.status})`);
+    }
+  } else {
+    console.log("Skipped workshop seed (DATABASE_URL is not Postgres)");
+  }
 }
 
 main()

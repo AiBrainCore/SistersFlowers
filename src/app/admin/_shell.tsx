@@ -35,6 +35,7 @@ export async function AdminShell({
           customers: t.nav.customers,
           inquiries: t.nav.inquiries,
           journal: t.nav.journal,
+          workshops: t.nav.workshops,
           viewShop: t.nav.viewShop,
           logout: t.nav.logout,
           menu: t.nav.menu,

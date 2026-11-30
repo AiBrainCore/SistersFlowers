@@ -23,6 +23,7 @@ export type AdminNavLabels = {
   customers: string;
   inquiries: string;
   journal: string;
+  workshops: string;
   viewShop: string;
   logout: string;
   menu: string;
@@ -45,6 +46,7 @@ const LINKS: { href: string; key: keyof AdminNavLabels }[] = [
   { href: "/admin/customers", key: "customers" },
   { href: "/admin/inquiries", key: "inquiries" },
   { href: "/admin/journal", key: "journal" },
+  { href: "/admin/workshops", key: "workshops" },
 ];
 
 function linkActive(pathname: string, href: string) {
