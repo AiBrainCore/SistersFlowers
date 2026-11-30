@@ -50,6 +50,7 @@ export function LanguageSwitch({
                 key={item}
                 href={hrefFor(item)}
                 prefetch
+                scroll={false}
                 onClick={() => {
                   rememberLocale(item);
                   startTransition(() => undefined);
@@ -150,6 +151,7 @@ function LanguageDropdown({
                 aria-selected={selected}
                 href={`/${item}${rest ? `/${rest}` : ""}`}
                 prefetch
+                scroll={false}
                 onClick={() => {
                   rememberLocale(item);
                   setOpen(false);
