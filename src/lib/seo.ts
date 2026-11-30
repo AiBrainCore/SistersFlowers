@@ -165,7 +165,7 @@ export function organizationJsonLd(locale: Locale) {
         telephone: ["+84-904-985-761", "+84-327-453-536"],
         address: {
           "@type": "PostalAddress",
-          streetAddress: "53 Luong Nhu Hoc, Hoa Cuong Bac, Hai Chau",
+          streetAddress: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
           addressLocality: "Da Nang",
           addressCountry: "VN",
         },

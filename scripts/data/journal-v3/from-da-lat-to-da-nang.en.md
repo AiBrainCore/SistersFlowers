@@ -12,7 +12,7 @@ Customers already knew us as a local florist — not a catalogue of stock photos
 
 When we say Da Lat and Da Nang, we mean one language of care expressed in two climates. The same sisters’ eye for proportion. The same preference for stems that look alive, not lacquered. The same bilingual welcome — English and Vietnamese standing side by side — because guests, expats, and Vietnamese families all walk through our doors with stories that deserve clear listening.
 
-Da Nang is preparing to open at 53 Luong Nhu Hoc, Hoa Cuong Bac, Hai Chau. Until the doors swing fully, Da Lat remains the beating workshop: sourcing, designing, and delivering with the calm of a highland morning. When Da Nang opens, it will not copy Da Lat like a stencil. It will carry the same standards into a coastal calendar — birthdays by the river, hotel lobbies that want quiet elegance, congratulations that need to arrive before sunset.
+Da Nang is preparing to open at 53 Luong Nhu Hoc, Hoa Cuong, Da Nang. Until the doors swing fully, Da Lat remains the beating workshop: sourcing, designing, and delivering with the calm of a highland morning. When Da Nang opens, it will not copy Da Lat like a stencil. It will carry the same standards into a coastal calendar — birthdays by the river, hotel lobbies that want quiet elegance, congratulations that need to arrive before sunset.
 
 ## How we keep one brand without flattening place
 

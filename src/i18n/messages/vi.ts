@@ -174,7 +174,7 @@ export const vi = {
     dalatCta: "Xem Đà Lạt",
     danangName: "Đà Nẵng",
     danangStatus: "Đang mở",
-    danangNote: "53 Lương Nhữ Hộc, Hòa Cường Bắc, Hải Châu, Đà Nẵng",
+    danangNote: "53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng",
     danangCta: "Xem Đà Nẵng",
   },
   shop: {
