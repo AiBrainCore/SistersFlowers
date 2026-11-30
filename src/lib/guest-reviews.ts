@@ -148,7 +148,8 @@ export const STUDIO_GOOGLE_PROFILES: StudioGoogleProfile[] = [
     slug: "danang",
     placeId: "ChIJR3OPOi4ZQjERSv5_hslH2oQ",
     rating: 5.0,
-    reviewCount: 2,
+    // GBP badge — keep in sync with live Maps (not auto-fetched).
+    reviewCount: 6,
     mapsUrl: studioMapsUrl(studioBySlug("danang")),
     facebookUrl: studioBySlug("danang").socials.facebook,
   },
