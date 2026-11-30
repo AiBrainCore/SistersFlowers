@@ -200,6 +200,43 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
       }
     }
 
+    // Reuse shop order mail when SMTP is configured (failures must not break booking).
+    try {
+      const { notifyOrderEmails } = await import("@/lib/mail/order-notify");
+      await notifyOrderEmails({
+        locale: input.locale === "en" ? "en" : "vi",
+        reference,
+        orderId: result.order.id,
+        customerName: name,
+        phone,
+        email: input.email?.trim() || null,
+        address: workshop.venueAddress || workshop.venueName || "Workshop",
+        zone: workshop.citySlug,
+        citySlug: workshop.citySlug,
+        deliveryDate: null,
+        deliveryTime: null,
+        notes: result.order.notes,
+        fulfillment: "pickup",
+        paymentMethod: "vietqr",
+        recipientName: null,
+        recipientPhone: null,
+        cardMessage: null,
+        items: [
+          {
+            name: `Workshop · ${pkg.slug}`,
+            qty: 1,
+            price: totalVnd,
+            sku: workshop.slug,
+          },
+        ],
+        subtotal: totalVnd,
+        deliveryFee: 0,
+        deliveryTotal: 0,
+      });
+    } catch {
+      /* mail optional */
+    }
+
     return {
       ok: true as const,
       registration: result.registration,

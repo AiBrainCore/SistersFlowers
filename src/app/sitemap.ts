@@ -4,6 +4,10 @@ import { listPublishedJournalPosts } from "@/lib/journal";
 import { PRODUCT_TYPES } from "@/lib/product-types";
 import { listPublishedProducts } from "@/lib/products";
 import { siteUrl } from "@/lib/seo";
+import {
+  listPublicArchiveWorkshops,
+  listPublicUpcomingWorkshops,
+} from "@/lib/workshops/db";
 
 /** Keep sitemap fresh for Search Console without full rebuild. */
 export const revalidate = 3600;
@@ -25,6 +29,7 @@ const staticPaths: {
   { path: "/delivery", changeFrequency: "weekly", priority: 0.8 },
   { path: "/about", changeFrequency: "monthly", priority: 0.6 },
   { path: "/journal", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/workshops", changeFrequency: "weekly", priority: 0.75 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.65 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
@@ -70,10 +75,14 @@ function absoluteImage(src: string | undefined | null) {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, posts] = await Promise.all([
-    listPublishedProducts(),
-    listPublishedJournalPosts(),
-  ]);
+  const [products, posts, upcomingWorkshops, archiveWorkshops] =
+    await Promise.all([
+      listPublishedProducts(),
+      listPublishedJournalPosts(),
+      listPublicUpcomingWorkshops(),
+      listPublicArchiveWorkshops(),
+    ]);
+  const workshops = [...upcomingWorkshops, ...archiveWorkshops];
   const now = new Date();
   const pages: MetadataRoute.Sitemap = [];
 
@@ -129,6 +138,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           lastModified: post.updatedAt || now,
           changeFrequency: "monthly",
           priority: 0.65,
+        }),
+      );
+    }
+
+    for (const workshop of workshops) {
+      if (!workshop.slug) continue;
+      pages.push(
+        entry({
+          locale,
+          pathWithoutLocale: `/workshops/${workshop.slug}`,
+          lastModified: workshop.updatedAt || workshop.publishedAt || now,
+          changeFrequency: "weekly",
+          priority: 0.7,
+          images: absoluteImage(workshop.coverImage)
+            ? [absoluteImage(workshop.coverImage)!]
+            : undefined,
         }),
       );
     }
