@@ -83,5 +83,23 @@
     "coverAltEn": "Festival atmosphere of flowers and evening light in Da Lat 2026",
     "coverAltVi": "Không khí festival hoa và ánh sáng buổi tối ở Đà Lạt 2026",
     "publishedAtISO": "2026-11-14T03:00:00.000Z"
+  },
+  {
+    "slug": "rocks-flowers-da-lat-da-nang-quang-binh",
+    "kind": "story",
+    "cityScope": "both",
+    "titleEn": "Rocks, Light & Flowers: Da Lat, Da Nang, and Quảng Bình",
+    "titleVi": "Đá, ánh sáng và hoa: Đà Lạt, Đà Nẵng và Quảng Bình",
+    "excerptEn": "Limestone caves, Marble Mountains, highland cool — how real Vietnamese rock (and Kong: Skull Island) connects three places to the flowers we wrap.",
+    "excerptVi": "Hang đá vôi, Ngũ Hành Sơn, khí mát cao nguyên — đá thật Việt Nam (và Kong: Skull Island) nối ba nơi với những bó hoa chúng tôi bó.",
+    "seoTitleEn": "Da Lat, Da Nang & Quảng Bình: Rocks, Caves & Flowers | Sisters",
+    "seoTitleVi": "Đà Lạt, Đà Nẵng & Quảng Bình: Đá, hang động & hoa | Sisters",
+    "seoDescriptionEn": "True links between Quảng Bình limestone caves (Kong: Skull Island locations), Da Nang Marble Mountains, and Da Lat highland flowers — Sisters Flowers Journal.",
+    "seoDescriptionVi": "Liên hệ thật giữa hang đá vôi Quảng Bình (bối cảnh Kong: Skull Island), Ngũ Hành Sơn Đà Nẵng và hoa cao nguyên Đà Lạt — Journal Sisters Flowers.",
+    "cover": "/journal/covers/journal-rocks-da-lat-da-nang-quang-binh.jpg",
+    "coverAltEn": "Limestone cave skylight with mossed rocks, underground water, and jungle light in central Vietnam karst country",
+    "coverAltVi": "Giếng trời hang đá vôi với tảng đá phủ rêu, nước ngầm và ánh sáng rừng — địa hình karst miền Trung Việt Nam",
+    "publishedAtISO": "2026-11-30T02:30:00.000Z",
+    "sortOrder": 0
   }
 ]
