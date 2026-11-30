@@ -18,6 +18,7 @@ import {
   averageFromSums,
   engagementFromProduct,
   getVisitorVote,
+  getVisitorVotesMap,
   readVisitorKey,
 } from "@/lib/product-votes";
 
@@ -89,6 +90,10 @@ export default async function ProductPage({
     listActiveAddons(),
     product.id ? getVisitorVote(product.id, visitorKey) : Promise.resolve(null),
   ]);
+  const relatedVotes = await getVisitorVotesMap(
+    others.map((p) => p.id).filter(Boolean) as string[],
+    visitorKey,
+  );
 
   const pageUrl = siteUrl(`/${locale}/shop/${slug}`);
   const ratingAverage = averageFromSums(
@@ -219,6 +224,7 @@ export default async function ProductPage({
                 locale={locale}
                 citySlug={activeCity.slug}
                 dictionary={t}
+                myVote={item.id ? relatedVotes.get(item.id) ?? null : null}
               />
             ))}
           </div>

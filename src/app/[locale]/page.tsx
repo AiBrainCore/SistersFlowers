@@ -7,6 +7,10 @@ import { getStorefrontDictionary } from "@/lib/storefront";
 import { listShopCatalogPage } from "@/lib/products";
 import { listActiveCategories } from "@/lib/categories";
 import { prisma } from "@/lib/db";
+import {
+  getVisitorVotesMap,
+  readVisitorKey,
+} from "@/lib/product-votes";
 import { ProductCard } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
 import { ImmersiveHero } from "@/components/immersive-hero";
@@ -68,6 +72,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   ]);
 
   const featured = catalog.items.slice(0, 8);
+  const visitorKey = await readVisitorKey();
+  const voteByProduct = await getVisitorVotesMap(
+    featured.map((p) => p.id).filter(Boolean) as string[],
+    visitorKey,
+  );
   const heroOk = new Set(heroPublished.map((row) => row.slug));
 
   const heroBouquets: HeroBouquetItem[] = HERO_BOUQUETS.map((entry) => ({
@@ -185,6 +194,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               locale={locale}
               citySlug={activeCity.slug}
               dictionary={t}
+              myVote={product.id ? voteByProduct.get(product.id) ?? null : null}
             />
           ))}
         </div>

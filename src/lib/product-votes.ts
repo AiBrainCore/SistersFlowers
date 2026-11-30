@@ -152,3 +152,23 @@ export async function getVisitorVote(productId: string, visitorKey: string | nul
     select: { liked: true, stars: true },
   });
 }
+
+/** Batch visitor votes for catalog cards (one query). */
+export async function getVisitorVotesMap(
+  productIds: string[],
+  visitorKey: string | null,
+): Promise<Map<string, { liked: boolean; stars: number | null }>> {
+  const map = new Map<string, { liked: boolean; stars: number | null }>();
+  if (!visitorKey || productIds.length === 0) return map;
+  const rows = await prisma.productVote.findMany({
+    where: {
+      visitorKey,
+      productId: { in: productIds },
+    },
+    select: { productId: true, liked: true, stars: true },
+  });
+  for (const row of rows) {
+    map.set(row.productId, { liked: row.liked, stars: row.stars });
+  }
+  return map;
+}

@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import {
@@ -12,9 +12,16 @@ import { SHOP_CATALOG_TAG } from "@/lib/shop-cache";
 
 export const dynamic = "force-dynamic";
 
-function cookieHeader(visitorKey: string) {
+function voteCookieOptions() {
   const maxAge = 60 * 60 * 24 * 400;
-  return `${VOTE_COOKIE}=${visitorKey}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+  return {
+    path: "/",
+    maxAge,
+    sameSite: "lax" as const,
+    // Production is HTTPS (nginx). Local `next dev` stays non-Secure so cookies stick on http://localhost.
+    secure: process.env.NODE_ENV === "production",
+    httpOnly: true,
+  };
 }
 
 export async function POST(request: Request) {
@@ -72,8 +79,16 @@ export async function POST(request: Request) {
             stars: Number(body.stars),
           });
 
-    revalidateTag(SHOP_CATALOG_TAG, "max");
-    revalidateTag(`product:${product.slug}`, "max");
+    // Votes must show on the next refresh — do not serve stale catalog/product
+    // caches (`max` = stale-while-revalidate for up to a year).
+    revalidateTag(SHOP_CATALOG_TAG, { expire: 0 });
+    revalidateTag(`product:${product.slug}`, { expire: 0 });
+    revalidatePath(`/en/shop/${product.slug}`);
+    revalidatePath(`/vi/shop/${product.slug}`);
+    revalidatePath(`/en`);
+    revalidatePath(`/vi`);
+    revalidatePath(`/en/shop`);
+    revalidatePath(`/vi/shop`);
 
     const res = NextResponse.json({
       ok: true,
@@ -86,7 +101,7 @@ export async function POST(request: Request) {
       myStars: result.myStars,
     });
     if (setCookie) {
-      res.headers.set("Set-Cookie", cookieHeader(visitorKey));
+      res.cookies.set(VOTE_COOKIE, visitorKey, voteCookieOptions());
     }
     return res;
   } catch (error) {

@@ -19,6 +19,7 @@ export function ProductCard({
   citySlug,
   priority = false,
   dictionary,
+  myVote = null,
 }: {
   product: Product;
   locale: Locale;
@@ -26,6 +27,8 @@ export function ProductCard({
   /** First-row cards — improves LCP on shop. */
   priority?: boolean;
   dictionary?: Dictionary;
+  /** Visitor's saved like/stars for this product (from sf_vote cookie). */
+  myVote?: { liked: boolean; stars: number | null } | null;
 }) {
   const usesLadder = productUsesSizeLadder(product.productType);
   const from = usesLadder && hasAnySizePrice(product.sizePrices);
@@ -90,7 +93,7 @@ export function ProductCard({
               slug={product.slug}
               locale={locale}
               compact
-              initial={engagementFromProduct(product)}
+              initial={engagementFromProduct(product, myVote)}
               labels={{
                 rate: dictionary.product.rate,
                 ratings: dictionary.product.ratings,

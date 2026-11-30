@@ -35,8 +35,25 @@ export function ProductEngagementBar({
   const [flash, setFlash] = useState(false);
 
   // Keep public counts in sync when RSC refreshes / navigation reuses the client.
+  // Prefer the richer of client vs server so a stale RSC payload cannot wipe a
+  // vote the guest just cast (before cache catch-up).
   useEffect(() => {
-    setState(initial);
+    setState((prev) => {
+      const ratingCount = Math.max(prev.ratingCount, initial.ratingCount);
+      const preferInitialAvg =
+        initial.ratingAverage != null &&
+        (prev.ratingAverage == null ||
+          initial.ratingCount >= prev.ratingCount);
+      return {
+        likeCount: Math.max(prev.likeCount, initial.likeCount),
+        ratingCount,
+        ratingAverage: preferInitialAvg
+          ? initial.ratingAverage
+          : (prev.ratingAverage ?? initial.ratingAverage),
+        liked: initial.liked || prev.liked,
+        myStars: initial.myStars ?? prev.myStars,
+      };
+    });
   }, [
     initial.likeCount,
     initial.ratingCount,
@@ -50,6 +67,7 @@ export function ProductEngagementBar({
       try {
         const res = await fetch("/api/products/vote", {
           method: "POST",
+          credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             productId,
