@@ -20,7 +20,7 @@ export function SalePrice({
   size?: "sm" | "md" | "lg";
 }) {
   const sale = isOnSale(price, compareAt);
-  // Catalog cards use md — keep price louder than SKU / love row.
+  // Catalog cards use md — keep price louder than SKU / star row.
   const priceClass =
     size === "lg"
       ? "serif text-3xl sm:text-4xl"

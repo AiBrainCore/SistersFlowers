@@ -106,8 +106,6 @@ export default async function ProductPage({
     ratingCount: product.ratingCount ?? 0,
   });
   const engagementLabels = {
-    love: t.product.love,
-    loved: t.product.loved,
     rate: t.product.rate,
     ratings: t.product.ratings,
     thanks: t.product.thanks,
