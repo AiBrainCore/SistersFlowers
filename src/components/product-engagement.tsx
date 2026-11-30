@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import type { Locale } from "@/i18n/config";
 import type { ProductEngagement } from "@/lib/product-votes";
 
@@ -31,6 +31,17 @@ export function ProductEngagementBar({
   const [state, setState] = useState(initial);
   const [pending, startTransition] = useTransition();
   const [flash, setFlash] = useState(false);
+
+  // Keep public counts in sync when RSC refreshes / navigation reuses the client.
+  useEffect(() => {
+    setState(initial);
+  }, [
+    initial.likeCount,
+    initial.ratingCount,
+    initial.ratingAverage,
+    initial.liked,
+    initial.myStars,
+  ]);
 
   function vote(action: "like" | "rate", stars?: number) {
     startTransition(async () => {

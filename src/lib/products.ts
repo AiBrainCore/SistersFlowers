@@ -334,6 +334,9 @@ const shopCardSelect = (citySlug?: string) =>
     tagEn: true,
     tagVi: true,
     published: true,
+    likeCount: true,
+    ratingSum: true,
+    ratingCount: true,
     sortOrder: true,
     createdAt: true,
     cityStock: {
@@ -394,7 +397,7 @@ export type ShopCatalogPage = {
 
 function shopCatalogCacheKey(query: CatalogQuery, kind: "page" | "count") {
   return [
-    "shop-catalog-v2",
+    "shop-catalog-v3",
     kind,
     query.citySlug || "",
     query.cityId || "",
@@ -668,7 +671,7 @@ export const getProductBySlug = cache(async function getProductBySlug(
   const draft = opts?.includeDraft ? "1" : "0";
   return unstable_cache(
     () => getProductBySlugUncached(slug, opts),
-    ["product-by-slug-v1", slug, cityId, citySlug, draft],
+    ["product-by-slug-v2", slug, cityId, citySlug, draft],
     { revalidate: 60, tags: [SHOP_CATALOG_TAG, `product:${slug}`] },
   )();
 });
@@ -735,7 +738,7 @@ export async function listRelatedProducts(input: {
       return rows.map((row) => toShopCardProduct(row, citySlug || undefined));
     },
     [
-      "related-products-v1",
+      "related-products-v2",
       input.excludeSlug,
       type,
       cityId,
