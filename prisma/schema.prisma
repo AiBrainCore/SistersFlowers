@@ -902,3 +902,16 @@ model WorkshopRegistration {
   @@index([orderId])
   @@index([reference])
 }
+
+/// Daily Google review snapshot (filled by OpenAI web-search cron — not Places API).
+model GooglePlaceSnapshot {
+  /// "dalat" | "danang"
+  id          String   @id
+  placeId     String
+  rating      Float?
+  reviewCount Int?
+  /// Cached 5★ quotes: GuestReview-shaped JSON array
+  reviewsJson Json     @default("[]")
+  syncedAt    DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

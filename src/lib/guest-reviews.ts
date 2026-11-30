@@ -148,7 +148,8 @@ export const STUDIO_GOOGLE_PROFILES: StudioGoogleProfile[] = [
     slug: "danang",
     placeId: "ChIJR3OPOi4ZQjERSv5_hslH2oQ",
     rating: 5.0,
-    reviewCount: 2,
+    // Fallback until daily OpenAI sync writes GooglePlaceSnapshot.
+    reviewCount: 6,
     mapsUrl: studioMapsUrl(studioBySlug("danang")),
     facebookUrl: studioBySlug("danang").socials.facebook,
   },
@@ -182,8 +183,9 @@ export function studioGoogleWriteReviewUrl(profile: StudioGoogleProfile) {
 export function pickGuestReviews(
   count = 3,
   dayKey = utcDayKey(new Date()),
+  poolIn: GuestReview[] = GUEST_REVIEW_POOL,
 ): GuestReview[] {
-  const pool = GUEST_REVIEW_POOL.filter((r) => r.stars === 5);
+  const pool = poolIn.filter((r) => r.stars === 5);
   if (pool.length <= count) return pool.slice();
 
   const order = seededOrder(pool.length, dayKey);
