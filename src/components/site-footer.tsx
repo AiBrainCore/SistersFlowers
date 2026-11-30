@@ -38,6 +38,7 @@ export function SiteFooter({
     { href: `/${locale}/account`, label: nav.account },
     { href: `/${locale}/about`, label: nav.about },
     { href: `/${locale}/journal`, label: nav.journal },
+    { href: `/${locale}/workshops`, label: nav.workshops },
     { href: `/${locale}/contact`, label: nav.contact },
   ];
 
