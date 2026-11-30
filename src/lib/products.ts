@@ -757,6 +757,31 @@ export async function getProductById(id: string): Promise<Product | null> {
   return row ? toProduct(row) : null;
 }
 
+/** Product-type chips with at least one published item (city stock respected). */
+export async function listProductTypesWithStock(
+  cityId?: string,
+): Promise<string[]> {
+  const rows = await prisma.product.groupBy({
+    by: ["productType"],
+    where: {
+      published: true,
+      ...(cityId
+        ? {
+            NOT: {
+              cityStock: {
+                some: { cityId, available: false },
+              },
+            },
+          }
+        : {}),
+    },
+    _count: { _all: true },
+  });
+  return rows
+    .filter((row) => row._count._all > 0)
+    .map((row) => row.productType);
+}
+
 export function slugify(input: string) {
   return input
     .normalize("NFD")
