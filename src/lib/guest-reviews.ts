@@ -117,6 +117,35 @@ export const GUEST_REVIEW_POOL: GuestReview[] = [
     source: "google",
     studio: "danang",
   },
+  {
+    id: "google-danang-kieu-oanh",
+    quote:
+      "Mình mua từ cs1 ở Đà Lạt, nay mở ở Đà Nẵng gần nhà chắc chắn sẽ ủng hộ dài dài",
+    name: "Kiều Oanh",
+    meta: "Đà Nẵng",
+    stars: 5,
+    source: "google",
+    studio: "danang",
+  },
+  {
+    id: "google-danang-tram",
+    quote:
+      "Hoa ở shop rất xinh, giá lại mềm, có gu thẩm mỹ lắm, mình rất thích, nhất định sẽ ủng hộ shop",
+    name: "Trâm",
+    meta: "Đà Nẵng",
+    stars: 5,
+    source: "google",
+    studio: "danang",
+  },
+  {
+    id: "google-danang-tham",
+    quote: "Shop này trang trí cây thông tươi xinh và thơm lắm nè",
+    name: "Thắm",
+    meta: "Đà Nẵng",
+    stars: 5,
+    source: "google",
+    studio: "danang",
+  },
 ];
 
 function studioBySlug(slug: "dalat" | "danang") {
