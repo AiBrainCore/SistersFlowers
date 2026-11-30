@@ -33,9 +33,14 @@ const STYLE_OPTIONS: CatalogStyle[] = [
   "ribbon",
   "wrapped",
 ];
-const TYPE_CHIPS = PRODUCT_TYPES.filter((t) =>
-  ["bouquet", "flower-basket", "stand-congrats"].includes(t.slug),
-);
+/** Fallback if the page does not pass stock-aware types. */
+const DEFAULT_TYPE_CHIP_SLUGS = [
+  "bouquet",
+  "flower-basket",
+  "stand-congrats",
+  "stand-tray",
+  "stand-funeral",
+] as const;
 const ACCENT_OPTIONS = [
   { id: "blush", swatch: "#f0d5d2" },
   { id: "rose", swatch: "#9b3d45" },
@@ -139,6 +144,7 @@ export function CatalogFilters({
   colorAttrs = [],
   initial,
   resultCount,
+  productTypeSlugs,
   children,
 }: {
   locale: Locale;
@@ -152,10 +158,21 @@ export function CatalogFilters({
   leadingToolbar?: ReactNode;
   /** When false, type chips are omitted (rare). Default true. */
   showTypeChips?: boolean;
+  /** Published types with stock — empty types stay hidden. */
+  productTypeSlugs?: string[];
   children?: ReactNode;
 }) {
   const router = useRouter();
   const t = dictionary.shop;
+  const typeChips = useMemo(() => {
+    const allow = new Set(
+      (productTypeSlugs?.length
+        ? productTypeSlugs
+        : DEFAULT_TYPE_CHIP_SLUGS
+      ).map((s) => s),
+    );
+    return PRODUCT_TYPES.filter((row) => allow.has(row.slug));
+  }, [productTypeSlugs]);
   const [panelOpen, setPanelOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(() => draftFromQuery(initial));
   const [previewCount, setPreviewCount] = useState(resultCount);
@@ -572,7 +589,7 @@ export function CatalogFilters({
         >
           {t.typeAll}
         </button>
-        {TYPE_CHIPS.map((row) => {
+        {typeChips.map((row) => {
           const on = initial.productType === row.slug;
           return (
             <button
@@ -684,12 +701,12 @@ export function CatalogFilters({
               {initial.productType ? (
                 <ActiveChip
                   label={
-                    TYPE_CHIPS.find((r) => r.slug === initial.productType)
+                    typeChips.find((r) => r.slug === initial.productType)
                       ? locale === "vi"
-                        ? TYPE_CHIPS.find(
+                        ? typeChips.find(
                             (r) => r.slug === initial.productType,
                           )!.nameVi
-                        : TYPE_CHIPS.find(
+                        : typeChips.find(
                             (r) => r.slug === initial.productType,
                           )!.nameEn
                       : initial.productType

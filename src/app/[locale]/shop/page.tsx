@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
 import {
+  listProductTypesWithStock,
   listShopCatalogPage,
   parseCatalogSearchParams,
 } from "@/lib/products";
@@ -86,12 +87,14 @@ export default async function ShopPage({
     citySlug: activeCity.slug,
   };
 
-  const [catalog, categories, flowerAttrs, colorAttrs] = await Promise.all([
-    listShopCatalogPage(catalogQuery),
-    listActiveCategories(),
-    listAttributesForFilterChips("flower"),
-    listAttributesForFilterChips("color"),
-  ]);
+  const [catalog, categories, flowerAttrs, colorAttrs, productTypeSlugs] =
+    await Promise.all([
+      listShopCatalogPage(catalogQuery),
+      listActiveCategories(),
+      listAttributesForFilterChips("flower"),
+      listAttributesForFilterChips("color"),
+      listProductTypesWithStock(activeCity.id),
+    ]);
 
   const { items: products, page, totalPages, total } = catalog;
 
@@ -117,6 +120,7 @@ export default async function ShopPage({
           colorAttrs={colorAttrs}
           initial={query}
           resultCount={total}
+          productTypeSlugs={productTypeSlugs}
           leadingToolbar={
             <DeliveryCityBar locale={locale} dictionary={t} />
           }
