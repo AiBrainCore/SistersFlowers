@@ -18,3 +18,5 @@ Seats = adults + children (physical headcount). Holds expire after 15 minutes if
 ## Payments
 
 Registration creates a shop `Order` (`source=workshop`) and attempts VietQR `PaymentIntent` when a live payment account is configured. Staff “Confirm paid” advances the linked `WorkshopRegistration` to `confirmed`.
+
+<!-- rebuild nudge 202611301204 -->
