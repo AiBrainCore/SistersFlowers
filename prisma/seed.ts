@@ -247,13 +247,19 @@ async function main() {
   console.log("Ensured occasion category links");
 
   // Bilingual Journal posts (covers under public/journal/covers).
-  const journal = spawnSync(
-    process.execPath,
-    [path.join(REPO_ROOT, "scripts", "seed-journal-v3.mjs")],
-    { cwd: REPO_ROOT, stdio: "inherit", env: process.env },
-  );
-  if (journal.status !== 0) {
-    throw new Error(`journal seed-v3 failed (exit ${journal.status})`);
+  // Skip on local SQLite / missing URL so product seed still works offline.
+  const dbUrl = process.env.DATABASE_URL || "";
+  if (dbUrl.startsWith("postgres")) {
+    const journal = spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "scripts", "seed-journal-v3.mjs")],
+      { cwd: REPO_ROOT, stdio: "inherit", env: process.env },
+    );
+    if (journal.status !== 0) {
+      throw new Error(`journal seed-v3 failed (exit ${journal.status})`);
+    }
+  } else {
+    console.log("Skipped journal seed (DATABASE_URL is not Postgres)");
   }
 }
 
