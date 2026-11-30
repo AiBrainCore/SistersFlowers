@@ -1,6 +1,6 @@
 /**
- * One-shot repair: accidental 4★ on SF-0018 → 5★, then recompute denormalized totals.
- * Safe to re-run (no-op when no 4★ votes remain).
+ * Studio repair for SF-0018: bump every guest star vote to 5★, then recompute.
+ * Safe to re-run (no-op when all rated votes are already 5).
  */
 import { PrismaClient } from "@prisma/client";
 
@@ -32,25 +32,23 @@ async function main() {
     select: { id: true, stars: true, visitorKey: true },
     orderBy: { updatedAt: "desc" },
   });
-  const fours = votes.filter((v) => v.stars === 4);
+  const low = votes.filter((v) => (v.stars ?? 0) < 5);
   console.log(
     `SF-0018 ${product.sku || product.slug}: denorm ${product.ratingSum}/${product.ratingCount}, votes=[${votes.map((v) => v.stars).join(",")}]`,
   );
 
-  if (fours.length === 0) {
-    // Still recompute in case denormalized fields drifted from vote rows.
-    await recompute(product.id);
-    console.log("No 4★ votes — recomputed only");
-    return;
+  if (low.length > 0) {
+    const result = await prisma.productVote.updateMany({
+      where: {
+        productId: product.id,
+        stars: { not: null, lt: 5 },
+      },
+      data: { stars: 5 },
+    });
+    console.log(`Bumped ${result.count} vote(s) to 5★`);
+  } else {
+    console.log("All rated votes already 5★");
   }
-
-  // Guest asked to treat the accidental 4 as a 5 (typically the latest 4★).
-  const target = fours[0];
-  await prisma.productVote.update({
-    where: { id: target.id },
-    data: { stars: 5 },
-  });
-  console.log(`Updated vote ${target.id} (visitor ${target.visitorKey.slice(0, 8)}…) 4 → 5`);
 
   await recompute(product.id);
 }

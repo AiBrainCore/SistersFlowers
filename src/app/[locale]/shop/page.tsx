@@ -14,6 +14,10 @@ import { CatalogFilters } from "@/components/catalog-filters";
 import { CatalogPagination } from "@/components/catalog-pagination";
 import { DeliveryCityBar } from "@/components/delivery-city-bar";
 import { buildPageMetadata } from "@/lib/seo";
+import {
+  getVisitorVotesMap,
+  readVisitorKey,
+} from "@/lib/product-votes";
 
 export const dynamic = "force-dynamic";
 
@@ -97,6 +101,11 @@ export default async function ShopPage({
     ]);
 
   const { items: products, page, totalPages, total } = catalog;
+  const visitorKey = await readVisitorKey();
+  const voteByProduct = await getVisitorVotesMap(
+    products.map((p) => p.id).filter(Boolean) as string[],
+    visitorKey,
+  );
 
   return (
     <div className="relative overflow-hidden">
@@ -139,6 +148,9 @@ export default async function ShopPage({
                     citySlug={activeCity.slug}
                     priority={index < 4}
                     dictionary={t}
+                    myVote={
+                      product.id ? voteByProduct.get(product.id) ?? null : null
+                    }
                   />
                 ))}
               </div>
