@@ -76,6 +76,16 @@ export async function markIntentPaidAndAdvance(input: {
 
   await prisma.$transaction(ops);
 
+  // Workshop registrations linked to this order become confirmed seats.
+  try {
+    const { confirmRegistrationFromOrder } = await import(
+      "@/lib/workshops/register"
+    );
+    await confirmRegistrationFromOrder(intent.orderId);
+  } catch {
+    /* non-workshop orders ignore */
+  }
+
   const updated = await prisma.paymentIntent.findUniqueOrThrow({
     where: { id: intent.id },
   });
