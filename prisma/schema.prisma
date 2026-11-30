@@ -902,3 +902,16 @@ model WorkshopRegistration {
   @@index([orderId])
   @@index([reference])
 }
+
+/// Daily snapshot of a studio Google Business Profile (Places API, ~1 fetch/day).
+model GooglePlaceSnapshot {
+  /// "dalat" | "danang"
+  id          String   @id
+  placeId     String
+  rating      Float?
+  reviewCount Int?
+  /// Cached 5★ quotes: [{ id, quote, name, meta, stars, source, studio }]
+  reviewsJson Json     @default("[]")
+  syncedAt    DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
