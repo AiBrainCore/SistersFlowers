@@ -2,7 +2,17 @@
 
 Admin: `/admin/workshops`  
 Public: `/[locale]/workshops` and `/[locale]/workshops/[slug]`  
-First event slug (QR): `christmas-in-bloom-2026` → `https://sistersflowers.vn/en/workshops/christmas-in-bloom-2026`
+First event slug (QR / hotel booklet): `christmas-in-bloom-2026`  
+→ VI `https://sistersflowers.vn/vi/workshops/christmas-in-bloom-2026`  
+→ EN `https://sistersflowers.vn/en/workshops/christmas-in-bloom-2026`
+
+Banner assets: `public/workshops/christmas-in-bloom-2026/` (workshop + studio sides).
+
+Seed / refresh content + customer prices (no partner cost secrets):
+
+```bash
+node scripts/seed-workshop-christmas.mjs
+```
 
 ## Status
 
