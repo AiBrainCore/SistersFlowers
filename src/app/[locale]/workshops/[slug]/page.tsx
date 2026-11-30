@@ -27,11 +27,13 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
   const found = await getWorkshopBySlug(slug);
-  if (!found || !assertPublicWorkshop(found.workshop.status)) {
-    // Drafts: noindex metadata empty — still allow admin preview? keep private
-    if (found?.workshop.status === "draft") {
-      return { title: "Workshop draft" };
-    }
+  if (!found) return {};
+  // Draft QR landing still needs real SEO once content is ready.
+  if (
+    !assertPublicWorkshop(found.workshop.status) &&
+    found.workshop.status !== "draft" &&
+    found.workshop.status !== "hidden"
+  ) {
     return {};
   }
   const w = found.workshop;
@@ -85,9 +87,8 @@ export default async function WorkshopDetailPage({
   const { dictionary: t } = await getStorefrontDictionary(locale);
   const accent = w.accentColor || "#C24712";
   const title = pickLocalized(w.title, locale);
-  const gallery = w.media.filter(
-    (m: { kind: string }) => m.kind === "image" || m.kind === "after",
-  );
+  const banners = w.media.filter((m: { kind: string }) => m.kind === "image");
+  const afterPhotos = w.media.filter((m: { kind: string }) => m.kind === "after");
   const booklets = w.media.filter((m: { kind: string }) => m.kind === "booklet");
   const canRegister = w.status === "open";
 
@@ -123,6 +124,7 @@ export default async function WorkshopDetailPage({
         slug: string;
         name: unknown;
         description: unknown;
+        extrasNote?: unknown;
         priceConfirmed: boolean;
         priceVnd: number | null;
         adultsDefault: number;
@@ -137,6 +139,7 @@ export default async function WorkshopDetailPage({
           slug: p.slug,
           name: pickLocalized(p.name, locale),
           description: pickLocalized(p.description, locale),
+          extrasNote: pickLocalized(p.extrasNote, locale),
           priceLabel: bookable
             ? formatVnd(p.priceVnd!, locale as Locale)
             : t.workshops.pricePending,
@@ -148,6 +151,10 @@ export default async function WorkshopDetailPage({
         };
       },
     );
+
+  const extrasLines = packageOpts
+    .map((p: (typeof packageOpts)[number]) => p.extrasNote)
+    .filter(Boolean);
 
   return (
     <div>
@@ -312,6 +319,47 @@ export default async function WorkshopDetailPage({
       </div>
 
       <div className="mx-auto max-w-3xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
+        {banners.length ? (
+          <section>
+            <h2 className="text-lg font-medium text-forest">
+              {t.workshops.banners}
+            </h2>
+            <p className="mt-1 text-sm text-moss">{t.workshops.bannersHint}</p>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {banners.map(
+                (b: { id: string; url: string; alt: unknown }, i: number) => {
+                  const pdf = booklets[i];
+                  return (
+                    <figure key={b.id} className="overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-[0_10px_28px_rgba(44,41,38,0.06)]">
+                      <div className="relative aspect-[7/10] w-full bg-cream">
+                        <Image
+                          src={b.url}
+                          alt={pickLocalized(b.alt, locale) || title}
+                          fill
+                          className="object-cover object-top"
+                          sizes="(max-width:640px) 100vw, 40vw"
+                        />
+                      </div>
+                      {pdf ? (
+                        <figcaption className="border-t border-forest/5 px-3 py-2 text-center">
+                          <a
+                            href={pdf.url}
+                            className="text-[11px] tracking-[0.12em] text-citrus uppercase"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {t.workshops.downloadPdf}
+                          </a>
+                        </figcaption>
+                      ) : null}
+                    </figure>
+                  );
+                },
+              )}
+            </div>
+          </section>
+        ) : null}
+
         {pickLocalized(w.description, locale) ? (
           <section>
             <h2 className="serif text-2xl text-forest">{title}</h2>
@@ -321,22 +369,11 @@ export default async function WorkshopDetailPage({
           </section>
         ) : null}
 
-        {pickLocalized(w.program, locale) ? (
+        {pickLocalized(w.terms, locale) ? (
           <section>
-            <h2 className="text-lg font-medium text-forest">{t.workshops.program}</h2>
+            <h2 className="text-lg font-medium text-forest">{t.workshops.howTo}</h2>
             <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
-              {pickLocalized(w.program, locale)}
-            </p>
-          </section>
-        ) : null}
-
-        {pickLocalized(w.whatYouGet, locale) ? (
-          <section>
-            <h2 className="text-lg font-medium text-forest">
-              {t.workshops.whatYouGet}
-            </h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
-              {pickLocalized(w.whatYouGet, locale)}
+              {pickLocalized(w.terms, locale)}
             </p>
           </section>
         ) : null}
@@ -361,7 +398,37 @@ export default async function WorkshopDetailPage({
               </li>
             ))}
           </ul>
+          {extrasLines.length ? (
+            <div className="mt-4 rounded-2xl border border-citrus/20 bg-citrus/5 px-4 py-3">
+              <p className="text-[11px] tracking-[0.14em] text-citrus uppercase">
+                {t.workshops.extras}
+              </p>
+              <p className="mt-1 whitespace-pre-line text-sm leading-6 text-moss">
+                {extrasLines[0]}
+              </p>
+            </div>
+          ) : null}
         </section>
+
+        {pickLocalized(w.whatYouGet, locale) ? (
+          <section>
+            <h2 className="text-lg font-medium text-forest">
+              {t.workshops.whatYouGet}
+            </h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
+              {pickLocalized(w.whatYouGet, locale)}
+            </p>
+          </section>
+        ) : null}
+
+        {pickLocalized(w.program, locale) ? (
+          <section>
+            <h2 className="text-lg font-medium text-forest">{t.workshops.program}</h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
+              {pickLocalized(w.program, locale)}
+            </p>
+          </section>
+        ) : null}
 
         {w.certificateEnabled && pickLocalized(w.certificateName, locale) ? (
           <section>
@@ -377,36 +444,13 @@ export default async function WorkshopDetailPage({
           </section>
         ) : null}
 
-        {booklets.length ? (
-          <section>
-            <h2 className="text-lg font-medium text-forest">
-              {t.workshops.booklets}
-            </h2>
-            <ul className="mt-2 space-y-2">
-              {booklets.map(
-                (b: { id: string; url: string; alt: unknown }) => (
-                <li key={b.id}>
-                  <a
-                    href={b.url}
-                    className="text-citrus underline"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {pickLocalized(b.alt, locale) || "PDF"}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {gallery.length ? (
-          <section>
-            <h2 className="text-lg font-medium text-forest">
-              {t.workshops.gallery}
-            </h2>
+        <section>
+          <h2 className="text-lg font-medium text-forest">
+            {t.workshops.gallery}
+          </h2>
+          {afterPhotos.length ? (
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {gallery.map(
+              {afterPhotos.map(
                 (g: { id: string; url: string; alt: unknown }) => (
                 <div
                   key={g.id}
@@ -422,17 +466,12 @@ export default async function WorkshopDetailPage({
                 </div>
               ))}
             </div>
-          </section>
-        ) : null}
-
-        {pickLocalized(w.terms, locale) ? (
-          <section>
-            <h2 className="text-lg font-medium text-forest">{t.workshops.terms}</h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
-              {pickLocalized(w.terms, locale)}
+          ) : (
+            <p className="mt-2 rounded-2xl border border-dashed border-forest/15 bg-cream/50 px-4 py-6 text-center text-sm text-moss">
+              {t.workshops.photosSoon}
             </p>
-          </section>
-        ) : null}
+          )}
+        </section>
         {pickLocalized(w.cancelPolicy, locale) ? (
           <section>
             <h2 className="text-lg font-medium text-forest">
