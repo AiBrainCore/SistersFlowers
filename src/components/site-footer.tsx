@@ -6,7 +6,6 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { BRAND } from "@/lib/brand";
 import { LEGAL_SELLER, sellerLegalName } from "@/lib/legal-seller";
 import { SellerDisclosure } from "@/components/seller-disclosure";
-import { FooterZaloLink } from "@/components/footer-zalo-link";
 
 const BRAND_SINCE = 2020;
 
@@ -33,7 +32,6 @@ export function SiteFooter({
     { href: `/${locale}/delivery`, label: nav.delivery },
   ];
 
-  // Account first; Zalo (city-aware) rendered separately below.
   const studioLinks = [
     { href: `/${locale}/account`, label: nav.account },
     { href: `/${locale}/about`, label: nav.about },
@@ -47,7 +45,6 @@ export function SiteFooter({
     { href: `/${locale}/privacy`, label: nav.privacy },
     { href: `/${locale}/payment-policy`, label: nav.paymentPolicy },
     { href: `/${locale}/return-policy`, label: nav.returnPolicy },
-    { href: `/${locale}/delivery`, label: nav.delivery },
     { href: `/${locale}/contact`, label: t.legalContact },
   ];
 
@@ -106,7 +103,6 @@ export function SiteFooter({
                 {item.label}
               </FooterLink>
             ))}
-            <FooterZaloLink zaloLabel={dictionary.contact.zalo} />
           </FooterColumn>
 
           <FooterColumn title={t.colLegal}>
