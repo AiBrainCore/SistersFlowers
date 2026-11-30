@@ -271,6 +271,16 @@ async function main() {
     if (workshops.status !== 0) {
       throw new Error(`workshop christmas seed failed (exit ${workshops.status})`);
     }
+
+    // Repair accidental 4★ on SF-0018 (guest meant 5) + recompute denorm totals.
+    const ratingFix = spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "scripts", "fix-sf0018-rating.mjs")],
+      { cwd: REPO_ROOT, stdio: "inherit", env: process.env },
+    );
+    if (ratingFix.status !== 0) {
+      throw new Error(`SF-0018 rating repair failed (exit ${ratingFix.status})`);
+    }
   } else {
     console.log("Skipped workshop seed (DATABASE_URL is not Postgres)");
   }

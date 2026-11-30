@@ -11,9 +11,11 @@ export type ProductEngagement = {
   myStars: number | null;
 };
 
+/** Average rounded UP to one decimal (4.75 → 4.8, 4.01 → 4.1). */
 export function averageFromSums(ratingSum: number, ratingCount: number) {
   if (ratingCount <= 0) return null;
-  return Math.round((ratingSum / ratingCount) * 10) / 10;
+  // Subtract a tiny epsilon so exact tenths (e.g. 4.0) stay put under Math.ceil.
+  return Math.ceil((ratingSum / ratingCount) * 10 - 1e-9) / 10;
 }
 
 export function engagementFromProduct(
