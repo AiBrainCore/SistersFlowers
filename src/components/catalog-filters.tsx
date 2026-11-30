@@ -571,7 +571,7 @@ export function CatalogFilters({
     );
   };
 
-  const typeChips =
+  const typeChipsBar =
     showTypeChips ? (
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <button
@@ -619,12 +619,12 @@ export function CatalogFilters({
 
   return (
     <div className="mt-3 space-y-3">
-      {leadingToolbar || typeChips ? (
+      {leadingToolbar || typeChipsBar ? (
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
           {leadingToolbar ? (
             <div className="min-w-0 shrink-0">{leadingToolbar}</div>
           ) : null}
-          {typeChips}
+          {typeChipsBar}
         </div>
       ) : null}
 
