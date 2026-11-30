@@ -94,10 +94,16 @@ function resolveLinks(md, locale) {
   const catalog = `/${locale}/shop`;
   const occasions = `/${locale}/shop`;
   const custom = `/${locale}/custom`;
+  const contact = `/${locale}/contact`;
+  const shopDanang = `/${locale}/shop?city=danang`;
+  const shopDalat = `/${locale}/shop?city=dalat`;
   return md
     .replaceAll("CATALOG_LINK", catalog)
     .replaceAll("OCCASIONS_LINK", occasions)
     .replaceAll("CUSTOM_LINK", custom)
+    .replaceAll("CONTACT_LINK", contact)
+    .replaceAll("SHOP_DANANG_LINK", shopDanang)
+    .replaceAll("SHOP_DALAT_LINK", shopDalat)
     .replaceAll("(internal:catalog)", `(${catalog})`)
     .replaceAll("(internal:occasions)", `(${occasions})`)
     .replaceAll("(internal:custom)", `(${custom})`);
