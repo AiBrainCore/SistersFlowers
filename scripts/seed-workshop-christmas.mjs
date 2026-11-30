@@ -115,7 +115,7 @@ async function main() {
       sessions: {
         create: [
           {
-            sessionDate: new Date("2026-12-03T12:00:00.000Z"),
+            sessionDate: new Date("2026-12-05T12:00:00.000Z"),
             startTime: null,
             capacity: 20,
             sortOrder: 0,
