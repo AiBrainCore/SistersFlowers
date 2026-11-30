@@ -4,9 +4,11 @@ import { useEffect, useState, useTransition } from "react";
 import type { Locale } from "@/i18n/config";
 import type { ProductEngagement } from "@/lib/product-votes";
 
+/** Classic rating yellow — not brand citrus (avoids looking like a CTA). */
+const STAR_YELLOW = "#E8B923";
+const STAR_YELLOW_MUTED = "color-mix(in srgb, #E8B923 45%, #5C574F)";
+
 type Labels = {
-  love: string;
-  loved: string;
   rate: string;
   ratings: string;
   thanks: string;
@@ -43,7 +45,7 @@ export function ProductEngagementBar({
     initial.myStars,
   ]);
 
-  function vote(action: "like" | "rate", stars?: number) {
+  function rate(stars: number) {
     startTransition(async () => {
       try {
         const res = await fetch("/api/products/vote", {
@@ -52,7 +54,7 @@ export function ProductEngagementBar({
           body: JSON.stringify({
             productId,
             slug,
-            action,
+            action: "rate",
             stars,
           }),
         });
@@ -66,7 +68,7 @@ export function ProductEngagementBar({
         };
         if (!res.ok || !data.ok) return;
         setState({
-          likeCount: data.likeCount ?? 0,
+          likeCount: data.likeCount ?? state.likeCount,
           ratingCount: data.ratingCount ?? 0,
           ratingAverage: data.ratingAverage ?? null,
           liked: Boolean(data.liked),
@@ -91,8 +93,8 @@ export function ProductEngagementBar({
     <div
       className={
         compact
-          ? "flex flex-col gap-1.5"
-          : "mt-4 flex flex-col gap-3 border-t border-forest/10 pt-4"
+          ? "flex flex-col gap-1"
+          : "mt-4 flex flex-col gap-2.5 border-t border-forest/10 pt-4"
       }
       onClick={(e) => {
         e.preventDefault();
@@ -100,70 +102,38 @@ export function ProductEngagementBar({
       }}
       onKeyDown={(e) => e.stopPropagation()}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          disabled={pending}
-          aria-pressed={state.liked}
-          aria-label={state.liked ? labels.loved : labels.love}
-          title={state.liked ? labels.loved : labels.love}
-          onClick={() => vote("like")}
-          className={
-            compact
-              ? `inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-full border px-2.5 text-xs transition ${
-                  state.liked
-                    ? "border-citrus/50 bg-citrus/15 text-citrus"
-                    : "border-forest/15 bg-white/90 text-forest/80 hover:border-citrus/40 hover:text-citrus"
-                }`
-              : `inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition ${
-                  state.liked
-                    ? "border-citrus/55 bg-citrus/12 text-citrus"
-                    : "border-forest/15 bg-white text-forest hover:border-citrus/40 hover:text-citrus"
-                }`
-          }
-        >
-          <HeartIcon filled={state.liked} />
-          <span className="tabular-nums">{state.likeCount}</span>
-          {!compact ? (
-            <span className="text-xs tracking-wide uppercase opacity-80">
-              {state.liked ? labels.loved : labels.love}
-            </span>
-          ) : null}
-        </button>
-
-        <div
-          className={
-            compact
-              ? "inline-flex items-center gap-0.5"
-              : "inline-flex items-center gap-1"
-          }
-          role="group"
-          aria-label={labels.rate}
-        >
-          {[1, 2, 3, 4, 5].map((n) => {
-            const filled =
-              (state.myStars != null && n <= state.myStars) ||
-              (state.myStars == null &&
-                state.ratingAverage != null &&
-                n <= Math.round(state.ratingAverage));
-            return (
-              <button
-                key={n}
-                type="button"
-                disabled={pending}
-                aria-label={`${labels.rate} ${n}`}
-                onClick={() => vote("rate", n)}
-                className={
-                  compact
-                    ? "inline-flex h-8 w-8 items-center justify-center text-citrus/90 transition hover:scale-105 disabled:opacity-60"
-                    : "inline-flex h-11 w-11 items-center justify-center rounded-full text-citrus transition hover:bg-citrus/10 disabled:opacity-60"
-                }
-              >
-                <StarIcon filled={filled} />
-              </button>
-            );
-          })}
-        </div>
+      <div
+        className={
+          compact
+            ? "inline-flex items-center gap-0.5"
+            : "inline-flex items-center gap-1"
+        }
+        role="group"
+        aria-label={labels.rate}
+      >
+        {[1, 2, 3, 4, 5].map((n) => {
+          const filled =
+            (state.myStars != null && n <= state.myStars) ||
+            (state.myStars == null &&
+              state.ratingAverage != null &&
+              n <= Math.round(state.ratingAverage));
+          return (
+            <button
+              key={n}
+              type="button"
+              disabled={pending}
+              aria-label={`${labels.rate} ${n}`}
+              onClick={() => rate(n)}
+              className={
+                compact
+                  ? "inline-flex h-9 w-9 items-center justify-center transition hover:scale-105 disabled:opacity-60"
+                  : "inline-flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-amber-400/10 disabled:opacity-60"
+              }
+            >
+              <StarIcon filled={filled} size={compact ? "md" : "lg"} />
+            </button>
+          );
+        })}
       </div>
 
       <p
@@ -183,38 +153,30 @@ export function ProductEngagementBar({
           labels.rate
         )}
         {flash ? (
-          <span className="ml-2 text-citrus">{labels.thanks}</span>
+          <span className="ml-2" style={{ color: STAR_YELLOW }}>
+            {labels.thanks}
+          </span>
         ) : null}
       </p>
     </div>
   );
 }
 
-function HeartIcon({ filled }: { filled: boolean }) {
+function StarIcon({
+  filled,
+  size,
+}: {
+  filled: boolean;
+  size: "md" | "lg";
+}) {
+  const dim = size === "lg" ? "h-6 w-6" : "h-5 w-5";
   return (
     <svg
       viewBox="0 0 24 24"
-      className={filled ? "h-4 w-4 fill-current" : "h-4 w-4 fill-none"}
-      stroke="currentColor"
-      strokeWidth="1.8"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M12 20s-7-4.35-7-9.2A3.8 3.8 0 0 1 12 7.2a3.8 3.8 0 0 1 7 3.6C19 15.65 12 20 12 20Z"
-      />
-    </svg>
-  );
-}
-
-function StarIcon({ filled }: { filled: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={filled ? "h-4 w-4 fill-current" : "h-4 w-4 fill-none"}
-      stroke="currentColor"
-      strokeWidth="1.6"
+      className={dim}
+      fill={filled ? STAR_YELLOW : "none"}
+      stroke={filled ? STAR_YELLOW : STAR_YELLOW_MUTED}
+      strokeWidth="1.5"
       aria-hidden="true"
     >
       <path

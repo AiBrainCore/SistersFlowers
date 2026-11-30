@@ -73,7 +73,7 @@ export function ProductCard({
             </span>
           </p>
         ) : null}
-        {/* Price above love/stars — primary commerce signal stays closest to the name. */}
+        {/* Price above stars — primary commerce signal stays closest to the name. */}
         <p className="mt-auto pt-1">
           <SalePrice
             price={priced.price}
@@ -92,8 +92,6 @@ export function ProductCard({
               compact
               initial={engagementFromProduct(product)}
               labels={{
-                love: dictionary.product.love,
-                loved: dictionary.product.loved,
                 rate: dictionary.product.rate,
                 ratings: dictionary.product.ratings,
                 thanks: dictionary.product.thanks,
