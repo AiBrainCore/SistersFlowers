@@ -263,6 +263,11 @@ export const vi = {
     withExtras: "Quà + đã chọn",
     totalLabel: "Tổng",
     voucherValidDays: "Dùng trong {days} ngày",
+    love: "Yêu thích",
+    loved: "Đã thích",
+    rate: "Đánh giá bó hoa",
+    ratings: "lượt đánh giá",
+    thanks: "Cảm ơn!",
   },
   cart: {
     title: "Khay của bạn",

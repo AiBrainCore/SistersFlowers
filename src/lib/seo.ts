@@ -111,7 +111,12 @@ export function productJsonLd(input: {
   image: string;
   price: number;
   url: string;
+  /** Only include when real guest star ratings exist (never invent). */
+  ratingAverage?: number | null;
+  ratingCount?: number | null;
 }) {
+  const ratingCount = input.ratingCount ?? 0;
+  const ratingAverage = input.ratingAverage;
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -125,6 +130,20 @@ export function productJsonLd(input: {
       availability: "https://schema.org/InStock",
       url: input.url,
     },
+    ...(ratingCount > 0 &&
+    ratingAverage != null &&
+    ratingAverage >= 1 &&
+    ratingAverage <= 5
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: ratingAverage,
+            reviewCount: ratingCount,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
   };
 }
 

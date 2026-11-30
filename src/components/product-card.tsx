@@ -1,26 +1,31 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import type { Product } from "@/data/products";
 import { ProductImage } from "@/components/product-image";
 import { SalePrice } from "@/components/sale-price";
+import { ProductEngagementBar } from "@/components/product-engagement";
 import {
   hasAnySizePrice,
   minPriceCompareAt,
   productUsesSizeLadder,
 } from "@/lib/product-sizes";
 import { getProductType } from "@/lib/product-types";
+import { engagementFromProduct } from "@/lib/product-votes";
 
 export function ProductCard({
   product,
   locale,
   citySlug,
   priority = false,
+  dictionary,
 }: {
   product: Product;
   locale: Locale;
   citySlug?: string;
   /** First-row cards — improves LCP on shop. */
   priority?: boolean;
+  dictionary?: Dictionary;
 }) {
   const usesLadder = productUsesSizeLadder(product.productType);
   const from = usesLadder && hasAnySizePrice(product.sizePrices);
@@ -77,6 +82,24 @@ export function ProductCard({
             fromLabel={locale === "vi" ? "Từ" : "From"}
           />
         </p>
+        {dictionary && product.id ? (
+          <div className="mt-2">
+            <ProductEngagementBar
+              productId={product.id}
+              slug={product.slug}
+              locale={locale}
+              compact
+              initial={engagementFromProduct(product)}
+              labels={{
+                love: dictionary.product.love,
+                loved: dictionary.product.loved,
+                rate: dictionary.product.rate,
+                ratings: dictionary.product.ratings,
+                thanks: dictionary.product.thanks,
+              }}
+            />
+          </div>
+        ) : null}
       </div>
     </Link>
   );

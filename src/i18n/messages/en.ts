@@ -263,6 +263,11 @@ export const en = {
     withExtras: "Gift + selected",
     totalLabel: "Total",
     voucherValidDays: "Enjoy within {days} days",
+    love: "Love",
+    loved: "Loved",
+    rate: "Rate this bouquet",
+    ratings: "ratings",
+    thanks: "Thanks!",
   },
   cart: {
     title: "Your tray",
