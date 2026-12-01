@@ -551,6 +551,31 @@ export default async function WorkshopDetailPage({
             <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
               {pickLocalized(w.afterNotes, locale)}
             </p>
+            {/* Christmas × SALA — real Facebook pages to tag (not Instagram guesses). */}
+            {w.slug === "christmas-in-bloom-2026" ? (
+              <ul className="mt-3 space-y-2 text-sm">
+                <li>
+                  <a
+                    href="https://www.facebook.com/sistersflowers.danang"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-citrus hover:underline"
+                  >
+                    Facebook · Sisters Flowers Da Nang
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.facebook.com/sala.apartmentdn"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-citrus hover:underline"
+                  >
+                    Facebook · SALA Apartment
+                  </a>
+                </li>
+              </ul>
+            ) : null}
           </section>
         ) : null}
 
