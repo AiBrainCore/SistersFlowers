@@ -166,14 +166,6 @@ function studioBySlug(slug: "dalat" | "danang") {
  */
 export const STUDIO_GOOGLE_PROFILES: StudioGoogleProfile[] = [
   {
-    slug: "dalat",
-    placeId: "ChIJD3G8K7YTcTERRCQM8wSngQc",
-    rating: 4.8,
-    reviewCount: 21,
-    mapsUrl: studioMapsUrl(studioBySlug("dalat")),
-    facebookUrl: studioBySlug("dalat").socials.facebook,
-  },
-  {
     slug: "danang",
     placeId: "ChIJR3OPOi4ZQjERSv5_hslH2oQ",
     rating: 5.0,
@@ -181,6 +173,14 @@ export const STUDIO_GOOGLE_PROFILES: StudioGoogleProfile[] = [
     reviewCount: 6,
     mapsUrl: studioMapsUrl(studioBySlug("danang")),
     facebookUrl: studioBySlug("danang").socials.facebook,
+  },
+  {
+    slug: "dalat",
+    placeId: "ChIJD3G8K7YTcTERRCQM8wSngQc",
+    rating: 4.8,
+    reviewCount: 21,
+    mapsUrl: studioMapsUrl(studioBySlug("dalat")),
+    facebookUrl: studioBySlug("dalat").socials.facebook,
   },
 ];
 
