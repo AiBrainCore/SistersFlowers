@@ -19,6 +19,8 @@
     "catalog:upright-orient": "node scripts/upright-bouquet-orient.mjs",
     "catalog:seed-attributes": "node scripts/seed-catalog-attributes.mjs",
     "catalog:enrich-ai": "node scripts/enrich-catalog-ai.mjs",
+    "catalog:translate-five": "node scripts/translate-catalog-five-locales.mjs",
+    "catalog:apply-locales": "node scripts/apply-product-locale-json.mjs",
     "journal:seed-v3": "node scripts/seed-journal-v3.mjs",
     "journal:seed-rocks": "node scripts/seed-journal-rocks.mjs",
     "payments:storefront-defaults": "node scripts/apply-storefront-payments.mjs"
