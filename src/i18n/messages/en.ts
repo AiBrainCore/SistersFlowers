@@ -507,9 +507,9 @@ export const en = {
   },
   workshops: {
     kicker: "Workshops",
-    title: "Flower workshops & studio events",
+    title: "Flower workshops at Sisters Flowers",
     intro:
-      "Hands-on sessions with Sisters Flowers — decorate, learn, and take your creation home.",
+      "Hands-on flower workshops at our Da Nang and Da Lat shops — and selected partner venues. Decorate, learn with our florists, and take your creation home.",
     upcoming: "Upcoming",
     archive: "Past workshops",
     emptyUpcoming: "New workshops will appear here when published.",

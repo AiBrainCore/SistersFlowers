@@ -235,6 +235,81 @@ export function organizationJsonLd(locale: Locale) {
   };
 }
 
+/** Workshop / class Event schema — helps GEO + Search show studio events. */
+export function workshopEventJsonLd(input: {
+  locale: Locale;
+  name: string;
+  description: string;
+  url: string;
+  image?: string | null;
+  startDate: string;
+  endDate?: string | null;
+  status: string;
+  venueName: string;
+  venueAddress: string;
+  citySlug: string;
+  priceVnd?: number | null;
+}) {
+  const isPast =
+    input.status === "past" ||
+    input.status === "archived" ||
+    input.status === "closed";
+  const street =
+    input.venueAddress ||
+    (input.citySlug === "dalat"
+      ? "27T Thi Sach Street, Cam Ly"
+      : "53 Luong Nhu Hoc, Hoa Cuong");
+  const locality = input.citySlug === "dalat" ? "Da Lat" : "Da Nang";
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: input.name,
+    description: input.description,
+    url: input.url,
+    ...(input.image
+      ? {
+          image: [
+            input.image.startsWith("http")
+              ? input.image
+              : siteUrl(input.image),
+          ],
+        }
+      : {}),
+    startDate: input.startDate,
+    ...(input.endDate ? { endDate: input.endDate } : {}),
+    eventStatus: isPast
+      ? "https://schema.org/EventScheduled"
+      : "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: {
+      "@type": "Place",
+      name: input.venueName || `Sisters Flowers ${locality}`,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: street,
+        addressLocality: locality,
+        addressCountry: "VN",
+      },
+    },
+    organizer: {
+      "@type": "Florist",
+      name: `Sisters Flowers ${locality}`,
+      url: siteUrl(`/${input.locale}`),
+    },
+    ...(input.priceVnd != null && input.priceVnd > 0 && !isPast
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: input.priceVnd,
+            priceCurrency: "VND",
+            availability: "https://schema.org/InStock",
+            url: input.url,
+          },
+        }
+      : {}),
+  };
+}
+
 export function homepageProductListJsonLd(
   locale: Locale,
   products: {

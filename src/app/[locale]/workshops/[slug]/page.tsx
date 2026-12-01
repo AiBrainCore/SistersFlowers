@@ -6,7 +6,7 @@ import { WorkshopRegisterForm } from "@/components/workshop-register-form";
 import { WorkshopStudioContacts } from "@/components/workshop-studio-contacts";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
-import { buildPageMetadata, siteUrl } from "@/lib/seo";
+import { buildPageMetadata, siteUrl, workshopEventJsonLd } from "@/lib/seo";
 import {
   assertPublicWorkshop,
   getWorkshopBySlug,
@@ -17,6 +17,7 @@ import {
   formatVnd,
   formatWorkshopDate,
   timeLabel,
+  workshopAbsoluteUrl,
 } from "@/lib/workshops/format";
 import { pickLocalized } from "@/lib/workshops/types";
 
@@ -166,8 +167,33 @@ export default async function WorkshopDetailPage({
     .map((p: (typeof packageOpts)[number]) => p.extrasNote)
     .filter(Boolean);
 
+  const primarySession = w.sessions[0];
+  const eventJsonLd = primarySession
+    ? workshopEventJsonLd({
+        locale: locale as Locale,
+        name: title,
+        description: pickLocalized(w.excerpt, locale) || title,
+        url: workshopAbsoluteUrl(locale as Locale, w.slug),
+        image: w.coverImage,
+        startDate: `${primarySession.sessionDate.toISOString().slice(0, 10)}T${
+          primarySession.startTime?.trim() || "14:00"
+        }:00+07:00`,
+        status: w.status,
+        venueName: w.venueName || "Sisters Flowers",
+        venueAddress: w.venueAddress || "",
+        citySlug: w.citySlug || "danang",
+        priceVnd: packageOpts.find((p) => p.bookable)?.priceVnd ?? null,
+      })
+    : null;
+
   return (
     <div>
+      {eventJsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
+        />
+      ) : null}
       <div
         className="border-b border-forest/5"
         style={{

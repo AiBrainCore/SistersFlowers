@@ -272,6 +272,17 @@ async function main() {
       throw new Error(`workshop christmas seed failed (exit ${workshops.status})`);
     }
 
+    const pastStudio = spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "scripts", "seed-workshop-studio-past.mjs")],
+      { cwd: REPO_ROOT, stdio: "inherit", env: process.env },
+    );
+    if (pastStudio.status !== 0) {
+      throw new Error(
+        `workshop past studio seed failed (exit ${pastStudio.status})`,
+      );
+    }
+
     // Repair accidental 4★ on SF-0018 (guest meant 5) + recompute denorm totals.
     const ratingFix = spawnSync(
       process.execPath,
