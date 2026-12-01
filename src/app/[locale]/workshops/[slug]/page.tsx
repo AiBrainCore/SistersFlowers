@@ -90,6 +90,15 @@ export default async function WorkshopDetailPage({
   const banners = w.media.filter((m: { kind: string }) => m.kind === "image");
   const afterPhotos = w.media.filter((m: { kind: string }) => m.kind === "after");
   const booklets = w.media.filter((m: { kind: string }) => m.kind === "booklet");
+  const certificateMedia = w.media.filter(
+    (m: { kind: string }) => m.kind === "certificate",
+  );
+  const certificatePreview = certificateMedia.find((m: { url: string }) =>
+    /\.(jpe?g|png|webp)$/i.test(m.url),
+  );
+  const certificatePdf = certificateMedia.find((m: { url: string }) =>
+    /\.pdf$/i.test(m.url),
+  );
   const canRegister = w.status === "open";
 
   const sessionOpts: Array<{
@@ -425,17 +434,50 @@ export default async function WorkshopDetailPage({
           </section>
         ) : null}
 
-        {w.certificateEnabled && pickLocalized(w.certificateName, locale) ? (
+        {w.certificateEnabled &&
+        (pickLocalized(w.certificateName, locale) || certificatePreview) ? (
           <section>
             <h2 className="text-lg font-medium text-forest">
               {t.workshops.certificate}
             </h2>
-            <p className="mt-1 font-medium text-forest">
-              {pickLocalized(w.certificateName, locale)}
-            </p>
+            {pickLocalized(w.certificateName, locale) ? (
+              <p className="mt-1 font-medium text-forest">
+                {pickLocalized(w.certificateName, locale)}
+              </p>
+            ) : null}
             <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
-              {pickLocalized(w.certificateDesc, locale)}
+              {pickLocalized(w.certificateDesc, locale) ||
+                t.workshops.certificateHint}
             </p>
+            {certificatePreview ? (
+              <figure className="mt-4 overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-[0_10px_28px_rgba(44,41,38,0.06)]">
+                <div className="relative aspect-[297/210] w-full bg-[#f7efe6]">
+                  <Image
+                    src={certificatePreview.url}
+                    alt={
+                      pickLocalized(certificatePreview.alt, locale) ||
+                      pickLocalized(w.certificateName, locale) ||
+                      t.workshops.certificate
+                    }
+                    fill
+                    className="object-contain object-center"
+                    sizes="(max-width:640px) 100vw, 640px"
+                  />
+                </div>
+                {certificatePdf ? (
+                  <figcaption className="border-t border-forest/5 px-3 py-2 text-center">
+                    <a
+                      href={certificatePdf.url}
+                      className="text-[11px] tracking-[0.12em] text-citrus uppercase"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {t.workshops.downloadPdf}
+                    </a>
+                  </figcaption>
+                ) : null}
+              </figure>
+            ) : null}
           </section>
         ) : null}
 

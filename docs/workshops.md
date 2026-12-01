@@ -6,7 +6,13 @@ First event slug (QR / hotel booklet): `christmas-in-bloom-2026`
 → VI `https://sistersflowers.vn/vi/workshops/christmas-in-bloom-2026`  
 → EN `https://sistersflowers.vn/en/workshops/christmas-in-bloom-2026`
 
-Banner assets: `public/workshops/christmas-in-bloom-2026/` (workshop + studio sides).
+Banner assets:
+
+- **Page 1 (per event):** `public/workshops/<slug>/banner-workshop.*` — swap when the workshop changes  
+- **Page 2 (shared city promo):** `public/workshops/shared/banner-danang.*` and `banner-dalat.*`  
+- **Certificate (shared blank):** `public/workshops/shared/certificate-a4.*` — print / fill after the workshop ends
+
+Christmas in Bloom currently uses workshop page 1 + Da Nang page 2.
 
 Seed / refresh content + customer prices (no partner cost secrets):
 

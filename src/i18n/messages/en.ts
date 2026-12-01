@@ -537,7 +537,10 @@ export const en = {
     afterNotes: "After the event",
     booklets: "Booklets",
     banners: "Booklet sides",
-    bannersHint: "What guests see at SALA — workshop face and Sisters Flowers Da Nang.",
+    bannersHint:
+      "Booklet faces: page 1 is this workshop (swaps per event); page 2 is the Sisters Flowers city promo.",
+    certificateHint:
+      "Blank Sisters Flowers template — filled in and given when you finish the workshop.",
     downloadPdf: "PDF",
     howTo: "Before you book",
     extras: "Add-ons",
