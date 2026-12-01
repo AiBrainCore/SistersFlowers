@@ -46,9 +46,9 @@ export function isProductSizeId(value: string): value is ProductSizeId {
 
 export function sizeLabel(
   size: ProductSizeId | "grand",
-  locale: "en" | "vi",
+  locale: string,
 ): string {
-  if (size === "grand") return locale === "vi" ? "Grand / XL" : "Grand / XL";
+  if (size === "grand") return "Grand / XL";
   const row = PRODUCT_SIZES.find((s) => s.id === size);
   if (!row) return size;
   return locale === "vi" ? row.labelVi : row.labelEn;

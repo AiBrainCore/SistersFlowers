@@ -81,10 +81,10 @@ export const LEGAL_SELLER: LegalSeller = {
   ],
 };
 
-export function sellerLegalName(locale: "en" | "vi") {
+export function sellerLegalName(locale: string) {
   return locale === "vi" ? LEGAL_SELLER.legalNameVi : LEGAL_SELLER.legalNameEn;
 }
 
-export function sellerAddress(locale: "en" | "vi") {
+export function sellerAddress(locale: string) {
   return locale === "vi" ? LEGAL_SELLER.addressVi : LEGAL_SELLER.addressEn;
 }

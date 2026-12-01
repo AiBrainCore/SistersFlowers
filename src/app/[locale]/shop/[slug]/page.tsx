@@ -21,6 +21,7 @@ import {
   getVisitorVotesMap,
   readVisitorKey,
 } from "@/lib/product-votes";
+import { pickLocaleText } from "@/lib/locale-text";
 
 /** City cookie still forces dynamic; data paths below are short-cached. */
 export const dynamic = "force-dynamic";
@@ -36,12 +37,13 @@ export async function generateMetadata({
     citySlug: activeCity.slug,
   });
   if (!product) return {};
-  const name = product.names[locale];
-  const seoTitle = product.seoTitle?.[locale]?.trim() || name;
+  const name = pickLocaleText(product.names, locale as Locale);
+  const seoTitle =
+    pickLocaleText(product.seoTitle, locale as Locale).trim() || name;
   const description = (
-    product.seoDescription?.[locale]?.trim() ||
-    product.blurb?.[locale] ||
-    product.story?.[locale] ||
+    pickLocaleText(product.seoDescription, locale as Locale).trim() ||
+    pickLocaleText(product.blurb, locale as Locale) ||
+    pickLocaleText(product.story, locale as Locale) ||
     `${name} · Sisters Flowers`
   ).slice(0, 160);
   const meta = buildPageMetadata({
@@ -50,7 +52,8 @@ export async function generateMetadata({
     description,
     pathWithoutLocale: `/shop/${slug}`,
   });
-  const alt = product.imageAlt?.[locale]?.trim() || name;
+  const alt =
+    pickLocaleText(product.imageAlt, locale as Locale).trim() || name;
   if (product.image) {
     meta.openGraph = {
       ...meta.openGraph,
@@ -100,10 +103,15 @@ export default async function ProductPage({
     product.ratingSum ?? 0,
     product.ratingCount ?? 0,
   );
+  const productName = pickLocaleText(product.names, locale);
+  const productStory = pickLocaleText(product.story, locale);
+  const productTag = pickLocaleText(product.tags, locale);
+  const productAlt =
+    pickLocaleText(product.imageAlt, locale).trim() || productName;
   const jsonLd = productJsonLd({
     locale,
-    name: product.names[locale],
-    description: product.story[locale],
+    name: productName,
+    description: productStory,
     image: product.image,
     price: product.price,
     url: pageUrl,
@@ -130,9 +138,7 @@ export default async function ProductPage({
                 {
                   src: product.image,
                   fallback: product.imageFallback,
-                  alt:
-                    product.imageAlt?.[locale]?.trim() ||
-                    product.names[locale],
+                  alt: productAlt,
                 },
               ]}
             />
@@ -142,7 +148,7 @@ export default async function ProductPage({
               {t.product.handmade}
             </p>
             <h1 className="serif mt-2 text-3xl text-forest sm:text-4xl">
-              {product.names[locale]}
+              {productName}
             </h1>
             {product.sku ? (
               <p className="mt-2 text-[11px] tracking-[0.12em] text-moss/80">
@@ -153,8 +159,8 @@ export default async function ProductPage({
               </p>
             ) : null}
             {(() => {
-              const tag = product.tags[locale]?.trim() || "";
-              const name = product.names[locale]?.trim() || "";
+              const tag = productTag.trim();
+              const name = productName.trim();
               // Skip tags that repeat the product title (e.g. “Romantic Rose Bouquet”).
               const fold = (value: string) =>
                 value

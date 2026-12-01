@@ -18,6 +18,7 @@ Past in-shop example (archive / SEO that we host workshops at the studio):
 
 - Slug: `christmas-mini-tree-danang-studio-2026` (status `past`)
 - Venue: Sisters Flowers Da Nang — 53 Lương Nhữ Hộc
+- Banner: `public/workshops/christmas-mini-tree-danang-studio-2026/banner-workshop.*` (+ alt variant)
 
 Seed / refresh content + customer prices (no partner cost secrets):
 

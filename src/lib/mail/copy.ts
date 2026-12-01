@@ -39,7 +39,7 @@ type AuthCopy = {
   verifyHint: string;
 };
 
-const orderCustomer: Record<Locale, OrderCustomerCopy> = {
+const orderCustomer: Partial<Record<Locale, OrderCustomerCopy>> = {
   vi: {
     subject: (ref) => `Sisters Flowers — đã nhận đơn ${ref}`,
     preheader: (ref) => `Cảm ơn bạn. Mã đơn ${ref}.`,
@@ -96,7 +96,7 @@ const orderStudio: OrderStudioCopy = {
   openAdmin: "Open admin orders",
 };
 
-const auth: Record<Locale, AuthCopy> = {
+const auth: Partial<Record<Locale, AuthCopy>> = {
   vi: {
     welcomeSubject: "Chào mừng đến Sisters Flowers",
     welcomeHeading: "Tài khoản đã sẵn sàng",
@@ -127,7 +127,7 @@ const auth: Record<Locale, AuthCopy> = {
 };
 
 export function orderCustomerCopy(locale: Locale) {
-  return orderCustomer[locale] ?? orderCustomer.vi;
+  return orderCustomer[locale] ?? orderCustomer.en ?? orderCustomer.vi!;
 }
 
 export function orderStudioCopy() {
@@ -135,19 +135,21 @@ export function orderStudioCopy() {
 }
 
 export function authCopy(locale: Locale) {
-  return auth[locale] ?? auth.vi;
+  return auth[locale] ?? auth.en ?? auth.vi!;
 }
 
-const statusCopy: Record<
-  Locale,
+const statusCopy: Partial<
   Record<
-    string,
-    {
-      subject: (ref: string) => string;
-      heading: string;
-      intro: (name: string, branch?: string | null) => string;
-      support: string;
-    }
+    Locale,
+    Record<
+      string,
+      {
+        subject: (ref: string) => string;
+        heading: string;
+        intro: (name: string, branch?: string | null) => string;
+        support: string;
+      }
+    >
   >
 > = {
   en: {
@@ -318,8 +320,8 @@ const statusCopy: Record<
 export function orderStatusCopy(locale: Locale, status: string) {
   const pack =
     statusCopy[locale]?.[status] ||
-    statusCopy.en[status] ||
-    statusCopy.en.accepted;
+    statusCopy.en?.[status] ||
+    statusCopy.en!.accepted;
   return {
     ...pack,
     footer:
@@ -363,8 +365,18 @@ export function inquiryCopy(locale: Locale) {
 }
 
 export function formatVnd(amount: number, locale: Locale) {
+  const tag =
+    (
+      {
+        vi: "vi-VN",
+        en: "en-US",
+        ru: "ru-RU",
+        ko: "ko-KR",
+        zh: "zh-CN",
+      } as const
+    )[locale] || "en-US";
   try {
-    return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US", {
+    return new Intl.NumberFormat(tag, {
       style: "currency",
       currency: "VND",
       maximumFractionDigits: 0,

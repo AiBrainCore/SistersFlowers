@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import {
+  adminLocales,
   getAdminDictionary,
   type AdminDictionary,
   type AdminLocale,
@@ -8,7 +9,7 @@ import {
 export const ADMIN_LOCALE_COOKIE = "sf_admin_lang";
 
 export function isAdminLocale(value: string): value is AdminLocale {
-  return value === "en" || value === "vi";
+  return (adminLocales as readonly string[]).includes(value);
 }
 
 export async function getAdminLocale(): Promise<AdminLocale> {

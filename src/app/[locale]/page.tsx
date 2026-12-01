@@ -28,6 +28,7 @@ import {
 } from "@/lib/seo";
 import { HERO_BOUQUETS, type HeroBouquetItem } from "@/lib/hero-bouquets";
 import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
+import { pickLocaleText } from "@/lib/locale-text";
 
 const studioImage = "/home/culture-vietnam.jpg";
 const personalImage = "/home/personal-custom.jpg";
@@ -99,8 +100,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const listLd = homepageProductListJsonLd(
     locale,
     featured.map((product) => ({
-      name: product.names[locale],
-      description: product.blurb[locale],
+      name: pickLocaleText(product.names, locale),
+      description: pickLocaleText(product.blurb, locale),
       image: product.image,
       price: product.price,
       slug: product.slug,

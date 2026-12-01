@@ -79,11 +79,24 @@ export async function suppressEmail(
   });
 }
 
-export const unsubscribeCopy = {
+type UnsubscribeCopy = {
+  sentTo: (email: string) => string;
+  preferNot: string;
+  link: string;
+  standalone: string;
+  pageTitle: string;
+  pageBody: string;
+  pageDone: string;
+  pageInvalid: string;
+  pageCta: string;
+};
+
+export const unsubscribeCopy: Record<Locale, UnsubscribeCopy> = {
   en: {
     sentTo: (email: string) =>
       `This email was sent to ${email} because you contacted Sisters Flowers or placed an order on our website.`,
-    preferNot: "If you would prefer not to receive emails from us in the future, please",
+    preferNot:
+      "If you would prefer not to receive emails from us in the future, please",
     link: "unsubscribe",
     standalone: "Unsubscribe",
     pageTitle: "Unsubscribe",
@@ -107,4 +120,44 @@ export const unsubscribeCopy = {
     pageInvalid: "Liên kết hủy đăng ký không hợp lệ hoặc đã hết hạn.",
     pageCta: "Về cửa hàng",
   },
-} as const;
+  ru: {
+    sentTo: (email: string) =>
+      `Это письмо отправлено на ${email}, потому что вы связались с Sisters Flowers или оформили заказ на сайте.`,
+    preferNot:
+      "Если вы больше не хотите получать письма от нас, пожалуйста,",
+    link: "отпишитесь",
+    standalone: "Отписаться",
+    pageTitle: "Отписка от рассылки",
+    pageBody:
+      "На этот адрес больше не будут приходить маркетинговые письма Sisters Flowers. Чеки по активным заказам всё ещё могут отправляться при необходимости.",
+    pageDone: "Вы отписаны.",
+    pageInvalid: "Ссылка для отписки недействительна или устарела.",
+    pageCta: "В магазин",
+  },
+  ko: {
+    sentTo: (email: string) =>
+      `이 메일은 웹사이트에서 Sisters Flowers에 문의하거나 주문하셨기 때문에 ${email}(으)로 발송되었습니다.`,
+    preferNot: "앞으로 Sisters Flowers 이메일을 받고 싶지 않다면",
+    link: "수신 거부",
+    standalone: "수신 거부",
+    pageTitle: "이메일 수신 거부",
+    pageBody:
+      "이 주소로는 Sisters Flowers 마케팅/업데이트 메일이 더 이상 발송되지 않습니다. 진행 중인 주문 영수증은 필요할 때 계속 발송될 수 있습니다.",
+    pageDone: "수신 거부가 완료되었습니다.",
+    pageInvalid: "수신 거부 링크가 유효하지 않거나 만료되었습니다.",
+    pageCta: "샵으로 돌아가기",
+  },
+  zh: {
+    sentTo: (email: string) =>
+      `此邮件发送至 ${email}，因为您曾联系 Sisters Flowers 或在网站下单。`,
+    preferNot: "如果您以后不想再收到我们的邮件，请",
+    link: "取消订阅",
+    standalone: "取消订阅",
+    pageTitle: "取消订阅",
+    pageBody:
+      "该邮箱将不再收到 Sisters Flowers 的营销或更新邮件。进行中的订单回执在需要时仍可能发送。",
+    pageDone: "您已取消订阅。",
+    pageInvalid: "取消订阅链接无效或已过期。",
+    pageCta: "返回商店",
+  },
+};

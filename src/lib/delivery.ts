@@ -48,7 +48,11 @@ export function calcDeliveryFee(km: number, config: DeliveryConfig): number | nu
   return lerp(config.midFee, config.maxFee, t);
 }
 
-export function deliveryZoneLabel(km: number, config: DeliveryConfig, locale: "en" | "vi") {
+export function deliveryZoneLabel(
+  km: number,
+  config: DeliveryConfig,
+  locale: string,
+) {
   if (km <= config.includedKm) {
     return locale === "vi" ? "Gần studio" : "Near studio";
   }

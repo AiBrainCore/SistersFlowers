@@ -141,6 +141,9 @@ export async function saveProductAction(formData: FormData) {
   const id = String(formData.get("id") || "");
   const nameEn = String(formData.get("nameEn") || "").trim();
   const nameVi = String(formData.get("nameVi") || "").trim();
+  const nameRu = String(formData.get("nameRu") || "").trim();
+  const nameKo = String(formData.get("nameKo") || "").trim();
+  const nameZh = String(formData.get("nameZh") || "").trim();
   const productTypeRaw = String(formData.get("productType") || "bouquet").trim();
   const productType = isProductTypeSlug(productTypeRaw)
     ? productTypeRaw
@@ -168,16 +171,34 @@ export async function saveProductAction(formData: FormData) {
   const accent = String(formData.get("accent") || "rose");
   const tagEn = String(formData.get("tagEn") || "Wrapped bouquet");
   const tagVi = String(formData.get("tagVi") || "Bó hoa gói giấy");
+  const tagRu = String(formData.get("tagRu") || "");
+  const tagKo = String(formData.get("tagKo") || "");
+  const tagZh = String(formData.get("tagZh") || "");
   const blurbEn = String(formData.get("blurbEn") || "");
   const blurbVi = String(formData.get("blurbVi") || "");
+  const blurbRu = String(formData.get("blurbRu") || "");
+  const blurbKo = String(formData.get("blurbKo") || "");
+  const blurbZh = String(formData.get("blurbZh") || "");
   const storyEn = String(formData.get("storyEn") || "");
   const storyVi = String(formData.get("storyVi") || "");
+  const storyRu = String(formData.get("storyRu") || "");
+  const storyKo = String(formData.get("storyKo") || "");
+  const storyZh = String(formData.get("storyZh") || "");
   const seoTitleEn = String(formData.get("seoTitleEn") || "");
   const seoTitleVi = String(formData.get("seoTitleVi") || "");
+  const seoTitleRu = String(formData.get("seoTitleRu") || "");
+  const seoTitleKo = String(formData.get("seoTitleKo") || "");
+  const seoTitleZh = String(formData.get("seoTitleZh") || "");
   const seoDescriptionEn = String(formData.get("seoDescriptionEn") || "");
   const seoDescriptionVi = String(formData.get("seoDescriptionVi") || "");
+  const seoDescriptionRu = String(formData.get("seoDescriptionRu") || "");
+  const seoDescriptionKo = String(formData.get("seoDescriptionKo") || "");
+  const seoDescriptionZh = String(formData.get("seoDescriptionZh") || "");
   const imageAltEn = String(formData.get("imageAltEn") || "");
   const imageAltVi = String(formData.get("imageAltVi") || "");
+  const imageAltRu = String(formData.get("imageAltRu") || "");
+  const imageAltKo = String(formData.get("imageAltKo") || "");
+  const imageAltZh = String(formData.get("imageAltZh") || "");
   const contentLocked = formData.get("contentLocked") === "on";
   const sortOrder = Number(formData.get("sortOrder") || 0);
   const published = formData.get("published") === "on";
@@ -225,12 +246,44 @@ export async function saveProductAction(formData: FormData) {
   const seoData = {
     seoTitleEn,
     seoTitleVi,
+    seoTitleRu,
+    seoTitleKo,
+    seoTitleZh,
     seoDescriptionEn,
     seoDescriptionVi,
+    seoDescriptionRu,
+    seoDescriptionKo,
+    seoDescriptionZh,
     imageAltEn,
     imageAltVi,
+    imageAltRu,
+    imageAltKo,
+    imageAltZh,
     contentLocked,
     contentSource: "manual" as const,
+  };
+
+  const localeCopy = {
+    nameEn,
+    nameVi,
+    nameRu,
+    nameKo,
+    nameZh,
+    tagEn,
+    tagVi,
+    tagRu,
+    tagKo,
+    tagZh,
+    blurbEn,
+    blurbVi,
+    blurbRu,
+    blurbKo,
+    blurbZh,
+    storyEn,
+    storyVi,
+    storyRu,
+    storyKo,
+    storyZh,
   };
 
   let productId = id;
@@ -265,14 +318,7 @@ export async function saveProductAction(formData: FormData) {
         ...sizeData,
         image,
         accent,
-        nameEn,
-        nameVi,
-        tagEn,
-        tagVi,
-        blurbEn,
-        blurbVi,
-        storyEn,
-        storyVi,
+        ...localeCopy,
         ...seoData,
         sortOrder,
         published,
@@ -302,14 +348,7 @@ export async function saveProductAction(formData: FormData) {
         ...sizeData,
         image,
         accent,
-        nameEn,
-        nameVi,
-        tagEn,
-        tagVi,
-        blurbEn,
-        blurbVi,
-        storyEn,
-        storyVi,
+        ...localeCopy,
         ...seoData,
         sortOrder,
         published,

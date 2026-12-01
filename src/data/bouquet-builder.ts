@@ -302,7 +302,7 @@ export function activeBuilderCatalog(catalog: BuilderCatalog): BuilderCatalog {
 
 export function optionLabel(
   option: BuilderOption | undefined,
-  locale: "en" | "vi",
+  locale: string,
   fallbackId: string,
 ) {
   if (!option) return fallbackId;
@@ -412,7 +412,7 @@ export function parseBuilderQuery(
 export function buildOrderSnapshot(
   selection: BuilderSelection,
   catalog: BuilderCatalog,
-  locale: "en" | "vi",
+  locale: string,
   cityLabel: string,
   specialRequest?: string,
 ) {

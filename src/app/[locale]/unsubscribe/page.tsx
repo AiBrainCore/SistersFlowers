@@ -77,10 +77,10 @@ export default async function UnsubscribePage({
           {copy.pageCta}
         </Link>
         <Link
-          href={`/${locale === "vi" ? "en" : "vi"}/unsubscribe${token ? `?token=${encodeURIComponent(token)}` : ""}`}
+          href={`/${locale === "en" ? "vi" : "en"}/unsubscribe${token ? `?token=${encodeURIComponent(token)}` : ""}`}
           className="inline-flex min-h-11 items-center text-moss underline hover:text-citrus"
         >
-          {locale === "vi" ? "English" : "Tiếng Việt"}
+          {locale === "en" ? "Tiếng Việt" : "English"}
         </Link>
       </div>
     </div>

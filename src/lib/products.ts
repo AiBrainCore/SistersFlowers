@@ -254,10 +254,19 @@ function applyPostFilters(
             product.productType || "",
             product.names.en,
             product.names.vi,
+            product.names.ru,
+            product.names.ko,
+            product.names.zh,
             product.tags.en,
             product.tags.vi,
+            product.tags.ru,
+            product.tags.ko,
+            product.tags.zh,
             product.blurb.en,
             product.blurb.vi,
+            product.blurb.ru,
+            product.blurb.ko,
+            product.blurb.zh,
           ].join(" "),
         );
         // Every word must match (accent-insensitive) so “red rose” finds roses.
@@ -268,7 +277,17 @@ function applyPostFilters(
 
   if (query.styles?.length) {
     next = next.filter((product) => {
-      const hay = stripDiacritics(`${product.tags.en} ${product.tags.vi}`);
+      const hay = stripDiacritics(
+        [
+          product.tags.en,
+          product.tags.vi,
+          product.tags.ru,
+          product.tags.ko,
+          product.tags.zh,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
       return query.styles!.some((style) => {
         const needles = STYLE_NEEDLES[style];
         return needles?.some((n) => hay.includes(n));

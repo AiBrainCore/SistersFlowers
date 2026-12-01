@@ -7,7 +7,7 @@ import type {
 } from "./types";
 
 export function createInitialShopBotState(
-  locale: "en" | "vi",
+  locale: string,
   deepLink: ShopBotDeepLink = {},
 ): ShopBotState {
   const state: ShopBotState = {
@@ -45,7 +45,7 @@ export function createInitialShopBotState(
   return state;
 }
 
-export function restartShopBot(locale: "en" | "vi", source?: string): ShopBotState {
+export function restartShopBot(locale: string, source?: string): ShopBotState {
   return {
     step: "greeting",
     locale,
