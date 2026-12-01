@@ -536,14 +536,13 @@ export const en = {
     certificate: "Certificate",
     afterNotes: "After the event",
     booklets: "Booklets",
-    banners: "Print banners",
-    bannersHint:
-      "The same two sides as the hotel booklet — workshop + Sisters Flowers Da Nang.",
+    banners: "Booklet sides",
+    bannersHint: "What guests see at SALA — workshop face and Sisters Flowers Da Nang.",
     downloadPdf: "PDF",
-    howTo: "How to join",
+    howTo: "Before you book",
     extras: "Add-ons",
     gallery: "Photos",
-    photosSoon: "Guest photos from the event will appear here.",
+    photosSoon: "A few photos from the afternoon will appear here after the event.",
     adults: "Adults",
     children: "Children",
     trees: "Trees",
@@ -556,7 +555,7 @@ export const en = {
     allergies: "Allergies / needs (optional)",
     photoConsent: "I agree to photos being used by Sisters Flowers (optional)",
     holdNote:
-      "Seats are held for {minutes} minutes while you complete payment. Unpaid holds expire automatically.",
+      "After you continue, finish payment within about {minutes} minutes so your places stay reserved.",
     submit: "Continue to payment",
     successTitle: "Registration received",
     successBody:

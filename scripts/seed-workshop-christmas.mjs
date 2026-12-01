@@ -17,6 +17,9 @@ const BANNER_WORKSHOP_PDF =
   "/workshops/christmas-in-bloom-2026/banner-workshop.pdf";
 const BANNER_STUDIO_PDF = "/workshops/christmas-in-bloom-2026/banner-studio.pdf";
 
+const MAPS_URL =
+  "https://www.google.com/maps/place/Sala+Apartment/@16.0967952,108.2303554,17z/data=!3m1!4b1!4m6!3m5!1s0x31421940e41feb6b:0xc5a6e03358e93034!8m2!3d16.0967952!4d108.2303554!16s%2Fg%2F11ryqyzhsn";
+
 function L(en, vi, ru = "", ko = "") {
   return { en, vi, ru, ko };
 }
@@ -29,9 +32,9 @@ async function main() {
     organizerName: "Sisters Flowers",
     citySlug: "danang",
     venueName: "SALA Apartment",
-    venueAddress: "Đà Nẵng (exact room confirmed after booking)",
-    venueAddressConfirmed: false,
-    mapsUrl: "",
+    venueAddress: "16 Lý Nhật Quang, Sơn Trà, Đà Nẵng",
+    venueAddressConfirmed: true,
+    mapsUrl: MAPS_URL,
     coverImage: BANNER_WORKSHOP,
     coverAlt: L(
       "Christmas in Bloom — decorate your tree with Sisters Flowers × SALA",
@@ -46,58 +49,58 @@ async function main() {
       "Christmas in Bloom 2026",
     ),
     excerpt: L(
-      "Create Celebrate · Take the magic home. Decorate an 80–90 cm potted Christmas tree with Sisters Flowers at SALA Apartment, Da Nang — 5 & 6 Dec · 14:00–17:00.",
-      "Tự tay sáng tạo và mang Giáng Sinh về nhà. Trang trí cây thông 80–90 cm trong chậu cùng Sisters Flowers tại SALA Apartment, Đà Nẵng — 5 & 6/12 · 14:00–17:00.",
-      "Создайте ёлку 80–90 см в горшке с Sisters Flowers в SALA Apartment, Дананг — 5 и 6 декабря · 14:00–17:00.",
-      "Sisters Flowers와 SALA Apartment에서 화분 트리(80–90cm)를 장식하세요 — 12/5·6 · 14:00–17:00.",
+      "Decorate an 80–90 cm potted Christmas tree with Sisters Flowers at the SALA Apartment café, Da Nang — 5 & 6 Dec, 14:00–17:00.",
+      "Trang trí cây thông 80–90 cm trong chậu cùng Sisters Flowers tại quán café SALA Apartment, Đà Nẵng — 5 & 6/12, 14:00–17:00.",
+      "Украсьте ёлку 80–90 см в горшке с Sisters Flowers в кафе SALA Apartment, Дананг — 5 и 6 декабря, 14:00–17:00.",
+      "Sisters Flowers와 함께 SALA Apartment 카페에서 화분 트리(80–90cm)를 장식하세요 — 12/5·6, 14:00–17:00.",
     ),
     description: L(
-      "Christmas in Bloom is a small premium tree-decorating workshop in Da Nang. With florist guidance you style one shared look of decorations and lights on an ~80–90 cm potted tree, enjoy a drink & snack, then take your tree home. Max 20 guests per session. Partners: Sisters Flowers (flowers & guidance) × SALA Apartment (venue).",
-      "Christmas in Bloom là workshop Giáng Sinh quy mô nhỏ, mang tính premium tại Đà Nẵng. Với florist Sisters Flowers, bạn trang trí cây thông ~80–90 cm trong chậu (đèn + phụ kiện), dùng nước & bánh nhẹ, rồi mang cây về nhà. Tối đa 20 khách/buổi. Đối tác: Sisters Flowers × SALA Apartment.",
-      "Небольшой премиальный воркшоп в Дананге: украсьте ёлку ~80–90 см в горшке с флористом Sisters Flowers в SALA Apartment, лёгкий напиток и угощение, ёлку забираете с собой. До 20 гостей за сеанс.",
-      "다낭의 소규모 프리미엄 트리 장식 워크숍입니다. Sisters Flowers 플로리스트와 함께 약 80–90cm 화분 트리를 꾸미고, 음료·스낵을 즐긴 뒤 트리를 가져갑니다. 회당 최대 20명. SALA Apartment 협업.",
+      "A calm afternoon at SALA’s café: style your own mini Christmas tree with florist help, string lights and decorations, then take it home. Soft drink and a small snack are included with your package. Sisters Flowers hosts; SALA welcomes you in their space. Small group — about 20 guests per afternoon.",
+      "Buổi chiều nhẹ tại café SALA: tự trang trí cây thông nhỏ với florist, đèn và phụ kiện, rồi mang về nhà. Gói gồm đồ uống nhẹ và bánh nhỏ. Sisters Flowers tổ chức; SALA mở không gian. Nhóm nhỏ — khoảng 20 khách mỗi buổi.",
+      "Спокойный день в кафе SALA: украсьте мини-ёлку с флористом и заберите домой. Напиток и лёгкий snack в пакете. Небольшая группа.",
+      "SALA 카페에서 플로리스트와 함께 미니 트리를 꾸미고 가져갑니다. 패키지에 음료·간단 스낵 포함. 소규모 그룹.",
     ),
     program: L(
-      "14:00 Welcome, drink & settle in\n14:15 Short intro — Sisters Flowers, SALA, safety\n14:25 Demo + start your tree with florist help\n15:10 Decorate — colour, ribbon, lights (up to ~20 pieces; unused return to organizers)\n15:40 Photos of your tree & group shot\n15:50 Pack & take-home tips\n17:00 Session ends\n\nDuration about 3 hours with a calm pace. Exact room at SALA is confirmed after you book.",
-      "14:00 Chào đón, nhận đồ uống, ổn định chỗ\n14:15 Giới thiệu ngắn — Sisters Flowers, SALA, an toàn\n14:25 Demo + bắt đầu tạo cây với florist\n15:10 Trang trí — màu, nơ, đèn (tối đa ~20 món; món chưa dùng trả BTC)\n15:40 Chụp ảnh cây & ảnh nhóm\n15:50 Đóng gói, hướng dẫn mang về\n17:00 Kết thúc suất\n\nKhoảng 3 giờ, nhịp nhẹ. Phòng cụ thể tại SALA được xác nhận sau khi đăng ký.",
-      "14:00 Встреча и напиток\n14:15 Короткое intro\n14:25 Демо + начало с флористом\n15:10 Декор и гирлянды\n15:40 Фото\n15:50 Упаковка\n17:00 Конец\n\nОколо 3 часов. Точная комната SALA — после брони.",
-      "14:00 환영·음료\n14:15 짧은 소개\n14:25 데모 + 트리 시작\n15:10 장식·조명\n15:40 사진\n15:50 포장\n17:00 종료\n\n약 3시간. SALA 상세 공간은 예약 후 안내.",
+      "14:00 Welcome at the café — drink & settle in\n14:15 Short hello — Sisters Flowers & SALA\n14:25 Demo, then decorate your tree with florist help\n15:40 Photos of your finished tree\n15:50 Pack to take home\n17:00 Done\n\nAbout three hours, unhurried. We meet at SALA Apartment’s café (address below).",
+      "14:00 Chào đón tại café — nhận đồ uống, ổn định chỗ\n14:15 Chào ngắn — Sisters Flowers & SALA\n14:25 Demo, rồi trang trí cây với florist\n15:40 Chụp ảnh cây hoàn thiện\n15:50 Đóng gói mang về\n17:00 Kết thúc\n\nKhoảng ba giờ, nhịp nhẹ. Gặp nhau tại café SALA Apartment (địa chỉ bên dưới).",
+      "14:00 Встреча в кафе\n14:15 Короткое intro\n14:25 Декор с флористом\n15:40 Фото\n15:50 Упаковка\n17:00 Конец\n\nОколо трёх часов, в кафе SALA.",
+      "14:00 카페 환영\n14:15 짧은 인사\n14:25 플로리스트와 장식\n15:40 사진\n15:50 포장\n17:00 종료\n\n약 3시간, SALA 카페에서.",
     ),
     whatYouGet: L(
-      "• Potted Christmas tree ~80–90 cm — take home\n• Festive lights (yours to keep)\n• Up to ~20 décor pieces to arrange (unused stay with organizers)\n• Florist guidance at your table\n• Soft drink + small snack per package\n• Photo corner\n• Care card & packing help\n\nWine may be available to buy separately if SALA offers it. Not a buffet or dinner.",
-      "• Cây thông trong chậu ~80–90 cm — mang về\n• Dây đèn (tặng, mang về)\n• Tối đa ~20 món trang trí để tự sắp (món chưa dùng trả BTC)\n• Florist hướng dẫn tại bàn\n• Đồ uống không cồn + bánh nhỏ theo gói\n• Góc chụp ảnh\n• Thẻ chăm sóc & hỗ trợ đóng gói\n\nRượu vang (nếu SALA có) mua thêm. Không gồm buffet / bữa tối.",
-      "• Ёлка ~80–90 см в горшке — с собой\n• Гирлянда в подарок\n• До ~20 украшений\n• Флорист за столом\n• Напиток + лёгкий snack по пакету\n• Фото-уголок\n• Упаковка\n\nНе банкет.",
-      "• 화분 트리 약 80–90cm — 가져가기\n• 조명 증정\n• 데코 최대 약 20개\n• 플로리스트 안내\n• 패키지별 음료·스낵\n• 포토 코너·포장\n\n뷔페/저녁 불포함.",
+      "• Mini Christmas tree in a pot (~80–90 cm) — yours to take home\n• String lights on the tree — stay with your tree\n• A set of decorations to style your way (leftover pieces stay for the next guests)\n• Florist help at your table\n• Soft drink + small snack with your package\n• A nice spot to photograph your finished tree\n• We help you pack the tree to go, with a short care tip",
+      "• Cây thông mini trong chậu (~80–90 cm) — mang về nhà\n• Dây đèn trên cây — đi cùng cây của bạn\n• Bộ phụ kiện để tự trang trí (phần còn lại để cho khách sau)\n• Florist hỗ trợ tại bàn\n• Đồ uống nhẹ + bánh nhỏ theo gói\n• Góc đẹp để chụp cây hoàn thiện\n• Hỗ trợ đóng gói mang về và tip chăm sóc ngắn",
+      "• Мини-ёлка в горшке (~80–90 см) — с собой\n• Гирлянда остаётся на вашей ёлке\n• Набор украшений\n• Флорист за столом\n• Напиток + лёгкий snack\n• Место для фото\n• Помощь с упаковкой",
+      "• 화분 미니 트리(~80–90cm) — 가져가기\n• 트리 조명 포함\n• 장식 세트\n• 테이블 플로리스트 도움\n• 패키지 음료·스낵\n• 사진 스팟·포장 도움",
     ),
     terms: L(
-      "How to join\n1. Scan the booklet QR or open this page\n2. Pick a date (5 or 6 Dec) and a package\n3. Enter name & phone (email optional)\n4. Pay to confirm your seat — hold expires if unpaid\n5. Receive confirmation with session time & address notes\n\nSeats = adults + children (max 20 per session). One package = one tree kit unless you choose Two Trees.",
-      "Cách tham gia\n1. Quét QR trên booklet / mở trang này\n2. Chọn ngày (5 hoặc 6/12) và gói\n3. Điền họ tên & điện thoại (email tùy chọn)\n4. Thanh toán để giữ chỗ — hết hạn nếu chưa trả\n5. Nhận xác nhận kèm giờ & địa điểm\n\nChỗ = người lớn + trẻ em (tối đa 20/buổi). Mỗi gói = 1 bộ cây trừ khi chọn Two Trees.",
-      "Как записаться: QR → выбрать дату и пакет → оплатить. Места = взрослые + дети (макс. 20).",
-      "참여: QR → 날짜·패키지 선택 → 결제. 좌석 = 성인+어린이 (회당 최대 20).",
+      "Choose a date (5 or 6 Dec) and a package above, then fill the form.\n\nOne package = one tree kit (unless you pick Two Trees). Guests in your group count toward the afternoon’s small capacity.\n\nExtra adult joining a kit: +100.000 VND. Extra child: +50.000 VND.",
+      "Chọn ngày (5 hoặc 6/12) và gói ở trên, rồi điền form.\n\nMỗi gói = một bộ cây (trừ khi chọn Hai cây). Số người trong nhóm tính vào sức chứa buổi chiều.\n\nThêm người lớn cùng gói: +100.000 VND. Thêm trẻ: +50.000 VND.",
+      "Выберите дату и пакет, затем форму.\n\nОдин пакет = один набор ёлки (кроме Two Trees).",
+      "날짜와 패키지를 고른 뒤 폼을 작성하세요.\n\n패키지 1개 = 트리 키트 1개(Two Trees 제외).",
     ),
     cancelPolicy: L(
-      "Full payment confirms your seat. Cancellation / refund details are confirmed on your booking note and by studio message (Zalo / WhatsApp). Contact us as early as you can if plans change.",
-      "Thanh toán đủ để xác nhận chỗ. Chi tiết hủy / hoàn tiền ghi trên xác nhận đơn và tin nhắn studio (Zalo / WhatsApp). Đổi lịch — báo sớm giúp chúng tôi.",
-      "Полная оплата бронирует место. Отмена — по сообщению студии.",
-      "전액 결제 시 좌석 확정. 취소는 스튜디오 안내를 따릅니다.",
+      "Your place is confirmed once payment goes through. If you need to change or cancel, message us on Zalo or WhatsApp as early as you can — we’ll sort a fair option with you.",
+      "Thanh toán xong là chỗ được giữ. Đổi lịch hoặc hủy — nhắn Zalo / WhatsApp sớm giúp chúng tôi; sẽ trao đổi phương án hợp lý.",
+      "Место после оплаты. Перенос/отмена — напишите в Zalo/WhatsApp пораньше.",
+      "결제 후 좌석 확정. 변경·취소는 Zalo/WhatsApp으로 일찍 알려 주세요.",
     ),
     paymentNotes: L(
-      "Pay via Sisters Flowers checkout (VietQR when enabled). Your hold lasts about 15 minutes while you pay. Questions: Da Nang studio phone / Zalo on sistersflowers.vn.",
-      "Thanh toán qua hệ thống Sisters Flowers (VietQR khi bật). Giữ chỗ khoảng 15 phút khi thanh toán. Hỏi đáp: hotline Đà Nẵng / Zalo trên sistersflowers.vn.",
-      "Оплата через Sisters Flowers (VietQR). Холд ~15 минут.",
-      "Sisters Flowers 결제(VietQR). 홀드 약 15분.",
+      "Pay on this site (VietQR bank transfer when available). After you tap continue, you have a short window to finish payment so your seats stay reserved. Questions? Call or Zalo the Da Nang studio — numbers are on sistersflowers.vn.",
+      "Thanh toán trên trang này (chuyển khoản VietQR khi có). Sau khi bấm tiếp tục, hãy hoàn tất thanh toán trong thời gian giữ chỗ. Cần hỏi? Gọi / Zalo studio Đà Nẵng — số trên sistersflowers.vn.",
+      "Оплата на сайте (VietQR). После «продолжить» завершите оплату, чтобы места сохранились.",
+      "사이트에서 결제(VietQR). 계속 후 짧은 시간 안에 결제를 마쳐 주세요.",
     ),
     afterNotes: L(
-      "After the event we will add guest photos here. Tag Sisters Flowers & SALA if you share — thank you.",
-      "Sau sự kiện chúng tôi sẽ đăng ảnh tại đây. Nếu chia sẻ, gắn Sisters Flowers & SALA — cảm ơn bạn.",
-      "После события здесь появятся фото гостей.",
-      "행사 후 사진이 이 자리에 올라갑니다.",
+      "We’ll share a few photos from the afternoon here after the event. If you post yours, tag Sisters Flowers & SALA — we’d love to see them.",
+      "Sau buổi workshop chúng tôi sẽ đăng vài ảnh tại đây. Nếu bạn chia sẻ, gắn Sisters Flowers & SALA — rất vui được xem.",
+      "После события здесь появятся несколько фото. Отмечайте Sisters Flowers & SALA.",
+      "행사 후 사진을 여기에 올립니다. Sisters Flowers & SALA를 태그해 주세요.",
     ),
     certificateEnabled: false,
     certificateName: L("", "", "", ""),
     certificateDesc: L("", "", "", ""),
     pendingFlags: {
-      venueAddress: true,
+      venueAddress: false,
       couplePrice: false,
       familyPrice: false,
       twoTreesPrice: false,
@@ -116,7 +119,7 @@ async function main() {
         "1 гость · 1 ёлка · 1 напиток · snack",
         "1명 · 트리 1 · 음료 1 · 스낵",
       ),
-      priceVnd: 999_999,
+      priceVnd: 1_000_000,
       priceConfirmed: true,
       adultsDefault: 1,
       childrenDefault: 0,
@@ -125,8 +128,8 @@ async function main() {
       snacksIncluded: 1,
       certificatesCount: 0,
       extrasNote: L(
-        "Extra adult joining this kit +100.000 VND · Extra child +50.000 VND (drink/snack per extras rule).",
-        "Thêm người lớn cùng gói +100.000 VND · Thêm trẻ +50.000 VND (đồ uống/snack theo quy định).",
+        "Extra adult on a kit +100.000 VND · Extra child +50.000 VND.",
+        "Thêm người lớn cùng gói +100.000 VND · Thêm trẻ +50.000 VND.",
         "Доп. взрослый +100.000 · ребёнок +50.000.",
         "추가 성인 +100.000 · 어린이 +50.000.",
       ),
@@ -142,7 +145,7 @@ async function main() {
         "2 взрослых · 1 ёлка · 2 напитка · snack",
         "성인 2 · 트리 1 · 음료 2 · 스낵",
       ),
-      priceVnd: 1_099_999,
+      priceVnd: 1_100_000,
       priceConfirmed: true,
       adultsDefault: 2,
       childrenDefault: 0,
@@ -163,7 +166,7 @@ async function main() {
         "2 взрослых + 2 детей · 1 ёлка · 4 напитка · snack",
         "성인 2 + 어린이 2 · 트리 1 · 음료 4 · 스낵",
       ),
-      priceVnd: 1_199_999,
+      priceVnd: 1_200_000,
       priceConfirmed: true,
       adultsDefault: 2,
       childrenDefault: 2,
@@ -185,7 +188,7 @@ async function main() {
         "2 взрослых · 2 ёлки · 2 напитка · snack",
         "성인 2 · 트리 2 · 음료 2 · 스낵",
       ),
-      priceVnd: 1_999_998,
+      priceVnd: 2_000_000,
       priceConfirmed: true,
       adultsDefault: 2,
       childrenDefault: 0,
@@ -231,10 +234,10 @@ async function main() {
       kind: "image",
       url: BANNER_WORKSHOP,
       alt: L(
-        "Banner — Christmas in Bloom workshop side",
-        "Banner — mặt workshop Christmas in Bloom",
-        "Баннер — сторона воркшопа",
-        "배너 — 워크숍면",
+        "Christmas in Bloom — workshop side of the booklet",
+        "Christmas in Bloom — mặt booklet workshop",
+        "Сторона воркшопа",
+        "워크숍 북클릿 면",
       ),
       sortOrder: 0,
     },
@@ -242,33 +245,23 @@ async function main() {
       kind: "image",
       url: BANNER_STUDIO,
       alt: L(
-        "Banner — Sisters Flowers Da Nang studio side",
-        "Banner — mặt Sisters Flowers Đà Nẵng",
-        "Баннер — сторона студии",
-        "배너 — 스튜디오면",
+        "Sisters Flowers Da Nang — studio side of the booklet",
+        "Sisters Flowers Đà Nẵng — mặt booklet studio",
+        "Сторона студии",
+        "스튜디오 북클릿 면",
       ),
       sortOrder: 1,
     },
     {
       kind: "booklet",
       url: BANNER_WORKSHOP_PDF,
-      alt: L(
-        "Download workshop banner PDF",
-        "Tải PDF banner workshop",
-        "PDF баннера воркшопа",
-        "워크숍 배너 PDF",
-      ),
+      alt: L("Workshop booklet PDF", "PDF booklet workshop", "PDF воркшопа", "워크숍 PDF"),
       sortOrder: 2,
     },
     {
       kind: "booklet",
       url: BANNER_STUDIO_PDF,
-      alt: L(
-        "Download studio banner PDF",
-        "Tải PDF banner studio",
-        "PDF баннера студии",
-        "스튜디오 배너 PDF",
-      ),
+      alt: L("Studio booklet PDF", "PDF booklet studio", "PDF студии", "스튜디오 PDF"),
       sortOrder: 3,
     },
   ];
@@ -286,7 +279,7 @@ async function main() {
           create: [
             {
               name: "SALA Apartment",
-              url: "",
+              url: "https://salaapartment.com/",
               logoUrl: "",
               sortOrder: 0,
             },
@@ -311,8 +304,14 @@ async function main() {
       data: {
         workshopId: existing.id,
         name: "SALA Apartment",
+        url: "https://salaapartment.com/",
         sortOrder: 0,
       },
+    });
+  } else {
+    await prisma.workshopPartner.update({
+      where: { id: existing.partners[0]!.id },
+      data: { name: "SALA Apartment", url: "https://salaapartment.com/" },
     });
   }
 
@@ -335,7 +334,6 @@ async function main() {
     }
   }
 
-  // Deactivate obsolete package slugs from earlier seed
   for (const obsolete of ["family-1-child", "family-2-children", "extra-tree"]) {
     const row = existing.packages.find((p) => p.slug === obsolete);
     if (row) {
@@ -360,8 +358,6 @@ async function main() {
     }
   }
 
-  // Replace banner/media set for this event (keep after-photos if any)
-  const afterKeep = existing.media.filter((m) => m.kind === "after");
   await prisma.workshopMedia.deleteMany({
     where: {
       workshopId: existing.id,
@@ -371,7 +367,6 @@ async function main() {
   await prisma.workshopMedia.createMany({
     data: media.map((m) => ({ ...m, workshopId: existing.id })),
   });
-  void afterKeep;
 
   console.log(`Updated workshop ${SLUG} → ${existing.id}`);
 }
