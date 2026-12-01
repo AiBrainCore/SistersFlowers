@@ -96,10 +96,10 @@ async function main() {
       "사이트에서 결제(VietQR). 계속 후 짧은 시간 안에 결제를 마쳐 주세요.",
     ),
     afterNotes: L(
-      "We’ll post a few photos from the afternoon here after the event. If you share yours, tag us — we’d love to see them:\n\n• Instagram: @sistersflowers.vn and @sala.apartment.danang\n• Facebook: Sisters Flowers Da Nang + SALA Apartment Da Nang\n• TikTok: @sisterflowerdanang",
-      "Sau buổi workshop chúng tôi sẽ đăng vài ảnh tại đây. Nếu bạn chia sẻ, gắn tag giúp chúng tôi:\n\n• Instagram: @sistersflowers.vn và @sala.apartment.danang\n• Facebook: Sisters Flowers Đà Nẵng + SALA Apartment Đà Nẵng\n• TikTok: @sisterflowerdanang",
-      "После события здесь появятся фото. Отмечайте:\n\n• Instagram: @sistersflowers.vn и @sala.apartment.danang\n• Facebook: Sisters Flowers Da Nang + SALA Apartment\n• TikTok: @sisterflowerdanang",
-      "행사 후 사진을 여기에 올립니다. 공유 시 태그해 주세요:\n\n• Instagram: @sistersflowers.vn, @sala.apartment.danang\n• Facebook: Sisters Flowers Da Nang + SALA Apartment\n• TikTok: @sisterflowerdanang",
+      "We’ll post a few photos from the afternoon here after the event. If you share yours on Facebook, please tag Sisters Flowers and SALA — we’d love to see them.",
+      "Sau buổi workshop chúng tôi sẽ đăng vài ảnh tại đây. Nếu bạn chia sẻ trên Facebook, hãy gắn tag Sisters Flowers và SALA — rất vui được xem.",
+      "После события здесь появятся фото. Отмечайте Sisters Flowers и SALA в Facebook.",
+      "행사 후 사진을 여기에 올립니다. Facebook에서 Sisters Flowers와 SALA를 태그해 주세요.",
     ),
     certificateEnabled: true,
     certificateName: L(

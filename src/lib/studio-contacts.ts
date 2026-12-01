@@ -63,8 +63,8 @@ export const STUDIO_CONTACTS: StudioContact[] = [
       { display: "0904 985 761", digits: "84904985761" },
     ],
     socials: {
-      facebook: "https://www.facebook.com/sistersflowers.Danang",
-      messenger: "https://m.me/sistersflowers.Danang",
+      facebook: "https://www.facebook.com/sistersflowers.danang",
+      messenger: "https://m.me/sistersflowers.danang",
       tiktok: "https://www.tiktok.com/@sisterflowerdanang",
     },
   },
