@@ -4,7 +4,12 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
-import { listPublishedJournalPosts } from "@/lib/journal";
+import {
+  journalCoverAlt,
+  journalExcerpt,
+  journalTitle,
+  listPublishedJournalPosts,
+} from "@/lib/journal";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -60,9 +65,8 @@ export default async function JournalIndexPage({
         ) : (
           <ul className="mt-12 space-y-10">
             {posts.map((post) => {
-              const title = locale === "vi" ? post.titleVi : post.titleEn;
-              const excerpt =
-                locale === "vi" ? post.excerptVi : post.excerptEn;
+              const title = journalTitle(post, locale);
+              const excerpt = journalExcerpt(post, locale);
               return (
                 <li key={post.id}>
                   <Link
@@ -73,11 +77,7 @@ export default async function JournalIndexPage({
                       <div className="relative mb-4 aspect-[16/9] overflow-hidden">
                         <Image
                           src={post.coverImage}
-                          alt={
-                            (locale === "vi"
-                              ? post.coverAltVi
-                              : post.coverAltEn) || title
-                          }
+                          alt={journalCoverAlt(post, locale) || title}
                           fill
                           className="object-cover transition duration-500 group-hover:scale-[1.02] motion-reduce:group-hover:scale-100"
                           sizes="(min-width: 768px) 48rem, 100vw"
