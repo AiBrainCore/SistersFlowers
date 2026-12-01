@@ -78,8 +78,8 @@ async function main() {
       "• 화분 미니 트리(~80–90cm) — 가져가기\n• 트리 조명 포함\n• 장식 세트\n• 테이블 플로리스트 도움\n• 패키지 음료·스낵\n• 사진 스팟·포장 도움\n• 오후 마무리 시 Sisters Flowers 수료증",
     ),
     terms: L(
-      "Choose a date (5 or 6 Dec) and a package above, then fill the form.\n\nOne package = one tree kit (unless you pick Two Trees). Guests in your group count toward the afternoon’s small capacity.\n\nExtra adult joining a kit: +100.000 VND. Extra child: +50.000 VND.",
-      "Chọn ngày (5 hoặc 6/12) và gói ở trên, rồi điền form.\n\nMỗi gói = một bộ cây (trừ khi chọn Hai cây). Số người trong nhóm tính vào sức chứa buổi chiều.\n\nThêm người lớn cùng gói: +100.000 VND. Thêm trẻ: +50.000 VND.",
+      "Choose a date (5 or 6 Dec) and a package above, then fill the form.\n\nOne package = one tree kit (unless you pick Two Trees). Guests in your group count toward the afternoon’s small capacity.",
+      "Chọn ngày (5 hoặc 6/12) và gói ở trên, rồi điền form.\n\nMỗi gói = một bộ cây (trừ khi chọn Hai cây). Số người trong nhóm tính vào sức chứa buổi chiều.",
       "Выберите дату и пакет, затем форму.\n\nОдин пакет = один набор ёлки (кроме Two Trees).",
       "날짜와 패키지를 고른 뒤 폼을 작성하세요.\n\n패키지 1개 = 트리 키트 1개(Two Trees 제외).",
     ),
