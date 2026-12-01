@@ -24,6 +24,7 @@ import {
 import type { AttributePublic } from "@/lib/catalog-attributes";
 import { PRODUCT_TYPES } from "@/lib/product-types";
 import { productUsesSizeLadder } from "@/lib/product-sizes";
+import { localizedName } from "@/lib/locale-text";
 
 const PRICE_OPTIONS = CATALOG_PRICE_PRESETS;
 const STYLE_OPTIONS: CatalogStyle[] = [
@@ -358,7 +359,7 @@ export function CatalogFilters({
                   className={checkClass(on)}
                 >
                   <Mark on={on} />
-                  {locale === "vi" ? cat.nameVi : cat.nameEn}
+                  {localizedName(cat, locale)}
                 </button>
               );
             })}
@@ -386,7 +387,7 @@ export function CatalogFilters({
                     className={checkClass(on)}
                   >
                     <Mark on={on} />
-                    {locale === "vi" ? attr.nameVi : attr.nameEn}
+                    {localizedName(attr, locale)}
                   </button>
                 );
               })}
@@ -415,7 +416,7 @@ export function CatalogFilters({
                     className={checkClass(on)}
                   >
                     <Mark on={on} />
-                    {locale === "vi" ? attr.nameVi : attr.nameEn}
+                    {localizedName(attr, locale)}
                   </button>
                 );
               })}
@@ -610,7 +611,7 @@ export function CatalogFilters({
               }}
               className={chipClass(on)}
             >
-              {locale === "vi" ? row.nameVi : row.nameEn}
+              {localizedName(row, locale)}
             </button>
           );
         })}

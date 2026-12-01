@@ -14,6 +14,7 @@ import { listCitiesForPricing } from "@/lib/product-city";
 import { getAdminT } from "@/lib/admin-locale";
 import { PRODUCT_SIZES, productUsesSizeLadder } from "@/lib/product-sizes";
 import { getProductType, isProductTypeSlug, PRODUCT_TYPES } from "@/lib/product-types";
+import { localizedName, pickLocaleText } from "@/lib/locale-text";
 
 function fold(value: string) {
   return value
@@ -227,15 +228,15 @@ export default async function AdminProductsPage({
               <div className="admin-product-row-top">
                 <div className="admin-product-meta">
                   <strong>
-                    {locale === "vi" ? product.names.vi : product.names.en}
+                    {pickLocaleText(product.names, locale)}
                   </strong>
                   <span>
-                    {locale === "vi" ? product.names.en : product.names.vi}
+                    {product.names.en}
                   </span>
                   <span className="admin-product-slug">
                     {(() => {
                       const typeMeta = getProductType(product.productType || "bouquet");
-                      return locale === "vi" ? typeMeta.nameVi : typeMeta.nameEn;
+                      return localizedName(typeMeta, locale);
                     })()}
                     {" · "}
                     <span className="admin-product-sku">

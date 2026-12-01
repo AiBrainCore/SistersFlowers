@@ -172,6 +172,18 @@ export function ProductForm({
           <span>{t.common.nameVi}</span>
           <input name="nameVi" required defaultValue={product?.names.vi} />
         </label>
+        <label className="admin-field">
+          <span>{t.common.nameRu}</span>
+          <input name="nameRu" defaultValue={product?.names.ru || ""} />
+        </label>
+        <label className="admin-field">
+          <span>{t.common.nameKo}</span>
+          <input name="nameKo" defaultValue={product?.names.ko || ""} />
+        </label>
+        <label className="admin-field">
+          <span>{t.common.nameZh}</span>
+          <input name="nameZh" defaultValue={product?.names.zh || ""} />
+        </label>
       </div>
 
       <div className="admin-grid-2">
@@ -411,6 +423,18 @@ export function ProductForm({
           <span>{t.products.tagVi}</span>
           <input name="tagVi" defaultValue={product?.tags.vi ?? "Bó hoa gói giấy"} />
         </label>
+        <label className="admin-field">
+          <span>{t.products.tagRu}</span>
+          <input name="tagRu" defaultValue={product?.tags.ru || ""} />
+        </label>
+        <label className="admin-field">
+          <span>{t.products.tagKo}</span>
+          <input name="tagKo" defaultValue={product?.tags.ko || ""} />
+        </label>
+        <label className="admin-field">
+          <span>{t.products.tagZh}</span>
+          <input name="tagZh" defaultValue={product?.tags.zh || ""} />
+        </label>
       </div>
 
       <div className="admin-grid-2">
@@ -476,12 +500,36 @@ export function ProductForm({
         <textarea name="blurbVi" rows={2} defaultValue={product?.blurb.vi} />
       </label>
       <label className="admin-field">
+        <span>{t.products.blurbRu}</span>
+        <textarea name="blurbRu" rows={2} defaultValue={product?.blurb.ru || ""} />
+      </label>
+      <label className="admin-field">
+        <span>{t.products.blurbKo}</span>
+        <textarea name="blurbKo" rows={2} defaultValue={product?.blurb.ko || ""} />
+      </label>
+      <label className="admin-field">
+        <span>{t.products.blurbZh}</span>
+        <textarea name="blurbZh" rows={2} defaultValue={product?.blurb.zh || ""} />
+      </label>
+      <label className="admin-field">
         <span>{t.products.storyEn}</span>
         <textarea name="storyEn" rows={4} defaultValue={product?.story.en} />
       </label>
       <label className="admin-field">
         <span>{t.products.storyVi}</span>
         <textarea name="storyVi" rows={4} defaultValue={product?.story.vi} />
+      </label>
+      <label className="admin-field">
+        <span>{t.products.storyRu}</span>
+        <textarea name="storyRu" rows={4} defaultValue={product?.story.ru || ""} />
+      </label>
+      <label className="admin-field">
+        <span>{t.products.storyKo}</span>
+        <textarea name="storyKo" rows={4} defaultValue={product?.story.ko || ""} />
+      </label>
+      <label className="admin-field">
+        <span>{t.products.storyZh}</span>
+        <textarea name="storyZh" rows={4} defaultValue={product?.story.zh || ""} />
       </label>
 
       <fieldset style={{ marginBottom: 16, border: "none", padding: 0 }}>
@@ -496,6 +544,18 @@ export function ProductForm({
           <label className="admin-field">
             <span>{t.products.seoTitleVi}</span>
             <input name="seoTitleVi" defaultValue={product?.seoTitle?.vi || ""} />
+          </label>
+          <label className="admin-field">
+            <span>{t.products.seoTitleRu}</span>
+            <input name="seoTitleRu" defaultValue={product?.seoTitle?.ru || ""} />
+          </label>
+          <label className="admin-field">
+            <span>{t.products.seoTitleKo}</span>
+            <input name="seoTitleKo" defaultValue={product?.seoTitle?.ko || ""} />
+          </label>
+          <label className="admin-field">
+            <span>{t.products.seoTitleZh}</span>
+            <input name="seoTitleZh" defaultValue={product?.seoTitle?.zh || ""} />
           </label>
         </div>
         <label className="admin-field">
@@ -514,6 +574,30 @@ export function ProductForm({
             defaultValue={product?.seoDescription?.vi || ""}
           />
         </label>
+        <label className="admin-field">
+          <span>{t.products.seoDescriptionRu}</span>
+          <textarea
+            name="seoDescriptionRu"
+            rows={2}
+            defaultValue={product?.seoDescription?.ru || ""}
+          />
+        </label>
+        <label className="admin-field">
+          <span>{t.products.seoDescriptionKo}</span>
+          <textarea
+            name="seoDescriptionKo"
+            rows={2}
+            defaultValue={product?.seoDescription?.ko || ""}
+          />
+        </label>
+        <label className="admin-field">
+          <span>{t.products.seoDescriptionZh}</span>
+          <textarea
+            name="seoDescriptionZh"
+            rows={2}
+            defaultValue={product?.seoDescription?.zh || ""}
+          />
+        </label>
         <div className="admin-grid-2">
           <label className="admin-field">
             <span>{t.products.imageAltEn}</span>
@@ -522,6 +606,18 @@ export function ProductForm({
           <label className="admin-field">
             <span>{t.products.imageAltVi}</span>
             <input name="imageAltVi" defaultValue={product?.imageAlt?.vi || ""} />
+          </label>
+          <label className="admin-field">
+            <span>{t.products.imageAltRu}</span>
+            <input name="imageAltRu" defaultValue={product?.imageAlt?.ru || ""} />
+          </label>
+          <label className="admin-field">
+            <span>{t.products.imageAltKo}</span>
+            <input name="imageAltKo" defaultValue={product?.imageAlt?.ko || ""} />
+          </label>
+          <label className="admin-field">
+            <span>{t.products.imageAltZh}</span>
+            <input name="imageAltZh" defaultValue={product?.imageAlt?.zh || ""} />
           </label>
         </div>
       </fieldset>

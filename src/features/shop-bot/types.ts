@@ -35,7 +35,7 @@ export type BotProduct = {
 export type ShopBotCity = "danang" | "dalat";
 
 export type BotRecommendInput = {
-  locale: "en" | "vi";
+  locale: string;
   city: ShopBotCity;
   intent: ShopBotIntent;
   occasion?: ShopBotOccasion;
@@ -56,7 +56,7 @@ export type ShopBotHotelHints = {
 
 export type ShopBotState = {
   step: ShopBotStep;
-  locale: "en" | "vi";
+  locale: string;
   city: ShopBotCity;
   intent?: ShopBotIntent;
   occasion?: ShopBotOccasion;

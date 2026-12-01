@@ -1,8 +1,18 @@
-export const locales = ["vi", "en"] as const;
+/** Public storefront locales — keep in sync with messages/* and language switcher. */
+export const locales = ["vi", "en", "ru", "ko", "zh"] as const;
 export type Locale = (typeof locales)[number];
 
-/** First visit / bare `/` opens Vietnamese; English is opt-in via the switcher. */
+/** First visit / bare `/` opens Vietnamese; other languages via the switcher. */
 export const defaultLocale: Locale = "vi";
+
+/** BCP 47 tags for `<html lang>` and hreflang-ish metadata. */
+export const localeHtmlLang: Record<Locale, string> = {
+  vi: "vi",
+  en: "en",
+  ru: "ru",
+  ko: "ko",
+  zh: "zh-CN",
+};
 
 /** Remembers last chosen language when landing on `/`. */
 export const LOCALE_COOKIE = "sf_locale";

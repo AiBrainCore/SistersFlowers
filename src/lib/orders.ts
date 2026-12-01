@@ -17,7 +17,7 @@ export type CheckoutItem = {
 };
 
 export type CheckoutPayload = {
-  locale: "en" | "vi";
+  locale: string;
   customerName: string;
   phone: string;
   email?: string;

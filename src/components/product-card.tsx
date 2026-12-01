@@ -12,6 +12,7 @@ import {
 } from "@/lib/product-sizes";
 import { getProductType } from "@/lib/product-types";
 import { engagementFromProduct } from "@/lib/product-votes";
+import { localizedName, pickLocaleText } from "@/lib/locale-text";
 
 export function ProductCard({
   product,
@@ -43,7 +44,14 @@ export function ProductCard({
     product.compareAtPrice,
   );
   const typeMeta = getProductType(product.productType || "bouquet");
-  const typeLabel = locale === "vi" ? typeMeta.nameVi : typeMeta.nameEn;
+  const typeLabel = localizedName(typeMeta, locale);
+  const name = pickLocaleText(product.names, locale);
+  const alt =
+    pickLocaleText(product.imageAlt, locale).trim() || name;
+  const fromLabel =
+    dictionary?.product?.fromPrice ||
+    ({ vi: "Từ", en: "From", ru: "От", ko: "부터", zh: "起" }[locale] ??
+      "From");
   return (
     <Link
       href={`/${locale}/shop/${product.slug}`}
@@ -53,7 +61,7 @@ export function ProductCard({
         <ProductImage
           src={product.image}
           fallback={product.imageFallback}
-          alt={product.imageAlt?.[locale]?.trim() || product.names[locale]}
+          alt={alt}
           fill
           priority={priority}
           className="object-cover transition duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
@@ -66,7 +74,7 @@ export function ProductCard({
       </div>
       <div className="mt-3 flex min-h-[4.5rem] flex-1 flex-col gap-1 px-0.5">
         <h3 className="serif line-clamp-2 text-lg leading-snug text-forest sm:text-xl">
-          {product.names[locale]}
+          {name}
         </h3>
         {product.sku ? (
           <p className="text-[10px] tracking-[0.1em] text-moss/75 uppercase">
@@ -83,7 +91,7 @@ export function ProductCard({
             compareAt={priced.compareAt}
             locale={locale}
             from={from}
-            fromLabel={locale === "vi" ? "Từ" : "From"}
+            fromLabel={fromLabel}
           />
         </p>
         {dictionary && product.id ? (

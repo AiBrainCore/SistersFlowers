@@ -75,6 +75,9 @@ export const en = {
     label: "Language",
     en: "English",
     vi: "Tiếng Việt",
+    ru: "Русский",
+    ko: "한국어",
+    zh: "中文",
   },
   hero: {
     brand: "Sisters Flowers",

@@ -11,6 +11,9 @@ import { IconGlobe } from "@/components/nav-icons";
 const LOCALE_LABEL: Record<Locale, keyof Dictionary["language"]> = {
   en: "en",
   vi: "vi",
+  ru: "ru",
+  ko: "ko",
+  zh: "zh",
 };
 
 function rememberLocale(locale: Locale) {

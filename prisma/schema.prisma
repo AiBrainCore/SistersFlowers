@@ -48,19 +48,40 @@ model Product {
   accent     String            @default("rose")
   nameEn     String
   nameVi     String
+  nameRu     String           @default("")
+  nameKo     String           @default("")
+  nameZh     String           @default("")
   tagEn      String
   tagVi      String
+  tagRu      String           @default("")
+  tagKo      String           @default("")
+  tagZh      String           @default("")
   blurbEn    String
   blurbVi    String
+  blurbRu    String           @default("")
+  blurbKo    String           @default("")
+  blurbZh    String           @default("")
   storyEn    String
   storyVi    String
+  storyRu    String           @default("")
+  storyKo    String           @default("")
+  storyZh    String           @default("")
   /// SEO (falls back to name/blurb when empty).
   seoTitleEn       String @default("")
   seoTitleVi       String @default("")
+  seoTitleRu       String @default("")
+  seoTitleKo       String @default("")
+  seoTitleZh       String @default("")
   seoDescriptionEn String @default("")
   seoDescriptionVi String @default("")
+  seoDescriptionRu String @default("")
+  seoDescriptionKo String @default("")
+  seoDescriptionZh String @default("")
   imageAltEn       String @default("")
   imageAltVi       String @default("")
+  imageAltRu       String @default("")
+  imageAltKo       String @default("")
+  imageAltZh       String @default("")
   /// import | ai | manual — manual never overwritten by enrichment.
   contentSource String  @default("import")
   contentLocked Boolean @default(false)

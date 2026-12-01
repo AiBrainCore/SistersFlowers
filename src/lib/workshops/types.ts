@@ -1,4 +1,4 @@
-export const WORKSHOP_CONTENT_LOCALES = ["en", "vi", "ru", "ko"] as const;
+export const WORKSHOP_CONTENT_LOCALES = ["en", "vi", "ru", "ko", "zh"] as const;
 export type WorkshopContentLocale = (typeof WORKSHOP_CONTENT_LOCALES)[number];
 
 export type LocalizedString = Partial<Record<WorkshopContentLocale, string>>;
@@ -34,7 +34,7 @@ export const ARCHIVE_WORKSHOP_STATUSES: WorkshopStatus[] = ["past", "archived"];
 export const HOLD_MINUTES = 15;
 
 export function emptyLocalized(): LocalizedString {
-  return { en: "", vi: "", ru: "", ko: "" };
+  return { en: "", vi: "", ru: "", ko: "", zh: "" };
 }
 
 export function asLocalized(value: unknown): LocalizedString {
@@ -51,8 +51,7 @@ export function asLocalized(value: unknown): LocalizedString {
 }
 
 /**
- * Pick copy for a site locale (vi|en) with fallback: preferred → en → vi → first non-empty.
- * RU/KO content is edited in admin and used when site locale expands or via explicit contentLocale.
+ * Pick copy for a site locale with fallback: preferred → en → vi → ru → ko → zh.
  */
 export function pickLocalized(
   value: unknown,
@@ -61,11 +60,11 @@ export function pickLocalized(
   const map = asLocalized(value);
   const order = [
     preferred,
-    preferred === "vi" ? "en" : "vi",
     "en",
     "vi",
     "ru",
     "ko",
+    "zh",
   ];
   for (const key of order) {
     const text = map[key as WorkshopContentLocale]?.trim();

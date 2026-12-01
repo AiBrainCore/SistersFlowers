@@ -111,7 +111,7 @@ export function budgetBandLabel(budgetMaxVnd: number): string {
 }
 
 export function buildAssistantPath(
-  locale: "en" | "vi",
+  locale: string,
   params: Partial<ShopBotDeepLink> = {},
 ): string {
   const q = new URLSearchParams();

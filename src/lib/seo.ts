@@ -46,7 +46,9 @@ export function localeAlternates(pathWithoutLocale: string) {
 
   const languages: Record<string, string> = {};
   for (const locale of locales) {
-    languages[locale] = siteUrl(`/${locale}${path}`);
+    // Google prefers zh-CN for Simplified Chinese hreflang.
+    const hrefLang = locale === "zh" ? "zh-CN" : locale;
+    languages[hrefLang] = siteUrl(`/${locale}${path}`);
   }
   languages["x-default"] = siteUrl(`/vi${path}`);
 
@@ -90,7 +92,16 @@ export function buildPageMetadata({
       description,
       url,
       siteName: BRAND.name,
-      locale: locale === "vi" ? "vi_VN" : "en_US",
+      locale:
+        (
+          {
+            vi: "vi_VN",
+            en: "en_US",
+            ru: "ru_RU",
+            ko: "ko_KR",
+            zh: "zh_CN",
+          } as const
+        )[locale] ?? "en_US",
       type: "website",
       images: [
         {
@@ -224,7 +235,22 @@ export function organizationJsonLd(locale: Locale) {
         url: home,
         name: "Sisters Flowers",
         publisher: { "@id": `${home}#organization` },
-        inLanguage: [locale === "vi" ? "vi-VN" : "en-US", "vi-VN", "en-US"],
+        inLanguage: [
+          (
+            {
+              vi: "vi-VN",
+              en: "en-US",
+              ru: "ru-RU",
+              ko: "ko-KR",
+              zh: "zh-CN",
+            } as const
+          )[locale] ?? "en-US",
+          "vi-VN",
+          "en-US",
+          "ru-RU",
+          "ko-KR",
+          "zh-CN",
+        ],
         potentialAction: {
           "@type": "SearchAction",
           target: `${siteUrl(`/${locale}/shop`)}?q={search_term_string}`,
