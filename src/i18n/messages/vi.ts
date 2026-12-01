@@ -507,9 +507,9 @@ export const vi = {
   },
   workshops: {
     kicker: "Workshop",
-    title: "Workshop hoa & sự kiện studio",
+    title: "Workshop hoa tại Sisters Flowers",
     intro:
-      "Buổi thực hành cùng Sisters Flowers — trang trí, học hỏi và mang sản phẩm về nhà.",
+      "Workshop hoa thực hành tại tiệm Đà Nẵng và Đà Lạt — và một số địa điểm đối tác. Trang trí, học cùng florist, mang sản phẩm về nhà.",
     upcoming: "Sắp diễn ra",
     archive: "Workshop đã qua",
     emptyUpcoming: "Workshop mới sẽ hiện khi được đăng.",

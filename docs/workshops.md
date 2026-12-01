@@ -14,10 +14,16 @@ Banner assets:
 
 Christmas in Bloom currently uses workshop page 1 + Da Nang page 2.
 
+Past in-shop example (archive / SEO that we host workshops at the studio):
+
+- Slug: `christmas-mini-tree-danang-studio-2026` (status `past`)
+- Venue: Sisters Flowers Da Nang — 53 Lương Nhữ Hộc
+
 Seed / refresh content + customer prices (no partner cost secrets):
 
 ```bash
 node scripts/seed-workshop-christmas.mjs
+node scripts/seed-workshop-studio-past.mjs
 ```
 
 ## Status
