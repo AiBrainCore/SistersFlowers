@@ -4,7 +4,7 @@ import {
   expireStaleHolds,
   sessionSeatsUsed,
 } from "@/lib/workshops/db";
-import { HOLD_MINUTES, seatsFor } from "@/lib/workshops/types";
+import { HOLD_MINUTES, pickLocalized, seatsFor } from "@/lib/workshops/types";
 
 function makeReference() {
   const stamp = new Date()
@@ -85,6 +85,12 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
     return { ok: false as const, error: "contact_required" };
   }
 
+  const localeKey = input.locale === "en" ? "en" : "vi";
+  const workshopTitle = pickLocalized(workshop.title, localeKey) || workshop.slug;
+  const packageName = pickLocalized(pkg.name, localeKey) || pkg.slug;
+  const lineName = `${workshopTitle} · ${packageName}`;
+  const sessionDay = session.sessionDate.toISOString().slice(0, 10);
+
   try {
     const result = await prisma.$transaction(async (tx) => {
       // Re-check inside transaction
@@ -118,9 +124,10 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
           address: workshop.venueAddress || workshop.venueName || "Workshop",
           fulfillment: "pickup",
           notes: [
-            `Workshop: ${workshop.slug}`,
-            `Session: ${session.sessionDate.toISOString().slice(0, 10)}`,
-            `Package: ${pkg.slug}`,
+            `Workshop: ${workshopTitle}`,
+            `Slug: ${workshop.slug}`,
+            `Session: ${sessionDay}${session.startTime ? ` ${session.startTime}` : ""}`,
+            `Package: ${packageName}`,
             `Adults ${adults} · Children ${children} · Trees ${trees}`,
             input.drinkChoice ? `Drink: ${input.drinkChoice}` : "",
             input.allergies ? `Allergies: ${input.allergies}` : "",
@@ -129,7 +136,7 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
             .filter(Boolean)
             .join("\n"),
           subtotal: totalVnd,
-          deliveryTotal: 0,
+          deliveryTotal: totalVnd,
           paymentStatus: "unpaid",
           status: "new",
           paymentMethod: "vietqr",
@@ -137,12 +144,12 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
             create: [
               {
                 slug: `workshop:${workshop.slug}:${pkg.slug}`,
-                name: `Workshop · ${pkg.slug}`,
+                name: lineName,
                 price: totalVnd,
                 qty: 1,
                 image: workshop.coverImage || "/brand/logo-mark.png",
                 kind: "workshop",
-                note: `${adults}A+${children}C · ${trees} tree(s)`,
+                note: `${sessionDay}${session.startTime ? ` · ${session.startTime}` : ""} · ${adults}A+${children}C · ${trees} tree(s)`,
               },
             ],
           },
@@ -223,7 +230,7 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
         cardMessage: null,
         items: [
           {
-            name: `Workshop · ${pkg.slug}`,
+            name: lineName,
             qty: 1,
             price: totalVnd,
             sku: workshop.slug,
@@ -231,7 +238,7 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
         ],
         subtotal: totalVnd,
         deliveryFee: 0,
-        deliveryTotal: 0,
+        deliveryTotal: totalVnd,
       });
     } catch {
       /* mail optional */

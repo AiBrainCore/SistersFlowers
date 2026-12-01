@@ -140,16 +140,21 @@ export function WorkshopRegisterForm({
               setError(data.error || "failed");
               return;
             }
-            const payUrl =
-              data.payment?.qrImageUrl ||
-              (data.orderId
-                ? `/${locale}/order/pay/${data.trackingToken || ""}`
-                : null);
+            // Prefer the pay page (QR + bank details). Track has no VietQR image.
+            const payPath =
+              data.trackingToken
+                ? `/${locale}/order/pay/${data.trackingToken}`
+                : null;
+            if (payPath && data.payment?.qrImageUrl) {
+              window.location.assign(payPath);
+              return;
+            }
+            if (data.paymentError) {
+              setError(String(data.paymentError));
+            }
             setResult({
               reference: data.reference,
-              payUrl: data.payment?.qrImageUrl
-                ? `/${locale}/order/track/${data.trackingToken}`
-                : payUrl,
+              payUrl: payPath,
             });
           } catch {
             setError("network");
@@ -215,33 +220,36 @@ export function WorkshopRegisterForm({
         <p className="-mt-1 text-[11px] text-moss">{selectedPkg.description}</p>
       ) : null}
 
-      <div className="grid grid-cols-3 gap-1.5">
-        <label className="grid gap-0.5 text-[11px]">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <label className="grid min-w-0 gap-0.5 text-[11px]">
           <span className="text-moss">{labels.adults}</span>
           <input
             type="number"
+            inputMode="numeric"
             min={1}
-            className="min-h-10 rounded-lg border border-forest/15 px-2 text-sm"
+            className="min-h-10 w-full min-w-0 rounded-lg border border-forest/15 px-2 text-center text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             value={adults}
             onChange={(e) => setAdults(Number(e.target.value) || 1)}
           />
         </label>
-        <label className="grid gap-0.5 text-[11px]">
+        <label className="grid min-w-0 gap-0.5 text-[11px]">
           <span className="text-moss">{labels.children}</span>
           <input
             type="number"
+            inputMode="numeric"
             min={0}
-            className="min-h-10 rounded-lg border border-forest/15 px-2 text-sm"
+            className="min-h-10 w-full min-w-0 rounded-lg border border-forest/15 px-2 text-center text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             value={children}
             onChange={(e) => setChildren(Number(e.target.value) || 0)}
           />
         </label>
-        <label className="grid gap-0.5 text-[11px]">
+        <label className="grid min-w-0 gap-0.5 text-[11px]">
           <span className="text-moss">{labels.trees}</span>
           <input
             type="number"
+            inputMode="numeric"
             min={1}
-            className="min-h-10 rounded-lg border border-forest/15 px-2 text-sm"
+            className="min-h-10 w-full min-w-0 rounded-lg border border-forest/15 px-2 text-center text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             value={trees}
             onChange={(e) => setTrees(Number(e.target.value) || 1)}
           />
