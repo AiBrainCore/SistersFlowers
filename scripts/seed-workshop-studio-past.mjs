@@ -9,6 +9,10 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 const SLUG = "christmas-mini-tree-danang-studio-2026";
 
+/** Page 1 — event-specific AI/print banner for the shop workshop. */
+const BANNER_WORKSHOP =
+  "/workshops/christmas-mini-tree-danang-studio-2026/banner-workshop.jpg";
+/** Page 2 — shared Da Nang city promo. */
 const BANNER_STUDIO = "/workshops/shared/banner-danang.jpg";
 const BANNER_STUDIO_PDF = "/workshops/shared/banner-danang.pdf";
 const CERTIFICATE_IMG = "/workshops/shared/certificate-a4.jpg";
@@ -33,7 +37,7 @@ async function main() {
     venueAddress: "53 Lương Nhữ Hộc, Hòa Cường, Đà Nẵng",
     venueAddressConfirmed: true,
     mapsUrl: MAPS_URL,
-    coverImage: BANNER_STUDIO,
+    coverImage: BANNER_WORKSHOP,
     coverAlt: L(
       "Christmas mini-tree workshop at Sisters Flowers Da Nang shop",
       "Workshop cây thông mini tại tiệm Sisters Flowers Đà Nẵng",
@@ -154,20 +158,37 @@ async function main() {
   const media = [
     {
       kind: "image",
-      url: BANNER_STUDIO,
+      url: BANNER_WORKSHOP,
       alt: L(
-        "Sisters Flowers Da Nang — shop workshop venue",
-        "Sisters Flowers Đà Nẵng — nơi tổ chức workshop tại tiệm",
-        "Магазин Sisters Flowers Đà Nẵng",
-        "Sisters Flowers 다낭 매장",
+        "Christmas Mini Tree — workshop face (page 1)",
+        "Christmas Mini Tree — mặt workshop (trang 1)",
+        "Сторона воркшопа (стр. 1)",
+        "워크숍 면 (1쪽)",
       ),
       sortOrder: 0,
+    },
+    {
+      kind: "image",
+      url: BANNER_STUDIO,
+      alt: L(
+        "Sisters Flowers Da Nang — shared city promo (page 2)",
+        "Sisters Flowers Đà Nẵng — promo studio (trang 2)",
+        "Промо Дананга (стр. 2)",
+        "다낭 프로모 (2쪽)",
+      ),
+      sortOrder: 1,
+    },
+    {
+      kind: "booklet",
+      url: BANNER_WORKSHOP,
+      alt: L("Workshop banner image", "Ảnh banner workshop", "Баннер воркшопа", "워크숍 배너"),
+      sortOrder: 2,
     },
     {
       kind: "booklet",
       url: BANNER_STUDIO_PDF,
       alt: L("Da Nang studio PDF", "PDF studio Đà Nẵng", "PDF Дананга", "다낭 PDF"),
-      sortOrder: 1,
+      sortOrder: 3,
     },
     {
       kind: "certificate",
@@ -178,13 +199,13 @@ async function main() {
         "Сертификат Sisters Flowers",
         "Sisters Flowers 수료증",
       ),
-      sortOrder: 2,
+      sortOrder: 4,
     },
     {
       kind: "certificate",
       url: CERTIFICATE_PDF,
       alt: L("Certificate PDF", "PDF chứng nhận", "PDF сертификата", "수료증 PDF"),
-      sortOrder: 3,
+      sortOrder: 5,
     },
   ];
 
