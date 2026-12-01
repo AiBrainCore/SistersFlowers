@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { WorkshopRegisterForm } from "@/components/workshop-register-form";
+import { WorkshopStudioContacts } from "@/components/workshop-studio-contacts";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
 import { buildPageMetadata, siteUrl } from "@/lib/seo";
@@ -517,6 +518,19 @@ export default async function WorkshopDetailPage({
             <p className="mt-2 whitespace-pre-line text-sm leading-7 text-moss">
               {pickLocalized(w.cancelPolicy, locale)}
             </p>
+            <WorkshopStudioContacts
+              citySlug={w.citySlug || "danang"}
+              labels={{
+                hint: t.workshops.contactToChange,
+                call: t.workshops.call,
+                zalo: t.contact.zalo,
+                messenger: t.contact.messenger,
+                whatsapp: t.contact.whatsapp,
+                facebook: t.contact.facebook,
+                tiktok: t.contact.tiktok,
+                instagram: t.workshops.instagram,
+              }}
+            />
           </section>
         ) : null}
         {pickLocalized(w.paymentNotes, locale) ? (

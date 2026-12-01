@@ -540,8 +540,11 @@ export const en = {
     bannersHint:
       "Booklet faces: page 1 is this workshop (swaps per event); page 2 is the Sisters Flowers city promo.",
     certificateHint:
-      "Blank Sisters Flowers template — filled in and given when you finish the workshop.",
+      "At the end of the afternoon we hand you a Sisters Flowers keepsake certificate.",
+    contactToChange: "Message or call the studio to change or cancel:",
     downloadPdf: "PDF",
+    call: "Call",
+    instagram: "Instagram",
     howTo: "Before you book",
     extras: "Add-ons",
     gallery: "Photos",

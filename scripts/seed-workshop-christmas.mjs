@@ -66,10 +66,10 @@ async function main() {
       "SALA 카페에서 플로리스트와 함께 미니 트리를 꾸미고 가져갑니다. 패키지에 음료·간단 스낵 포함. 소규모 그룹.",
     ),
     program: L(
-      "14:00 Welcome at the café — drink & settle in\n14:15 Short hello — Sisters Flowers & SALA\n14:25 Demo, then decorate your tree with florist help\n15:40 Photos of your finished tree\n15:50 Pack to take home\n17:00 Done\n\nAbout three hours, unhurried. We meet at SALA Apartment’s café (address below).",
-      "14:00 Chào đón tại café — nhận đồ uống, ổn định chỗ\n14:15 Chào ngắn — Sisters Flowers & SALA\n14:25 Demo, rồi trang trí cây với florist\n15:40 Chụp ảnh cây hoàn thiện\n15:50 Đóng gói mang về\n17:00 Kết thúc\n\nKhoảng ba giờ, nhịp nhẹ. Gặp nhau tại café SALA Apartment (địa chỉ bên dưới).",
-      "14:00 Встреча в кафе\n14:15 Короткое intro\n14:25 Декор с флористом\n15:40 Фото\n15:50 Упаковка\n17:00 Конец\n\nОколо трёх часов, в кафе SALA.",
-      "14:00 카페 환영\n14:15 짧은 인사\n14:25 플로리스트와 장식\n15:40 사진\n15:50 포장\n17:00 종료\n\n약 3시간, SALA 카페에서.",
+      "14:00 Welcome at the café — drink & settle in\n14:15 Short hello — Sisters Flowers & SALA\n14:25 Demo, then decorate your tree with florist help\n15:40 Photos of your finished tree\n15:50 Pack to take home\n17:00 Done\n\nAbout three hours, unhurried. We meet at SALA Apartment’s café — 16 Lý Nhật Quang, Sơn Trà, Đà Nẵng (map link near the top of this page).",
+      "14:00 Chào đón tại café — nhận đồ uống, ổn định chỗ\n14:15 Chào ngắn — Sisters Flowers & SALA\n14:25 Demo, rồi trang trí cây với florist\n15:40 Chụp ảnh cây hoàn thiện\n15:50 Đóng gói mang về\n17:00 Kết thúc\n\nKhoảng ba giờ, nhịp nhẹ. Gặp nhau tại café SALA Apartment — 16 Lý Nhật Quang, Sơn Trà, Đà Nẵng (link bản đồ ở phần đầu trang).",
+      "14:00 Встреча в кафе\n14:15 Короткое intro\n14:25 Декор с флористом\n15:40 Фото\n15:50 Упаковка\n17:00 Конец\n\nОколо трёх часов, кафе SALA — 16 Lý Nhật Quang, Sơn Trà, Đà Nẵng.",
+      "14:00 카페 환영\n14:15 짧은 인사\n14:25 플로리스트와 장식\n15:40 사진\n15:50 포장\n17:00 종료\n\n약 3시간, SALA 카페 — 16 Lý Nhật Quang, Sơn Trà, Đà Nẵng.",
     ),
     whatYouGet: L(
       "• Mini Christmas tree in a pot (~80–90 cm) — yours to take home\n• String lights on the tree — stay with your tree\n• A set of decorations to style your way (leftover pieces stay for the next guests)\n• Florist help at your table\n• Soft drink + small snack with your package\n• A nice spot to photograph your finished tree\n• We help you pack the tree to go, with a short care tip\n• Sisters Flowers certificate at the end of the afternoon",
@@ -84,10 +84,10 @@ async function main() {
       "날짜와 패키지를 고른 뒤 폼을 작성하세요.\n\n패키지 1개 = 트리 키트 1개(Two Trees 제외).",
     ),
     cancelPolicy: L(
-      "Your place is confirmed once payment goes through. If you need to change or cancel, message us on Zalo or WhatsApp as early as you can — we’ll sort a fair option with you.",
-      "Thanh toán xong là chỗ được giữ. Đổi lịch hoặc hủy — nhắn Zalo / WhatsApp sớm giúp chúng tôi; sẽ trao đổi phương án hợp lý.",
-      "Место после оплаты. Перенос/отмена — напишите в Zalo/WhatsApp пораньше.",
-      "결제 후 좌석 확정. 변경·취소는 Zalo/WhatsApp으로 일찍 알려 주세요.",
+      "Your place is confirmed once payment goes through. Need to change or cancel? Message the Da Nang studio as early as you can — we’ll find a fair option with you. Use the buttons below (Zalo, WhatsApp, Messenger, phone).",
+      "Thanh toán xong là chỗ được giữ. Cần đổi lịch hoặc hủy? Nhắn studio Đà Nẵng sớm giúp chúng tôi — sẽ trao đổi phương án hợp lý. Dùng các nút bên dưới (Zalo, WhatsApp, Messenger, gọi điện).",
+      "Место после оплаты. Перенос/отмена — напишите студии в Дананге пораньше (кнопки ниже).",
+      "결제 후 좌석 확정. 변경·취소는 아래 버튼으로 다낭 스튜디오에 일찍 알려 주세요.",
     ),
     paymentNotes: L(
       "Pay on this site (VietQR bank transfer when available). After you tap continue, you have a short window to finish payment so your seats stay reserved. Questions? Call or Zalo the Da Nang studio — numbers are on sistersflowers.vn.",
@@ -96,10 +96,10 @@ async function main() {
       "사이트에서 결제(VietQR). 계속 후 짧은 시간 안에 결제를 마쳐 주세요.",
     ),
     afterNotes: L(
-      "We’ll share a few photos from the afternoon here after the event. If you post yours, tag Sisters Flowers & SALA — we’d love to see them.",
-      "Sau buổi workshop chúng tôi sẽ đăng vài ảnh tại đây. Nếu bạn chia sẻ, gắn Sisters Flowers & SALA — rất vui được xem.",
-      "После события здесь появятся несколько фото. Отмечайте Sisters Flowers & SALA.",
-      "행사 후 사진을 여기에 올립니다. Sisters Flowers & SALA를 태그해 주세요.",
+      "We’ll post a few photos from the afternoon here after the event. If you share yours, tag us — we’d love to see them:\n\n• Instagram: @sistersflowers.vn and @sala.apartment.danang\n• Facebook: Sisters Flowers Da Nang + SALA Apartment Da Nang\n• TikTok: @sisterflowerdanang",
+      "Sau buổi workshop chúng tôi sẽ đăng vài ảnh tại đây. Nếu bạn chia sẻ, gắn tag giúp chúng tôi:\n\n• Instagram: @sistersflowers.vn và @sala.apartment.danang\n• Facebook: Sisters Flowers Đà Nẵng + SALA Apartment Đà Nẵng\n• TikTok: @sisterflowerdanang",
+      "После события здесь появятся фото. Отмечайте:\n\n• Instagram: @sistersflowers.vn и @sala.apartment.danang\n• Facebook: Sisters Flowers Da Nang + SALA Apartment\n• TikTok: @sisterflowerdanang",
+      "행사 후 사진을 여기에 올립니다. 공유 시 태그해 주세요:\n\n• Instagram: @sistersflowers.vn, @sala.apartment.danang\n• Facebook: Sisters Flowers Da Nang + SALA Apartment\n• TikTok: @sisterflowerdanang",
     ),
     certificateEnabled: true,
     certificateName: L(
@@ -109,10 +109,10 @@ async function main() {
       "크리에이티브 체험 수료증",
     ),
     certificateDesc: L(
-      "A shared Sisters Flowers certificate — filled in and given when you finish the workshop (name, workshop title, date).",
-      "Chứng nhận chung của Sisters Flowers — điền và trao khi kết thúc workshop (tên, tên workshop, ngày).",
-      "Общий сертификат Sisters Flowers — заполняется и вручается в конце.",
-      "Sisters Flowers 공통 수료증 — 워크숍 종료 시 이름·제목·날짜를 적어 드립니다.",
+      "At the end of the afternoon we hand you a Sisters Flowers keepsake certificate — with your name, this workshop, and the date.",
+      "Cuối buổi chiều chúng tôi trao chứng nhận lưu niệm Sisters Flowers — ghi tên bạn, tên workshop và ngày.",
+      "В конце дня вручаем памятный сертификат Sisters Flowers — с вашим именем, названием и датой.",
+      "오후가 끝날 때 Sisters Flowers 기념 수료증을 드립니다 — 이름, 워크숍명, 날짜를 적어 드려요.",
     ),
     pendingFlags: {
       venueAddress: false,

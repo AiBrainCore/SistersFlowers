@@ -540,8 +540,11 @@ export const vi = {
     bannersHint:
       "Hai mặt booklet: trang 1 là workshop này (đổi theo sự kiện); trang 2 là promo studio Sisters Flowers.",
     certificateHint:
-      "Mẫu trống Sisters Flowers — điền và trao khi kết thúc workshop.",
+      "Cuối buổi chiều chúng tôi trao chứng nhận lưu niệm Sisters Flowers.",
+    contactToChange: "Nhắn hoặc gọi studio để đổi lịch / hủy:",
     downloadPdf: "PDF",
+    call: "Gọi",
+    instagram: "Instagram",
     howTo: "Trước khi đăng ký",
     extras: "Phụ thu",
     gallery: "Ảnh",
