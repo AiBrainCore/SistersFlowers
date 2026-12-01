@@ -4,17 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { Locale } from "@/i18n/config";
-import { LOCALE_COOKIE, locales } from "@/i18n/config";
+import { LOCALE_COOKIE, localeNativeLabels, locales } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { IconGlobe } from "@/components/nav-icons";
-
-const LOCALE_LABEL: Record<Locale, keyof Dictionary["language"]> = {
-  en: "en",
-  vi: "vi",
-  ru: "ru",
-  ko: "ko",
-  zh: "zh",
-};
 
 function rememberLocale(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale};path=/;max-age=31536000;samesite=lax`;
@@ -64,7 +56,7 @@ export function LanguageSwitch({
                     : "text-forest hover:bg-cream/80"
                 }`}
               >
-                <span>{t[LOCALE_LABEL[item]]}</span>
+                <span>{localeNativeLabels[item]}</span>
                 {selected ? (
                   <span className="text-citrus" aria-hidden>
                     ✓
@@ -165,7 +157,7 @@ function LanguageDropdown({
                     : "text-forest hover:bg-cream/70"
                 }`}
               >
-                <span>{t[LOCALE_LABEL[item]]}</span>
+                <span>{localeNativeLabels[item]}</span>
                 {selected ? (
                   <span className="text-citrus" aria-hidden>
                     ✓

@@ -73,11 +73,11 @@ export const ko = {
   },
   language: {
     label: "언어",
-    en: "영어",
-    vi: "베트남어",
-    ru: "러시아어",
+    en: "English",
+    vi: "Tiếng Việt",
+    ru: "Русский",
     ko: "한국어",
-    zh: "중국어",
+    zh: "中文",
   },
   hero: {
     brand: "Sisters Flowers",

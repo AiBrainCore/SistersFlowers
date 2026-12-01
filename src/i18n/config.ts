@@ -14,6 +14,19 @@ export const localeHtmlLang: Record<Locale, string> = {
   zh: "zh-CN",
 };
 
+/**
+ * Always-native language names for the switcher (endonyms).
+ * Never translate these into the active UI locale — a visitor who lands on
+ * Chinese must still recognize “English” / “Русский” / “한국어”.
+ */
+export const localeNativeLabels: Record<Locale, string> = {
+  en: "English",
+  vi: "Tiếng Việt",
+  ru: "Русский",
+  ko: "한국어",
+  zh: "中文",
+};
+
 /** Remembers last chosen language when landing on `/`. */
 export const LOCALE_COOKIE = "sf_locale";
 
