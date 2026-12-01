@@ -26,6 +26,61 @@ type PackageOpt = {
   bookable: boolean;
 };
 
+function QtyStepper({
+  label,
+  value,
+  min,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  onChange: (next: number) => void;
+}) {
+  const dec = () => onChange(Math.max(min, value - 1));
+  const inc = () => onChange(value + 1);
+  return (
+    <label className="grid min-w-0 gap-0.5 text-[11px]">
+      <span className="text-moss">{label}</span>
+      <div className="flex min-h-10 items-stretch overflow-hidden rounded-lg border border-forest/15 bg-white">
+        <button
+          type="button"
+          aria-label={`${label} −`}
+          onClick={dec}
+          disabled={value <= min}
+          className="inline-flex min-w-10 shrink-0 items-center justify-center text-base text-forest transition hover:bg-cream disabled:opacity-35"
+        >
+          −
+        </button>
+        <input
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          aria-label={label}
+          className="min-w-0 flex-1 border-x border-forest/10 bg-transparent text-center text-sm tabular-nums outline-none"
+          value={String(value)}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/\D/g, "");
+            if (digits === "") {
+              onChange(min);
+              return;
+            }
+            onChange(Math.max(min, Number.parseInt(digits, 10) || min));
+          }}
+        />
+        <button
+          type="button"
+          aria-label={`${label} +`}
+          onClick={inc}
+          className="inline-flex min-w-10 shrink-0 items-center justify-center text-base text-forest transition hover:bg-cream"
+        >
+          +
+        </button>
+      </div>
+    </label>
+  );
+}
+
 export function WorkshopRegisterForm({
   workshopId,
   locale,
@@ -221,39 +276,24 @@ export function WorkshopRegisterForm({
       ) : null}
 
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <label className="grid min-w-0 gap-0.5 text-[11px]">
-          <span className="text-moss">{labels.adults}</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            className="min-h-10 w-full min-w-0 rounded-lg border border-forest/15 px-2 text-center text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-            value={adults}
-            onChange={(e) => setAdults(Number(e.target.value) || 1)}
-          />
-        </label>
-        <label className="grid min-w-0 gap-0.5 text-[11px]">
-          <span className="text-moss">{labels.children}</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            className="min-h-10 w-full min-w-0 rounded-lg border border-forest/15 px-2 text-center text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-            value={children}
-            onChange={(e) => setChildren(Number(e.target.value) || 0)}
-          />
-        </label>
-        <label className="grid min-w-0 gap-0.5 text-[11px]">
-          <span className="text-moss">{labels.trees}</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            className="min-h-10 w-full min-w-0 rounded-lg border border-forest/15 px-2 text-center text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-            value={trees}
-            onChange={(e) => setTrees(Number(e.target.value) || 1)}
-          />
-        </label>
+        <QtyStepper
+          label={labels.adults}
+          value={adults}
+          min={1}
+          onChange={setAdults}
+        />
+        <QtyStepper
+          label={labels.children}
+          value={children}
+          min={0}
+          onChange={setChildren}
+        />
+        <QtyStepper
+          label={labels.trees}
+          value={trees}
+          min={1}
+          onChange={setTrees}
+        />
       </div>
 
       {selectedSession && seats > selectedSession.remaining ? (
