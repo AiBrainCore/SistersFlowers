@@ -810,7 +810,7 @@ model WorkshopMedia {
   id         String   @id @default(cuid())
   workshopId String
   workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
-  /// image | booklet | after
+  /// image | booklet | after | certificate
   kind       String   @default("image")
   url        String
   alt        Json     @default("{}")

@@ -11,11 +11,16 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 const SLUG = "christmas-in-bloom-2026";
 
+/** Page 1 — event-specific (swap per workshop). */
 const BANNER_WORKSHOP = "/workshops/christmas-in-bloom-2026/banner-workshop.jpg";
-const BANNER_STUDIO = "/workshops/christmas-in-bloom-2026/banner-studio.jpg";
 const BANNER_WORKSHOP_PDF =
   "/workshops/christmas-in-bloom-2026/banner-workshop.pdf";
-const BANNER_STUDIO_PDF = "/workshops/christmas-in-bloom-2026/banner-studio.pdf";
+/** Page 2 — shared city promo (reuse across workshops). This event is Da Nang. */
+const BANNER_STUDIO = "/workshops/shared/banner-danang.jpg";
+const BANNER_STUDIO_PDF = "/workshops/shared/banner-danang.pdf";
+/** Generic certificate template — issued after completing any workshop. */
+const CERTIFICATE_IMG = "/workshops/shared/certificate-a4.jpg";
+const CERTIFICATE_PDF = "/workshops/shared/certificate-a4.pdf";
 
 const MAPS_URL =
   "https://www.google.com/maps/place/Sala+Apartment/@16.0967952,108.2303554,17z/data=!3m1!4b1!4m6!3m5!1s0x31421940e41feb6b:0xc5a6e03358e93034!8m2!3d16.0967952!4d108.2303554!16s%2Fg%2F11ryqyzhsn";
@@ -67,10 +72,10 @@ async function main() {
       "14:00 카페 환영\n14:15 짧은 인사\n14:25 플로리스트와 장식\n15:40 사진\n15:50 포장\n17:00 종료\n\n약 3시간, SALA 카페에서.",
     ),
     whatYouGet: L(
-      "• Mini Christmas tree in a pot (~80–90 cm) — yours to take home\n• String lights on the tree — stay with your tree\n• A set of decorations to style your way (leftover pieces stay for the next guests)\n• Florist help at your table\n• Soft drink + small snack with your package\n• A nice spot to photograph your finished tree\n• We help you pack the tree to go, with a short care tip",
-      "• Cây thông mini trong chậu (~80–90 cm) — mang về nhà\n• Dây đèn trên cây — đi cùng cây của bạn\n• Bộ phụ kiện để tự trang trí (phần còn lại để cho khách sau)\n• Florist hỗ trợ tại bàn\n• Đồ uống nhẹ + bánh nhỏ theo gói\n• Góc đẹp để chụp cây hoàn thiện\n• Hỗ trợ đóng gói mang về và tip chăm sóc ngắn",
-      "• Мини-ёлка в горшке (~80–90 см) — с собой\n• Гирлянда остаётся на вашей ёлке\n• Набор украшений\n• Флорист за столом\n• Напиток + лёгкий snack\n• Место для фото\n• Помощь с упаковкой",
-      "• 화분 미니 트리(~80–90cm) — 가져가기\n• 트리 조명 포함\n• 장식 세트\n• 테이블 플로리스트 도움\n• 패키지 음료·스낵\n• 사진 스팟·포장 도움",
+      "• Mini Christmas tree in a pot (~80–90 cm) — yours to take home\n• String lights on the tree — stay with your tree\n• A set of decorations to style your way (leftover pieces stay for the next guests)\n• Florist help at your table\n• Soft drink + small snack with your package\n• A nice spot to photograph your finished tree\n• We help you pack the tree to go, with a short care tip\n• Sisters Flowers certificate at the end of the afternoon",
+      "• Cây thông mini trong chậu (~80–90 cm) — mang về nhà\n• Dây đèn trên cây — đi cùng cây của bạn\n• Bộ phụ kiện để tự trang trí (phần còn lại để cho khách sau)\n• Florist hỗ trợ tại bàn\n• Đồ uống nhẹ + bánh nhỏ theo gói\n• Góc đẹp để chụp cây hoàn thiện\n• Hỗ trợ đóng gói mang về và tip chăm sóc ngắn\n• Chứng nhận Sisters Flowers khi kết thúc buổi chiều",
+      "• Мини-ёлка в горшке (~80–90 см) — с собой\n• Гирлянда остаётся на вашей ёлке\n• Набор украшений\n• Флорист за столом\n• Напиток + лёгкий snack\n• Место для фото\n• Помощь с упаковкой\n• Сертификат Sisters Flowers в конце",
+      "• 화분 미니 트리(~80–90cm) — 가져가기\n• 트리 조명 포함\n• 장식 세트\n• 테이블 플로리스트 도움\n• 패키지 음료·스낵\n• 사진 스팟·포장 도움\n• 오후 마무리 시 Sisters Flowers 수료증",
     ),
     terms: L(
       "Choose a date (5 or 6 Dec) and a package above, then fill the form.\n\nOne package = one tree kit (unless you pick Two Trees). Guests in your group count toward the afternoon’s small capacity.\n\nExtra adult joining a kit: +100.000 VND. Extra child: +50.000 VND.",
@@ -96,9 +101,19 @@ async function main() {
       "После события здесь появятся несколько фото. Отмечайте Sisters Flowers & SALA.",
       "행사 후 사진을 여기에 올립니다. Sisters Flowers & SALA를 태그해 주세요.",
     ),
-    certificateEnabled: false,
-    certificateName: L("", "", "", ""),
-    certificateDesc: L("", "", "", ""),
+    certificateEnabled: true,
+    certificateName: L(
+      "Certificate of Creative Experience",
+      "Chứng nhận trải nghiệm sáng tạo",
+      "Сертификат творческого опыта",
+      "크리에이티브 체험 수료증",
+    ),
+    certificateDesc: L(
+      "A shared Sisters Flowers certificate — filled in and given when you finish the workshop (name, workshop title, date).",
+      "Chứng nhận chung của Sisters Flowers — điền và trao khi kết thúc workshop (tên, tên workshop, ngày).",
+      "Общий сертификат Sisters Flowers — заполняется и вручается в конце.",
+      "Sisters Flowers 공통 수료증 — 워크숍 종료 시 이름·제목·날짜를 적어 드립니다.",
+    ),
     pendingFlags: {
       venueAddress: false,
       couplePrice: false,
@@ -126,7 +141,7 @@ async function main() {
       treesIncluded: 1,
       drinksIncluded: 1,
       snacksIncluded: 1,
-      certificatesCount: 0,
+      certificatesCount: 1,
       extrasNote: L(
         "Extra adult on a kit +100.000 VND · Extra child +50.000 VND.",
         "Thêm người lớn cùng gói +100.000 VND · Thêm trẻ +50.000 VND.",
@@ -152,7 +167,7 @@ async function main() {
       treesIncluded: 1,
       drinksIncluded: 2,
       snacksIncluded: 2,
-      certificatesCount: 0,
+      certificatesCount: 2,
       extrasNote: L("", "", "", ""),
       active: true,
       sortOrder: 1,
@@ -173,7 +188,7 @@ async function main() {
       treesIncluded: 1,
       drinksIncluded: 4,
       snacksIncluded: 4,
-      certificatesCount: 0,
+      certificatesCount: 4,
       childAgeMax: null,
       extrasNote: L("", "", "", ""),
       active: true,
@@ -195,7 +210,7 @@ async function main() {
       treesIncluded: 2,
       drinksIncluded: 2,
       snacksIncluded: 2,
-      certificatesCount: 0,
+      certificatesCount: 2,
       extrasNote: L("", "", "", ""),
       active: true,
       sortOrder: 3,
@@ -234,10 +249,10 @@ async function main() {
       kind: "image",
       url: BANNER_WORKSHOP,
       alt: L(
-        "Christmas in Bloom — workshop side of the booklet",
-        "Christmas in Bloom — mặt booklet workshop",
-        "Сторона воркшопа",
-        "워크숍 북클릿 면",
+        "Christmas in Bloom — workshop side of the booklet (page 1)",
+        "Christmas in Bloom — mặt booklet workshop (trang 1)",
+        "Сторона воркшопа (стр. 1)",
+        "워크숍 북클릿 면 (1쪽)",
       ),
       sortOrder: 0,
     },
@@ -245,10 +260,10 @@ async function main() {
       kind: "image",
       url: BANNER_STUDIO,
       alt: L(
-        "Sisters Flowers Da Nang — studio side of the booklet",
-        "Sisters Flowers Đà Nẵng — mặt booklet studio",
-        "Сторона студии",
-        "스튜디오 북클릿 면",
+        "Sisters Flowers Da Nang — shared city promo (page 2)",
+        "Sisters Flowers Đà Nẵng — promo studio dùng chung (trang 2)",
+        "Промо Дананга (стр. 2)",
+        "다낭 스튜디오 프로모 (2쪽)",
       ),
       sortOrder: 1,
     },
@@ -261,8 +276,30 @@ async function main() {
     {
       kind: "booklet",
       url: BANNER_STUDIO_PDF,
-      alt: L("Studio booklet PDF", "PDF booklet studio", "PDF студии", "스튜디오 PDF"),
+      alt: L("Da Nang studio booklet PDF", "PDF booklet Đà Nẵng", "PDF Дананга", "다낭 PDF"),
       sortOrder: 3,
+    },
+    {
+      kind: "certificate",
+      url: CERTIFICATE_IMG,
+      alt: L(
+        "Sisters Flowers workshop certificate (blank template)",
+        "Chứng nhận workshop Sisters Flowers (mẫu trống)",
+        "Сертификат Sisters Flowers",
+        "Sisters Flowers 수료증 양식",
+      ),
+      sortOrder: 4,
+    },
+    {
+      kind: "certificate",
+      url: CERTIFICATE_PDF,
+      alt: L(
+        "Certificate PDF (print blank, fill after the workshop)",
+        "PDF chứng nhận (in mẫu trống, điền sau workshop)",
+        "PDF сертификата",
+        "수료증 PDF",
+      ),
+      sortOrder: 5,
     },
   ];
 
@@ -364,7 +401,7 @@ async function main() {
   await prisma.workshopMedia.deleteMany({
     where: {
       workshopId: existing.id,
-      kind: { in: ["image", "booklet"] },
+      kind: { in: ["image", "booklet", "certificate"] },
     },
   });
   await prisma.workshopMedia.createMany({

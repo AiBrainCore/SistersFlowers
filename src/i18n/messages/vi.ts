@@ -538,7 +538,9 @@ export const vi = {
     booklets: "Booklet",
     banners: "Hai mặt booklet",
     bannersHint:
-      "Như khách thấy tại SALA — mặt workshop và Sisters Flowers Đà Nẵng.",
+      "Hai mặt booklet: trang 1 là workshop này (đổi theo sự kiện); trang 2 là promo studio Sisters Flowers.",
+    certificateHint:
+      "Mẫu trống Sisters Flowers — điền và trao khi kết thúc workshop.",
     downloadPdf: "PDF",
     howTo: "Trước khi đăng ký",
     extras: "Phụ thu",
