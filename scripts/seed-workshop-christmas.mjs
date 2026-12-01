@@ -309,10 +309,13 @@ async function main() {
       },
     });
   } else {
-    await prisma.workshopPartner.update({
-      where: { id: existing.partners[0]!.id },
-      data: { name: "SALA Apartment", url: "https://salaapartment.com/" },
-    });
+    const partner = existing.partners[0];
+    if (partner) {
+      await prisma.workshopPartner.update({
+        where: { id: partner.id },
+        data: { name: "SALA Apartment", url: "https://salaapartment.com/" },
+      });
+    }
   }
 
   for (const s of sessions) {
