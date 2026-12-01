@@ -22,8 +22,8 @@ const BANNER_STUDIO_PDF = "/workshops/shared/banner-danang.pdf";
 const CERTIFICATE_IMG = "/workshops/shared/certificate-a4.jpg";
 const CERTIFICATE_PDF = "/workshops/shared/certificate-a4.pdf";
 
-const MAPS_URL =
-  "https://www.google.com/maps/place/Sala+Apartment/@16.0967952,108.2303554,17z/data=!3m1!4b1!4m6!3m5!1s0x31421940e41feb6b:0xc5a6e03358e93034!8m2!3d16.0967952!4d108.2303554!16s%2Fg%2F11ryqyzhsn";
+/** Guest-provided pin — Maison by Sala (not the Lý Nhật Quang apartment listing). */
+const MAPS_URL = "https://maps.app.goo.gl/KVqxxgZJqkLMW73T9";
 
 function L(en, vi, ru = "", ko = "") {
   return { en, vi, ru, ko };
@@ -36,8 +36,8 @@ async function main() {
     accentColor: "#C24712",
     organizerName: "Sisters Flowers",
     citySlug: "danang",
-    venueName: "SALA Apartment",
-    venueAddress: "16 Lý Nhật Quang, Sơn Trà, Đà Nẵng",
+    venueName: "Maison by Sala",
+    venueAddress: "56 Hồ Hán Thương, Sơn Trà, Đà Nẵng",
     venueAddressConfirmed: true,
     mapsUrl: MAPS_URL,
     coverImage: BANNER_WORKSHOP,
@@ -54,22 +54,22 @@ async function main() {
       "Christmas in Bloom 2026",
     ),
     excerpt: L(
-      "Decorate an 80–90 cm potted Christmas tree with Sisters Flowers at the SALA Apartment café, Da Nang — 5 & 6 Dec, 14:00–17:00.",
-      "Trang trí cây thông 80–90 cm trong chậu cùng Sisters Flowers tại quán café SALA Apartment, Đà Nẵng — 5 & 6/12, 14:00–17:00.",
-      "Украсьте ёлку 80–90 см в горшке с Sisters Flowers в кафе SALA Apartment, Дананг — 5 и 6 декабря, 14:00–17:00.",
-      "Sisters Flowers와 함께 SALA Apartment 카페에서 화분 트리(80–90cm)를 장식하세요 — 12/5·6, 14:00–17:00.",
+      "Decorate an 80–90 cm potted Christmas tree with Sisters Flowers at Maison by Sala, Da Nang — 5 & 6 Dec, 14:00–17:00.",
+      "Trang trí cây thông 80–90 cm trong chậu cùng Sisters Flowers tại Maison by Sala, Đà Nẵng — 5 & 6/12, 14:00–17:00.",
+      "Украсьте ёлку 80–90 см в горшке с Sisters Flowers в Maison by Sala, Дананг — 5 и 6 декабря, 14:00–17:00.",
+      "Sisters Flowers와 함께 Maison by Sala에서 화분 트리(80–90cm)를 장식하세요 — 12/5·6, 14:00–17:00.",
     ),
     description: L(
-      "A calm afternoon at SALA’s café: style your own mini Christmas tree with florist help, string lights and decorations, then take it home. Soft drink and a small snack are included with your package. Sisters Flowers hosts; SALA welcomes you in their space. Small group — about 20 guests per afternoon.",
-      "Buổi chiều nhẹ tại café SALA: tự trang trí cây thông nhỏ với florist, đèn và phụ kiện, rồi mang về nhà. Gói gồm đồ uống nhẹ và bánh nhỏ. Sisters Flowers tổ chức; SALA mở không gian. Nhóm nhỏ — khoảng 20 khách mỗi buổi.",
-      "Спокойный день в кафе SALA: украсьте мини-ёлку с флористом и заберите домой. Напиток и лёгкий snack в пакете. Небольшая группа.",
-      "SALA 카페에서 플로리스트와 함께 미니 트리를 꾸미고 가져갑니다. 패키지에 음료·간단 스낵 포함. 소규모 그룹.",
+      "A calm afternoon at Maison by Sala (SALA): style your own mini Christmas tree with florist help, string lights and decorations, then take it home. Soft drink and a small snack are included with your package. Sisters Flowers hosts; SALA welcomes you in their space at 56 Hồ Hán Thương, Sơn Trà. Small group — about 20 guests per afternoon.",
+      "Buổi chiều nhẹ tại Maison by Sala (SALA): tự trang trí cây thông nhỏ với florist, đèn và phụ kiện, rồi mang về nhà. Gói gồm đồ uống nhẹ và bánh nhỏ. Sisters Flowers tổ chức; SALA mở không gian tại 56 Hồ Hán Thương, Sơn Trà. Nhóm nhỏ — khoảng 20 khách mỗi buổi.",
+      "Спокойный день в Maison by Sala (SALA): украсьте мини-ёлку с флористом и заберите домой. Адрес: 56 Hồ Hán Thương, Sơn Trà.",
+      "Maison by Sala(SALA)에서 플로리스트와 함께 미니 트리를 꾸미고 가져갑니다. 주소: 56 Hồ Hán Thương, Sơn Trà.",
     ),
     program: L(
-      "14:00 Welcome at the café — drink & settle in\n14:15 Short hello — Sisters Flowers & SALA\n14:25 Demo, then decorate your tree with florist help\n15:40 Photos of your finished tree\n15:50 Pack to take home\n17:00 Done\n\nAbout three hours, unhurried. We meet at SALA Apartment’s café — 16 Lý Nhật Quang, Sơn Trà, Đà Nẵng (map link near the top of this page).",
-      "14:00 Chào đón tại café — nhận đồ uống, ổn định chỗ\n14:15 Chào ngắn — Sisters Flowers & SALA\n14:25 Demo, rồi trang trí cây với florist\n15:40 Chụp ảnh cây hoàn thiện\n15:50 Đóng gói mang về\n17:00 Kết thúc\n\nKhoảng ba giờ, nhịp nhẹ. Gặp nhau tại café SALA Apartment — 16 Lý Nhật Quang, Sơn Trà, Đà Nẵng (link bản đồ ở phần đầu trang).",
-      "14:00 Встреча в кафе\n14:15 Короткое intro\n14:25 Декор с флористом\n15:40 Фото\n15:50 Упаковка\n17:00 Конец\n\nОколо трёх часов, кафе SALA — 16 Lý Nhật Quang, Sơn Trà, Đà Nẵng.",
-      "14:00 카페 환영\n14:15 짧은 인사\n14:25 플로리스트와 장식\n15:40 사진\n15:50 포장\n17:00 종료\n\n약 3시간, SALA 카페 — 16 Lý Nhật Quang, Sơn Trà, Đà Nẵng.",
+      "14:00 Welcome at the café — drink & settle in\n14:15 Short hello — Sisters Flowers & SALA\n14:25 Demo, then decorate your tree with florist help\n15:40 Photos of your finished tree\n15:50 Pack to take home\n17:00 Done\n\nAbout three hours, unhurried. We meet at Maison by Sala — 56 Hồ Hán Thương, Sơn Trà, Đà Nẵng (Open map near the top of this page).",
+      "14:00 Chào đón tại café — nhận đồ uống, ổn định chỗ\n14:15 Chào ngắn — Sisters Flowers & SALA\n14:25 Demo, rồi trang trí cây với florist\n15:40 Chụp ảnh cây hoàn thiện\n15:50 Đóng gói mang về\n17:00 Kết thúc\n\nKhoảng ba giờ, nhịp nhẹ. Gặp nhau tại Maison by Sala — 56 Hồ Hán Thương, Sơn Trà, Đà Nẵng (mở bản đồ ở phần đầu trang).",
+      "14:00 Встреча в кафе\n14:15 Короткое intro\n14:25 Декор с флористом\n15:40 Фото\n15:50 Упаковка\n17:00 Конец\n\nОколо трёх часов, Maison by Sala — 56 Hồ Hán Thương, Sơn Trà, Đà Nẵng.",
+      "14:00 카페 환영\n14:15 짧은 인사\n14:25 플로리스트와 장식\n15:40 사진\n15:50 포장\n17:00 종료\n\n약 3시간, Maison by Sala — 56 Hồ Hán Thương, Sơn Trà, Đà Nẵng.",
     ),
     whatYouGet: L(
       "• Mini Christmas tree in a pot (~80–90 cm) — yours to take home\n• String lights on the tree — stay with your tree\n• A set of decorations to style your way (leftover pieces stay for the next guests)\n• Florist help at your table\n• Soft drink + small snack with your package\n• A nice spot to photograph your finished tree\n• We help you pack the tree to go, with a short care tip\n• Sisters Flowers certificate at the end of the afternoon",
