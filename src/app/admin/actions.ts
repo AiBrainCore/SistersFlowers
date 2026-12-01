@@ -1403,6 +1403,9 @@ export async function saveJournalPostAction(formData: FormData) {
   const id = String(formData.get("id") || "");
   const titleEn = String(formData.get("titleEn") || "").trim();
   const titleVi = String(formData.get("titleVi") || "").trim();
+  const titleRu = String(formData.get("titleRu") || "").trim();
+  const titleKo = String(formData.get("titleKo") || "").trim();
+  const titleZh = String(formData.get("titleZh") || "").trim();
   let slug =
     String(formData.get("slug") || "").trim() ||
     makeJournalSlug(titleEn || titleVi);
@@ -1410,15 +1413,30 @@ export async function saveJournalPostAction(formData: FormData) {
   const cityScope = String(formData.get("cityScope") || "both");
   const excerptEn = String(formData.get("excerptEn") || "");
   const excerptVi = String(formData.get("excerptVi") || "");
+  const excerptRu = String(formData.get("excerptRu") || "");
+  const excerptKo = String(formData.get("excerptKo") || "");
+  const excerptZh = String(formData.get("excerptZh") || "");
   const { sanitizeJournalHtml } = await import("@/lib/journal-html");
   const bodyEn = sanitizeJournalHtml(String(formData.get("bodyEn") || ""));
   const bodyVi = sanitizeJournalHtml(String(formData.get("bodyVi") || ""));
+  const bodyRu = sanitizeJournalHtml(String(formData.get("bodyRu") || ""));
+  const bodyKo = sanitizeJournalHtml(String(formData.get("bodyKo") || ""));
+  const bodyZh = sanitizeJournalHtml(String(formData.get("bodyZh") || ""));
   const seoTitleEn = String(formData.get("seoTitleEn") || "");
   const seoTitleVi = String(formData.get("seoTitleVi") || "");
+  const seoTitleRu = String(formData.get("seoTitleRu") || "");
+  const seoTitleKo = String(formData.get("seoTitleKo") || "");
+  const seoTitleZh = String(formData.get("seoTitleZh") || "");
   const seoDescriptionEn = String(formData.get("seoDescriptionEn") || "");
   const seoDescriptionVi = String(formData.get("seoDescriptionVi") || "");
+  const seoDescriptionRu = String(formData.get("seoDescriptionRu") || "");
+  const seoDescriptionKo = String(formData.get("seoDescriptionKo") || "");
+  const seoDescriptionZh = String(formData.get("seoDescriptionZh") || "");
   const coverAltEn = String(formData.get("coverAltEn") || "");
   const coverAltVi = String(formData.get("coverAltVi") || "");
+  const coverAltRu = String(formData.get("coverAltRu") || "");
+  const coverAltKo = String(formData.get("coverAltKo") || "");
+  const coverAltZh = String(formData.get("coverAltZh") || "");
   const sortOrder = Number(formData.get("sortOrder") || 0);
   const published = formData.get("published") === "on";
   const clearCover = formData.get("clearCover") === "1";
@@ -1451,17 +1469,35 @@ export async function saveJournalPostAction(formData: FormData) {
     cityScope,
     titleEn,
     titleVi,
+    titleRu,
+    titleKo,
+    titleZh,
     excerptEn,
     excerptVi,
+    excerptRu,
+    excerptKo,
+    excerptZh,
     bodyEn,
     bodyVi,
+    bodyRu,
+    bodyKo,
+    bodyZh,
     coverImage,
     coverAltEn,
     coverAltVi,
+    coverAltRu,
+    coverAltKo,
+    coverAltZh,
     seoTitleEn,
     seoTitleVi,
+    seoTitleRu,
+    seoTitleKo,
+    seoTitleZh,
     seoDescriptionEn,
     seoDescriptionVi,
+    seoDescriptionRu,
+    seoDescriptionKo,
+    seoDescriptionZh,
     sortOrder: Number.isFinite(sortOrder) ? sortOrder : 0,
     published,
     publishedAt: published ? new Date() : null,
