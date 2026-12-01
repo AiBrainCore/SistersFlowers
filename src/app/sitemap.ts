@@ -40,7 +40,9 @@ const staticPaths: {
 function languageAlternates(pathWithoutLocale: string) {
   const languages: Record<string, string> = {};
   for (const locale of locales) {
-    languages[locale] = siteUrl(`/${locale}${pathWithoutLocale}`);
+    // Match buildPageMetadata / Google: zh-CN for Simplified Chinese.
+    const hrefLang = locale === "zh" ? "zh-CN" : locale;
+    languages[hrefLang] = siteUrl(`/${locale}${pathWithoutLocale}`);
   }
   // Prefer Vietnamese as default market for x-default.
   languages["x-default"] = siteUrl(`/vi${pathWithoutLocale}`);

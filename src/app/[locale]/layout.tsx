@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/config";
-import { isLocale } from "@/i18n/config";
+import { isLocale, locales } from "@/i18n/config";
 import { listActiveCategories } from "@/lib/categories";
 import { listCities } from "@/lib/locations";
 import { getStorefrontDictionary } from "@/lib/storefront";
@@ -16,7 +16,7 @@ import { CityQuerySync } from "@/components/city-query-sync";
 import { ShopBotRoot } from "@/components/shop-bot/ShopBotRoot";
 import { WebMcpTools } from "@/components/webmcp-tools";
 export function generateStaticParams() {
-  return [{ locale: "vi" }, { locale: "en" }];
+  return locales.map((locale) => ({ locale }));
 }
 
 export default async function LocaleLayout({

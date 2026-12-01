@@ -71,11 +71,11 @@ export const zh = {
   },
   language: {
     label: "语言",
-    en: "英语",
-    vi: "越南语",
-    ru: "俄语",
-    ko: "韩语",
-    zh: "简体中文",
+    en: "English",
+    vi: "Tiếng Việt",
+    ru: "Русский",
+    ko: "한국어",
+    zh: "中文",
   },
   hero: {
     brand: "Sisters Flowers",

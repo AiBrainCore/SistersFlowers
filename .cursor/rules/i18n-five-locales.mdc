@@ -22,6 +22,7 @@ Storefront + admin UI and customer-facing copy must stay in sync across:
 - Product catalog fields: keep `*En`/`*Vi` and `*Ru`/`*Ko`/`*Zh` (or shared locale helper) updated together.
 - Customer emails (`src/lib/mail/copy.ts`): translate all five locales for order/auth/status/inquiry ack.
 - Studio / staff emails: **always Vietnamese** (`MAIL_STAFF_LOCALE`) — order alerts, payment confirmed, inquiry inbox.
+- Locale switcher labels must stay **native endonyms** (`localeNativeLabels`: English / Tiếng Việt / Русский / 한국어 / 中文) — never translate language names into the active UI language.
 - Locale switcher and `src/i18n/config.ts` `locales` array must list all five.
 - Prefer SEO-friendly locale prefixes (`/vi`, `/en`, `/ru`, `/ko`, `/zh`) and `hreflang` alternates.
 
