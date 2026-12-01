@@ -47,28 +47,28 @@ async function main() {
       "미니 크리스마스 트리 워크숍 — Sisters Flowers 다낭",
     ),
     excerpt: L(
-      "Flower workshop at our Da Nang shop (53 Lương Nhữ Hộc): decorate a mini Christmas tree with Sisters Flowers florists — 29 Nov 2026. Past event; more studio workshops coming.",
-      "Workshop hoa tại tiệm Đà Nẵng (53 Lương Nhữ Hộc): trang trí cây thông mini cùng florist Sisters Flowers — 29/11/2026. Sự kiện đã diễn ra; thêm workshop tại studio sắp tới.",
-      "Цветочный воркшоп в магазине Дананга (53 Lương Nhữ Hộc) — 29.11.2026. Архив; новые студийные воркшопы скоро.",
-      "다낭 매장(53 Lương Nhữ Hộc) 플로워 워크숍 — 2026.11.29. 지난 행사; 스튜디오 워크숍 이어집니다.",
+      "Flower workshop at our Da Nang shop (53 Lương Nhữ Hộc): mini Christmas tree with Sisters Flowers florists — 29 Nov 2026, 10:00–13:00, from ₫700,000. Past event; more studio workshops coming.",
+      "Workshop hoa tại tiệm Đà Nẵng (53 Lương Nhữ Hộc): cây thông mini cùng florist Sisters Flowers — 29/11/2026, 10:00–13:00, từ ₫700.000. Sự kiện đã diễn ra; thêm workshop tại studio sắp tới.",
+      "Воркшоп в магазине Дананга — 29.11.2026, 10:00–13:00, от ₫700.000.",
+      "다낭 매장 워크숍 — 2026.11.29 10:00–13:00, ₫700,000부터.",
     ),
     description: L(
-      "On 29 November 2026 we hosted a Christmas mini-tree afternoon inside Sisters Flowers Da Nang — our own florist shop at 53 Lương Nhữ Hộc, Hòa Cường. Guests decorated an 80–90 cm potted tree with florist help, lights and ornaments, then took it home. Soft drink and a small snack were included. Small group in the studio — the same Sisters Flowers craft you know from our bouquets, as a hands-on workshop at the shop.",
-      "Ngày 29/11/2026 chúng tôi tổ chức buổi chiều trang trí cây thông mini ngay tại tiệm Sisters Flowers Đà Nẵng — 53 Lương Nhữ Hộc, Hòa Cường. Khách trang trí cây 80–90 cm trong chậu với florist, đèn và phụ kiện, rồi mang về. Có đồ uống nhẹ và bánh nhỏ. Nhóm nhỏ trong studio — cùng tinh thần bó hoa Sisters Flowers, dưới dạng workshop tại tiệm.",
-      "29 ноября 2026 — воркшоп мини-ёлки в нашем магазине Sisters Flowers Đà Nẵng, 53 Lương Nhữ Hộc.",
-      "2026년 11월 29일 — Sisters Flowers 다낭 매장(53 Lương Nhữ Hộc)에서 미니 트리 워크숍을 진행했습니다.",
+      "On 29 November 2026 (10:00–13:00) we hosted a Christmas mini-tree morning inside Sisters Flowers Da Nang — our florist shop at 53 Lương Nhữ Hộc, Hòa Cường. Guests decorated a potted mini tree with florist help, lights and ornaments, then took it home. Refreshments were included. Small group in the studio — Sisters Flowers craft as a hands-on workshop at the shop. Photos from the day are on our Facebook page.",
+      "Ngày 29/11/2026 (10:00–13:00) chúng tôi tổ chức buổi sáng trang trí cây thông mini tại tiệm Sisters Flowers Đà Nẵng — 53 Lương Nhữ Hộc, Hòa Cường. Khách trang trí cây mini trong chậu với florist, đèn và phụ kiện, rồi mang về. Có đồ đãi nhẹ (refreshments included). Nhóm nhỏ trong studio. Ảnh buổi workshop đã đăng trên Facebook của tiệm.",
+      "29 ноября 2026, 10:00–13:00 — воркшоп мини-ёлки в Sisters Flowers Đà Nẵng, 53 Lương Nhữ Hộc. Угощение включено.",
+      "2026년 11월 29일 10:00–13:00 — Sisters Flowers 다낭 매장 미니 트리 워크숍. 다과 포함.",
     ),
     program: L(
-      "14:00 Welcome at Sisters Flowers Da Nang shop\n14:15 Short hello with the florists\n14:25 Demo, then decorate your mini tree\n15:40 Photos\n15:50 Pack to take home\n17:00 Done\n\nAbout three hours at our studio — 53 Lương Nhữ Hộc, Hòa Cường, Đà Nẵng (Open map near the top of this page).",
-      "14:00 Chào đón tại tiệm Sisters Flowers Đà Nẵng\n14:15 Chào ngắn với florist\n14:25 Demo, rồi trang trí cây mini\n15:40 Chụp ảnh\n15:50 Đóng gói mang về\n17:00 Kết thúc\n\nKhoảng ba giờ tại studio — 53 Lương Nhữ Hộc, Hòa Cường, Đà Nẵng (mở bản đồ ở phần đầu trang).",
-      "14:00 Встреча в магазине\n14:15 Intro\n14:25 Декор\n15:40 Фото\n15:50 Упаковка\n17:00 Конец\n\n53 Lương Nhữ Hộc, Hòa Cường, Đà Nẵng.",
-      "14:00 매장 환영\n14:15 인사\n14:25 장식\n15:40 사진\n15:50 포장\n17:00 종료\n\n53 Lương Nhữ Hộc, Hòa Cường, Đà Nẵng.",
+      "10:00 Welcome at Sisters Flowers Da Nang shop\n10:15 Short hello with the florists\n10:25 Demo, then decorate your mini tree\n12:20 Photos\n12:30 Pack to take home\n13:00 Done\n\nAbout three hours at our studio — 53 Lương Nhữ Hộc, Hòa Cường, Đà Nẵng (Open map near the top of this page).",
+      "10:00 Chào đón tại tiệm Sisters Flowers Đà Nẵng\n10:15 Chào ngắn với florist\n10:25 Demo, rồi trang trí cây mini\n12:20 Chụp ảnh\n12:30 Đóng gói mang về\n13:00 Kết thúc\n\nKhoảng ba giờ tại studio — 53 Lương Nhữ Hộc, Hòa Cường, Đà Nẵng (mở bản đồ ở phần đầu trang).",
+      "10:00 Встреча\n10:15 Intro\n10:25 Декор\n12:20 Фото\n12:30 Упаковка\n13:00 Конец\n\n53 Lương Nhữ Hộc, Hòa Cường, Đà Nẵng.",
+      "10:00 매장 환영\n10:15 인사\n10:25 장식\n12:20 사진\n12:30 포장\n13:00 종료\n\n53 Lương Nhữ Hộc, Hòa Cường, Đà Nẵng.",
     ),
     whatYouGet: L(
-      "• Mini Christmas tree in a pot (~80–90 cm) — take home\n• String lights on the tree\n• Decorations to style your way\n• Florist help at your table in our Da Nang shop\n• Soft drink + small snack\n• Sisters Flowers certificate at the end",
-      "• Cây thông mini trong chậu (~80–90 cm) — mang về\n• Dây đèn trên cây\n• Phụ kiện trang trí\n• Florist hỗ trợ tại tiệm Đà Nẵng\n• Đồ uống nhẹ + bánh nhỏ\n• Chứng nhận Sisters Flowers khi kết thúc",
-      "• Мини-ёлка в горшке\n• Гирлянда и украшения\n• Флорист в магазине Дананга\n• Напиток + snack\n• Сертификат Sisters Flowers",
-      "• 화분 미니 트리\n• 조명·장식\n• 다낭 매장 플로리스트 도움\n• 음료·스낵\n• Sisters Flowers 수료증",
+      "• Mini Christmas tree in a pot — take home\n• String lights & decorations\n• Florist help at our Da Nang shop\n• Refreshments included\n• Sisters Flowers certificate at the end",
+      "• Cây thông mini trong chậu — mang về\n• Dây đèn & phụ kiện\n• Florist hỗ trợ tại tiệm Đà Nẵng\n• Đồ đãi nhẹ included\n• Chứng nhận Sisters Flowers khi kết thúc",
+      "• Мини-ёлка в горшке\n• Гирлянда и украшения\n• Флорист в магазине\n• Угощение включено\n• Сертификат Sisters Flowers",
+      "• 화분 미니 트리\n• 조명·장식\n• 다낭 매장 플로리스트 도움\n• 다과 포함\n• Sisters Flowers 수료증",
     ),
     terms: L(
       "This workshop already took place at Sisters Flowers Da Nang. Registration is closed. Watch Upcoming for the next studio workshop at our shop.",
@@ -89,10 +89,10 @@ async function main() {
       "이 날짜는 마감되었습니다. 다음 매장 워크숍은 사이트 VietQR로 결제합니다.",
     ),
     afterNotes: L(
-      "Thank you to everyone who joined us at the Da Nang shop. We’ll keep adding studio workshops here — flower workshops at Sisters Flowers, not only partner venues. Tag us on Facebook when you share your tree: https://www.facebook.com/sistersflowers.danang",
-      "Cảm ơn các bạn đã đến tiệm Đà Nẵng. Chúng tôi sẽ tiếp tục đăng workshop tại studio tại đây — workshop hoa tại Sisters Flowers, không chỉ ở địa điểm đối tác. Gắn tag Facebook khi chia sẻ cây: https://www.facebook.com/sistersflowers.danang",
-      "Спасибо гостям магазина в Дананге. Новые студийные воркшопы появятся здесь.",
-      "다낭 매장에 와 주신 분들 감사합니다. 스튜디오 워크숍을 계속 올립니다.",
+      "Thank you to everyone who joined us on 29 Nov. Photos from the morning are on Facebook — Sisters Flowers Da Nang. We’ll keep adding studio workshops here. Tag us when you share: https://www.facebook.com/sistersflowers.danang",
+      "Cảm ơn các bạn đã đến ngày 29/11. Ảnh buổi sáng đã đăng trên Facebook Sisters Flowers Đà Nẵng. Chúng tôi sẽ tiếp tục đăng workshop tại studio. Gắn tag khi chia sẻ: https://www.facebook.com/sistersflowers.danang",
+      "Спасибо гостям 29.11. Фото — на Facebook Sisters Flowers Đà Nẵng.",
+      "11/29 참석해 주신 분들 감사합니다. 사진은 Facebook Sisters Flowers 다낭에 올렸습니다.",
     ),
     certificateEnabled: true,
     certificateName: L(
@@ -102,10 +102,10 @@ async function main() {
       "크리에이티브 체험 수료증",
     ),
     certificateDesc: L(
-      "Guests received a Sisters Flowers keepsake certificate at the end of the afternoon.",
-      "Cuối buổi chiều khách nhận chứng nhận lưu niệm Sisters Flowers.",
-      "В конце дня гости получили сертификат Sisters Flowers.",
-      "오후 마무리 시 Sisters Flowers 기념 수료증을 드렸습니다.",
+      "Guests received a Sisters Flowers keepsake certificate at the end of the morning.",
+      "Cuối buổi sáng khách nhận chứng nhận lưu niệm Sisters Flowers.",
+      "В конце утра гости получили сертификат Sisters Flowers.",
+      "오전 마무리 시 Sisters Flowers 기념 수료증을 드렸습니다.",
     ),
     pendingFlags: {},
     sortOrder: 20,
@@ -117,12 +117,12 @@ async function main() {
       slug: "individual",
       name: L("Individual", "Cá nhân", "Индивидуальный", "개인"),
       description: L(
-        "1 guest · 1 tree · 1 drink · snack",
-        "1 người · 1 cây · 1 đồ uống · snack",
-        "1 гость · 1 ёлка · 1 напиток · snack",
-        "1명 · 트리 1 · 음료 1 · 스낵",
+        "1 guest · 1 tree · refreshments included",
+        "1 người · 1 cây · đồ đãi nhẹ included",
+        "1 гость · 1 ёлка · угощение включено",
+        "1명 · 트리 1 · 다과 포함",
       ),
-      priceVnd: 1_000_000,
+      priceVnd: 700_000,
       priceConfirmed: true,
       adultsDefault: 1,
       childrenDefault: 0,
@@ -134,40 +134,19 @@ async function main() {
       active: true,
       sortOrder: 0,
     },
-    {
-      slug: "couple",
-      name: L("Couple", "Cặp đôi", "Пара", "커플"),
-      description: L(
-        "2 adults · 1 shared tree · 2 drinks · snack",
-        "2 người lớn · 1 cây chung · 2 đồ uống · snack",
-        "2 взрослых · 1 ёлка · 2 напитка · snack",
-        "성인 2 · 트리 1 · 음료 2 · 스낵",
-      ),
-      priceVnd: 1_100_000,
-      priceConfirmed: true,
-      adultsDefault: 2,
-      childrenDefault: 0,
-      treesIncluded: 1,
-      drinksIncluded: 2,
-      snacksIncluded: 2,
-      certificatesCount: 2,
-      extrasNote: L("", "", "", ""),
-      active: true,
-      sortOrder: 1,
-    },
   ];
 
   const sessions = [
     {
-      sessionDate: new Date("2026-11-29T12:00:00.000Z"),
-      startTime: "14:00",
+      sessionDate: new Date("2026-11-29T03:00:00.000Z"),
+      startTime: "10:00",
       capacity: 12,
       sortOrder: 0,
       label: L(
-        "Saturday 29 Nov · 14:00–17:00",
-        "Thứ Bảy 29/11 · 14:00–17:00",
-        "Суббота 29.11 · 14:00–17:00",
-        "11/29(토) · 14:00–17:00",
+        "Saturday 29 Nov · 10:00–13:00",
+        "Thứ Bảy 29/11 · 10:00–13:00",
+        "Суббота 29.11 · 10:00–13:00",
+        "11/29(토) · 10:00–13:00",
       ),
     },
   ];
@@ -247,6 +226,16 @@ async function main() {
     } else {
       await prisma.workshopSession.create({
         data: { ...s, workshopId: existing.id },
+      });
+    }
+  }
+
+  for (const obsolete of ["couple", "family", "two-trees"]) {
+    const row = existing.packages.find((p) => p.slug === obsolete);
+    if (row) {
+      await prisma.workshopPackage.update({
+        where: { id: row.id },
+        data: { active: false },
       });
     }
   }
