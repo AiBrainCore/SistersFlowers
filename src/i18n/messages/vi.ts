@@ -536,14 +536,14 @@ export const vi = {
     certificate: "Chứng nhận",
     afterNotes: "Sau sự kiện",
     booklets: "Booklet",
-    banners: "Banner in ấn",
+    banners: "Hai mặt booklet",
     bannersHint:
-      "Hai mặt booklet tại khách sạn — workshop + Sisters Flowers Đà Nẵng.",
+      "Như khách thấy tại SALA — mặt workshop và Sisters Flowers Đà Nẵng.",
     downloadPdf: "PDF",
-    howTo: "Cách tham gia",
+    howTo: "Trước khi đăng ký",
     extras: "Phụ thu",
     gallery: "Ảnh",
-    photosSoon: "Ảnh khách sau sự kiện sẽ được đăng tại đây.",
+    photosSoon: "Sau buổi workshop sẽ có vài ảnh tại đây.",
     adults: "Người lớn",
     children: "Trẻ em",
     trees: "Số cây",
@@ -557,7 +557,7 @@ export const vi = {
     photoConsent:
       "Tôi đồng ý để Sisters Flowers sử dụng ảnh (không bắt buộc)",
     holdNote:
-      "Chỗ được giữ {minutes} phút trong lúc thanh toán. Giữ chỗ hết hạn nếu chưa thanh toán.",
+      "Sau khi bấm tiếp tục, hãy thanh toán trong khoảng {minutes} phút để giữ chỗ.",
     submit: "Tiếp tục thanh toán",
     successTitle: "Đã nhận đăng ký",
     successBody:

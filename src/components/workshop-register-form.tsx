@@ -109,7 +109,7 @@ export function WorkshopRegisterForm({
 
   return (
     <form
-      className="space-y-3 rounded-2xl border border-forest/10 bg-white/80 p-4"
+      className="space-y-2.5 rounded-2xl border border-forest/10 bg-white/90 p-3.5 sm:p-4"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -147,10 +147,9 @@ export function WorkshopRegisterForm({
                 : null);
             setResult({
               reference: data.reference,
-              payUrl:
-                data.payment?.qrImageUrl
-                  ? `/${locale}/order/track/${data.trackingToken}`
-                  : payUrl,
+              payUrl: data.payment?.qrImageUrl
+                ? `/${locale}/order/track/${data.trackingToken}`
+                : payUrl,
             });
           } catch {
             setError("network");
@@ -158,82 +157,91 @@ export function WorkshopRegisterForm({
         });
       }}
     >
-      <h3 className="serif text-xl text-forest">{labels.register}</h3>
-      <p className="text-xs text-moss">
+      <h3 className="serif text-lg text-forest sm:text-xl">{labels.register}</h3>
+      <p className="text-[11px] leading-4 text-moss/90">
         {labels.holdNote.replace("{minutes}", String(HOLD_MINUTES))}
       </p>
 
-      <label className="grid gap-1 text-sm">
-        <span>{labels.session}</span>
-        <select
-          className="min-h-11 rounded-xl border border-forest/15 bg-white px-3"
-          value={sessionId}
-          onChange={(e) => setSessionId(e.target.value)}
-          required
-        >
-          {sessions.map((s) => (
-            <option key={s.id} value={s.id} disabled={s.remaining <= 0}>
-              {s.dateLabel} · {s.timeLabel} · {s.remaining}/{s.capacity}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="grid gap-0.5 text-xs">
+          <span className="text-moss">{labels.session}</span>
+          <select
+            className="min-h-10 rounded-lg border border-forest/15 bg-white px-2.5 text-sm"
+            value={sessionId}
+            onChange={(e) => setSessionId(e.target.value)}
+            required
+          >
+            {sessions.map((s) => {
+              const almostFull = s.remaining > 0 && s.remaining <= 5;
+              const label =
+                almostFull
+                  ? `${s.dateLabel} · ${s.timeLabel} · ${s.remaining} left`
+                  : `${s.dateLabel} · ${s.timeLabel}`;
+              return (
+                <option key={s.id} value={s.id} disabled={s.remaining <= 0}>
+                  {s.remaining <= 0 ? `${s.dateLabel} · ${labels.soldOut}` : label}
+                </option>
+              );
+            })}
+          </select>
+        </label>
 
-      <label className="grid gap-1 text-sm">
-        <span>{labels.package}</span>
-        <select
-          className="min-h-11 rounded-xl border border-forest/15 bg-white px-3"
-          value={packageId}
-          onChange={(e) => {
-            const id = e.target.value;
-            setPackageId(id);
-            const pkg = bookablePackages.find((p) => p.id === id);
-            if (pkg) {
-              setAdults(Math.max(1, pkg.adultsDefault || 1));
-              setChildren(pkg.childrenDefault || 0);
-              setTrees(Math.max(1, pkg.treesIncluded || 1));
-            }
-          }}
-          required
-        >
-          {bookablePackages.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} · {p.priceLabel}
-            </option>
-          ))}
-        </select>
-      </label>
+        <label className="grid gap-0.5 text-xs">
+          <span className="text-moss">{labels.package}</span>
+          <select
+            className="min-h-10 rounded-lg border border-forest/15 bg-white px-2.5 text-sm"
+            value={packageId}
+            onChange={(e) => {
+              const id = e.target.value;
+              setPackageId(id);
+              const pkg = bookablePackages.find((p) => p.id === id);
+              if (pkg) {
+                setAdults(Math.max(1, pkg.adultsDefault || 1));
+                setChildren(pkg.childrenDefault || 0);
+                setTrees(Math.max(1, pkg.treesIncluded || 1));
+              }
+            }}
+            required
+          >
+            {bookablePackages.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} · {p.priceLabel}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       {selectedPkg?.description ? (
-        <p className="text-xs text-moss">{selectedPkg.description}</p>
+        <p className="-mt-1 text-[11px] text-moss">{selectedPkg.description}</p>
       ) : null}
 
-      <div className="grid grid-cols-3 gap-2">
-        <label className="grid gap-1 text-sm">
-          <span>{labels.adults}</span>
+      <div className="grid grid-cols-3 gap-1.5">
+        <label className="grid gap-0.5 text-[11px]">
+          <span className="text-moss">{labels.adults}</span>
           <input
             type="number"
             min={1}
-            className="min-h-11 rounded-xl border border-forest/15 px-3"
+            className="min-h-10 rounded-lg border border-forest/15 px-2 text-sm"
             value={adults}
             onChange={(e) => setAdults(Number(e.target.value) || 1)}
           />
         </label>
-        <label className="grid gap-1 text-sm">
-          <span>{labels.children}</span>
+        <label className="grid gap-0.5 text-[11px]">
+          <span className="text-moss">{labels.children}</span>
           <input
             type="number"
             min={0}
-            className="min-h-11 rounded-xl border border-forest/15 px-3"
+            className="min-h-10 rounded-lg border border-forest/15 px-2 text-sm"
             value={children}
             onChange={(e) => setChildren(Number(e.target.value) || 0)}
           />
         </label>
-        <label className="grid gap-1 text-sm">
-          <span>{labels.trees}</span>
+        <label className="grid gap-0.5 text-[11px]">
+          <span className="text-moss">{labels.trees}</span>
           <input
             type="number"
             min={1}
-            className="min-h-11 rounded-xl border border-forest/15 px-3"
+            className="min-h-10 rounded-lg border border-forest/15 px-2 text-sm"
             value={trees}
             onChange={(e) => setTrees(Number(e.target.value) || 1)}
           />
@@ -241,56 +249,65 @@ export function WorkshopRegisterForm({
       </div>
 
       {selectedSession && seats > selectedSession.remaining ? (
-        <p className="text-sm text-citrus">{labels.soldOut}</p>
+        <p className="text-xs text-citrus">{labels.soldOut}</p>
       ) : null}
 
-      <label className="grid gap-1 text-sm">
-        <span>{labels.name}</span>
-        <input
-          name="name"
-          required
-          className="min-h-11 rounded-xl border border-forest/15 px-3"
-        />
-      </label>
-      <label className="grid gap-1 text-sm">
-        <span>{labels.phone}</span>
-        <input
-          name="phone"
-          required
-          className="min-h-11 rounded-xl border border-forest/15 px-3"
-        />
-      </label>
-      <label className="grid gap-1 text-sm">
-        <span>{labels.email}</span>
-        <input
-          name="email"
-          type="email"
-          className="min-h-11 rounded-xl border border-forest/15 px-3"
-        />
-      </label>
-      <label className="grid gap-1 text-sm">
-        <span>{labels.drink}</span>
-        <input
-          name="drink"
-          className="min-h-11 rounded-xl border border-forest/15 px-3"
-        />
-      </label>
-      <label className="grid gap-1 text-sm">
-        <span>{labels.allergies}</span>
-        <textarea
-          name="allergies"
-          rows={2}
-          className="rounded-xl border border-forest/15 px-3 py-2"
-        />
-      </label>
-      <label className="flex items-start gap-2 text-sm text-moss">
-        <input type="checkbox" name="photoConsent" className="mt-1" />
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="grid gap-0.5 text-xs sm:col-span-1">
+          <span className="text-moss">{labels.name}</span>
+          <input
+            name="name"
+            required
+            className="min-h-10 rounded-lg border border-forest/15 px-2.5 text-sm"
+          />
+        </label>
+        <label className="grid gap-0.5 text-xs">
+          <span className="text-moss">{labels.phone}</span>
+          <input
+            name="phone"
+            required
+            className="min-h-10 rounded-lg border border-forest/15 px-2.5 text-sm"
+          />
+        </label>
+      </div>
+
+      <details className="rounded-lg border border-forest/10 bg-cream/40 px-2.5 py-2">
+        <summary className="cursor-pointer text-[11px] tracking-[0.06em] text-moss uppercase">
+          {labels.email.replace(/\(.*?\)/g, "").trim()} / {labels.drink.replace(/\(.*?\)/g, "").trim()}
+        </summary>
+        <div className="mt-2 grid gap-2">
+          <label className="grid gap-0.5 text-xs">
+            <span className="text-moss">{labels.email}</span>
+            <input
+              name="email"
+              type="email"
+              className="min-h-10 rounded-lg border border-forest/15 px-2.5 text-sm"
+            />
+          </label>
+          <label className="grid gap-0.5 text-xs">
+            <span className="text-moss">{labels.drink}</span>
+            <input
+              name="drink"
+              className="min-h-10 rounded-lg border border-forest/15 px-2.5 text-sm"
+            />
+          </label>
+          <label className="grid gap-0.5 text-xs">
+            <span className="text-moss">{labels.allergies}</span>
+            <textarea
+              name="allergies"
+              rows={2}
+              className="rounded-lg border border-forest/15 px-2.5 py-1.5 text-sm"
+            />
+          </label>
+        </div>
+      </details>
+
+      <label className="flex items-start gap-2 text-xs leading-4 text-moss">
+        <input type="checkbox" name="photoConsent" className="mt-0.5" />
         <span>{labels.photoConsent}</span>
       </label>
 
-      {error ? (
-        <p className="text-sm text-citrus">{error}</p>
-      ) : null}
+      {error ? <p className="text-xs text-citrus">{error}</p> : null}
 
       <button
         type="submit"

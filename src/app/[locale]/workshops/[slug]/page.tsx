@@ -165,14 +165,14 @@ export default async function WorkshopDetailPage({
         }}
       >
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 lg:grid-cols-2 lg:items-start lg:px-8">
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.5rem] bg-cream sm:aspect-[5/4]">
+          <div className="relative mx-auto aspect-[7/10] w-full max-w-lg overflow-hidden rounded-[1.5rem] bg-[#f7efe6] lg:max-w-none">
             {w.coverImage ? (
               <Image
                 src={w.coverImage}
                 alt={pickLocalized(w.coverAlt, locale) || title}
                 fill
                 priority
-                className="object-cover"
+                className="object-contain object-center"
                 sizes="(max-width:1024px) 100vw, 50vw"
               />
             ) : null}
@@ -273,14 +273,9 @@ export default async function WorkshopDetailPage({
                       {timeLabel(s.startTime, locale as Locale, {
                         timeTbd: t.workshops.timeTbd,
                       })}
+                      –17:00
                     </div>
                   ))}
-                  <div className="text-xs text-moss">
-                    {t.workshops.capacity.replace(
-                      "{count}",
-                      String(w.sessions[0]?.capacity ?? 20),
-                    )}
-                  </div>
                 </dd>
               </div>
             </dl>
@@ -331,12 +326,12 @@ export default async function WorkshopDetailPage({
                   const pdf = booklets[i];
                   return (
                     <figure key={b.id} className="overflow-hidden rounded-2xl border border-forest/10 bg-white shadow-[0_10px_28px_rgba(44,41,38,0.06)]">
-                      <div className="relative aspect-[7/10] w-full bg-cream">
+                      <div className="relative aspect-[7/10] w-full bg-[#f7efe6]">
                         <Image
                           src={b.url}
                           alt={pickLocalized(b.alt, locale) || title}
                           fill
-                          className="object-cover object-top"
+                          className="object-contain object-center"
                           sizes="(max-width:640px) 100vw, 40vw"
                         />
                       </div>
