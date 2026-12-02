@@ -4,8 +4,11 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import type { CategoryPublic } from "@/lib/category-constants";
-import { OCCASION_NAV_SLUGS } from "@/lib/category-constants";
+import {
+  categoryDisplayName,
+  OCCASION_NAV_SLUGS,
+  type CategoryPublic,
+} from "@/lib/category-constants";
 import { useCart } from "@/context/cart-context";
 import { LanguageSwitch } from "@/components/language-switch";
 import { BrandLogo } from "@/components/brand-logo";
@@ -91,8 +94,7 @@ export function SiteHeader({
     };
   }, [menuOpen]);
 
-  const label = (item: OccasionLink) =>
-    locale === "vi" ? item.nameVi : item.nameEn;
+  const label = (item: OccasionLink) => categoryDisplayName(item, locale);
 
   const closeAll = () => {
     setMenuOpen(false);

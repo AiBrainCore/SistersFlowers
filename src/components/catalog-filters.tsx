@@ -10,6 +10,7 @@ import {
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import {
+  categoryDisplayName,
   SHOP_OCCASION_CHIP_SLUGS,
   type CategoryPublic,
 } from "@/lib/category-constants";
@@ -359,7 +360,7 @@ export function CatalogFilters({
                   className={checkClass(on)}
                 >
                   <Mark on={on} />
-                  {localizedName(cat, locale)}
+                  {categoryDisplayName(cat, locale)}
                 </button>
               );
             })}
@@ -679,15 +680,13 @@ export function CatalogFilters({
                   }
                 />
               ) : null}
-              {(initial.categories || []).map((slug) => (
+              {(initial.categories || []).map((slug) => {
+                const cat = chipOccasions.find((c) => c.slug === slug);
+                return (
                 <ActiveChip
                   key={`cat-${slug}`}
                   label={
-                    chipOccasions.find((c) => c.slug === slug)
-                      ? locale === "vi"
-                        ? chipOccasions.find((c) => c.slug === slug)!.nameVi
-                        : chipOccasions.find((c) => c.slug === slug)!.nameEn
-                      : slug
+                    cat ? categoryDisplayName(cat, locale) : slug
                   }
                   onClear={() =>
                     pushQuery({
@@ -698,19 +697,19 @@ export function CatalogFilters({
                     })
                   }
                 />
-              ))}
+              );
+              })}
               {initial.productType ? (
                 <ActiveChip
                   label={
-                    typeChips.find((r) => r.slug === initial.productType)
-                      ? locale === "vi"
-                        ? typeChips.find(
-                            (r) => r.slug === initial.productType,
-                          )!.nameVi
-                        : typeChips.find(
-                            (r) => r.slug === initial.productType,
-                          )!.nameEn
-                      : initial.productType
+                    (() => {
+                      const row = typeChips.find(
+                        (r) => r.slug === initial.productType,
+                      );
+                      return row
+                        ? localizedName(row, locale)
+                        : initial.productType;
+                    })()
                   }
                   onClear={() =>
                     pushQuery({

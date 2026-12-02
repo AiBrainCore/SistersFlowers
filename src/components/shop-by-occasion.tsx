@@ -2,7 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import type { CategoryPublic } from "@/lib/category-constants";
+import {
+  categoryDisplayName,
+  type CategoryPublic,
+} from "@/lib/category-constants";
 import { OCCASION_SHOWCASE } from "@/lib/occasion-showcase";
 import { Reveal } from "@/components/reveal";
 
@@ -59,7 +62,7 @@ export function ShopByOccasion({
         role="list"
       >
         {cards.map((card, index) => {
-          const name = locale === "vi" ? card.nameVi : card.nameEn;
+          const name = categoryDisplayName(card, locale);
           const calm = card.mood === "calm";
           return (
             <Reveal
