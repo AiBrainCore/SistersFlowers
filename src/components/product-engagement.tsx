@@ -135,6 +135,8 @@ export function ProductEngagementBar({
             (state.myStars == null &&
               state.ratingAverage != null &&
               n <= Math.round(state.ratingAverage));
+          // Fifth star is the default “tap here” cue — slightly larger hit + glyph.
+          const isFifth = n === 5;
           return (
             <button
               key={n}
@@ -144,11 +146,26 @@ export function ProductEngagementBar({
               onClick={() => rate(n)}
               className={
                 compact
-                  ? "inline-flex h-9 w-9 items-center justify-center transition hover:scale-105 disabled:opacity-60"
-                  : "inline-flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-amber-400/10 disabled:opacity-60"
+                  ? isFifth
+                    ? "inline-flex h-10 w-10 items-center justify-center transition hover:scale-105 disabled:opacity-60"
+                    : "inline-flex h-9 w-9 items-center justify-center transition hover:scale-105 disabled:opacity-60"
+                  : isFifth
+                    ? "inline-flex h-12 w-12 items-center justify-center rounded-full transition hover:bg-amber-400/10 disabled:opacity-60"
+                    : "inline-flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-amber-400/10 disabled:opacity-60"
               }
             >
-              <StarIcon filled={filled} size={compact ? "md" : "lg"} />
+              <StarIcon
+                filled={filled}
+                size={
+                  isFifth
+                    ? compact
+                      ? "lg"
+                      : "xl"
+                    : compact
+                      ? "md"
+                      : "lg"
+                }
+              />
             </button>
           );
         })}
@@ -185,9 +202,10 @@ function StarIcon({
   size,
 }: {
   filled: boolean;
-  size: "md" | "lg";
+  size: "md" | "lg" | "xl";
 }) {
-  const dim = size === "lg" ? "h-6 w-6" : "h-5 w-5";
+  const dim =
+    size === "xl" ? "h-7 w-7" : size === "lg" ? "h-6 w-6" : "h-5 w-5";
   return (
     <svg
       viewBox="0 0 24 24"
