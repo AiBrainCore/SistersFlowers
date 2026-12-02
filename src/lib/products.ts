@@ -350,8 +350,14 @@ const shopCardSelect = (citySlug?: string) =>
     accent: true,
     nameEn: true,
     nameVi: true,
+    nameRu: true,
+    nameKo: true,
+    nameZh: true,
     tagEn: true,
     tagVi: true,
+    tagRu: true,
+    tagKo: true,
+    tagZh: true,
     published: true,
     likeCount: true,
     ratingSum: true,
@@ -416,7 +422,7 @@ export type ShopCatalogPage = {
 
 function shopCatalogCacheKey(query: CatalogQuery, kind: "page" | "count") {
   return [
-    "shop-catalog-v3",
+    "shop-catalog-v4",
     kind,
     query.citySlug || "",
     query.cityId || "",
