@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import { LOCALE_COOKIE, localeNativeLabels, locales } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -10,6 +10,24 @@ import { IconGlobe } from "@/components/nav-icons";
 
 function rememberLocale(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale};path=/;max-age=31536000;samesite=lax`;
+}
+
+/** Path for the same page under another locale (keeps query string). */
+function localeHref(pathname: string, item: Locale) {
+  const rest = pathname.split("/").slice(2).join("/");
+  const search =
+    typeof window !== "undefined" ? window.location.search : "";
+  return `/${item}${rest ? `/${rest}` : ""}${search}`;
+}
+
+/**
+ * Soft Next.js <Link> navigations can reuse a stale `[locale]` layout RSC
+ * payload — UI stays in the old language until a hard refresh, and the logo
+ * still points at `/${oldLocale}`. Full assign matches a manual refresh.
+ */
+function switchLocale(locale: Locale, href: string) {
+  rememberLocale(locale);
+  window.location.assign(href);
 }
 
 export function LanguageSwitch({
@@ -25,11 +43,8 @@ export function LanguageSwitch({
   /** onBrand = white controls for the citrus glass header */
   tone?: "default" | "onBrand";
 }) {
-  const pathname = usePathname();
-  const rest = pathname.split("/").slice(2).join("/");
-  const hrefFor = (item: Locale) => `/${item}${rest ? `/${rest}` : ""}`;
+  const pathname = usePathname() || "/";
   const t = dictionary.language;
-  const [, startTransition] = useTransition();
 
   if (variant === "panel") {
     return (
@@ -40,15 +55,17 @@ export function LanguageSwitch({
         <div className="flex flex-col gap-1">
           {locales.map((item) => {
             const selected = item === locale;
+            const href = localeHref(pathname, item);
             return (
               <Link
                 key={item}
-                href={hrefFor(item)}
-                prefetch
+                href={href}
+                prefetch={false}
                 scroll={false}
-                onClick={() => {
-                  rememberLocale(item);
-                  startTransition(() => undefined);
+                onClick={(event) => {
+                  event.preventDefault();
+                  if (selected) return;
+                  switchLocale(item, href);
                 }}
                 className={`flex min-h-11 items-center justify-between rounded-xl px-3 text-sm transition ${
                   selected
@@ -89,8 +106,7 @@ function LanguageDropdown({
   tone?: "default" | "onBrand";
 }) {
   const onBrand = tone === "onBrand";
-  const pathname = usePathname();
-  const rest = pathname.split("/").slice(2).join("/");
+  const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const t = dictionary.language;
@@ -139,17 +155,20 @@ function LanguageDropdown({
         >
           {locales.map((item) => {
             const selected = item === locale;
+            const href = localeHref(pathname, item);
             return (
               <Link
                 key={item}
                 role="option"
                 aria-selected={selected}
-                href={`/${item}${rest ? `/${rest}` : ""}`}
-                prefetch
+                href={href}
+                prefetch={false}
                 scroll={false}
-                onClick={() => {
-                  rememberLocale(item);
+                onClick={(event) => {
+                  event.preventDefault();
                   setOpen(false);
+                  if (selected) return;
+                  switchLocale(item, href);
                 }}
                 className={`flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-sm normal-case tracking-normal transition ${
                   selected
