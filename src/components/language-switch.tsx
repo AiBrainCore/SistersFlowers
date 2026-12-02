@@ -123,8 +123,8 @@ function LanguageDropdown({
         onClick={() => setOpen((v) => !v)}
         className={
           onBrand
-            ? "inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25"
-            : "inline-flex h-10 w-10 items-center justify-center rounded-full border border-forest/12 bg-white/55 text-forest transition hover:border-citrus/35"
+            ? "inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25 sm:h-10 sm:w-10"
+            : "inline-flex h-9 w-9 items-center justify-center rounded-full border border-forest/12 bg-white/55 text-forest transition hover:border-citrus/35 sm:h-10 sm:w-10"
         }
       >
         {/* Icon-only — matches bag / account; language names stay in the menu */}
