@@ -33,7 +33,10 @@ const SIZE: Record<
   wordmark: {
     width: 200,
     height: 34,
-    className: "h-9 w-auto max-w-[12rem] sm:h-10 sm:max-w-[14rem]",
+    // Narrow Android (~360px): keep full wordmark readable but short enough
+    // that search + language + cart + ☰ stay on-screen. Desktop unchanged.
+    className:
+      "h-7 w-auto max-w-[9rem] sm:h-9 sm:max-w-[12rem] min-[1200px]:h-10 min-[1200px]:max-w-[14rem]",
   },
   stacked: {
     width: 140,
