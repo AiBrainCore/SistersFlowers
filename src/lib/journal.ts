@@ -224,6 +224,15 @@ export async function getJournalPostBySlug(
   return toPublic(row);
 }
 
+/** Admin editor — load by primary key (drafts included). */
+export async function getJournalPostById(
+  id: string,
+): Promise<JournalPostPublic | null> {
+  const row = await prisma.journalPost.findUnique({ where: { id } });
+  if (!row) return null;
+  return toPublic(row);
+}
+
 export function makeJournalSlug(title: string) {
   return slugify(title) || `journal-${Date.now().toString(36)}`;
 }
