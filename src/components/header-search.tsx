@@ -110,7 +110,7 @@ export function HeaderSearch({
         aria-label={aria}
         title={aria}
         aria-expanded={open}
-        className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25"
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25 sm:h-10 sm:w-10"
       >
         <IconSearch className="h-4 w-4" />
         {urlQ ? (

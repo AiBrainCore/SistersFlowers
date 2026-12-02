@@ -119,10 +119,10 @@ export function SiteHeader({
 
   return (
     <>
-      <header className="site-header-bar sticky top-0 z-50">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5">
+      <header className="site-header-bar sticky top-0 z-50 w-full">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-1.5 px-2.5 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5">
           {/* Brand only — city switching lives on hero / shop delivery bar */}
-          <div className="min-w-0 flex-1 overflow-hidden pr-1 min-[1200px]:flex-none min-[1200px]:overflow-visible min-[1200px]:pr-0">
+          <div className="min-w-0 flex-1 overflow-hidden pr-1 min-[1200px]:flex-none min-[1200px]:shrink-0 min-[1200px]:overflow-visible min-[1200px]:pr-0">
             <BrandLogo
               locale={locale}
               tone="onBrand"
@@ -260,7 +260,7 @@ export function SiteHeader({
               onClick={() => setOpen(true)}
               aria-label={dictionary.cart.openAria}
               title={dictionary.cart.openAria}
-              className="relative order-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25 min-[1200px]:order-4"
+              className="relative order-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25 sm:h-10 sm:w-10 min-[1200px]:order-4"
             >
               <IconBag className="h-4 w-4" />
               {count > 0 ? (
@@ -272,7 +272,7 @@ export function SiteHeader({
 
             <button
               type="button"
-              className="order-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/15 text-[13px] text-white min-[1200px]:hidden"
+              className="order-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/15 text-[13px] text-white sm:h-10 sm:w-10 min-[1200px]:hidden"
               aria-expanded={menuOpen}
               aria-controls="site-mobile-menu"
               aria-label={menuOpen ? dictionary.nav.close : dictionary.nav.menu}
