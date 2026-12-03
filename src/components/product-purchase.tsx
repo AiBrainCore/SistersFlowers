@@ -7,6 +7,11 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { Product } from "@/data/products";
 import { formatVnd } from "@/data/products";
 import type { AddonPublic } from "@/lib/addons";
+import {
+  addonDisplayDescription,
+  addonDisplayName,
+  addonDisplayPartnerName,
+} from "@/lib/addon-locales";
 import { useCart } from "@/context/cart-context";
 import { SalePrice } from "@/components/sale-price";
 import {
@@ -108,9 +113,9 @@ export function ProductPurchase({
         >
           {list.map((addon) => {
             const on = Boolean(selected[addon.id]);
-            const name = locale === "vi" ? addon.nameVi : addon.nameEn;
-            const description =
-              locale === "vi" ? addon.descriptionVi : addon.descriptionEn;
+            const name = addonDisplayName(addon, locale);
+            const description = addonDisplayDescription(addon, locale);
+            const partner = addonDisplayPartnerName(addon, locale);
             return (
               <li key={addon.id}>
                 <button
@@ -124,9 +129,9 @@ export function ProductPurchase({
                 >
                   <span className="min-w-0">
                     <span className="block text-sm text-forest">{name}</span>
-                    {addon.kind === "partner" && addon.partnerName ? (
+                    {addon.kind === "partner" && partner ? (
                       <span className="mt-0.5 block text-[11px] text-moss">
-                        {addon.partnerName}
+                        {partner}
                       </span>
                     ) : null}
                     {description && addon.kind !== "partner" ? (

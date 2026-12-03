@@ -3,6 +3,10 @@
 import type { Locale } from "@/i18n/config";
 import { formatVnd } from "@/data/products";
 import type { AddonPublic } from "@/lib/addons";
+import {
+  addonDisplayDescription,
+  addonDisplayName,
+} from "@/lib/addon-locales";
 
 export function ShopBotExtras({
   locale,
@@ -75,9 +79,8 @@ function AddonRow({
   selected: boolean;
   onToggle: () => void;
 }) {
-  const name = locale === "vi" ? addon.nameVi : addon.nameEn;
-  const description =
-    locale === "vi" ? addon.descriptionVi : addon.descriptionEn;
+  const name = addonDisplayName(addon, locale);
+  const description = addonDisplayDescription(addon, locale);
 
   return (
     <li>

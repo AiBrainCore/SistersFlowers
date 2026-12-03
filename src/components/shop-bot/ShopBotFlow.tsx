@@ -10,6 +10,7 @@ import { formatVnd, type Product } from "@/data/products";
 import { useCart } from "@/context/cart-context";
 import { useLocation } from "@/context/location-context";
 import type { AddonPublic } from "@/lib/addons";
+import { addonDisplayName } from "@/lib/addon-locales";
 import type { ShopBotCity } from "@/features/shop-bot/types";
 import {
   recommendShopBotAction,
@@ -617,7 +618,7 @@ export function ShopBotFlow({
                     className="flex justify-between gap-3 rounded-2xl bg-cream/60 px-3 py-3 text-sm"
                   >
                     <span>
-                      {locale === "vi" ? addon.nameVi : addon.nameEn}
+                      {addonDisplayName(addon, locale)}
                     </span>
                     <span className="text-citrus">
                       {formatVnd(addon.price, locale)}
