@@ -3,6 +3,7 @@
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { useLocation } from "@/context/location-context";
+import { cityDisplayName } from "@/lib/city-display";
 
 /** Soft notice when the active city does not accept orders yet. */
 export function LocationBanner({
@@ -16,8 +17,7 @@ export function LocationBanner({
   if (acceptsOrders) return null;
 
   const t = dictionary.location;
-  const cityName =
-    locale === "vi" ? activeCity.nameVi : activeCity.nameEn;
+  const cityName = cityDisplayName(activeCity, locale);
   const openCity = cities.find((c) => c.acceptsOrders);
 
   return (
@@ -36,7 +36,7 @@ export function LocationBanner({
           >
             {t.orderFrom.replace(
               "{city}",
-              locale === "vi" ? openCity.nameVi : openCity.nameEn,
+              cityDisplayName(openCity, locale),
             )}
           </button>
         ) : null}

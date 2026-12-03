@@ -23,6 +23,7 @@ import {
   type CatalogSort,
 } from "@/lib/catalog-query";
 import type { AttributePublic } from "@/lib/catalog-attributes";
+import { attributeDisplayName } from "@/lib/attribute-locales";
 import { PRODUCT_TYPES } from "@/lib/product-types";
 import { productUsesSizeLadder } from "@/lib/product-sizes";
 import { localizedName } from "@/lib/locale-text";
@@ -471,7 +472,7 @@ export function CatalogFilters({
                     className={checkClass(on)}
                   >
                     <Mark on={on} />
-                    {localizedName(attr, locale)}
+                    {attributeDisplayName(attr, locale)}
                   </button>
                 );
               })}
@@ -559,7 +560,7 @@ export function CatalogFilters({
                     className={checkClass(on)}
                   >
                     <Mark on={on} />
-                    {localizedName(attr, locale)}
+                    {attributeDisplayName(attr, locale)}
                   </button>
                 );
               })}
@@ -833,7 +834,7 @@ export function CatalogFilters({
                 return (
                 <ActiveChip
                   key={`flower-${slug}`}
-                  label={attr ? localizedName(attr, locale) : slug}
+                  label={attr ? attributeDisplayName(attr, locale) : slug}
                   onClear={() =>
                     pushQuery({
                       ...initial,
@@ -848,7 +849,7 @@ export function CatalogFilters({
                 return (
                 <ActiveChip
                   key={`color-${slug}`}
-                  label={attr ? localizedName(attr, locale) : slug}
+                  label={attr ? attributeDisplayName(attr, locale) : slug}
                   onClear={() =>
                     pushQuery({
                       ...initial,

@@ -232,8 +232,8 @@ export const vi = {
     },
     styles: {
       rose: "Hồng",
-      mix: "Mix",
-      garden: "Garden",
+      mix: "Hoa mix",
+      garden: "Vườn",
       ribbon: "Nơ",
       wrapped: "Gói giấy",
     },

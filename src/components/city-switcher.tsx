@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { useCart } from "@/context/cart-context";
 import { useLocation } from "@/context/location-context";
+import { cityDisplayName } from "@/lib/city-display";
 import { IconPin } from "@/components/nav-icons";
 
 export function CitySwitcher({
@@ -45,9 +46,7 @@ export function CitySwitcher({
 
   const pendingCity = cities.find((c) => c.slug === pendingSlug);
   const pendingName = pendingCity
-    ? locale === "vi"
-      ? pendingCity.nameVi
-      : pendingCity.nameEn
+    ? cityDisplayName(pendingCity, locale)
     : "";
 
   const confirmPanel =
@@ -104,7 +103,7 @@ export function CitySwitcher({
           className="grid grid-cols-2 gap-2.5 sm:gap-3"
         >
           {cities.map((city) => {
-            const name = locale === "vi" ? city.nameVi : city.nameEn;
+            const name = cityDisplayName(city, locale);
             const selected = city.slug === activeCity.slug;
             const disabled = pending || city.status !== "open";
             return (
@@ -154,7 +153,7 @@ export function CitySwitcher({
         className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] tracking-[0.16em] uppercase"
       >
         {cities.map((city, index) => {
-          const name = locale === "vi" ? city.nameVi : city.nameEn;
+          const name = cityDisplayName(city, locale);
           const selected = city.slug === activeCity.slug;
           const disabled = pending || city.status !== "open";
           return (
