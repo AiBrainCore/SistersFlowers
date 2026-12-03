@@ -128,7 +128,7 @@ export const vi = {
   home: {
     seoTitle: "Sisters Flowers | Giao hoa Đà Nẵng & Đà Lạt, Việt Nam",
     seoDescription:
-      "Đặt bó hoa thủ công và quà tặng tại Sisters Flowers. Giao hoa Đà Nẵng và Đà Lạt — tiếng Việt & English.",
+      "Đặt bó hoa thủ công và quà tặng tại Sisters Flowers. Giao hoa Đà Nẵng và Đà Lạt — tiếng Việt, English, русский, 한국어 & 中文.",
     fieldKicker: "Việt Nam · Đà Nẵng & Đà Lạt",
     occasionsKicker: "Theo dịp",
     occasionsTitle: "Hoa đúng cảm xúc của ngày.",
