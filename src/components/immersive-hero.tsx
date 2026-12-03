@@ -15,6 +15,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { HeroBouquetItem } from "@/lib/hero-bouquets";
 import { CitySwitcher } from "@/components/city-switcher";
 import { useLocation } from "@/context/location-context";
+import { cityDisplayName } from "@/lib/city-display";
 
 type Pose = { rx: number; ry: number; px: number; py: number };
 
@@ -42,7 +43,7 @@ export function ImmersiveHero({
 }) {
   const t = dictionary.hero;
   const { activeCity } = useLocation();
-  const cityName = locale === "vi" ? activeCity.nameVi : activeCity.nameEn;
+  const cityName = cityDisplayName(activeCity, locale);
   const items =
     bouquets.length > 0
       ? bouquets
