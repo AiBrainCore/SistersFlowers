@@ -125,7 +125,7 @@ export const zh = {
   home: {
     seoTitle: "Sisters Flowers | 岘港与大叻鲜花配送，越南",
     seoDescription:
-      "向 Sisters Flowers 订购手工花束与礼品。岘港与大叻鲜花配送——支持中文、英语与越南语。",
+      "向 Sisters Flowers 订购手工花束与礼品。岘港与大叻鲜花配送——支持越南语、英语、俄语、韩语与中文。",
     fieldKicker: "越南 · 岘港与大叻",
     occasionsKicker: "按场合",
     occasionsTitle: "恰到好处的花，恰到好处的时刻。",

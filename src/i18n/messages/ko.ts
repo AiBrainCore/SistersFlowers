@@ -127,7 +127,7 @@ export const ko = {
   home: {
     seoTitle: "Sisters Flowers | 다낭 & 달랏 꽃 배송, 베트남",
     seoDescription:
-      "Sisters Flowers에서 핸드메이드 꽃다발과 선물을 주문하세요. 베트남 다낭·달랏 꽃 배송 — 영어 & 베트남어.",
+      "Sisters Flowers에서 핸드메이드 꽃다발과 선물을 주문하세요. 베트남 다낭·달랏 꽃 배송 — 베트남어, 영어, 러시아어, 한국어, 중국어.",
     fieldKicker: "베트남 · 다낭 & 달랏",
     occasionsKicker: "기념일별",
     occasionsTitle: "순간에 맞는 꽃.",

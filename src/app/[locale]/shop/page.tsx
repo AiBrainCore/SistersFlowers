@@ -13,7 +13,8 @@ import { ProductCard } from "@/components/product-card";
 import { CatalogFilters } from "@/components/catalog-filters";
 import { CatalogPagination } from "@/components/catalog-pagination";
 import { DeliveryCityBar } from "@/components/delivery-city-bar";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildPageMetadata, shopCatalogJsonLd, siteUrl } from "@/lib/seo";
+import { pickLocaleText } from "@/lib/locale-text";
 import {
   getVisitorVotesMap,
   readVisitorKey,
@@ -107,8 +108,28 @@ export default async function ShopPage({
     visitorKey,
   );
 
+  const catalogLd = shopCatalogJsonLd(locale, {
+    name: t.shop.title,
+    description: t.shop.intro,
+    url: siteUrl(`/${locale}/shop`),
+    products: products.map((product) => {
+      const name = pickLocaleText(product.names, locale);
+      return {
+        name,
+        description: pickLocaleText(product.blurb, locale) || name,
+        image: product.image,
+        price: product.price,
+        slug: product.slug,
+      };
+    }),
+  });
+
   return (
     <div className="relative overflow-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogLd) }}
+      />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,rgba(176,84,44,0.08),transparent_60%)]"

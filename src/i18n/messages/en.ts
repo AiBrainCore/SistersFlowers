@@ -127,7 +127,7 @@ export const en = {
   home: {
     seoTitle: "Sisters Flowers | Flower Delivery Da Nang & Da Lat, Vietnam",
     seoDescription:
-      "Order handcrafted bouquets and gifts from Sisters Flowers. Flower delivery in Da Nang and Da Lat, Vietnam — English & Vietnamese.",
+      "Order handcrafted bouquets and gifts from Sisters Flowers. Flower delivery in Da Nang and Da Lat, Vietnam — Vietnamese, English, Russian, Korean & Chinese.",
     fieldKicker: "Vietnam · Da Nang & Da Lat",
     occasionsKicker: "By occasion",
     occasionsTitle: "The right flowers for the moment.",

@@ -172,8 +172,11 @@ export function organizationJsonLd(locale: Locale) {
         foundingDate: "2020",
         sameAs: [
           "https://wa.me/84327453536",
-          siteUrl("/en"),
           siteUrl("/vi"),
+          siteUrl("/en"),
+          siteUrl("/ru"),
+          siteUrl("/ko"),
+          siteUrl("/zh"),
         ],
         contactPoint: [
           {
@@ -181,7 +184,13 @@ export function organizationJsonLd(locale: Locale) {
             telephone: "+84-327-453-536",
             contactType: "customer service",
             areaServed: ["VN"],
-            availableLanguage: ["English", "Vietnamese"],
+            availableLanguage: [
+              "Vietnamese",
+              "English",
+              "Russian",
+              "Korean",
+              "Chinese",
+            ],
           },
         ],
       },
@@ -368,5 +377,68 @@ export function homepageProductListJsonLd(
         },
       },
     })),
+  };
+}
+
+/** Shop hub — CollectionPage + ItemList for the products on the current page. */
+export function shopCatalogJsonLd(
+  locale: Locale,
+  input: {
+    name: string;
+    description: string;
+    url: string;
+    products: {
+      name: string;
+      description: string;
+      image: string;
+      price: number;
+      slug: string;
+    }[];
+  },
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: input.name,
+    description: input.description,
+    url: input.url,
+    isPartOf: {
+      "@type": "WebSite",
+      name: BRAND.name,
+      url: siteUrl(`/${locale}`),
+    },
+    inLanguage:
+      (
+        {
+          vi: "vi-VN",
+          en: "en-US",
+          ru: "ru-RU",
+          ko: "ko-KR",
+          zh: "zh-CN",
+        } as const
+      )[locale] ?? "en-US",
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: input.products.length,
+      itemListElement: input.products.map((product, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: siteUrl(`/${locale}/shop/${product.slug}`),
+        item: {
+          "@type": "Product",
+          name: product.name,
+          description: product.description,
+          image: [siteUrl(product.image)],
+          url: siteUrl(`/${locale}/shop/${product.slug}`),
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "VND",
+            price: product.price,
+            availability: "https://schema.org/InStock",
+            url: siteUrl(`/${locale}/shop/${product.slug}`),
+          },
+        },
+      })),
+    },
   };
 }
