@@ -149,12 +149,12 @@ export const en = {
     promisePhotoTitle: "See it before it leaves",
     promisePhotoBody:
       "We send you a photo of the finished flowers before they head out — so you know exactly what’s arriving.",
-    promiseSameDayTitle: "Same-day when we can",
+    promiseSameDayTitle: "Your preferred time",
     promiseSameDayBody:
-      "Order earlier and we’ll aim for today in {city}. We’ll confirm the time with you on Zalo or WhatsApp.",
+      "At checkout you choose when you want delivery in {city}. We aim for that window — we message on Zalo or WhatsApp only if we need to adjust.",
     promiseOverseasTitle: "Order from anywhere",
     promiseOverseasBody:
-      "Message us in Vietnamese or English. Choose flowers here, then finish details and payment on Zalo or WhatsApp — PayPal, Wise, or bank transfer as agreed.",
+      "Shop in Vietnamese, English, Russian, Korean or Chinese. Choose flowers here and pay by prepaid VietQR (banks & MoMo). We’re notified when payment clears — then we make your bouquet. Questions? Zalo or WhatsApp.",
     reviewsKicker: "From guests",
     reviewsTitle: "Trusted for local delivery.",
     reviewsBody:
@@ -462,9 +462,9 @@ export const en = {
     promiseSlaTitle: "Clear timing",
     promiseSlaBody:
       "Pick a date and preferred window. We confirm what is possible for that day in {city}.",
-    promisePayTitle: "Confirm, then pay",
+    promisePayTitle: "Pay by VietQR",
     promisePayBody:
-      "No surprise fees. Final total is confirmed with you on Zalo (or WhatsApp overseas) before you pay.",
+      "Prepaid VietQR at checkout (banks & MoMo). The total is shown before you pay — we’re notified when payment clears, then we make the bouquet.",
     shopCta: "Browse bouquets",
     checkoutCta: "Go to checkout",
   },

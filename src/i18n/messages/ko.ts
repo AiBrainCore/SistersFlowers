@@ -149,12 +149,12 @@ export const ko = {
     promisePhotoTitle: "출발 전에 확인하세요",
     promisePhotoBody:
       "꽃이 나가기 전에 완성된 사진을 보내 드려요 — 무엇이 도착하는지 정확히 알 수 있습니다.",
-    promiseSameDayTitle: "가능할 때 당일 배송",
+    promiseSameDayTitle: "원하시는 배송 시간",
     promiseSameDayBody:
-      "일찍 주문하시면 {city}에서 오늘 배송을 목표로 합니다. Zalo 또는 WhatsApp으로 시간을 확인해 드려요.",
+      "결제 시 {city}에서 받고 싶은 시간을 선택하세요. 그 시간대에 맞춰 배송하며 — 조정이 필요할 때만 Zalo 또는 WhatsApp으로 연락드립니다.",
     promiseOverseasTitle: "어디서든 주문",
     promiseOverseasBody:
-      "베트남어 또는 영어로 메시지를 보내 주세요. 여기서 꽃을 고른 뒤 Zalo나 WhatsApp에서 세부 사항과 결제를 마치세요 — 합의에 따라 PayPal, Wise 또는 계좌이체.",
+      "베트남어, 영어, 러시아어, 한국어, 중국어로 쇼핑하세요. 여기서 꽃을 고르고 VietQR(은행 & MoMo)로 선결제하세요. 결제가 확인되면 시스템에 알림이 오고, 그다음 꽃다발을 만듭니다. 문의는 Zalo 또는 WhatsApp.",
     reviewsKicker: "손님 후기",
     reviewsTitle: "지역 배송으로 신뢰받습니다.",
     reviewsBody:
@@ -462,9 +462,9 @@ export const ko = {
     promiseSlaTitle: "명확한 일정",
     promiseSlaBody:
       "날짜와 희망 시간대를 고르세요. 그날 {city}에서 가능한 일정을 확인합니다.",
-    promisePayTitle: "확인 후 결제",
+    promisePayTitle: "VietQR로 결제",
     promisePayBody:
-      "예상치 못한 요금은 없습니다. 최종 합계는 결제 전에 Zalo(해외는 WhatsApp)로 확인합니다.",
+      "결제 시 VietQR 선결제(은행 & MoMo). 합계는 결제 전에 표시되며 — 입금이 확인되면 시스템에 알림이 온 뒤 꽃다발을 만듭니다.",
     shopCta: "꽃다발 둘러보기",
     checkoutCta: "결제로 이동",
   },
