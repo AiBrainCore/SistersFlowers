@@ -33,11 +33,12 @@ export const en = {
     guestBody: "Sign in to see your orders, or create an account in a minute.",
     joinKicker: "Join Sisters Flowers",
     loginTitle: "Welcome back",
-    loginSubtitle: "Sign in with email, Google, or Zalo.",
-    loginSubtitleEmail: "Sign in with your email.",
+    loginSubtitle: "Sign in with your email.",
+    /** Used only when Google and/or Zalo buttons are actually enabled. */
+    loginSubtitleSocial: "Sign in with email, Google, or Zalo.",
     registerTitle: "Create your account",
-    registerSubtitle: "Email & password, or continue with Google / Zalo.",
-    registerSubtitleEmail: "Create an account with email and password.",
+    registerSubtitle: "Create an account with email and password.",
+    registerSubtitleSocial: "Email & password, or continue with Google / Zalo.",
     registerCheckEmail:
       "Check your inbox to confirm your email, then sign in.",
     name: "Name",

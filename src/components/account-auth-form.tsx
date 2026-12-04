@@ -218,10 +218,11 @@ function authSubtitle(
   googleEnabled: boolean,
   zaloEnabled: boolean,
 ) {
-  if (!googleEnabled && !zaloEnabled) {
-    return mode === "login" ? t.loginSubtitleEmail : t.registerSubtitleEmail;
+  const social = googleEnabled || zaloEnabled;
+  if (mode === "login") {
+    return social ? t.loginSubtitleSocial : t.loginSubtitle;
   }
-  return mode === "login" ? t.loginSubtitle : t.registerSubtitle;
+  return social ? t.registerSubtitleSocial : t.registerSubtitle;
 }
 
 function GoogleMark() {
