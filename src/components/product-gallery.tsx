@@ -10,9 +10,8 @@ export type ProductGalleryImage = {
 };
 
 /**
- * Studio-frame PDP media — full column width, moderated height.
- * ~25% shorter than the old stretch-to-buy-card frame so 14″ laptops fit
- * the photo without endless scroll; width stays the left grid column.
+ * Studio-frame PDP media — full column width, taller hero crop.
+ * Height tuned to balance the buy card on desktop without feeling cropped short.
  */
 export function ProductGallery({ images }: { images: ProductGalleryImage[] }) {
   const slides = images.filter((img) => img.src?.trim());
@@ -24,11 +23,7 @@ export function ProductGallery({ images }: { images: ProductGalleryImage[] }) {
   return (
     <div className="flex w-full flex-col">
       <figure className="box-border w-full rounded-[1.5rem] border border-[#B58B65]/50 bg-white p-3 shadow-[0_14px_32px_rgba(44,41,38,0.1)] sm:p-3.5">
-        {/*
-          Width: 100% of left column.
-          Height: capped (~21rem / ~30rem) — was 28rem / 40rem + stretch.
-        */}
-        <div className="relative h-[21rem] w-full overflow-hidden rounded-[1.15rem] bg-cream sm:h-[24rem] lg:h-[30rem]">
+        <div className="relative h-[26rem] w-full overflow-hidden rounded-[1.15rem] bg-cream sm:h-[30rem] lg:h-[38rem]">
           <ProductImage
             src={current.src}
             fallback={current.fallback}

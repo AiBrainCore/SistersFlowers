@@ -187,7 +187,6 @@ export default async function ProductPage({
             <p className="mt-4 max-w-md text-sm leading-6 text-moss line-clamp-4 sm:line-clamp-5">
               {product.story[locale]}
             </p>
-            <p className="mt-3 text-xs text-moss">{t.product.deliveryNote}</p>
             {product.id ? (
               <ProductEngagementBar
                 productId={product.id}
