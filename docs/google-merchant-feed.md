@@ -53,6 +53,21 @@ Rows are built from each city’s primary feed items so IDs and city prices stay
 4. Do **not** re-add `excluded_destination` for Free local listings
 5. Wait 24–48h for processing; fix “missing inventory” / store-code mismatch diagnostics
 
+## Names / Misrepresentation — interim (HKD → TNHH)
+
+Do **not** rename legal entity in code or Merchant verification until **TNHH Sisters Flowers** is officially registered.
+
+| Layer | Use now (truth) | After TNHH registers |
+|-------|-----------------|----------------------|
+| Product feed `brand` | `Sisters Flowers` (trade brand — keep) | same |
+| Website trade name | Sisters Flowers | same |
+| Legal / footer / MST docs | Hộ kinh doanh **Sister Flower**, MST `044192008767`, Da Lat address | update `src/lib/legal-seller.ts` + Merchant business docs together |
+| Merchant “Business name” for verification | Match **current** HKD papers (Sister Flower) | switch to TNHH Sisters Flowers |
+| Merchant registered address | HKD Da Lat studio address | TNHH registered address |
+| GBP store names | Sisters Flowers Shop (ĐN + ĐL) — OK as storefront | keep; link both |
+
+Until TNHH lands: fix feeds, inventory, store codes, shipping, returns — **not** the Sister/Sisters legal string. That gap is known and temporary; inventing “TNHH Sisters Flowers” in Merchant before the registry reply is what creates misrepresentation risk.
+
 ## Admin
 
 `/admin/shopping` — feed health, primary + local inventory URLs, settings, per-product include/exclude, validation issues.
