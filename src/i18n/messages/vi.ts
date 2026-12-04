@@ -35,8 +35,10 @@ export const vi = {
     joinKicker: "Tham gia Sisters Flowers",
     loginTitle: "Chào mừng trở lại",
     loginSubtitle: "Đăng nhập bằng email, Google hoặc Zalo.",
+    loginSubtitleEmail: "Đăng nhập bằng email.",
     registerTitle: "Tạo tài khoản",
     registerSubtitle: "Email & mật khẩu, hoặc tiếp tục với Google / Zalo.",
+    registerSubtitleEmail: "Tạo tài khoản bằng email và mật khẩu.",
     registerCheckEmail:
       "Hãy kiểm tra hộp thư để xác nhận email, rồi đăng nhập.",
     name: "Tên",
@@ -48,8 +50,7 @@ export const vi = {
     orContinue: "Hoặc tiếp tục với",
     continueGoogle: "Tiếp tục với Google",
     continueZalo: "Tiếp tục với Zalo",
-    zaloSoon:
-      "Đăng nhập bằng số điện thoại qua Zalo sẽ hiện khi cấu hình Zalo App ID + Secret trên máy chủ.",
+    zaloSoon: "",
     noAccount: "Chưa có tài khoản?",
     hasAccount: "Đã có tài khoản?",
     loginLink: "Đăng nhập",

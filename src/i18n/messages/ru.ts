@@ -35,8 +35,10 @@ export const ru = {
     joinKicker: "Присоединяйтесь к Sisters Flowers",
     loginTitle: "С возвращением",
     loginSubtitle: "Войдите по email, через Google или Zalo.",
+    loginSubtitleEmail: "Войдите по email.",
     registerTitle: "Создайте аккаунт",
     registerSubtitle: "Email и пароль — или продолжите через Google / Zalo.",
+    registerSubtitleEmail: "Создайте аккаунт с email и паролем.",
     registerCheckEmail:
       "Проверьте почту, подтвердите email и затем войдите.",
     name: "Имя",
@@ -48,8 +50,7 @@ export const ru = {
     orContinue: "Или продолжите через",
     continueGoogle: "Продолжить с Google",
     continueZalo: "Продолжить с Zalo",
-    zaloSoon:
-      "Вход по телефону через Zalo появится здесь, когда на сервере будут заданы Zalo App ID и Secret.",
+    zaloSoon: "",
     noAccount: "Впервые здесь?",
     hasAccount: "Уже есть аккаунт?",
     loginLink: "Войти",

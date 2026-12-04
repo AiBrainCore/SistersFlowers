@@ -34,8 +34,10 @@ export const en = {
     joinKicker: "Join Sisters Flowers",
     loginTitle: "Welcome back",
     loginSubtitle: "Sign in with email, Google, or Zalo.",
+    loginSubtitleEmail: "Sign in with your email.",
     registerTitle: "Create your account",
     registerSubtitle: "Email & password, or continue with Google / Zalo.",
+    registerSubtitleEmail: "Create an account with email and password.",
     registerCheckEmail:
       "Check your inbox to confirm your email, then sign in.",
     name: "Name",
@@ -47,8 +49,7 @@ export const en = {
     orContinue: "Or continue with",
     continueGoogle: "Continue with Google",
     continueZalo: "Continue with Zalo",
-    zaloSoon:
-      "Phone sign-in via Zalo appears here once Zalo App ID + Secret are set on the server.",
+    zaloSoon: "",
     noAccount: "New here?",
     hasAccount: "Already have an account?",
     loginLink: "Sign in",
