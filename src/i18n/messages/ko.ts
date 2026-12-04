@@ -34,8 +34,10 @@ export const ko = {
     joinKicker: "Sisters Flowers 가입",
     loginTitle: "다시 오신 것을 환영합니다",
     loginSubtitle: "이메일, Google 또는 Zalo로 로그인하세요.",
+    loginSubtitleEmail: "이메일로 로그인하세요.",
     registerTitle: "계정 만들기",
     registerSubtitle: "이메일과 비밀번호, 또는 Google / Zalo로 계속하세요.",
+    registerSubtitleEmail: "이메일과 비밀번호로 계정을 만드세요.",
     registerCheckEmail:
       "받은편지함에서 이메일을 확인한 뒤 로그인하세요.",
     name: "이름",
@@ -47,8 +49,7 @@ export const ko = {
     orContinue: "또는 다음으로 계속",
     continueGoogle: "Google로 계속",
     continueZalo: "Zalo로 계속",
-    zaloSoon:
-      "서버에 Zalo App ID와 Secret이 설정되면 여기에 Zalo 전화 로그인이 표시됩니다.",
+    zaloSoon: "",
     noAccount: "처음이신가요?",
     hasAccount: "이미 계정이 있으신가요?",
     loginLink: "로그인",

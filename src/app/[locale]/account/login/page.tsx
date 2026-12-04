@@ -4,7 +4,7 @@ import { AccountShell } from "@/components/account-shell";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getActiveCity } from "@/lib/locations";
-import { supabaseConfigured } from "@/lib/supabase/env";
+import { googleOAuthConfigured } from "@/lib/supabase/env";
 import { zaloConfigured } from "@/lib/zalo-oauth";
 
 export default async function AccountLoginPage({
@@ -27,7 +27,7 @@ export default async function AccountLoginPage({
         dictionary={dictionary}
         mode="login"
         errorCode={error}
-        googleEnabled={supabaseConfigured()}
+        googleEnabled={googleOAuthConfigured()}
         zaloEnabled={zaloConfigured()}
       />
     </AccountShell>
