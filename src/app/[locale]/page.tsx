@@ -95,6 +95,23 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     quality: 60,
     sizes: HERO_LCP_SIZES,
   });
+  // Prefer ~640w for the preload `href` — Next's default `src` can be 1600w
+  // and that oversized candidate was racing Slow-4G LCP discovery.
+  const heroPreloadHref = (() => {
+    const srcSet = heroImageProps.srcSet ?? "";
+    let bestUrl = heroImageProps.src;
+    let bestW = Number.POSITIVE_INFINITY;
+    for (const part of srcSet.split(",")) {
+      const [url, descriptor] = part.trim().split(/\s+/);
+      const width = Number.parseInt(descriptor ?? "", 10);
+      if (!url || !Number.isFinite(width)) continue;
+      if (width >= 640 && width < bestW) {
+        bestUrl = url;
+        bestW = width;
+      }
+    }
+    return bestUrl;
+  })();
 
   const orgLd = organizationJsonLd(locale);
   const listLd = homepageProductListJsonLd(
@@ -114,7 +131,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <link
         rel="preload"
         as="image"
-        href={heroImageProps.src}
+        href={heroPreloadHref}
         imageSrcSet={heroImageProps.srcSet}
         imageSizes={HERO_LCP_SIZES}
         fetchPriority="high"

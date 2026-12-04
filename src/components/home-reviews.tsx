@@ -44,8 +44,9 @@ function GoogleMark({ className = "h-5 w-5" }: { className?: string }) {
 function StarRow({ stars }: { stars: number }) {
   return (
     <p
-      className="flex items-center gap-0.5 text-citrus"
+      role="img"
       aria-label={`${stars} out of 5`}
+      className="flex items-center gap-0.5 text-citrus"
     >
       {Array.from({ length: 5 }, (_, i) => (
         <span
@@ -103,6 +104,7 @@ function CityReviewActions({
         href={seeHref}
         target="_blank"
         rel="noopener noreferrer"
+        aria-label={`${t.reviewsSeeGoogleReviews} — ${label}`}
         className="inline-flex min-h-11 items-center justify-center rounded-full border border-forest/15 bg-white px-4 text-center text-xs tracking-[0.1em] text-forest uppercase transition hover:border-citrus/40"
       >
         {t.reviewsSeeGoogleReviews}
