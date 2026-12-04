@@ -23,6 +23,10 @@ export const ko = {
     menu: "관리자",
     menuOpen: "메뉴",
     menuClose: "닫기",
+    groupCatalog: "카탈로그",
+    groupSales: "판매",
+    groupOps: "운영",
+    groupContent: "콘텐츠",
   },
   common: {
     save: "저장",

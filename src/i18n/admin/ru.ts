@@ -23,6 +23,10 @@ export const ru = {
     menu: "Админ",
     menuOpen: "Меню",
     menuClose: "Закрыть",
+    groupCatalog: "Каталог",
+    groupSales: "Продажи",
+    groupOps: "Операции",
+    groupContent: "Контент",
   },
   common: {
     save: "Сохранить",

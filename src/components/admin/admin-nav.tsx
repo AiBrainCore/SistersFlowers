@@ -20,6 +20,7 @@ export type AdminNavLabels = {
   builder: string;
   cards: string;
   orders: string;
+  studio: string;
   customers: string;
   inquiries: string;
   journal: string;
@@ -29,24 +30,59 @@ export type AdminNavLabels = {
   menu: string;
   menuOpen: string;
   menuClose: string;
+  groupCatalog: string;
+  groupSales: string;
+  groupOps: string;
+  groupContent: string;
 };
 
-const LINKS: { href: string; key: keyof AdminNavLabels }[] = [
-  { href: "/admin", key: "dashboard" },
-  { href: "/admin/products", key: "products" },
-  { href: "/admin/addons", key: "addons" },
-  { href: "/admin/vouchers", key: "vouchers" },
-  { href: "/admin/delivery", key: "delivery" },
-  { href: "/admin/payments", key: "payments" },
-  { href: "/admin/shopping", key: "shopping" },
-  { href: "/admin/reports", key: "reports" },
-  { href: "/admin/builder", key: "builder" },
-  { href: "/admin/cards", key: "cards" },
-  { href: "/admin/orders", key: "orders" },
-  { href: "/admin/customers", key: "customers" },
-  { href: "/admin/inquiries", key: "inquiries" },
-  { href: "/admin/journal", key: "journal" },
-  { href: "/admin/workshops", key: "workshops" },
+type NavLink = { href: string; key: keyof AdminNavLabels };
+
+type NavGroup = {
+  labelKey?: keyof AdminNavLabels;
+  items: NavLink[];
+};
+
+/** Theme-grouped admin IA — keep related tools together. */
+const NAV_GROUPS: NavGroup[] = [
+  {
+    items: [{ href: "/admin", key: "dashboard" }],
+  },
+  {
+    labelKey: "groupCatalog",
+    items: [
+      { href: "/admin/products", key: "products" },
+      { href: "/admin/builder", key: "builder" },
+      { href: "/admin/cards", key: "cards" },
+      { href: "/admin/addons", key: "addons" },
+      { href: "/admin/vouchers", key: "vouchers" },
+    ],
+  },
+  {
+    labelKey: "groupSales",
+    items: [
+      { href: "/admin/orders", key: "orders" },
+      { href: "/admin/studio-orders", key: "studio" },
+      { href: "/admin/customers", key: "customers" },
+      { href: "/admin/inquiries", key: "inquiries" },
+    ],
+  },
+  {
+    labelKey: "groupOps",
+    items: [
+      { href: "/admin/delivery", key: "delivery" },
+      { href: "/admin/payments", key: "payments" },
+      { href: "/admin/shopping", key: "shopping" },
+      { href: "/admin/reports", key: "reports" },
+    ],
+  },
+  {
+    labelKey: "groupContent",
+    items: [
+      { href: "/admin/journal", key: "journal" },
+      { href: "/admin/workshops", key: "workshops" },
+    ],
+  },
 ];
 
 function linkActive(pathname: string, href: string) {
@@ -85,17 +121,26 @@ export function AdminNav({
 
   const navLinks = (
     <nav className="admin-nav-links" aria-label={labels.menu}>
-      {LINKS.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className={
-            linkActive(pathname, item.href) ? "admin-nav-link on" : "admin-nav-link"
-          }
-          onClick={() => setOpen(false)}
-        >
-          {labels[item.key]}
-        </Link>
+      {NAV_GROUPS.map((group, groupIndex) => (
+        <div key={group.labelKey ?? `top-${groupIndex}`} className="admin-nav-group">
+          {group.labelKey ? (
+            <p className="admin-nav-group-label">{labels[group.labelKey]}</p>
+          ) : null}
+          {group.items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={
+                linkActive(pathname, item.href)
+                  ? "admin-nav-link on"
+                  : "admin-nav-link"
+              }
+              onClick={() => setOpen(false)}
+            >
+              {labels[item.key]}
+            </Link>
+          ))}
+        </div>
       ))}
     </nav>
   );
@@ -111,7 +156,7 @@ export function AdminNav({
       </Link>
       <div className="admin-nav-tools">
         <AdminLangSwitch locale={locale} />
-        <form action={logoutAction}>
+        <form action={logoutAction} className="admin-logout-form">
           <button type="submit" className="admin-btn secondary admin-logout">
             {labels.logout}
           </button>

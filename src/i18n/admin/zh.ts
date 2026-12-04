@@ -23,6 +23,10 @@ export const zh = {
     menu: "管理后台",
     menuOpen: "菜单",
     menuClose: "关闭",
+    groupCatalog: "目录",
+    groupSales: "销售",
+    groupOps: "运营",
+    groupContent: "内容",
   },
   common: {
     save: "保存",

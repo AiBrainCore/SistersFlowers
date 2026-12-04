@@ -32,6 +32,7 @@ export async function AdminShell({
           builder: t.nav.builder,
           cards: t.nav.cards,
           orders: t.nav.orders,
+          studio: t.nav.studio,
           customers: t.nav.customers,
           inquiries: t.nav.inquiries,
           journal: t.nav.journal,
@@ -41,6 +42,10 @@ export async function AdminShell({
           menu: t.nav.menu,
           menuOpen: t.nav.menuOpen,
           menuClose: t.nav.menuClose,
+          groupCatalog: t.nav.groupCatalog,
+          groupSales: t.nav.groupSales,
+          groupOps: t.nav.groupOps,
+          groupContent: t.nav.groupContent,
         }}
       />
       <main className="admin-main">
