@@ -1,4 +1,4 @@
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import {
@@ -79,16 +79,11 @@ export async function POST(request: Request) {
             stars: Number(body.stars),
           });
 
-    // Votes must show on the next refresh — do not serve stale catalog/product
-    // caches (`max` = stale-while-revalidate for up to a year).
+    // Votes must show on the next refresh — tag invalidation is enough.
+    // Avoid revalidatePath on home + every shop locale (was nuking warm RSC
+    // caches and making later soft-navs feel slower in one browsing session).
     revalidateTag(SHOP_CATALOG_TAG, { expire: 0 });
     revalidateTag(`product:${product.slug}`, { expire: 0 });
-    revalidatePath(`/en/shop/${product.slug}`);
-    revalidatePath(`/vi/shop/${product.slug}`);
-    revalidatePath(`/en`);
-    revalidatePath(`/vi`);
-    revalidatePath(`/en/shop`);
-    revalidatePath(`/vi/shop`);
 
     const res = NextResponse.json({
       ok: true,

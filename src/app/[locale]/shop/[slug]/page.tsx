@@ -134,6 +134,7 @@ export default async function ProductPage({
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 lg:grid-cols-2 lg:items-start lg:gap-10 lg:px-8 lg:py-8">
           <div className="w-full lg:sticky lg:top-24">
             <ProductGallery
+              key={product.slug}
               images={[
                 {
                   src: product.image,
@@ -189,6 +190,7 @@ export default async function ProductPage({
             </p>
             {product.id ? (
               <ProductEngagementBar
+                key={`engage-${product.id}`}
                 productId={product.id}
                 slug={product.slug}
                 locale={locale}
@@ -207,6 +209,7 @@ export default async function ProductPage({
               </div>
             ) : null}
             <ProductPurchase
+              key={`buy-${product.slug}`}
               product={product}
               locale={locale}
               dictionary={t}

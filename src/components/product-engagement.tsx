@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { Locale } from "@/i18n/config";
 import type { ProductEngagement } from "@/lib/product-votes";
 
@@ -27,17 +27,28 @@ export function ProductEngagementBar({
   locale: Locale;
   initial: ProductEngagement;
   labels: Labels;
-  /** Smaller control for catalog cards (stops Link navigation). */
+  /** Smaller control for catalog cards. */
   compact?: boolean;
 }) {
   const [state, setState] = useState(initial);
   const [pending, startTransition] = useTransition();
   const [flash, setFlash] = useState(false);
+  const productIdRef = useRef(productId);
+  const flashTimerRef = useRef<number | null>(null);
 
-  // Keep public counts in sync when RSC refreshes / navigation reuses the client.
-  // Prefer the richer of client vs server so a stale RSC payload cannot wipe a
-  // vote the guest just cast (before cache catch-up).
+  // Soft-nav between PDPs reuses this client island — hard-reset when the
+  // product changes so stars/likes from the previous bouquet do not stick.
   useEffect(() => {
+    const switched = productIdRef.current !== productId;
+    productIdRef.current = productId;
+    if (switched) {
+      setState(initial);
+      setFlash(false);
+      return;
+    }
+    // Same product: keep public counts in sync when RSC refreshes.
+    // Prefer the richer of client vs server so a stale RSC payload cannot wipe
+    // a vote the guest just cast (before cache catch-up).
     setState((prev) => {
       const ratingCount = Math.max(prev.ratingCount, initial.ratingCount);
       const preferInitialAvg =
@@ -55,12 +66,21 @@ export function ProductEngagementBar({
       };
     });
   }, [
+    productId,
     initial.likeCount,
     initial.ratingCount,
     initial.ratingAverage,
     initial.liked,
     initial.myStars,
   ]);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current != null) {
+        window.clearTimeout(flashTimerRef.current);
+      }
+    };
+  }, []);
 
   function rate(stars: number) {
     startTransition(async () => {
@@ -85,15 +105,18 @@ export function ProductEngagementBar({
           myStars?: number | null;
         };
         if (!res.ok || !data.ok) return;
-        setState({
-          likeCount: data.likeCount ?? state.likeCount,
+        setState((prev) => ({
+          likeCount: data.likeCount ?? prev.likeCount,
           ratingCount: data.ratingCount ?? 0,
           ratingAverage: data.ratingAverage ?? null,
           liked: Boolean(data.liked),
           myStars: data.myStars ?? null,
-        });
+        }));
         setFlash(true);
-        window.setTimeout(() => setFlash(false), 1200);
+        if (flashTimerRef.current != null) {
+          window.clearTimeout(flashTimerRef.current);
+        }
+        flashTimerRef.current = window.setTimeout(() => setFlash(false), 1200);
       } catch {
         /* ignore network blips */
       }
@@ -114,11 +137,6 @@ export function ProductEngagementBar({
           ? "flex flex-col gap-1"
           : "mt-4 flex flex-col gap-2.5 border-t border-forest/10 pt-4"
       }
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-      }}
-      onKeyDown={(e) => e.stopPropagation()}
     >
       <div
         className={

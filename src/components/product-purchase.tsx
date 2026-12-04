@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -43,6 +43,15 @@ export function ProductPurchase({
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [added, setAdded] = useState(false);
+  const addedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current != null) {
+        window.clearTimeout(addedTimerRef.current);
+      }
+    };
+  }, []);
 
   const citySizes = product.cityStock?.find(
     (s) => s.citySlug === citySlug,
@@ -295,7 +304,13 @@ export function ProductPurchase({
               unitPrice,
             });
             setAdded(true);
-            window.setTimeout(() => setAdded(false), 1600);
+            if (addedTimerRef.current != null) {
+              window.clearTimeout(addedTimerRef.current);
+            }
+            addedTimerRef.current = window.setTimeout(
+              () => setAdded(false),
+              1600,
+            );
           }}
           className="min-h-12 shrink-0 rounded-full bg-citrus px-8 py-3 text-[12px] tracking-[0.18em] text-ivory uppercase transition hover:bg-citrus/90"
         >
