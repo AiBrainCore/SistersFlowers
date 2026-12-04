@@ -5,25 +5,46 @@ import {
 } from "@/lib/google-merchant/feed";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/seo";
 
+type LocalStore = {
+  citySlug: "danang" | "dalat";
+  storeCode: string;
+  placeId: string;
+  nameEn: string;
+  /**
+   * Only `active` stores are emitted in the local inventory feed.
+   * Da Nang GBP is suspended (missing docs) — keep inactive until verified.
+   */
+  active: boolean;
+};
+
 /**
  * Store codes for Free local listings / local inventory.
- * Must match the codes set on linked Google Business Profile locations
- * in Merchant Center (Business information → Store codes).
+ * Must match codes on linked Google Business Profile locations in Merchant Center.
+ *
+ * Only **active** rows are exported. Suspended / unverified locations must stay
+ * off the feed — claiming local stock there triggers Shopping misrepresentation.
  */
-export const MERCHANT_LOCAL_STORES = [
+export const MERCHANT_LOCAL_STORES: LocalStore[] = [
   {
-    citySlug: "danang" as const,
-    storeCode: "SF-DANANG",
-    placeId: STUDIO_CONTACTS.find((s) => s.slug === "danang")!.placeId,
-    nameEn: "Da Nang",
-  },
-  {
-    citySlug: "dalat" as const,
+    citySlug: "dalat",
     storeCode: "SF-DALAT",
     placeId: STUDIO_CONTACTS.find((s) => s.slug === "dalat")!.placeId,
     nameEn: "Da Lat",
+    active: true,
   },
-] as const;
+  {
+    citySlug: "danang",
+    storeCode: "SF-DANANG",
+    placeId: STUDIO_CONTACTS.find((s) => s.slug === "danang")!.placeId,
+    nameEn: "Da Nang",
+    // GBP suspended — missing verification docs. Do not emit inventory.
+    active: false,
+  },
+];
+
+export function activeMerchantLocalStores() {
+  return MERCHANT_LOCAL_STORES.filter((s) => s.active);
+}
 
 export type LocalInventoryRow = {
   storeCode: string;
@@ -33,7 +54,15 @@ export type LocalInventoryRow = {
   quantity: number;
   priceVnd: number;
   pickupMethod: "buy" | "reserve" | "ship to store" | "not supported";
-  pickupSla: "same day" | "next day" | "2-day" | "3-day" | "4-day" | "5-day" | "6-day" | "7-day";
+  pickupSla:
+    | "same day"
+    | "next day"
+    | "2-day"
+    | "3-day"
+    | "4-day"
+    | "5-day"
+    | "6-day"
+    | "7-day";
 };
 
 export type LocalInventoryResult = {
@@ -41,7 +70,7 @@ export type LocalInventoryResult = {
   meta: {
     storeCount: number;
     rowCount: number;
-    stores: { storeCode: string; citySlug: string }[];
+    stores: { storeCode: string; citySlug: string; active: boolean }[];
   };
 };
 
@@ -57,17 +86,17 @@ function xmlEscape(value: string) {
 }
 
 /**
- * Builds a local product inventory feed for both studios.
- * Item `id` values match the primary Merchant feed (SKU / SKU-sm|md|lg)
- * for that city so Free local listings can attach store availability.
+ * Local product inventory for Free local listings.
+ * Only active (verified) studios — currently Da Lat only.
  */
 export async function buildLocalInventoryFeed(
   opts: Pick<MerchantFeedOptions, "locale"> = {},
 ): Promise<LocalInventoryResult> {
   const locale = opts.locale || "vi";
   const rows: LocalInventoryRow[] = [];
+  const active = activeMerchantLocalStores();
 
-  for (const store of MERCHANT_LOCAL_STORES) {
+  for (const store of active) {
     const feed = await buildGoogleMerchantFeed({
       locale,
       citySlug: store.citySlug,
@@ -77,8 +106,7 @@ export async function buildLocalInventoryFeed(
         storeCode: store.storeCode,
         id: item.id,
         availability: item.availability,
-        quantity:
-          item.availability === "in_stock" ? DEFAULT_IN_STOCK_QTY : 0,
+        quantity: item.availability === "in_stock" ? DEFAULT_IN_STOCK_QTY : 0,
         priceVnd: item.priceVnd,
         pickupMethod: "buy",
         pickupSla: "same day",
@@ -89,11 +117,12 @@ export async function buildLocalInventoryFeed(
   return {
     rows,
     meta: {
-      storeCount: MERCHANT_LOCAL_STORES.length,
+      storeCount: active.length,
       rowCount: rows.length,
       stores: MERCHANT_LOCAL_STORES.map((s) => ({
         storeCode: s.storeCode,
         citySlug: s.citySlug,
+        active: s.active,
       })),
     },
   };
@@ -106,7 +135,7 @@ export function localInventoryToXml(result: LocalInventoryResult) {
     `<channel>`,
     `<title>Sisters Flowers local inventory</title>`,
     `<link>${xmlEscape(PUBLIC_SITE_ORIGIN)}</link>`,
-    `<description>Local product inventory for Free local listings (Vietnam studios)</description>`,
+    `<description>Local product inventory for Free local listings (verified studios only)</description>`,
   ];
 
   for (const row of result.rows) {

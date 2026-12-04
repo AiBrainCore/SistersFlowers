@@ -15,6 +15,7 @@ import {
   buildLocalInventoryFeed,
   MERCHANT_LOCAL_STORES,
 } from "@/lib/google-merchant/local-inventory";
+// MERCHANT_LOCAL_STORES includes inactive (e.g. suspended Da Nang) for display.
 import { PUBLIC_SITE_ORIGIN } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -170,7 +171,8 @@ export default async function AdminShoppingPage({
           {MERCHANT_LOCAL_STORES.map((store) => (
             <li key={store.storeCode}>
               <strong>{store.storeCode}</strong> — {store.nameEn} (
-              {store.citySlug})
+              {store.citySlug}) —{" "}
+              {store.active ? t.shopping.localStoreActive : t.shopping.localStoreInactive}
             </li>
           ))}
         </ul>
