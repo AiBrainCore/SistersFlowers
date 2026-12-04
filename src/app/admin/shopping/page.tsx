@@ -11,6 +11,10 @@ import {
   buildGoogleMerchantFeed,
   getGoogleMerchantSettings,
 } from "@/lib/google-merchant/feed";
+import {
+  buildLocalInventoryFeed,
+  MERCHANT_LOCAL_STORES,
+} from "@/lib/google-merchant/local-inventory";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +26,7 @@ export default async function AdminShoppingPage({
 }) {
   const { locale, t } = await getAdminT();
   const { saved, error } = await searchParams;
-  const [settings, cities, feedVi, feedEn] = await Promise.all([
+  const [settings, cities, feedVi, feedEn, localInv] = await Promise.all([
     getGoogleMerchantSettings(),
     prisma.city.findMany({
       where: { status: "open" },
@@ -31,10 +35,13 @@ export default async function AdminShoppingPage({
     }),
     buildGoogleMerchantFeed({ locale: "vi" }),
     buildGoogleMerchantFeed({ locale: "en" }),
+    buildLocalInventoryFeed({ locale: "vi" }),
   ]);
 
   const xmlUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-merchant.xml`;
   const tsvUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-merchant.txt`;
+  const localXmlUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-local-inventory.xml?lang=vi`;
+  const localTsvUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-local-inventory.txt?lang=vi`;
   const xmlDaNang = `${xmlUrl}?city=danang&lang=vi`;
   const xmlDaLat = `${xmlUrl}?city=dalat&lang=vi`;
 
@@ -92,6 +99,9 @@ export default async function AdminShoppingPage({
             {t.shopping.statExcluded}: <strong>{excluded.length}</strong>
           </li>
           <li>
+            {t.shopping.statLocalRows}: <strong>{localInv.meta.rowCount}</strong>
+          </li>
+          <li>
             {t.shopping.feedStatus}:{" "}
             <strong>
               {settings.enabled ? t.shopping.feedOn : t.shopping.feedOff}
@@ -129,6 +139,43 @@ export default async function AdminShoppingPage({
         </ul>
         <p style={{ fontSize: 13, opacity: 0.75, marginBottom: 0 }}>
           {t.shopping.gmcHint}
+        </p>
+      </div>
+
+      <div className="admin-card" style={{ marginBottom: 20 }}>
+        <h2 style={{ fontFamily: "serif", fontSize: 22, marginTop: 0 }}>
+          {t.shopping.localTitle}
+        </h2>
+        <p style={{ opacity: 0.8, lineHeight: 1.55, marginTop: 0 }}>
+          {t.shopping.localIntro}
+        </p>
+        <ul style={{ margin: "0 0 12px", paddingLeft: 18, lineHeight: 1.7, wordBreak: "break-all" }}>
+          <li>
+            <a href={localXmlUrl} target="_blank" rel="noopener noreferrer">
+              {localXmlUrl}
+            </a>{" "}
+            — XML
+          </li>
+          <li>
+            <a href={localTsvUrl} target="_blank" rel="noopener noreferrer">
+              {localTsvUrl}
+            </a>{" "}
+            — TSV
+          </li>
+        </ul>
+        <p style={{ fontSize: 13, opacity: 0.8, marginBottom: 8 }}>
+          {t.shopping.localStoreCodes}
+        </p>
+        <ul style={{ margin: "0 0 12px", paddingLeft: 18, lineHeight: 1.7 }}>
+          {MERCHANT_LOCAL_STORES.map((store) => (
+            <li key={store.storeCode}>
+              <strong>{store.storeCode}</strong> — {store.nameEn} (
+              {store.citySlug})
+            </li>
+          ))}
+        </ul>
+        <p style={{ fontSize: 13, opacity: 0.75, marginBottom: 0 }}>
+          {t.shopping.localGmcHint}
         </p>
       </div>
 

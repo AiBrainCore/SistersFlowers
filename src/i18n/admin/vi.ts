@@ -498,14 +498,21 @@ export const vi = {
     statItemsEn: "Dòng feed (EN)",
     statIssues: "Bỏ qua / lỗi kiểm tra",
     statExcluded: "Published nhưng tắt Shopping",
+    statLocalRows: "Dòng tồn kho local (cả hai studio)",
     feedStatus: "Feed",
     feedOn: "Bật",
     feedOff: "Tắt (feed trống)",
-    feedUrlsTitle: "URL feed",
+    feedUrlsTitle: "URL feed chính",
     feedUrlsIntro:
-      "Chọn city khớp mục tiêu Merchant. Query: city=danang|dalat, lang=vi|en.",
+      "Chọn city khớp mục tiêu Merchant. Query: city=danang|dalat, lang=vi|en. Feed chính không còn gửi excluded_destination (gây lỗi Invalid destination khi Free local listings tắt).",
     gmcHint:
       "Merchant Center (a=5905263409): thêm primary feed → scheduled fetch → quốc gia Việt Nam, ngôn ngữ tiếng Việt, tiền VND. Ưu tiên XML. Sau lần fetch đầu, sửa các lỗi liệt kê bên dưới.",
+    localTitle: "Free local listings — đồng bộ tồn kho",
+    localIntro:
+      "Free local listings tại Việt Nam cần feed tồn kho local tự động (không hỗ trợ nhập tay). Feed này gửi store_code + id sản phẩm + availability cho Đà Nẵng và Đà Lạt.",
+    localStoreCodes: "Mã cửa hàng (phải khớp Google Business Profile trong Merchant Center):",
+    localGmcHint:
+      "Trong Merchant Center: liên kết cả hai GBP → đặt store code SF-DANANG / SF-DALAT → bật Free local listings trên primary data source → thêm Local product inventory supplemental feed với URL XML ở trên (fetch hàng ngày).",
     settingsTitle: "Cài đặt feed",
     enabled: "Bật feed",
     defaultLocale: "Ngôn ngữ mặc định",
