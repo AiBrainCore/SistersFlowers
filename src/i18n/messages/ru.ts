@@ -141,7 +141,7 @@ export const ru = {
     handmade: "Упаковано вручную",
     gifting: "Открытки и дополнения",
     local: "Доставка до двери",
-    featured: "Цветы, которые любят гости",
+    featured: "Цветы, которые любят клиенты",
     viewAll: "Все цветы",
     personalKicker: "Конструктор букета",
     personalTitle: "Соберите свой букет.",
@@ -157,7 +157,7 @@ export const ru = {
     promiseOverseasTitle: "Заказ откуда угодно",
     promiseOverseasBody:
       "Магазин на вьетнамском, английском, русском, корейском или китайском. Выберите цветы здесь и оплатите заранее через VietQR (банки и MoMo). Система сообщит нам, когда оплата прошла — после этого собираем букет. Вопросы? Zalo или WhatsApp.",
-    reviewsKicker: "От гостей",
+    reviewsKicker: "От клиентов",
     reviewsTitle: "Нам доверяют местную доставку.",
     reviewsBody:
       "Несколько отзывов о недавних заказах — отели, дома и праздники по Вьетнаму. Больше — в Google Reviews.",
@@ -166,7 +166,7 @@ export const ru = {
     reviewsViaGoogle: "Google",
     reviewsSeeGoogle: "Открыть отзывы Google",
     reviewsSeeGoogleReviews: "Смотреть Google Reviews",
-    reviewsWritePrompt: "Были гостем? Оставьте короткий отзыв для следующего.",
+    reviewsWritePrompt: "Заказывали у нас? Оставьте короткий отзыв для следующего клиента.",
     reviewsLeaveGoogle: "Оставить отзыв в Google",
     reviewsGoogleNewListing: "Google Reviews — станьте первым автором",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.

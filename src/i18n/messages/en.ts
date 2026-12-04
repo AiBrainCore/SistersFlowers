@@ -141,7 +141,7 @@ export const en = {
     handmade: "Wrapped by hand",
     gifting: "Cards & extras",
     local: "Doorstep delivery",
-    featured: "Flowers guests love",
+    featured: "Flowers customers love",
     viewAll: "See all flowers",
     personalKicker: "Bouquet builder",
     personalTitle: "Compose your bouquet.",
@@ -157,7 +157,7 @@ export const en = {
     promiseOverseasTitle: "Order from anywhere",
     promiseOverseasBody:
       "Shop in Vietnamese, English, Russian, Korean or Chinese. Choose flowers here and pay by prepaid VietQR (banks & MoMo). We’re notified when payment clears — then we make your bouquet. Questions? Zalo or WhatsApp.",
-    reviewsKicker: "From guests",
+    reviewsKicker: "From customers",
     reviewsTitle: "Trusted for local delivery.",
     reviewsBody:
       "A few notes from recent orders — hotels, homes, and celebrations across Vietnam. Read more on Google Reviews.",
@@ -166,7 +166,7 @@ export const en = {
     reviewsViaGoogle: "Google",
     reviewsSeeGoogle: "Open Google reviews",
     reviewsSeeGoogleReviews: "See Google Reviews",
-    reviewsWritePrompt: "Been a guest? Leave a short review for the next person.",
+    reviewsWritePrompt: "Ordered with us? Leave a short review for the next customer.",
     reviewsLeaveGoogle: "Leave a Google review",
     reviewsGoogleNewListing: "Google Reviews — be the first to write one",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.

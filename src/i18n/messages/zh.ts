@@ -138,7 +138,7 @@ export const zh = {
     handmade: "亲手包扎",
     gifting: "贺卡与加购",
     local: "送货上门",
-    featured: "客人喜爱的花",
+    featured: "顾客喜爱的花",
     viewAll: "查看全部花束",
     personalKicker: "花束定制器",
     personalTitle: "组合您的花束。",
@@ -154,7 +154,7 @@ export const zh = {
     promiseOverseasTitle: "随时随地下单",
     promiseOverseasBody:
       "可用越南语、英语、俄语、韩语或中文浏览。在此选花，并通过 VietQR（银行与 MoMo）预付。系统会在收款成功后通知我们，随后再制作花束。有问题？用 Zalo 或 WhatsApp 联系。",
-    reviewsKicker: "来自客人",
+    reviewsKicker: "来自顾客",
     reviewsTitle: "本地配送值得信赖。",
     reviewsBody:
       "近期订单中的几句评价——酒店、住宅与越南各地的庆祝场合。更多请见 Google Reviews。",
@@ -163,7 +163,7 @@ export const zh = {
     reviewsViaGoogle: "Google",
     reviewsSeeGoogle: "打开 Google 评价",
     reviewsSeeGoogleReviews: "查看 Google Reviews",
-    reviewsWritePrompt: "做过客人？为下一位写下简短评价。",
+    reviewsWritePrompt: "在我们这里订过花？为下一位顾客写下简短评价。",
     reviewsLeaveGoogle: "留下 Google 评价",
     reviewsGoogleNewListing: "Google Reviews——成为第一位写评价的人",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.

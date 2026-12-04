@@ -157,7 +157,7 @@ export const vi = {
     promiseOverseasTitle: "Đặt từ mọi nơi",
     promiseOverseasBody:
       "Xem shop tiếng Việt, English, русский, 한국어 hoặc 中文. Chọn hoa tại đây và thanh toán VietQR trước (ngân hàng & MoMo). Hệ thống báo khi đã nhận tiền — rồi mới làm bó hoa. Cần hỗ trợ? Zalo hoặc WhatsApp.",
-    reviewsKicker: "Từ khách",
+    reviewsKicker: "Từ khách hàng",
     reviewsTitle: "Tin cậy cho giao hoa địa phương.",
     reviewsBody:
       "Vài lời từ đơn gần đây — khách sạn, nhà riêng và dịp đặc biệt tại Việt Nam. Xem thêm trên Google Reviews.",
@@ -166,7 +166,7 @@ export const vi = {
     reviewsViaGoogle: "Google",
     reviewsSeeGoogle: "Xem đánh giá Google",
     reviewsSeeGoogleReviews: "Xem Google Reviews",
-    reviewsWritePrompt: "Đã đặt hoa? Viết đánh giá ngắn cho khách sau.",
+    reviewsWritePrompt: "Đã đặt hoa? Viết đánh giá ngắn cho khách hàng sau.",
     reviewsLeaveGoogle: "Viết đánh giá Google",
     reviewsGoogleNewListing: "Google Reviews — hãy là người viết đầu tiên",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
