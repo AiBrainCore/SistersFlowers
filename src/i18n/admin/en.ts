@@ -317,7 +317,7 @@ export const en = {
   addons: {
     title: "Extras & partners",
     intro:
-      "Extra = card, teddy, chocolate (your margin). Partner = money voucher (spa, salon, taxi, hotel…) — customer pays face value; on redeem Sisters remits partner face − commission %. Codes are checked at /voucher.",
+      "Extra = card, teddy, chocolate (your margin). Partner = money voucher (spa, salon, taxi, hotel…) — customer pays face value; on redeem Sisters remits partner face − commission %. Codes are checked at /voucher. Physical gifts & partner vouchers stay hidden on the storefront until stocked (see src/lib/addon-availability.ts) — keep editing here; do not delete rows.",
     extra: "Extra",
     partner: "Partner money voucher",
     faceValue: "Face value (VND)",

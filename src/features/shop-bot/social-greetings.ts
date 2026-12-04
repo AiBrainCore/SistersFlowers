@@ -13,8 +13,8 @@ export function buildSocialGreetingTemplates(origin: string) {
   const enGift = `${base}${buildAssistantPath("en", { intent: "gift", source: "whatsapp" })}`;
 
   return {
-    vi: `Sisters Flowers xin chào 🌼 Bạn muốn chọn hoa nhanh không? Bó hoa khoảng 300k: ${viBudget} • Xem tất cả: ${viShop} • Hoa theo yêu cầu: ${viCustom} • Quà tặng & voucher: ${viGift}. Cần hỗ trợ giao hoa, cứ nhắn tụi mình nhé!`,
-    en: `Hello from Sisters Flowers 🌼 Find a bouquet around 300k: ${enBudget} • Browse all flowers: ${enShop} • Custom bouquet: ${enCustom} • Gifts & vouchers: ${enGift}. We can help confirm delivery details.`,
+    vi: `Sisters Flowers xin chào 🌼 Bạn muốn chọn hoa nhanh không? Bó hoa khoảng 300k: ${viBudget} • Xem tất cả: ${viShop} • Hoa theo yêu cầu: ${viCustom}. Cần hỗ trợ giao hoa, cứ nhắn tụi mình nhé!`,
+    en: `Hello from Sisters Flowers 🌼 Find a bouquet around 300k: ${enBudget} • Browse all flowers: ${enShop} • Custom bouquet: ${enCustom}. We can help confirm delivery details.`,
     links: {
       vi: { budget300: viBudget, shop: viShop, custom: viCustom, gift: viGift },
       en: { budget300: enBudget, shop: enShop, custom: enCustom, gift: enGift },

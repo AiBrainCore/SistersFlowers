@@ -134,8 +134,16 @@ export function selectProduct(
   };
 }
 
-export function confirmProduct(state: ShopBotState): ShopBotState {
+export function confirmProduct(
+  state: ShopBotState,
+  options?: { hasStorefrontAddons?: boolean },
+): ShopBotState {
   if (!state.selectedProductId) return state;
+  const needsExtrasStep =
+    options?.hasStorefrontAddons !== false || state.intent === "hotel";
+  if (!needsExtrasStep) {
+    return { ...state, selectedAddonIds: [], step: "review" };
+  }
   return { ...state, step: "extras" };
 }
 
