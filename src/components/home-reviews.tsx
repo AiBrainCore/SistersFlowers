@@ -113,6 +113,7 @@ function CityReviewActions({
         href={leaveHref}
         target="_blank"
         rel="noopener noreferrer"
+        aria-label={`${t.reviewsLeaveGoogle} — ${label}`}
         className="inline-flex min-h-11 items-center justify-center rounded-full bg-citrus px-4 text-center text-xs tracking-[0.1em] text-ivory uppercase transition hover:bg-citrus/90"
       >
         {t.reviewsLeaveGoogle}

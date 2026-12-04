@@ -450,12 +450,14 @@ export function ImmersiveHero({
                 src={active.image}
                 alt={active.name}
                 fill
-                priority={index === 0}
+                // Manual <link rel=preload> on the homepage owns discovery —
+                // avoid a second priority preload (duplicate head links).
                 fetchPriority={index === 0 ? "high" : "auto"}
+                loading={index === 0 ? "eager" : "lazy"}
                 className="object-cover object-[center_22%]"
                 // Stage is max ~380–480px with ~10% inset — 85vw over-fetched LCP.
                 sizes="(min-width: 1024px) 480px, (min-width: 640px) 400px, 320px"
-                quality={60}
+                quality={50}
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest/20 via-transparent to-white/10" />
               <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/40" />
