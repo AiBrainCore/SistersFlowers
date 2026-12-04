@@ -83,9 +83,9 @@ export const ko = {
   hero: {
     brand: "Sisters Flowers",
     kicker: "핸드메이드 플로리스트리 · 베트남",
-    titleBefore: "느낄 수 있는 ",
-    titleAccent: "아름다움",
-    titleAfter: ".",
+    titleBefore: "꽃은 ",
+    titleAccent: "사랑의 언어",
+    titleAfter: "로 말합니다.",
     subtitle: "핸드메이드 꽃다발, {city}로 배송합니다.",
     subtitleLead: "핸드메이드 꽃다발, 배송 지역",
     body: "핸드메이드 꽃다발, {city}로 배송합니다.",
@@ -126,9 +126,9 @@ export const ko = {
       "생일, 로맨스, 축하, 기념일, 웨딩, 졸업, 조의, 일상.",
   },
   home: {
-    seoTitle: "Sisters Flowers | 다낭 & 달랏 꽃 배송, 베트남",
+    seoTitle: "Sisters Flowers | 꽃은 사랑의 언어로 말합니다 — 다낭 & 달랏",
     seoDescription:
-      "Sisters Flowers에서 핸드메이드 꽃다발과 선물을 주문하세요. 베트남 다낭·달랏 꽃 배송 — 베트남어, 영어, 러시아어, 한국어, 중국어.",
+      "꽃은 사랑의 언어로 말합니다. Sisters Flowers 핸드메이드 꽃다발 — 다낭·달랏 배송 또는 스튜디오 픽업. 베트남어, 영어, 러시아어, 한국어, 중국어.",
     fieldKicker: "베트남 · 다낭 & 달랏",
     occasionsKicker: "기념일별",
     occasionsTitle: "순간에 맞는 꽃.",

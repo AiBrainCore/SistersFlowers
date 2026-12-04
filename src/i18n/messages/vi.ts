@@ -84,9 +84,9 @@ export const vi = {
   hero: {
     brand: "Sisters Flowers",
     kicker: "Hoa thủ công · Việt Nam",
-    titleBefore: "Vẻ đẹp ",
-    titleAccent: "cảm nhận được",
-    titleAfter: ".",
+    titleBefore: "Hoa thay ",
+    titleAccent: "lời yêu thương",
+    titleAfter: "",
     subtitle: "Bó hoa thủ công, giao tại {city}.",
     subtitleLead: "Bó hoa thủ công, giao tại",
     body: "Bó hoa thủ công, giao tại {city}.",
@@ -127,9 +127,10 @@ export const vi = {
       "Sinh nhật, lãng mạn, chúc mừng, kỷ niệm, cưới hỏi, tốt nghiệp, chia buồn, hàng ngày.",
   },
   home: {
-    seoTitle: "Sisters Flowers | Giao hoa Đà Nẵng & Đà Lạt, Việt Nam",
+    seoTitle:
+      "Sisters Flowers | Hoa thay lời yêu thương — Giao hoa Đà Nẵng & Đà Lạt",
     seoDescription:
-      "Đặt bó hoa thủ công và quà tặng tại Sisters Flowers. Giao hoa Đà Nẵng và Đà Lạt — tiếng Việt, English, русский, 한국어 & 中文.",
+      "Hoa thay lời yêu thương. Đặt bó hoa thủ công tại Sisters Flowers — giao tận nơi hoặc nhận tại studio Đà Nẵng và Đà Lạt. Tiếng Việt, English, русский, 한국어 & 中文.",
     fieldKicker: "Việt Nam · Đà Nẵng & Đà Lạt",
     occasionsKicker: "Theo dịp",
     occasionsTitle: "Hoa đúng cảm xúc của ngày.",

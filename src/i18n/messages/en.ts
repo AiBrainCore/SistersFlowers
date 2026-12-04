@@ -84,8 +84,8 @@ export const en = {
   hero: {
     brand: "Sisters Flowers",
     kicker: "Handcrafted floristry · Vietnam",
-    titleBefore: "Beauty you can ",
-    titleAccent: "feel",
+    titleBefore: "Flowers speak the language of ",
+    titleAccent: "love",
     titleAfter: ".",
     subtitle: "Handcrafted bouquets, delivered in {city}.",
     subtitleLead: "Handcrafted bouquets, delivered in",
@@ -127,9 +127,10 @@ export const en = {
       "Birthday, romance, congratulations, anniversary, wedding, graduation, condolences, everyday.",
   },
   home: {
-    seoTitle: "Sisters Flowers | Flower Delivery Da Nang & Da Lat, Vietnam",
+    seoTitle:
+      "Sisters Flowers | Flowers Speak the Language of Love — Da Nang & Da Lat",
     seoDescription:
-      "Order handcrafted bouquets and gifts from Sisters Flowers. Flower delivery in Da Nang and Da Lat, Vietnam — Vietnamese, English, Russian, Korean & Chinese.",
+      "Flowers speak the language of love. Order handcrafted bouquets from Sisters Flowers — delivery and studio pickup in Da Nang and Da Lat. Vietnamese, English, Russian, Korean & Chinese.",
     fieldKicker: "Vietnam · Da Nang & Da Lat",
     occasionsKicker: "By occasion",
     occasionsTitle: "The right flowers for the moment.",

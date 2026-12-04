@@ -81,8 +81,8 @@ export const zh = {
   hero: {
     brand: "Sisters Flowers",
     kicker: "手工花艺 · 越南",
-    titleBefore: "触手可及的",
-    titleAccent: "美",
+    titleBefore: "鲜花诉说",
+    titleAccent: "爱的语言",
     titleAfter: "。",
     subtitle: "手工花束，配送至 {city}。",
     subtitleLead: "手工花束，配送至",
@@ -124,9 +124,9 @@ export const zh = {
       "生日、浪漫、祝贺、纪念日、婚礼、毕业、慰问、日常。",
   },
   home: {
-    seoTitle: "Sisters Flowers | 岘港与大叻鲜花配送，越南",
+    seoTitle: "Sisters Flowers | 鲜花诉说爱的语言 — 岘港与大叻",
     seoDescription:
-      "向 Sisters Flowers 订购手工花束与礼品。岘港与大叻鲜花配送——支持越南语、英语、俄语、韩语与中文。",
+      "鲜花诉说爱的语言。向 Sisters Flowers 订购手工花束——岘港与大叻配送或到店自取。支持越南语、英语、俄语、韩语与中文。",
     fieldKicker: "越南 · 岘港与大叻",
     occasionsKicker: "按场合",
     occasionsTitle: "恰到好处的花，恰到好处的时刻。",
