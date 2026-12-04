@@ -122,7 +122,7 @@ export function SiteFooter({
       </div>
 
       <div className="border-t border-forest/10 px-4 py-5 sm:px-5">
-        <p className="text-center text-[10px] tracking-[0.14em] text-citrus uppercase">
+        <p className="text-center text-[10px] tracking-[0.14em] text-forest/80 uppercase">
           {t.localSeoTitle}
         </p>
         <nav
@@ -160,7 +160,7 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <p className="text-[11px] tracking-[0.16em] text-citrus uppercase">
+      <p className="text-[11px] tracking-[0.16em] text-forest/80 uppercase">
         {title}
       </p>
       <div className="mt-4 flex flex-col gap-1">{children}</div>

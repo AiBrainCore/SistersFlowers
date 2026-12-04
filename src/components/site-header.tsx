@@ -129,7 +129,6 @@ export function SiteHeader({
               locale={locale}
               tone="onBrand"
               variant="wordmark"
-              priority
               onClick={closeAll}
             />
           </div>
