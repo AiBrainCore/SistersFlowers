@@ -6,6 +6,7 @@ import {
   type BuilderCatalog,
   type BuilderOption,
 } from "@/data/bouquet-builder";
+import { isBuilderAddonIdVisible } from "@/lib/addon-availability";
 
 function asOptions(
   value: unknown,
@@ -71,7 +72,12 @@ function normalizeCatalog(raw: unknown): BuilderCatalog {
       source.premiums,
       DEFAULT_BUILDER_CATALOG.premiums,
     ),
-    addons: asOptions(source.addons, DEFAULT_BUILDER_CATALOG.addons),
+    addons: asOptions(source.addons, DEFAULT_BUILDER_CATALOG.addons).map(
+      (option) =>
+        isBuilderAddonIdVisible(option.id)
+          ? option
+          : { ...option, active: false },
+    ),
   };
 }
 

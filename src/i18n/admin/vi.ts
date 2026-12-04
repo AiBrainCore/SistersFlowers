@@ -318,7 +318,7 @@ export const vi = {
   addons: {
     title: "Quà kèm & đối tác",
     intro:
-      "Extra = thiệp, gấu, chocolate (lãi của bạn). Partner = phiếu tiền (spa, salon, taxi, khách sạn…) — khách trả mệnh giá; khi dùng Sisters chuyển đối tác face − %. Kiểm tra mã tại /voucher.",
+      "Extra = thiệp, gấu, chocolate (lãi của bạn). Partner = phiếu tiền (spa, salon, taxi, khách sạn…) — khách trả mệnh giá; khi dùng Sisters chuyển đối tác face − %. Kiểm tra mã tại /voucher. Quà vật lý & phiếu đối tác đang ẩn trên storefront đến khi có hàng (src/lib/addon-availability.ts) — giữ chỉnh trong admin, không xóa dòng.",
     extra: "Quà kèm",
     partner: "Phiếu tiền đối tác",
     faceValue: "Mệnh giá (VND)",

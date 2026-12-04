@@ -256,6 +256,7 @@ export function BouquetBuilder({
             </Step>
           ) : null}
 
+          {active.addons.length > 0 ? (
           <Step title={t.steps.addons} hint={t.hints.addons}>
             <ToggleList
               options={active.addons}
@@ -278,6 +279,7 @@ export function BouquetBuilder({
               </label>
             ) : null}
           </Step>
+          ) : null}
 
           <Step title={t.steps.special} hint={t.hints.special}>
             <textarea

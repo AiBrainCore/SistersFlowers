@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { slugify } from "@/lib/products";
+import { isStorefrontAddonSlugVisible } from "@/lib/addon-availability";
 
 export type AddonKind = "extra" | "partner";
 
@@ -37,6 +38,8 @@ const DEFAULT_ADDONS = [
     commissionPercent: 0,
     validityDays: 90,
     sortOrder: 1,
+    /** Service — no inventory; OK to sell with bouquets now. */
+    active: true,
   },
   {
     slug: "mini-teddy",
@@ -52,6 +55,7 @@ const DEFAULT_ADDONS = [
     commissionPercent: 0,
     validityDays: 90,
     sortOrder: 2,
+    active: false,
   },
   {
     slug: "chocolate-box",
@@ -67,6 +71,7 @@ const DEFAULT_ADDONS = [
     commissionPercent: 0,
     validityDays: 90,
     sortOrder: 3,
+    active: false,
   },
   {
     slug: "spa-massage-dalat",
@@ -82,6 +87,7 @@ const DEFAULT_ADDONS = [
     commissionPercent: 15,
     validityDays: 90,
     sortOrder: 10,
+    active: false,
   },
   {
     slug: "hotel-night-upgrade",
@@ -97,6 +103,7 @@ const DEFAULT_ADDONS = [
     commissionPercent: 12,
     validityDays: 90,
     sortOrder: 11,
+    active: false,
   },
   {
     slug: "car-rental-day",
@@ -112,6 +119,7 @@ const DEFAULT_ADDONS = [
     commissionPercent: 10,
     validityDays: 90,
     sortOrder: 12,
+    active: false,
   },
 ] as const;
 
@@ -124,7 +132,6 @@ async function ensureDefaultAddons() {
       data: {
         ...addon,
         image: "",
-        active: true,
       },
     });
   }
@@ -136,12 +143,14 @@ async function listActiveAddonsUncached(): Promise<AddonPublic[]> {
     where: { active: true },
     orderBy: [{ sortOrder: "asc" }, { nameEn: "asc" }],
   });
-  return rows.map(toPublic);
+  return rows
+    .filter((row) => isStorefrontAddonSlugVisible(row.slug))
+    .map(toPublic);
 }
 
 /** Cached for storefront — admin addon edits should bump via revalidate if needed. */
 export async function listActiveAddons(): Promise<AddonPublic[]> {
-  return unstable_cache(listActiveAddonsUncached, ["active-addons-v1"], {
+  return unstable_cache(listActiveAddonsUncached, ["active-addons-v2"], {
     revalidate: 300,
     tags: ["addons"],
   })();

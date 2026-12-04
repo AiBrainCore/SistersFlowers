@@ -484,7 +484,13 @@ export function ShopBotFlow({
               <button
                 type="button"
                 className="min-h-11 flex-1 rounded-full bg-forest px-4 text-[11px] tracking-[0.14em] text-ivory uppercase"
-                onClick={() => setState(confirmProduct(state))}
+                onClick={() =>
+                  setState(
+                    confirmProduct(state, {
+                      hasStorefrontAddons: addons.length > 0,
+                    }),
+                  )
+                }
               >
                 {t.chooseBouquet}
               </button>
