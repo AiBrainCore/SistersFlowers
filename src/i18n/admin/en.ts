@@ -23,6 +23,10 @@ export const en = {
     menu: "Admin",
     menuOpen: "Menu",
     menuClose: "Close",
+    groupCatalog: "Catalog",
+    groupSales: "Sales",
+    groupOps: "Operations",
+    groupContent: "Content",
   },
   common: {
     save: "Save",

@@ -23,6 +23,10 @@ export const vi = {
     menu: "Admin",
     menuOpen: "Menu",
     menuClose: "Đóng",
+    groupCatalog: "Danh mục",
+    groupSales: "Bán hàng",
+    groupOps: "Vận hành",
+    groupContent: "Nội dung",
   },
   common: {
     save: "Lưu",
