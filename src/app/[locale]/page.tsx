@@ -92,7 +92,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     alt: firstHero.name,
     width: 640,
     height: 800,
-    quality: 60,
+    // 50 is allowlisted in next.config images.qualities (Next 16).
+    quality: 50,
     sizes: HERO_LCP_SIZES,
   });
   // Prefer ~640w for the preload `href` — Next's default `src` can be 1600w

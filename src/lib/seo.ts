@@ -31,6 +31,9 @@ function resolveSiteOrigin(): string {
 
 /** Absolute public URL for redirects, emails, and SEO. */
 export function siteUrl(path = "") {
+  // Already-absolute CDN/catalog URLs must not be prefixed with the site origin
+  // (was producing https://sistersflowers.vn/https://….supabase.co/…).
+  if (/^https?:\/\//i.test(path)) return path;
   const base = resolveSiteOrigin();
   const clean = path.startsWith("/") ? path : `/${path}`;
   return `${base}${clean === "/" ? "" : clean}`;

@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
     // Serve responsive WebP/AVIF via /_next/image — PageSpeed was serving
     // multi‑MB originals because unoptimized bypassed all resizing.
     formats: ["image/avif", "image/webp"],
+    // Next 16 defaults qualities to [75] only — any other `quality` prop
+    // (hero 50/60, thumbs 45–55, cards 68) was silently coerced to 75.
+    qualities: [45, 50, 55, 60, 68, 72, 75],
     deviceSizes: [640, 750, 828, 1080, 1200, 1600],
     imageSizes: [48, 64, 96, 128, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 30,

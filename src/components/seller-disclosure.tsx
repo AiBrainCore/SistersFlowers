@@ -22,7 +22,7 @@ export function SellerDisclosure({
 
   return (
     <div className={className}>
-      <p className="text-[11px] tracking-[0.16em] text-citrus uppercase">
+      <p className="text-[11px] tracking-[0.16em] text-forest/80 uppercase">
         {t.kicker}
       </p>
 

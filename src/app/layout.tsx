@@ -56,6 +56,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${sans.variable} ${serif.variable} h-full antialiased`}
     >
       <head>
+        {/* Warm image origin before hero /_next/image fetches the CDN file. */}
+        <link
+          rel="preconnect"
+          href="https://vztzjqodazcolxfcljsf.supabase.co"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="dns-prefetch"
+          href="https://vztzjqodazcolxfcljsf.supabase.co"
+        />
         <GoogleTagManagerHead />
       </head>
       <body className="min-h-full bg-paper font-sans text-ink">
