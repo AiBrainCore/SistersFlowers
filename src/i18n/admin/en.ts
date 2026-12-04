@@ -497,14 +497,21 @@ export const en = {
     statItemsEn: "Feed items (EN)",
     statIssues: "Skipped / validation issues",
     statExcluded: "Published but excluded from Shopping",
+    statLocalRows: "Local inventory rows (both studios)",
     feedStatus: "Feed",
     feedOn: "On",
     feedOff: "Off (empty feed)",
-    feedUrlsTitle: "Feed URLs",
+    feedUrlsTitle: "Primary feed URLs",
     feedUrlsIntro:
-      "Use the city that matches your Merchant target. Query params: city=danang|dalat, lang=vi|en.",
+      "Use the city that matches your Merchant target. Query params: city=danang|dalat, lang=vi|en. Primary feed no longer sends excluded_destination (that caused Invalid destination when Free local listings was off).",
     gmcHint:
       "Merchant Center (a=5905263409): add primary feed → scheduled fetch → target country Vietnam, language Vietnamese, currency VND. Prefer XML. After first fetch, fix any diagnostics listed below.",
+    localTitle: "Free local listings — inventory sync",
+    localIntro:
+      "Vietnam Free local listings needs an automatic local inventory feed (manual inventory is not supported). This feed lists store_code + product id + availability for Da Nang and Da Lat.",
+    localStoreCodes: "Store codes (must match Google Business Profile in Merchant Center):",
+    localGmcHint:
+      "In Merchant Center: link both GBP locations → set store codes SF-DANANG / SF-DALAT → enable Free local listings on the primary data source → add a Local product inventory supplemental feed with the XML URL above (daily fetch).",
     settingsTitle: "Feed settings",
     enabled: "Feed enabled",
     defaultLocale: "Default language",

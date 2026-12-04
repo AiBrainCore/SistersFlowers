@@ -497,14 +497,21 @@ export const zh = {
     statItemsEn: "信息流行（EN）",
     statIssues: "跳过 / 校验问题",
     statExcluded: "已上架但排除 Shopping",
+    statLocalRows: "本地库存行（两个工作室）",
     feedStatus: "信息流",
     feedOn: "开",
     feedOff: "关（空信息流）",
-    feedUrlsTitle: "信息流 URL",
+    feedUrlsTitle: "主信息流 URL",
     feedUrlsIntro:
-      "使用与 Merchant 目标匹配的城市。查询参数：city=danang|dalat，lang=vi|en。",
+      "使用与 Merchant 目标匹配的城市。查询参数：city=danang|dalat，lang=vi|en。主信息流不再发送 excluded_destination（Free local listings 关闭时会报 Invalid destination）。",
     gmcHint:
       "Merchant Center（a=5905263409）：添加主信息流 → 定时抓取 → 目标国家 Vietnam，语言 Vietnamese，货币 VND。优先 XML。首次抓取后修复下方列出的诊断项。",
+    localTitle: "Free local listings — 库存同步",
+    localIntro:
+      "越南 Free local listings 需要自动本地库存信息流（不支持手动库存）。此信息流为岘港与大叻发送 store_code + 商品 id + availability。",
+    localStoreCodes: "门店代码（须与 Merchant Center 中的 Google Business Profile 一致）：",
+    localGmcHint:
+      "在 Merchant Center：关联两个 GBP → 设置门店代码 SF-DANANG / SF-DALAT → 在主数据源启用 Free local listings → 用上方 XML URL 添加 Local product inventory 补充信息流（每日抓取）。",
     settingsTitle: "信息流设置",
     enabled: "启用信息流",
     defaultLocale: "默认语言",
