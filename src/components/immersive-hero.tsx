@@ -131,6 +131,19 @@ export function ImmersiveHero({
     };
   }, [reduced, motionArmed, tick]);
 
+  /** Auto-advance hero bouquets every 1s (paused on reduced motion / drag). */
+  useEffect(() => {
+    if (reduced || items.length < 2) return;
+    const id = window.setInterval(() => {
+      if (drag.current?.active) return;
+      setIndex((currentIndex) => (currentIndex + 1) % items.length);
+      target.current = { ...REST };
+      current.current = { ...REST };
+      setPose(REST);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [reduced, items.length]);
+
   function goTo(next: number) {
     const len = items.length;
     if (len < 2) return;
