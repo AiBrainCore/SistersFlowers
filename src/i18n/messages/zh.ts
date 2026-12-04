@@ -575,7 +575,7 @@ export const zh = {
     call: "致电",
     seo: "Sisters Flowers 是位于越南岘港与大叻的花艺工作室。在我们的工作室里，我们制作新鲜花束、婚礼花艺与别致礼品，从第一眼起就令人心动。",
     seoExtra:
-      "在线下单，到店自取，或安排岘港与大叻的鲜花配送。",
+      "在线下单后，可选择岘港与大叻配送或到店自取。",
     localSeoTitle: "按城市找到我们",
     flowerShopDanang: "岘港花店",
     flowerDeliveryDanang: "岘港鲜花配送",

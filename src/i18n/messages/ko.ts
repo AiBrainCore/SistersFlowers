@@ -583,7 +583,7 @@ export const ko = {
     call: "전화",
     seo: "Sisters Flowers는 베트남 다낭과 달랏의 꽃 스튜디오입니다. 스튜디오에서 신선한 꽃다발, 웨딩 장식, 첫 순간부터 기쁨을 주는 특별한 선물을 만듭니다.",
     seoExtra:
-      "온라인 주문, 스튜디오 픽업, 또는 다낭·달랏 꽃 배송을 이용해 보세요.",
+      "온라인으로 주문한 뒤 다낭·달랏에서 배송받거나 스튜디오에서 픽업하세요.",
     localSeoTitle: "도시별 찾기",
     flowerShopDanang: "다낭 꽃집",
     flowerDeliveryDanang: "다낭 꽃 배송",

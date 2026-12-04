@@ -584,7 +584,7 @@ export const vi = {
     call: "Gọi",
     seo: "Sisters Flowers là studio hoa tại Đà Nẵng và Đà Lạt, Việt Nam. Tại studio chúng tôi tạo những bó hoa tươi, hoa cưới và món quà đặc biệt — làm vui ngay từ khoảnh khắc đầu tiên.",
     seoExtra:
-      "Đặt online, nhận hoa tại studio, hoặc giao hoa tại Đà Nẵng và Đà Lạt.",
+      "Đặt online để giao tận nơi hoặc nhận tại studio Đà Nẵng và Đà Lạt.",
     localSeoTitle: "Tìm theo thành phố",
     flowerShopDanang: "Shop hoa Đà Nẵng",
     flowerDeliveryDanang: "Điện hoa Đà Nẵng",
