@@ -140,7 +140,7 @@ export const ko = {
     handmade: "손 포장",
     gifting: "카드 & 추가 선물",
     local: "문앞 배송",
-    featured: "손님들이 사랑하는 꽃",
+    featured: "고객들이 사랑하는 꽃",
     viewAll: "모든 꽃 보기",
     personalKicker: "꽃다발 빌더",
     personalTitle: "나만의 꽃다발을 구성하세요.",
@@ -156,7 +156,7 @@ export const ko = {
     promiseOverseasTitle: "어디서든 주문",
     promiseOverseasBody:
       "베트남어, 영어, 러시아어, 한국어, 중국어로 쇼핑하세요. 여기서 꽃을 고르고 VietQR(은행 & MoMo)로 선결제하세요. 결제가 확인되면 시스템에 알림이 오고, 그다음 꽃다발을 만듭니다. 문의는 Zalo 또는 WhatsApp.",
-    reviewsKicker: "손님 후기",
+    reviewsKicker: "고객 후기",
     reviewsTitle: "지역 배송으로 신뢰받습니다.",
     reviewsBody:
       "최근 주문에서 받은 몇 가지 후기 — 베트남 전역의 호텔, 집, 축하 자리. Google Reviews에서 더 읽어 보세요.",
