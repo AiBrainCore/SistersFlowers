@@ -584,7 +584,7 @@ export const en = {
     call: "Call",
     seo: "Sisters Flowers is a flower studio in Da Nang and Da Lat, Vietnam. In our studios we craft fresh bouquets, wedding arrangements, and distinctive gifts that delight from the first moment.",
     seoExtra:
-      "Order online, pick up at our studios, or arrange flower delivery in Da Nang and Da Lat.",
+      "Order online for delivery or studio pickup in Da Nang and Da Lat.",
     localSeoTitle: "Find us by city",
     flowerShopDanang: "Flower shop in Da Nang",
     flowerDeliveryDanang: "Flower delivery in Da Nang",
