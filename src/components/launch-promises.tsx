@@ -13,7 +13,7 @@ type PromiseItem = {
 };
 
 function PromiseIcon({ kind }: { kind: PromiseItem["icon"] }) {
-  const className = "h-6 w-6 text-citrus sm:h-7 sm:w-7";
+  const className = "h-5 w-5 text-citrus sm:h-6 sm:w-6";
   if (kind === "photo") return <IconBloom className={className} />;
   if (kind === "sameDay") return <IconTruck className={className} />;
   return <IconHeart className={className} />;
@@ -35,17 +35,17 @@ export function LaunchPromises({
         <Reveal key={item.title} delay={index as 0 | 1 | 2}>
           <div
             role="listitem"
-            className="glass flex h-full flex-col gap-3 rounded-2xl border border-citrus/15 px-4 py-4 shadow-[0_12px_32px_rgba(44,41,38,0.07)] sm:px-5 sm:py-5"
+            className="glass flex h-full flex-col gap-2.5 rounded-2xl border border-citrus/15 px-4 py-3.5 shadow-[0_12px_32px_rgba(44,41,38,0.07)] sm:gap-3 sm:px-5 sm:py-4"
           >
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-cream/90 ring-1 ring-citrus/25 sm:h-13 sm:w-13">
-              <PromiseIcon kind={item.icon} />
-            </span>
-            <div>
-              <h3 className="serif text-lg leading-snug text-forest sm:text-xl">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream/90 ring-1 ring-citrus/25 sm:h-11 sm:w-11">
+                <PromiseIcon kind={item.icon} />
+              </span>
+              <h3 className="serif min-w-0 flex-1 text-lg leading-snug text-forest sm:text-xl">
                 {item.title}
               </h3>
-              <p className="mt-1.5 text-sm leading-6 text-moss">{item.body}</p>
             </div>
+            <p className="text-sm leading-6 text-moss">{item.body}</p>
           </div>
         </Reveal>
       ))}
