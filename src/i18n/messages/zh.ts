@@ -255,7 +255,7 @@ export const zh = {
     customSizeHint: "需要更大或完全定制？",
     customSizeCta: "定制花束",
     addonsTitle: "增添心意",
-    addonsHint: "添加贺卡、泰迪熊或巧克力，让礼物更完整。",
+    addonsHint: "可添加手写贺卡，让礼物更完整。",
     partnersTitle: "鲜花之外的小惊喜",
     partnersHint:
       "对方可享用的水疗、美发、出租车或酒店额度。若消费超出，只需补差价。",
@@ -800,7 +800,7 @@ export const zh = {
     viewProduct: "查看详情",
     productTitle: "您的花束",
     extrasTitle: "加点小东西？",
-    extrasHint: "手写贺卡、泰迪熊、巧克力，或水疗 / 酒店礼遇。",
+    extrasHint: "如需要，可为花束加一张手写贺卡。",
     extrasNone: "不加——继续",
     extrasContinue: "继续",
     extrasSection: "增添心意",

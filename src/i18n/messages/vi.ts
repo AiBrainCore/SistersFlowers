@@ -258,7 +258,7 @@ export const vi = {
     customSizeHint: "Cần bó lớn hơn hoặc hoàn toàn theo ý?",
     customSizeCta: "Tạo bó theo yêu cầu",
     addonsTitle: "Thêm chút riêng tư",
-    addonsHint: "Thêm thiệp, gấu bông hoặc chocolate để món quà trọn vẹn hơn.",
+    addonsHint: "Thêm thiệp viết tay để món quà trọn vẹn hơn.",
     partnersTitle: "Thêm một trải nghiệm",
     partnersHint:
       "Spa, salon, taxi hoặc khách sạn — món quà người nhận có thể tận hưởng. Nếu dùng nhiều hơn một chút, chỉ cần trả phần chênh.",
@@ -815,7 +815,7 @@ export const vi = {
     viewProduct: "Xem chi tiết",
     productTitle: "Bó hoa của bạn",
     extrasTitle: "Thêm một món quà nhỏ nhé?",
-    extrasHint: "Thiệp viết tay, gấu bông, chocolate hoặc trải nghiệm spa / khách sạn.",
+    extrasHint: "Thêm thiệp viết tay kèm bó hoa, nếu bạn muốn.",
     extrasNone: "Không thêm — tiếp tục",
     extrasContinue: "Tiếp tục",
     extrasSection: "Thêm chút riêng tư",

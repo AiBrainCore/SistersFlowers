@@ -259,7 +259,7 @@ export const en = {
     customSizeHint: "Need something larger or fully custom?",
     customSizeCta: "Build a custom bouquet",
     addonsTitle: "Make it personal",
-    addonsHint: "Add a card, teddy, or chocolate to complete the gift.",
+    addonsHint: "Add a handwritten card to complete the gift.",
     partnersTitle: "A treat with the flowers",
     partnersHint:
       "Spa, salon, taxi, or hotel credit your recipient can enjoy. If they spend a little more, they simply pay the difference.",
@@ -815,7 +815,7 @@ export const en = {
     viewProduct: "View details",
     productTitle: "Your bouquet",
     extrasTitle: "Add a little something?",
-    extrasHint: "A handwritten card, teddy, chocolate, or a spa / hotel treat.",
+    extrasHint: "A handwritten card with your flowers, if you like.",
     extrasNone: "No extras — continue",
     extrasContinue: "Continue",
     extrasSection: "Make it personal",

@@ -258,7 +258,7 @@ export const ko = {
     customSizeHint: "더 크거나 완전 맞춤이 필요하신가요?",
     customSizeCta: "맞춤 꽃다발 만들기",
     addonsTitle: "더 특별하게",
-    addonsHint: "카드, 테디, 초콜릿을 더해 선물을 완성하세요.",
+    addonsHint: "손글씨 카드를 더해 선물을 완성하세요.",
     partnersTitle: "꽃과 함께하는 특별 혜택",
     partnersHint:
       "받는 분이 즐길 수 있는 스파, 살롱, 택시, 호텔 크레딧입니다. 조금 더 쓰시면 차액만 결제하시면 됩니다.",
@@ -814,7 +814,7 @@ export const ko = {
     viewProduct: "상세 보기",
     productTitle: "선택한 꽃다발",
     extrasTitle: "조금 더 더할까요?",
-    extrasHint: "손글씨 카드, 테디, 초콜릿, 또는 스파 / 호텔 혜택.",
+    extrasHint: "원하시면 꽃과 함께 손글씨 카드를 추가하세요.",
     extrasNone: "추가 없음 — 계속",
     extrasContinue: "계속",
     extrasSection: "더 특별하게",
