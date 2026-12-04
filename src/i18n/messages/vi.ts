@@ -150,12 +150,12 @@ export const vi = {
     promisePhotoTitle: "Xem ảnh trước khi giao",
     promisePhotoBody:
       "Chúng tôi gửi ảnh hoa đã hoàn thiện trước khi rời tiệm — bạn biết rõ món quà sẽ tới.",
-    promiseSameDayTitle: "Giao trong ngày khi có thể",
+    promiseSameDayTitle: "Giờ giao bạn chọn",
     promiseSameDayBody:
-      "Đặt sớm hơn và chúng tôi sẽ cố giao hôm nay tại {city}. Giờ giao xác nhận với bạn qua Zalo hoặc WhatsApp.",
+      "Khi thanh toán bạn chọn khung giờ muốn nhận tại {city}. Chúng tôi giao theo khung đó — chỉ nhắn Zalo hoặc WhatsApp nếu cần điều chỉnh.",
     promiseOverseasTitle: "Đặt từ mọi nơi",
     promiseOverseasBody:
-      "Nhắn tiếng Việt hoặc English. Chọn hoa tại đây, rồi hoàn tất chi tiết và thanh toán qua Zalo hoặc WhatsApp — PayPal, Wise hoặc chuyển khoản theo thỏa thuận.",
+      "Xem shop tiếng Việt, English, русский, 한국어 hoặc 中文. Chọn hoa tại đây và thanh toán VietQR trước (ngân hàng & MoMo). Hệ thống báo khi đã nhận tiền — rồi mới làm bó hoa. Cần hỗ trợ? Zalo hoặc WhatsApp.",
     reviewsKicker: "Từ khách",
     reviewsTitle: "Tin cậy cho giao hoa địa phương.",
     reviewsBody:
@@ -462,9 +462,9 @@ export const vi = {
     promiseSlaTitle: "Giờ giao rõ ràng",
     promiseSlaBody:
       "Chọn ngày và khung giờ mong muốn. Chúng tôi xác nhận khả năng trong ngày tại {city}.",
-    promisePayTitle: "Xác nhận rồi mới trả",
+    promisePayTitle: "Thanh toán VietQR",
     promisePayBody:
-      "Không phí ẩn. Tổng cuối xác nhận với bạn trên Zalo (hoặc WhatsApp cho khách nước ngoài) trước khi bạn trả.",
+      "Trả trước bằng VietQR lúc checkout (ngân hàng & MoMo). Tổng hiện trước khi trả — hệ thống báo khi nhận tiền, rồi mới làm bó hoa.",
     shopCta: "Xem bó hoa",
     checkoutCta: "Tới đặt hàng",
   },

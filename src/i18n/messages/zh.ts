@@ -147,12 +147,12 @@ export const zh = {
     promisePhotoTitle: "出门前先看一眼",
     promisePhotoBody:
       "花束完成出门前，我们会发照片给您——让您清楚知道送来的是什么。",
-    promiseSameDayTitle: "条件允许即当日达",
+    promiseSameDayTitle: "您选择的送达时间",
     promiseSameDayBody:
-      "尽早下单，我们会争取在 {city} 当日送达。我们会通过 Zalo 或 WhatsApp 与您确认时间。",
+      "结账时您可选择希望在 {city} 送达的时段。我们按该时段配送——仅在需要调整时通过 Zalo 或 WhatsApp 联系您。",
     promiseOverseasTitle: "随时随地下单",
     promiseOverseasBody:
-      "可用越南语或英语留言。在此选花，再通过 Zalo 或 WhatsApp 完成细节与付款——按约定可使用 PayPal、Wise 或银行转账。",
+      "可用越南语、英语、俄语、韩语或中文浏览。在此选花，并通过 VietQR（银行与 MoMo）预付。系统会在收款成功后通知我们，随后再制作花束。有问题？用 Zalo 或 WhatsApp 联系。",
     reviewsKicker: "来自客人",
     reviewsTitle: "本地配送值得信赖。",
     reviewsBody:
@@ -456,9 +456,9 @@ export const zh = {
     promiseSlaTitle: "时间清晰",
     promiseSlaBody:
       "选择日期与偏好时段。我们确认当天在 {city} 可行的安排。",
-    promisePayTitle: "确认后再付款",
+    promisePayTitle: "VietQR 付款",
     promisePayBody:
-      "无意外费用。最终总额在付款前通过 Zalo（海外用 WhatsApp）与您确认。",
+      "结账时通过 VietQR 预付（银行与 MoMo）。总额在付款前显示——系统在收款成功后通知我们，随后再制作花束。",
     shopCta: "浏览花束",
     checkoutCta: "前往结账",
   },
