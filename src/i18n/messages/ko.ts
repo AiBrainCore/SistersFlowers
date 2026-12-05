@@ -596,7 +596,7 @@ export const ko = {
     rights:
       "© {years} Sisters Flowers. All rights reserved.",
     sellerRights:
-      "© {years} {legalName}. 상호 Sisters Flowers. All rights reserved.",
+      "© {years} {legalName}. 상호 Sisters Flowers. 모든 권리 보유.",
   },
   seller: {
     kicker: "웹사이트 운영자",

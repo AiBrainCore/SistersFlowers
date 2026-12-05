@@ -121,7 +121,11 @@ export function SiteFooter({
         />
       </div>
 
-      <div className="border-t border-forest/10 px-4 py-5 sm:px-5">
+      {/* data-nosnippet: keep city/legal chrome out of Google SERP snippets */}
+      <div
+        data-nosnippet
+        className="border-t border-forest/10 px-4 py-5 sm:px-5"
+      >
         <p className="text-center text-[10px] tracking-[0.14em] text-forest/80 uppercase">
           {t.localSeoTitle}
         </p>
@@ -141,7 +145,10 @@ export function SiteFooter({
         </nav>
       </div>
 
-      <p className="border-t border-forest/10 px-5 py-4 text-center text-[11px] leading-5 tracking-[0.08em] text-moss">
+      <p
+        data-nosnippet
+        className="border-t border-forest/10 px-5 py-4 text-center text-[11px] leading-5 tracking-[0.08em] text-moss"
+      >
         {rights}
         <span className="mt-1 block tracking-normal normal-case">
           MST {LEGAL_SELLER.taxCode}

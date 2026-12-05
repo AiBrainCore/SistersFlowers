@@ -8,7 +8,7 @@
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/features/shop-bot/*.test.ts src/lib/payments/*.test.ts src/lib/checkout-test-product.test.ts src/lib/cards/*.test.ts src/lib/product-votes.test.ts",
+    "test": "tsx --test src/features/shop-bot/*.test.ts src/lib/payments/*.test.ts src/lib/checkout-test-product.test.ts src/lib/cards/*.test.ts src/lib/product-votes.test.ts src/lib/seo-product-meta.test.ts src/lib/html-lang.test.ts",
     "cards:export-canva-sample": "node --import tsx scripts/export-canva-two-pass.mjs",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { locales, type Locale } from "@/i18n/config";
+import { localeHtmlLang, locales, type Locale } from "@/i18n/config";
 import { BRAND } from "@/lib/brand";
 
 /** Canonical production origin — never use localhost in live auth/email links. */
@@ -61,6 +61,49 @@ export function localeAlternates(pathWithoutLocale: string) {
   };
 }
 
+/** Locale-consistent product meta description for SERP snippets (not footer chrome). */
+export function buildProductMetaDescription({
+  name,
+  seoDescription,
+  blurb,
+  story,
+  deliveryHint,
+}: {
+  name: string;
+  seoDescription?: string;
+  blurb?: string;
+  story?: string;
+  /** Short same-locale delivery line, e.g. "Flower delivery in Da Nang & Da Lat." */
+  deliveryHint?: string;
+}): string {
+  const productName = name.trim();
+  let text = (
+    seoDescription?.trim() ||
+    blurb?.trim() ||
+    story?.trim() ||
+    productName
+  ).replace(/\s+/g, " ");
+
+  // Prefer a description that still names the product for mixed-language SERPs.
+  if (
+    productName &&
+    text &&
+    !text.toLocaleLowerCase().includes(productName.toLocaleLowerCase())
+  ) {
+    text = `${productName}. ${text}`;
+  }
+
+  const hint = deliveryHint?.trim();
+  if (hint && text.length < 120) {
+    const needle = hint.slice(0, Math.min(18, hint.length)).toLocaleLowerCase();
+    if (!text.toLocaleLowerCase().includes(needle)) {
+      text = `${text.replace(/[.。．!?？…]+$/u, "")}. ${hint}`;
+    }
+  }
+
+  return text.replace(/\s+/g, " ").trim().slice(0, 160);
+}
+
 export function buildPageMetadata({
   locale,
   title,
@@ -82,6 +125,16 @@ export function buildPageMetadata({
           : "";
   const url = siteUrl(`/${locale}${path}`);
   const alternates = localeAlternates(path);
+  const ogLocale =
+    (
+      {
+        vi: "vi_VN",
+        en: "en_US",
+        ru: "ru_RU",
+        ko: "ko_KR",
+        zh: "zh_CN",
+      } as const
+    )[locale] ?? "en_US";
 
   return {
     title,
@@ -95,16 +148,7 @@ export function buildPageMetadata({
       description,
       url,
       siteName: BRAND.name,
-      locale:
-        (
-          {
-            vi: "vi_VN",
-            en: "en_US",
-            ru: "ru_RU",
-            ko: "ko_KR",
-            zh: "zh_CN",
-          } as const
-        )[locale] ?? "en_US",
+      locale: ogLocale,
       type: "website",
       images: [
         {
@@ -114,6 +158,11 @@ export function buildPageMetadata({
           alt: BRAND.name,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
     },
   };
 }
@@ -136,6 +185,7 @@ export function productJsonLd(input: {
     "@type": "Product",
     name: input.name,
     description: input.description,
+    inLanguage: localeHtmlLang[input.locale],
     image: [siteUrl(input.image)],
     offers: {
       "@type": "Offer",

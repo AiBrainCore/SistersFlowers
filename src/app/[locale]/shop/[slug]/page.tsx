@@ -11,7 +11,12 @@ import { ProductPurchase } from "@/components/product-purchase";
 import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product-gallery";
 import { SalePrice } from "@/components/sale-price";
-import { buildPageMetadata, productJsonLd, siteUrl } from "@/lib/seo";
+import {
+  buildPageMetadata,
+  buildProductMetaDescription,
+  productJsonLd,
+  siteUrl,
+} from "@/lib/seo";
 import { hasAnySizePrice } from "@/lib/product-sizes";
 import { ProductEngagementBar } from "@/components/product-engagement";
 import {
@@ -31,7 +36,9 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/shop/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
-  const { activeCity } = await getStorefrontDictionary(locale as Locale);
+  const { dictionary, activeCity } = await getStorefrontDictionary(
+    locale as Locale,
+  );
   const product = await getProductBySlug(slug, {
     cityId: activeCity.id,
     citySlug: activeCity.slug,
@@ -40,12 +47,13 @@ export async function generateMetadata({
   const name = pickLocaleText(product.names, locale as Locale);
   const seoTitle =
     pickLocaleText(product.seoTitle, locale as Locale).trim() || name;
-  const description = (
-    pickLocaleText(product.seoDescription, locale as Locale).trim() ||
-    pickLocaleText(product.blurb, locale as Locale) ||
-    pickLocaleText(product.story, locale as Locale) ||
-    `${name} · Sisters Flowers`
-  ).slice(0, 160);
+  const description = buildProductMetaDescription({
+    name,
+    seoDescription: pickLocaleText(product.seoDescription, locale as Locale),
+    blurb: pickLocaleText(product.blurb, locale as Locale),
+    story: pickLocaleText(product.story, locale as Locale),
+    deliveryHint: `${dictionary.footer.flowerDeliveryDanang} · ${dictionary.footer.flowerDeliveryDalat}`,
+  });
   const meta = buildPageMetadata({
     locale: locale as Locale,
     title: seoTitle,
@@ -108,10 +116,17 @@ export default async function ProductPage({
   const productTag = pickLocaleText(product.tags, locale);
   const productAlt =
     pickLocaleText(product.imageAlt, locale).trim() || productName;
+  const jsonLdDescription = buildProductMetaDescription({
+    name: productName,
+    seoDescription: pickLocaleText(product.seoDescription, locale),
+    blurb: pickLocaleText(product.blurb, locale),
+    story: productStory,
+    deliveryHint: `${t.footer.flowerDeliveryDanang} · ${t.footer.flowerDeliveryDalat}`,
+  });
   const jsonLd = productJsonLd({
     locale,
     name: productName,
-    description: productStory,
+    description: jsonLdDescription || productStory,
     image: product.image,
     price: product.price,
     url: pageUrl,
