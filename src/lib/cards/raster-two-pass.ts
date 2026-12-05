@@ -3,16 +3,19 @@ import path from "path";
 import sharp from "sharp";
 import { PDFDocument, degrees } from "pdf-lib";
 import {
+  CANVA_SHEET_HEIGHT_MM,
+  CANVA_SHEET_WIDTH_MM,
   CARD_HEIGHT_MM,
   CARD_WIDTH_MM,
   LEGAL_HEIGHT_MM,
-  LEGAL_WIDTH_MM,
   mmToPt,
 } from "@/lib/cards/geometry";
 
 export type RasterTwoPassOptions = {
   /** Absolute or cwd-relative path to full-card PNG/JPG. */
-  imagePath: string;
+  imagePath?: string;
+  /** In-memory PNG/JPG bytes (admin upload). Takes precedence over imagePath. */
+  imageBuffer?: Buffer;
   /**
    * Empty band at the centre of the 600 mm card (mm).
    * 0 = abut; 1 = tiny misalignment buffer (recommended minimum).
@@ -25,6 +28,15 @@ export type RasterTwoPassOptions = {
    * (for feed workflows that expect ends swapped).
    */
   swapHalves?: boolean;
+  /**
+   * PDF page width (across feed). Default Canva sheet = 210 mm (card height).
+   * Pass LEGAL_WIDTH_MM for classic Legal.
+   */
+  pageWidthMm?: number;
+  /**
+   * PDF page height (feed direction). Default Canva sheet = 355 mm (≤ Brother max).
+   */
+  pageHeightMm?: number;
 };
 
 function clampGap(gap: number) {
@@ -32,8 +44,21 @@ function clampGap(gap: number) {
   return Math.min(40, gap);
 }
 
+function resolveInput(opts: RasterTwoPassOptions): Buffer | string {
+  if (opts.imageBuffer && opts.imageBuffer.length > 0) {
+    return opts.imageBuffer;
+  }
+  if (!opts.imagePath) {
+    throw new Error("imageBuffer or imagePath is required");
+  }
+  return path.isAbsolute(opts.imagePath)
+    ? opts.imagePath
+    : path.join(process.cwd(), opts.imagePath);
+}
+
 /**
- * Build two Legal PDFs from one full Canva/raster artwork (600×210 mm space).
+ * Build two print PDFs from one full Canva/raster artwork (600×210 mm space).
+ * Default page = 210 × 355 mm (fits Brother custom ≤ ~355.6 mm).
  * Image is fitted to full card width; letterboxed vertically if aspect differs.
  * Centre `gapWidthMm` is omitted from both crops (not drawn).
  */
@@ -41,10 +66,15 @@ export async function generateRasterTwoPassPdfs(opts: RasterTwoPassOptions) {
   const gapWidthMm = clampGap(opts.gapWidthMm ?? 1);
   const dpi = opts.dpi ?? 300;
   const swap = Boolean(opts.swapHalves);
+  const pageWidthMm = opts.pageWidthMm ?? CANVA_SHEET_WIDTH_MM;
+  const pageHeightMm = opts.pageHeightMm ?? CANVA_SHEET_HEIGHT_MM;
+  if (pageHeightMm > LEGAL_HEIGHT_MM + 0.05) {
+    throw new Error(
+      `pageHeightMm ${pageHeightMm} exceeds Brother max ${LEGAL_HEIGHT_MM} mm`,
+    );
+  }
 
-  const input = path.isAbsolute(opts.imagePath)
-    ? opts.imagePath
-    : path.join(process.cwd(), opts.imagePath);
+  const input = resolveInput(opts);
 
   const meta = await sharp(input).metadata();
   const srcW = meta.width || 1;
@@ -136,15 +166,20 @@ export async function generateRasterTwoPassPdfs(opts: RasterTwoPassOptions) {
   async function buildPass(
     oriented: { png: Buffer; feedMm: number; acrossMm: number },
   ): Promise<Uint8Array> {
+    if (oriented.feedMm > pageHeightMm + 0.05) {
+      throw new Error(
+        `Half length ${oriented.feedMm.toFixed(1)} mm exceeds page height ${pageHeightMm} mm`,
+      );
+    }
     const doc = await PDFDocument.create();
-    const page = doc.addPage([mmToPt(LEGAL_WIDTH_MM), mmToPt(LEGAL_HEIGHT_MM)]);
+    const page = doc.addPage([mmToPt(pageWidthMm), mmToPt(pageHeightMm)]);
     const img = await doc.embedPng(oriented.png);
 
-    const pageW = mmToPt(LEGAL_WIDTH_MM);
-    const pageH = mmToPt(LEGAL_HEIGHT_MM);
-    // Across feed: centre the artwork height band on the Legal short side.
+    const pageW = mmToPt(pageWidthMm);
+    const pageH = mmToPt(pageHeightMm);
+    // Across feed: centre the artwork height band on the short side.
     // Oriented image width = across (art height), height = feed length.
-    const drawAcross = mmToPt(CARD_HEIGHT_MM);
+    const drawAcross = mmToPt(Math.min(CARD_HEIGHT_MM, pageWidthMm));
     const drawFeed = mmToPt(oriented.feedMm);
     const padX = (pageW - drawAcross) / 2;
     // Letterbox art within 210 mm if artHmm < 210
@@ -179,10 +214,12 @@ export async function generateRasterTwoPassPdfs(opts: RasterTwoPassOptions) {
       leftWmm: swap ? rightWmm : leftWmm,
       rightWmm: swap ? leftWmm : rightWmm,
       swapHalves: swap,
+      pageWidthMm,
+      pageHeightMm,
       noteEn:
-        "Raster Canva art split for two Legal passes. Centre gap omitted from both crops. Physical join still needs a real Brother test at 100% scale.",
+        "Canva art split into two 210×355 mm passes for a 600×210 mm sheet. Centre gap omitted from both crops. Print at 100% scale; flip 180° same face for pass 2.",
       noteVi:
-        "Ảnh Canva tách hai lượt Legal. Khe giữa bị bỏ khỏi cả hai crop. Cần in thử Brother tỷ lệ 100%.",
+        "Ảnh Canva tách hai lượt 210×355 mm cho tờ 600×210 mm. Khe giữa bị bỏ khỏi cả hai crop. In tỷ lệ 100%; xoay 180° cùng mặt cho lượt 2.",
     },
   };
 }

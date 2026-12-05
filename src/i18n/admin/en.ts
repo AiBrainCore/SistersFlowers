@@ -615,8 +615,22 @@ export const en = {
   },
   cards: {
     title: "Long gift cards",
+    canvaTitle: "Canva → two print PDFs (recommended)",
+    canvaIntro:
+      "Export your full 600 × 210 mm card from Canva as PNG (ideally ≥300 DPI), upload here, and download two 210 × 355 mm PDFs. Print pass 1, dry, rotate the same sheet 180° (same face up), then pass 2.",
+    canvaChoose: "Canva PNG / JPG",
+    canvaGap: "Centre gap to omit (mm)",
+    canvaSwap: "Swap halves (if feed ends feel reversed)",
+    canvaGenerate: "Split & download both PDFs",
+    canvaGenerating: "Splitting…",
+    canvaDownloadPass1: "Re-download pass 1",
+    canvaDownloadPass2: "Re-download pass 2",
+    canvaHint:
+      "In the printer dialog pick custom paper 210 × 355 mm (or Legal ≤ 355.6 mm) and 100% scale — never “fit to page”.",
+    canvaFlip:
+      "One physical 210 × 600 mm sheet, two feeds: short edge first → flip 180° in plane → opposite short edge.",
     intro:
-      "Design a 600 × 210 mm card with a deliberate empty centre band, then download two Legal-size PDFs for two feed passes on one sheet (Brother rear tray). Stage 1: local PDF print at 100% scale — no remote RAW to the printer.",
+      "Optional web templates below (text-only). For studio Canva artwork use the upload box above.",
     stepTemplate: "Template",
     stepText: "Text",
     stepPreview: "Preview",

@@ -615,8 +615,22 @@ export const zh = {
   },
   cards: {
     title: "长贺卡",
+    canvaTitle: "Canva → 两份打印 PDF（推荐）",
+    canvaIntro:
+      "从 Canva 导出完整 600 × 210 mm 贺卡 PNG（建议 ≥300 DPI），上传到此处，下载两份 210 × 355 mm PDF。打印第 1 遍，晾干，将同一张纸平面旋转 180°（印刷面朝上），再打印第 2 遍。",
+    canvaChoose: "Canva PNG / JPG",
+    canvaGap: "省略的中缝宽度 (mm)",
+    canvaSwap: "对调两半（若进纸端感觉反了）",
+    canvaGenerate: "分割并下载两份 PDF",
+    canvaGenerating: "正在分割…",
+    canvaDownloadPass1: "重新下载第 1 遍",
+    canvaDownloadPass2: "重新下载第 2 遍",
+    canvaHint:
+      "打印对话框选择自定义纸张 210 × 355 mm（或 Legal ≤ 355.6 mm）并 100% 缩放 — 不要“适合页面”。",
+    canvaFlip:
+      "一张实体 210 × 600 mm 纸，两次进纸：短边先入 → 平面旋转 180° → 另一短边先入。",
     intro:
-      "设计一张带有刻意留白中带的 600 × 210 mm 贺卡，然后下载两份 Legal 尺寸 PDF，在一张纸上两次进纸（Brother 后托盘）。第 1 阶段：在办公室以 100% 比例打印本地 PDF — 不向打印机发送远程 RAW。",
+      "下方网页模板可选（仅文字）。工作室 Canva 图请用上方上传。",
     stepTemplate: "模板",
     stepText: "文字",
     stepPreview: "预览",
