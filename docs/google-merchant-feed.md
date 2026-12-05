@@ -32,12 +32,14 @@ Vietnam supports Free local listings. Manual inventory entry is **not** supporte
 
 ### Store codes (must match GBP)
 
-| Studio | `store_code` | Google Place ID |
-|--------|--------------|-----------------|
-| Da Nang | `SF-DANANG` | `ChIJR3OPOi4ZQjERSv5_hslH2oQ` |
-| Da Lat | `SF-DALAT` | `ChIJD3G8K7YTcTERRCQM8wSngQc` |
+| Studio | `store_code` | Google Place ID | Local feed |
+|--------|--------------|-----------------|------------|
+| Da Lat | `SF-DALAT` | `ChIJD3G8K7YTcTERRCQM8wSngQc` | **Active** (HKD / docs) |
+| Da Nang | `SF-DANANG` | `ChIJR3OPOi4ZQjERSv5_hslH2oQ` | **Off** — GBP suspended, missing docs |
 
-Set these exact codes on the linked Business Profile locations in Merchant Center.
+Only **active** stores are exported. Claiming local stock for a suspended Da Nang location is a common **Shopping misrepresentation** trigger. Re-enable `SF-DANANG` in `local-inventory.ts` only after GBP is verified.
+
+Set `SF-DALAT` on the linked Da Lat Business Profile in Merchant Center. Do **not** push Free local listings for Da Nang until docs are approved.
 
 ### Local inventory feed columns
 
@@ -47,11 +49,12 @@ Rows are built from each city’s primary feed items so IDs and city prices stay
 
 ### Merchant Center checklist
 
-1. Link both GBP locations; set store codes `SF-DANANG` / `SF-DALAT`
-2. Primary product data source → usage includes **local and online** (Free local listings on)
-3. Add supplemental data source → **Local product inventory** → scheduled fetch of the local inventory XML URL (daily or more often)
-4. Do **not** re-add `excluded_destination` for Free local listings
-5. Wait 24–48h for processing; fix “missing inventory” / store-code mismatch diagnostics
+1. Link **Da Lat** GBP only for local; set store code `SF-DALAT` (leave Da Nang out of local until unsuspended)
+2. Merchant business address / verification = HKD Da Lat (not Da Nang as HQ)
+3. Primary product data source → Free local listings on only if inventory feed is live for Da Lat
+4. Add supplemental **Local product inventory** → scheduled fetch of the local inventory XML (daily)
+5. Do **not** re-add `excluded_destination`; do **not** enable local for suspended Da Nang
+6. Wait 24–48h; fix store-code / missing-inventory diagnostics
 
 ## Names / Misrepresentation — interim (HKD → TNHH)
 
