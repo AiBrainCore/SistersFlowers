@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { locales } from "@/i18n/config";
+import { isLocale, locales, type Locale } from "@/i18n/config";
 import { listPublishedJournalPosts } from "@/lib/journal";
 import { PRODUCT_TYPES } from "@/lib/product-types";
 import { listPublishedProducts } from "@/lib/products";
@@ -11,6 +11,14 @@ import {
 
 /** Keep sitemap fresh for Search Console without full rebuild. */
 export const revalidate = 3600;
+
+/**
+ * One child sitemap per locale → lighter files for Googlebot / GSC.
+ * Root `/sitemap.xml` becomes a sitemap index automatically.
+ */
+export async function generateSitemaps() {
+  return locales.map((locale) => ({ id: locale }));
+}
 
 /**
  * Indexable marketing + catalog URLs only.
@@ -76,7 +84,13 @@ function absoluteImage(src: string | undefined | null) {
   return siteUrl(src.startsWith("/") ? src : `/${src}`);
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export default async function sitemap(props: {
+  id: Promise<string>;
+}): Promise<MetadataRoute.Sitemap> {
+  const id = await props.id;
+  if (!isLocale(id)) return [];
+  const locale = id as Locale;
+
   const [products, posts, upcomingWorkshops, archiveWorkshops] =
     await Promise.all([
       listPublishedProducts(),
@@ -88,77 +102,74 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const pages: MetadataRoute.Sitemap = [];
 
-  for (const locale of locales) {
-    for (const item of staticPaths) {
-      pages.push(
-        entry({
-          locale,
-          pathWithoutLocale: item.path,
-          lastModified: now,
-          changeFrequency: item.changeFrequency,
-          priority: item.priority,
-        }),
-      );
-    }
+  for (const item of staticPaths) {
+    pages.push(
+      entry({
+        locale,
+        pathWithoutLocale: item.path,
+        lastModified: now,
+        changeFrequency: item.changeFrequency,
+        priority: item.priority,
+      }),
+    );
+  }
 
-    // Product-type hubs (canonical shop page accepts ?type=).
-    for (const type of PRODUCT_TYPES) {
-      pages.push(
-        entry({
-          locale,
-          pathWithoutLocale: `/shop?type=${type.slug}`,
-          lastModified: now,
-          changeFrequency: "daily",
-          priority: 0.85,
-        }),
-      );
-    }
+  // Product-type hubs (canonical shop page accepts ?type=).
+  for (const type of PRODUCT_TYPES) {
+    pages.push(
+      entry({
+        locale,
+        pathWithoutLocale: `/shop?type=${type.slug}`,
+        lastModified: now,
+        changeFrequency: "daily",
+        priority: 0.85,
+      }),
+    );
+  }
 
-    for (const product of products) {
-      if (!product.slug || product.published === false) continue;
-      const image = absoluteImage(product.image);
-      const lastModified =
-        product.updatedAt || product.createdAt || now;
-      pages.push(
-        entry({
-          locale,
-          pathWithoutLocale: `/shop/${product.slug}`,
-          lastModified,
-          changeFrequency: "weekly",
-          priority: 0.8,
-          images: image ? [image] : undefined,
-        }),
-      );
-    }
+  for (const product of products) {
+    if (!product.slug || product.published === false) continue;
+    const image = absoluteImage(product.image);
+    const lastModified = product.updatedAt || product.createdAt || now;
+    pages.push(
+      entry({
+        locale,
+        pathWithoutLocale: `/shop/${product.slug}`,
+        lastModified,
+        changeFrequency: "weekly",
+        priority: 0.8,
+        images: image ? [image] : undefined,
+      }),
+    );
+  }
 
-    for (const post of posts) {
-      if (!post.slug) continue;
-      pages.push(
-        entry({
-          locale,
-          pathWithoutLocale: `/journal/${post.slug}`,
-          lastModified: post.updatedAt || now,
-          changeFrequency: "monthly",
-          priority: 0.65,
-        }),
-      );
-    }
+  for (const post of posts) {
+    if (!post.slug) continue;
+    pages.push(
+      entry({
+        locale,
+        pathWithoutLocale: `/journal/${post.slug}`,
+        lastModified: post.updatedAt || now,
+        changeFrequency: "monthly",
+        priority: 0.65,
+      }),
+    );
+  }
 
-    for (const workshop of workshops) {
-      if (!workshop.slug) continue;
-      pages.push(
-        entry({
-          locale,
-          pathWithoutLocale: `/workshops/${workshop.slug}`,
-          lastModified: workshop.updatedAt || workshop.publishedAt || now,
-          changeFrequency: "weekly",
-          priority: 0.7,
-          images: absoluteImage(workshop.coverImage)
-            ? [absoluteImage(workshop.coverImage)!]
-            : undefined,
-        }),
-      );
-    }
+  for (const workshop of workshops) {
+    if (!workshop.slug) continue;
+    pages.push(
+      entry({
+        locale,
+        pathWithoutLocale: `/workshops/${workshop.slug}`,
+        lastModified: workshop.updatedAt || workshop.publishedAt || now,
+        changeFrequency: "weekly",
+        priority: 0.7,
+        images: absoluteImage(workshop.coverImage)
+          ? [absoluteImage(workshop.coverImage)!]
+          : undefined,
+      }),
+    );
   }
 
   return pages;
