@@ -11,6 +11,13 @@ export const CARD_HEIGHT_MM = 210;
 export const LEGAL_WIDTH_MM = 215.9;
 export const LEGAL_HEIGHT_MM = 355.6;
 
+/**
+ * Preferred Canva / studio custom sheet: across = card height (210),
+ * feed length capped at 355 mm so the driver accepts the job without shrink.
+ */
+export const CANVA_SHEET_WIDTH_MM = CARD_HEIGHT_MM;
+export const CANVA_SHEET_HEIGHT_MM = 355;
+
 export const MM_TO_PT = 72 / 25.4;
 
 export function mmToPt(mm: number) {

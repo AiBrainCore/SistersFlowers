@@ -572,7 +572,30 @@ export const ko = {
   },
   cards: {
     title: "긴 선물 카드",
-    intro: "의도적으로 비운 중앙 띠가 있는 600 × 210 mm 카드를 디자인한 뒤, 한 장에 두 번 급지하는 Legal 크기 PDF 두 개를 다운로드하세요(Brother 후면 트레이). 1단계: 사무실에서 PDF를 100% 배율로 인쇄 — 프린터로 원격 RAW 전송 없음.",
+    canvaTitle: "Canva 인쇄 (두 가지)",
+    canvaIntro:
+      "Canva에서 PNG보내기(≥300 DPI), 업로드 후 Brother 인쇄 방식을 고르세요.",
+    canvaChoose: "Canva PNG / JPG",
+    canvaMode: "인쇄 방식",
+    canvaModeSingle: "1) 한 번 — 210 × 355 mm (프린터 최대)",
+    canvaModeSingleHelp:
+      "PDF 한 장, 급지 한 번. 프린터 최대 길이에 맞춤. 600 mm Canva는 축소됩니다.",
+    canvaModeTwo: "2) 두 번 — 전체 210 × 600 mm (면 뒤집기)",
+    canvaModeTwoHelp:
+      "PDF 두 장. 210 × 600 mm 용지에 1패스 → 건조 → 같은 면 180° → 2패스. 실측 크기.",
+    canvaGap: "생략할 중앙 틈 (mm)",
+    canvaSwap: "반쪽 바꾸기 (급지 끝이 반대로 느껴질 때)",
+    canvaGenerate: "PDF 만들기",
+    canvaGenerating: "생성 중…",
+    canvaDownloadPass1: "패스 1 다시 다운로드",
+    canvaDownloadPass2: "패스 2 다시 다운로드",
+    canvaDownloadSingle: "단일 PDF 다시 다운로드",
+    canvaHint:
+      "인쇄 대화상자: 용지 210 × 355 mm(또는 ≤ 355.6 mm), 100% 배율 — “페이지에 맞춤” 금지.",
+    canvaFlip:
+      "방식 2만: 용지 210 × 600 mm, 급지 두 번 — 짧은 변 → 같은 면 180° → 반대 짧은 변.",
+    intro:
+      "아래 웹 템플릿은 선택 사항(텍스트만)입니다. 스튜디오 Canva 아트는 위 업로드를 사용하세요.",
     stepTemplate: "템플릿",
     stepText: "텍스트",
     stepPreview: "미리보기",

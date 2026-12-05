@@ -20,15 +20,20 @@ Printing uses **two Legal-sized PDFs** (≤ 215.9 × 355.6 mm), not one 600 mm p
 - Calibration PDFs + mm offsets per printer/host  
 - **No** cloud → printer RAW:9100
 
-## Canva raster split
+## Canva print — two variants (recommended)
 
-Full Canva PNG (exact artwork) can be split into two Legal passes:
+**Admin UI:** `/admin/cards` → **Canva print (two variants)**
+
+1. **Single pass — 210 × 355 mm** (printer max): one PDF, one feed. A full 600 mm Canva design is **scaled down** to fit.
+2. **Two passes — full 210 × 600 mm**: upload → **pass1 + pass2** (each page 210 × 355). One physical **210 × 600 mm** sheet, two feeds, 180° same-face turn — **real size**, no shrink.
+
+CLI sample (dev):
 
 ```bash
 npm run cards:export-canva-sample
 ```
 
-Uses `public/cards/jobs/nha-com-full.png` → `/opt/cursor/artifacts/nha-com-pass{1,2}-gap1mm.pdf` (also gap0 and swapped variants). Gap may be **0 or 1 mm**; near-seamless joins need a physical Brother test — continuous frames/text will still be cut at the split.
+Uses `public/cards/jobs/nha-com-full.png`. Gap may be **0 or 1 mm**; near-seamless joins need a physical Brother test — continuous frames/text will still be cut at the split.
 
 ## Physical verification still required
 

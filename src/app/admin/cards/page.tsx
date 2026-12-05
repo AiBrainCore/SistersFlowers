@@ -1,4 +1,5 @@
 import { AdminShell } from "@/app/admin/_shell";
+import { CanvaCardUpload } from "@/components/admin/canva-card-upload";
 import { CardsWizard } from "@/components/admin/cards-wizard";
 import { getCardCalibration } from "@/lib/cards/calibration";
 import { getAdminT } from "@/lib/admin-locale";
@@ -10,6 +11,27 @@ export default async function AdminCardsPage() {
 
   return (
     <AdminShell title={c.title}>
+      <CanvaCardUpload
+        labels={{
+          canvaTitle: c.canvaTitle,
+          canvaIntro: c.canvaIntro,
+          canvaChoose: c.canvaChoose,
+          canvaMode: c.canvaMode,
+          canvaModeSingle: c.canvaModeSingle,
+          canvaModeSingleHelp: c.canvaModeSingleHelp,
+          canvaModeTwo: c.canvaModeTwo,
+          canvaModeTwoHelp: c.canvaModeTwoHelp,
+          canvaGap: c.canvaGap,
+          canvaSwap: c.canvaSwap,
+          canvaGenerate: c.canvaGenerate,
+          canvaGenerating: c.canvaGenerating,
+          canvaDownloadPass1: c.canvaDownloadPass1,
+          canvaDownloadPass2: c.canvaDownloadPass2,
+          canvaDownloadSingle: c.canvaDownloadSingle,
+          canvaHint: c.canvaHint,
+          canvaFlip: c.canvaFlip,
+        }}
+      />
       <p style={{ maxWidth: 720, color: "#5c574f", lineHeight: 1.6 }}>
         {c.intro}
       </p>

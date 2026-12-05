@@ -615,8 +615,30 @@ export const en = {
   },
   cards: {
     title: "Long gift cards",
+    canvaTitle: "Canva print (two variants)",
+    canvaIntro:
+      "Export from Canva as PNG (≥300 DPI), upload, then choose how to print on the Brother.",
+    canvaChoose: "Canva PNG / JPG",
+    canvaMode: "Print variant",
+    canvaModeSingle: "1) Single pass — 210 × 355 mm (printer max)",
+    canvaModeSingleHelp:
+      "One PDF, one feed. Fits the printer’s max length. A full 600 mm Canva design is scaled down to fit.",
+    canvaModeTwo: "2) Two passes — full 210 × 600 mm (flip sides)",
+    canvaModeTwoHelp:
+      "Two PDFs. Print pass 1 on a 210 × 600 mm sheet, dry, rotate 180° same face, then pass 2 — real size, no shrink.",
+    canvaGap: "Centre gap to omit (mm)",
+    canvaSwap: "Swap halves (if feed ends feel reversed)",
+    canvaGenerate: "Generate PDF(s)",
+    canvaGenerating: "Generating…",
+    canvaDownloadPass1: "Re-download pass 1",
+    canvaDownloadPass2: "Re-download pass 2",
+    canvaDownloadSingle: "Re-download single PDF",
+    canvaHint:
+      "Printer dialog: custom 210 × 355 mm (or ≤ 355.6 mm) and 100% scale — never “fit to page”.",
+    canvaFlip:
+      "Variant 2 only: one 210 × 600 mm sheet, two feeds — short edge → 180° same face → opposite short edge.",
     intro:
-      "Design a 600 × 210 mm card with a deliberate empty centre band, then download two Legal-size PDFs for two feed passes on one sheet (Brother rear tray). Stage 1: local PDF print at 100% scale — no remote RAW to the printer.",
+      "Optional web templates below (text-only). For studio Canva artwork use the upload box above.",
     stepTemplate: "Template",
     stepText: "Text",
     stepPreview: "Preview",

@@ -615,8 +615,30 @@ export const zh = {
   },
   cards: {
     title: "长贺卡",
+    canvaTitle: "Canva 打印（两种方式）",
+    canvaIntro:
+      "从 Canva 导出 PNG（≥300 DPI），上传后选择 Brother 打印方式。",
+    canvaChoose: "Canva PNG / JPG",
+    canvaMode: "打印方式",
+    canvaModeSingle: "1) 单次 — 210 × 355 mm（打印机最大）",
+    canvaModeSingleHelp:
+      "一份 PDF，一次进纸。适合打印机最大长度。完整 600 mm Canva 会缩小以放入。",
+    canvaModeTwo: "2) 两次 — 完整 210 × 600 mm（翻面）",
+    canvaModeTwoHelp:
+      "两份 PDF。在 210 × 600 mm 纸上打第 1 遍 → 晾干 → 同面旋转 180° → 第 2 遍。真实尺寸。",
+    canvaGap: "省略的中缝宽度 (mm)",
+    canvaSwap: "对调两半（若进纸端感觉反了）",
+    canvaGenerate: "生成 PDF",
+    canvaGenerating: "正在生成…",
+    canvaDownloadPass1: "重新下载第 1 遍",
+    canvaDownloadPass2: "重新下载第 2 遍",
+    canvaDownloadSingle: "重新下载单次 PDF",
+    canvaHint:
+      "打印对话框：纸张 210 × 355 mm（或 ≤ 355.6 mm），100% 缩放 — 不要“适合页面”。",
+    canvaFlip:
+      "仅方式 2：一张 210 × 600 mm 纸，两次进纸 — 短边 → 同面 180° → 另一短边。",
     intro:
-      "设计一张带有刻意留白中带的 600 × 210 mm 贺卡，然后下载两份 Legal 尺寸 PDF，在一张纸上两次进纸（Brother 后托盘）。第 1 阶段：在办公室以 100% 比例打印本地 PDF — 不向打印机发送远程 RAW。",
+      "下方网页模板可选（仅文字）。工作室 Canva 图请用上方上传。",
     stepTemplate: "模板",
     stepText: "文字",
     stepPreview: "预览",
