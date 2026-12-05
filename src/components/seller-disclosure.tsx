@@ -20,8 +20,10 @@ export function SellerDisclosure({
   const seller = LEGAL_SELLER;
   const reg = seller.registration;
 
+  const useEn = locale === "en";
+
   return (
-    <div className={className}>
+    <div data-nosnippet className={className}>
       <p className="text-[11px] tracking-[0.16em] text-forest/80 uppercase">
         {t.kicker}
       </p>
@@ -48,7 +50,7 @@ export function SellerDisclosure({
                   {reg.number}
                   {reg.issuedOn ? ` · ${t.issuedOn} ${reg.issuedOn}` : ""}
                   {reg.issuedByEn || reg.issuedByVi
-                    ? ` · ${locale === "vi" ? reg.issuedByVi : reg.issuedByEn}`
+                    ? ` · ${useEn ? reg.issuedByEn : reg.issuedByVi}`
                     : ""}
                 </dd>
               </div>
@@ -77,10 +79,10 @@ export function SellerDisclosure({
             {seller.studios.map((studio) => (
               <li key={studio.slug}>
                 <span className="font-medium text-forest">
-                  {locale === "vi" ? studio.nameVi : studio.nameEn}
+                  {useEn ? studio.nameEn : studio.nameVi}
                 </span>
                 <span className="mt-0.5 block text-xs text-forest/75 sm:text-sm">
-                  {locale === "vi" ? studio.addressVi : studio.addressEn}
+                  {useEn ? studio.addressEn : studio.addressVi}
                 </span>
               </li>
             ))}
@@ -96,9 +98,7 @@ export function SellerDisclosure({
               <img
                 src={seller.moitBadge.imageSrc}
                 alt={
-                  locale === "vi"
-                    ? seller.moitBadge.altVi
-                    : seller.moitBadge.altEn
+                  useEn ? seller.moitBadge.altEn : seller.moitBadge.altVi
                 }
                 width={150}
                 height={50}

@@ -82,9 +82,13 @@ export const LEGAL_SELLER: LegalSeller = {
 };
 
 export function sellerLegalName(locale: string) {
-  return locale === "vi" ? LEGAL_SELLER.legalNameVi : LEGAL_SELLER.legalNameEn;
+  // EN gets the English gloss; VI + RU/KO/ZH use the official registry name
+  // so Chinese/Korean SERPs don't mix "Household business…" into local copy.
+  if (locale === "en") return LEGAL_SELLER.legalNameEn;
+  return LEGAL_SELLER.legalNameVi;
 }
 
 export function sellerAddress(locale: string) {
-  return locale === "vi" ? LEGAL_SELLER.addressVi : LEGAL_SELLER.addressEn;
+  if (locale === "en") return LEGAL_SELLER.addressEn;
+  return LEGAL_SELLER.addressVi;
 }

@@ -1,10 +1,21 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Be_Vietnam_Pro, Source_Serif_4 } from "next/font/google";
 import {
   GoogleTagManagerBody,
   GoogleTagManagerHead,
 } from "@/components/google-tag-manager";
+import { resolveHtmlLangFromHeaders } from "@/lib/html-lang";
 import "./globals.css";
+
+/** SSR `<html lang>` from middleware — crawlers never run LocaleHtmlLang. */
+async function resolveHtmlLang(): Promise<string> {
+  const h = await headers();
+  return resolveHtmlLangFromHeaders({
+    localeHeader: h.get("x-locale"),
+    pathnameHeader: h.get("x-pathname"),
+  });
+}
 
 const sans = Be_Vietnam_Pro({
   variable: "--font-sans",
@@ -49,10 +60,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const htmlLang = await resolveHtmlLang();
   return (
     <html
-      lang="vi"
+      lang={htmlLang}
+      suppressHydrationWarning
       className={`${sans.variable} ${serif.variable} h-full antialiased`}
     >
       <head>

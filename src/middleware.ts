@@ -129,6 +129,8 @@ export async function middleware(request: NextRequest) {
     // Keep preference in sync when browsing a locale URL directly.
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-pathname", pathname);
+    // Root layout reads this for SSR `<html lang>` (Googlebot ignores client fixes).
+    requestHeaders.set("x-locale", pathLocale);
     // Footer / SEO city links: /shop?city=danang switches the active studio.
     const cityQuery = request.nextUrl.searchParams
       .get("city")
