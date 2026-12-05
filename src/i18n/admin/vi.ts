@@ -616,20 +616,28 @@ export const vi = {
   },
   cards: {
     title: "Thiệp dài",
-    canvaTitle: "Canva → hai PDF in (khuyến nghị)",
+    canvaTitle: "In Canva (hai cách)",
     canvaIntro:
-      "Xuất thiệp đủ 600 × 210 mm từ Canva dạng PNG (nên ≥300 DPI), tải lên đây, rồi tải hai PDF 210 × 355 mm. In lượt 1, để khô, xoay cùng tờ 180° (cùng mặt in), rồi lượt 2.",
+      "Xuất PNG từ Canva (≥300 DPI), tải lên, rồi chọn cách in trên Brother.",
     canvaChoose: "File Canva PNG / JPG",
+    canvaMode: "Cách in",
+    canvaModeSingle: "1) Một lần — 210 × 355 mm (max máy in)",
+    canvaModeSingleHelp:
+      "Một PDF, một lần đút. Vừa độ dài tối đa máy in. Thiết kế Canva 600 mm sẽ bị thu nhỏ cho vừa.",
+    canvaModeTwo: "2) Hai lần — đủ 210 × 600 mm (xoay mặt)",
+    canvaModeTwoHelp:
+      "Hai PDF. In lượt 1 trên tờ 210 × 600 mm, để khô, xoay 180° cùng mặt, rồi lượt 2 — đúng khổ, không thu nhỏ.",
     canvaGap: "Khe giữa bỏ qua (mm)",
     canvaSwap: "Đổi hai nửa (nếu đầu giấy bị ngược)",
-    canvaGenerate: "Tách & tải cả hai PDF",
-    canvaGenerating: "Đang tách…",
+    canvaGenerate: "Tạo PDF",
+    canvaGenerating: "Đang tạo…",
     canvaDownloadPass1: "Tải lại lượt 1",
     canvaDownloadPass2: "Tải lại lượt 2",
+    canvaDownloadSingle: "Tải lại PDF một lần",
     canvaHint:
-      "Trong hộp thoại in chọn giấy tùy chỉnh 210 × 355 mm (hoặc Legal ≤ 355,6 mm) và tỷ lệ 100% — không “vừa trang”.",
+      "Hộp thoại in: giấy 210 × 355 mm (hoặc ≤ 355,6 mm) và tỷ lệ 100% — không “vừa trang”.",
     canvaFlip:
-      "Một tờ thật 210 × 600 mm, hai lần đút: cạnh ngắn trước → xoay 180° trên mặt phẳng → cạnh ngắn đối diện.",
+      "Chỉ cách 2: một tờ 210 × 600 mm, hai lần đút — cạnh ngắn → xoay 180° cùng mặt → cạnh ngắn đối diện.",
     intro:
       "Mẫu web bên dưới là tuỳ chọn (chỉ chữ). Artwork Canva studio dùng ô tải lên phía trên.",
     stepTemplate: "Mẫu",

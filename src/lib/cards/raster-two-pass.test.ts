@@ -9,7 +9,10 @@ import {
   LEGAL_HEIGHT_MM,
   LEGAL_WIDTH_MM,
 } from "@/lib/cards/geometry";
-import { generateRasterTwoPassPdfs } from "@/lib/cards/raster-two-pass";
+import {
+  generateRasterSinglePassPdf,
+  generateRasterTwoPassPdfs,
+} from "@/lib/cards/raster-two-pass";
 
 describe("raster Canva two-pass", () => {
   it("splits the sample PNG into 210×355 mm pages with 1 mm gap", async () => {
@@ -52,5 +55,24 @@ describe("raster Canva two-pass", () => {
     const k = 25.4 / 72;
     assert.ok(Math.abs(width * k - LEGAL_WIDTH_MM) < 0.5);
     assert.ok(Math.abs(height * k - LEGAL_HEIGHT_MM) < 0.5);
+  });
+
+  it("builds a single 210×355 mm page scaled to fit", async () => {
+    const imagePath = path.join(
+      process.cwd(),
+      "public/cards/jobs/nha-com-full.png",
+    );
+    const { pdf, meta } = await generateRasterSinglePassPdf({
+      imagePath,
+      dpi: 100,
+    });
+    assert.equal(meta.mode, "single355");
+    assert.ok(meta.drawFeedMm <= CANVA_SHEET_HEIGHT_MM + 0.05);
+    assert.ok(meta.drawAcrossMm <= CANVA_SHEET_WIDTH_MM + 0.05);
+    const doc = await PDFDocument.load(pdf);
+    const { width, height } = doc.getPage(0).getSize();
+    const k = 25.4 / 72;
+    assert.ok(Math.abs(width * k - CANVA_SHEET_WIDTH_MM) < 0.5);
+    assert.ok(Math.abs(height * k - CANVA_SHEET_HEIGHT_MM) < 0.5);
   });
 });

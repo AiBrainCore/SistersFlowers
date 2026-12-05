@@ -4,7 +4,10 @@ import {
   CANVA_SHEET_HEIGHT_MM,
   CANVA_SHEET_WIDTH_MM,
 } from "@/lib/cards/geometry";
-import { generateRasterTwoPassPdfs } from "@/lib/cards/raster-two-pass";
+import {
+  generateRasterSinglePassPdf,
+  generateRasterTwoPassPdfs,
+} from "@/lib/cards/raster-two-pass";
 
 export const runtime = "nodejs";
 
@@ -45,6 +48,8 @@ export async function POST(request: Request) {
       );
     }
 
+    const modeRaw = String(form.get("mode") || "two600").toLowerCase();
+    const mode = modeRaw === "single355" ? "single355" : "two600";
     const gapRaw = Number(form.get("gapWidthMm"));
     const gapWidthMm = Number.isFinite(gapRaw) ? gapRaw : 1;
     const swapHalves = String(form.get("swapHalves") || "") === "1";
@@ -52,6 +57,33 @@ export async function POST(request: Request) {
     const dpi = Number.isFinite(dpiRaw) && dpiRaw >= 72 ? dpiRaw : 300;
 
     const imageBuffer = Buffer.from(await file.arrayBuffer());
+    const base =
+      file.name
+        .replace(/\.[^.]+$/, "")
+        .replace(/[^a-zA-Z0-9_-]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 48) || "canva-card";
+
+    if (mode === "single355") {
+      const result = await generateRasterSinglePassPdf({
+        imageBuffer,
+        dpi,
+        pageWidthMm: CANVA_SHEET_WIDTH_MM,
+        pageHeightMm: CANVA_SHEET_HEIGHT_MM,
+      });
+      return NextResponse.json({
+        ok: true,
+        mode,
+        meta: result.meta,
+        files: {
+          single: {
+            filename: `${base}-single-210x355.pdf`,
+            base64: bytesToBase64(result.pdf),
+          },
+        },
+      });
+    }
+
     const result = await generateRasterTwoPassPdfs({
       imageBuffer,
       gapWidthMm,
@@ -61,15 +93,9 @@ export async function POST(request: Request) {
       pageHeightMm: CANVA_SHEET_HEIGHT_MM,
     });
 
-    const base =
-      file.name
-        .replace(/\.[^.]+$/, "")
-        .replace(/[^a-zA-Z0-9_-]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 48) || "canva-card";
-
     return NextResponse.json({
       ok: true,
+      mode,
       meta: result.meta,
       files: {
         pass1: {

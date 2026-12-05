@@ -20,10 +20,12 @@ Printing uses **two Legal-sized PDFs** (≤ 215.9 × 355.6 mm), not one 600 mm p
 - Calibration PDFs + mm offsets per printer/host  
 - **No** cloud → printer RAW:9100
 
-## Canva raster split (recommended)
+## Canva print — two variants (recommended)
 
-**Admin UI:** `/admin/cards` → **Canva → two print PDFs**  
-Upload a full **600 × 210 mm** Canva PNG/JPG → download **pass1 + pass2** as **210 × 355 mm** PDFs (fits Brother custom ≤ ~355.6 mm). One physical **210 × 600 mm** sheet, two feeds, 180° same-face turn between passes.
+**Admin UI:** `/admin/cards` → **Canva print (two variants)**
+
+1. **Single pass — 210 × 355 mm** (printer max): one PDF, one feed. A full 600 mm Canva design is **scaled down** to fit.
+2. **Two passes — full 210 × 600 mm**: upload → **pass1 + pass2** (each page 210 × 355). One physical **210 × 600 mm** sheet, two feeds, 180° same-face turn — **real size**, no shrink.
 
 CLI sample (dev):
 

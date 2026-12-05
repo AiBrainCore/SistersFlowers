@@ -572,20 +572,28 @@ export const ko = {
   },
   cards: {
     title: "긴 선물 카드",
-    canvaTitle: "Canva → 인쇄 PDF 두 장 (권장)",
+    canvaTitle: "Canva 인쇄 (두 가지)",
     canvaIntro:
-      "Canva에서 600 × 210 mm 전체 카드를 PNG로보내기(가능하면 ≥300 DPI)한 뒤 여기에 업로드하면 210 × 355 mm PDF 두 장을 받습니다. 1패스 인쇄 → 건조 → 같은 면을 위로 180° 회전 → 2패스.",
+      "Canva에서 PNG보내기(≥300 DPI), 업로드 후 Brother 인쇄 방식을 고르세요.",
     canvaChoose: "Canva PNG / JPG",
+    canvaMode: "인쇄 방식",
+    canvaModeSingle: "1) 한 번 — 210 × 355 mm (프린터 최대)",
+    canvaModeSingleHelp:
+      "PDF 한 장, 급지 한 번. 프린터 최대 길이에 맞춤. 600 mm Canva는 축소됩니다.",
+    canvaModeTwo: "2) 두 번 — 전체 210 × 600 mm (면 뒤집기)",
+    canvaModeTwoHelp:
+      "PDF 두 장. 210 × 600 mm 용지에 1패스 → 건조 → 같은 면 180° → 2패스. 실측 크기.",
     canvaGap: "생략할 중앙 틈 (mm)",
     canvaSwap: "반쪽 바꾸기 (급지 끝이 반대로 느껴질 때)",
-    canvaGenerate: "분할 후 PDF 두 장 다운로드",
-    canvaGenerating: "분할 중…",
+    canvaGenerate: "PDF 만들기",
+    canvaGenerating: "생성 중…",
     canvaDownloadPass1: "패스 1 다시 다운로드",
     canvaDownloadPass2: "패스 2 다시 다운로드",
+    canvaDownloadSingle: "단일 PDF 다시 다운로드",
     canvaHint:
-      "인쇄 대화상자에서 사용자 지정 용지 210 × 355 mm(또는 Legal ≤ 355.6 mm)와 100% 배율을 선택하세요 — “페이지에 맞춤” 금지.",
+      "인쇄 대화상자: 용지 210 × 355 mm(또는 ≤ 355.6 mm), 100% 배율 — “페이지에 맞춤” 금지.",
     canvaFlip:
-      "실제 용지 210 × 600 mm 한 장, 급지 두 번: 짧은 변 먼저 → 평면에서 180° 회전 → 반대쪽 짧은 변.",
+      "방식 2만: 용지 210 × 600 mm, 급지 두 번 — 짧은 변 → 같은 면 180° → 반대 짧은 변.",
     intro:
       "아래 웹 템플릿은 선택 사항(텍스트만)입니다. 스튜디오 Canva 아트는 위 업로드를 사용하세요.",
     stepTemplate: "템플릿",

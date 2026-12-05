@@ -615,20 +615,28 @@ export const en = {
   },
   cards: {
     title: "Long gift cards",
-    canvaTitle: "Canva → two print PDFs (recommended)",
+    canvaTitle: "Canva print (two variants)",
     canvaIntro:
-      "Export your full 600 × 210 mm card from Canva as PNG (ideally ≥300 DPI), upload here, and download two 210 × 355 mm PDFs. Print pass 1, dry, rotate the same sheet 180° (same face up), then pass 2.",
+      "Export from Canva as PNG (≥300 DPI), upload, then choose how to print on the Brother.",
     canvaChoose: "Canva PNG / JPG",
+    canvaMode: "Print variant",
+    canvaModeSingle: "1) Single pass — 210 × 355 mm (printer max)",
+    canvaModeSingleHelp:
+      "One PDF, one feed. Fits the printer’s max length. A full 600 mm Canva design is scaled down to fit.",
+    canvaModeTwo: "2) Two passes — full 210 × 600 mm (flip sides)",
+    canvaModeTwoHelp:
+      "Two PDFs. Print pass 1 on a 210 × 600 mm sheet, dry, rotate 180° same face, then pass 2 — real size, no shrink.",
     canvaGap: "Centre gap to omit (mm)",
     canvaSwap: "Swap halves (if feed ends feel reversed)",
-    canvaGenerate: "Split & download both PDFs",
-    canvaGenerating: "Splitting…",
+    canvaGenerate: "Generate PDF(s)",
+    canvaGenerating: "Generating…",
     canvaDownloadPass1: "Re-download pass 1",
     canvaDownloadPass2: "Re-download pass 2",
+    canvaDownloadSingle: "Re-download single PDF",
     canvaHint:
-      "In the printer dialog pick custom paper 210 × 355 mm (or Legal ≤ 355.6 mm) and 100% scale — never “fit to page”.",
+      "Printer dialog: custom 210 × 355 mm (or ≤ 355.6 mm) and 100% scale — never “fit to page”.",
     canvaFlip:
-      "One physical 210 × 600 mm sheet, two feeds: short edge first → flip 180° in plane → opposite short edge.",
+      "Variant 2 only: one 210 × 600 mm sheet, two feeds — short edge → 180° same face → opposite short edge.",
     intro:
       "Optional web templates below (text-only). For studio Canva artwork use the upload box above.",
     stepTemplate: "Template",

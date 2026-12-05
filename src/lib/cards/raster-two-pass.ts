@@ -238,6 +238,100 @@ export async function writeRasterTwoPassFiles(
   return { ...result, paths: { pass1: p1, pass2: p2 } };
 }
 
+export type RasterSinglePassOptions = {
+  imagePath?: string;
+  imageBuffer?: Buffer;
+  dpi?: number;
+  pageWidthMm?: number;
+  pageHeightMm?: number;
+};
+
+/**
+ * Variant 1 — one print at printer max (default 210 × 355 mm).
+ * Entire Canva artwork is scaled to fit on a single page (contain).
+ * A true 600 mm design will shrink to ≤ 355 mm feed; use two-pass for full size.
+ */
+export async function generateRasterSinglePassPdf(
+  opts: RasterSinglePassOptions,
+) {
+  const dpi = opts.dpi ?? 300;
+  const pageWidthMm = opts.pageWidthMm ?? CANVA_SHEET_WIDTH_MM;
+  const pageHeightMm = opts.pageHeightMm ?? CANVA_SHEET_HEIGHT_MM;
+  if (pageHeightMm > LEGAL_HEIGHT_MM + 0.05) {
+    throw new Error(
+      `pageHeightMm ${pageHeightMm} exceeds Brother max ${LEGAL_HEIGHT_MM} mm`,
+    );
+  }
+
+  const input = resolveInput(opts);
+  const meta = await sharp(input).metadata();
+  const srcW = meta.width || 1;
+  const srcH = meta.height || 1;
+
+  // Landscape Canva: width = card length, height = card short side.
+  // Place length along feed (page height ≤ 355), short side across (page width 210).
+  const aspect = srcW / srcH; // length / height
+  let drawFeedMm = pageHeightMm;
+  let drawAcrossMm = drawFeedMm / aspect;
+  if (drawAcrossMm > pageWidthMm) {
+    drawAcrossMm = pageWidthMm;
+    drawFeedMm = drawAcrossMm * aspect;
+  }
+  if (drawFeedMm > pageHeightMm + 0.05) {
+    throw new Error("Artwork does not fit on a single 210×355 mm page");
+  }
+
+  const outFeedPx = Math.max(1, Math.round((drawFeedMm / 25.4) * dpi));
+  const outAcrossPx = Math.max(1, Math.round((drawAcrossMm / 25.4) * dpi));
+
+  // Resize as landscape (feed × across), then CCW so left edge leads at top.
+  const png = await sharp(input)
+    .resize(outFeedPx, outAcrossPx, { fit: "fill" })
+    .rotate(-90)
+    .png()
+    .toBuffer();
+
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([mmToPt(pageWidthMm), mmToPt(pageHeightMm)]);
+  const img = await doc.embedPng(png);
+  const pageW = mmToPt(pageWidthMm);
+  const pageH = mmToPt(pageHeightMm);
+  const w = mmToPt(drawAcrossMm);
+  const h = mmToPt(drawFeedMm);
+  const padX = (pageW - w) / 2;
+  const padYTop = (pageH - h) / 2;
+
+  page.drawImage(img, {
+    x: padX,
+    y: pageH - padYTop - h,
+    width: w,
+    height: h,
+    rotate: degrees(0),
+  });
+
+  const pdf = await doc.save();
+  /** vs nominal 600 mm card length when the PNG is a full long card. */
+  const scaleVs600 = drawFeedMm / CARD_WIDTH_MM;
+
+  return {
+    pdf,
+    meta: {
+      mode: "single355" as const,
+      srcW,
+      srcH,
+      pageWidthMm,
+      pageHeightMm,
+      drawAcrossMm,
+      drawFeedMm,
+      scaleVs600,
+      noteEn:
+        "Variant 1: one print at 210×355 mm (printer max). Full 600 mm Canva art is scaled down to fit. For real-size 210×600 mm choose variant 2 (two-pass flip).",
+      noteVi:
+        "Cách 1: in một lần 210×355 mm (max máy in). Ảnh Canva 600 mm bị thu nhỏ cho vừa. Muốn đúng khổ 210×600 mm chọn cách 2 (hai lượt xoay).",
+    },
+  };
+}
+
 /** Convenience for scripts that only have a buffer path. */
 export async function readPngBytes(filePath: string) {
   return readFile(filePath);
