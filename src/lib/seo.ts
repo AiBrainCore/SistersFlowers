@@ -180,11 +180,13 @@ export function productJsonLd(input: {
 }) {
   const ratingCount = input.ratingCount ?? 0;
   const ratingAverage = input.ratingAverage;
+  const name = input.name.trim();
+  const description = input.description.trim() || name;
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: input.name,
-    description: input.description,
+    name,
+    description,
     inLanguage: localeHtmlLang[input.locale],
     image: [siteUrl(input.image)],
     offers: {
@@ -412,24 +414,28 @@ export function homepageProductListJsonLd(
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Featured bouquets",
-    itemListElement: products.map((product, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "Product",
-        name: product.name,
-        description: product.description,
-        image: [siteUrl(product.image)],
-        url: siteUrl(`/${locale}/shop/${product.slug}`),
-        offers: {
-          "@type": "Offer",
-          priceCurrency: "VND",
-          price: product.price,
-          availability: "https://schema.org/InStock",
+    itemListElement: products.map((product, index) => {
+      const name = product.name.trim();
+      const description = product.description.trim() || name;
+      return {
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Product",
+          name,
+          description,
+          image: [siteUrl(product.image)],
           url: siteUrl(`/${locale}/shop/${product.slug}`),
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "VND",
+            price: product.price,
+            availability: "https://schema.org/InStock",
+            url: siteUrl(`/${locale}/shop/${product.slug}`),
+          },
         },
-      },
-    })),
+      };
+    }),
   };
 }
 
