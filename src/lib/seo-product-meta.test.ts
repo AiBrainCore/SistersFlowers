@@ -3,9 +3,11 @@ import { describe, it } from "node:test";
 import {
   buildProductMetaDescription,
   homepageProductListJsonLd,
+  productBrandJsonLd,
   productJsonLd,
   productOfferJsonLd,
 } from "@/lib/seo";
+import { BRAND } from "@/lib/brand";
 import { defaultDeliveryConfig } from "@/lib/delivery";
 
 describe("buildProductMetaDescription", () => {
@@ -86,5 +88,37 @@ describe("productOfferJsonLd shippingDetails", () => {
       item?.offers?.shippingDetails?.shippingRate?.currency,
       "VND",
     );
+  });
+});
+
+describe("product brand identifier", () => {
+  it("uses Sisters Flowers brand — no fake GTIN for handmade bouquets", () => {
+    assert.deepEqual(productBrandJsonLd(), {
+      "@type": "Brand",
+      name: BRAND.name,
+    });
+    const pdp = productJsonLd({
+      locale: "vi",
+      name: "Bó hoa hồng pastel",
+      description: "Bó hoa hồng pastel",
+      image: "/x.jpg",
+      price: 450000,
+      url: "https://sistersflowers.vn/vi/shop/x",
+      sku: "SF-0018",
+    });
+    assert.equal(pdp.brand.name, "Sisters Flowers");
+    assert.equal(pdp.sku, "SF-0018");
+    assert.equal("gtin" in pdp, false);
+
+    const home = homepageProductListJsonLd("en", [
+      {
+        name: "Pastel Rose Bouquet",
+        description: "Pastel Rose Bouquet",
+        image: "/x.jpg",
+        price: 400000,
+        slug: "bouquet-x",
+      },
+    ]);
+    assert.equal(home.itemListElement[0]?.item?.brand?.name, BRAND.name);
   });
 });

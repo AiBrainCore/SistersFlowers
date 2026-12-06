@@ -217,6 +217,14 @@ export function productOfferJsonLd(price: number, url: string) {
   };
 }
 
+/** Handmade florist goods have no GTIN — brand satisfies GSC global identifier. */
+export function productBrandJsonLd() {
+  return {
+    "@type": "Brand" as const,
+    name: BRAND.name,
+  };
+}
+
 export function productJsonLd(input: {
   locale: Locale;
   name: string;
@@ -224,6 +232,8 @@ export function productJsonLd(input: {
   image: string;
   price: number;
   url: string;
+  /** Studio SKU when present (not a GTIN). */
+  sku?: string | null;
   /** Only include when real guest star ratings exist (never invent). */
   ratingAverage?: number | null;
   ratingCount?: number | null;
@@ -232,11 +242,14 @@ export function productJsonLd(input: {
   const ratingAverage = input.ratingAverage;
   const name = input.name.trim();
   const description = input.description.trim() || name;
+  const sku = input.sku?.trim() || "";
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name,
     description,
+    brand: productBrandJsonLd(),
+    ...(sku ? { sku } : {}),
     inLanguage: localeHtmlLang[input.locale],
     image: [siteUrl(input.image)],
     offers: productOfferJsonLd(input.price, input.url),
@@ -468,6 +481,7 @@ export function homepageProductListJsonLd(
           "@type": "Product",
           name,
           description,
+          brand: productBrandJsonLd(),
           image: [siteUrl(product.image)],
           url: siteUrl(`/${locale}/shop/${product.slug}`),
           offers: productOfferJsonLd(
@@ -528,6 +542,7 @@ export function shopCatalogJsonLd(
           "@type": "Product",
           name: product.name,
           description: product.description,
+          brand: productBrandJsonLd(),
           image: [siteUrl(product.image)],
           url: siteUrl(`/${locale}/shop/${product.slug}`),
           offers: productOfferJsonLd(
