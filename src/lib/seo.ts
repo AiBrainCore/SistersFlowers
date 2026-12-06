@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { localeHtmlLang, locales, type Locale } from "@/i18n/config";
 import { BRAND } from "@/lib/brand";
+import { defaultDeliveryConfig } from "@/lib/delivery";
 
 /** Canonical production origin — never use localhost in live auth/email links. */
 export const PUBLIC_SITE_ORIGIN = "https://sistersflowers.vn";
@@ -167,6 +168,55 @@ export function buildPageMetadata({
   };
 }
 
+/**
+ * GSC / Merchant listing: Offer.shippingDetails (non-critical but recommended).
+ * Local VN city delivery — fee band from DeliveryConfig (near studio → mid zone).
+ * Farther / quote-only zones stay checkout-only, not overstated here.
+ * Same-day / next-day handling + transit.
+ */
+export function vnLocalDeliveryShippingDetails() {
+  return {
+    "@type": "OfferShippingDetails" as const,
+    shippingRate: {
+      "@type": "MonetaryAmount" as const,
+      // Typical city band: ~30k near studio … ~60k mid distance (see delivery.ts).
+      value: defaultDeliveryConfig.baseFee,
+      maxValue: defaultDeliveryConfig.midFee,
+      currency: "VND",
+    },
+    shippingDestination: {
+      "@type": "DefinedRegion" as const,
+      addressCountry: "VN",
+    },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime" as const,
+      handlingTime: {
+        "@type": "QuantitativeValue" as const,
+        minValue: 0,
+        maxValue: 1,
+        unitCode: "DAY",
+      },
+      transitTime: {
+        "@type": "QuantitativeValue" as const,
+        minValue: 0,
+        maxValue: 1,
+        unitCode: "DAY",
+      },
+    },
+  };
+}
+
+export function productOfferJsonLd(price: number, url: string) {
+  return {
+    "@type": "Offer" as const,
+    priceCurrency: "VND",
+    price,
+    availability: "https://schema.org/InStock",
+    url,
+    shippingDetails: vnLocalDeliveryShippingDetails(),
+  };
+}
+
 export function productJsonLd(input: {
   locale: Locale;
   name: string;
@@ -189,13 +239,7 @@ export function productJsonLd(input: {
     description,
     inLanguage: localeHtmlLang[input.locale],
     image: [siteUrl(input.image)],
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "VND",
-      price: input.price,
-      availability: "https://schema.org/InStock",
-      url: input.url,
-    },
+    offers: productOfferJsonLd(input.price, input.url),
     ...(ratingCount > 0 &&
     ratingAverage != null &&
     ratingAverage >= 1 &&
@@ -426,13 +470,10 @@ export function homepageProductListJsonLd(
           description,
           image: [siteUrl(product.image)],
           url: siteUrl(`/${locale}/shop/${product.slug}`),
-          offers: {
-            "@type": "Offer",
-            priceCurrency: "VND",
-            price: product.price,
-            availability: "https://schema.org/InStock",
-            url: siteUrl(`/${locale}/shop/${product.slug}`),
-          },
+          offers: productOfferJsonLd(
+            product.price,
+            siteUrl(`/${locale}/shop/${product.slug}`),
+          ),
         },
       };
     }),
@@ -489,13 +530,10 @@ export function shopCatalogJsonLd(
           description: product.description,
           image: [siteUrl(product.image)],
           url: siteUrl(`/${locale}/shop/${product.slug}`),
-          offers: {
-            "@type": "Offer",
-            priceCurrency: "VND",
-            price: product.price,
-            availability: "https://schema.org/InStock",
-            url: siteUrl(`/${locale}/shop/${product.slug}`),
-          },
+          offers: productOfferJsonLd(
+            product.price,
+            siteUrl(`/${locale}/shop/${product.slug}`),
+          ),
         },
       })),
     },
