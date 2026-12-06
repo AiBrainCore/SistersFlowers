@@ -206,7 +206,27 @@ export function vnLocalDeliveryShippingDetails() {
   };
 }
 
-export function productOfferJsonLd(price: number, url: string) {
+/**
+ * Fresh-cut flowers: no standard returns (matches /return-policy copy).
+ * GSC recommends hasMerchantReturnPolicy on Offer — NotPermitted is correct
+ * for perishable bouquets (wilting / buyer’s remorse are not returnable).
+ */
+export function freshFlowerReturnPolicyJsonLd(locale: Locale = "vi") {
+  return {
+    "@type": "MerchantReturnPolicy" as const,
+    "@id": `${siteUrl(`/${locale}/return-policy`)}#policy`,
+    applicableCountry: "VN",
+    returnPolicyCategory:
+      "https://schema.org/MerchantReturnNotPermitted" as const,
+    merchantReturnLink: siteUrl(`/${locale}/return-policy`),
+  };
+}
+
+export function productOfferJsonLd(
+  price: number,
+  url: string,
+  locale: Locale = "vi",
+) {
   return {
     "@type": "Offer" as const,
     priceCurrency: "VND",
@@ -214,6 +234,7 @@ export function productOfferJsonLd(price: number, url: string) {
     availability: "https://schema.org/InStock",
     url,
     shippingDetails: vnLocalDeliveryShippingDetails(),
+    hasMerchantReturnPolicy: freshFlowerReturnPolicyJsonLd(locale),
   };
 }
 
@@ -252,7 +273,7 @@ export function productJsonLd(input: {
     ...(sku ? { sku } : {}),
     inLanguage: localeHtmlLang[input.locale],
     image: [siteUrl(input.image)],
-    offers: productOfferJsonLd(input.price, input.url),
+    offers: productOfferJsonLd(input.price, input.url, input.locale),
     ...(ratingCount > 0 &&
     ratingAverage != null &&
     ratingAverage >= 1 &&
@@ -290,6 +311,7 @@ export function organizationJsonLd(locale: Locale) {
           siteUrl("/ko"),
           siteUrl("/zh"),
         ],
+        hasMerchantReturnPolicy: freshFlowerReturnPolicyJsonLd(locale),
         contactPoint: [
           {
             "@type": "ContactPoint",
@@ -487,6 +509,7 @@ export function homepageProductListJsonLd(
           offers: productOfferJsonLd(
             product.price,
             siteUrl(`/${locale}/shop/${product.slug}`),
+            locale,
           ),
         },
       };
@@ -548,6 +571,7 @@ export function shopCatalogJsonLd(
           offers: productOfferJsonLd(
             product.price,
             siteUrl(`/${locale}/shop/${product.slug}`),
+            locale,
           ),
         },
       })),

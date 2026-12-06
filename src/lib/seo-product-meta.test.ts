@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   buildProductMetaDescription,
+  freshFlowerReturnPolicyJsonLd,
   homepageProductListJsonLd,
   productBrandJsonLd,
   productJsonLd,
@@ -120,5 +121,32 @@ describe("product brand identifier", () => {
       },
     ]);
     assert.equal(home.itemListElement[0]?.item?.brand?.name, BRAND.name);
+  });
+});
+
+describe("fresh flower return policy", () => {
+  it("marks returns not permitted for perishable bouquets", () => {
+    const policy = freshFlowerReturnPolicyJsonLd("en");
+    assert.equal(policy["@type"], "MerchantReturnPolicy");
+    assert.equal(policy.applicableCountry, "VN");
+    assert.equal(
+      policy.returnPolicyCategory,
+      "https://schema.org/MerchantReturnNotPermitted",
+    );
+    assert.match(policy.merchantReturnLink, /\/en\/return-policy$/);
+
+    const offer = productOfferJsonLd(
+      450000,
+      "https://sistersflowers.vn/zh/shop/x",
+      "zh",
+    );
+    assert.equal(
+      offer.hasMerchantReturnPolicy.returnPolicyCategory,
+      "https://schema.org/MerchantReturnNotPermitted",
+    );
+    assert.match(
+      offer.hasMerchantReturnPolicy.merchantReturnLink,
+      /\/zh\/return-policy$/,
+    );
   });
 });
