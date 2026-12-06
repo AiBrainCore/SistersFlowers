@@ -246,6 +246,32 @@ export function productBrandJsonLd() {
   };
 }
 
+/**
+ * GSC "Missing aggregateRating" is non-critical. Only emit when real guest
+ * star votes exist — never invent ratings to clear the warning.
+ */
+export function productAggregateRatingJsonLd(
+  ratingAverage?: number | null,
+  ratingCount?: number | null,
+) {
+  const count = ratingCount ?? 0;
+  if (
+    count <= 0 ||
+    ratingAverage == null ||
+    ratingAverage < 1 ||
+    ratingAverage > 5
+  ) {
+    return null;
+  }
+  return {
+    "@type": "AggregateRating" as const,
+    ratingValue: ratingAverage,
+    reviewCount: count,
+    bestRating: 5,
+    worstRating: 1,
+  };
+}
+
 export function productJsonLd(input: {
   locale: Locale;
   name: string;
@@ -259,11 +285,13 @@ export function productJsonLd(input: {
   ratingAverage?: number | null;
   ratingCount?: number | null;
 }) {
-  const ratingCount = input.ratingCount ?? 0;
-  const ratingAverage = input.ratingAverage;
   const name = input.name.trim();
   const description = input.description.trim() || name;
   const sku = input.sku?.trim() || "";
+  const aggregateRating = productAggregateRatingJsonLd(
+    input.ratingAverage,
+    input.ratingCount,
+  );
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -274,20 +302,7 @@ export function productJsonLd(input: {
     inLanguage: localeHtmlLang[input.locale],
     image: [siteUrl(input.image)],
     offers: productOfferJsonLd(input.price, input.url, input.locale),
-    ...(ratingCount > 0 &&
-    ratingAverage != null &&
-    ratingAverage >= 1 &&
-    ratingAverage <= 5
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: ratingAverage,
-            reviewCount: ratingCount,
-            bestRating: 5,
-            worstRating: 1,
-          },
-        }
-      : {}),
+    ...(aggregateRating ? { aggregateRating } : {}),
   };
 }
 
@@ -479,41 +494,49 @@ export function workshopEventJsonLd(input: {
   };
 }
 
+type ListProductJsonLdInput = {
+  name: string;
+  description: string;
+  image: string;
+  price: number;
+  slug: string;
+  ratingAverage?: number | null;
+  ratingCount?: number | null;
+};
+
+function listProductItemJsonLd(locale: Locale, product: ListProductJsonLdInput) {
+  const name = product.name.trim();
+  const description = product.description.trim() || name;
+  const url = siteUrl(`/${locale}/shop/${product.slug}`);
+  const aggregateRating = productAggregateRatingJsonLd(
+    product.ratingAverage,
+    product.ratingCount,
+  );
+  return {
+    "@type": "Product" as const,
+    name,
+    description,
+    brand: productBrandJsonLd(),
+    image: [siteUrl(product.image)],
+    url,
+    offers: productOfferJsonLd(product.price, url, locale),
+    ...(aggregateRating ? { aggregateRating } : {}),
+  };
+}
+
 export function homepageProductListJsonLd(
   locale: Locale,
-  products: {
-    name: string;
-    description: string;
-    image: string;
-    price: number;
-    slug: string;
-  }[],
+  products: ListProductJsonLdInput[],
 ) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Featured bouquets",
-    itemListElement: products.map((product, index) => {
-      const name = product.name.trim();
-      const description = product.description.trim() || name;
-      return {
-        "@type": "ListItem",
-        position: index + 1,
-        item: {
-          "@type": "Product",
-          name,
-          description,
-          brand: productBrandJsonLd(),
-          image: [siteUrl(product.image)],
-          url: siteUrl(`/${locale}/shop/${product.slug}`),
-          offers: productOfferJsonLd(
-            product.price,
-            siteUrl(`/${locale}/shop/${product.slug}`),
-            locale,
-          ),
-        },
-      };
-    }),
+    itemListElement: products.map((product, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: listProductItemJsonLd(locale, product),
+    })),
   };
 }
 
@@ -524,13 +547,7 @@ export function shopCatalogJsonLd(
     name: string;
     description: string;
     url: string;
-    products: {
-      name: string;
-      description: string;
-      image: string;
-      price: number;
-      slug: string;
-    }[];
+    products: ListProductJsonLdInput[];
   },
 ) {
   return {
@@ -561,19 +578,7 @@ export function shopCatalogJsonLd(
         "@type": "ListItem",
         position: index + 1,
         url: siteUrl(`/${locale}/shop/${product.slug}`),
-        item: {
-          "@type": "Product",
-          name: product.name,
-          description: product.description,
-          brand: productBrandJsonLd(),
-          image: [siteUrl(product.image)],
-          url: siteUrl(`/${locale}/shop/${product.slug}`),
-          offers: productOfferJsonLd(
-            product.price,
-            siteUrl(`/${locale}/shop/${product.slug}`),
-            locale,
-          ),
-        },
+        item: listProductItemJsonLd(locale, product),
       })),
     },
   };

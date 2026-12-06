@@ -124,6 +124,47 @@ describe("product brand identifier", () => {
   });
 });
 
+describe("aggregateRating only with real votes", () => {
+  it("omits aggregateRating when there are no guest ratings", () => {
+    const home = homepageProductListJsonLd("vi", [
+      {
+        name: "Bó hoa",
+        description: "Bó hoa",
+        image: "/x.jpg",
+        price: 400000,
+        slug: "bouquet-x",
+        ratingCount: 0,
+        ratingAverage: null,
+      },
+    ]);
+    assert.equal(
+      "aggregateRating" in (home.itemListElement[0]?.item ?? {}),
+      false,
+    );
+  });
+
+  it("includes aggregateRating when real votes exist", () => {
+    const home = homepageProductListJsonLd("en", [
+      {
+        name: "Pastel Rose Bouquet",
+        description: "Pastel Rose Bouquet",
+        image: "/x.jpg",
+        price: 450000,
+        slug: "bouquet-y",
+        ratingCount: 4,
+        ratingAverage: 4.8,
+      },
+    ]);
+    assert.deepEqual(home.itemListElement[0]?.item?.aggregateRating, {
+      "@type": "AggregateRating",
+      ratingValue: 4.8,
+      reviewCount: 4,
+      bestRating: 5,
+      worstRating: 1,
+    });
+  });
+});
+
 describe("fresh flower return policy", () => {
   it("marks returns not permitted for perishable bouquets", () => {
     const policy = freshFlowerReturnPolicyJsonLd("en");
