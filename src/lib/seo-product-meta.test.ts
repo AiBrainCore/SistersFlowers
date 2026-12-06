@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildProductMetaDescription } from "@/lib/seo";
+import {
+  buildProductMetaDescription,
+  homepageProductListJsonLd,
+  productJsonLd,
+  productOfferJsonLd,
+} from "@/lib/seo";
+import { defaultDeliveryConfig } from "@/lib/delivery";
 
 describe("buildProductMetaDescription", () => {
   it("keeps a strong locale product blurb and stays within 160 chars", () => {
@@ -29,5 +35,52 @@ describe("buildProductMetaDescription", () => {
       name: "Romantic Pink Rose Bouquet",
     });
     assert.equal(out, "Romantic Pink Rose Bouquet");
+  });
+});
+
+describe("productOfferJsonLd shippingDetails", () => {
+  it("includes VN OfferShippingDetails for GSC merchant listing", () => {
+    const offer = productOfferJsonLd(
+      450000,
+      "https://sistersflowers.vn/vi/shop/bouquet-img-0018",
+    );
+    assert.equal(offer.shippingDetails["@type"], "OfferShippingDetails");
+    assert.equal(offer.shippingDetails.shippingDestination.addressCountry, "VN");
+    assert.equal(offer.shippingDetails.shippingRate.currency, "VND");
+    assert.equal(
+      offer.shippingDetails.shippingRate.value,
+      defaultDeliveryConfig.baseFee,
+    );
+    assert.equal(offer.shippingDetails.deliveryTime.handlingTime.unitCode, "DAY");
+    assert.equal(offer.shippingDetails.deliveryTime.transitTime.maxValue, 1);
+  });
+
+  it("embeds shippingDetails on PDP and homepage Product offers", () => {
+    const pdp = productJsonLd({
+      locale: "en",
+      name: "Pastel Rose Bouquet",
+      description: "Pastel Rose Bouquet",
+      image: "/bouquets/shown/w-01.jpg",
+      price: 500000,
+      url: "https://sistersflowers.vn/en/shop/x",
+    });
+    assert.ok(
+      pdp.offers.shippingDetails?.shippingDestination?.addressCountry === "VN",
+    );
+
+    const home = homepageProductListJsonLd("vi", [
+      {
+        name: "Bó hoa",
+        description: "Bó hoa",
+        image: "/x.jpg",
+        price: 400000,
+        slug: "bouquet-x",
+      },
+    ]);
+    const item = home.itemListElement[0]?.item;
+    assert.equal(
+      item?.offers?.shippingDetails?.shippingRate?.currency,
+      "VND",
+    );
   });
 });
