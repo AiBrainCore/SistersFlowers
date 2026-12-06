@@ -23,6 +23,7 @@ import {
 } from "@/components/launch-promises";
 import {
   buildPageMetadata,
+  buildProductMetaDescription,
   homepageProductListJsonLd,
   organizationJsonLd,
 } from "@/lib/seo";
@@ -117,13 +118,25 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const orgLd = organizationJsonLd(locale);
   const listLd = homepageProductListJsonLd(
     locale,
-    featured.map((product) => ({
-      name: pickLocaleText(product.names, locale),
-      description: pickLocaleText(product.blurb, locale),
-      image: product.image,
-      price: product.price,
-      slug: product.slug,
-    })),
+    featured.map((product) => {
+      const name = pickLocaleText(product.names, locale);
+      // GSC "Missing field description" — many catalog rows have empty blurb;
+      // fall back like PDP meta (seo → blurb → story → name).
+      const description =
+        buildProductMetaDescription({
+          name,
+          seoDescription: pickLocaleText(product.seoDescription, locale),
+          blurb: pickLocaleText(product.blurb, locale),
+          story: pickLocaleText(product.story, locale),
+        }) || name;
+      return {
+        name,
+        description,
+        image: product.image,
+        price: product.price,
+        slug: product.slug,
+      };
+    }),
   );
 
   return (
