@@ -27,6 +27,7 @@ import {
   homepageProductListJsonLd,
   organizationJsonLd,
 } from "@/lib/seo";
+import { averageFromSums } from "@/lib/product-votes";
 import { HERO_BOUQUETS, type HeroBouquetItem } from "@/lib/hero-bouquets";
 import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
 import { pickLocaleText } from "@/lib/locale-text";
@@ -135,6 +136,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         image: product.image,
         price: product.price,
         slug: product.slug,
+        ratingAverage: averageFromSums(
+          product.ratingSum ?? 0,
+          product.ratingCount ?? 0,
+        ),
+        ratingCount: product.ratingCount ?? 0,
       };
     }),
   );

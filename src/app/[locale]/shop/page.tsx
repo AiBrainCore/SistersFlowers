@@ -16,6 +16,7 @@ import { DeliveryCityBar } from "@/components/delivery-city-bar";
 import { buildPageMetadata, shopCatalogJsonLd, siteUrl } from "@/lib/seo";
 import { pickLocaleText } from "@/lib/locale-text";
 import {
+  averageFromSums,
   getVisitorVotesMap,
   readVisitorKey,
 } from "@/lib/product-votes";
@@ -120,6 +121,11 @@ export default async function ShopPage({
         image: product.image,
         price: product.price,
         slug: product.slug,
+        ratingAverage: averageFromSums(
+          product.ratingSum ?? 0,
+          product.ratingCount ?? 0,
+        ),
+        ratingCount: product.ratingCount ?? 0,
       };
     }),
   });
