@@ -130,6 +130,7 @@ export default async function ProductPage({
     image: product.image,
     price: product.price,
     url: pageUrl,
+    sku: product.sku,
     ratingAverage,
     ratingCount: product.ratingCount ?? 0,
   });
