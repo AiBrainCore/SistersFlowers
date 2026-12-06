@@ -170,15 +170,18 @@ export function buildPageMetadata({
 
 /**
  * GSC / Merchant listing: Offer.shippingDetails (non-critical but recommended).
- * Local VN city delivery — typical near-studio fee from DeliveryConfig; farther
- * zones are quoted at checkout. Same-day / next-day handling + transit.
+ * Local VN city delivery — fee band from DeliveryConfig (near studio → mid zone).
+ * Farther / quote-only zones stay checkout-only, not overstated here.
+ * Same-day / next-day handling + transit.
  */
 export function vnLocalDeliveryShippingDetails() {
   return {
     "@type": "OfferShippingDetails" as const,
     shippingRate: {
       "@type": "MonetaryAmount" as const,
+      // Typical city band: ~30k near studio … ~60k mid distance (see delivery.ts).
       value: defaultDeliveryConfig.baseFee,
+      maxValue: defaultDeliveryConfig.midFee,
       currency: "VND",
     },
     shippingDestination: {

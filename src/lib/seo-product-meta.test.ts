@@ -51,6 +51,10 @@ describe("productOfferJsonLd shippingDetails", () => {
       offer.shippingDetails.shippingRate.value,
       defaultDeliveryConfig.baseFee,
     );
+    assert.equal(
+      offer.shippingDetails.shippingRate.maxValue,
+      defaultDeliveryConfig.midFee,
+    );
     assert.equal(offer.shippingDetails.deliveryTime.handlingTime.unitCode, "DAY");
     assert.equal(offer.shippingDetails.deliveryTime.transitTime.maxValue, 1);
   });
