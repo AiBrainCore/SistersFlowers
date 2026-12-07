@@ -34,7 +34,8 @@ SMTP_USER_ORDERS=orders@sistersflowers.vn
 SMTP_PASSWORD_ORDERS='…same as panel…'
 SMTP_PASS_ORDERS='…same as panel…'
 MAIL_PUBLIC_SITE_URL=https://sistersflowers.vn
-MAIL_PREVIEW_TO=felsendorff@gmail.com,butchi0603@gmail.com,dinhlamhung50@gmail.com
+MAIL_PREVIEW_TO=orders@sistersflowers.vn
+# MAIL_BCC_OWNERS=1
 ```
 
 Or on the VPS after uploading `secrets/mail.env`:
