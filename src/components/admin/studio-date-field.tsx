@@ -13,6 +13,9 @@ export function ymdToDmy(value: string) {
  *
  * Pattern: readable face underneath + full-size transparent type=date on top
  * so mobile Safari/Chrome open their calendar/wheel, not a text keyboard.
+ *
+ * Use <div> for the value face — never <span> inside .admin-field, or the
+ * label rule (.admin-field > span / legacy .admin-field span) mutes it.
  */
 export function StudioDateField({
   name = "deliveryDate",
@@ -28,10 +31,9 @@ export function StudioDateField({
   return (
     <div className="studio-date-wrap">
       <div className="studio-date-display" aria-hidden="true">
-        <span className="studio-date-text">
+        <div className="studio-date-text">
           {value ? ymdToDmy(value) : placeholder}
-        </span>
-        <span className="studio-date-icon">▾</span>
+        </div>
       </div>
       <input
         type="date"

@@ -1127,7 +1127,8 @@
   margin-bottom: 14px;
 }
 
-.admin-field span {
+/* Only the field label — never nested value text (e.g. studio date face). */
+.admin-field > span {
   display: block;
   font-size: 11px;
   letter-spacing: 0.14em;
@@ -1540,38 +1541,43 @@
   box-sizing: border-box;
   margin: 0;
   padding: 10px 8px;
+  padding-right: 28px;
   border: 1px solid rgba(31, 42, 36, 0.15);
   border-radius: 12px;
   background: #fff;
-  color: inherit;
-  font: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235C574F' d='M1.4 1.2 6 5.8l4.6-4.6 1.1 1.1L6 8 0.3 2.3z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px 7px;
+  color: #1f2a24;
+  font-family: inherit;
   font-size: 16px;
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
+  text-transform: none;
+  opacity: 1;
   min-height: 44px;
   pointer-events: none;
 }
 
 .studio-date-text {
+  display: block;
   min-width: 0;
+  margin: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  letter-spacing: inherit;
-  font-variant-numeric: inherit;
-}
-
-.studio-date-icon {
-  flex-shrink: 0;
-  opacity: 0.45;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1;
+  color: #1f2a24;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+  opacity: 1;
 }
 
 .studio-date-native {
@@ -1617,31 +1623,39 @@
 
 /* Date face + time select/input must share one type scale on phones. */
 .studio-datetime-row .studio-date-display,
+.studio-datetime-row .studio-date-text,
 .studio-datetime-row .admin-field select,
 .studio-datetime-row .admin-field input:not(.studio-date-native) {
-  font-family: inherit;
+  font-family: inherit !important;
   font-size: 16px !important;
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.02em !important;
+  font-variant-numeric: tabular-nums !important;
+  text-transform: none !important;
+  opacity: 1 !important;
+  color: #1f2a24 !important;
+  box-sizing: border-box;
+}
+
+.studio-datetime-row .studio-date-display,
+.studio-datetime-row .admin-field select,
+.studio-datetime-row .admin-field input:not(.studio-date-native) {
   min-height: 44px;
   padding: 10px 8px;
+  padding-right: 28px;
   border: 1px solid rgba(31, 42, 36, 0.15);
   border-radius: 12px;
-  background: #fff;
-  color: inherit;
-  box-sizing: border-box;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235C574F' d='M1.4 1.2 6 5.8l4.6-4.6 1.1 1.1L6 8 0.3 2.3z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px 7px;
 }
 
 .studio-datetime-row .admin-field select {
   -webkit-appearance: none;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235C574F' d='M1.4 1.2 6 5.8l4.6-4.6 1.1 1.1L6 8 0.3 2.3z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 10px 7px;
-  padding-right: 28px;
 }
 
 .studio-sticky {
