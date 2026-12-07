@@ -32,6 +32,7 @@ const KEYS = [
   "SMTP_PASS_ORDERS",
   "MAIL_PUBLIC_SITE_URL",
   "MAIL_PREVIEW_TO",
+  "MAIL_BCC_OWNERS",
 ];
 
 function parseEnvFile(text) {

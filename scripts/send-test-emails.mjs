@@ -16,16 +16,13 @@ async function loadTs(rel) {
   return mod;
 }
 
+/** One mailbox for sample sends — not personal Gmail. */
 const TO = Array.from(
   new Set(
-    (
-      process.env.MAIL_PREVIEW_TO ||
-      "felsendorff@gmail.com,butchi0603@gmail.com,dinhlamhung50@gmail.com"
-    )
+    (process.env.MAIL_PREVIEW_TO || "orders@sistersflowers.vn")
       .split(",")
       .map((s) => s.trim())
-      .filter(Boolean)
-      .concat(["dinhlamhung50@gmail.com"]),
+      .filter(Boolean),
   ),
 );
 const FROM_INFO = process.env.MAIL_FROM_INFO || process.env.MAIL_FROM || "info@sistersflowers.vn";
