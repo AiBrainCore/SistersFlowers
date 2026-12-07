@@ -1514,12 +1514,87 @@
   padding: 10px 8px;
 }
 
-.studio-form .admin-grid-2 .admin-field input[type="date"],
-.studio-form .admin-grid-2 .admin-field input.studio-date-dmy {
+.studio-form .admin-grid-2 .admin-field input[type="date"] {
   padding-inline: 6px 4px;
   font-size: 15px;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
+}
+
+/* Compact DD-MM-YYYY face + transparent native date on top (opens calendar). */
+.studio-date-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.studio-date-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 8px;
+  padding-inline: 6px 8px;
+  border: 1px solid var(--admin-border, #d8d0c6);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.studio-date-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-date-icon {
+  flex-shrink: 0;
+  opacity: 0.45;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.studio-date-native {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  opacity: 0.011; /* keep slightly visible so some WebKits still open picker */
+  cursor: pointer;
+  color-scheme: light;
+}
+
+.studio-date-native:focus-visible {
+  outline: 2px solid var(--sf-orange, #c24712);
+  outline-offset: 1px;
+  opacity: 0.15;
+}
+
+.studio-form .admin-grid-2 .admin-field .studio-date-display {
+  padding: 10px 8px;
+  padding-inline: 6px 8px;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-form .admin-grid-2 .admin-field input.studio-date-native {
+  padding: 0;
 }
 
 .studio-datetime-row {
