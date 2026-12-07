@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { createStudioOrderAction } from "@/app/admin/actions";
+import { StudioDateField } from "@/components/admin/studio-date-field";
 import type { AdminDictionary, AdminLocale } from "@/i18n/admin-dictionaries";
 
 type BranchOption = {
@@ -24,19 +25,6 @@ function ymd(d: Date) {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${m}-${day}`;
-}
-
-/** Compact mobile display: 2026-12-07 → 07-12-2026 */
-function ymdToDmy(value: string) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
-  if (!m) return value;
-  return `${m[3]}-${m[2]}-${m[1]}`;
-}
-
-function dmyToYmd(value: string) {
-  const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value.trim());
-  if (!m) return "";
-  return `${m[3]}-${m[2]}-${m[1]}`;
 }
 
 function money(n: number, locale: AdminLocale) {
@@ -93,17 +81,9 @@ export function StudioOrderForm({
   );
   const [paymentStatus, setPaymentStatus] = useState("unpaid");
   const [deliveryDate, setDeliveryDate] = useState(ymd(new Date()));
-  const [dateDisplay, setDateDisplay] = useState(() =>
-    ymdToDmy(ymd(new Date())),
-  );
   const [deliveryTime, setDeliveryTime] = useState(nearestSlot());
   const [fee, setFee] = useState("0");
   const [deposit, setDeposit] = useState("0");
-
-  function applyDeliveryDate(nextYmd: string) {
-    setDeliveryDate(nextYmd);
-    setDateDisplay(nextYmd ? ymdToDmy(nextYmd) : "");
-  }
 
   const branch = branches.find((b) => b.id === branchId) || branches[0];
   const orderNoPreview = `${salePrefix(branch?.slug || "")}-${ymd(new Date()).replace(/-/g, "").slice(2)}-###`;
@@ -195,14 +175,14 @@ export function StudioOrderForm({
 
   function setToday() {
     const now = new Date();
-    applyDeliveryDate(ymd(now));
+    setDeliveryDate(ymd(now));
     setDeliveryTime(nearestSlot(now));
   }
 
   function setTomorrow() {
     const d = new Date();
     d.setDate(d.getDate() + 1);
-    applyDeliveryDate(ymd(d));
+    setDeliveryDate(ymd(d));
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -393,27 +373,9 @@ export function StudioOrderForm({
         <div className="admin-grid-2 studio-datetime-row">
           <label className="admin-field">
             <span>{t.studio.date}</span>
-            {/* Native type=date shows long VI locale text on phones — use DD-MM-YYYY. */}
-            <input type="hidden" name="deliveryDate" value={deliveryDate} />
-            <input
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="07-12-2026"
-              className="studio-date-dmy"
-              value={dateDisplay}
-              onChange={(e) => {
-                const raw = e.target.value.replace(/[^\d-]/g, "").slice(0, 10);
-                setDateDisplay(raw);
-                const asYmd = dmyToYmd(raw);
-                if (asYmd) setDeliveryDate(asYmd);
-                else if (!raw) setDeliveryDate("");
-              }}
-              onBlur={() => {
-                const asYmd = dmyToYmd(dateDisplay.trim());
-                if (asYmd) applyDeliveryDate(asYmd);
-                else if (deliveryDate) setDateDisplay(ymdToDmy(deliveryDate));
-              }}
+            <StudioDateField
+              value={deliveryDate}
+              onChange={setDeliveryDate}
             />
           </label>
           <label className="admin-field">
