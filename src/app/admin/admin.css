@@ -1516,7 +1516,8 @@
 
 .studio-form .admin-grid-2 .admin-field input[type="date"] {
   padding-inline: 6px 4px;
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 500;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -1539,14 +1540,17 @@
   box-sizing: border-box;
   margin: 0;
   padding: 10px 8px;
-  padding-inline: 6px 8px;
-  border: 1px solid var(--admin-border, #d8d0c6);
-  border-radius: 10px;
+  border: 1px solid rgba(31, 42, 36, 0.15);
+  border-radius: 12px;
   background: #fff;
   color: inherit;
-  font-size: 15px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
+  min-height: 44px;
   pointer-events: none;
 }
 
@@ -1555,12 +1559,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  font-variant-numeric: inherit;
 }
 
 .studio-date-icon {
   flex-shrink: 0;
   opacity: 0.45;
   font-size: 12px;
+  font-weight: 400;
   line-height: 1;
 }
 
@@ -1573,7 +1583,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   opacity: 0.011; /* keep slightly visible so some WebKits still open picker */
   cursor: pointer;
   color-scheme: light;
@@ -1585,16 +1595,10 @@
   opacity: 0.15;
 }
 
-.studio-form .admin-grid-2 .admin-field .studio-date-display {
-  padding: 10px 8px;
-  padding-inline: 6px 8px;
-  font-size: 15px;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
 .studio-form .admin-grid-2 .admin-field input.studio-date-native {
   padding: 0;
+  min-height: 0;
+  font-size: 16px;
 }
 
 .studio-datetime-row {
@@ -1606,9 +1610,38 @@
   overflow: hidden;
 }
 
-.studio-datetime-row .admin-field span {
+.studio-datetime-row .admin-field > span {
   font-size: 11px;
   letter-spacing: 0.04em;
+}
+
+/* Date face + time select/input must share one type scale on phones. */
+.studio-datetime-row .studio-date-display,
+.studio-datetime-row .admin-field select,
+.studio-datetime-row .admin-field input:not(.studio-date-native) {
+  font-family: inherit;
+  font-size: 16px !important;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+  padding: 10px 8px;
+  border: 1px solid rgba(31, 42, 36, 0.15);
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  box-sizing: border-box;
+}
+
+.studio-datetime-row .admin-field select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235C574F' d='M1.4 1.2 6 5.8l4.6-4.6 1.1 1.1L6 8 0.3 2.3z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px 7px;
+  padding-right: 28px;
 }
 
 .studio-sticky {
