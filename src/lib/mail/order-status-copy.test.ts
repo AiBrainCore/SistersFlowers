@@ -54,18 +54,29 @@ describe("order status customer emails", () => {
     }
   });
 
-  it("keeps studio staff emails in Vietnamese", () => {
-    const studio = orderStudioCopy();
-    assert.match(studio.subject("SF1", "Lan"), /Đơn mới/i);
-    assert.match(studio.openAdmin, /admin/i);
-    assert.match(studio.branchLabel, /Chi nhánh/i);
+  it("uses Vietnamese studio mail for vi guests and English for others", () => {
+    const studioVi = orderStudioCopy("vi");
+    assert.match(studioVi.subject("SF1", "Lan"), /Đơn mới/i);
+    assert.match(studioVi.openAdmin, /admin/i);
+    assert.match(studioVi.branchLabel, /Chi nhánh/i);
 
-    const inquiry = inquiryStudioCopy();
-    assert.match(inquiry.studioOpen, /yêu cầu/i);
-    assert.match(inquiry.studioHeading("Đà Lạt"), /Yêu cầu/i);
+    const studioEn = orderStudioCopy("en");
+    assert.match(studioEn.subject("SF1", "Alex"), /New order/i);
+    assert.match(studioEn.branchLabel, /Branch/i);
 
-    const paid = studioPaymentCopy();
-    assert.match(paid.subject("SF1"), /THANH TOÁN|ĐÃ THANH TOÁN/i);
-    assert.match(paid.heading, /thanh toán/i);
+    const inquiryVi = inquiryStudioCopy("vi");
+    assert.match(inquiryVi.studioOpen, /yêu cầu/i);
+    assert.match(inquiryVi.studioHeading("Đà Lạt"), /Yêu cầu/i);
+
+    const inquiryEn = inquiryStudioCopy("en");
+    assert.match(inquiryEn.studioSubject("wedding", "Alex"), /inquiry/i);
+
+    const paidVi = studioPaymentCopy("vi");
+    assert.match(paidVi.subject("SF1"), /THANH TOÁN|ĐÃ THANH TOÁN/i);
+    assert.match(paidVi.heading, /thanh toán/i);
+
+    const paidEn = studioPaymentCopy("en");
+    assert.match(paidEn.subject("SF1"), /PAID/i);
+    assert.match(paidEn.heading, /Payment confirmed/i);
   });
 });

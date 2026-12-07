@@ -1,7 +1,17 @@
 import type { Locale } from "@/i18n/config";
 
-/** Staff / studio inbox copy — workers are Vietnamese. */
+/**
+ * Default staff locale (legacy). Prefer `mailStaffLocaleForCustomer`.
+ * Studio inbox: Vietnamese when the guest used `vi`, else English.
+ */
 export const MAIL_STAFF_LOCALE: Locale = "vi";
+
+/** Map storefront order/inquiry locale → studio inbox language. */
+export function mailStaffLocaleForCustomer(
+  customerLocale: string | null | undefined,
+): Locale {
+  return customerLocale === "vi" ? "vi" : "en";
+}
 
 type OrderCustomerCopy = {
   subject: (ref: string) => string;
@@ -234,8 +244,8 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
   },
 };
 
-/** Always Vietnamese — studio staff language. */
-const orderStudio: OrderStudioCopy = {
+/** Studio order alert — VI for local guests, EN for all other storefront locales. */
+const orderStudioVi: OrderStudioCopy = {
   subject: (ref, name) => `Đơn mới ${ref} — ${name}`,
   preheader: (ref) => `Đơn Sisters Flowers mới ${ref}`,
   heading: (branch) =>
@@ -267,6 +277,40 @@ const orderStudio: OrderStudioCopy = {
   totalLabel: "Tổng",
   studioDeskLabel: "Quầy studio",
   itemsLabel: "Sản phẩm",
+};
+
+const orderStudioEn: OrderStudioCopy = {
+  subject: (ref, name) => `New order ${ref} — ${name}`,
+  preheader: (ref) => `New Sisters Flowers order ${ref}`,
+  heading: (branch) =>
+    branch ? `New shop order — ${branch}` : "New shop order",
+  intro: (branch) =>
+    branch
+      ? `A guest just placed an order for ${branch}. Details below — do not mix up with the other city.`
+      : "A guest just placed an order. Details below.",
+  openAdmin: "Open order in admin",
+  branchLabel: "Branch",
+  referenceLabel: "Reference",
+  localeLabel: "Customer language",
+  fulfillmentLabel: "Fulfillment",
+  paymentMethodLabel: "Payment",
+  buyerLabel: "Buyer (pays)",
+  receiverLabel: "Recipient (gift)",
+  receiverSameAsBuyer: "Same as buyer (no separate recipient)",
+  anonymousToRecipient: "Anonymous to recipient",
+  addressLabel: "Address",
+  zoneLabel: "Zone",
+  deliveryWhenLabel: "Deliver at",
+  hotelRoomLabel: "Hotel / room",
+  handwrittenCardLabel: "Handwritten card",
+  handwrittenCardBanner:
+    "Handwritten card required — text is in the table below. Do not skip.",
+  handwrittenCardWrite: "WRITE THIS ON THE CARD",
+  handwrittenCardNone: "— (none / empty)",
+  notesLabel: "Notes",
+  totalLabel: "Total",
+  studioDeskLabel: "Studio desk",
+  itemsLabel: "Items",
 };
 
 const auth: Record<Locale, AuthCopy> = {
@@ -890,8 +934,7 @@ const inquiry: Record<Locale, InquiryCopy> = {
   },
 };
 
-/** Always Vietnamese — studio payment alert. */
-const studioPayment: StudioPaymentCopy = {
+const studioPaymentVi: StudioPaymentCopy = {
   subject: (ref) => `ĐÃ THANH TOÁN ${ref} — bắt đầu làm hoa`,
   preheader: (ref) => `Đã thanh toán · bắt đầu sản xuất · ${ref}`,
   heading: "Đã xác nhận thanh toán — bắt đầu làm hoa",
@@ -907,12 +950,28 @@ const studioPayment: StudioPaymentCopy = {
   openOrder: "Mở đơn",
 };
 
+const studioPaymentEn: StudioPaymentCopy = {
+  subject: (ref) => `PAID ${ref} — start arranging`,
+  preheader: (ref) => `Payment confirmed · start production · ${ref}`,
+  heading: "Payment confirmed — start arranging",
+  nextPickup: "Prepare the bouquet for studio pickup.",
+  nextDelivery: "Prepare the bouquet, then arrange Grab when ready to deliver.",
+  branchLabel: "Branch",
+  referenceLabel: "Reference",
+  customerLabel: "Customer",
+  phoneLabel: "Phone",
+  amountLabel: "Amount paid",
+  fulfillmentLabel: "Fulfillment",
+  statusLabel: "Order status",
+  openOrder: "Open order",
+};
+
 export function orderCustomerCopy(locale: Locale) {
   return orderCustomer[locale] ?? orderCustomer.en;
 }
 
-export function orderStudioCopy() {
-  return orderStudio;
+export function orderStudioCopy(staffLocale: Locale = "vi") {
+  return staffLocale === "vi" ? orderStudioVi : orderStudioEn;
 }
 
 export function authCopy(locale: Locale) {
@@ -937,13 +996,13 @@ export function inquiryCopy(locale: Locale) {
   return inquiry[locale] ?? inquiry.en;
 }
 
-/** Studio inquiry emails — always Vietnamese for staff. */
-export function inquiryStudioCopy() {
-  return inquiry.vi;
+/** Studio inquiry emails — VI if guest wrote in Vietnamese, else EN. */
+export function inquiryStudioCopy(staffLocale: Locale = "vi") {
+  return staffLocale === "vi" ? inquiry.vi : inquiry.en;
 }
 
-export function studioPaymentCopy() {
-  return studioPayment;
+export function studioPaymentCopy(staffLocale: Locale = "vi") {
+  return staffLocale === "vi" ? studioPaymentVi : studioPaymentEn;
 }
 
 export function formatVnd(amount: number, locale: Locale) {

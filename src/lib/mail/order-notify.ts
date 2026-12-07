@@ -75,6 +75,7 @@ export async function notifyStudioPaymentConfirmed(input: {
   citySlug?: string | null;
   fulfillment?: string | null;
   advancedTo?: string | null;
+  locale?: string | null;
 }) {
   const mail = buildStudioPaymentConfirmedEmail(input);
   const studioTo = studioInboxForCity(input.citySlug);
