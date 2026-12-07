@@ -1,7 +1,20 @@
 "use client";
 
+import { useState } from "react";
 import { updateOrderDetailsAction } from "@/app/admin/actions";
 import type { AdminDictionary, AdminLocale } from "@/i18n/admin-dictionaries";
+
+function ymdToDmy(value: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!m) return value;
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+
+function dmyToYmd(value: string) {
+  const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value.trim());
+  if (!m) return "";
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
 
 type EditItem = {
   id: string;
@@ -48,6 +61,11 @@ export function OrderEditForm({
   error?: boolean;
 }) {
   const isPickup = order.fulfillment === "pickup";
+  const initialYmd = order.deliveryDate || "";
+  const [deliveryDate, setDeliveryDate] = useState(initialYmd);
+  const [dateDisplay, setDateDisplay] = useState(
+    initialYmd ? ymdToDmy(initialYmd) : "",
+  );
 
   return (
     <form action={updateOrderDetailsAction} className="studio-form">
@@ -137,10 +155,30 @@ export function OrderEditForm({
         <div className="admin-grid-2 studio-datetime-row">
           <label className="admin-field">
             <span>{t.studio.date}</span>
+            <input type="hidden" name="deliveryDate" value={deliveryDate} />
             <input
-              type="date"
-              name="deliveryDate"
-              defaultValue={order.deliveryDate || ""}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="07-12-2026"
+              className="studio-date-dmy"
+              value={dateDisplay}
+              onChange={(e) => {
+                const raw = e.target.value.replace(/[^\d-]/g, "").slice(0, 10);
+                setDateDisplay(raw);
+                const asYmd = dmyToYmd(raw);
+                if (asYmd) setDeliveryDate(asYmd);
+                else if (!raw) setDeliveryDate("");
+              }}
+              onBlur={() => {
+                const asYmd = dmyToYmd(dateDisplay.trim());
+                if (asYmd) {
+                  setDeliveryDate(asYmd);
+                  setDateDisplay(ymdToDmy(asYmd));
+                } else if (deliveryDate) {
+                  setDateDisplay(ymdToDmy(deliveryDate));
+                }
+              }}
             />
           </label>
           <label className="admin-field">

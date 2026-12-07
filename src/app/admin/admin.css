@@ -1514,17 +1514,26 @@
   padding: 10px 8px;
 }
 
-.studio-form .admin-grid-2 .admin-field input[type="date"] {
+.studio-form .admin-grid-2 .admin-field input[type="date"],
+.studio-form .admin-grid-2 .admin-field input.studio-date-dmy {
   padding-inline: 6px 4px;
   font-size: 15px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .studio-datetime-row {
   overflow: hidden;
+  margin-bottom: 12px;
 }
 
 .studio-datetime-row .admin-field {
   overflow: hidden;
+}
+
+.studio-datetime-row .admin-field span {
+  font-size: 11px;
+  letter-spacing: 0.04em;
 }
 
 .studio-sticky {
