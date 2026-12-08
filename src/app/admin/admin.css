@@ -2606,6 +2606,11 @@
   color: #fff4eb;
 }
 
+.admin-push-actions {
+  display: grid;
+  gap: 0.35rem;
+}
+
 .admin-push-btn {
   width: 100%;
   justify-content: center;
