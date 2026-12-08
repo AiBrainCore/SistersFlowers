@@ -1399,6 +1399,31 @@ export async function cancelOrderAction(formData: FormData) {
   redirect("/admin/orders?cancelled=1");
 }
 
+/**
+ * Hard-delete an order (owner only). Cascades items/media/history.
+ * Use for duplicates so the next studio sale code reuses the freed sequence.
+ */
+export async function deleteOrderAction(formData: FormData) {
+  const staff = await requireAdmin("owner");
+  const id = String(formData.get("id") || "").trim();
+  if (!id) redirect("/admin/orders");
+
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { branch: { include: { city: true } } },
+  });
+  if (!order || !orderMatchesCityScope(staff.cityScope, order)) {
+    redirect("/admin/orders?denied=city");
+  }
+
+  await prisma.order.delete({ where: { id } });
+
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin/studio-orders");
+  revalidatePath("/admin");
+  redirect("/admin/orders?deleted=1");
+}
+
 /** Correct buyer / receiver / delivery / payment fields on shop or studio orders. */
 export async function updateOrderDetailsAction(formData: FormData) {
   const staff = await requireAdmin("florist");

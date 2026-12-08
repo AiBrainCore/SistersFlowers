@@ -1,0 +1,259 @@
+import { prisma } from "@/lib/db";
+import {
+  orderWhereForCityScope,
+  type CityScope,
+} from "@/lib/staff-roles";
+
+export type DashRange = "day" | "week" | "month" | "year12" | "custom";
+export type DashCity = "all" | "dalat" | "danang";
+
+export type DashBucket = {
+  key: string;
+  label: string;
+  revenue: number;
+  orders: number;
+  items: number;
+  web: number;
+  studio: number;
+};
+
+export type DashboardStats = {
+  range: DashRange;
+  city: DashCity;
+  from: Date;
+  to: Date;
+  orderCount: number;
+  revenue: number;
+  itemQty: number;
+  avgTicket: number;
+  cancelledCount: number;
+  webCount: number;
+  studioCount: number;
+  buckets: DashBucket[];
+};
+
+const TZ = "Asia/Saigon";
+
+function ymdInTz(d: Date) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+}
+
+function startOfDaySaigon(ymd: string) {
+  // Interpret Y-M-D as midnight in Asia/Saigon (UTC+7, no DST).
+  return new Date(`${ymd}T00:00:00+07:00`);
+}
+
+function addDaysYmd(ymd: string, days: number) {
+  const base = startOfDaySaigon(ymd);
+  base.setUTCDate(base.getUTCDate() + days);
+  return ymdInTz(base);
+}
+
+function parseYmd(value: string | null | undefined) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  return value;
+}
+
+export function resolveDashCity(
+  requested: string | null | undefined,
+  staffScope: CityScope,
+): DashCity {
+  if (staffScope === "dalat" || staffScope === "danang") return staffScope;
+  if (requested === "dalat" || requested === "danang") return requested;
+  return "all";
+}
+
+export function resolveDashRange(input: {
+  range?: string | null;
+  from?: string | null;
+  to?: string | null;
+}): { range: DashRange; from: Date; to: Date; fromYmd: string; toYmd: string } {
+  const today = ymdInTz(new Date());
+  const rawRange = (input.range || "week").trim();
+  const range: DashRange =
+    rawRange === "day" ||
+    rawRange === "week" ||
+    rawRange === "month" ||
+    rawRange === "year12" ||
+    rawRange === "custom"
+      ? rawRange
+      : "week";
+
+  let fromYmd = today;
+  let toYmd = today;
+
+  if (range === "day") {
+    fromYmd = today;
+    toYmd = today;
+  } else if (range === "week") {
+    fromYmd = addDaysYmd(today, -6);
+    toYmd = today;
+  } else if (range === "month") {
+    fromYmd = `${today.slice(0, 8)}01`;
+    toYmd = today;
+  } else if (range === "year12") {
+    const d = startOfDaySaigon(today);
+    d.setUTCMonth(d.getUTCMonth() - 11);
+    d.setUTCDate(1);
+    fromYmd = ymdInTz(d);
+    toYmd = today;
+  } else {
+    fromYmd = parseYmd(input.from) || addDaysYmd(today, -6);
+    toYmd = parseYmd(input.to) || today;
+    if (fromYmd > toYmd) {
+      const tmp = fromYmd;
+      fromYmd = toYmd;
+      toYmd = tmp;
+    }
+  }
+
+  const from = startOfDaySaigon(fromYmd);
+  const to = new Date(startOfDaySaigon(toYmd).getTime() + 24 * 60 * 60 * 1000 - 1);
+  return { range, from, to, fromYmd, toYmd };
+}
+
+function bucketKey(createdAt: Date, range: DashRange) {
+  if (range === "year12") {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: TZ,
+      year: "numeric",
+      month: "2-digit",
+    }).format(createdAt);
+  }
+  return ymdInTz(createdAt);
+}
+
+function bucketLabel(key: string, range: DashRange, locale: string) {
+  if (range === "year12" && /^\d{4}-\d{2}$/.test(key)) {
+    const [y, m] = key.split("-").map(Number);
+    return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", {
+      month: "short",
+      year: "2-digit",
+    }).format(new Date(Date.UTC(y, m - 1, 1)));
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(key)) {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", {
+      day: "2-digit",
+      month: "short",
+    }).format(new Date(Date.UTC(y, m - 1, d)));
+  }
+  return key;
+}
+
+function enumerateKeys(fromYmd: string, toYmd: string, range: DashRange) {
+  const keys: string[] = [];
+  if (range === "year12") {
+    let cursor = `${fromYmd.slice(0, 7)}`;
+    const end = toYmd.slice(0, 7);
+    while (cursor <= end) {
+      keys.push(cursor);
+      const [y, m] = cursor.split("-").map(Number);
+      const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+      cursor = next;
+    }
+    return keys;
+  }
+  let cursor = fromYmd;
+  while (cursor <= toYmd) {
+    keys.push(cursor);
+    cursor = addDaysYmd(cursor, 1);
+  }
+  return keys;
+}
+
+export async function loadDashboardStats(input: {
+  staffScope: CityScope;
+  city: DashCity;
+  range: DashRange;
+  from: Date;
+  to: Date;
+  fromYmd: string;
+  toYmd: string;
+  locale: string;
+}): Promise<DashboardStats> {
+  const cityWhere =
+    input.city === "all"
+      ? orderWhereForCityScope(input.staffScope)
+      : orderWhereForCityScope(input.city);
+
+  const orders = await prisma.order.findMany({
+    where: {
+      ...cityWhere,
+      createdAt: { gte: input.from, lte: input.to },
+    },
+    select: {
+      id: true,
+      source: true,
+      status: true,
+      deliveryTotal: true,
+      createdAt: true,
+      items: { select: { qty: true } },
+    },
+    orderBy: { createdAt: "asc" },
+    take: 5000,
+  });
+
+  const keys = enumerateKeys(input.fromYmd, input.toYmd, input.range);
+  const map = new Map<string, DashBucket>();
+  for (const key of keys) {
+    map.set(key, {
+      key,
+      label: bucketLabel(key, input.range, input.locale),
+      revenue: 0,
+      orders: 0,
+      items: 0,
+      web: 0,
+      studio: 0,
+    });
+  }
+
+  let orderCount = 0;
+  let revenue = 0;
+  let itemQty = 0;
+  let cancelledCount = 0;
+  let webCount = 0;
+  let studioCount = 0;
+
+  for (const order of orders) {
+    if (order.status === "cancelled") {
+      cancelledCount += 1;
+      continue;
+    }
+    const qty = order.items.reduce((sum, item) => sum + item.qty, 0);
+    orderCount += 1;
+    revenue += order.deliveryTotal;
+    itemQty += qty;
+    if (order.source === "studio") studioCount += 1;
+    else webCount += 1;
+
+    const key = bucketKey(order.createdAt, input.range);
+    const bucket = map.get(key);
+    if (!bucket) continue;
+    bucket.orders += 1;
+    bucket.revenue += order.deliveryTotal;
+    bucket.items += qty;
+    if (order.source === "studio") bucket.studio += 1;
+    else bucket.web += 1;
+  }
+
+  return {
+    range: input.range,
+    city: input.city,
+    from: input.from,
+    to: input.to,
+    orderCount,
+    revenue,
+    itemQty,
+    avgTicket: orderCount ? Math.round(revenue / orderCount) : 0,
+    cancelledCount,
+    webCount,
+    studioCount,
+    buckets: keys.map((key) => map.get(key)!),
+  };
+}
