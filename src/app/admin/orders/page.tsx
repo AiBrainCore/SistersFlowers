@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AdminShell } from "@/app/admin/_shell";
 import { confirmShopPaymentAction } from "@/app/admin/payments/actions";
 import { OrderCancelButton } from "@/components/admin/order-cancel-button";
+import { OrderDeleteButton } from "@/components/admin/order-delete-button";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
@@ -41,6 +42,7 @@ export default async function AdminOrdersPage({
     saved?: string;
     denied?: string;
     cancelled?: string;
+    deleted?: string;
   }>;
 }) {
   const staff = await requireStaff({ minRole: "viewer" });
@@ -53,11 +55,13 @@ export default async function AdminOrdersPage({
     saved,
     denied,
     cancelled,
+    deleted,
   } = await searchParams;
 
   const sourceFilter: SourceFilter =
     sourceRaw === "shop" || sourceRaw === "studio" ? sourceRaw : "all";
   const canCancel = roleAtLeast(staff.role, "florist");
+  const canDelete = roleAtLeast(staff.role, "owner");
 
   const cityWhere = orderWhereForCityScope(staff.cityScope);
   const orders = await prisma.order.findMany({
@@ -125,9 +129,13 @@ export default async function AdminOrdersPage({
         ))}
       </div>
 
-      {paid || delivery || saved || cancelled ? (
+      {paid || delivery || saved || cancelled || deleted ? (
         <p className="admin-orders-flash">
-          {cancelled ? t.orders.cancelledFlash : t.common.saved}
+          {deleted
+            ? t.orders.deletedFlash
+            : cancelled
+              ? t.orders.cancelledFlash
+              : t.common.saved}
         </p>
       ) : null}
 
@@ -281,6 +289,13 @@ export default async function AdminOrdersPage({
                         orderId={order.id}
                         label={t.orders.cancel}
                         confirmLabel={t.orders.cancelConfirm}
+                      />
+                    ) : null}
+                    {canDelete ? (
+                      <OrderDeleteButton
+                        orderId={order.id}
+                        label={t.orders.delete}
+                        confirmLabel={t.orders.deleteConfirm}
                       />
                     ) : null}
                   </div>

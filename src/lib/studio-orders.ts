@@ -54,13 +54,18 @@ function yymmdd(d = new Date()) {
 /** DN-260412-017 style sale codes, unique per day+branch prefix. */
 export async function allocateSaleCode(branchSlug: string) {
   const prefix = `${salePrefix(branchSlug)}-${yymmdd()}`;
+  const existing = await prisma.order.findMany({
+    where: { saleCode: { startsWith: `${prefix}-` } },
+    select: { saleCode: true },
+  });
+  let maxSeq = 0;
+  for (const row of existing) {
+    const tail = (row.saleCode || "").slice(prefix.length + 1);
+    const n = Number(tail);
+    if (Number.isFinite(n) && n > maxSeq) maxSeq = n;
+  }
   for (let attempt = 0; attempt < 8; attempt++) {
-    const count = await prisma.order.count({
-      where: {
-        saleCode: { startsWith: `${prefix}-` },
-      },
-    });
-    const seq = String(count + 1 + attempt).padStart(3, "0");
+    const seq = String(maxSeq + 1 + attempt).padStart(3, "0");
     const saleCode = `${prefix}-${seq}`;
     const clash = await prisma.order.findUnique({ where: { saleCode } });
     if (!clash) return saleCode;

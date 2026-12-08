@@ -1,58 +1,251 @@
 import Link from "next/link";
 import { AdminShell } from "@/app/admin/_shell";
+import { DashboardCharts } from "@/components/admin/dashboard-charts";
+import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
-import { prisma } from "@/lib/db";
+import {
+  loadDashboardStats,
+  resolveDashCity,
+  resolveDashRange,
+  type DashCity,
+  type DashRange,
+} from "@/lib/admin-dashboard-stats";
 import { getAdminT } from "@/lib/admin-locale";
 import { listOpsAlerts } from "@/lib/payments/alerts";
 import {
   inquiryWhereForCityScope,
   orderWhereForCityScope,
 } from "@/lib/staff-roles";
+import { prisma } from "@/lib/db";
+
+function hrefFor(opts: {
+  range: DashRange;
+  city: DashCity;
+  from?: string;
+  to?: string;
+}) {
+  const q = new URLSearchParams();
+  q.set("range", opts.range);
+  if (opts.city !== "all") q.set("city", opts.city);
+  if (opts.range === "custom") {
+    if (opts.from) q.set("from", opts.from);
+    if (opts.to) q.set("to", opts.to);
+  }
+  const s = q.toString();
+  return s ? `/admin?${s}` : "/admin";
+}
 
 export default async function AdminDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ denied?: string }>;
+  searchParams: Promise<{
+    denied?: string;
+    range?: string;
+    city?: string;
+    from?: string;
+    to?: string;
+  }>;
 }) {
   const staff = await requireStaff({ minRole: "viewer" });
-  const { denied } = await searchParams;
+  const q = await searchParams;
   const { locale, t } = await getAdminT();
-  const cityWhere = orderWhereForCityScope(staff.cityScope);
+
+  const city = resolveDashCity(q.city, staff.cityScope);
+  const resolved = resolveDashRange({
+    range: q.range,
+    from: q.from,
+    to: q.to,
+  });
+
   const inquiryWhere = inquiryWhereForCityScope(staff.cityScope);
-  const [products, orders, customers, inquiries, vouchersOpen, alerts] =
-    await Promise.all([
-      prisma.product.count(),
-      prisma.order.count({ where: cityWhere }),
-      prisma.customer.count(),
-      prisma.inquiry.count({ where: inquiryWhere }),
-      prisma.orderItem.count({
-        where: { voucherCode: { not: null }, voucherStatus: "issued" },
-      }),
-      listOpsAlerts(12),
-    ]);
+  const cityWhere =
+    city === "all"
+      ? orderWhereForCityScope(staff.cityScope)
+      : orderWhereForCityScope(city);
+
+  const [
+    stats,
+    products,
+    ordersTotal,
+    customers,
+    inquiries,
+    vouchersOpen,
+    alerts,
+  ] = await Promise.all([
+    loadDashboardStats({
+      staffScope: staff.cityScope,
+      city,
+      range: resolved.range,
+      from: resolved.from,
+      to: resolved.to,
+      fromYmd: resolved.fromYmd,
+      toYmd: resolved.toYmd,
+      locale,
+    }),
+    prisma.product.count(),
+    prisma.order.count({ where: cityWhere }),
+    prisma.customer.count(),
+    prisma.inquiry.count({ where: inquiryWhere }),
+    prisma.orderItem.count({
+      where: { voucherCode: { not: null }, voucherStatus: "issued" },
+    }),
+    listOpsAlerts(12),
+  ]);
+
+  const canSwitchCity = staff.cityScope === "both";
+  const rangeChips: { id: DashRange; label: string }[] = [
+    { id: "day", label: t.dashboard.rangeDay },
+    { id: "week", label: t.dashboard.rangeWeek },
+    { id: "month", label: t.dashboard.rangeMonth },
+    { id: "year12", label: t.dashboard.rangeYear },
+    { id: "custom", label: t.dashboard.rangeCustom },
+  ];
+  const cityChips: { id: DashCity; label: string }[] = canSwitchCity
+    ? [
+        { id: "all", label: t.dashboard.cityAll },
+        { id: "danang", label: t.nav.cityDaNang },
+        { id: "dalat", label: t.nav.cityDaLat },
+      ]
+    : [{ id: city, label: city === "dalat" ? t.nav.cityDaLat : t.nav.cityDaNang }];
 
   return (
     <AdminShell title={t.dashboard.title} section="dashboard">
-      {denied ? (
+      {q.denied ? (
         <p className="admin-banner-err">{t.staff.denied}</p>
       ) : null}
+
+      <div className="admin-dash-filters">
+        <div className="admin-studio-status-filters">
+          {rangeChips.map((chip) => (
+            <Link
+              key={chip.id}
+              href={hrefFor({
+                range: chip.id,
+                city,
+                from: resolved.fromYmd,
+                to: resolved.toYmd,
+              })}
+              className={
+                resolved.range === chip.id
+                  ? "admin-studio-status-chip on"
+                  : "admin-studio-status-chip"
+              }
+            >
+              {chip.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="admin-studio-status-filters">
+          {cityChips.map((chip) => (
+            <Link
+              key={chip.id}
+              href={hrefFor({
+                range: resolved.range,
+                city: chip.id,
+                from: resolved.fromYmd,
+                to: resolved.toYmd,
+              })}
+              className={
+                city === chip.id
+                  ? "admin-studio-status-chip on"
+                  : "admin-studio-status-chip"
+              }
+            >
+              {chip.label}
+            </Link>
+          ))}
+        </div>
+
+        {resolved.range === "custom" ? (
+          <form method="get" className="admin-dash-custom">
+            <input type="hidden" name="range" value="custom" />
+            {city !== "all" ? (
+              <input type="hidden" name="city" value={city} />
+            ) : null}
+            <label className="admin-field">
+              <span>{t.dashboard.from}</span>
+              <input
+                type="date"
+                name="from"
+                defaultValue={resolved.fromYmd}
+                required
+              />
+            </label>
+            <label className="admin-field">
+              <span>{t.dashboard.to}</span>
+              <input
+                type="date"
+                name="to"
+                defaultValue={resolved.toYmd}
+                required
+              />
+            </label>
+            <button type="submit" className="admin-btn admin-btn-sm">
+              {t.dashboard.apply}
+            </button>
+          </form>
+        ) : null}
+      </div>
+
+      <div className="admin-dash-grid admin-dash-kpis">
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{t.dashboard.revenue}</p>
+          <p className="admin-dash-value admin-dash-value-sm">
+            {formatVnd(stats.revenue, locale)}
+          </p>
+        </div>
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{t.dashboard.ordersInRange}</p>
+          <p className="admin-dash-value">{stats.orderCount}</p>
+        </div>
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{t.dashboard.itemsSold}</p>
+          <p className="admin-dash-value">{stats.itemQty}</p>
+        </div>
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{t.dashboard.avgTicket}</p>
+          <p className="admin-dash-value admin-dash-value-sm">
+            {formatVnd(stats.avgTicket, locale)}
+          </p>
+        </div>
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{t.dashboard.webOrders}</p>
+          <p className="admin-dash-value">{stats.webCount}</p>
+        </div>
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{t.dashboard.studioOrders}</p>
+          <p className="admin-dash-value">{stats.studioCount}</p>
+        </div>
+      </div>
+
+      <DashboardCharts
+        points={stats.buckets.map((b) => ({
+          label: b.label,
+          revenue: b.revenue,
+          orders: b.orders,
+          items: b.items,
+          web: b.web,
+          studio: b.studio,
+        }))}
+        labels={{
+          revenue: t.dashboard.chartRevenue,
+          orders: t.dashboard.chartOrders,
+          sourceMix: t.dashboard.chartSource,
+          web: t.orders.sourceWeb,
+          studio: t.orders.sourceStudio,
+        }}
+      />
+
       {alerts.length > 0 ? (
-        <div
-          className="admin-card"
-          style={{
-            marginBottom: 24,
-            borderColor: "#c24712",
-            borderWidth: 1,
-            borderStyle: "solid",
-          }}
-        >
-          <h2 style={{ fontFamily: "serif", marginTop: 0, fontSize: 22 }}>
-            {t.orders.alerts}
-          </h2>
-          <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
+        <div className="admin-card admin-dash-alerts">
+          <h2>{t.orders.alerts}</h2>
+          <ul>
             {alerts.map((a) => (
               <li key={a.id}>
-                <strong style={{ color: a.severity === "high" ? "#c24712" : undefined }}>
+                <strong
+                  style={{ color: a.severity === "high" ? "#c24712" : undefined }}
+                >
                   {locale === "vi" ? a.messageVi : a.messageEn}
                 </strong>{" "}
                 {a.orderId ? (
@@ -76,7 +269,7 @@ export default async function AdminDashboardPage({
         </div>
         <div className="admin-card admin-dash-tile">
           <p className="admin-dash-label">{t.dashboard.orders}</p>
-          <p className="admin-dash-value">{orders}</p>
+          <p className="admin-dash-value">{ordersTotal}</p>
           <Link href="/admin/orders" className="admin-btn secondary admin-btn-sm">
             {t.common.view}
           </Link>
