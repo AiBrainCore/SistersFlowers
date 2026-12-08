@@ -1,0 +1,390 @@
+{
+  "count": 64,
+  "note": "Slugs never change. Apply with scripts/fix-basket-bouquet-names.mjs APPLY=1",
+  "items": [
+    {
+      "sku": "SF-0933",
+      "slug": "basket-img-0933",
+      "nameEnBefore": "Elegant Orange Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng cam sang trọng"
+    },
+    {
+      "sku": "SF-0934",
+      "slug": "basket-img-0934-2",
+      "nameEnBefore": "Natural Orange Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng cam tự nhiên"
+    },
+    {
+      "sku": "SF-0934-2",
+      "slug": "basket-img-0934",
+      "nameEnBefore": "Natural Cream Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng kem tự nhiên"
+    },
+    {
+      "sku": "SF-0935",
+      "slug": "basket-img-0935",
+      "nameEnBefore": "Elegant Orange Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng cam sang trọng"
+    },
+    {
+      "sku": "SF-0937",
+      "slug": "basket-img-0937",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-0945",
+      "slug": "basket-img-0945",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-0947",
+      "slug": "basket-img-0947",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-0948",
+      "slug": "basket-img-0948",
+      "nameEnBefore": "Red Rose and Orchid Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ và lan"
+    },
+    {
+      "sku": "SF-0949",
+      "slug": "basket-img-0949",
+      "nameEnBefore": "Luxury Red Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ sang trọng"
+    },
+    {
+      "sku": "SF-0950",
+      "slug": "basket-img-0950-2",
+      "nameEnBefore": "Romantic Red Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ lãng mạn"
+    },
+    {
+      "sku": "SF-0950-2",
+      "slug": "basket-img-0950",
+      "nameEnBefore": "Romantic Red Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ lãng mạn"
+    },
+    {
+      "sku": "SF-0951",
+      "slug": "basket-img-0951",
+      "nameEnBefore": "Pink Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng hồng tặng sinh nhật"
+    },
+    {
+      "sku": "SF-0952",
+      "slug": "basket-img-0952",
+      "nameEnBefore": "Elegant Red Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ thanh lịch"
+    },
+    {
+      "sku": "SF-0953",
+      "slug": "basket-img-0953",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-0955",
+      "slug": "basket-img-0955",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-0957",
+      "slug": "basket-img-0957",
+      "nameEnBefore": "Luxury Red Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ sang trọng"
+    },
+    {
+      "sku": "SF-0959",
+      "slug": "basket-img-0959",
+      "nameEnBefore": "White Rose Congratulations Bouquet",
+      "nameViBefore": "Bó hoa hồng trắng chúc mừng"
+    },
+    {
+      "sku": "SF-0960",
+      "slug": "basket-img-0960",
+      "nameEnBefore": "Red Rose Congratulations Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ chúc mừng"
+    },
+    {
+      "sku": "SF-0961",
+      "slug": "basket-img-0961",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-0962",
+      "slug": "basket-img-0962",
+      "nameEnBefore": "Pastel Pink Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel tặng sinh nhật"
+    },
+    {
+      "sku": "SF-0965",
+      "slug": "basket-img-0965-2",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-0965-2",
+      "slug": "basket-img-0965",
+      "nameEnBefore": "Pink Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng màu hồng"
+    },
+    {
+      "sku": "SF-0966",
+      "slug": "basket-img-0966",
+      "nameEnBefore": "Natural Yellow Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng vàng tự nhiên"
+    },
+    {
+      "sku": "SF-0967",
+      "slug": "basket-img-0967",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-0968",
+      "slug": "basket-img-0968",
+      "nameEnBefore": "Elegant Red Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ sang trọng"
+    },
+    {
+      "sku": "SF-0970",
+      "slug": "basket-img-0970",
+      "nameEnBefore": "Red Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ"
+    },
+    {
+      "sku": "SF-0973",
+      "slug": "basket-img-0973",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-0975-2",
+      "slug": "basket-img-0975",
+      "nameEnBefore": "Natural Yellow Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng vàng tự nhiên"
+    },
+    {
+      "sku": "SF-0976",
+      "slug": "basket-img-0976",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-0977",
+      "slug": "basket-img-0977",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-0978",
+      "slug": "basket-img-0978",
+      "nameEnBefore": "Elegant Red Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ sang trọng"
+    },
+    {
+      "sku": "SF-0986",
+      "slug": "basket-img-0986",
+      "nameEnBefore": "Elegant Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel sang trọng"
+    },
+    {
+      "sku": "SF-0988",
+      "slug": "basket-img-0988",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-0989",
+      "slug": "basket-img-0989",
+      "nameEnBefore": "Birthday Orange Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng cam sinh nhật"
+    },
+    {
+      "sku": "SF-1012",
+      "slug": "basket-img-1012",
+      "nameEnBefore": "Orange Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng cam tặng sinh nhật"
+    },
+    {
+      "sku": "SF-1020",
+      "slug": "basket-img-1020",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-1022",
+      "slug": "basket-img-1022",
+      "nameEnBefore": "Pastel Pink Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel sinh nhật"
+    },
+    {
+      "sku": "SF-1044",
+      "slug": "basket-img-1044",
+      "nameEnBefore": "Red Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ sinh nhật"
+    },
+    {
+      "sku": "SF-1045",
+      "slug": "basket-img-1045",
+      "nameEnBefore": "Vibrant Orange Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng cam tươi mát"
+    },
+    {
+      "sku": "SF-1046",
+      "slug": "basket-img-1046",
+      "nameEnBefore": "Orange Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng cam tặng sinh nhật"
+    },
+    {
+      "sku": "SF-1047",
+      "slug": "basket-img-1047",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-1049",
+      "slug": "basket-img-1049",
+      "nameEnBefore": "Blue Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng xanh chúc mừng sinh nhật"
+    },
+    {
+      "sku": "SF-1052",
+      "slug": "basket-img-1052",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-1053",
+      "slug": "basket-img-1053",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-1054",
+      "slug": "basket-img-1054",
+      "nameEnBefore": "Orange Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng cam tặng sinh nhật"
+    },
+    {
+      "sku": "SF-1061",
+      "slug": "bouquet-img-1061",
+      "nameEnBefore": "Red Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ tặng sinh nhật"
+    },
+    {
+      "sku": "SF-1063",
+      "slug": "basket-img-1063",
+      "nameEnBefore": "Red Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ sinh nhật"
+    },
+    {
+      "sku": "SF-1065",
+      "slug": "basket-img-1065",
+      "nameEnBefore": "Pastel Pink Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel tặng sinh nhật"
+    },
+    {
+      "sku": "SF-1067",
+      "slug": "bouquet-img-1067",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-1069",
+      "slug": "bouquet-img-1069",
+      "nameEnBefore": "White Rose Congratulations Bouquet",
+      "nameViBefore": "Bó hoa hồng trắng chúc mừng"
+    },
+    {
+      "sku": "SF-1336",
+      "slug": "basket-img-1336",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-3053",
+      "slug": "basket-img-3053",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-3067",
+      "slug": "basket-img-3067",
+      "nameEnBefore": "Natural Orange Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng cam tự nhiên"
+    },
+    {
+      "sku": "SF-3083",
+      "slug": "basket-img-3083",
+      "nameEnBefore": "Natural Orange Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng cam tự nhiên"
+    },
+    {
+      "sku": "SF-5211",
+      "slug": "bouquet-img-5211",
+      "nameEnBefore": "Pastel Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel tặng sinh nhật"
+    },
+    {
+      "sku": "SF-5350",
+      "slug": "basket-img-5350",
+      "nameEnBefore": "Pastel Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel tặng sinh nhật"
+    },
+    {
+      "sku": "SF-5693",
+      "slug": "basket-img-5693",
+      "nameEnBefore": "Red Rose Birthday Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ tặng sinh nhật"
+    },
+    {
+      "sku": "SF-5703",
+      "slug": "basket-img-5703",
+      "nameEnBefore": "Elegant Blue Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng xanh thanh lịch"
+    },
+    {
+      "sku": "SF-5862",
+      "slug": "basket-img-5862",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-5882",
+      "slug": "basket-img-5882",
+      "nameEnBefore": "Bright Orange Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng cam tươi vui"
+    },
+    {
+      "sku": "SF-6177",
+      "slug": "basket-img-6177",
+      "nameEnBefore": "Red Rose Love Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ tình yêu"
+    },
+    {
+      "sku": "SF-6183",
+      "slug": "basket-img-6183",
+      "nameEnBefore": "Red Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ"
+    },
+    {
+      "sku": "SF-7875",
+      "slug": "basket-img-7875",
+      "nameEnBefore": "Pastel Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng pastel"
+    },
+    {
+      "sku": "SF-8891",
+      "slug": "basket-img-8891",
+      "nameEnBefore": "Romantic Red Rose Bouquet",
+      "nameViBefore": "Bó hoa hồng đỏ lãng mạn"
+    }
+  ]
+}
