@@ -40,6 +40,16 @@ export function siteUrl(path = "") {
   return `${base}${clean === "/" ? "" : clean}`;
 }
 
+/**
+ * SEO / Open Graph absolute URLs — always the public production origin.
+ * Never bake localhost into crawler-facing meta (root layout fallbacks, OG, Twitter).
+ */
+export function seoPublicUrl(path = "") {
+  if (/^https?:\/\//i.test(path)) return path;
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  return `${PUBLIC_SITE_ORIGIN}${clean === "/" ? "" : clean}`;
+}
+
 export function localeAlternates(pathWithoutLocale: string) {
   const path =
     pathWithoutLocale === "/"
@@ -52,9 +62,9 @@ export function localeAlternates(pathWithoutLocale: string) {
   for (const locale of locales) {
     // Google prefers zh-CN for Simplified Chinese hreflang.
     const hrefLang = locale === "zh" ? "zh-CN" : locale;
-    languages[hrefLang] = siteUrl(`/${locale}${path}`);
+    languages[hrefLang] = seoPublicUrl(`/${locale}${path}`);
   }
-  languages["x-default"] = siteUrl(`/vi${path}`);
+  languages["x-default"] = seoPublicUrl(`/vi${path}`);
 
   return {
     canonical: undefined as string | undefined,
@@ -95,10 +105,16 @@ export function buildProductMetaDescription({
   }
 
   const hint = deliveryHint?.trim();
-  if (hint && text.length < 120) {
+  if (hint) {
     const needle = hint.slice(0, Math.min(18, hint.length)).toLocaleLowerCase();
     if (!text.toLocaleLowerCase().includes(needle)) {
-      text = `${text.replace(/[.。．!?？…]+$/u, "")}. ${hint}`;
+      // Keep city delivery intent in the SERP snippet whenever missing.
+      const room = 160 - hint.length - 2;
+      const head = text
+        .replace(/[.。．!?？…]+$/u, "")
+        .slice(0, Math.max(40, room))
+        .trim();
+      text = `${head}. ${hint}`;
     }
   }
 
@@ -124,8 +140,14 @@ export function buildPageMetadata({
         : pathWithoutLocale
           ? `/${pathWithoutLocale}`
           : "";
-  const url = siteUrl(`/${locale}${path}`);
+  const url = seoPublicUrl(`/${locale}${path}`);
   const alternates = localeAlternates(path);
+  const ogImage = {
+    url: seoPublicUrl(BRAND.ogDefault),
+    width: 1024,
+    height: 1024,
+    alt: BRAND.name,
+  };
   const ogLocale =
     (
       {
@@ -138,6 +160,7 @@ export function buildPageMetadata({
     )[locale] ?? "en_US";
 
   return {
+    metadataBase: new URL(PUBLIC_SITE_ORIGIN),
     title,
     description,
     alternates: {
@@ -151,19 +174,13 @@ export function buildPageMetadata({
       siteName: BRAND.name,
       locale: ogLocale,
       type: "website",
-      images: [
-        {
-          url: siteUrl(BRAND.ogDefault),
-          width: 1024,
-          height: 1024,
-          alt: BRAND.name,
-        },
-      ],
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [ogImage],
     },
   };
 }

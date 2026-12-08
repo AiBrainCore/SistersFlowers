@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isLocale } from "@/i18n/config";
+import type { Metadata } from "next";
+import { isLocale, type Locale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
 import { DeliveryCalculator } from "@/components/delivery-calculator";
 import {
@@ -13,8 +14,23 @@ import {
 } from "@/lib/delivery-settings";
 import { formatVnd } from "@/data/products";
 import { getActiveCity } from "@/lib/locations";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/delivery">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const { dictionary: t } = await getStorefrontDictionary(locale as Locale);
+  return buildPageMetadata({
+    locale: locale as Locale,
+    title: t.delivery.seoTitle,
+    description: t.delivery.seoDescription,
+    pathWithoutLocale: "/delivery",
+  });
+}
 
 export default async function DeliveryPage({
   params,

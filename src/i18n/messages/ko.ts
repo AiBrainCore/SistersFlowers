@@ -185,6 +185,10 @@ export const ko = {
   shop: {
     kicker: "스튜디오 샵",
     title: "모든 순간을 위한 꽃.",
+    seoTitle: "다낭·달랏 꽃집 | 핸드메이드 꽃다발 | Sisters Flowers",
+    seoDescription:
+      "Sisters Flowers 핸드메이드 꽃다발을 둘러보세요. 다낭·달랏 배송 및 스튜디오 픽업 — 생일, 로맨스, 웨딩, 선물.",
+    productSeoTitleSuffix: "다낭·달랏 꽃 배송 | Sisters Flowers",
     intro:
       "{city} 스튜디오의 핸드메이드 꽃다발 — 믹스, 로즈, 가든, 리본 마감.",
     search: "검색",
@@ -337,6 +341,9 @@ export const ko = {
   custom: {
     kicker: "꽃다발 빌더",
     title: "나만의 꽃다발을 구성하세요.",
+    seoTitle: "커스텀 꽃다발 다낭·달랏 | Sisters Flowers",
+    seoDescription:
+      "Sisters Flowers에서 나만의 꽃다발을 구성하세요 — 크기, 컬러, 포장, 리본. 다낭·달랏 배송 또는 픽업.",
     intro:
       "크기, 컬러 무드, 포장과 리본을 고르세요. 플로리스트가 오늘의 꽃에서 줄기를 고릅니다. 선택 선물과 프리미엄 업그레이드는 가격이 명확합니다.",
   },
@@ -422,12 +429,18 @@ export const ko = {
   weddings: {
     kicker: "웨딩 & 이벤트",
     title: "들판처럼 느껴지는 테이블.",
+    seoTitle: "다낭·달랏 웨딩 플라워 | 세리머니 & 테이블 | Sisters Flowers",
+    seoDescription:
+      "다낭·달랏 웨딩·이벤트 플라워 — 세리머니, 디너, 웰컴 플라워를 Sisters Flowers에서 손으로 완성합니다.",
     intro:
       "세레모니, 디너, 웰컴 플라워. {city}의 빛에 맞춰 디자인합니다 — 손으로 마감한 꽃잎, 수입품처럼 보이지 않게.",
   },
   hotels: {
     kicker: "호텔 배송",
     title: "문 뒤에서 기다리는 꽃다발.",
+    seoTitle: "다낭·달랏 호텔 꽃 배송 | Sisters Flowers",
+    seoDescription:
+      "다낭·달랏 호텔로 꽃을 보내세요 — 프론트 전달, 배송 전 사진, 해외 고객은 WhatsApp으로 간편하게.",
     intro:
       "{city}에 도착하는 손님, 또는 이미 객실에 계신 분을 위해. 호텔명, 객실 또는 예약 이름, 받는 분 전화를 알려 주세요 — 필요 시 프론트와 조율합니다.",
     pointPhoto: "대부분의 호텔 주문은 배송 전 완성된 포장 사진을 보내 드립니다.",
@@ -437,6 +450,9 @@ export const ko = {
   delivery: {
     kicker: "거리 기반 배송",
     title: "지역을 고르고 요금을 확인하세요.",
+    seoTitle: "다낭·달랏 꽃 배송 | 요금 & 시간대 | Sisters Flowers",
+    seoDescription:
+      "다낭·달랏 꽃 배송 — 지역별 요금, 가능한 당일 시간대, 스튜디오 출발 전 사진 확인.",
     intro:
       "받는 분 근처의 {city} 지역을 선택하세요 — 스튜디오 기준으로 견적합니다. 꽃과 여력이 되면 당일 배송 가능; 정확한 시간은 Zalo(해외는 WhatsApp)로 확인합니다.",
     calculatorKicker: "배송 지역",
@@ -472,6 +488,9 @@ export const ko = {
   about: {
     kicker: "Sisters 소개",
     title: "꽃의 도시에서, 마음으로.",
+    seoTitle: "Sisters Flowers 소개 | 다낭·달랏 꽃 스튜디오",
+    seoDescription:
+      "Sisters Flowers는 베트남 다낭과 달랏의 핸드메이드 꽃 스튜디오입니다 — 신선한 꽃다발, 선물, 배송.",
     p1: "베트남의 꽃 문화는 깊습니다 — 시원한 아침, 안개 속 온실, 해안가의 축하, 그리고 손을 떠날 때까지도 물을 마시는 꽃다발.",
     p2: "Sisters Flowers는 거기서 시작합니다 — 두 손, 칼, 리본, 그리고 그날의 수확을 가진 지역 플로리스트 스튜디오. 스톡 사진이 아니라: 손님들이 이미 스튜디오에서 아는 방식으로 준비된 꽃.",
     p3: "생일, 로맨스, 축하, 웨딩, 호텔 도착을 위한 꽃다발과 정성 어린 선물을 만듭니다. 모든 주문은 {city}에서 정성껏 마감한 뒤 문앞으로 향합니다.",
@@ -497,6 +516,9 @@ export const ko = {
   journal: {
     kicker: "저널",
     title: "팁, 이야기 & 스튜디오 노트.",
+    seoTitle: "플라워 저널 | 팁 & 스튜디오 노트 | Sisters Flowers 다낭·달랏",
+    seoDescription:
+      "꽃 관리 팁, 배송 노트, Sisters Flowers 다낭·달랏 스튜디오 이야기.",
     intro:
       "실용적인 꽃 관리, 도시 배송 안내, 파트너십, 그리고 다낭·달랏 Sisters Flowers의 조용한 소식.",
     empty: "새 글이 곧 올라옵니다.",
@@ -512,6 +534,9 @@ export const ko = {
   workshops: {
     kicker: "워크숍",
     title: "Sisters Flowers 꽃 워크숍",
+    seoTitle: "다낭·달랏 꽃 워크숍 | Sisters Flowers",
+    seoDescription:
+      "Sisters Flowers 다낭·달랏 꽃 워크숍 — 현지 플로리스트와 함께하는 핸드온 꽃다발 클래스.",
     intro:
       "다낭·달랏 샵과 선정된 파트너 공간에서 진행하는 체험형 꽃 워크숍. 장식하고, 플로리스트와 배우며, 작품을 집으로 가져가세요.",
     upcoming: "예정",
@@ -636,6 +661,9 @@ export const ko = {
   contact: {
     kicker: "문의",
     title: "스튜디오와 대화하세요.",
+    seoTitle: "Sisters Flowers 문의 | 다낭·달랏 스튜디오",
+    seoDescription:
+      "다낭·달랏 Sisters Flowers에 문의하세요 — 베트남 고객은 Zalo, 해외는 WhatsApp, 전화·Facebook·TikTok.",
     intro:
       "다낭과 달랏의 Sisters Flowers 스튜디오 두 곳 — 전화 또는 Zalo(베트남 손님 주요 채널), 해외는 WhatsApp, Facebook과 TikTok도 팔로우하세요. 베트남어와 영어 환영합니다.",
     phonesLabel: "전화",

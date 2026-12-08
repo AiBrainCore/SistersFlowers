@@ -3,7 +3,7 @@ import { locales, type Locale } from "@/i18n/config";
 import { listPublishedJournalPosts } from "@/lib/journal";
 import { PRODUCT_TYPES } from "@/lib/product-types";
 import { listPublishedProducts } from "@/lib/products";
-import { siteUrl } from "@/lib/seo";
+import { seoPublicUrl } from "@/lib/seo";
 import {
   listPublicArchiveWorkshops,
   listPublicUpcomingWorkshops,
@@ -50,10 +50,10 @@ function languageAlternates(pathWithoutLocale: string) {
   for (const locale of locales) {
     // Match buildPageMetadata / Google: zh-CN for Simplified Chinese.
     const hrefLang = locale === "zh" ? "zh-CN" : locale;
-    languages[hrefLang] = siteUrl(`/${locale}${pathWithoutLocale}`);
+    languages[hrefLang] = seoPublicUrl(`/${locale}${pathWithoutLocale}`);
   }
   // Prefer Vietnamese as default market for x-default.
-  languages["x-default"] = siteUrl(`/vi${pathWithoutLocale}`);
+  languages["x-default"] = seoPublicUrl(`/vi${pathWithoutLocale}`);
   return languages;
 }
 
@@ -67,7 +67,7 @@ function entry(opts: {
 }): MetadataRoute.Sitemap[number] {
   const path = opts.pathWithoutLocale;
   return {
-    url: siteUrl(`/${opts.locale}${path}`),
+    url: seoPublicUrl(`/${opts.locale}${path}`),
     lastModified: opts.lastModified,
     changeFrequency: opts.changeFrequency,
     priority: opts.priority,
@@ -81,7 +81,7 @@ function entry(opts: {
 function absoluteImage(src: string | undefined | null) {
   if (!src?.trim()) return undefined;
   if (src.startsWith("http://") || src.startsWith("https://")) return src;
-  return siteUrl(src.startsWith("/") ? src : `/${src}`);
+  return seoPublicUrl(src.startsWith("/") ? src : `/${src}`);
 }
 
 function appendLocalePages(
