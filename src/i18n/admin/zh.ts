@@ -79,6 +79,17 @@ export const zh = {
     wrong: "邮箱或密码错误。",
     hint: "请使用 Sisters Flowers 员工邮箱。店主在「员工」中管理账号。",
   },
+  push: {
+    enable: "开启新订单提醒",
+    enabled: "此设备已开启订单提醒",
+    disable: "关闭提醒",
+    unsupported: "此浏览器不支持推送通知。",
+    denied: "通知已被屏蔽 — 请在浏览器设置中允许。",
+    iosHint:
+      "iPhone：分享 → 添加到主屏幕，从该图标打开 SF Studio 后再开启提醒。",
+    error: "无法开启提醒，请重试。",
+    missingKeys: "服务器尚未配置 Web Push 密钥。",
+  },
   staff: {
     title: "员工",
     intro:

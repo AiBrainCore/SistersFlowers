@@ -332,6 +332,20 @@ export async function submitOrderAction(
     console.error("[orders] email notify failed", error);
   }
 
+  try {
+    const { notifyStaffNewOrderPush } = await import("@/lib/staff-push");
+    await notifyStaffNewOrderPush({
+      orderId: order.id,
+      reference,
+      customerName: payload.customerName.trim(),
+      citySlug: payload.citySlug?.trim() || null,
+      source: "shop",
+      fulfillment,
+    });
+  } catch (error) {
+    console.error("[orders] staff push failed", error);
+  }
+
   return {
     ok: true,
     reference,

@@ -970,7 +970,23 @@ model StaffUser {
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  pushSubscriptions StaffPushSubscription[]
 
   @@index([role, active])
   @@index([cityScope, active])
+}
+
+/// Web Push endpoints for studio order alerts (phone + desktop).
+model StaffPushSubscription {
+  id        String    @id @default(cuid())
+  staffId   String
+  staff     StaffUser @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  endpoint  String    @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([staffId])
 }

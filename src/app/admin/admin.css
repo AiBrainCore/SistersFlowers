@@ -2033,6 +2033,31 @@
   }
 }
 
+.admin-push {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.15rem 0;
+}
+
+.admin-push-status {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #fff4eb;
+}
+
+.admin-push-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.admin-push-hint {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: rgba(255, 244, 235, 0.78);
+}
+
 .admin-nav-foot {
   margin-top: 16px;
   padding-top: 14px;

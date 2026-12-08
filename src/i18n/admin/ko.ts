@@ -79,6 +79,17 @@ export const ko = {
     wrong: "이메일 또는 비밀번호가 올바르지 않습니다.",
     hint: "Sisters Flowers 직원 이메일을 사용하세요. 오너는 직원 메뉴에서 계정을 관리합니다.",
   },
+  push: {
+    enable: "새 주문 알림 켜기",
+    enabled: "이 기기에서 주문 알림 켜짐",
+    disable: "알림 끄기",
+    unsupported: "이 브라우저는 푸시 알림을 지원하지 않습니다.",
+    denied: "알림이 차단되었습니다 — 브라우저 설정에서 허용하세요.",
+    iosHint:
+      "iPhone: 공유 → 홈 화면에 추가한 뒤, 그 아이콘으로 SF Studio를 열고 알림을 켜세요.",
+    error: "알림을 켤 수 없습니다. 다시 시도하세요.",
+    missingKeys: "서버에 Web Push 키가 아직 설정되지 않았습니다.",
+  },
   staff: {
     title: "직원",
     intro:

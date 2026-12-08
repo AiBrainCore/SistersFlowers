@@ -4,6 +4,10 @@ import {
   canAccessSection,
   type StaffRole,
 } from "@/lib/staff-roles";
+import {
+  canEnableStaffPush,
+  staffHasPushSubscription,
+} from "@/lib/staff-push";
 import { getAdminT } from "@/lib/admin-locale";
 import { AdminNav } from "@/components/admin/admin-nav";
 
@@ -25,6 +29,8 @@ export async function AdminShell({
   }
 
   const { locale, t } = await getAdminT();
+  const showPush = canEnableStaffPush(staff.role);
+  const pushEnabled = showPush ? await staffHasPushSubscription(staff.id) : false;
 
   return (
     <div className="admin-shell">
@@ -33,6 +39,23 @@ export async function AdminShell({
         role={staff.role}
         cityScope={staff.cityScope}
         staffName={staff.name}
+        push={
+          showPush
+            ? {
+                initiallyEnabled: pushEnabled,
+                labels: {
+                  enable: t.push.enable,
+                  enabled: t.push.enabled,
+                  disable: t.push.disable,
+                  unsupported: t.push.unsupported,
+                  denied: t.push.denied,
+                  iosHint: t.push.iosHint,
+                  error: t.push.error,
+                  missingKeys: t.push.missingKeys,
+                },
+              }
+            : null
+        }
         labels={{
           dashboard: t.nav.dashboard,
           products: t.nav.products,

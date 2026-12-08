@@ -1104,6 +1104,21 @@ export async function createStudioOrderAction(formData: FormData) {
     }
   }
 
+  try {
+    const { notifyStaffNewOrderPush } = await import("@/lib/staff-push");
+    await notifyStaffNewOrderPush({
+      orderId: order.id,
+      reference: order.reference,
+      saleCode: order.saleCode,
+      customerName: order.customerName,
+      citySlug: branch.city.slug,
+      source: "studio",
+      fulfillment: order.fulfillment,
+    });
+  } catch (error) {
+    console.error("[studio-order] staff push failed", error);
+  }
+
   revalidatePath("/admin/studio-orders");
   revalidatePath(`/admin/orders/${order.id}`);
   const created = order.saleCode || order.reference;

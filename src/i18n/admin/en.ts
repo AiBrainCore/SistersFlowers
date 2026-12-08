@@ -79,6 +79,17 @@ export const en = {
     wrong: "Wrong email or password.",
     hint: "Use your Sisters Flowers staff email. Owners manage accounts under Staff.",
   },
+  push: {
+    enable: "Enable order alerts",
+    enabled: "Order alerts on this device",
+    disable: "Turn off alerts",
+    unsupported: "This browser cannot show push alerts.",
+    denied: "Notifications are blocked — allow them in browser settings.",
+    iosHint:
+      "On iPhone: Share → Add to Home Screen, open SF Studio from that icon, then enable alerts.",
+    error: "Could not enable alerts. Try again.",
+    missingKeys: "Push keys are not configured on the server yet.",
+  },
   staff: {
     title: "Staff",
     intro:
