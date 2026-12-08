@@ -28,11 +28,7 @@ export default async function AdminLoginPage({
         padding: 24,
       }}
     >
-      <form
-        action={loginAction}
-        className="admin-card"
-        style={{ width: "100%", maxWidth: 400 }}
-      >
+      <div className="admin-card" style={{ width: "100%", maxWidth: 400 }}>
         <p
           style={{
             letterSpacing: "0.2em",
@@ -50,35 +46,46 @@ export default async function AdminLoginPage({
             {t.login.wrong}
           </p>
         ) : null}
-        <label className="admin-field">
-          <span>{t.login.email}</span>
-          <input
-            type="email"
-            name="email"
-            required
-            autoComplete="username"
-            autoFocus
-          />
-        </label>
-        <label className="admin-field">
-          <span>{t.login.password}</span>
-          <input
-            type="password"
-            name="password"
-            required
-            autoComplete="current-password"
-          />
-        </label>
-        <button type="submit" className="admin-btn">
-          {t.login.enter}
-        </button>
-        <p style={{ marginTop: 12, fontSize: 12, opacity: 0.65, lineHeight: 1.45 }}>
-          {t.login.hint}
-        </p>
-        <div style={{ marginTop: 8 }}>
+        {/* Language switch must stay outside the login <form> — nested forms
+            break the DOM and cause React hydration error #418 in production. */}
+        <div style={{ marginBottom: 16 }}>
           <AdminLangSwitch locale={locale} />
         </div>
-      </form>
+        <form action={loginAction}>
+          <label className="admin-field">
+            <span>{t.login.email}</span>
+            <input
+              type="email"
+              name="email"
+              required
+              autoComplete="username"
+              autoFocus
+            />
+          </label>
+          <label className="admin-field">
+            <span>{t.login.password}</span>
+            <input
+              type="password"
+              name="password"
+              required
+              autoComplete="current-password"
+            />
+          </label>
+          <button type="submit" className="admin-btn">
+            {t.login.enter}
+          </button>
+          <p
+            style={{
+              marginTop: 12,
+              fontSize: 12,
+              opacity: 0.65,
+              lineHeight: 1.45,
+            }}
+          >
+            {t.login.hint}
+          </p>
+        </form>
+      </div>
     </div>
   );
 }
