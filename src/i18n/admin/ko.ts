@@ -89,6 +89,11 @@ export const ko = {
       "iPhone: 공유 → 홈 화면에 추가한 뒤, 그 아이콘으로 SF Studio를 열고 알림을 켜세요.",
     error: "알림을 켤 수 없습니다. 다시 시도하세요.",
     missingKeys: "서버에 Web Push 키가 아직 설정되지 않았습니다.",
+    test: "테스트 알림 보내기",
+    testOk: "테스트 알림을 기기 {n}대에 보냈습니다.",
+    testNoDevice: "먼저 이 휴대폰에서 알림을 켠 뒤 테스트하세요.",
+    testNoSubscribers: "구독된 기기가 없습니다 — 각 휴대폰에서 끄고 다시 켜세요.",
+    reenableHint: "VAPID 변경 후: 각 휴대폰에서 끄기 → 다시 켜기.",
   },
   staff: {
     title: "직원",

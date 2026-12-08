@@ -89,6 +89,11 @@ export const en = {
       "On iPhone: Share → Add to Home Screen, open SF Studio from that icon, then enable alerts.",
     error: "Could not enable alerts. Try again.",
     missingKeys: "Push keys are not configured on the server yet.",
+    test: "Send test alert",
+    testOk: "Test alert sent to {n} device(s).",
+    testNoDevice: "Enable alerts on this phone first, then test.",
+    testNoSubscribers: "No devices subscribed — turn alerts off/on on each phone.",
+    reenableHint: "After VAPID keys change: Turn off → Enable again on every phone.",
   },
   staff: {
     title: "Staff",

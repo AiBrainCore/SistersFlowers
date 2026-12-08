@@ -89,6 +89,11 @@ export const zh = {
       "iPhone：分享 → 添加到主屏幕，从该图标打开 SF Studio 后再开启提醒。",
     error: "无法开启提醒，请重试。",
     missingKeys: "服务器尚未配置 Web Push 密钥。",
+    test: "发送测试提醒",
+    testOk: "测试提醒已发到 {n} 台设备。",
+    testNoDevice: "请先在此手机开启提醒，再测试。",
+    testNoSubscribers: "没有已订阅设备 — 请在每台手机上关闭再开启。",
+    reenableHint: "更换 VAPID 后：每台手机先关闭再重新开启。",
   },
   staff: {
     title: "员工",
