@@ -1028,9 +1028,15 @@ export async function createStudioOrderAction(formData: FormData) {
 
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex];
+    // Server Actions may give File or plain Blob depending on runtime.
     const files = formData
       .getAll(`linePhotos_${lineIndex}`)
-      .filter((value): value is File => value instanceof File && value.size > 0)
+      .filter(
+        (value): value is Blob =>
+          typeof Blob !== "undefined" &&
+          value instanceof Blob &&
+          value.size > 0,
+      )
       .slice(0, 4);
 
     let primaryImage = "";
@@ -1043,15 +1049,27 @@ export async function createStudioOrderAction(formData: FormData) {
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
+      const filenameHint =
+        typeof File !== "undefined" && file instanceof File
+          ? file.name
+          : `photo-${i + 1}.jpg`;
       attachedPhotos += 1;
-      if (!looksLikeStudioPhoto(file)) continue;
+      if (
+        !looksLikeStudioPhoto({
+          type: file.type,
+          name: filenameHint,
+          size: file.size,
+        })
+      ) {
+        continue;
+      }
       const saved = await saveStudioOrderPhoto({
         bytes: Buffer.from(await file.arrayBuffer()),
         orderId: order.id,
         lineIndex,
         photoIndex: i,
         mime: file.type,
-        filenameHint: file.name,
+        filenameHint,
       });
       if (!saved) continue;
       savedPhotos += 1;

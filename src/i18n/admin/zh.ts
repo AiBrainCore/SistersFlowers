@@ -639,6 +639,9 @@ export const zh = {
     itemPhotosHint:
       "可选，最多 4 张。iPhone 照片会自动压缩——若失败请在相册中选择 JPEG。",
     addPhotos: "添加照片",
+    photoPreparing: "处理中…",
+    photoPickError: "无法读取该照片。请换一张或选择 JPEG。",
+    creating: "保存中…",
     photoError:
       "订单已保存，但照片未能写入。请用更小的 JPEG/PNG 重试（不要用 HEIC）。",
     photoPartial:

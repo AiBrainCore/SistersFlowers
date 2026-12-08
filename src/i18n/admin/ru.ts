@@ -596,6 +596,9 @@ export const ru = {
     itemPhotosHint:
       "Необязательно, до 4. Фото с iPhone сжимаются автоматически — если не сохранилось, выберите JPEG в Photos.",
     addPhotos: "Добавить фото",
+    photoPreparing: "Подготовка…",
+    photoPickError: "Не удалось прочитать фото. Выберите другое или JPEG.",
+    creating: "Сохранение…",
     photoError:
       "Заказ сохранён, но фото не записались. Попробуйте меньший JPEG/PNG (не HEIC).",
     photoPartial:
