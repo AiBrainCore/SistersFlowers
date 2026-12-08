@@ -106,7 +106,12 @@ export default async function AdminDashboardPage({
         { id: "danang", label: t.nav.cityDaNang },
         { id: "dalat", label: t.nav.cityDaLat },
       ]
-    : [{ id: city, label: city === "dalat" ? t.nav.cityDaLat : t.nav.cityDaNang }];
+    : [
+        {
+          id: city,
+          label: city === "dalat" ? t.nav.cityDaLat : t.nav.cityDaNang,
+        },
+      ];
 
   return (
     <AdminShell title={t.dashboard.title} section="dashboard">
@@ -115,7 +120,7 @@ export default async function AdminDashboardPage({
       ) : null}
 
       <div className="admin-dash-filters">
-        <div className="admin-studio-status-filters">
+        <div className="admin-dash-range" role="tablist">
           {rangeChips.map((chip) => (
             <Link
               key={chip.id}
@@ -127,30 +132,11 @@ export default async function AdminDashboardPage({
               })}
               className={
                 resolved.range === chip.id
-                  ? "admin-studio-status-chip on"
-                  : "admin-studio-status-chip"
+                  ? "admin-dash-range-chip on"
+                  : "admin-dash-range-chip"
               }
-            >
-              {chip.label}
-            </Link>
-          ))}
-        </div>
-
-        <div className="admin-studio-status-filters">
-          {cityChips.map((chip) => (
-            <Link
-              key={chip.id}
-              href={hrefFor({
-                range: resolved.range,
-                city: chip.id,
-                from: resolved.fromYmd,
-                to: resolved.toYmd,
-              })}
-              className={
-                city === chip.id
-                  ? "admin-studio-status-chip on"
-                  : "admin-studio-status-chip"
-              }
+              role="tab"
+              aria-selected={resolved.range === chip.id}
             >
               {chip.label}
             </Link>
@@ -186,6 +172,27 @@ export default async function AdminDashboardPage({
             </button>
           </form>
         ) : null}
+
+        <div className="admin-studio-status-filters">
+          {cityChips.map((chip) => (
+            <Link
+              key={chip.id}
+              href={hrefFor({
+                range: resolved.range,
+                city: chip.id,
+                from: resolved.fromYmd,
+                to: resolved.toYmd,
+              })}
+              className={
+                city === chip.id
+                  ? "admin-studio-status-chip on"
+                  : "admin-studio-status-chip"
+              }
+            >
+              {chip.label}
+            </Link>
+          ))}
+        </div>
       </div>
 
       <div className="admin-dash-grid admin-dash-kpis">
@@ -209,14 +216,18 @@ export default async function AdminDashboardPage({
             {formatVnd(stats.avgTicket, locale)}
           </p>
         </div>
-        <div className="admin-card admin-dash-tile">
-          <p className="admin-dash-label">{t.dashboard.webOrders}</p>
-          <p className="admin-dash-value">{stats.webCount}</p>
-        </div>
-        <div className="admin-card admin-dash-tile">
-          <p className="admin-dash-label">{t.dashboard.studioOrders}</p>
-          <p className="admin-dash-value">{stats.studioCount}</p>
-        </div>
+        {canSwitchCity && city === "all" ? (
+          <>
+            <div className="admin-card admin-dash-tile">
+              <p className="admin-dash-label">{t.nav.cityDaNang}</p>
+              <p className="admin-dash-value">{stats.danangCount}</p>
+            </div>
+            <div className="admin-card admin-dash-tile">
+              <p className="admin-dash-label">{t.nav.cityDaLat}</p>
+              <p className="admin-dash-value">{stats.dalatCount}</p>
+            </div>
+          </>
+        ) : null}
       </div>
 
       <DashboardCharts
@@ -225,15 +236,16 @@ export default async function AdminDashboardPage({
           revenue: b.revenue,
           orders: b.orders,
           items: b.items,
-          web: b.web,
-          studio: b.studio,
+          danang: b.danang,
+          dalat: b.dalat,
         }))}
+        showCityMix={canSwitchCity && city === "all"}
         labels={{
           revenue: t.dashboard.chartRevenue,
           orders: t.dashboard.chartOrders,
-          sourceMix: t.dashboard.chartSource,
-          web: t.orders.sourceWeb,
-          studio: t.orders.sourceStudio,
+          cityMix: t.dashboard.chartCity,
+          danang: t.nav.cityDaNang,
+          dalat: t.nav.cityDaLat,
         }}
       />
 

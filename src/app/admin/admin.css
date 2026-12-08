@@ -1697,13 +1697,14 @@
 .admin-dash-custom {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   align-items: end;
+  width: 100%;
 }
 
 .admin-dash-custom .admin-field {
   margin: 0;
-  min-width: 140px;
+  min-width: 132px;
 }
 
 .admin-dash-kpis {
@@ -1764,12 +1765,43 @@
   margin-right: 4px;
 }
 
-.admin-dash-legend .dot.studio {
+.admin-dash-legend .dot.dalat {
   background: #c24712;
 }
 
-.admin-dash-legend .dot.web {
+.admin-dash-legend .dot.danang {
   background: #2f6fed;
+}
+
+.admin-dash-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.admin-dash-range-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  min-width: 40px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 42, 36, 0.14);
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.admin-dash-range-chip.on {
+  background: #c24712;
+  border-color: #c24712;
+  color: #fffdf8;
 }
 
 .admin-dash-alerts {

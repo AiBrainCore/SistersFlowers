@@ -13,8 +13,8 @@ export type DashBucket = {
   revenue: number;
   orders: number;
   items: number;
-  web: number;
-  studio: number;
+  danang: number;
+  dalat: number;
 };
 
 export type DashboardStats = {
@@ -27,8 +27,8 @@ export type DashboardStats = {
   itemQty: number;
   avgTicket: number;
   cancelledCount: number;
-  webCount: number;
-  studioCount: number;
+  danangCount: number;
+  dalatCount: number;
   buckets: DashBucket[];
 };
 
@@ -94,7 +94,8 @@ export function resolveDashRange(input: {
     fromYmd = addDaysYmd(today, -6);
     toYmd = today;
   } else if (range === "month") {
-    fromYmd = `${today.slice(0, 8)}01`;
+    // Rolling 30 days (compact chip label: 30d), not calendar month.
+    fromYmd = addDaysYmd(today, -29);
     toYmd = today;
   } else if (range === "year12") {
     const d = startOfDaySaigon(today);
@@ -189,11 +190,12 @@ export async function loadDashboardStats(input: {
     },
     select: {
       id: true,
-      source: true,
       status: true,
       deliveryTotal: true,
       createdAt: true,
+      zone: true,
       items: { select: { qty: true } },
+      branch: { select: { city: { select: { slug: true } } } },
     },
     orderBy: { createdAt: "asc" },
     take: 5000,
@@ -208,8 +210,8 @@ export async function loadDashboardStats(input: {
       revenue: 0,
       orders: 0,
       items: 0,
-      web: 0,
-      studio: 0,
+      danang: 0,
+      dalat: 0,
     });
   }
 
@@ -217,8 +219,8 @@ export async function loadDashboardStats(input: {
   let revenue = 0;
   let itemQty = 0;
   let cancelledCount = 0;
-  let webCount = 0;
-  let studioCount = 0;
+  let danangCount = 0;
+  let dalatCount = 0;
 
   for (const order of orders) {
     if (order.status === "cancelled") {
@@ -229,8 +231,9 @@ export async function loadDashboardStats(input: {
     orderCount += 1;
     revenue += order.deliveryTotal;
     itemQty += qty;
-    if (order.source === "studio") studioCount += 1;
-    else webCount += 1;
+    const citySlug = orderCitySlug(order);
+    if (citySlug === "dalat") dalatCount += 1;
+    else if (citySlug === "danang") danangCount += 1;
 
     const key = bucketKey(order.createdAt, input.range);
     const bucket = map.get(key);
@@ -238,8 +241,8 @@ export async function loadDashboardStats(input: {
     bucket.orders += 1;
     bucket.revenue += order.deliveryTotal;
     bucket.items += qty;
-    if (order.source === "studio") bucket.studio += 1;
-    else bucket.web += 1;
+    if (citySlug === "dalat") bucket.dalat += 1;
+    else if (citySlug === "danang") bucket.danang += 1;
   }
 
   return {
@@ -252,8 +255,31 @@ export async function loadDashboardStats(input: {
     itemQty,
     avgTicket: orderCount ? Math.round(revenue / orderCount) : 0,
     cancelledCount,
-    webCount,
-    studioCount,
+    danangCount,
+    dalatCount,
     buckets: keys.map((key) => map.get(key)!),
   };
+}
+
+function orderCitySlug(order: {
+  zone: string;
+  branch?: { city?: { slug: string } | null } | null;
+}): "danang" | "dalat" | null {
+  const branchCity = order.branch?.city?.slug;
+  if (branchCity === "danang" || branchCity === "dalat") return branchCity;
+  if (
+    order.zone === "danang" ||
+    order.zone === "pickup:danang" ||
+    order.zone === "studio:danang"
+  ) {
+    return "danang";
+  }
+  if (
+    order.zone === "dalat" ||
+    order.zone === "pickup:dalat" ||
+    order.zone === "studio:dalat"
+  ) {
+    return "dalat";
+  }
+  return null;
 }
