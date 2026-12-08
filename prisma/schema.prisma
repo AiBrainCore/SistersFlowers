@@ -978,6 +978,26 @@ model StaffUser {
   @@index([cityScope, active])
 }
 
+/// Who did what in admin (orders create/edit/cancel/delete/status).
+model StaffAuditLog {
+  id         String   @id @default(cuid())
+  staffId    String?
+  staffEmail String?
+  staffName  String?
+  role       String?
+  /// order.create | order.update | order.cancel | order.delete | order.status | …
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  meta       Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([staffId, createdAt])
+  @@index([createdAt])
+}
+
 /// Web Push endpoints for studio order alerts (phone + desktop).
 model StaffPushSubscription {
   id        String    @id @default(cuid())

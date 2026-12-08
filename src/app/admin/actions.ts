@@ -12,6 +12,7 @@ import {
   orderMatchesCityScope,
   type StaffRole,
 } from "@/lib/staff-roles";
+import { writeStaffAudit } from "@/lib/staff-audit";
 import { slugify } from "@/lib/products";
 import { resolveUniqueSku } from "@/lib/product-sku";
 import { makeAddonSlug } from "@/lib/addons";
@@ -103,6 +104,11 @@ async function readCityStockFromForm(formData: FormData) {
 
 async function requireAdmin(minRole: StaffRole = "florist") {
   return requireStaff({ minRole });
+}
+
+function staffActor(staff: { id: string; name?: string | null; email?: string | null }) {
+  const who = staff.name || staff.email || staff.id;
+  return `staff:${staff.id}:${who}`;
 }
 
 export async function loginAction(formData: FormData) {
@@ -878,7 +884,7 @@ export async function createStudioOrderAction(formData: FormData) {
     if (existing) {
       const created = existing.saleCode || existing.reference;
       redirect(
-        `/admin/studio-orders?created=${encodeURIComponent(created)}&dup=1`,
+        `/admin/orders?created=${encodeURIComponent(created)}&dup=1`,
       );
     }
   }
@@ -942,13 +948,13 @@ export async function createStudioOrderAction(formData: FormData) {
     !lines.length ||
     (fulfillment === "delivery" && !address)
   ) {
-    redirect("/admin/studio-orders/new?error=1");
+    redirect("/admin/orders/new?error=1");
   }
   if (
     staff.cityScope !== "both" &&
     branch.city.slug !== staff.cityScope
   ) {
-    redirect("/admin/studio-orders/new?denied=city");
+    redirect("/admin/orders/new?denied=city");
   }
 
   const subtotal = lines.reduce((sum, line) => sum + line.qty * line.price, 0);
@@ -1007,7 +1013,7 @@ export async function createStudioOrderAction(formData: FormData) {
             fromStatus: null,
             toStatus: "new",
             note: "Order created",
-            actor: "admin",
+            actor: staffActor(staff),
           },
         },
         payments:
@@ -1044,7 +1050,7 @@ export async function createStudioOrderAction(formData: FormData) {
       if (existing) {
         const created = existing.saleCode || existing.reference;
         redirect(
-          `/admin/studio-orders?created=${encodeURIComponent(created)}&dup=1`,
+          `/admin/orders?created=${encodeURIComponent(created)}&dup=1`,
         );
       }
     }
@@ -1154,20 +1160,35 @@ export async function createStudioOrderAction(formData: FormData) {
       console.error("[studio-order] staff push failed", error);
     });
 
-  revalidatePath("/admin/studio-orders");
+  await writeStaffAudit({
+    staff,
+    action: "order.create",
+    entityType: "order",
+    entityId: order.id,
+    summary: `Created order ${order.saleCode || order.reference}`,
+    meta: {
+      saleCode: order.saleCode,
+      reference: order.reference,
+      source: "studio",
+      city: branch.city.slug,
+      total: order.deliveryTotal,
+    },
+  });
+
+  revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${order.id}`);
   const created = order.saleCode || order.reference;
   if (attachedPhotos > 0 && savedPhotos === 0) {
     redirect(
-      `/admin/studio-orders?created=${encodeURIComponent(created)}&photoError=1`,
+      `/admin/orders?created=${encodeURIComponent(created)}&photoError=1`,
     );
   }
   if (attachedPhotos > savedPhotos) {
     redirect(
-      `/admin/studio-orders?created=${encodeURIComponent(created)}&photoPartial=1`,
+      `/admin/orders?created=${encodeURIComponent(created)}&photoPartial=1`,
     );
   }
-  redirect(`/admin/studio-orders?created=${encodeURIComponent(created)}`);
+  redirect(`/admin/orders?created=${encodeURIComponent(created)}`);
 }
 
 function studioOrdersReturnPath(
@@ -1185,7 +1206,7 @@ function studioOrdersReturnPath(
     }
   }
   const q = params.toString();
-  return q ? `/admin/studio-orders?${q}` : "/admin/studio-orders";
+  return q ? `/admin/orders?${q}` : "/admin/orders";
 }
 
 export async function advanceStudioOrderAction(formData: FormData) {
@@ -1193,7 +1214,7 @@ export async function advanceStudioOrderAction(formData: FormData) {
   const studio = await import("@/lib/studio-orders");
 
   const id = String(formData.get("id") || "");
-  if (!id) redirect("/admin/studio-orders");
+  if (!id) redirect("/admin/orders");
 
   const order = await prisma.order.findUnique({
     where: { id },
@@ -1204,7 +1225,7 @@ export async function advanceStudioOrderAction(formData: FormData) {
     order.source !== "studio" ||
     !orderMatchesCityScope(staff.cityScope, order)
   ) {
-    redirect("/admin/studio-orders");
+    redirect("/admin/orders");
   }
 
   const current = order.status as (typeof studio.STUDIO_STATUSES)[number];
@@ -1227,12 +1248,21 @@ export async function advanceStudioOrderAction(formData: FormData) {
         orderId: id,
         fromStatus: current,
         toStatus: next,
-        actor: "admin",
+        actor: staffActor(staff),
       },
     }),
   ]);
 
-  revalidatePath("/admin/studio-orders");
+  await writeStaffAudit({
+    staff,
+    action: "order.status",
+    entityType: "order",
+    entityId: id,
+    summary: `Status ${current} → ${next}`,
+    meta: { from: current, to: next, source: "studio" },
+  });
+
+  revalidatePath("/admin/orders");
   redirect(studioOrdersReturnPath(formData));
 }
 
@@ -1243,7 +1273,7 @@ export async function markStudioPaymentAction(formData: FormData) {
   const amount = Math.max(0, Math.round(Number(formData.get("amount") || 0) || 0));
   const returnTo = String(formData.get("returnTo") || "").trim();
 
-  if (!id) redirect("/admin/studio-orders");
+  if (!id) redirect("/admin/orders");
   const order = await prisma.order.findUnique({
     where: { id },
     include: { branch: { include: { city: true } } },
@@ -1253,7 +1283,7 @@ export async function markStudioPaymentAction(formData: FormData) {
     order.source !== "studio" ||
     !orderMatchesCityScope(staff.cityScope, order)
   ) {
-    redirect("/admin/studio-orders");
+    redirect("/admin/orders");
   }
 
   const paymentStatus = mode === "deposit" ? "deposit" : "paid";
@@ -1288,12 +1318,20 @@ export async function markStudioPaymentAction(formData: FormData) {
         fromStatus: order.status,
         toStatus: order.status,
         note: `payment:${paymentStatus}`,
-        actor: "admin",
+        actor: staffActor(staff),
       },
     }),
   ]);
 
-  revalidatePath("/admin/studio-orders");
+  await writeStaffAudit({
+    staff,
+    action: "order.payment",
+    entityType: "order",
+    entityId: id,
+    summary: `Marked payment ${paymentStatus}`,
+    meta: { paymentStatus, depositAmount },
+  });
+
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);
   if (returnTo.startsWith("/admin/orders/")) {
@@ -1348,13 +1386,21 @@ export async function setStudioOrderStatusAction(formData: FormData) {
           orderId: id,
           fromStatus: order.status,
           toStatus: status,
-          actor: "admin",
+          actor: staffActor(staff),
         },
       }),
     ]);
+
+    await writeStaffAudit({
+      staff,
+      action: "order.status",
+      entityType: "order",
+      entityId: id,
+      summary: `Status ${order.status} → ${status}`,
+      meta: { from: order.status, to: status, source: "studio" },
+    });
   }
 
-  revalidatePath("/admin/studio-orders");
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);
   redirect(`/admin/orders/${id}?saved=1`);
@@ -1388,13 +1434,21 @@ export async function cancelOrderAction(formData: FormData) {
         fromStatus: order.status,
         toStatus: "cancelled",
         note: "Cancelled from orders list",
-        actor: `staff:${staff.id}`,
+        actor: staffActor(staff),
       },
     }),
   ]);
 
+  await writeStaffAudit({
+    staff,
+    action: "order.cancel",
+    entityType: "order",
+    entityId: id,
+    summary: `Cancelled ${order.saleCode || order.reference}`,
+    meta: { from: order.status, saleCode: order.saleCode, reference: order.reference },
+  });
+
   revalidatePath("/admin/orders");
-  revalidatePath("/admin/studio-orders");
   revalidatePath(`/admin/orders/${id}`);
   redirect("/admin/orders?cancelled=1");
 }
@@ -1416,17 +1470,30 @@ export async function deleteOrderAction(formData: FormData) {
     redirect("/admin/orders?denied=city");
   }
 
+  const label = order.saleCode || order.reference;
+  await writeStaffAudit({
+    staff,
+    action: "order.delete",
+    entityType: "order",
+    entityId: id,
+    summary: `Hard-deleted ${label}`,
+    meta: {
+      saleCode: order.saleCode,
+      reference: order.reference,
+      source: order.source,
+      status: order.status,
+    },
+  });
   await prisma.order.delete({ where: { id } });
 
   revalidatePath("/admin/orders");
-  revalidatePath("/admin/studio-orders");
   revalidatePath("/admin");
   redirect("/admin/orders?deleted=1");
 }
 
 /** Correct buyer / receiver / delivery / payment fields on shop or studio orders. */
 export async function updateOrderDetailsAction(formData: FormData) {
-  const staff = await requireAdmin("florist");
+  const staff = await requireAdmin("manager");
   const id = String(formData.get("id") || "").trim();
   if (!id) redirect("/admin/orders");
 
@@ -1568,14 +1635,30 @@ export async function updateOrderDetailsAction(formData: FormData) {
         fromStatus: order.status,
         toStatus: order.status,
         note: `details edited · payment:${paymentStatus}`,
-        actor: "admin",
+        actor: staffActor(staff),
       },
     });
   });
 
+  await writeStaffAudit({
+    staff,
+    action: "order.update",
+    entityType: "order",
+    entityId: id,
+    summary: `Edited details ${order.saleCode || order.reference}`,
+    meta: {
+      customerName,
+      phone,
+      recipientName,
+      fulfillment,
+      paymentStatus,
+      deliveryDate,
+      address,
+    },
+  });
+
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);
-  revalidatePath("/admin/studio-orders");
   redirect(`/admin/orders/${id}?saved=1`);
 }
 

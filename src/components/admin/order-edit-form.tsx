@@ -53,7 +53,15 @@ export function OrderEditForm({
   const [deliveryDate, setDeliveryDate] = useState(order.deliveryDate || "");
 
   return (
-    <form action={updateOrderDetailsAction} className="studio-form">
+    <form
+      action={updateOrderDetailsAction}
+      className="studio-form"
+      onSubmit={(event) => {
+        if (!window.confirm(t.orders.editWarning)) {
+          event.preventDefault();
+        }
+      }}
+    >
       <input type="hidden" name="id" value={order.id} />
       {error ? (
         <p className="studio-form-error">{t.studio.error}</p>

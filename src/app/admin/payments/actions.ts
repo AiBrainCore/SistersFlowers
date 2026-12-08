@@ -12,9 +12,15 @@ import {
   type CityScope,
   type StaffRole,
 } from "@/lib/staff-roles";
+import { writeStaffAudit } from "@/lib/staff-audit";
 
 async function requireAdmin(minRole: StaffRole = "florist") {
   return requireStaff({ minRole });
+}
+
+function staffActor(staff: { id: string; name?: string | null; email?: string | null }) {
+  const who = staff.name || staff.email || staff.id;
+  return `staff:${staff.id}:${who}`;
 }
 
 async function loadOrderForStaff(orderId: string, cityScope: CityScope) {
@@ -167,7 +173,7 @@ export async function confirmShopPaymentAction(formData: FormData) {
   if (intentId) {
     const result = await markIntentPaidAndAdvance({
       intentId,
-      actor: "admin",
+      actor: staffActor(staff),
       note: "Manual bank confirmation",
     });
     advancedTo = result.advancedTo;
@@ -202,7 +208,7 @@ export async function confirmShopPaymentAction(formData: FormData) {
             fromStatus: order.paymentStatus,
             toStatus: "paid",
             note: "Payment confirmed manually",
-            actor: "admin",
+            actor: staffActor(staff),
           },
         }),
       ];
@@ -214,7 +220,7 @@ export async function confirmShopPaymentAction(formData: FormData) {
               fromStatus,
               toStatus: "confirmed",
               note: "Auto-advanced after payment confirmed — ready for production",
-              actor: "admin",
+              actor: staffActor(staff),
             },
           }),
         );
@@ -268,6 +274,15 @@ export async function confirmShopPaymentAction(formData: FormData) {
     console.error("[payments] confirm notify", error);
   }
 
+  await writeStaffAudit({
+    staff,
+    action: "order.payment",
+    entityType: "order",
+    entityId: orderId,
+    summary: "Confirmed shop payment",
+    meta: { intentId: intentId || null, advancedTo, paidAmount },
+  });
+
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
   redirect(`/admin/orders/${orderId}?saved=1`);
@@ -320,6 +335,15 @@ export async function updateDeliveryBookingAction(formData: FormData) {
     },
   });
 
+  await writeStaffAudit({
+    staff,
+    action: "order.delivery",
+    entityType: "order",
+    entityId: orderId,
+    summary: `Updated delivery booking (${status})`,
+    meta: { status, provider, bookingRef, courierName },
+  });
+
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
   redirect(`/admin/orders/${orderId}?saved=1`);
@@ -341,8 +365,15 @@ export async function acknowledgeOrderAction(formData: FormData) {
       orderId,
       toStatus: "acknowledged",
       note: "Staff acknowledged paid order",
-      actor: "admin",
+      actor: staffActor(staff),
     },
+  });
+  await writeStaffAudit({
+    staff,
+    action: "order.acknowledge",
+    entityType: "order",
+    entityId: orderId,
+    summary: "Acknowledged paid order",
   });
   revalidatePath("/admin");
   revalidatePath(`/admin/orders/${orderId}`);
@@ -448,10 +479,19 @@ export async function updateShopOrderStatusAction(formData: FormData) {
         orderId,
         fromStatus: order.status,
         toStatus: status,
-        actor: "admin",
+        actor: staffActor(staff),
       },
     }),
   ]);
+
+  await writeStaffAudit({
+    staff,
+    action: "order.status",
+    entityType: "order",
+    entityId: orderId,
+    summary: `Status ${order.status} → ${status}`,
+    meta: { from: order.status, to: status, source: order.source },
+  });
 
   try {
     // Shop storefront: full payment first — no customer emails for preparing noise.
@@ -543,7 +583,7 @@ export async function setDeliveryQuoteAction(formData: FormData) {
         fromStatus: order.status,
         toStatus: "awaiting_payment",
         note: `Delivery quote set: ${fee} VND`,
-        actor: "admin",
+        actor: staffActor(staff),
       },
     }),
   ]);
