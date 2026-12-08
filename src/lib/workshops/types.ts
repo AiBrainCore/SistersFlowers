@@ -81,6 +81,57 @@ export function isPublicWorkshopStatus(status: string) {
   return (PUBLIC_WORKSHOP_STATUSES as readonly string[]).includes(status);
 }
 
+/** Calendar day key for a workshop session (stored as noon UTC for that day). */
+export function sessionCalendarDay(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+/** Today in Asia/Ho_Chi_Minh as YYYY-MM-DD. */
+export function vietnamTodayCalendarDay(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+/** True when the session calendar day is before today in Vietnam. */
+export function isSessionChronologicallyPast(
+  sessionDate: Date,
+  now = new Date(),
+): boolean {
+  return sessionCalendarDay(sessionDate) < vietnamTodayCalendarDay(now);
+}
+
+export function lastWorkshopSessionDate(
+  sessions: { sessionDate: Date }[],
+): Date | null {
+  if (!sessions.length) return null;
+  return sessions.reduce(
+    (max, s) => (s.sessionDate > max ? s.sessionDate : max),
+    sessions[0].sessionDate,
+  );
+}
+
+/**
+ * True when every session is before today (VN). Workshops with no sessions
+ * stay open until staff set status manually.
+ */
+export function isWorkshopChronologicallyPast(
+  sessions: { sessionDate: Date }[],
+  now = new Date(),
+): boolean {
+  const last = lastWorkshopSessionDate(sessions);
+  if (!last) return false;
+  return isSessionChronologicallyPast(last, now);
+}
+
+/** Start of today's calendar day as used for Prisma sessionDate filters. */
+export function vietnamTodaySessionCutoff(now = new Date()): Date {
+  return new Date(`${vietnamTodayCalendarDay(now)}T00:00:00.000Z`);
+}
+
 export function seatsFor(adults: number, children: number) {
   return Math.max(0, Math.floor(adults) + Math.floor(children));
 }

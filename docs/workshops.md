@@ -34,6 +34,8 @@ node scripts/seed-workshop-studio-past.mjs
 - `sold_out` / `closed` — listed, registration blocked
 - `past` / `archived` — archive list
 
+Public list/detail also treat a workshop as past when **every session date is before today** (Asia/Ho_Chi_Minh). On those reads the site sets status to `past` automatically so finished events leave Upcoming and stop accepting Register — staff do not need to flip status by hand after the last day.
+
 ## Capacity
 
 Seats = adults + children (physical headcount). Holds expire after 15 minutes if unpaid.
