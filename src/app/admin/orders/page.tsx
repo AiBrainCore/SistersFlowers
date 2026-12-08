@@ -1,14 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AdminShell } from "@/app/admin/_shell";
-import { confirmShopPaymentAction } from "@/app/admin/payments/actions";
+import { acceptOrderAction } from "@/app/admin/actions";
+import { OrderBoardProgress } from "@/components/admin/order-board-progress";
 import { OrderCancelButton } from "@/components/admin/order-cancel-button";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
-import { orderStatusTone } from "@/lib/order-status-tone";
-import { shopOrderStatusLabel } from "@/lib/payments/order-status-labels";
+import {
+  BOARD_STAGES,
+  boardDoneLabel,
+  boardTimeLabel,
+  countBoardStages,
+  orderBoardStage,
+  type BoardStage,
+} from "@/lib/order-board";
+import { remainAmount } from "@/lib/studio-orders";
 import {
   orderWhereForCityScope,
   roleAtLeast,
@@ -16,25 +24,6 @@ import {
 } from "@/lib/staff-roles";
 
 type CityFilter = "all" | "danang" | "dalat";
-type ArchiveFilter = "active" | "deleted";
-
-function studioStatusLabel(
-  status: string,
-  labels: {
-    new: string;
-    making: string;
-    ready: string;
-    delivered: string;
-    cancelled: string;
-  },
-) {
-  if (status === "new") return labels.new;
-  if (status === "making") return labels.making;
-  if (status === "ready") return labels.ready;
-  if (status === "delivered") return labels.delivered;
-  if (status === "cancelled") return labels.cancelled;
-  return status;
-}
 
 function resolveCityFilter(
   requested: string | undefined,
@@ -45,6 +34,17 @@ function resolveCityFilter(
   return "all";
 }
 
+function resolveStatusFilter(raw: string | undefined): BoardStage | "all" {
+  if (raw && (BOARD_STAGES as readonly string[]).includes(raw)) {
+    return raw as BoardStage;
+  }
+  // Legacy Active/Deleted links
+  if (raw === "deleted" || raw === "archived" || raw === "cancelled") {
+    return "cancelled";
+  }
+  return "all";
+}
+
 export default async function AdminOrdersPage({
   searchParams,
 }: {
@@ -52,6 +52,7 @@ export default async function AdminOrdersPage({
     paid?: string;
     delivery?: string;
     city?: string;
+    status?: string;
     view?: string;
     saved?: string;
     denied?: string;
@@ -60,11 +61,11 @@ export default async function AdminOrdersPage({
 }) {
   const staff = await requireStaff({ minRole: "viewer" });
   const { locale, t } = await getAdminT();
-  const loc = locale === "en" ? "en" : "vi";
   const {
     paid,
     delivery,
     city: cityRaw,
+    status: statusRaw,
     view: viewRaw,
     saved,
     denied,
@@ -72,9 +73,9 @@ export default async function AdminOrdersPage({
   } = await searchParams;
 
   const cityFilter = resolveCityFilter(cityRaw, staff.cityScope);
-  const archiveFilter: ArchiveFilter =
-    viewRaw === "deleted" || viewRaw === "archived" ? "deleted" : "active";
+  const statusFilter = resolveStatusFilter(statusRaw || viewRaw);
   const canCancel = roleAtLeast(staff.role, "florist");
+  const canAccept = roleAtLeast(staff.role, "florist");
   const canSwitchCity = staff.cityScope === "both";
 
   const cityWhere =
@@ -83,246 +84,314 @@ export default async function AdminOrdersPage({
       : orderWhereForCityScope(cityFilter);
 
   const orders = await prisma.order.findMany({
-    where: {
-      ...cityWhere,
-      ...(archiveFilter === "deleted"
-        ? { status: "cancelled" }
-        : { status: { not: "cancelled" } }),
-    },
+    where: cityWhere,
     include: {
       items: {
         include: { media: { orderBy: { sortOrder: "asc" }, take: 1 } },
       },
-      paymentIntents: { orderBy: { createdAt: "desc" }, take: 1 },
       branch: { include: { city: true } },
     },
-    orderBy: { createdAt: "desc" },
-    take: 200,
+    orderBy: [{ deliveryDate: "asc" }, { deliveryTime: "asc" }, { createdAt: "desc" }],
+    take: 300,
   });
 
-  function listHref(opts: { city?: CityFilter; view?: ArchiveFilter }) {
+  const counts = countBoardStages(orders);
+  const visible =
+    statusFilter === "all"
+      ? orders.filter((o) => orderBoardStage(o) !== "cancelled")
+      : orders.filter((o) => orderBoardStage(o) === statusFilter);
+
+  function listHref(opts: {
+    city?: CityFilter;
+    status?: BoardStage | "all";
+  }) {
     const q = new URLSearchParams();
     const city = opts.city ?? cityFilter;
-    const view = opts.view ?? archiveFilter;
+    const status = opts.status ?? statusFilter;
     if (city !== "all") q.set("city", city);
-    if (view === "deleted") q.set("view", "deleted");
+    if (status !== "all") q.set("status", status);
     const s = q.toString();
     return s ? `/admin/orders?${s}` : "/admin/orders";
   }
 
-  const cityChips: { id: CityFilter; label: string }[] = canSwitchCity
-    ? [
-        { id: "all", label: t.orders.cityAll },
-        { id: "danang", label: t.nav.cityDaNang },
-        { id: "dalat", label: t.nav.cityDaLat },
-      ]
-    : [
-        {
-          id: cityFilter,
-          label:
-            cityFilter === "dalat" ? t.nav.cityDaLat : t.nav.cityDaNang,
-        },
-      ];
-
-  const archiveChips: { id: ArchiveFilter; label: string }[] = [
-    { id: "active", label: t.orders.viewActive },
-    { id: "deleted", label: t.orders.viewDeleted },
-  ];
-
-  const studioLabels = {
+  const stageLabels: Record<BoardStage, string> = {
     new: t.orders.statusNew,
+    waiting: t.orders.statusWaiting,
     making: t.orders.statusMaking,
     ready: t.orders.statusReady,
-    delivered: t.orders.statusDelivered,
+    done: t.orders.statusDone,
     cancelled: t.orders.statusCancelled,
   };
 
+  const filterChips: { id: BoardStage | "all"; label: string; count: number }[] =
+    [
+      {
+        id: "all",
+        label: t.orders.filterAll,
+        count: orders.filter((o) => orderBoardStage(o) !== "cancelled").length,
+      },
+      { id: "new", label: stageLabels.new, count: counts.new },
+      { id: "waiting", label: stageLabels.waiting, count: counts.waiting },
+      { id: "making", label: stageLabels.making, count: counts.making },
+      { id: "ready", label: stageLabels.ready, count: counts.ready },
+      { id: "done", label: stageLabels.done, count: counts.done },
+      {
+        id: "cancelled",
+        label: stageLabels.cancelled,
+        count: counts.cancelled,
+      },
+    ];
+
   return (
     <AdminShell title={t.orders.title} section="orders">
-      {denied ? (
-        <p className="admin-banner-err">{t.staff.denied}</p>
-      ) : null}
+      <div className="admin-orders-board">
+        {denied ? (
+          <p className="admin-banner-err">{t.staff.denied}</p>
+        ) : null}
 
-      <div className="admin-orders-toolbar">
-        <Link href="/admin/orders/new" className="admin-btn">
-          {t.orders.newOrder}
-        </Link>
-      </div>
-
-      <div className="admin-studio-status-filters admin-orders-filters">
-        {cityChips.map((chip) => (
+        <div className="admin-orders-toolbar-compact">
           <Link
-            key={chip.id}
-            href={listHref({ city: chip.id })}
-            className={
-              cityFilter === chip.id
-                ? "admin-studio-status-chip on"
-                : "admin-studio-status-chip"
-            }
+            href="/admin/orders/new"
+            className="admin-btn admin-orders-new-btn"
           >
-            {chip.label}
+            + {t.orders.newOrder}
           </Link>
-        ))}
-      </div>
+          {canSwitchCity ? (
+            <div className="admin-orders-city-select">
+              {(
+                [
+                  { id: "all" as const, label: t.orders.cityAll },
+                  { id: "danang" as const, label: t.nav.cityDaNang },
+                  { id: "dalat" as const, label: t.nav.cityDaLat },
+                ] as const
+              ).map((chip) => (
+                <Link
+                  key={chip.id}
+                  href={listHref({ city: chip.id })}
+                  className={
+                    cityFilter === chip.id
+                      ? "admin-orders-mini-chip on"
+                      : "admin-orders-mini-chip"
+                  }
+                >
+                  {chip.label}
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </div>
 
-      <div className="admin-studio-status-filters admin-orders-filters">
-        {archiveChips.map((chip) => (
-          <Link
-            key={chip.id}
-            href={listHref({ view: chip.id })}
-            className={
-              archiveFilter === chip.id
-                ? "admin-studio-status-chip on"
-                : "admin-studio-status-chip"
-            }
-          >
-            {chip.label}
-          </Link>
-        ))}
-      </div>
+        <div className="admin-orders-status-scroll" role="tablist">
+          {filterChips.map((chip) => (
+            <Link
+              key={chip.id}
+              href={listHref({ status: chip.id })}
+              className={
+                statusFilter === chip.id
+                  ? "admin-orders-status-chip on"
+                  : "admin-orders-status-chip"
+              }
+              role="tab"
+              aria-selected={statusFilter === chip.id}
+            >
+              <span>{chip.label}</span>
+              <em>{chip.count}</em>
+            </Link>
+          ))}
+        </div>
 
-      {paid || delivery || saved || cancelled ? (
-        <p className="admin-orders-flash">
-          {cancelled ? t.orders.cancelledFlash : t.common.saved}
-        </p>
-      ) : null}
+        {paid || delivery || saved || cancelled ? (
+          <p className="admin-orders-flash">
+            {cancelled ? t.orders.cancelledFlash : t.common.saved}
+          </p>
+        ) : null}
 
-      {orders.length === 0 ? (
-        <div className="admin-card admin-orders-empty">{t.orders.empty}</div>
-      ) : (
-        <div className="admin-orders-list">
-          {orders.map((order) => {
-            const intent = order.paymentIntents[0];
-            const isStudio = order.source === "studio";
-            const when = [order.deliveryDate, order.deliveryTime]
-              .filter(Boolean)
-              .join(" · ");
-            const code =
-              order.saleCode ||
-              order.reference;
-            const statusLabel = isStudio
-              ? studioStatusLabel(order.status, studioLabels)
-              : shopOrderStatusLabel(order.status, loc);
-            const tone = orderStatusTone(order.status, order.source);
-            const thumb =
-              order.items
-                .map((item) => item.image || item.media[0]?.url || "")
-                .find(Boolean) || "";
-            const itemSummary = order.items
-              .slice(0, 1)
-              .map((item) => `${item.qty}× ${item.name}`)
-              .join("");
-            const moreItems =
-              order.items.length > 1 ? ` +${order.items.length - 1}` : "";
+        {visible.length === 0 ? (
+          <div className="admin-card admin-orders-empty">{t.orders.empty}</div>
+        ) : (
+          <div className="admin-orders-list">
+            {visible.map((order) => {
+              const stage = orderBoardStage(order);
+              const code = order.saleCode || order.reference;
+              const thumb =
+                order.items
+                  .map((item) => item.image || item.media[0]?.url || "")
+                  .find(Boolean) || "";
+              const itemSummary = order.items
+                .slice(0, 1)
+                .map((item) => `${item.qty}× ${item.name}`)
+                .join("");
+              const moreItems =
+                order.items.length > 1 ? ` +${order.items.length - 1}` : "";
+              const remain = remainAmount({
+                deliveryTotal: order.deliveryTotal,
+                paymentStatus: order.paymentStatus,
+                depositAmount: order.depositAmount,
+              });
+              const time = boardTimeLabel(order.deliveryTime);
+              const doneLabel = boardDoneLabel(order.fulfillment, {
+                delivered: t.orders.statusDelivered,
+                pickup: t.orders.statusPickupDone,
+              });
+              const progressLabels: [string, string, string, string] = [
+                t.orders.statusWaiting,
+                t.orders.statusMaking,
+                t.orders.statusReady,
+                doneLabel,
+              ];
+              const fulfillLabel =
+                order.fulfillment === "pickup"
+                  ? t.orders.pickupShort
+                  : t.orders.deliveryShort;
 
-            return (
-              <article
-                key={order.id}
-                className={`admin-card admin-order-row tone-${tone}`}
-              >
-                <span
-                  className={`admin-order-rail tone-${tone}`}
-                  aria-hidden="true"
-                />
-
-                {thumb ? (
-                  <Link
-                    href={`/admin/orders/${order.id}`}
-                    className="admin-order-photo"
-                  >
-                    <Image
-                      src={thumb}
-                      alt=""
-                      width={88}
-                      height={88}
-                      className="admin-order-thumb"
-                      unoptimized={
-                        thumb.startsWith("/studio-orders/") ||
-                        thumb.includes("supabase")
-                      }
-                    />
-                  </Link>
-                ) : (
-                  <div className="admin-order-photo admin-order-photo-empty" />
-                )}
-
-                <div className="admin-order-main">
-                  <div className="admin-order-top">
-                    <Link
-                      href={`/admin/orders/${order.id}`}
-                      className="admin-order-code"
-                    >
-                      {code}
-                    </Link>
-                    <span className={`admin-order-status tone-${tone}`}>
-                      {statusLabel}
-                    </span>
+              return (
+                <article
+                  key={order.id}
+                  className={`admin-card admin-order-card stage-${stage}`}
+                >
+                  <div className="admin-order-card-top">
+                    <div className="admin-order-time">{time}</div>
+                    <div className="admin-order-badges">
+                      <span className={`admin-order-badge stage-${stage}`}>
+                        {stageLabels[stage]}
+                      </span>
+                      <span
+                        className={`admin-order-badge fulfill-${order.fulfillment === "pickup" ? "pickup" : "delivery"}`}
+                      >
+                        {fulfillLabel}
+                      </span>
+                    </div>
                   </div>
 
-                  <p className="admin-order-customer">
-                    <strong>{order.customerName}</strong>
-                  </p>
-
-                  <p className="admin-order-when">
-                    {[when, order.fulfillment === "pickup" ? t.orders.pickupShort : null]
-                      .filter(Boolean)
-                      .join(" · ") || order.phone}
-                  </p>
-
-                  {itemSummary ? (
-                    <p className="admin-order-item-text">
-                      {itemSummary}
-                      {moreItems}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="admin-order-actions">
-                  <div className="admin-order-money">
-                    <strong className="admin-order-total">
-                      {formatVnd(order.deliveryTotal, locale)}
-                    </strong>
-                    <span className="admin-order-pay">{order.paymentStatus}</span>
-                  </div>
-                  <div className="admin-order-action-btns">
-                    <Link
-                      href={`/admin/orders/${order.id}`}
-                      className="admin-btn secondary admin-btn-sm"
-                    >
-                      {t.orders.open}
-                    </Link>
-                    {!isStudio && order.paymentStatus !== "paid" ? (
-                      <form action={confirmShopPaymentAction}>
-                        <input type="hidden" name="orderId" value={order.id} />
-                        {intent ? (
-                          <input
-                            type="hidden"
-                            name="intentId"
-                            value={intent.id}
-                          />
+                  <div className="admin-order-card-body">
+                    <div className="admin-order-card-copy">
+                      <Link
+                        href={`/admin/orders/${order.id}`}
+                        className="admin-order-code"
+                      >
+                        {code}
+                      </Link>
+                      {itemSummary ? (
+                        <p className="admin-order-item-text">
+                          <strong>
+                            {itemSummary}
+                            {moreItems}
+                          </strong>
+                        </p>
+                      ) : null}
+                      {order.fulfillment !== "pickup" && order.address ? (
+                        <p className="admin-order-address">{order.address}</p>
+                      ) : null}
+                      <p className="admin-order-customer">
+                        <strong>{order.customerName}</strong>
+                        {order.phone && order.phone !== "—" ? (
+                          <>
+                            {" · "}
+                            <a href={`tel:${order.phone}`}>{order.phone}</a>
+                          </>
                         ) : null}
+                      </p>
+                      <p className="admin-order-money-line">
+                        {remain > 0 ? (
+                          <>
+                            {t.orders.remainCollect}{" "}
+                            <strong>{formatVnd(remain, locale)}</strong>
+                          </>
+                        ) : (
+                          <>
+                            {t.orders.paidShort}{" "}
+                            <strong>
+                              {formatVnd(order.deliveryTotal, locale)}
+                            </strong>
+                          </>
+                        )}
+                        <span className="admin-order-pay">
+                          {" "}
+                          · {order.paymentStatus}
+                        </span>
+                      </p>
+                    </div>
+
+                    {thumb ? (
+                      <Link
+                        href={`/admin/orders/${order.id}`}
+                        className="admin-order-photo"
+                      >
+                        <Image
+                          src={thumb}
+                          alt=""
+                          width={72}
+                          height={72}
+                          className="admin-order-thumb"
+                          unoptimized={
+                            thumb.startsWith("/studio-orders/") ||
+                            thumb.includes("supabase")
+                          }
+                        />
+                      </Link>
+                    ) : (
+                      <div className="admin-order-photo admin-order-photo-empty" />
+                    )}
+                  </div>
+
+                  <OrderBoardProgress
+                    stage={stage}
+                    labels={progressLabels}
+                  />
+
+                  <div className="admin-order-card-actions">
+                    {canAccept && stage === "new" ? (
+                      <form action={acceptOrderAction}>
+                        <input type="hidden" name="id" value={order.id} />
+                        <input
+                          type="hidden"
+                          name="returnTo"
+                          value={listHref({})}
+                        />
                         <button
                           type="submit"
                           className="admin-btn admin-btn-sm"
                         >
-                          {t.orders.confirmPaid}
+                          {t.orders.acceptNew}
                         </button>
                       </form>
                     ) : null}
-                    {canCancel && order.status !== "cancelled" ? (
+                    <Link
+                      href={`/admin/orders/${order.id}`}
+                      className="admin-order-icon-btn"
+                      aria-label={t.orders.open}
+                      title={t.orders.open}
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </Link>
+                    {canCancel && stage !== "cancelled" ? (
                       <OrderCancelButton
                         orderId={order.id}
                         label={t.orders.cancel}
                         confirmLabel={t.orders.cancelConfirm}
+                        icon
                       />
                     ) : null}
                   </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </AdminShell>
   );
 }

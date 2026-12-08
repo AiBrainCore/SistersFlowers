@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
 import {
+  acceptOrderAction,
   markStudioPaymentAction,
   setStudioOrderStatusAction,
 } from "@/app/admin/actions";
@@ -13,10 +14,15 @@ import {
   updateDeliveryBookingAction,
   updateShopOrderStatusAction,
 } from "@/app/admin/payments/actions";
+import { OrderBoardProgress } from "@/components/admin/order-board-progress";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
+import {
+  boardDoneLabel,
+  orderBoardStage,
+} from "@/lib/order-board";
 import { listOrderAudit } from "@/lib/staff-audit";
 import { orderMatchesCityScope, roleAtLeast } from "@/lib/staff-roles";
 import {
@@ -26,11 +32,10 @@ import {
 } from "@/lib/payments/checklist";
 import {
   DELIVERY_BOOKING_STATUSES,
-  SHOP_ORDER_STATUSES,
   deliveryBookingStatusLabel,
   shopOrderStatusLabel,
 } from "@/lib/payments/order-status-labels";
-import { STUDIO_STATUSES } from "@/lib/studio-orders";
+import { remainAmount } from "@/lib/studio-orders";
 
 function studioStatusLabel(status: string, locale: "en" | "vi") {
   const map: Record<string, { en: string; vi: string }> = {
@@ -80,6 +85,7 @@ export default async function AdminOrderDetailPage({
 
   const isStudio = order.source === "studio";
   const canEdit = roleAtLeast(staff.role, "manager");
+  const canOps = roleAtLeast(staff.role, "florist");
   const checklist = order.fulfillmentChecklist;
   const complete = checklist ? checklistComplete(checklist) : false;
   const intent = order.paymentIntents[0];
@@ -90,56 +96,127 @@ export default async function AdminOrderDetailPage({
     ? order.saleCode || order.reference
     : order.reference;
   const auditRows = await listOrderAudit(order.id);
+  const stage = orderBoardStage(order);
+  const doneLabel = boardDoneLabel(order.fulfillment, {
+    delivered: t.orders.statusDelivered,
+    pickup: t.orders.statusPickupDone,
+  });
+  const progressLabels: [string, string, string, string] = [
+    t.orders.statusWaiting,
+    t.orders.statusMaking,
+    t.orders.statusReady,
+    doneLabel,
+  ];
+  const remain = remainAmount({
+    deliveryTotal: order.deliveryTotal,
+    paymentStatus: order.paymentStatus,
+    depositAmount: order.depositAmount,
+  });
+  const fulfillLabel =
+    order.fulfillment === "pickup"
+      ? t.orders.pickupShort
+      : t.orders.deliveryShort;
+
+  const studioStatuses = [
+    { value: "new", label: t.orders.statusWaiting },
+    { value: "making", label: t.orders.statusMaking },
+    { value: "ready", label: t.orders.statusReady },
+    { value: "delivered", label: doneLabel },
+    { value: "cancelled", label: t.orders.statusCancelled },
+  ];
+
+  const shopStatuses =
+    order.fulfillment === "pickup"
+      ? [
+          { value: "confirmed", label: t.orders.statusWaiting },
+          { value: "preparing", label: t.orders.statusMaking },
+          { value: "ready_for_pickup", label: t.orders.statusReady },
+          { value: "completed", label: doneLabel },
+          { value: "cancelled", label: t.orders.statusCancelled },
+        ]
+      : [
+          { value: "confirmed", label: t.orders.statusWaiting },
+          { value: "preparing", label: t.orders.statusMaking },
+          { value: "ready_for_dispatch", label: t.orders.statusReady },
+          { value: "delivered", label: doneLabel },
+          { value: "cancelled", label: t.orders.statusCancelled },
+        ];
 
   return (
     <AdminShell title={`${t.orders.ref} ${titleCode}`} section="orders">
-      <p style={{ marginBottom: 16 }}>
-        <Link href="/admin/orders">← {t.common.backToList}</Link>
-        {canEdit ? (
-          <>
-            {" · "}
+      <div className="admin-order-detail">
+        <p className="admin-order-detail-nav">
+          <Link href="/admin/orders">← {t.common.backToList}</Link>
+          {canEdit ? (
             <Link href={`/admin/orders/${order.id}/edit`}>
               {t.orders.editDetails}
             </Link>
-          </>
+          ) : null}
+          <span style={{ opacity: 0.65 }}>
+            {isStudio ? t.orders.sourceStudio : t.orders.sourceWeb} ·{" "}
+            {fulfillLabel}
+          </span>
+        </p>
+
+        {saved ? (
+          <p className="admin-orders-flash">{t.common.saved}</p>
         ) : null}
-      </p>
-      {saved ? (
-        <p style={{ color: "#5c6b52", marginBottom: 12 }}>{t.common.saved}</p>
-      ) : null}
-      {err === "checklist" ? (
-        <p style={{ color: "#8b3a3a", marginBottom: 12 }}>
-          {t.orders.checklistRequired}
-        </p>
-      ) : null}
-      {err === "payment" ? (
-        <p style={{ color: "#a34b2e", marginBottom: 12 }}>
-          {t.studio.needPayment}
-        </p>
-      ) : null}
-      <p style={{ marginBottom: 12, fontSize: 13, opacity: 0.7 }}>
-        {isStudio ? t.orders.sourceStudio : t.orders.sourceWeb}
-      </p>
+        {err === "checklist" ? (
+          <p className="admin-banner-err">{t.orders.checklistRequired}</p>
+        ) : null}
+        {err === "payment" ? (
+          <p className="admin-banner-err">{t.studio.needPayment}</p>
+        ) : null}
 
-      <div className="admin-grid-2" style={{ alignItems: "stretch" }}>
-        <div className="admin-card admin-card-stack">
-          <div>
-            <h2 style={{ fontFamily: "serif", margin: "0 0 6px" }}>
-              {t.orders.customer}
-            </h2>
-            <p style={{ fontSize: 13, opacity: 0.7, margin: 0 }}>
-              {t.orders.createdAt}:{" "}
-              {order.createdAt.toLocaleString(
-                loc === "vi" ? "vi-VN" : "en-GB",
-              )}
-            </p>
+        <div className="admin-card admin-order-detail-card">
+          <div className="admin-order-card-top">
+            <div className="admin-order-time">
+              {order.deliveryTime || "—"}
+            </div>
+            <div className="admin-order-badges">
+              <span className={`admin-order-badge stage-${stage}`}>
+                {stage === "done"
+                  ? doneLabel
+                  : stage === "new"
+                    ? t.orders.statusNew
+                    : stage === "waiting"
+                      ? t.orders.statusWaiting
+                      : stage === "making"
+                        ? t.orders.statusMaking
+                        : stage === "ready"
+                          ? t.orders.statusReady
+                          : t.orders.statusCancelled}
+              </span>
+              <span
+                className={`admin-order-badge fulfill-${order.fulfillment === "pickup" ? "pickup" : "delivery"}`}
+              >
+                {fulfillLabel}
+              </span>
+            </div>
           </div>
+          <OrderBoardProgress stage={stage} labels={progressLabels} />
+          {canOps && stage === "new" ? (
+            <form action={acceptOrderAction} className="admin-order-detail-actions">
+              <input type="hidden" name="id" value={order.id} />
+              <input
+                type="hidden"
+                name="returnTo"
+                value={`/admin/orders/${order.id}`}
+              />
+              <button type="submit" className="admin-btn">
+                {t.orders.acceptNew}
+              </button>
+            </form>
+          ) : null}
+        </div>
 
-          <div className="admin-party-grid">
-            <section className="admin-party">
-              <h3>{t.orders.buyer}</h3>
-              <p>
-                <strong>{order.customerName}</strong>
+        <div className="admin-card admin-order-detail-card">
+          <h2>{t.orders.customer}</h2>
+          <div className="admin-order-detail-split">
+            <div className="admin-order-detail-row">
+              <strong>{t.orders.buyer}</strong>
+              <div>
+                {order.customerName}
                 <br />
                 {order.phone}
                 {order.email ? (
@@ -156,14 +233,14 @@ export default async function AdminOrderDetailPage({
                     </span>
                   </>
                 ) : null}
-              </p>
-            </section>
-            <section className="admin-party">
-              <h3>{t.orders.receiver}</h3>
-              <p>
+              </div>
+            </div>
+            <div className="admin-order-detail-row">
+              <strong>{t.orders.receiver}</strong>
+              <div>
                 {hasSeparateReceiver ? (
                   <>
-                    <strong>{order.recipientName || "—"}</strong>
+                    {order.recipientName || "—"}
                     {order.recipientPhone ? (
                       <>
                         <br />
@@ -174,512 +251,426 @@ export default async function AdminOrderDetailPage({
                 ) : (
                   <span style={{ opacity: 0.7 }}>{t.orders.sameAsBuyer}</span>
                 )}
-              </p>
-            </section>
-          </div>
-
-          <div className="admin-meta-block">
-            <strong>
-              {order.fulfillment === "pickup"
-                ? loc === "vi"
-                  ? "Nhận tại studio"
-                  : "Pickup"
-                : loc === "vi"
-                  ? "Giao tận nơi"
-                  : "Delivery"}
-            </strong>
-            {order.zone ? `${order.zone}` : null}
-            <div>{order.address}</div>
-          </div>
-
-          <div className="admin-meta-block">
-            <strong>{t.orders.deliveryWhen}</strong>
-            {order.deliveryDate || "—"}
-            {order.deliveryTime ? ` · ${order.deliveryTime}` : ""}
-          </div>
-
-          {order.hotelName || order.roomNumber ? (
-            <div className="admin-meta-block">
-              <strong>{t.orders.hotelRoom}</strong>
-              {[order.hotelName, order.roomNumber].filter(Boolean).join(" · ")}
-            </div>
-          ) : null}
-
-          <div
-            className="admin-meta-block"
-            style={{
-              padding: "12px 14px",
-              borderRadius: 12,
-              background: order.cardMessage
-                ? "rgba(194, 71, 18, 0.08)"
-                : "rgba(31, 42, 36, 0.04)",
-              border: order.cardMessage
-                ? "1px solid rgba(194, 71, 18, 0.25)"
-                : "1px solid rgba(31, 42, 36, 0.08)",
-            }}
-          >
-            <strong>{t.orders.cardMessage}</strong>
-            {order.cardMessage ? (
-              <em style={{ fontSize: 15 }}>“{order.cardMessage}”</em>
-            ) : (
-              <span style={{ opacity: 0.65 }}>{t.orders.noCard}</span>
-            )}
-          </div>
-
-          {order.notes ? (
-            <div className="admin-meta-block">
-              <strong>{t.orders.notes}</strong>
-              {order.notes}
-            </div>
-          ) : null}
-
-          <p style={{ fontSize: 13, margin: 0, opacity: 0.75 }}>
-            {order.branch
-              ? `${order.branch.city.nameEn} — ${order.branch.nameEn}`
-              : "—"}
-            {order.trackingToken ? (
-              <>
-                {" · "}
-                <Link
-                  href={`/en/order/track/${order.trackingToken}`}
-                  target="_blank"
-                >
-                  {t.orders.track}
-                </Link>
-                {intent?.method === "vietqr" ? (
-                  <>
-                    {" · "}
-                    <Link
-                      href={`/en/order/pay/${order.trackingToken}`}
-                      target="_blank"
-                    >
-                      VietQR
-                    </Link>
-                  </>
-                ) : null}
-              </>
-            ) : null}
-          </p>
-        </div>
-
-        <div className="admin-card admin-card-stack">
-          <h2 style={{ fontFamily: "serif", margin: 0 }}>{t.orders.payment}</h2>
-          <div className="admin-meta-block">
-            <strong>{t.common.status}</strong>
-            {order.paymentStatus}
-            {order.paymentMethod ? ` · ${order.paymentMethod}` : ""}
-          </div>
-          <div className="admin-meta-block">
-            <strong>{t.orders.total}</strong>
-            Subtotal {formatVnd(order.subtotal, locale)}
-            <br />
-            Delivery {formatVnd(order.deliveryFee ?? 0, locale)}
-            <br />
-            <span style={{ fontSize: 18, fontWeight: 700 }}>
-              {formatVnd(order.deliveryTotal, locale)}
-            </span>
-          </div>
-          {intent ? (
-            <p style={{ fontSize: 13, margin: 0, opacity: 0.75 }}>
-              {intent.method} · {intent.status}
-              {intent.reference ? ` · ${intent.reference}` : ""}
-            </p>
-          ) : null}
-          {isStudio ? (
-            order.paymentStatus === "unpaid" ||
-            order.paymentStatus === "deposit" ||
-            order.paymentStatus === "cod" ? (
-              <div className="admin-sticky-actions" style={{ display: "grid", gap: 8 }}>
-                {order.paymentStatus === "unpaid" ? (
-                  <form action={markStudioPaymentAction}>
-                    <input type="hidden" name="id" value={order.id} />
-                    <input
-                      type="hidden"
-                      name="returnTo"
-                      value={`/admin/orders/${order.id}`}
-                    />
-                    <input type="hidden" name="mode" value="deposit" />
-                    <button type="submit" className="admin-btn secondary admin-btn-block">
-                      {t.studio.markDeposit}
-                    </button>
-                  </form>
-                ) : null}
-                <form action={markStudioPaymentAction}>
-                  <input type="hidden" name="id" value={order.id} />
-                  <input
-                    type="hidden"
-                    name="returnTo"
-                    value={`/admin/orders/${order.id}`}
-                  />
-                  <input type="hidden" name="mode" value="paid" />
-                  <button type="submit" className="admin-btn admin-btn-block">
-                    {t.studio.markPaid}
-                  </button>
-                </form>
-              </div>
-            ) : null
-          ) : (
-            <>
-              {order.paymentStatus !== "paid" ? (
-                <div className="admin-sticky-actions">
-                  <form
-                    action={confirmShopPaymentAction}
-                    className="admin-sticky-actions-form"
-                  >
-                    <input type="hidden" name="orderId" value={order.id} />
-                    {intent ? (
-                      <input type="hidden" name="intentId" value={intent.id} />
-                    ) : null}
-                    <button type="submit" className="admin-btn admin-btn-block">
-                      {t.orders.confirmPaid}
-                    </button>
-                  </form>
-                </div>
-              ) : null}
-              {!order.acknowledgedAt && order.paymentStatus === "paid" ? (
-                <div className="admin-sticky-actions">
-                  <form
-                    action={acknowledgeOrderAction}
-                    className="admin-sticky-actions-form"
-                  >
-                    <input type="hidden" name="orderId" value={order.id} />
-                    <button
-                      type="submit"
-                      className="admin-btn secondary admin-btn-block"
-                    >
-                      {t.orders.acknowledge}
-                    </button>
-                  </form>
-                </div>
-              ) : null}
-              {order.status === "awaiting_delivery_quote" ? (
-                <form action={setDeliveryQuoteAction} className="admin-grid-2">
-                  <input type="hidden" name="orderId" value={order.id} />
-                  <label className="admin-field">
-                    <span>{t.orders.quoteFee}</span>
-                    <input
-                      name="deliveryFee"
-                      type="number"
-                      required
-                      min={0}
-                      step={1000}
-                    />
-                  </label>
-                  <div style={{ alignSelf: "end" }}>
-                    <button type="submit" className="admin-btn">
-                      {t.orders.sendQuote}
-                    </button>
-                  </div>
-                </form>
-              ) : null}
-            </>
-          )}
-        </div>
-      </div>
-
-      <div className="admin-card" style={{ marginTop: 16 }}>
-        <h2 style={{ fontFamily: "serif", marginTop: 0 }}>{t.orders.items}</h2>
-        <div style={{ display: "grid", gap: 12 }}>
-          {order.items.map((item) => (
-            <div
-              key={item.id}
-              style={{
-                display: "flex",
-                gap: 12,
-                alignItems: "flex-start",
-                flexWrap: "wrap",
-              }}
-            >
-              {item.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={item.image}
-                  alt=""
-                  width={72}
-                  height={72}
-                  style={{ objectFit: "cover", borderRadius: 12 }}
-                />
-              ) : null}
-              <div>
-                <strong>
-                  {item.qty}× {item.name}
-                </strong>
-                {item.size ? (
-                  <span style={{ opacity: 0.7 }}> · {item.size}</span>
-                ) : null}
-                <div style={{ fontSize: 13 }}>
-                  {formatVnd(item.price, locale)}
-                  {item.kind !== "product" ? ` · ${item.kind}` : ""}
-                </div>
-                {item.note ? (
-                  <div style={{ fontSize: 13, fontStyle: "italic" }}>
-                    “{item.note}”
-                  </div>
-                ) : null}
               </div>
             </div>
-          ))}
-        </div>
-      </div>
-
-      {isStudio ? (
-        <div className="admin-card" style={{ marginTop: 16 }}>
-          <h2 style={{ fontFamily: "serif", marginTop: 0 }}>
-            {t.orders.orderStatus}
-          </h2>
-          <form action={setStudioOrderStatusAction}>
-            <input type="hidden" name="id" value={order.id} />
-            <div className="admin-choice-row" style={{ marginBottom: 12 }}>
-              {STUDIO_STATUSES.map((status) => (
-                <label
-                  key={status}
-                  className={`admin-choice${
-                    order.status === status ? " on" : ""
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="status"
-                    value={status}
-                    defaultChecked={order.status === status}
-                  />
-                  {studioStatusLabel(status, loc)}
-                </label>
-              ))}
-            </div>
-            <button type="submit" className="admin-btn secondary">
-              {t.common.update}
-            </button>
-          </form>
-        </div>
-      ) : (
-        <div
-          className="admin-grid-2"
-          style={{ marginTop: 16, alignItems: "stretch" }}
-        >
-          <form
-            action={saveFulfillmentChecklistAction}
-            className="admin-card admin-card-stack"
-          >
-            <h2 style={{ fontFamily: "serif", margin: 0 }}>
-              {t.orders.checklist}
-            </h2>
-            <input type="hidden" name="orderId" value={order.id} />
-            <div className="admin-check-list">
-              {CHECKLIST_FIELDS.map((field) => (
-                <label key={field} className="admin-check">
-                  <input
-                    type="checkbox"
-                    name={field}
-                    defaultChecked={Boolean(checklist?.[field])}
-                  />
-                  <span>
-                    {locale === "vi"
-                      ? CHECKLIST_LABELS[field].vi
-                      : CHECKLIST_LABELS[field].en}
-                  </span>
-                </label>
-              ))}
-            </div>
-            <label className="admin-field" style={{ marginBottom: 0 }}>
-              <span>{t.orders.checklistOverride}</span>
-              <input
-                name="overrideNote"
-                defaultValue={checklist?.overrideNote || ""}
-                placeholder="Authorized override reason"
-              />
-            </label>
-            <p style={{ fontSize: 12, opacity: 0.7, margin: 0 }}>
-              {complete
-                ? t.orders.checklistComplete
-                : t.orders.checklistIncomplete}
-            </p>
+          </div>
+          <div className="admin-order-detail-row">
+            <strong>{fulfillLabel}</strong>
             <div>
-              <button type="submit" className="admin-btn">
-                {t.common.save}
-              </button>
+              {order.address}
+              {order.deliveryDate
+                ? ` · ${order.deliveryDate}${order.deliveryTime ? ` · ${order.deliveryTime}` : ""}`
+                : ""}
             </div>
-          </form>
+          </div>
+          {order.cardMessage ? (
+            <div className="admin-order-detail-row">
+              <strong>{t.orders.cardMessage}</strong>
+              <em>“{order.cardMessage}”</em>
+            </div>
+          ) : null}
+          {order.notes ? (
+            <div className="admin-order-detail-row">
+              <strong>{t.orders.notes}</strong>
+              <div>{order.notes}</div>
+            </div>
+          ) : null}
+        </div>
 
-          <div className="admin-card">
-            <h2 style={{ fontFamily: "serif", marginTop: 0 }}>
-              {t.orders.orderStatus}
-            </h2>
-            <form action={updateShopOrderStatusAction}>
-              <input type="hidden" name="orderId" value={order.id} />
-              <div className="admin-choice-row" style={{ marginBottom: 12 }}>
-                {SHOP_ORDER_STATUSES.map((status) => (
+        <div className="admin-card admin-order-detail-card">
+          <h2>
+            {t.orders.items} · {t.orders.payment}
+          </h2>
+          <div style={{ display: "grid", gap: 8 }}>
+            {order.items.map((item) => (
+              <div
+                key={item.id}
+                style={{
+                  display: "flex",
+                  gap: 10,
+                  alignItems: "center",
+                }}
+              >
+                {item.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={item.image}
+                    alt=""
+                    width={48}
+                    height={48}
+                    style={{ objectFit: "cover", borderRadius: 8 }}
+                  />
+                ) : null}
+                <div style={{ flex: 1, minWidth: 0, fontSize: 13 }}>
+                  <strong>
+                    {item.qty}× {item.name}
+                  </strong>
+                  {item.size ? (
+                    <span style={{ opacity: 0.7 }}> · {item.size}</span>
+                  ) : null}
+                  <div style={{ opacity: 0.75 }}>
+                    {formatVnd(item.price, locale)}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="admin-order-detail-row">
+            <strong>{t.orders.total}</strong>
+            <div>
+              {formatVnd(order.subtotal, locale)}
+              {order.deliveryFee
+                ? ` + ${formatVnd(order.deliveryFee, locale)}`
+                : ""}{" "}
+              = <strong>{formatVnd(order.deliveryTotal, locale)}</strong>
+              <br />
+              {order.paymentStatus}
+              {order.paymentMethod ? ` · ${order.paymentMethod}` : ""}
+              {intent ? ` · ${intent.method}` : ""}
+              {order.paymentStatus === "deposit"
+                ? ` · ${t.studio.deposit} ${formatVnd(order.depositAmount, locale)}`
+                : ""}
+              {remain > 0 ? (
+                <>
+                  <br />
+                  {t.orders.remainCollect}{" "}
+                  <strong>{formatVnd(remain, locale)}</strong>
+                </>
+              ) : null}
+            </div>
+          </div>
+          {canOps ? (
+            <div className="admin-order-detail-actions">
+              {isStudio ? (
+                <>
+                  {order.paymentStatus === "unpaid" ? (
+                    <form action={markStudioPaymentAction}>
+                      <input type="hidden" name="id" value={order.id} />
+                      <input
+                        type="hidden"
+                        name="returnTo"
+                        value={`/admin/orders/${order.id}`}
+                      />
+                      <input type="hidden" name="mode" value="deposit" />
+                      <button
+                        type="submit"
+                        className="admin-btn secondary admin-btn-sm"
+                      >
+                        {t.studio.markDeposit}
+                      </button>
+                    </form>
+                  ) : null}
+                  {order.paymentStatus !== "paid" ? (
+                    <form action={markStudioPaymentAction}>
+                      <input type="hidden" name="id" value={order.id} />
+                      <input
+                        type="hidden"
+                        name="returnTo"
+                        value={`/admin/orders/${order.id}`}
+                      />
+                      <input type="hidden" name="mode" value="paid" />
+                      <button type="submit" className="admin-btn admin-btn-sm">
+                        {t.studio.markPaid}
+                      </button>
+                    </form>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  {order.paymentStatus !== "paid" ? (
+                    <form action={confirmShopPaymentAction}>
+                      <input type="hidden" name="orderId" value={order.id} />
+                      {intent ? (
+                        <input
+                          type="hidden"
+                          name="intentId"
+                          value={intent.id}
+                        />
+                      ) : null}
+                      <button type="submit" className="admin-btn admin-btn-sm">
+                        {t.orders.confirmPaid}
+                      </button>
+                    </form>
+                  ) : null}
+                  {!order.acknowledgedAt && order.paymentStatus === "paid" ? (
+                    <form action={acknowledgeOrderAction}>
+                      <input type="hidden" name="orderId" value={order.id} />
+                      <button
+                        type="submit"
+                        className="admin-btn secondary admin-btn-sm"
+                      >
+                        {t.orders.acknowledge}
+                      </button>
+                    </form>
+                  ) : null}
+                  {order.status === "awaiting_delivery_quote" ? (
+                    <form
+                      action={setDeliveryQuoteAction}
+                      className="admin-order-detail-actions"
+                    >
+                      <input type="hidden" name="orderId" value={order.id} />
+                      <label className="admin-field" style={{ margin: 0 }}>
+                        <span>{t.orders.quoteFee}</span>
+                        <input
+                          name="deliveryFee"
+                          type="number"
+                          required
+                          min={0}
+                          step={1000}
+                        />
+                      </label>
+                      <button type="submit" className="admin-btn admin-btn-sm">
+                        {t.orders.sendQuote}
+                      </button>
+                    </form>
+                  ) : null}
+                </>
+              )}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="admin-card admin-order-detail-card">
+          <h2>{t.orders.orderStatus}</h2>
+          {isStudio ? (
+            <form action={setStudioOrderStatusAction}>
+              <input type="hidden" name="id" value={order.id} />
+              <div className="admin-order-status-compact admin-choice-row">
+                {studioStatuses.map((row) => (
                   <label
-                    key={status}
+                    key={row.value}
                     className={`admin-choice${
-                      order.status === status ? " on" : ""
+                      order.status === row.value ? " on" : ""
                     }`}
                   >
                     <input
                       type="radio"
                       name="status"
-                      value={status}
-                      defaultChecked={order.status === status}
+                      value={row.value}
+                      defaultChecked={order.status === row.value}
                     />
-                    {shopOrderStatusLabel(status, loc)}
+                    {row.label}
                   </label>
                 ))}
               </div>
-              <button type="submit" className="admin-btn secondary">
-                {t.common.update}
-              </button>
-            </form>
-
-            {order.fulfillment === "delivery" ? (
-              <form
-                action={updateDeliveryBookingAction}
-                style={{ marginTop: 20 }}
-              >
-                <h3 style={{ fontSize: 16 }}>{t.orders.deliveryOps}</h3>
-                <input type="hidden" name="orderId" value={order.id} />
-                <input
-                  type="hidden"
-                  name="provider"
-                  value={order.deliveryBooking?.provider || "grab_manual"}
-                />
-                <p style={{ fontSize: 13, marginBottom: 8 }}>
-                  {t.orders.deliveryStatus}
-                </p>
-                <div className="admin-choice-row" style={{ marginBottom: 12 }}>
-                  {DELIVERY_BOOKING_STATUSES.map((status) => {
-                    const current =
-                      order.deliveryBooking?.status || "awaiting_arrangement";
-                    return (
-                      <label
-                        key={status}
-                        className={`admin-choice${
-                          current === status ? " on" : ""
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="status"
-                          value={status}
-                          defaultChecked={current === status}
-                        />
-                        {deliveryBookingStatusLabel(status, loc)}
-                      </label>
-                    );
-                  })}
-                </div>
-                <label className="admin-field">
-                  <span>{t.orders.bookingRef}</span>
-                  <input
-                    name="bookingRef"
-                    defaultValue={order.deliveryBooking?.bookingRef || ""}
-                  />
-                </label>
-                <label className="admin-field">
-                  <span>{t.orders.courier}</span>
-                  <input
-                    name="courierName"
-                    defaultValue={order.deliveryBooking?.courierName || ""}
-                  />
-                </label>
-                <label className="admin-field">
-                  <span>{t.orders.courierPhone}</span>
-                  <input
-                    name="courierPhone"
-                    defaultValue={order.deliveryBooking?.courierPhone || ""}
-                  />
-                </label>
-                <label className="admin-field">
-                  <span>{t.orders.actualCost}</span>
-                  <input
-                    name="actualCost"
-                    defaultValue={order.deliveryBooking?.actualCost ?? ""}
-                  />
-                </label>
-                <label className="admin-field">
-                  <span>{t.orders.notes}</span>
-                  <input
-                    name="notes"
-                    defaultValue={order.deliveryBooking?.notes || ""}
-                  />
-                </label>
-                <button type="submit" className="admin-btn secondary">
+              <div className="admin-order-detail-actions" style={{ marginTop: 8 }}>
+                <button type="submit" className="admin-btn secondary admin-btn-sm">
                   {t.common.update}
                 </button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <form action={updateShopOrderStatusAction}>
+                <input type="hidden" name="orderId" value={order.id} />
+                <div className="admin-order-status-compact admin-choice-row">
+                  {shopStatuses.map((row) => (
+                    <label
+                      key={row.value}
+                      className={`admin-choice${
+                        order.status === row.value ? " on" : ""
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="status"
+                        value={row.value}
+                        defaultChecked={order.status === row.value}
+                      />
+                      {row.label}
+                    </label>
+                  ))}
+                </div>
+                <div
+                  className="admin-order-detail-actions"
+                  style={{ marginTop: 8 }}
+                >
+                  <button
+                    type="submit"
+                    className="admin-btn secondary admin-btn-sm"
+                  >
+                    {t.common.update}
+                  </button>
+                </div>
               </form>
-            ) : null}
-          </div>
+              <form
+                action={saveFulfillmentChecklistAction}
+                style={{ marginTop: 12 }}
+              >
+                <input type="hidden" name="orderId" value={order.id} />
+                <div className="admin-check-list">
+                  {CHECKLIST_FIELDS.map((field) => (
+                    <label key={field} className="admin-check">
+                      <input
+                        type="checkbox"
+                        name={field}
+                        defaultChecked={Boolean(checklist?.[field])}
+                      />
+                      <span>
+                        {locale === "vi"
+                          ? CHECKLIST_LABELS[field].vi
+                          : CHECKLIST_LABELS[field].en}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <label className="admin-field" style={{ marginBottom: 0 }}>
+                  <span>{t.orders.checklistOverride}</span>
+                  <input
+                    name="overrideNote"
+                    defaultValue={checklist?.overrideNote || ""}
+                  />
+                </label>
+                <p style={{ fontSize: 12, opacity: 0.7, margin: "6px 0" }}>
+                  {complete
+                    ? t.orders.checklistComplete
+                    : t.orders.checklistIncomplete}
+                </p>
+                <button type="submit" className="admin-btn admin-btn-sm">
+                  {t.common.save}
+                </button>
+              </form>
+              {order.fulfillment === "delivery" ? (
+                <form
+                  action={updateDeliveryBookingAction}
+                  style={{ marginTop: 12 }}
+                >
+                  <h2 style={{ fontSize: 15 }}>{t.orders.deliveryOps}</h2>
+                  <input type="hidden" name="orderId" value={order.id} />
+                  <input
+                    type="hidden"
+                    name="provider"
+                    value={order.deliveryBooking?.provider || "grab_manual"}
+                  />
+                  <div className="admin-order-status-compact admin-choice-row">
+                    {DELIVERY_BOOKING_STATUSES.map((status) => {
+                      const current =
+                        order.deliveryBooking?.status ||
+                        "awaiting_arrangement";
+                      return (
+                        <label
+                          key={status}
+                          className={`admin-choice${
+                            current === status ? " on" : ""
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="status"
+                            value={status}
+                            defaultChecked={current === status}
+                          />
+                          {deliveryBookingStatusLabel(status, loc)}
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <div
+                    className="admin-order-detail-split"
+                    style={{ marginTop: 8 }}
+                  >
+                    <label className="admin-field">
+                      <span>{t.orders.bookingRef}</span>
+                      <input
+                        name="bookingRef"
+                        defaultValue={order.deliveryBooking?.bookingRef || ""}
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>{t.orders.courier}</span>
+                      <input
+                        name="courierName"
+                        defaultValue={
+                          order.deliveryBooking?.courierName || ""
+                        }
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>{t.orders.courierPhone}</span>
+                      <input
+                        name="courierPhone"
+                        defaultValue={
+                          order.deliveryBooking?.courierPhone || ""
+                        }
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span>{t.orders.actualCost}</span>
+                      <input
+                        name="actualCost"
+                        defaultValue={
+                          order.deliveryBooking?.actualCost ?? ""
+                        }
+                      />
+                    </label>
+                  </div>
+                  <label className="admin-field">
+                    <span>{t.orders.notes}</span>
+                    <input
+                      name="notes"
+                      defaultValue={order.deliveryBooking?.notes || ""}
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    className="admin-btn secondary admin-btn-sm"
+                  >
+                    {t.common.update}
+                  </button>
+                </form>
+              ) : null}
+            </>
+          )}
         </div>
-      )}
 
-      <div className="admin-card" style={{ marginTop: 16 }}>
-        <h2 style={{ fontFamily: "serif", marginTop: 0 }}>
-          {t.orders.timeline}
-        </h2>
-        <ul
-          style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.7 }}
-        >
-          {order.statusHistory.map((h) => (
-            <li key={h.id}>
-              {h.createdAt.toLocaleString(loc === "vi" ? "vi-VN" : "en-GB")} ·{" "}
-              {h.fromStatus
-                ? isStudio
-                  ? studioStatusLabel(h.fromStatus, loc)
-                  : shopOrderStatusLabel(h.fromStatus, loc)
-                : "—"}{" "}
-              →{" "}
-              <strong>
-                {isStudio
-                  ? studioStatusLabel(h.toStatus, loc)
-                  : shopOrderStatusLabel(h.toStatus, loc)}
-              </strong>
-              {h.note ? ` · ${h.note}` : ""} · {h.actor}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="admin-card" style={{ marginTop: 16 }}>
-        <h2 style={{ fontFamily: "serif", marginTop: 0 }}>
-          {t.orders.auditLog}
-        </h2>
-        {auditRows.length === 0 ? (
-          <p style={{ margin: 0, fontSize: 13, opacity: 0.7 }}>
-            {t.orders.auditEmpty}
-          </p>
-        ) : (
-          <ul
-            style={{
-              margin: 0,
-              paddingLeft: 18,
-              fontSize: 13,
-              lineHeight: 1.7,
-            }}
-          >
-            {auditRows.map(
-              (row: {
-                id: string;
-                createdAt: Date;
-                summary: string;
-                staffName: string | null;
-                staffEmail: string | null;
-                role: string | null;
-                action: string;
-              }) => (
-              <li key={row.id}>
-                {row.createdAt.toLocaleString(
-                  loc === "vi" ? "vi-VN" : "en-GB",
-                )}{" "}
-                · <strong>{row.summary}</strong>
-                {" · "}
-                {row.staffName || row.staffEmail || "—"}
-                {row.role ? ` (${row.role})` : ""}
-                {" · "}
-                {row.action}
+        <div className="admin-card admin-order-detail-card">
+          <h2>{t.orders.timeline}</h2>
+          <ul className="admin-order-detail-log">
+            {order.statusHistory.map((h) => (
+              <li key={h.id}>
+                {h.createdAt.toLocaleString(loc === "vi" ? "vi-VN" : "en-GB")}{" "}
+                ·{" "}
+                {h.fromStatus
+                  ? isStudio
+                    ? studioStatusLabel(h.fromStatus, loc)
+                    : shopOrderStatusLabel(h.fromStatus, loc)
+                  : "—"}{" "}
+                →{" "}
+                <strong>
+                  {isStudio
+                    ? studioStatusLabel(h.toStatus, loc)
+                    : shopOrderStatusLabel(h.toStatus, loc)}
+                </strong>
+                {h.note ? ` · ${h.note}` : ""} · {h.actor}
               </li>
-            ),
-            )}
+            ))}
           </ul>
-        )}
+        </div>
+
+        <div className="admin-card admin-order-detail-card">
+          <h2>{t.orders.auditLog}</h2>
+          {auditRows.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 13, opacity: 0.7 }}>
+              {t.orders.auditEmpty}
+            </p>
+          ) : (
+            <ul className="admin-order-detail-log">
+              {auditRows.map((row) => (
+                <li key={row.id}>
+                  {row.createdAt.toLocaleString(
+                    loc === "vi" ? "vi-VN" : "en-GB",
+                  )}{" "}
+                  · <strong>{row.summary}</strong>
+                  {" · "}
+                  {row.staffName || row.staffEmail || "—"}
+                  {row.role ? ` (${row.role})` : ""}
+                  {" · "}
+                  {row.action}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </AdminShell>
   );
