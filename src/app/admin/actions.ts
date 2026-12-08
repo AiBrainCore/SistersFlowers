@@ -1018,10 +1018,13 @@ export async function createStudioOrderAction(formData: FormData) {
     },
   });
 
-  const { mkdir, writeFile } = await import("fs/promises");
-  const path = await import("path");
-  const dir = path.join(process.cwd(), "public", "studio-orders");
-  let wroteDir = false;
+  const {
+    looksLikeStudioPhoto,
+    saveStudioOrderPhoto,
+  } = await import("@/lib/studio-order-photos");
+
+  let attachedPhotos = 0;
+  let savedPhotos = 0;
 
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex];
@@ -1040,26 +1043,23 @@ export async function createStudioOrderAction(formData: FormData) {
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      if (file.size > 6 * 1024 * 1024) continue;
-      const type = file.type || "";
-      if (!["image/jpeg", "image/png", "image/webp"].includes(type)) continue;
-      if (!wroteDir) {
-        await mkdir(dir, { recursive: true });
-        wroteDir = true;
-      }
-      const ext =
-        type === "image/png" ? ".png" : type === "image/webp" ? ".webp" : ".jpg";
-      const filename = `${order.id}-${lineIndex}-${i}${ext}`;
-      await writeFile(
-        path.join(dir, filename),
-        Buffer.from(await file.arrayBuffer()),
-      );
-      const url = `/studio-orders/${filename}`;
-      if (!primaryImage) primaryImage = url;
+      attachedPhotos += 1;
+      if (!looksLikeStudioPhoto(file)) continue;
+      const saved = await saveStudioOrderPhoto({
+        bytes: Buffer.from(await file.arrayBuffer()),
+        orderId: order.id,
+        lineIndex,
+        photoIndex: i,
+        mime: file.type,
+        filenameHint: file.name,
+      });
+      if (!saved) continue;
+      savedPhotos += 1;
+      if (!primaryImage) primaryImage = saved.url;
       mediaCreates.push({
         orderId: order.id,
-        url,
-        mime: type,
+        url: saved.url,
+        mime: saved.mime,
         sortOrder: i,
       });
     }
@@ -1087,7 +1087,19 @@ export async function createStudioOrderAction(formData: FormData) {
   }
 
   revalidatePath("/admin/studio-orders");
-  redirect(`/admin/studio-orders?created=${order.saleCode || order.reference}`);
+  revalidatePath(`/admin/orders/${order.id}`);
+  const created = order.saleCode || order.reference;
+  if (attachedPhotos > 0 && savedPhotos === 0) {
+    redirect(
+      `/admin/studio-orders?created=${encodeURIComponent(created)}&photoError=1`,
+    );
+  }
+  if (attachedPhotos > savedPhotos) {
+    redirect(
+      `/admin/studio-orders?created=${encodeURIComponent(created)}&photoPartial=1`,
+    );
+  }
+  redirect(`/admin/studio-orders?created=${encodeURIComponent(created)}`);
 }
 
 function studioOrdersReturnPath(

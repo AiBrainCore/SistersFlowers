@@ -637,8 +637,13 @@ export const vi = {
     photos: "Ảnh",
     photosHint: "Không bắt buộc",
     itemPhotos: "Ảnh của món này",
-    itemPhotosHint: "Không bắt buộc, tối đa 4 ảnh / món",
+    itemPhotosHint:
+      "Không bắt buộc, tối đa 4 ảnh. Ảnh iPhone được nén tự động — nếu lỗi hãy chọn JPEG trong Photos.",
     addPhotos: "Thêm ảnh",
+    photoError:
+      "Đã lưu đơn nhưng không lưu được ảnh. Thử lại với JPEG/PNG nhỏ hơn (không dùng HEIC).",
+    photoPartial:
+      "Đã lưu đơn nhưng một số ảnh lỗi. Nên chọn JPEG trong app Photos.",
     today: "Hôm nay",
     tomorrow: "Ngày mai",
     addressPlaceholder: "Số nhà, đường, phường…",

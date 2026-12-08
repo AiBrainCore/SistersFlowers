@@ -593,8 +593,13 @@ export const ru = {
     photos: "Фото",
     photosHint: "Необязательно",
     itemPhotos: "Фото этой позиции",
-    itemPhotosHint: "Необязательно, до 4 фото на позицию",
+    itemPhotosHint:
+      "Необязательно, до 4. Фото с iPhone сжимаются автоматически — если не сохранилось, выберите JPEG в Photos.",
     addPhotos: "Добавить фото",
+    photoError:
+      "Заказ сохранён, но фото не записались. Попробуйте меньший JPEG/PNG (не HEIC).",
+    photoPartial:
+      "Заказ сохранён, но часть фото не прошла. Лучше JPEG из приложения Photos.",
     today: "Сегодня",
     tomorrow: "Завтра",
     addressPlaceholder: "Дом, улица, район…",

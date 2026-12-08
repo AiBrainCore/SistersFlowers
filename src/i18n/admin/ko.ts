@@ -593,8 +593,13 @@ export const ko = {
     photos: "사진",
     photosHint: "선택",
     itemPhotos: "이 항목 사진",
-    itemPhotosHint: "선택, 항목당 최대 4장",
+    itemPhotosHint:
+      "선택, 최대 4장. iPhone 사진은 자동 압축됩니다 — 실패하면 Photos에서 JPEG를 고르세요.",
     addPhotos: "사진 추가",
+    photoError:
+      "주문은 저장됐지만 사진을 저장하지 못했습니다. 더 작은 JPEG/PNG로 다시 시도하세요(HEIC 제외).",
+    photoPartial:
+      "주문은 저장됐지만 일부 사진이 실패했습니다. Photos 앱의 JPEG를 권장합니다.",
     today: "오늘",
     tomorrow: "내일",
     addressPlaceholder: "번지, 거리, 동…",
