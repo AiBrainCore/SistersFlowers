@@ -56,8 +56,8 @@ export async function generateMetadata({
     : "/shop";
   return buildPageMetadata({
     locale: locale as Locale,
-    title: t.shop.title,
-    description: t.shop.intro,
+    title: t.shop.seoTitle,
+    description: t.shop.seoDescription,
     pathWithoutLocale,
   });
 }

@@ -1,10 +1,26 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { isLocale } from "@/i18n/config";
+import type { Metadata } from "next";
+import { isLocale, type Locale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
 import { InquiryForm } from "@/components/inquiry-form";
+import { buildPageMetadata } from "@/lib/seo";
 
 const image = "/bouquets/b-14.jpg";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/hotels">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const { dictionary: t } = await getStorefrontDictionary(locale as Locale);
+  return buildPageMetadata({
+    locale: locale as Locale,
+    title: t.hotels.seoTitle,
+    description: t.hotels.seoDescription,
+    pathWithoutLocale: "/hotels",
+  });
+}
 
 export default async function HotelsPage({
   params,

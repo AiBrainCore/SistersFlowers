@@ -15,7 +15,7 @@ import {
   buildPageMetadata,
   buildProductMetaDescription,
   productJsonLd,
-  siteUrl,
+  seoPublicUrl,
 } from "@/lib/seo";
 import { hasAnySizePrice } from "@/lib/product-sizes";
 import { ProductEngagementBar } from "@/components/product-engagement";
@@ -45,14 +45,19 @@ export async function generateMetadata({
   });
   if (!product) return {};
   const name = pickLocaleText(product.names, locale as Locale);
+  const deliveryHint = `${dictionary.footer.flowerDeliveryDanang} · ${dictionary.footer.flowerDeliveryDalat}`;
+  const customSeoTitle = pickLocaleText(
+    product.seoTitle,
+    locale as Locale,
+  ).trim();
   const seoTitle =
-    pickLocaleText(product.seoTitle, locale as Locale).trim() || name;
+    customSeoTitle || `${name} | ${dictionary.shop.productSeoTitleSuffix}`;
   const description = buildProductMetaDescription({
     name,
     seoDescription: pickLocaleText(product.seoDescription, locale as Locale),
     blurb: pickLocaleText(product.blurb, locale as Locale),
     story: pickLocaleText(product.story, locale as Locale),
-    deliveryHint: `${dictionary.footer.flowerDeliveryDanang} · ${dictionary.footer.flowerDeliveryDalat}`,
+    deliveryHint,
   });
   const meta = buildPageMetadata({
     locale: locale as Locale,
@@ -63,16 +68,16 @@ export async function generateMetadata({
   const alt =
     pickLocaleText(product.imageAlt, locale as Locale).trim() || name;
   if (product.image) {
+    const imageUrl = product.image.startsWith("http")
+      ? product.image
+      : seoPublicUrl(product.image);
     meta.openGraph = {
       ...meta.openGraph,
-      images: [
-        {
-          url: product.image.startsWith("http")
-            ? product.image
-            : siteUrl(product.image),
-          alt,
-        },
-      ],
+      images: [{ url: imageUrl, alt }],
+    };
+    meta.twitter = {
+      ...meta.twitter,
+      images: [{ url: imageUrl, alt }],
     };
   }
   return meta;
@@ -106,7 +111,7 @@ export default async function ProductPage({
     visitorKey,
   );
 
-  const pageUrl = siteUrl(`/${locale}/shop/${slug}`);
+  const pageUrl = seoPublicUrl(`/${locale}/shop/${slug}`);
   const ratingAverage = averageFromSums(
     product.ratingSum ?? 0,
     product.ratingCount ?? 0,
