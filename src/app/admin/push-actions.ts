@@ -1,10 +1,12 @@
 "use server";
 
 import { getStaffSession } from "@/lib/admin-auth";
+import { prisma } from "@/lib/db";
 import {
   canEnableStaffPush,
   deleteStaffPushSubscription,
   getVapidPublicKey,
+  notifyStaffNewOrderPush,
   upsertStaffPushSubscription,
 } from "@/lib/staff-push";
 
@@ -64,6 +66,63 @@ export async function removeStaffPushSubscriptionAction(input: {
     return { ok: true as const };
   } catch (error) {
     console.error("[staff-push] remove failed", error);
+    return { ok: false as const, error: "server" as const };
+  }
+}
+
+/** Smoke-test Web Push to every subscribed owner/florist/manager device. */
+export async function sendStaffPushTestAction() {
+  try {
+    const staff = await getStaffSession();
+    if (!staff) return { ok: false as const, error: "auth" as const };
+    if (!canEnableStaffPush(staff.role)) {
+      return { ok: false as const, error: "role" as const };
+    }
+    if (!getVapidPublicKey()) {
+      return { ok: false as const, error: "missing_vapid" as const };
+    }
+
+    const mine = await prisma.staffPushSubscription.count({
+      where: { staffId: staff.id },
+    });
+    if (mine === 0) {
+      return { ok: false as const, error: "no_device" as const };
+    }
+
+    const result = await notifyStaffNewOrderPush({
+      orderId: "test",
+      reference: "TEST-PUSH",
+      saleCode: "TEST-PUSH",
+      customerName: staff.name || staff.email || "Staff test",
+      citySlug:
+        staff.cityScope === "dalat" || staff.cityScope === "danang"
+          ? staff.cityScope
+          : "dalat",
+      source: "studio",
+      fulfillment: "pickup",
+      total: 1000,
+      deliveryDate: new Date().toISOString().slice(0, 10),
+      deliveryTime: "now",
+    });
+
+    if (result.skipped === "missing_vapid") {
+      return { ok: false as const, error: "missing_vapid" as const };
+    }
+    if (result.skipped === "no_subscribers" || result.sent === 0) {
+      return {
+        ok: false as const,
+        error: "no_subscribers" as const,
+        sent: result.sent,
+        devices: result.devices,
+      };
+    }
+    return {
+      ok: true as const,
+      sent: result.sent,
+      devices: result.devices,
+    };
+  } catch (error) {
+    console.error("[staff-push] test failed", error);
     return { ok: false as const, error: "server" as const };
   }
 }

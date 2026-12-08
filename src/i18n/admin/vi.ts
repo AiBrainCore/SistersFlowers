@@ -89,6 +89,11 @@ export const vi = {
       "Trên iPhone: Chia sẻ → Thêm vào Màn hình chính, mở SF Studio từ icon đó rồi bật báo đơn.",
     error: "Không bật được thông báo. Thử lại.",
     missingKeys: "Máy chủ chưa cấu hình khóa Web Push.",
+    test: "Gửi thử báo",
+    testOk: "Đã gửi thử tới {n} thiết bị.",
+    testNoDevice: "Hãy bật báo trên máy này trước, rồi thử lại.",
+    testNoSubscribers: "Chưa có máy nào đăng ký — tắt/bật lại trên từng điện thoại.",
+    reenableHint: "Sau khi đổi VAPID: Tắt → Bật lại trên mọi máy.",
   },
   staff: {
     title: "Nhân sự",

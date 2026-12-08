@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import {
   saveStaffPushSubscriptionAction,
   removeStaffPushSubscriptionAction,
+  sendStaffPushTestAction,
 } from "@/app/admin/push-actions";
 
 export type StaffPushLabels = {
@@ -15,6 +16,11 @@ export type StaffPushLabels = {
   iosHint: string;
   error: string;
   missingKeys: string;
+  test: string;
+  testOk: string;
+  testNoDevice: string;
+  testNoSubscribers: string;
+  reenableHint: string;
 };
 
 function urlBase64ToUint8Array(base64String: string) {
@@ -92,13 +98,20 @@ export function StaffPushToggle({
       });
       await navigator.serviceWorker.ready;
 
+      // Drop any old subscription so we always bind to the current VAPID public key.
       const existing = await reg.pushManager.getSubscription();
-      const subscription =
-        existing ||
-        (await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(keyJson.publicKey),
-        }));
+      if (existing) {
+        try {
+          await existing.unsubscribe();
+        } catch {
+          /* ignore */
+        }
+      }
+
+      const subscription = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyJson.publicKey),
+      });
 
       const json = subscription.toJSON();
       if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
@@ -124,6 +137,7 @@ export function StaffPushToggle({
               return;
             }
             setEnabled(true);
+            setHint(labels.reenableHint);
             if (
               isIosSafari() &&
               !window.matchMedia("(display-mode: standalone)").matches
@@ -142,7 +156,6 @@ export function StaffPushToggle({
 
   async function disable() {
     setHint(null);
-    // Optimistically clear UI so a server blip never traps the user "on".
     setEnabled(false);
     try {
       const reg = await navigator.serviceWorker.getRegistration("/");
@@ -177,6 +190,32 @@ export function StaffPushToggle({
     }
   }
 
+  function sendTest() {
+    setHint(null);
+    startTransition(() => {
+      void (async () => {
+        try {
+          const result = await sendStaffPushTestAction();
+          if (!result.ok) {
+            if (result.error === "missing_vapid") {
+              setHint(labels.missingKeys);
+            } else if (result.error === "no_device") {
+              setHint(labels.testNoDevice);
+            } else if (result.error === "no_subscribers") {
+              setHint(labels.testNoSubscribers);
+            } else {
+              setHint(labels.error);
+            }
+            return;
+          }
+          setHint(labels.testOk.replace("{n}", String(result.sent)));
+        } catch {
+          setHint(labels.error);
+        }
+      })();
+    });
+  }
+
   if (!supported) {
     return (
       <div className="admin-push">
@@ -190,14 +229,24 @@ export function StaffPushToggle({
       {enabled ? (
         <>
           <p className="admin-push-status">{labels.enabled}</p>
-          <button
-            type="button"
-            className="admin-btn secondary admin-btn-sm admin-push-btn"
-            disabled={pending}
-            onClick={() => void disable()}
-          >
-            {labels.disable}
-          </button>
+          <div className="admin-push-actions">
+            <button
+              type="button"
+              className="admin-btn admin-btn-sm admin-push-btn"
+              disabled={pending}
+              onClick={() => void sendTest()}
+            >
+              {labels.test}
+            </button>
+            <button
+              type="button"
+              className="admin-btn secondary admin-btn-sm admin-push-btn"
+              disabled={pending}
+              onClick={() => void disable()}
+            >
+              {labels.disable}
+            </button>
+          </div>
         </>
       ) : (
         <button

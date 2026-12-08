@@ -112,7 +112,10 @@ export function buildPushPayload(input: NewOrderPushInput) {
   return {
     title,
     body: bodyParts.join(" · "),
-    url: `/admin/orders/${input.orderId}`,
+    url:
+      input.orderId === "test"
+        ? "/admin/orders"
+        : `/admin/orders/${input.orderId}`,
     tag: `order-${input.orderId}`,
   };
 }

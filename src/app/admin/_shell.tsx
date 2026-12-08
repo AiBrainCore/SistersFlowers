@@ -52,6 +52,11 @@ export async function AdminShell({
                   iosHint: t.push.iosHint,
                   error: t.push.error,
                   missingKeys: t.push.missingKeys,
+                  test: t.push.test,
+                  testOk: t.push.testOk,
+                  testNoDevice: t.push.testNoDevice,
+                  testNoSubscribers: t.push.testNoSubscribers,
+                  reenableHint: t.push.reenableHint,
                 },
               }
             : null
