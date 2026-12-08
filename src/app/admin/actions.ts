@@ -869,6 +869,20 @@ export async function createStudioOrderAction(formData: FormData) {
   } = await import("@/lib/studio-orders");
   const { makeOrderReference } = await import("@/lib/orders");
 
+  const createNonce = String(formData.get("createNonce") || "").trim();
+  if (createNonce) {
+    const existing = await prisma.order.findUnique({
+      where: { createNonce },
+      select: { saleCode: true, reference: true },
+    });
+    if (existing) {
+      const created = existing.saleCode || existing.reference;
+      redirect(
+        `/admin/studio-orders?created=${encodeURIComponent(created)}&dup=1`,
+      );
+    }
+  }
+
   const branchId = String(formData.get("branchId") || "").trim();
   const customerName = String(formData.get("customerName") || "").trim();
   const phone = String(formData.get("phone") || "").trim();
@@ -960,164 +974,185 @@ export async function createStudioOrderAction(formData: FormData) {
     preferredLocale: "vi",
   });
 
-  const order = await prisma.order.create({
-    data: {
-      reference,
-      saleCode,
-      source: "studio",
-      branchId: branch.id,
-      locale: "vi",
-      customerName,
-      phone: phone || "—",
-      customerId: customerId || undefined,
-      zone,
-      deliveryFee: fee || null,
-      address: orderAddress,
-      deliveryDate: deliveryDate || null,
-      deliveryTime: deliveryTime || null,
-      fulfillment,
-      notes: notes || null,
-      recipientName: recipientName || null,
-      recipientPhone: recipientPhone || null,
-      cardMessage: cardMessage || null,
-      subtotal,
-      deliveryTotal,
-      paymentStatus,
-      depositAmount: paymentStatus === "deposit" ? depositAmount : 0,
-      status: "new",
-      statusHistory: {
-        create: {
-          fromStatus: null,
-          toStatus: "new",
-          note: "Order created",
-          actor: "admin",
+  let order;
+  try {
+    order = await prisma.order.create({
+      data: {
+        reference,
+        saleCode,
+        source: "studio",
+        branchId: branch.id,
+        locale: "vi",
+        customerName,
+        phone: phone || "—",
+        customerId: customerId || undefined,
+        zone,
+        deliveryFee: fee || null,
+        address: orderAddress,
+        deliveryDate: deliveryDate || null,
+        deliveryTime: deliveryTime || null,
+        fulfillment,
+        notes: notes || null,
+        recipientName: recipientName || null,
+        recipientPhone: recipientPhone || null,
+        cardMessage: cardMessage || null,
+        subtotal,
+        deliveryTotal,
+        paymentStatus,
+        depositAmount: paymentStatus === "deposit" ? depositAmount : 0,
+        status: "new",
+        createNonce: createNonce || undefined,
+        statusHistory: {
+          create: {
+            fromStatus: null,
+            toStatus: "new",
+            note: "Order created",
+            actor: "admin",
+          },
         },
-      },
-      payments:
-        paymentStatus === "unpaid"
-          ? undefined
-          : {
-              create: {
-                kind:
-                  paymentStatus === "deposit"
-                    ? "deposit"
-                    : paymentStatus === "cod"
-                      ? "cod"
-                      : "full",
-                method: paymentStatus === "cod" ? "cash" : "other",
-                amount:
-                  paymentStatus === "deposit"
-                    ? depositAmount
-                    : paymentStatus === "paid"
-                      ? deliveryTotal
-                      : deliveryTotal,
-                seenAt: new Date(),
-                note: "Recorded at create",
+        payments:
+          paymentStatus === "unpaid"
+            ? undefined
+            : {
+                create: {
+                  kind:
+                    paymentStatus === "deposit"
+                      ? "deposit"
+                      : paymentStatus === "cod"
+                        ? "cod"
+                        : "full",
+                  method: paymentStatus === "cod" ? "cash" : "other",
+                  amount:
+                    paymentStatus === "deposit"
+                      ? depositAmount
+                      : paymentStatus === "paid"
+                        ? deliveryTotal
+                        : deliveryTotal,
+                  seenAt: new Date(),
+                  note: "Recorded at create",
+                },
               },
-            },
-    },
-  });
+      },
+    });
+  } catch (error) {
+    // Race: two submits with the same nonce — return the first order.
+    if (createNonce) {
+      const existing = await prisma.order.findUnique({
+        where: { createNonce },
+        select: { saleCode: true, reference: true },
+      });
+      if (existing) {
+        const created = existing.saleCode || existing.reference;
+        redirect(
+          `/admin/studio-orders?created=${encodeURIComponent(created)}&dup=1`,
+        );
+      }
+    }
+    throw error;
+  }
 
   const {
     looksLikeStudioPhoto,
     saveStudioOrderPhoto,
   } = await import("@/lib/studio-order-photos");
 
-  let attachedPhotos = 0;
-  let savedPhotos = 0;
-
-  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-    const line = lines[lineIndex];
-    // Server Actions may give File or plain Blob depending on runtime.
-    const files = formData
-      .getAll(`linePhotos_${lineIndex}`)
-      .filter(
-        (value): value is Blob =>
-          typeof Blob !== "undefined" &&
-          value instanceof Blob &&
-          value.size > 0,
-      )
-      .slice(0, 4);
-
-    let primaryImage = "";
-    const mediaCreates: {
-      orderId: string;
-      url: string;
-      mime: string;
-      sortOrder: number;
-    }[] = [];
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const filenameHint =
-        typeof File !== "undefined" && file instanceof File
-          ? file.name
-          : `photo-${i + 1}.jpg`;
-      attachedPhotos += 1;
-      if (
-        !looksLikeStudioPhoto({
-          type: file.type,
-          name: filenameHint,
-          size: file.size,
+  const photoCounts = await Promise.all(
+    lines.map(async (line, lineIndex) => {
+      const files = formData
+        .getAll(`linePhotos_${lineIndex}`)
+        .flatMap((value) => {
+          if (typeof value === "string") return [];
+          if (!(value instanceof Blob) || value.size <= 0) return [];
+          return [value as Blob];
         })
-      ) {
-        continue;
+        .slice(0, 4);
+
+      let attached = 0;
+      let savedCount = 0;
+
+      const savedResults = await Promise.all(
+        files.map(async (file, i) => {
+          const filenameHint =
+            typeof File !== "undefined" && file instanceof File
+              ? file.name
+              : `photo-${i + 1}.jpg`;
+          attached += 1;
+          if (
+            !looksLikeStudioPhoto({
+              type: file.type,
+              name: filenameHint,
+              size: file.size,
+            })
+          ) {
+            return null;
+          }
+          const saved = await saveStudioOrderPhoto({
+            bytes: Buffer.from(await file.arrayBuffer()),
+            orderId: order.id,
+            lineIndex,
+            photoIndex: i,
+            mime: file.type,
+            filenameHint,
+          });
+          if (!saved) return null;
+          savedCount += 1;
+          return { ...saved, sortOrder: i };
+        }),
+      );
+
+      const mediaCreates = savedResults.filter(
+        (row): row is { url: string; mime: string; sortOrder: number } =>
+          Boolean(row),
+      );
+      const primaryImage = mediaCreates[0]?.url || "";
+
+      const item = await prisma.orderItem.create({
+        data: {
+          orderId: order.id,
+          slug: `studio-line-${lineIndex + 1}`,
+          name: line.name,
+          price: line.price,
+          qty: line.qty,
+          image: primaryImage,
+          kind: "studio",
+        },
+      });
+
+      if (mediaCreates.length) {
+        await prisma.orderMedia.createMany({
+          data: mediaCreates.map((m) => ({
+            orderId: order.id,
+            orderItemId: item.id,
+            url: m.url,
+            mime: m.mime,
+            sortOrder: m.sortOrder,
+          })),
+        });
       }
-      const saved = await saveStudioOrderPhoto({
-        bytes: Buffer.from(await file.arrayBuffer()),
-        orderId: order.id,
-        lineIndex,
-        photoIndex: i,
-        mime: file.type,
-        filenameHint,
-      });
-      if (!saved) continue;
-      savedPhotos += 1;
-      if (!primaryImage) primaryImage = saved.url;
-      mediaCreates.push({
-        orderId: order.id,
-        url: saved.url,
-        mime: saved.mime,
-        sortOrder: i,
-      });
-    }
 
-    const item = await prisma.orderItem.create({
-      data: {
+      return { attached, saved: savedCount };
+    }),
+  );
+
+  const attachedPhotos = photoCounts.reduce((sum, row) => sum + row.attached, 0);
+  const savedPhotos = photoCounts.reduce((sum, row) => sum + row.saved, 0);
+
+  // Do not block create redirect on push delivery.
+  void import("@/lib/staff-push")
+    .then(({ notifyStaffNewOrderPush }) =>
+      notifyStaffNewOrderPush({
         orderId: order.id,
-        slug: `studio-line-${lineIndex + 1}`,
-        name: line.name,
-        price: line.price,
-        qty: line.qty,
-        image: primaryImage,
-        kind: "studio",
-      },
+        reference: order.reference,
+        saleCode: order.saleCode,
+        customerName: order.customerName,
+        citySlug: branch.city.slug,
+        source: "studio",
+        fulfillment: order.fulfillment,
+      }),
+    )
+    .catch((error) => {
+      console.error("[studio-order] staff push failed", error);
     });
-
-    if (mediaCreates.length) {
-      await prisma.orderMedia.createMany({
-        data: mediaCreates.map((m) => ({
-          ...m,
-          orderItemId: item.id,
-        })),
-      });
-    }
-  }
-
-  try {
-    const { notifyStaffNewOrderPush } = await import("@/lib/staff-push");
-    await notifyStaffNewOrderPush({
-      orderId: order.id,
-      reference: order.reference,
-      saleCode: order.saleCode,
-      customerName: order.customerName,
-      citySlug: branch.city.slug,
-      source: "studio",
-      fulfillment: order.fulfillment,
-    });
-  } catch (error) {
-    console.error("[studio-order] staff push failed", error);
-  }
 
   revalidatePath("/admin/studio-orders");
   revalidatePath(`/admin/orders/${order.id}`);
@@ -1323,6 +1358,45 @@ export async function setStudioOrderStatusAction(formData: FormData) {
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);
   redirect(`/admin/orders/${id}?saved=1`);
+}
+
+/** Soft-cancel shop or studio order (keeps history — no hard delete). */
+export async function cancelOrderAction(formData: FormData) {
+  const staff = await requireAdmin("florist");
+  const id = String(formData.get("id") || "").trim();
+  if (!id) redirect("/admin/orders");
+
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { branch: { include: { city: true } } },
+  });
+  if (!order || !orderMatchesCityScope(staff.cityScope, order)) {
+    redirect("/admin/orders?denied=city");
+  }
+  if (order.status === "cancelled") {
+    redirect("/admin/orders");
+  }
+
+  await prisma.$transaction([
+    prisma.order.update({
+      where: { id },
+      data: { status: "cancelled", version: { increment: 1 } },
+    }),
+    prisma.orderStatusHistory.create({
+      data: {
+        orderId: id,
+        fromStatus: order.status,
+        toStatus: "cancelled",
+        note: "Cancelled from orders list",
+        actor: `staff:${staff.id}`,
+      },
+    }),
+  ]);
+
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin/studio-orders");
+  revalidatePath(`/admin/orders/${id}`);
+  redirect("/admin/orders?cancelled=1");
 }
 
 /** Correct buyer / receiver / delivery / payment fields on shop or studio orders. */

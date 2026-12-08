@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { createStudioOrderAction } from "@/app/admin/actions";
 import { StudioDateField } from "@/components/admin/studio-date-field";
 import type { AdminDictionary, AdminLocale } from "@/i18n/admin-dictionaries";
@@ -87,6 +88,11 @@ export function StudioOrderForm({
   const [photoBusyKey, setPhotoBusyKey] = useState<string | null>(null);
   const [photoNotice, setPhotoNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [createNonce] = useState(
+    () =>
+      globalThis.crypto?.randomUUID?.() ||
+      `sf-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+  );
 
   const branch = branches.find((b) => b.id === branchId) || branches[0];
   const orderNoPreview = `${salePrefix(branch?.slug || "")}-${ymd(new Date()).replace(/-/g, "").slice(2)}-###`;
@@ -157,12 +163,12 @@ export function StudioOrderForm({
 
   /** Shrink phone photos before POST — large HEIC/JPEG was causing silent drops / 502. */
   async function compressForUpload(file: File, index: number): Promise<File> {
-    if (file.size < 900_000 && /image\/(jpeg|png|webp)/i.test(file.type)) {
+    if (file.size < 450_000 && /image\/(jpeg|png|webp)/i.test(file.type)) {
       return file;
     }
     try {
       const bitmap = await createImageBitmap(file);
-      const maxEdge = 1600;
+      const maxEdge = 1280;
       const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
       const w = Math.max(1, Math.round(bitmap.width * scale));
       const h = Math.max(1, Math.round(bitmap.height * scale));
@@ -177,7 +183,7 @@ export function StudioOrderForm({
       ctx.drawImage(bitmap, 0, 0, w, h);
       bitmap.close();
       const blob: Blob | null = await new Promise((resolve) =>
-        canvas.toBlob((b) => resolve(b), "image/jpeg", 0.82),
+        canvas.toBlob((b) => resolve(b), "image/jpeg", 0.78),
       );
       if (!blob || blob.size < 32) return file;
       return new File([blob], `${fileLabel(file, index)}.jpg`, {
@@ -285,6 +291,7 @@ export function StudioOrderForm({
     try {
       const form = event.currentTarget;
       const fd = new FormData(form);
+      fd.set("createNonce", createNonce);
       lines.forEach((line, index) => {
         for (const file of line.photos) {
           fd.append(`linePhotos_${index}`, file);
@@ -292,6 +299,8 @@ export function StudioOrderForm({
       });
       await createStudioOrderAction(fd);
     } catch (err) {
+      // Successful create redirects — must not re-enable the button.
+      if (isRedirectError(err)) throw err;
       console.error("[studio-order] create failed", err);
       setPhotoNotice(t.studio.error);
       setSubmitting(false);
@@ -299,10 +308,20 @@ export function StudioOrderForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="studio-form">
+    <form
+      onSubmit={onSubmit}
+      className={submitting ? "studio-form studio-form-busy" : "studio-form"}
+      aria-busy={submitting}
+    >
+      <input type="hidden" name="createNonce" value={createNonce} />
       {error ? <p className="studio-form-error">{t.studio.error}</p> : null}
       {photoNotice ? (
         <p className="studio-form-error">{photoNotice}</p>
+      ) : null}
+      {submitting ? (
+        <p className="studio-form-busy-banner" role="status">
+          {t.studio.creating}
+        </p>
       ) : null}
 
       <section className="admin-section">
@@ -632,6 +651,7 @@ export function StudioOrderForm({
           type="submit"
           className="admin-btn"
           disabled={submitting || Boolean(photoBusyKey)}
+          aria-disabled={submitting || Boolean(photoBusyKey)}
         >
           {submitting ? t.studio.creating : t.studio.create}
         </button>
