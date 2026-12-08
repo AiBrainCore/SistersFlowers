@@ -516,6 +516,8 @@ export const zh = {
     sourceStudio: "工作室",
     dayBoard: "当日看板",
     newStudio: "新工作室订单",
+    newOrder: "新订单",
+    cityAll: "全部城市",
     checklist: "履约清单",
     checklistOverride: "覆盖备注（已授权）",
     checklistRequired:

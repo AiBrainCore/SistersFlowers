@@ -9,9 +9,13 @@ import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
 import { orderStatusTone } from "@/lib/order-status-tone";
 import { shopOrderStatusLabel } from "@/lib/payments/order-status-labels";
-import { orderWhereForCityScope, roleAtLeast } from "@/lib/staff-roles";
+import {
+  orderWhereForCityScope,
+  roleAtLeast,
+  type CityScope,
+} from "@/lib/staff-roles";
 
-type SourceFilter = "all" | "shop" | "studio";
+type CityFilter = "all" | "danang" | "dalat";
 type ArchiveFilter = "active" | "archived";
 
 function studioStatusLabel(
@@ -32,13 +36,22 @@ function studioStatusLabel(
   return status;
 }
 
+function resolveCityFilter(
+  requested: string | undefined,
+  staffScope: CityScope,
+): CityFilter {
+  if (staffScope === "danang" || staffScope === "dalat") return staffScope;
+  if (requested === "danang" || requested === "dalat") return requested;
+  return "all";
+}
+
 export default async function AdminOrdersPage({
   searchParams,
 }: {
   searchParams: Promise<{
     paid?: string;
     delivery?: string;
-    source?: string;
+    city?: string;
     view?: string;
     saved?: string;
     denied?: string;
@@ -51,24 +64,27 @@ export default async function AdminOrdersPage({
   const {
     paid,
     delivery,
-    source: sourceRaw,
+    city: cityRaw,
     view: viewRaw,
     saved,
     denied,
     cancelled,
   } = await searchParams;
 
-  const sourceFilter: SourceFilter =
-    sourceRaw === "shop" || sourceRaw === "studio" ? sourceRaw : "all";
+  const cityFilter = resolveCityFilter(cityRaw, staff.cityScope);
   const archiveFilter: ArchiveFilter =
     viewRaw === "archived" ? "archived" : "active";
   const canCancel = roleAtLeast(staff.role, "florist");
+  const canSwitchCity = staff.cityScope === "both";
 
-  const cityWhere = orderWhereForCityScope(staff.cityScope);
+  const cityWhere =
+    cityFilter === "all"
+      ? orderWhereForCityScope(staff.cityScope)
+      : orderWhereForCityScope(cityFilter);
+
   const orders = await prisma.order.findMany({
     where: {
       ...cityWhere,
-      ...(sourceFilter === "all" ? {} : { source: sourceFilter }),
       ...(archiveFilter === "archived"
         ? { status: "cancelled" }
         : { status: { not: "cancelled" } }),
@@ -84,24 +100,30 @@ export default async function AdminOrdersPage({
     take: 200,
   });
 
-  function listHref(opts: {
-    source?: SourceFilter;
-    view?: ArchiveFilter;
-  }) {
+  function listHref(opts: { city?: CityFilter; view?: ArchiveFilter }) {
     const q = new URLSearchParams();
-    const source = opts.source ?? sourceFilter;
+    const city = opts.city ?? cityFilter;
     const view = opts.view ?? archiveFilter;
-    if (source !== "all") q.set("source", source);
+    if (city !== "all") q.set("city", city);
     if (view === "archived") q.set("view", "archived");
     const s = q.toString();
     return s ? `/admin/orders?${s}` : "/admin/orders";
   }
 
-  const sourceChips: { id: SourceFilter; label: string }[] = [
-    { id: "all", label: t.orders.sourceAll },
-    { id: "shop", label: t.orders.sourceWeb },
-    { id: "studio", label: t.orders.sourceStudio },
-  ];
+  const cityChips: { id: CityFilter; label: string }[] = canSwitchCity
+    ? [
+        { id: "all", label: t.orders.cityAll },
+        { id: "danang", label: t.nav.cityDaNang },
+        { id: "dalat", label: t.nav.cityDaLat },
+      ]
+    : [
+        {
+          id: cityFilter,
+          label:
+            cityFilter === "dalat" ? t.nav.cityDaLat : t.nav.cityDaNang,
+        },
+      ];
+
   const archiveChips: { id: ArchiveFilter; label: string }[] = [
     { id: "active", label: t.orders.viewActive },
     { id: "archived", label: t.orders.viewArchived },
@@ -120,22 +142,20 @@ export default async function AdminOrdersPage({
       {denied ? (
         <p className="admin-banner-err">{t.staff.denied}</p>
       ) : null}
+
       <div className="admin-orders-toolbar">
-        <Link href="/admin/studio-orders" className="admin-btn secondary">
-          {t.orders.dayBoard}
-        </Link>
         <Link href="/admin/studio-orders/new" className="admin-btn">
-          {t.orders.newStudio}
+          {t.orders.newOrder}
         </Link>
       </div>
 
       <div className="admin-studio-status-filters admin-orders-filters">
-        {sourceChips.map((chip) => (
+        {cityChips.map((chip) => (
           <Link
             key={chip.id}
-            href={listHref({ source: chip.id })}
+            href={listHref({ city: chip.id })}
             className={
-              sourceFilter === chip.id
+              cityFilter === chip.id
                 ? "admin-studio-status-chip on"
                 : "admin-studio-status-chip"
             }
@@ -174,35 +194,26 @@ export default async function AdminOrdersPage({
           {orders.map((order) => {
             const intent = order.paymentIntents[0];
             const isStudio = order.source === "studio";
-            const city =
-              loc === "vi"
-                ? order.branch?.city.nameVi || order.branch?.city.nameEn
-                : order.branch?.city.nameEn;
             const when = [order.deliveryDate, order.deliveryTime]
               .filter(Boolean)
               .join(" · ");
-            const code = isStudio
-              ? order.saleCode || order.reference
-              : order.reference;
+            const code =
+              order.saleCode ||
+              order.reference;
             const statusLabel = isStudio
               ? studioStatusLabel(order.status, studioLabels)
               : shopOrderStatusLabel(order.status, loc);
             const tone = orderStatusTone(order.status, order.source);
-            const thumbs = order.items
-              .map(
-                (item) =>
-                  item.image ||
-                  item.media[0]?.url ||
-                  "",
-              )
-              .filter(Boolean)
-              .slice(0, 3);
+            const thumb =
+              order.items
+                .map((item) => item.image || item.media[0]?.url || "")
+                .find(Boolean) || "";
             const itemSummary = order.items
-              .slice(0, 2)
+              .slice(0, 1)
               .map((item) => `${item.qty}× ${item.name}`)
-              .join(" · ");
+              .join("");
             const moreItems =
-              order.items.length > 2 ? ` +${order.items.length - 2}` : "";
+              order.items.length > 1 ? ` +${order.items.length - 1}` : "";
 
             return (
               <article
@@ -213,6 +224,28 @@ export default async function AdminOrdersPage({
                   className={`admin-order-rail tone-${tone}`}
                   aria-hidden="true"
                 />
+
+                {thumb ? (
+                  <Link
+                    href={`/admin/orders/${order.id}`}
+                    className="admin-order-photo"
+                  >
+                    <Image
+                      src={thumb}
+                      alt=""
+                      width={88}
+                      height={88}
+                      className="admin-order-thumb"
+                      unoptimized={
+                        thumb.startsWith("/studio-orders/") ||
+                        thumb.includes("supabase")
+                      }
+                    />
+                  </Link>
+                ) : (
+                  <div className="admin-order-photo admin-order-photo-empty" />
+                )}
+
                 <div className="admin-order-main">
                   <div className="admin-order-top">
                     <Link
@@ -221,12 +254,6 @@ export default async function AdminOrdersPage({
                     >
                       {code}
                     </Link>
-                    <span className="admin-order-chip">
-                      {isStudio ? t.orders.sourceStudio : t.orders.sourceWeb}
-                    </span>
-                    {city ? (
-                      <span className="admin-order-meta-soft">{city}</span>
-                    ) : null}
                     <span className={`admin-order-status tone-${tone}`}>
                       {statusLabel}
                     </span>
@@ -234,44 +261,20 @@ export default async function AdminOrdersPage({
 
                   <p className="admin-order-customer">
                     <strong>{order.customerName}</strong>
-                    <span> · {order.phone}</span>
                   </p>
 
-                  {when ? (
-                    <p className="admin-order-when">
-                      {when}
-                      {order.fulfillment === "pickup"
-                        ? ` · ${t.orders.pickupShort}`
-                        : ""}
+                  <p className="admin-order-when">
+                    {[when, order.fulfillment === "pickup" ? t.orders.pickupShort : null]
+                      .filter(Boolean)
+                      .join(" · ") || order.phone}
+                  </p>
+
+                  {itemSummary ? (
+                    <p className="admin-order-item-text">
+                      {itemSummary}
+                      {moreItems}
                     </p>
                   ) : null}
-
-                  <div className="admin-order-items-row">
-                    {thumbs.length ? (
-                      <div className="admin-order-thumbs">
-                        {thumbs.map((src) => (
-                          <Image
-                            key={src}
-                            src={src}
-                            alt=""
-                            width={44}
-                            height={44}
-                            className="admin-order-thumb"
-                            unoptimized={
-                              src.startsWith("/studio-orders/") ||
-                              src.includes("supabase")
-                            }
-                          />
-                        ))}
-                      </div>
-                    ) : null}
-                    {itemSummary ? (
-                      <p className="admin-order-item-text">
-                        {itemSummary}
-                        {moreItems}
-                      </p>
-                    ) : null}
-                  </div>
                 </div>
 
                 <div className="admin-order-actions">
@@ -287,12 +290,6 @@ export default async function AdminOrdersPage({
                       className="admin-btn secondary admin-btn-sm"
                     >
                       {t.orders.open}
-                    </Link>
-                    <Link
-                      href={`/admin/orders/${order.id}/edit`}
-                      className="admin-btn secondary admin-btn-sm"
-                    >
-                      {t.common.edit}
                     </Link>
                     {!isStudio && order.paymentStatus !== "paid" ? (
                       <form action={confirmShopPaymentAction}>

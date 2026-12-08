@@ -518,6 +518,8 @@ export const vi = {
     sourceStudio: "Studio",
     dayBoard: "Bảng ngày",
     newStudio: "Đơn studio mới",
+    newOrder: "Đơn mới",
+    cityAll: "Tất cả thành phố",
     checklist: "Checklist chuẩn bị",
     checklistOverride: "Ghi chú override (có quyền)",
     checklistRequired:

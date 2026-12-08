@@ -488,6 +488,8 @@ export const ru = {
     sourceStudio: "Студия",
     dayBoard: "Доска дня",
     newStudio: "Новый студийный заказ",
+    newOrder: "Новый заказ",
+    cityAll: "Все города",
     checklist: "Чеклист выполнения",
     checklistOverride: "Заметка переопределения (авторизовано)",
     checklistRequired: "Заполните чеклист (или авторизованное переопределение) перед этим статусом.",
