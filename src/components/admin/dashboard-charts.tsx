@@ -5,22 +5,25 @@ type Point = {
   revenue: number;
   orders: number;
   items: number;
-  web: number;
-  studio: number;
+  danang: number;
+  dalat: number;
 };
 
 export function DashboardCharts({
   points,
   labels,
+  showCityMix = false,
 }: {
   points: Point[];
   labels: {
     revenue: string;
     orders: string;
-    sourceMix: string;
-    web: string;
-    studio: string;
+    cityMix: string;
+    danang: string;
+    dalat: string;
   };
+  /** When All cities is selected — stacked Da Nang / Da Lat bars. */
+  showCityMix?: boolean;
 }) {
   if (!points.length) return null;
 
@@ -110,53 +113,61 @@ export function DashboardCharts({
         </div>
       </section>
 
-      <section className="admin-card admin-dash-chart-card admin-dash-chart-wide">
-        <h2>{labels.sourceMix}</h2>
-        <div className="admin-dash-chart-scroll">
-          <svg viewBox={`0 0 ${w} ${h}`} className="admin-dash-svg" role="img">
-            {points.map((p, i) => {
-              const x = pad.l + i * (barW + gap);
-              const total = Math.max(1, p.web + p.studio);
-              const studioH = (p.studio / total) * (p.orders / maxOrders) * innerH;
-              const webH = (p.web / total) * (p.orders / maxOrders) * innerH;
-              const yStudio = pad.t + innerH - studioH;
-              const yWeb = yStudio - webH;
-              return (
-                <g key={`mix-${p.label}-${i}`}>
-                  <rect
-                    x={x}
-                    y={yStudio}
-                    width={barW}
-                    height={Math.max(p.studio ? 2 : 0, studioH)}
-                    rx={3}
-                    fill="#C24712"
-                  />
-                  <rect
-                    x={x}
-                    y={yWeb}
-                    width={barW}
-                    height={Math.max(p.web ? 2 : 0, webH)}
-                    rx={3}
-                    fill="#2F6FED"
-                  />
-                  <text
-                    x={x + barW / 2}
-                    y={h - 10}
-                    textAnchor="middle"
-                    className="admin-dash-axis"
-                  >
-                    {p.label}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
-        <p className="admin-dash-legend">
-          <span className="dot studio" /> {labels.studio}
-          <span className="dot web" /> {labels.web}
-        </p>
-      </section>
+      {showCityMix ? (
+        <section className="admin-card admin-dash-chart-card admin-dash-chart-wide">
+          <h2>{labels.cityMix}</h2>
+          <div className="admin-dash-chart-scroll">
+            <svg
+              viewBox={`0 0 ${w} ${h}`}
+              className="admin-dash-svg"
+              role="img"
+            >
+              {points.map((p, i) => {
+                const x = pad.l + i * (barW + gap);
+                const total = Math.max(1, p.danang + p.dalat);
+                const dalatH =
+                  (p.dalat / total) * (p.orders / maxOrders) * innerH;
+                const danangH =
+                  (p.danang / total) * (p.orders / maxOrders) * innerH;
+                const yDalat = pad.t + innerH - dalatH;
+                const yDanang = yDalat - danangH;
+                return (
+                  <g key={`city-${p.label}-${i}`}>
+                    <rect
+                      x={x}
+                      y={yDalat}
+                      width={barW}
+                      height={Math.max(p.dalat ? 2 : 0, dalatH)}
+                      rx={3}
+                      fill="#C24712"
+                    />
+                    <rect
+                      x={x}
+                      y={yDanang}
+                      width={barW}
+                      height={Math.max(p.danang ? 2 : 0, danangH)}
+                      rx={3}
+                      fill="#2F6FED"
+                    />
+                    <text
+                      x={x + barW / 2}
+                      y={h - 10}
+                      textAnchor="middle"
+                      className="admin-dash-axis"
+                    >
+                      {p.label}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+          <p className="admin-dash-legend">
+            <span className="dot danang" /> {labels.danang}
+            <span className="dot dalat" /> {labels.dalat}
+          </p>
+        </section>
+      ) : null}
     </div>
   );
 }

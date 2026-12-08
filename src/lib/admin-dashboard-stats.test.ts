@@ -22,6 +22,15 @@ describe("dashboard filters", () => {
     assert.ok(ms < 8 * 24 * 60 * 60 * 1000);
   });
 
+  it("resolves month range to rolling 30 Saigon days", () => {
+    const r = resolveDashRange({ range: "month" });
+    assert.equal(r.range, "month");
+    assert.ok(r.fromYmd <= r.toYmd);
+    const ms = r.to.getTime() - r.from.getTime();
+    assert.ok(ms >= 29 * 24 * 60 * 60 * 1000);
+    assert.ok(ms < 31 * 24 * 60 * 60 * 1000);
+  });
+
   it("swaps inverted custom dates", () => {
     const r = resolveDashRange({
       range: "custom",
