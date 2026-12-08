@@ -93,6 +93,10 @@ export const zh = {
     testOk: "测试提醒已发到 {n} 台设备。",
     testNoDevice: "请先在此手机开启提醒，再测试。",
     testNoSubscribers: "没有已订阅设备 — 请在每台手机上关闭再开启。",
+    testSendFailed:
+      "推送被拒绝（常在更换密钥后出现）。请再次点开启新订单提醒，然后发送测试提醒。",
+    testError: "无法发送测试提醒。请刷新后台后重试。",
+    sessionExpired: "登录已过期 — 请刷新后台并重新登录。",
     reenableHint: "更换 VAPID 后：每台手机先关闭再重新开启。",
   },
   staff: {

@@ -93,6 +93,10 @@ export const vi = {
     testOk: "Đã gửi thử tới {n} thiết bị.",
     testNoDevice: "Hãy bật báo trên máy này trước, rồi thử lại.",
     testNoSubscribers: "Chưa có máy nào đăng ký — tắt/bật lại trên từng điện thoại.",
+    testSendFailed:
+      "Push bị từ chối (thường sau khi đổi khóa). Bấm Bật báo đơn mới lại, rồi Gửi thử báo.",
+    testError: "Không gửi được thử báo. Tải lại admin và thử lại.",
+    sessionExpired: "Hết phiên — tải lại admin và đăng nhập lại.",
     reenableHint: "Sau khi đổi VAPID: Tắt → Bật lại trên mọi máy.",
   },
   staff: {

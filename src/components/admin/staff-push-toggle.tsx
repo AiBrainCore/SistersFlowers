@@ -20,6 +20,9 @@ export type StaffPushLabels = {
   testOk: string;
   testNoDevice: string;
   testNoSubscribers: string;
+  testSendFailed: string;
+  testError: string;
+  sessionExpired: string;
   reenableHint: string;
 };
 
@@ -66,10 +69,26 @@ export function StaffPushToggle({
       "PushManager" in window &&
       "Notification" in window;
     setSupported(ok);
-    if (ok) {
-      setPermission(Notification.permission);
-    }
-  }, []);
+    if (!ok) return;
+
+    setPermission(Notification.permission);
+
+    // Trust this browser’s real subscription — DB alone can look “on” after a
+    // VAPID key change while this phone is no longer bound.
+    void (async () => {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration("/");
+        const sub = await reg?.pushManager.getSubscription();
+        const live = Boolean(sub);
+        setEnabled(live);
+        if (initiallyEnabled && !live) {
+          setHint(labels.reenableHint);
+        }
+      } catch {
+        setEnabled(false);
+      }
+    })();
+  }, [initiallyEnabled, labels.reenableHint]);
 
   async function enable() {
     setHint(null);
@@ -100,6 +119,7 @@ export function StaffPushToggle({
 
       // Drop any old subscription so we always bind to the current VAPID public key.
       const existing = await reg.pushManager.getSubscription();
+      const replaceEndpoint = existing?.endpoint;
       if (existing) {
         try {
           await existing.unsubscribe();
@@ -127,17 +147,20 @@ export function StaffPushToggle({
               p256dh: json.keys!.p256dh!,
               auth: json.keys!.auth!,
               userAgent: navigator.userAgent,
+              replaceEndpoint,
             });
             if (!result.ok) {
               setHint(
                 result.error === "missing_vapid"
                   ? labels.missingKeys
-                  : labels.error,
+                  : result.error === "auth"
+                    ? labels.sessionExpired
+                    : labels.error,
               );
               return;
             }
             setEnabled(true);
-            setHint(labels.reenableHint);
+            setHint(null);
             if (
               isIosSafari() &&
               !window.matchMedia("(display-mode: standalone)").matches
@@ -172,13 +195,13 @@ export function StaffPushToggle({
       startTransition(() => {
         void (async () => {
           try {
-            if (endpoint) {
-              const result = await removeStaffPushSubscriptionAction({
-                endpoint,
-              });
-              if (!result.ok && result.error !== "auth") {
-                setHint(labels.error);
-              }
+            const result = await removeStaffPushSubscriptionAction(
+              endpoint
+                ? { endpoint }
+                : { clearAll: true },
+            );
+            if (!result.ok && result.error !== "auth") {
+              setHint(labels.error);
             }
           } catch {
             setHint(labels.error);
@@ -200,17 +223,24 @@ export function StaffPushToggle({
             if (result.error === "missing_vapid") {
               setHint(labels.missingKeys);
             } else if (result.error === "no_device") {
+              setEnabled(false);
               setHint(labels.testNoDevice);
             } else if (result.error === "no_subscribers") {
+              setEnabled(false);
               setHint(labels.testNoSubscribers);
+            } else if (result.error === "send_failed") {
+              setEnabled(false);
+              setHint(labels.testSendFailed);
+            } else if (result.error === "auth") {
+              setHint(labels.sessionExpired);
             } else {
-              setHint(labels.error);
+              setHint(labels.testError);
             }
             return;
           }
           setHint(labels.testOk.replace("{n}", String(result.sent)));
         } catch {
-          setHint(labels.error);
+          setHint(labels.testError);
         }
       })();
     });

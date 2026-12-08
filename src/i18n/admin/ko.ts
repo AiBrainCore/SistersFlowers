@@ -93,6 +93,10 @@ export const ko = {
     testOk: "테스트 알림을 기기 {n}대에 보냈습니다.",
     testNoDevice: "먼저 이 휴대폰에서 알림을 켠 뒤 테스트하세요.",
     testNoSubscribers: "구독된 기기가 없습니다 — 각 휴대폰에서 끄고 다시 켜세요.",
+    testSendFailed:
+      "푸시가 거부되었습니다(키 변경 후 자주 발생). 새 주문 알림 켜기를 다시 누른 뒤 테스트 알림을 보내세요.",
+    testError: "테스트 알림을 보내지 못했습니다. 관리자를 새로고침한 뒤 다시 시도하세요.",
+    sessionExpired: "세션이 만료되었습니다 — 관리자를 새로고침하고 다시 로그인하세요.",
     reenableHint: "VAPID 변경 후: 각 휴대폰에서 끄기 → 다시 켜기.",
   },
   staff: {

@@ -4,6 +4,7 @@ import { getStaffSession } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import {
   canEnableStaffPush,
+  deleteAllStaffPushSubscriptions,
   deleteStaffPushSubscription,
   getVapidPublicKey,
   notifyStaffNewOrderPush,
@@ -19,6 +20,8 @@ export async function saveStaffPushSubscriptionAction(input: {
   p256dh: string;
   auth: string;
   userAgent?: string;
+  /** Previous browser endpoint to drop after re-subscribe. */
+  replaceEndpoint?: string;
 }) {
   try {
     const staff = await getStaffSession();
@@ -45,6 +48,14 @@ export async function saveStaffPushSubscriptionAction(input: {
       userAgent: input.userAgent || null,
     });
 
+    const replaceEndpoint = String(input.replaceEndpoint || "").trim();
+    if (replaceEndpoint && replaceEndpoint !== endpoint) {
+      await deleteStaffPushSubscription({
+        staffId: staff.id,
+        endpoint: replaceEndpoint,
+      });
+    }
+
     return { ok: true as const };
   } catch (error) {
     console.error("[staff-push] save failed", error);
@@ -53,15 +64,20 @@ export async function saveStaffPushSubscriptionAction(input: {
 }
 
 export async function removeStaffPushSubscriptionAction(input: {
-  endpoint: string;
+  endpoint?: string;
+  /** When true (or no endpoint), clear every device for this staff account. */
+  clearAll?: boolean;
 }) {
   try {
     const staff = await getStaffSession();
     if (!staff) return { ok: false as const, error: "auth" as const };
 
-    const endpoint = String(input.endpoint || "").trim();
-    if (!endpoint) return { ok: false as const, error: "invalid" as const };
+    if (input.clearAll || !String(input.endpoint || "").trim()) {
+      await deleteAllStaffPushSubscriptions(staff.id);
+      return { ok: true as const };
+    }
 
+    const endpoint = String(input.endpoint || "").trim();
     await deleteStaffPushSubscription({ staffId: staff.id, endpoint });
     return { ok: true as const };
   } catch (error) {
@@ -70,7 +86,7 @@ export async function removeStaffPushSubscriptionAction(input: {
   }
 }
 
-/** Smoke-test Web Push to every subscribed owner/florist/manager device. */
+/** Smoke-test Web Push on this staff account’s subscribed devices. */
 export async function sendStaffPushTestAction() {
   try {
     const staff = await getStaffSession();
@@ -103,17 +119,28 @@ export async function sendStaffPushTestAction() {
       total: 1000,
       deliveryDate: new Date().toISOString().slice(0, 10),
       deliveryTime: "now",
+      onlyStaffId: staff.id,
     });
 
     if (result.skipped === "missing_vapid") {
       return { ok: false as const, error: "missing_vapid" as const };
     }
-    if (result.skipped === "no_subscribers" || result.sent === 0) {
+    if (result.skipped === "no_subscribers") {
       return {
         ok: false as const,
         error: "no_subscribers" as const,
         sent: result.sent,
         devices: result.devices,
+      };
+    }
+    if (result.sent === 0) {
+      return {
+        ok: false as const,
+        error: "send_failed" as const,
+        sent: 0,
+        devices: result.devices,
+        failed: result.failed,
+        lastStatusCode: result.lastStatusCode,
       };
     }
     return {

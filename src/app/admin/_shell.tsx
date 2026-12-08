@@ -56,6 +56,9 @@ export async function AdminShell({
                   testOk: t.push.testOk,
                   testNoDevice: t.push.testNoDevice,
                   testNoSubscribers: t.push.testNoSubscribers,
+                  testSendFailed: t.push.testSendFailed,
+                  testError: t.push.testError,
+                  sessionExpired: t.push.sessionExpired,
                   reenableHint: t.push.reenableHint,
                 },
               }

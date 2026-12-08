@@ -100,4 +100,17 @@ describe("staff push recipients", () => {
     assert.match(payload.body, /Pickup/);
     assert.equal(payload.url, "/admin/orders/ord_1");
   });
+
+  it("routes test payloads to the orders list", () => {
+    const payload = buildPushPayload({
+      orderId: "test",
+      reference: "TEST-PUSH",
+      saleCode: "TEST-PUSH",
+      customerName: "Staff test",
+      citySlug: "dalat",
+      source: "studio",
+    });
+    assert.equal(payload.url, "/admin/orders");
+    assert.equal(payload.tag, "order-test");
+  });
 });
