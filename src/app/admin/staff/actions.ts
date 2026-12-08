@@ -14,6 +14,16 @@ import {
   type StaffRole,
 } from "@/lib/staff-roles";
 
+function staffRedirect(
+  extra: Record<string, string> = {},
+  editId?: string | null,
+): never {
+  const params = new URLSearchParams(extra);
+  if (editId) params.set("edit", editId);
+  const q = params.toString();
+  redirect(q ? `/admin/staff?${q}` : "/admin/staff");
+}
+
 export async function createStaffAction(formData: FormData) {
   const actor = await requireStaff({ minRole: "owner" });
   const email = String(formData.get("email") || "")
@@ -27,15 +37,14 @@ export async function createStaffAction(formData: FormData) {
   const cityScope: CityScope = isCityScope(cityRaw) ? cityRaw : "danang";
 
   if (!email || !name || password.length < 8) {
-    redirect("/admin/staff?error=1");
+    staffRedirect({ error: "1" });
   }
-  // Only an owner may create another owner
   if (role === "owner" && actor.role !== "owner") {
-    redirect("/admin/staff?denied=1");
+    staffRedirect({ denied: "1" });
   }
 
   const existing = await prisma.staffUser.findUnique({ where: { email } });
-  if (existing) redirect("/admin/staff?error=exists");
+  if (existing) staffRedirect({ error: "exists" });
 
   await prisma.staffUser.create({
     data: {
@@ -48,7 +57,7 @@ export async function createStaffAction(formData: FormData) {
     },
   });
   revalidatePath("/admin/staff");
-  redirect("/admin/staff?saved=1");
+  staffRedirect({ saved: "1" });
 }
 
 export async function updateStaffAction(formData: FormData) {
@@ -62,20 +71,18 @@ export async function updateStaffAction(formData: FormData) {
   const role: StaffRole = isStaffRole(roleRaw) ? roleRaw : "florist";
   const cityScope: CityScope = isCityScope(cityRaw) ? cityRaw : "danang";
 
-  if (!id || !name) redirect("/admin/staff?error=1");
+  if (!id || !name) staffRedirect({ error: "1" }, id || null);
 
   const target = await prisma.staffUser.findUnique({ where: { id } });
-  if (!target) redirect("/admin/staff?error=1");
+  if (!target) staffRedirect({ error: "1" });
 
-  // Never demote / deactivate the last active owner
   if (target.role === "owner" && (role !== "owner" || !active)) {
     const owners = await prisma.staffUser.count({
       where: { role: "owner", active: true, NOT: { id } },
     });
-    if (owners === 0) redirect("/admin/staff?error=lastowner");
+    if (owners === 0) staffRedirect({ error: "lastowner" }, id);
   }
 
-  // Cannot change your own role away from owner while sole owner — covered above
   void actor;
 
   await prisma.staffUser.update({
@@ -91,5 +98,54 @@ export async function updateStaffAction(formData: FormData) {
     },
   });
   revalidatePath("/admin/staff");
-  redirect("/admin/staff?saved=1");
+  staffRedirect({ saved: "1" });
+}
+
+/** Quick active ↔ inactive toggle from the list switch. */
+export async function setStaffActiveAction(formData: FormData) {
+  await requireStaff({ minRole: "owner" });
+  const id = String(formData.get("id") || "");
+  const nextActive = String(formData.get("active") || "") === "1";
+  if (!id) staffRedirect({ error: "1" });
+
+  const target = await prisma.staffUser.findUnique({ where: { id } });
+  if (!target) staffRedirect({ error: "1" });
+
+  if (target.role === "owner" && !nextActive) {
+    const owners = await prisma.staffUser.count({
+      where: { role: "owner", active: true, NOT: { id } },
+    });
+    if (owners === 0) staffRedirect({ error: "lastowner" });
+  }
+
+  await prisma.staffUser.update({
+    where: { id },
+    data: { active: nextActive },
+  });
+  revalidatePath("/admin/staff");
+  staffRedirect({ saved: "1" });
+}
+
+export async function deleteStaffAction(formData: FormData) {
+  const actor = await requireStaff({ minRole: "owner" });
+  const id = String(formData.get("id") || "");
+  if (!id) staffRedirect({ error: "1" });
+
+  const target = await prisma.staffUser.findUnique({ where: { id } });
+  if (!target) staffRedirect({ error: "1" });
+
+  if (target.id === actor.id) {
+    staffRedirect({ error: "self" });
+  }
+
+  if (target.role === "owner" && target.active) {
+    const owners = await prisma.staffUser.count({
+      where: { role: "owner", active: true, NOT: { id } },
+    });
+    if (owners === 0) staffRedirect({ error: "lastowner" });
+  }
+
+  await prisma.staffUser.delete({ where: { id } });
+  revalidatePath("/admin/staff");
+  staffRedirect({ deleted: "1" });
 }
