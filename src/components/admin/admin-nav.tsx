@@ -6,6 +6,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { logoutAction } from "@/app/admin/actions";
 import { AdminLangSwitch } from "@/components/admin-lang-switch";
+import {
+  StaffPushToggle,
+  type StaffPushLabels,
+} from "@/components/admin/staff-push-toggle";
 import type { AdminLocale } from "@/i18n/admin-dictionaries";
 import {
   canAccessSection,
@@ -127,12 +131,17 @@ export function AdminNav({
   role,
   cityScope,
   staffName,
+  push = null,
 }: {
   locale: AdminLocale;
   labels: AdminNavLabels;
   role: StaffRole;
   cityScope: CityScope;
   staffName: string;
+  push?: {
+    initiallyEnabled: boolean;
+    labels: StaffPushLabels;
+  } | null;
 }) {
   const pathname = usePathname() || "/admin";
   const [open, setOpen] = useState(false);
@@ -202,6 +211,12 @@ export function AdminNav({
   const foot = (
     <div className="admin-nav-foot">
       {identity}
+      {push ? (
+        <StaffPushToggle
+          labels={push.labels}
+          initiallyEnabled={push.initiallyEnabled}
+        />
+      ) : null}
       <Link
         href={`/${locale}/shop`}
         className="admin-nav-shop"

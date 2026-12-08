@@ -79,6 +79,17 @@ export const vi = {
     wrong: "Sai email hoặc mật khẩu.",
     hint: "Dùng email nhân sự Sisters Flowers. Chủ cửa hàng quản lý tài khoản ở mục Nhân sự.",
   },
+  push: {
+    enable: "Bật báo đơn mới",
+    enabled: "Đã bật báo đơn trên máy này",
+    disable: "Tắt báo đơn",
+    unsupported: "Trình duyệt này không hỗ trợ thông báo đẩy.",
+    denied: "Thông báo bị chặn — hãy cho phép trong cài đặt trình duyệt.",
+    iosHint:
+      "Trên iPhone: Chia sẻ → Thêm vào Màn hình chính, mở SF Studio từ icon đó rồi bật báo đơn.",
+    error: "Không bật được thông báo. Thử lại.",
+    missingKeys: "Máy chủ chưa cấu hình khóa Web Push.",
+  },
   staff: {
     title: "Nhân sự",
     intro:

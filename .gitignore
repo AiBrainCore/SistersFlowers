@@ -40,6 +40,7 @@ yarn-error.log*
 !/secrets/supabase-service.env.example
 !/secrets/openai.env.example
 !/secrets/mail.env.example
+!/secrets/vapid.env.example
 .server-credentials*
 *.ssh-config.local
 

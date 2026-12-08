@@ -7,6 +7,15 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Admin · Sisters Flowers",
   robots: { index: false, follow: false },
+  manifest: "/admin-manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "SF Studio",
+    statusBarStyle: "default" as const,
+  },
+  icons: {
+    apple: "/brand/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {

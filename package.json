@@ -8,7 +8,7 @@
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/features/shop-bot/*.test.ts src/lib/payments/*.test.ts src/lib/checkout-test-product.test.ts src/lib/cards/*.test.ts src/lib/product-votes.test.ts src/lib/seo-product-meta.test.ts src/lib/html-lang.test.ts src/lib/staff-roles.test.ts",
+    "test": "tsx --test src/features/shop-bot/*.test.ts src/lib/payments/*.test.ts src/lib/checkout-test-product.test.ts src/lib/cards/*.test.ts src/lib/product-votes.test.ts src/lib/seo-product-meta.test.ts src/lib/html-lang.test.ts src/lib/staff-roles.test.ts src/lib/staff-push.test.ts",
     "cards:export-canva-sample": "node --import tsx scripts/export-canva-two-pass.mjs",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
@@ -51,7 +51,8 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "sharp": "^0.34.5",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.15",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -60,6 +61,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "eslint": "^9",
     "eslint-config-next": "^16.4.5",
     "prisma": "^5.22.0",

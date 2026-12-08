@@ -255,6 +255,20 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
       /* mail optional */
     }
 
+    try {
+      const { notifyStaffNewOrderPush } = await import("@/lib/staff-push");
+      await notifyStaffNewOrderPush({
+        orderId: result.order.id,
+        reference,
+        customerName: name,
+        citySlug: workshop.citySlug,
+        source: "workshop",
+        fulfillment: "pickup",
+      });
+    } catch {
+      /* push optional */
+    }
+
     return {
       ok: true as const,
       registration: result.registration,
