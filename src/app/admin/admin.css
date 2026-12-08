@@ -1780,6 +1780,228 @@
   font-size: 14px;
 }
 
+.admin-staff-intro {
+  max-width: 720px;
+  line-height: 1.5;
+  opacity: 0.85;
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+
+.admin-staff-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.admin-staff-card-head h2 {
+  font-family: serif;
+  margin: 0;
+  font-size: 22px;
+}
+
+.admin-staff-card-head p {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.admin-staff-count {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.admin-staff-add,
+.admin-staff-edit,
+.admin-staff-list-card {
+  margin-bottom: 16px;
+}
+
+.admin-staff-add-form,
+.admin-staff-edit-form {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px 12px;
+  align-items: end;
+}
+
+.admin-staff-add-form .admin-field,
+.admin-staff-edit-form .admin-field {
+  margin: 0;
+  min-width: 0;
+}
+
+.admin-staff-add-form .admin-field span,
+.admin-staff-edit-form .admin-field span {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.admin-staff-add-form .admin-field input,
+.admin-staff-add-form .admin-field select,
+.admin-staff-edit-form .admin-field input,
+.admin-staff-edit-form .admin-field select {
+  min-height: 40px;
+  padding: 8px 10px;
+}
+
+.admin-staff-add-btn {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.admin-staff-active-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 13px;
+  margin: 0;
+}
+
+.admin-staff-active-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: #c24712;
+}
+
+.admin-staff-table-wrap {
+  overflow-x: auto;
+  margin: 0 -4px;
+}
+
+.admin-staff-table {
+  min-width: 720px;
+}
+
+.admin-staff-table th,
+.admin-staff-table td {
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+.admin-staff-table tr.is-inactive td {
+  opacity: 0.55;
+}
+
+.admin-staff-table tr.is-editing {
+  background: rgba(194, 71, 18, 0.06);
+}
+
+.admin-staff-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.admin-staff-you {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(194, 71, 18, 0.12);
+  color: #c24712;
+  vertical-align: middle;
+}
+
+.admin-staff-empty {
+  padding: 24px 12px;
+  opacity: 0.7;
+}
+
+.admin-staff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.admin-staff-delete {
+  color: #8b3a3a;
+}
+
+.admin-staff-switch-form {
+  margin: 0;
+}
+
+.admin-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  min-height: 32px;
+  color: inherit;
+  font: inherit;
+}
+
+.admin-switch-track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(92, 87, 79, 0.28);
+  flex: 0 0 auto;
+  transition: background 0.15s ease;
+}
+
+.admin-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s ease;
+}
+
+.admin-switch.on .admin-switch-track {
+  background: #c24712;
+}
+
+.admin-switch.on .admin-switch-knob {
+  transform: translateX(16px);
+}
+
+.admin-switch-label {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+@media (max-width: 1100px) {
+  .admin-staff-add-form,
+  .admin-staff-edit-form {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .admin-staff-add-form,
+  .admin-staff-edit-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-staff-add-btn {
+    grid-column: 1 / -1;
+  }
+}
+
 .admin-nav-foot {
   margin-top: 16px;
   padding-top: 14px;
