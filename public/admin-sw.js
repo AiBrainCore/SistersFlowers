@@ -12,7 +12,7 @@ self.addEventListener("push", (event) => {
     body: data.body || "Đơn mới",
     icon: "/brand/icon-192.png",
     badge: "/brand/mark-citrus.png",
-    data: { url: data.url || "/admin/studio-orders" },
+    data: { url: data.url || "/admin/orders" },
     tag: data.tag || "sf-new-order",
     renotify: true,
     requireInteraction: true,

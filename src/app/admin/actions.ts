@@ -1143,22 +1143,24 @@ export async function createStudioOrderAction(formData: FormData) {
   const attachedPhotos = photoCounts.reduce((sum, row) => sum + row.attached, 0);
   const savedPhotos = photoCounts.reduce((sum, row) => sum + row.saved, 0);
 
-  // Do not block create redirect on push delivery.
-  void import("@/lib/staff-push")
-    .then(({ notifyStaffNewOrderPush }) =>
-      notifyStaffNewOrderPush({
-        orderId: order.id,
-        reference: order.reference,
-        saleCode: order.saleCode,
-        customerName: order.customerName,
-        citySlug: branch.city.slug,
-        source: "studio",
-        fulfillment: order.fulfillment,
-      }),
-    )
-    .catch((error) => {
-      console.error("[studio-order] staff push failed", error);
+  // Must await before redirect — fire-and-forget is killed when the action returns.
+  try {
+    const { notifyStaffNewOrderPush } = await import("@/lib/staff-push");
+    await notifyStaffNewOrderPush({
+      orderId: order.id,
+      reference: order.reference,
+      saleCode: order.saleCode,
+      customerName: order.customerName,
+      citySlug: branch.city.slug,
+      source: "studio",
+      fulfillment: order.fulfillment,
+      total: order.deliveryTotal,
+      deliveryDate: order.deliveryDate,
+      deliveryTime: order.deliveryTime,
     });
+  } catch (error) {
+    console.error("[studio-order] staff push failed", error);
+  }
 
   await writeStaffAudit({
     staff,

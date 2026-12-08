@@ -9,21 +9,23 @@ export type StaffPushTarget = {
   active: boolean;
 };
 
-/** Owners always; florists when city matches (or scope is both). */
+/**
+ * Owners always; managers + florists when city matches (or scope is both).
+ */
 export function staffShouldReceiveOrderPush(
   staff: StaffPushTarget,
   citySlug: string | null | undefined,
 ): boolean {
   if (!staff.active) return false;
   if (staff.role === "owner") return true;
-  if (staff.role !== "florist") return false;
+  if (staff.role !== "florist" && staff.role !== "manager") return false;
   if (staff.cityScope === "both") return true;
   if (!citySlug) return false;
   return staff.cityScope === citySlug;
 }
 
 export function canEnableStaffPush(role: StaffRole | string): boolean {
-  return role === "owner" || role === "florist";
+  return role === "owner" || role === "manager" || role === "florist";
 }
 
 function vapidConfig() {
@@ -54,6 +56,10 @@ export type NewOrderPushInput = {
   citySlug?: string | null;
   source: "shop" | "studio" | "workshop";
   fulfillment?: string | null;
+  /** VND total (deliveryTotal). */
+  total?: number | null;
+  deliveryDate?: string | null;
+  deliveryTime?: string | null;
 };
 
 function cityLabel(slug: string | null | undefined) {
@@ -62,7 +68,15 @@ function cityLabel(slug: string | null | undefined) {
   return slug?.trim() || "";
 }
 
-function buildPushPayload(input: NewOrderPushInput) {
+function formatVndShort(amount: number) {
+  try {
+    return new Intl.NumberFormat("vi-VN").format(Math.round(amount)) + "₫";
+  } catch {
+    return `${Math.round(amount)}₫`;
+  }
+}
+
+export function buildPushPayload(input: NewOrderPushInput) {
   const code = (input.saleCode || input.reference).trim();
   const city = cityLabel(input.citySlug);
   const sourceLabel =
@@ -72,26 +86,43 @@ function buildPushPayload(input: NewOrderPushInput) {
         ? "Workshop"
         : "Web";
   const fulfillment =
-    input.fulfillment === "pickup" ? "Pickup" : input.fulfillment ? "Delivery" : "";
+    input.fulfillment === "pickup"
+      ? "Pickup"
+      : input.fulfillment
+        ? "Delivery"
+        : "";
+  const when = [input.deliveryDate?.trim(), input.deliveryTime?.trim()]
+    .filter(Boolean)
+    .join(" ");
+  const total =
+    typeof input.total === "number" && Number.isFinite(input.total)
+      ? formatVndShort(input.total)
+      : "";
+
   const title = `Đơn mới · ${code}`;
-  const bodyParts = [input.customerName.trim() || "Khách", sourceLabel, city, fulfillment]
-    .filter(Boolean);
-  const url =
-    input.source === "studio"
-      ? `/admin/orders/${input.orderId}`
-      : `/admin/orders/${input.orderId}`;
+  const bodyParts = [
+    input.customerName.trim() || "Khách",
+    total,
+    when,
+    fulfillment,
+    city,
+    sourceLabel,
+  ].filter(Boolean);
+
   return {
     title,
     body: bodyParts.join(" · "),
-    url,
+    url: `/admin/orders/${input.orderId}`,
     tag: `order-${input.orderId}`,
   };
 }
 
 export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
   if (!ensureWebPushConfigured()) {
-    console.warn("[staff-push] skipped — missing VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY");
-    return { sent: 0, skipped: "missing_vapid" as const };
+    console.warn(
+      "[staff-push] skipped — missing VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY on this server",
+    );
+    return { sent: 0, skipped: "missing_vapid" as const, devices: 0 };
   }
 
   const citySlug = input.citySlug?.trim() || null;
@@ -101,7 +132,7 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
       OR: [
         { role: "owner" },
         {
-          role: "florist",
+          role: { in: ["florist", "manager"] },
           ...(citySlug
             ? { OR: [{ cityScope: citySlug }, { cityScope: "both" }] }
             : { cityScope: "both" }),
@@ -122,6 +153,21 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
   const targets = staffRows.filter((row) =>
     staffShouldReceiveOrderPush(row, citySlug),
   );
+  const devices = targets.reduce(
+    (sum, row) => sum + row.pushSubscriptions.length,
+    0,
+  );
+  if (devices === 0) {
+    console.warn(
+      "[staff-push] no device subscriptions for targets",
+      JSON.stringify({
+        citySlug,
+        staff: targets.map((t) => ({ id: t.id, role: t.role })),
+      }),
+    );
+    return { sent: 0, skipped: "no_subscribers" as const, devices: 0 };
+  }
+
   const payload = buildPushPayload(input);
   const body = JSON.stringify({
     title: payload.title,
@@ -157,7 +203,11 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
           if (statusCode === 404 || statusCode === 410) {
             staleIds.push(sub.id);
           } else {
-            console.error("[staff-push] send failed", sub.endpoint.slice(0, 48), error);
+            console.error(
+              "[staff-push] send failed",
+              sub.endpoint.slice(0, 48),
+              error,
+            );
           }
         }
       }),
@@ -170,7 +220,18 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
     });
   }
 
-  return { sent, skipped: null };
+  console.info(
+    "[staff-push] notified",
+    JSON.stringify({
+      orderId: input.orderId,
+      code: input.saleCode || input.reference,
+      sent,
+      devices,
+      citySlug,
+    }),
+  );
+
+  return { sent, skipped: null, devices };
 }
 
 export async function upsertStaffPushSubscription(input: {
