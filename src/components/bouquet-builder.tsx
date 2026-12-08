@@ -299,6 +299,7 @@ export function BouquetBuilder({
               mood={moodSwatch}
               wrap={wrapSwatch}
               ribbon={ribbonSwatch}
+              size={sizeId}
               className="aspect-[4/5] w-full"
             />
             <div className="space-y-4 px-5 py-5 sm:px-6 sm:py-6">
