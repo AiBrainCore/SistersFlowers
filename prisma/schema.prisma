@@ -954,3 +954,23 @@ model GooglePlaceSnapshot {
   syncedAt    DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+/// Studio staff / admin accounts (separate from customer Auth).
+/// Roles: owner > manager > florist > viewer. City scope: danang | dalat | both.
+model StaffUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  /// owner | manager | florist | viewer
+  role         String    @default("florist")
+  /// danang | dalat | both
+  cityScope    String    @default("danang")
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([role, active])
+  @@index([cityScope, active])
+}

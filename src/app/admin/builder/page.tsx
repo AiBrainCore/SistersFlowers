@@ -148,7 +148,7 @@ export default async function AdminBuilderPage({
     ];
 
   return (
-    <AdminShell title={t.builder.title}>
+    <AdminShell title={t.builder.title} section="builder">
       {saved ? (
         <p style={{ marginBottom: 16, color: "#5c6b52" }}>{t.builder.saved}</p>
       ) : null}

@@ -6,10 +6,12 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import {
   clearAdminSession,
-  setAdminSession,
-  verifyAdminPassword,
-  isAdminAuthenticated,
+  requireStaff,
 } from "@/lib/admin-auth";
+import {
+  orderMatchesCityScope,
+  type StaffRole,
+} from "@/lib/staff-roles";
 import { slugify } from "@/lib/products";
 import { resolveUniqueSku } from "@/lib/product-sku";
 import { makeAddonSlug } from "@/lib/addons";
@@ -99,18 +101,19 @@ async function readCityStockFromForm(formData: FormData) {
   });
 }
 
-async function requireAdmin() {
-  if (!(await isAdminAuthenticated())) {
-    redirect("/admin/login");
-  }
+async function requireAdmin(minRole: StaffRole = "florist") {
+  return requireStaff({ minRole });
 }
 
 export async function loginAction(formData: FormData) {
+  const { authenticateStaff, setStaffSession } = await import("@/lib/admin-auth");
+  const email = String(formData.get("email") || "");
   const password = String(formData.get("password") || "");
-  if (!verifyAdminPassword(password)) {
+  const staff = await authenticateStaff(email, password);
+  if (!staff) {
     redirect("/admin/login?error=1");
   }
-  await setAdminSession();
+  await setStaffSession(staff.id);
   redirect("/admin");
 }
 
@@ -136,7 +139,7 @@ export async function setAdminLocaleAction(formData: FormData) {
 }
 
 export async function saveProductAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
 
   const id = String(formData.get("id") || "");
   const nameEn = String(formData.get("nameEn") || "").trim();
@@ -397,7 +400,7 @@ export async function saveProductAction(formData: FormData) {
 
 /** Quick inline save of size/sale prices + city sell flags from the list. */
 export async function quickSaveProductCityPricesAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   if (!id) redirect("/admin/products");
 
@@ -459,7 +462,7 @@ export async function quickSaveProductCityPricesAction(formData: FormData) {
 }
 
 export async function bulkSetAbsolutePricesAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const scope = readBulkScope(formData);
   const sm = Number(formData.get("bulkSm") || 0);
   const md = Number(formData.get("bulkMd") || 0);
@@ -485,7 +488,7 @@ export async function bulkSetAbsolutePricesAction(formData: FormData) {
 }
 
 export async function bulkSetFixedPriceAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const scope = readBulkScope(formData);
   const productType = readBulkTypeScope(formData);
   const price = Number(formData.get("bulkFixedPrice") || 0);
@@ -513,7 +516,7 @@ export async function bulkSetFixedPriceAction(formData: FormData) {
 }
 
 export async function bulkMarkupPricesAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const scope = readBulkScope(formData);
   const productType = readBulkTypeScope(formData);
   const percent = Number(formData.get("markupPercent") || 0);
@@ -529,7 +532,7 @@ export async function bulkMarkupPricesAction(formData: FormData) {
 }
 
 export async function bulkDiscountPricesAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const scope = readBulkScope(formData);
   const productType = readBulkTypeScope(formData);
   const percent = Number(formData.get("discountPercent") || 0);
@@ -545,7 +548,7 @@ export async function bulkDiscountPricesAction(formData: FormData) {
 }
 
 export async function bulkClearDiscountsAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   // Explicit checkbox + browser confirm — Reset ends markup and discount together.
   if (formData.get("confirmReset") !== "1") {
     bulkRedirect(formData, { error: "bulk" });
@@ -561,7 +564,7 @@ export async function bulkClearDiscountsAction(formData: FormData) {
 }
 
 export async function deleteProductAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   const focusAfter = String(formData.get("focusAfter") || "").trim();
   if (id) {
@@ -604,10 +607,17 @@ export async function syncGuestCustomersAction(formData: FormData) {
 }
 
 export async function updateOrderStatusAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const id = String(formData.get("id") || "");
   const status = String(formData.get("status") || "new");
   if (id) {
+    const order = await prisma.order.findUnique({
+      where: { id },
+      include: { branch: { include: { city: true } } },
+    });
+    if (!order || !orderMatchesCityScope(staff.cityScope, order)) {
+      redirect("/admin/orders?denied=city");
+    }
     await prisma.order.update({ where: { id }, data: { status } });
   }
   redirect("/admin/orders");
@@ -624,7 +634,7 @@ export async function updateInquiryStatusAction(formData: FormData) {
 }
 
 export async function saveDeliverySettingsAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
 
   const citySlug =
     String(formData.get("citySlug") || "").trim() === "dalat"
@@ -669,7 +679,7 @@ export async function saveDeliverySettingsAction(formData: FormData) {
 }
 
 export async function saveDeliveryZoneAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
 
   const id = String(formData.get("id") || "");
   const citySlug =
@@ -728,7 +738,7 @@ export async function saveDeliveryZoneAction(formData: FormData) {
 }
 
 export async function deleteDeliveryZoneAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   const citySlug =
     String(formData.get("citySlug") || "").trim() === "dalat"
@@ -745,7 +755,7 @@ export async function deleteDeliveryZoneAction(formData: FormData) {
 }
 
 export async function saveAddonAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
 
   const id = String(formData.get("id") || "");
   const kind = String(formData.get("kind") || "extra") === "partner" ? "partner" : "extra";
@@ -826,7 +836,7 @@ export async function saveAddonAction(formData: FormData) {
 }
 
 export async function deleteAddonAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   if (id) {
     await prisma.addon.delete({ where: { id } });
@@ -851,7 +861,7 @@ export async function redeemVoucherAdminAction(formData: FormData) {
 }
 
 export async function createStudioOrderAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
 
   const {
     allocateSaleCode,
@@ -919,6 +929,12 @@ export async function createStudioOrderAction(formData: FormData) {
     (fulfillment === "delivery" && !address)
   ) {
     redirect("/admin/studio-orders/new?error=1");
+  }
+  if (
+    staff.cityScope !== "both" &&
+    branch.city.slug !== staff.cityScope
+  ) {
+    redirect("/admin/studio-orders/new?denied=city");
   }
 
   const subtotal = lines.reduce((sum, line) => sum + line.qty * line.price, 0);
@@ -1093,14 +1109,21 @@ function studioOrdersReturnPath(
 }
 
 export async function advanceStudioOrderAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const studio = await import("@/lib/studio-orders");
 
   const id = String(formData.get("id") || "");
   if (!id) redirect("/admin/studio-orders");
 
-  const order = await prisma.order.findUnique({ where: { id } });
-  if (!order || order.source !== "studio") {
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { branch: { include: { city: true } } },
+  });
+  if (
+    !order ||
+    order.source !== "studio" ||
+    !orderMatchesCityScope(staff.cityScope, order)
+  ) {
     redirect("/admin/studio-orders");
   }
 
@@ -1134,15 +1157,22 @@ export async function advanceStudioOrderAction(formData: FormData) {
 }
 
 export async function markStudioPaymentAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const id = String(formData.get("id") || "");
   const mode = String(formData.get("mode") || "paid");
   const amount = Math.max(0, Math.round(Number(formData.get("amount") || 0) || 0));
   const returnTo = String(formData.get("returnTo") || "").trim();
 
   if (!id) redirect("/admin/studio-orders");
-  const order = await prisma.order.findUnique({ where: { id } });
-  if (!order || order.source !== "studio") {
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { branch: { include: { city: true } } },
+  });
+  if (
+    !order ||
+    order.source !== "studio" ||
+    !orderMatchesCityScope(staff.cityScope, order)
+  ) {
     redirect("/admin/studio-orders");
   }
 
@@ -1194,16 +1224,23 @@ export async function markStudioPaymentAction(formData: FormData) {
 
 /** Set studio order status from the unified order detail page. */
 export async function setStudioOrderStatusAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const studio = await import("@/lib/studio-orders");
 
   const id = String(formData.get("id") || "").trim();
   const statusRaw = String(formData.get("status") || "").trim();
   if (!id) redirect("/admin/orders");
 
-  const order = await prisma.order.findUnique({ where: { id } });
-  if (!order || order.source !== "studio") {
-    redirect(id ? `/admin/orders/${id}` : "/admin/orders");
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { branch: { include: { city: true } } },
+  });
+  if (
+    !order ||
+    order.source !== "studio" ||
+    !orderMatchesCityScope(staff.cityScope, order)
+  ) {
+    redirect(id ? `/admin/orders` : "/admin/orders");
   }
 
   const status = (
@@ -1245,15 +1282,17 @@ export async function setStudioOrderStatusAction(formData: FormData) {
 
 /** Correct buyer / receiver / delivery / payment fields on shop or studio orders. */
 export async function updateOrderDetailsAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const id = String(formData.get("id") || "").trim();
   if (!id) redirect("/admin/orders");
 
   const order = await prisma.order.findUnique({
     where: { id },
-    include: { items: true },
+    include: { items: true, branch: { include: { city: true } } },
   });
-  if (!order) redirect("/admin/orders");
+  if (!order || !orderMatchesCityScope(staff.cityScope, order)) {
+    redirect("/admin/orders?denied=city");
+  }
 
   const customerName = String(formData.get("customerName") || "").trim();
   const phone = String(formData.get("phone") || "").trim();
@@ -1397,7 +1436,7 @@ export async function updateOrderDetailsAction(formData: FormData) {
 }
 
 export async function saveJournalPostAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const { makeJournalSlug } = await import("@/lib/journal");
 
   const id = String(formData.get("id") || "");
@@ -1568,7 +1607,7 @@ export async function saveJournalPostAction(formData: FormData) {
 }
 
 export async function deleteJournalPostAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   if (id) {
     await prisma.journalPost.delete({ where: { id } });
@@ -1612,7 +1651,7 @@ function parseBuilderSection(formData: FormData, section: string) {
 }
 
 export async function saveBuilderSettingsAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const { saveBuilderCatalog } = await import("@/lib/builder-settings");
   await saveBuilderCatalog({
     sizes: parseBuilderSection(formData, "sizes"),
@@ -1628,7 +1667,7 @@ export async function saveBuilderSettingsAction(formData: FormData) {
 }
 
 export async function resetBuilderSettingsAction() {
-  await requireAdmin();
+  await requireAdmin("manager");
   const { DEFAULT_BUILDER_CATALOG } = await import("@/data/bouquet-builder");
   const { saveBuilderCatalog } = await import("@/lib/builder-settings");
   await saveBuilderCatalog(structuredClone(DEFAULT_BUILDER_CATALOG));

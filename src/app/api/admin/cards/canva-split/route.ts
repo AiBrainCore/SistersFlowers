@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { getStaffSession } from "@/lib/admin-auth";
 import {
   CANVA_SHEET_HEIGHT_MM,
   CANVA_SHEET_WIDTH_MM,
@@ -8,6 +8,7 @@ import {
   generateRasterSinglePassPdf,
   generateRasterTwoPassPdfs,
 } from "@/lib/cards/raster-two-pass";
+import { roleAtLeast } from "@/lib/staff-roles";
 
 export const runtime = "nodejs";
 
@@ -24,7 +25,8 @@ function bytesToBase64(bytes: Uint8Array) {
 }
 
 export async function POST(request: Request) {
-  if (!(await isAdminAuthenticated())) {
+  const staff = await getStaffSession();
+  if (!staff || !roleAtLeast(staff.role, "manager")) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 

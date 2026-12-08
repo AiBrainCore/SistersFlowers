@@ -84,7 +84,7 @@ export default async function AdminCustomerDetailPage({
       : customer.provider;
 
   return (
-    <AdminShell title={`${t.customers.detailTitle}: ${customer.name || "—"}`}>
+    <AdminShell title={`${t.customers.detailTitle}: ${customer.name || "—"}`} section="customers">
       <div className="admin-customer-detail-top">
         <Link href={backHref} className="admin-btn secondary admin-btn-sm">
           {t.common.backToList}

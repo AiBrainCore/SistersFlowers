@@ -42,7 +42,7 @@ export default async function AdminPaymentsPage({
   const payosReady = payosConfigured();
 
   return (
-    <AdminShell title={t.payments.title}>
+    <AdminShell title={t.payments.title} section="payments">
       {saved ? (
         <p style={{ marginBottom: 16, color: "#5c6b52" }}>{t.common.saved}</p>
       ) : null}

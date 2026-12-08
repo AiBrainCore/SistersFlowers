@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
 import {
   markStudioPaymentAction,
@@ -14,8 +14,10 @@ import {
   updateShopOrderStatusAction,
 } from "@/app/admin/payments/actions";
 import { formatVnd } from "@/data/products";
+import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
+import { orderMatchesCityScope } from "@/lib/staff-roles";
 import {
   CHECKLIST_FIELDS,
   CHECKLIST_LABELS,
@@ -51,6 +53,7 @@ export default async function AdminOrderDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ err?: string; saved?: string }>;
 }) {
+  const staff = await requireStaff({ minRole: "viewer" });
   const { id } = await params;
   const { err, saved } = await searchParams;
   const { locale, t } = await getAdminT();
@@ -70,6 +73,9 @@ export default async function AdminOrderDetailPage({
     },
   });
   if (!order) notFound();
+  if (!orderMatchesCityScope(staff.cityScope, order)) {
+    redirect("/admin/orders?denied=city");
+  }
 
   const isStudio = order.source === "studio";
   const checklist = order.fulfillmentChecklist;
@@ -83,7 +89,7 @@ export default async function AdminOrderDetailPage({
     : order.reference;
 
   return (
-    <AdminShell title={`${t.orders.ref} ${titleCode}`}>
+    <AdminShell title={`${t.orders.ref} ${titleCode}`} section="orders">
       <p style={{ marginBottom: 16 }}>
         <Link href="/admin/orders">← {t.common.backToList}</Link>
         {" · "}

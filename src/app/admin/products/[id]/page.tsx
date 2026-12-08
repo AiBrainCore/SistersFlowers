@@ -31,7 +31,7 @@ export default async function EditProductPage({
   if (!product) notFound();
 
   return (
-    <AdminShell title={t.products.editTitle}>
+    <AdminShell title={t.products.editTitle} section="products">
       <ProductForm
         product={product}
         t={t}

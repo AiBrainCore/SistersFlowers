@@ -1,17 +1,27 @@
 import { redirect } from "next/navigation";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
+import {
+  canAccessSection,
+  type StaffRole,
+} from "@/lib/staff-roles";
 import { getAdminT } from "@/lib/admin-locale";
 import { AdminNav } from "@/components/admin/admin-nav";
 
 export async function AdminShell({
   children,
   title,
+  /** Section key from staff-roles (products, shopping, …). */
+  section,
+  minRole,
 }: {
   children: React.ReactNode;
   title: string;
+  section?: string;
+  minRole?: StaffRole;
 }) {
-  if (!(await isAdminAuthenticated())) {
-    redirect("/admin/login");
+  const staff = await requireStaff(minRole ? { minRole } : undefined);
+  if (section && !canAccessSection(staff.role, section)) {
+    redirect("/admin?denied=1");
   }
 
   const { locale, t } = await getAdminT();
@@ -20,6 +30,9 @@ export async function AdminShell({
     <div className="admin-shell">
       <AdminNav
         locale={locale}
+        role={staff.role}
+        cityScope={staff.cityScope}
+        staffName={staff.name}
         labels={{
           dashboard: t.nav.dashboard,
           products: t.nav.products,
@@ -37,6 +50,7 @@ export async function AdminShell({
           inquiries: t.nav.inquiries,
           journal: t.nav.journal,
           workshops: t.nav.workshops,
+          staff: t.nav.staff,
           viewShop: t.nav.viewShop,
           logout: t.nav.logout,
           menu: t.nav.menu,
@@ -46,6 +60,14 @@ export async function AdminShell({
           groupSales: t.nav.groupSales,
           groupOps: t.nav.groupOps,
           groupContent: t.nav.groupContent,
+          signedInAs: t.nav.signedInAs,
+          cityDaNang: t.nav.cityDaNang,
+          cityDaLat: t.nav.cityDaLat,
+          cityBoth: t.nav.cityBoth,
+          roleOwner: t.nav.roleOwner,
+          roleManager: t.nav.roleManager,
+          roleFlorist: t.nav.roleFlorist,
+          roleViewer: t.nav.roleViewer,
         }}
       />
       <main className="admin-main">

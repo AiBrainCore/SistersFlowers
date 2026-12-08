@@ -32,7 +32,7 @@ export default async function AdminDeliveryPage({
   const cityLabel = citySlug === "dalat" ? "Da Lat" : "Da Nang";
 
   return (
-    <AdminShell title={t.delivery.title}>
+    <AdminShell title={t.delivery.title} section="delivery">
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
         {(
           [

@@ -1,6 +1,7 @@
 "use server";
 
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { getStaffSession } from "@/lib/admin-auth";
+import { roleAtLeast } from "@/lib/staff-roles";
 import {
   getCardCalibration,
   saveCardCalibration,
@@ -49,8 +50,16 @@ function parseJob(raw: unknown): CardJobInput | null {
   return { templateId, left, right };
 }
 
+async function requireCardStaff() {
+  const staff = await getStaffSession();
+  if (!staff || !roleAtLeast(staff.role, "manager")) {
+    return null;
+  }
+  return staff;
+}
+
 export async function checkCardOverflowAction(jobRaw: unknown) {
-  if (!(await isAdminAuthenticated())) {
+  if (!(await requireCardStaff())) {
     return { ok: false as const, error: "Unauthorized" };
   }
   const job = parseJob(jobRaw);
@@ -63,7 +72,7 @@ export async function checkCardOverflowAction(jobRaw: unknown) {
 }
 
 export async function generateCardPdfsAction(jobRaw: unknown) {
-  if (!(await isAdminAuthenticated())) {
+  if (!(await requireCardStaff())) {
     return { ok: false as const, error: "Unauthorized" };
   }
   const job = parseJob(jobRaw);
@@ -111,7 +120,7 @@ export async function generateCardPdfsAction(jobRaw: unknown) {
 }
 
 export async function generateCalibrationPdfsAction() {
-  if (!(await isAdminAuthenticated())) {
+  if (!(await requireCardStaff())) {
     return { ok: false as const, error: "Unauthorized" };
   }
   const calibration = await getCardCalibration();
@@ -135,7 +144,7 @@ export async function generateCalibrationPdfsAction() {
 }
 
 export async function saveCardCalibrationAction(formData: FormData) {
-  if (!(await isAdminAuthenticated())) {
+  if (!(await requireCardStaff())) {
     return { ok: false as const, error: "Unauthorized" };
   }
   const num = (key: string, fallback: number) => {

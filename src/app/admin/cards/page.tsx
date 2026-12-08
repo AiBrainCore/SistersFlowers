@@ -10,7 +10,7 @@ export default async function AdminCardsPage() {
   const c = t.cards;
 
   return (
-    <AdminShell title={c.title}>
+    <AdminShell title={c.title} section="cards">
       <CanvaCardUpload
         labels={{
           canvaTitle: c.canvaTitle,

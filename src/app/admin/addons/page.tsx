@@ -14,7 +14,7 @@ export default async function AdminAddonsPage({
   const { locale, t } = await getAdminT();
 
   return (
-    <AdminShell title={t.addons.title}>
+    <AdminShell title={t.addons.title} section="addons">
       {saved ? (
         <p style={{ marginBottom: 16, color: "#5c6b52" }}>{t.addons.saved}</p>
       ) : null}
