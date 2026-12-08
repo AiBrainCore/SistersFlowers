@@ -502,12 +502,11 @@ export const vi = {
     open: "Mở",
     editDetails: "Sửa chi tiết",
     cancel: "Huỷ",
-    cancelConfirm: "Huỷ đơn này? Đơn vẫn lưu trong lịch sử với trạng thái đã huỷ.",
-    cancelledFlash: "Đã huỷ đơn.",
-    delete: "Xoá",
-    deleteConfirm:
-      "Xoá vĩnh viễn đơn này? Số đơn studio có thể dùng lại. Không hoàn tác được.",
-    deletedFlash: "Đã xoá đơn.",
+    cancelConfirm:
+      "Huỷ đơn này? Đơn rời danh sách đang làm và vẫn nằm trong Đã lưu trữ.",
+    cancelledFlash: "Đơn đã chuyển sang Đã lưu trữ.",
+    viewActive: "Đang xử lý",
+    viewArchived: "Đã lưu trữ",
     pickupShort: "Nhận tại studio",
     statusNew: "Mới",
     statusMaking: "Đang làm",

@@ -501,12 +501,11 @@ export const en = {
     open: "Open",
     editDetails: "Edit details",
     cancel: "Cancel",
-    cancelConfirm: "Cancel this order? It stays in history as cancelled.",
-    cancelledFlash: "Order cancelled.",
-    delete: "Delete",
-    deleteConfirm:
-      "Permanently delete this order? This frees the studio sale number for reuse. Cannot be undone.",
-    deletedFlash: "Order deleted.",
+    cancelConfirm:
+      "Cancel this order? It leaves the active list and stays in Archived.",
+    cancelledFlash: "Order moved to Archived.",
+    viewActive: "Active",
+    viewArchived: "Archived",
     pickupShort: "Pickup",
     statusNew: "New",
     statusMaking: "Making",

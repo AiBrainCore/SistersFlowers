@@ -472,12 +472,11 @@ export const ru = {
     open: "Открыть",
     editDetails: "Изменить детали",
     cancel: "Отменить",
-    cancelConfirm: "Отменить заказ? Он останется в истории со статусом «отменён».",
-    cancelledFlash: "Заказ отменён.",
-    delete: "Удалить",
-    deleteConfirm:
-      "Удалить заказ навсегда? Номер студийного заказа снова можно будет использовать. Отменить нельзя.",
-    deletedFlash: "Заказ удалён.",
+    cancelConfirm:
+      "Отменить заказ? Он исчезнет из активных и останется в Архиве.",
+    cancelledFlash: "Заказ перенесён в Архив.",
+    viewActive: "Активные",
+    viewArchived: "Архив",
     pickupShort: "Самовывоз",
     statusNew: "Новый",
     statusMaking: "В работе",

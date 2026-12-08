@@ -3,7 +3,6 @@ import Link from "next/link";
 import { AdminShell } from "@/app/admin/_shell";
 import { confirmShopPaymentAction } from "@/app/admin/payments/actions";
 import { OrderCancelButton } from "@/components/admin/order-cancel-button";
-import { OrderDeleteButton } from "@/components/admin/order-delete-button";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
@@ -13,6 +12,7 @@ import { shopOrderStatusLabel } from "@/lib/payments/order-status-labels";
 import { orderWhereForCityScope, roleAtLeast } from "@/lib/staff-roles";
 
 type SourceFilter = "all" | "shop" | "studio";
+type ArchiveFilter = "active" | "archived";
 
 function studioStatusLabel(
   status: string,
@@ -39,10 +39,10 @@ export default async function AdminOrdersPage({
     paid?: string;
     delivery?: string;
     source?: string;
+    view?: string;
     saved?: string;
     denied?: string;
     cancelled?: string;
-    deleted?: string;
   }>;
 }) {
   const staff = await requireStaff({ minRole: "viewer" });
@@ -52,22 +52,26 @@ export default async function AdminOrdersPage({
     paid,
     delivery,
     source: sourceRaw,
+    view: viewRaw,
     saved,
     denied,
     cancelled,
-    deleted,
   } = await searchParams;
 
   const sourceFilter: SourceFilter =
     sourceRaw === "shop" || sourceRaw === "studio" ? sourceRaw : "all";
+  const archiveFilter: ArchiveFilter =
+    viewRaw === "archived" ? "archived" : "active";
   const canCancel = roleAtLeast(staff.role, "florist");
-  const canDelete = roleAtLeast(staff.role, "owner");
 
   const cityWhere = orderWhereForCityScope(staff.cityScope);
   const orders = await prisma.order.findMany({
     where: {
       ...cityWhere,
       ...(sourceFilter === "all" ? {} : { source: sourceFilter }),
+      ...(archiveFilter === "archived"
+        ? { status: "cancelled" }
+        : { status: { not: "cancelled" } }),
     },
     include: {
       items: {
@@ -80,15 +84,27 @@ export default async function AdminOrdersPage({
     take: 200,
   });
 
-  function sourceHref(next: SourceFilter) {
-    if (next === "all") return "/admin/orders";
-    return `/admin/orders?source=${next}`;
+  function listHref(opts: {
+    source?: SourceFilter;
+    view?: ArchiveFilter;
+  }) {
+    const q = new URLSearchParams();
+    const source = opts.source ?? sourceFilter;
+    const view = opts.view ?? archiveFilter;
+    if (source !== "all") q.set("source", source);
+    if (view === "archived") q.set("view", "archived");
+    const s = q.toString();
+    return s ? `/admin/orders?${s}` : "/admin/orders";
   }
 
   const sourceChips: { id: SourceFilter; label: string }[] = [
     { id: "all", label: t.orders.sourceAll },
     { id: "shop", label: t.orders.sourceWeb },
     { id: "studio", label: t.orders.sourceStudio },
+  ];
+  const archiveChips: { id: ArchiveFilter; label: string }[] = [
+    { id: "active", label: t.orders.viewActive },
+    { id: "archived", label: t.orders.viewArchived },
   ];
 
   const studioLabels = {
@@ -117,7 +133,7 @@ export default async function AdminOrdersPage({
         {sourceChips.map((chip) => (
           <Link
             key={chip.id}
-            href={sourceHref(chip.id)}
+            href={listHref({ source: chip.id })}
             className={
               sourceFilter === chip.id
                 ? "admin-studio-status-chip on"
@@ -129,13 +145,25 @@ export default async function AdminOrdersPage({
         ))}
       </div>
 
-      {paid || delivery || saved || cancelled || deleted ? (
+      <div className="admin-studio-status-filters admin-orders-filters">
+        {archiveChips.map((chip) => (
+          <Link
+            key={chip.id}
+            href={listHref({ view: chip.id })}
+            className={
+              archiveFilter === chip.id
+                ? "admin-studio-status-chip on"
+                : "admin-studio-status-chip"
+            }
+          >
+            {chip.label}
+          </Link>
+        ))}
+      </div>
+
+      {paid || delivery || saved || cancelled ? (
         <p className="admin-orders-flash">
-          {deleted
-            ? t.orders.deletedFlash
-            : cancelled
-              ? t.orders.cancelledFlash
-              : t.common.saved}
+          {cancelled ? t.orders.cancelledFlash : t.common.saved}
         </p>
       ) : null}
 
@@ -289,13 +317,6 @@ export default async function AdminOrdersPage({
                         orderId={order.id}
                         label={t.orders.cancel}
                         confirmLabel={t.orders.cancelConfirm}
-                      />
-                    ) : null}
-                    {canDelete ? (
-                      <OrderDeleteButton
-                        orderId={order.id}
-                        label={t.orders.delete}
-                        confirmLabel={t.orders.deleteConfirm}
                       />
                     ) : null}
                   </div>

@@ -472,12 +472,11 @@ export const ko = {
     open: "열기",
     editDetails: "세부 편집",
     cancel: "취소",
-    cancelConfirm: "이 주문을 취소할까요? 기록에는 취소 상태로 남습니다.",
-    cancelledFlash: "주문이 취소되었습니다.",
-    delete: "삭제",
-    deleteConfirm:
-      "이 주문을 영구 삭제할까요? 스튜디오 주문 번호를 다시 사용할 수 있습니다. 되돌릴 수 없습니다.",
-    deletedFlash: "주문이 삭제되었습니다.",
+    cancelConfirm:
+      "이 주문을 취소할까요? 활성 목록에서 사라지고 보관함에 남습니다.",
+    cancelledFlash: "주문이 보관함으로 이동했습니다.",
+    viewActive: "진행 중",
+    viewArchived: "보관함",
     pickupShort: "픽업",
     statusNew: "신규",
     statusMaking: "제작 중",
