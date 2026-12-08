@@ -144,11 +144,21 @@ export function AdminNav({
 }) {
   const pathname = usePathname() || "/admin";
   const [open, setOpen] = useState(false);
+  /** Match admin.css drawer breakpoint so only one push toggle is mounted. */
+  const [isMobileNav, setIsMobileNav] = useState(false);
   const panelId = useId();
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 900px)");
+    const sync = () => setIsMobileNav(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -207,15 +217,17 @@ export function AdminNav({
     </div>
   );
 
-  const foot = (
+  const pushBlock = push ? (
+    <StaffPushToggle
+      labels={push.labels}
+      initiallyEnabled={push.initiallyEnabled}
+    />
+  ) : null;
+
+  const foot = (opts: { includePush: boolean }) => (
     <div className="admin-nav-foot">
       {identity}
-      {push ? (
-        <StaffPushToggle
-          labels={push.labels}
-          initiallyEnabled={push.initiallyEnabled}
-        />
-      ) : null}
+      {opts.includePush ? pushBlock : null}
       <Link
         href={`/${locale}/shop`}
         className="admin-nav-shop"
@@ -277,7 +289,7 @@ export function AdminNav({
           />
         </Link>
         {navLinks}
-        {foot}
+        {foot({ includePush: !isMobileNav })}
       </aside>
 
       <div
@@ -314,7 +326,7 @@ export function AdminNav({
           </button>
         </div>
         {navLinks}
-        {foot}
+        {foot({ includePush: isMobileNav })}
       </aside>
     </>
   );
