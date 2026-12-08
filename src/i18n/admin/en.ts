@@ -93,6 +93,10 @@ export const en = {
     testOk: "Test alert sent to {n} device(s).",
     testNoDevice: "Enable alerts on this phone first, then test.",
     testNoSubscribers: "No devices subscribed — turn alerts off/on on each phone.",
+    testSendFailed:
+      "Push was rejected (often after a key change). Tap Enable order alerts again, then Send test alert.",
+    testError: "Could not send the test alert. Reload admin and try again.",
+    sessionExpired: "Session expired — reload admin and sign in again.",
     reenableHint: "After VAPID keys change: Turn off → Enable again on every phone.",
   },
   staff: {

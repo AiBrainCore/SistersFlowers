@@ -28,11 +28,23 @@ export function canEnableStaffPush(role: StaffRole | string): boolean {
   return role === "owner" || role === "manager" || role === "florist";
 }
 
+function stripEnvValue(raw: string | undefined | null) {
+  let value = String(raw || "").trim();
+  if (
+    (value.startsWith('"') && value.endsWith('"')) ||
+    (value.startsWith("'") && value.endsWith("'"))
+  ) {
+    value = value.slice(1, -1).trim();
+  }
+  return value;
+}
+
 function vapidConfig() {
-  const publicKey = process.env.VAPID_PUBLIC_KEY?.trim() || "";
-  const privateKey = process.env.VAPID_PRIVATE_KEY?.trim() || "";
+  const publicKey = stripEnvValue(process.env.VAPID_PUBLIC_KEY);
+  const privateKey = stripEnvValue(process.env.VAPID_PRIVATE_KEY);
   const subject =
-    process.env.VAPID_SUBJECT?.trim() || "mailto:info@sistersflowers.vn";
+    stripEnvValue(process.env.VAPID_SUBJECT) ||
+    "mailto:info@sistersflowers.vn";
   if (!publicKey || !privateKey) return null;
   return { publicKey, privateKey, subject };
 }
@@ -44,7 +56,12 @@ export function getVapidPublicKey(): string | null {
 function ensureWebPushConfigured() {
   const cfg = vapidConfig();
   if (!cfg) return null;
-  webpush.setVapidDetails(cfg.subject, cfg.publicKey, cfg.privateKey);
+  try {
+    webpush.setVapidDetails(cfg.subject, cfg.publicKey, cfg.privateKey);
+  } catch (error) {
+    console.error("[staff-push] invalid VAPID details", error);
+    return null;
+  }
   return cfg;
 }
 
@@ -60,6 +77,8 @@ export type NewOrderPushInput = {
   total?: number | null;
   deliveryDate?: string | null;
   deliveryTime?: string | null;
+  /** When set, only this staff account’s devices are targeted (test alert). */
+  onlyStaffId?: string | null;
 };
 
 function cityLabel(slug: string | null | undefined) {
@@ -125,23 +144,32 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
     console.warn(
       "[staff-push] skipped — missing VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY on this server",
     );
-    return { sent: 0, skipped: "missing_vapid" as const, devices: 0 };
+    return {
+      sent: 0,
+      failed: 0,
+      skipped: "missing_vapid" as const,
+      devices: 0,
+      lastStatusCode: 0,
+    };
   }
 
   const citySlug = input.citySlug?.trim() || null;
+  const onlyStaffId = input.onlyStaffId?.trim() || null;
   const staffRows = await prisma.staffUser.findMany({
-    where: {
-      active: true,
-      OR: [
-        { role: "owner" },
-        {
-          role: { in: ["florist", "manager"] },
-          ...(citySlug
-            ? { OR: [{ cityScope: citySlug }, { cityScope: "both" }] }
-            : { cityScope: "both" }),
+    where: onlyStaffId
+      ? { id: onlyStaffId, active: true }
+      : {
+          active: true,
+          OR: [
+            { role: "owner" },
+            {
+              role: { in: ["florist", "manager"] },
+              ...(citySlug
+                ? { OR: [{ cityScope: citySlug }, { cityScope: "both" }] }
+                : { cityScope: "both" }),
+            },
+          ],
         },
-      ],
-    },
     select: {
       id: true,
       role: true,
@@ -153,9 +181,9 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
     },
   });
 
-  const targets = staffRows.filter((row) =>
-    staffShouldReceiveOrderPush(row, citySlug),
-  );
+  const targets = onlyStaffId
+    ? staffRows
+    : staffRows.filter((row) => staffShouldReceiveOrderPush(row, citySlug));
   const devices = targets.reduce(
     (sum, row) => sum + row.pushSubscriptions.length,
     0,
@@ -165,10 +193,17 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
       "[staff-push] no device subscriptions for targets",
       JSON.stringify({
         citySlug,
+        onlyStaffId,
         staff: targets.map((t) => ({ id: t.id, role: t.role })),
       }),
     );
-    return { sent: 0, skipped: "no_subscribers" as const, devices: 0 };
+    return {
+      sent: 0,
+      failed: 0,
+      skipped: "no_subscribers" as const,
+      devices: 0,
+      lastStatusCode: 0,
+    };
   }
 
   const payload = buildPushPayload(input);
@@ -180,7 +215,9 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
   });
 
   let sent = 0;
+  let failed = 0;
   const staleIds: string[] = [];
+  let lastStatusCode = 0;
 
   await Promise.all(
     targets.flatMap((staff) =>
@@ -199,11 +236,19 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
           );
           sent += 1;
         } catch (error) {
+          failed += 1;
           const statusCode =
             error && typeof error === "object" && "statusCode" in error
               ? Number((error as { statusCode?: number }).statusCode)
               : 0;
-          if (statusCode === 404 || statusCode === 410) {
+          lastStatusCode = statusCode || lastStatusCode;
+          // Gone / mismatched VAPID key — drop so owners re-subscribe cleanly.
+          if (
+            statusCode === 404 ||
+            statusCode === 410 ||
+            statusCode === 401 ||
+            statusCode === 403
+          ) {
             staleIds.push(sub.id);
           } else {
             console.error(
@@ -229,12 +274,15 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
       orderId: input.orderId,
       code: input.saleCode || input.reference,
       sent,
+      failed,
       devices,
+      stale: staleIds.length,
+      lastStatusCode,
       citySlug,
     }),
   );
 
-  return { sent, skipped: null, devices };
+  return { sent, failed, skipped: null, devices, lastStatusCode };
 }
 
 export async function upsertStaffPushSubscription(input: {
@@ -268,6 +316,13 @@ export async function deleteStaffPushSubscription(input: {
 }) {
   return prisma.staffPushSubscription.deleteMany({
     where: { staffId: input.staffId, endpoint: input.endpoint },
+  });
+}
+
+/** Drop every stored endpoint for one staff account (this phone after Turn off). */
+export async function deleteAllStaffPushSubscriptions(staffId: string) {
+  return prisma.staffPushSubscription.deleteMany({
+    where: { staffId },
   });
 }
 
