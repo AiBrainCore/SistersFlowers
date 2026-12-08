@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-08T07:18:28.338Z",
+  "source": "locale-json",
+  "total": 609,
+  "ok": 609,
+  "bad": 0,
+  "byType": {
+    "flower-basket": {
+      "total": 105,
+      "bad": 0
+    },
+    "bouquet": {
+      "total": 345,
+      "bad": 0
+    },
+    "stand-congrats": {
+      "total": 67,
+      "bad": 0
+    },
+    "stand-funeral": {
+      "total": 92,
+      "bad": 0
+    }
+  },
+  "mismatches": [],
+  "principles": {
+    "bouquet": "Bouquet / B\u00f3 hoa / \u0411\u0443\u043a\u0435\u0442 / \uaf43\ub2e4\ubc1c / \u82b1\u675f",
+    "flower-basket": "Basket / Gi\u1ecf hoa / \u041a\u043e\u0440\u0437\u0438\u043d\u0430 / \uaf43\ubc14\uad6c\ub2c8 / \u82b1\u7bee",
+    "stand-congrats": "Stand / K\u1ec7 hoa / \u0421\u0442\u0435\u043d\u0434 / \uc2a4\ud0e0\ub4dc / \u82b1\u67b6",
+    "stand-funeral": "Stand / K\u1ec7 hoa (condolence, not congratulations)"
+  },
+  "slugTypeOverrides": {
+    "bouquet-img-1061": "flower-basket",
+    "bouquet-img-1067": "flower-basket",
+    "bouquet-img-1069": "flower-basket",
+    "bouquet-img-5211": "flower-basket",
+    "bouquet-img-5902": "stand-congrats",
+    "bouquet-img-7063": "stand-congrats",
+    "bouquet-img-7089": "stand-congrats"
+  },
+  "note": "Locale JSON audited+rewritten to 609/609 OK. Live DB: run APPLY=1 with .env.local on Mac."
+}
