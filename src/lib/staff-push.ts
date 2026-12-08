@@ -208,10 +208,16 @@ export async function deleteStaffPushSubscription(input: {
 }
 
 export async function staffHasPushSubscription(staffId: string) {
-  const count = await prisma.staffPushSubscription.count({
-    where: { staffId },
-  });
-  return count > 0;
+  try {
+    const count = await prisma.staffPushSubscription.count({
+      where: { staffId },
+    });
+    return count > 0;
+  } catch (error) {
+    // Missing migration / DB blip must not take down every admin page.
+    console.error("[staff-push] has-subscription", error);
+    return false;
+  }
 }
 
 /** Absolute admin URL for notification click (unused helper for tests/docs). */

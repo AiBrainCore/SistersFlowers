@@ -31,7 +31,9 @@ function urlBase64ToUint8Array(base64String: string) {
 function isIosSafari() {
   if (typeof navigator === "undefined") return false;
   const ua = navigator.userAgent;
-  const iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const iOS =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const webkit = /WebKit/.test(ua);
   return iOS && webkit;
 }
@@ -44,7 +46,9 @@ export function StaffPushToggle({
   initiallyEnabled: boolean;
 }) {
   const [supported, setSupported] = useState(true);
-  const [permission, setPermission] = useState<NotificationPermission | "unknown">("unknown");
+  const [permission, setPermission] = useState<
+    NotificationPermission | "unknown"
+  >("unknown");
   const [enabled, setEnabled] = useState(initiallyEnabled);
   const [hint, setHint] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -102,21 +106,34 @@ export function StaffPushToggle({
         return;
       }
 
-      startTransition(async () => {
-        const result = await saveStaffPushSubscriptionAction({
-          endpoint: json.endpoint!,
-          p256dh: json.keys!.p256dh!,
-          auth: json.keys!.auth!,
-          userAgent: navigator.userAgent,
-        });
-        if (!result.ok) {
-          setHint(result.error === "missing_vapid" ? labels.missingKeys : labels.error);
-          return;
-        }
-        setEnabled(true);
-        if (isIosSafari() && !window.matchMedia("(display-mode: standalone)").matches) {
-          setHint(labels.iosHint);
-        }
+      startTransition(() => {
+        void (async () => {
+          try {
+            const result = await saveStaffPushSubscriptionAction({
+              endpoint: json.endpoint!,
+              p256dh: json.keys!.p256dh!,
+              auth: json.keys!.auth!,
+              userAgent: navigator.userAgent,
+            });
+            if (!result.ok) {
+              setHint(
+                result.error === "missing_vapid"
+                  ? labels.missingKeys
+                  : labels.error,
+              );
+              return;
+            }
+            setEnabled(true);
+            if (
+              isIosSafari() &&
+              !window.matchMedia("(display-mode: standalone)").matches
+            ) {
+              setHint(labels.iosHint);
+            }
+          } catch {
+            setHint(labels.error);
+          }
+        })();
       });
     } catch {
       setHint(labels.error);
@@ -125,18 +142,35 @@ export function StaffPushToggle({
 
   async function disable() {
     setHint(null);
+    // Optimistically clear UI so a server blip never traps the user "on".
+    setEnabled(false);
     try {
       const reg = await navigator.serviceWorker.getRegistration("/");
       const subscription = await reg?.pushManager.getSubscription();
       const endpoint = subscription?.endpoint;
       if (subscription) {
-        await subscription.unsubscribe();
-      }
-      startTransition(async () => {
-        if (endpoint) {
-          await removeStaffPushSubscriptionAction({ endpoint });
+        try {
+          await subscription.unsubscribe();
+        } catch {
+          /* browser may already be unsubscribed */
         }
-        setEnabled(false);
+      }
+
+      startTransition(() => {
+        void (async () => {
+          try {
+            if (endpoint) {
+              const result = await removeStaffPushSubscriptionAction({
+                endpoint,
+              });
+              if (!result.ok && result.error !== "auth") {
+                setHint(labels.error);
+              }
+            }
+          } catch {
+            setHint(labels.error);
+          }
+        })();
       });
     } catch {
       setHint(labels.error);
