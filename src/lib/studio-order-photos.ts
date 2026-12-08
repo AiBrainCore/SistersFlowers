@@ -6,8 +6,8 @@ import {
   uploadCatalogObject,
 } from "@/lib/catalog-storage";
 
-const MAX_EDGE = 1600;
-const TARGET_BYTES = 320_000;
+const MAX_EDGE = 1280;
+const TARGET_BYTES = 280_000;
 /** Raw phone photos before compression — iPhone HEIC/JPEG can be large. */
 export const STUDIO_PHOTO_MAX_RAW_BYTES = 18 * 1024 * 1024;
 
@@ -101,19 +101,19 @@ async function encodeWebp(input: Buffer) {
   const scale = Math.min(1, MAX_EDGE / Math.max(width, height));
   const targetW = Math.max(1, Math.round(width * scale));
 
-  let quality = 84;
+  let quality = 80;
   let out = await sharp(input, { failOn: "none" })
     .rotate()
     .resize({ width: targetW, withoutEnlargement: true })
-    .webp({ quality, effort: 4 })
+    .webp({ quality, effort: 2 })
     .toBuffer();
 
-  while (out.byteLength > TARGET_BYTES && quality > 64) {
-    quality -= 4;
+  while (out.byteLength > TARGET_BYTES && quality > 62) {
+    quality -= 6;
     out = await sharp(input, { failOn: "none" })
       .rotate()
       .resize({ width: targetW, withoutEnlargement: true })
-      .webp({ quality, effort: 4 })
+      .webp({ quality, effort: 1 })
       .toBuffer();
   }
   return out;
@@ -173,6 +173,25 @@ export async function saveStudioOrderPhoto(opts: {
 
   const sniffed = sniffImageMime(opts.bytes);
   const declared = (opts.mime || "").toLowerCase();
+
+  // Client often already compressed JPEG — skip slow re-encode when small enough.
+  if (
+    (sniffed === "image/jpeg" || declared === "image/jpeg") &&
+    opts.bytes.byteLength <= TARGET_BYTES
+  ) {
+    try {
+      return await storeProcessed({
+        orderId: opts.orderId,
+        lineIndex: opts.lineIndex,
+        photoIndex: opts.photoIndex,
+        bytes: opts.bytes,
+        mime: "image/jpeg",
+        ext: "jpg",
+      });
+    } catch (error) {
+      console.error("[studio-order-photo] fast jpeg store failed", error);
+    }
+  }
 
   try {
     const webp = await encodeWebp(opts.bytes);
