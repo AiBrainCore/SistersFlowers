@@ -347,10 +347,14 @@ export async function submitOrderAction(
     await notifyStaffNewOrderPush({
       orderId: order.id,
       reference,
+      saleCode,
       customerName: payload.customerName.trim(),
       citySlug: payload.citySlug?.trim() || null,
       source: "shop",
       fulfillment,
+      total: payableTotal,
+      deliveryDate: payload.deliveryDate?.trim() || null,
+      deliveryTime: payload.deliveryTime?.trim() || null,
     });
   } catch (error) {
     console.error("[orders] staff push failed", error);

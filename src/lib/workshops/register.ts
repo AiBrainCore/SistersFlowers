@@ -264,6 +264,7 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
         citySlug: workshop.citySlug,
         source: "workshop",
         fulfillment: "pickup",
+        total: totalVnd,
       });
     } catch {
       /* push optional */
