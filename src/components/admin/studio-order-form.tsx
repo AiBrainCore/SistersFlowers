@@ -142,18 +142,60 @@ export function StudioOrderForm({
     return /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name);
   }
 
-  function addLinePhotos(key: string, files: FileList | null) {
+  /** Shrink phone photos before POST — large HEIC/JPEG was causing silent drops / 502. */
+  async function compressForUpload(file: File): Promise<File> {
+    if (file.size < 900_000 && /image\/(jpeg|png|webp)/i.test(file.type)) {
+      return file;
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxEdge = 1600;
+      const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        bitmap.close();
+        return file;
+      }
+      ctx.drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+      const blob: Blob | null = await new Promise((resolve) =>
+        canvas.toBlob((b) => resolve(b), "image/jpeg", 0.82),
+      );
+      if (!blob) return file;
+      const base = file.name.replace(/\.[^.]+$/, "") || "photo";
+      return new File([blob], `${base}.jpg`, { type: "image/jpeg" });
+    } catch {
+      // HEIC that the browser cannot decode — keep original for the server.
+      return file;
+    }
+  }
+
+  async function addLinePhotos(key: string, files: FileList | null) {
     if (!files?.length) return;
+    const incoming = Array.from(files).filter(isImageFile);
+    if (!incoming.length) return;
+    const prepared: { file: File; preview: string }[] = [];
+    for (const raw of incoming) {
+      const file = await compressForUpload(raw);
+      prepared.push({ file, preview: URL.createObjectURL(file) });
+    }
     setLines((prev) =>
       prev.map((line) => {
         if (line.key !== key) return line;
         const photos = [...line.photos];
         const previews = [...line.previews];
-        for (const file of Array.from(files)) {
-          if (photos.length >= 4) break;
-          if (!isImageFile(file)) continue;
-          photos.push(file);
-          previews.push(URL.createObjectURL(file));
+        for (const row of prepared) {
+          if (photos.length >= 4) {
+            URL.revokeObjectURL(row.preview);
+            continue;
+          }
+          photos.push(row.file);
+          previews.push(row.preview);
         }
         return { ...line, photos, previews };
       }),
@@ -311,7 +353,7 @@ export function StudioOrderForm({
                       multiple
                       hidden
                       onChange={(e) => {
-                        addLinePhotos(line.key, e.target.files);
+                        void addLinePhotos(line.key, e.target.files);
                         e.target.value = "";
                       }}
                     />

@@ -636,8 +636,13 @@ export const en = {
     photos: "Photos",
     photosHint: "Optional",
     itemPhotos: "Photos for this item",
-    itemPhotosHint: "Optional, up to 4 photos per item",
+    itemPhotosHint:
+      "Optional, up to 4. iPhone photos are compressed automatically — prefer the Camera roll JPEG if a photo fails.",
     addPhotos: "Add photos",
+    photoError:
+      "Order saved, but photos could not be stored. Try again with a smaller JPEG/PNG (not HEIC).",
+    photoPartial:
+      "Order saved, but some photos failed. Prefer JPEG from the Photos app.",
     today: "Today",
     tomorrow: "Tomorrow",
     addressPlaceholder: "House no., street, ward…",

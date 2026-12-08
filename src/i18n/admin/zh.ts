@@ -636,8 +636,13 @@ export const zh = {
     photos: "照片",
     photosHint: "可选",
     itemPhotos: "此项目照片",
-    itemPhotosHint: "可选，每项最多 4 张",
+    itemPhotosHint:
+      "可选，最多 4 张。iPhone 照片会自动压缩——若失败请在相册中选择 JPEG。",
     addPhotos: "添加照片",
+    photoError:
+      "订单已保存，但照片未能写入。请用更小的 JPEG/PNG 重试（不要用 HEIC）。",
+    photoPartial:
+      "订单已保存，但部分照片失败。建议使用相册中的 JPEG。",
     today: "今天",
     tomorrow: "明天",
     addressPlaceholder: "门牌、街道、社区…",

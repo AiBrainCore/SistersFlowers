@@ -465,9 +465,27 @@
 }
 
 .admin-studio-order-items {
+  display: grid;
+  gap: 8px;
   font-size: 13px;
   line-height: 1.4;
   opacity: 0.85;
+}
+
+.admin-studio-order-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-studio-order-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  background: rgba(26, 23, 20, 0.06);
 }
 
 .admin-studio-order-card {

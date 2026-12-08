@@ -40,6 +40,10 @@ const nextConfig: NextConfig = {
     // otherwise trips Prisma P2024 during sitemap/static export.
     staticGenerationMaxConcurrency: 1,
     staticGenerationMinPagesPerWorker: 50,
+    // Studio order photos from iPhone can be multi‑MB before client compress.
+    serverActions: {
+      bodySizeLimit: "20mb",
+    },
   },
   // Keep Prisma schema + SQLite assets available in the Node server bundle (Hostinger).
   outputFileTracingIncludes: {
