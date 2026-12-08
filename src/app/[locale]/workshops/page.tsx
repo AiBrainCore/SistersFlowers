@@ -129,11 +129,6 @@ export default async function WorkshopsIndexPage({
           {upcoming.length === 0 ? (
             <div className="mt-3 rounded-2xl border border-dashed border-forest/15 bg-white/50 px-4 py-5">
               <p className="text-sm text-moss">{t.workshops.emptyUpcoming}</p>
-              {pastProminent ? (
-                <p className="mt-2 text-xs leading-5 text-moss/80">
-                  {t.workshops.emptyUpcomingHint}
-                </p>
-              ) : null}
             </div>
           ) : (
             <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
@@ -224,29 +219,22 @@ export default async function WorkshopsIndexPage({
       </div>
 
       <section className={pastProminent ? "mt-10" : "mt-14"}>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-lg font-medium text-forest">
-            {t.workshops.archive}
-          </h2>
-          {pastProminent ? (
-            <p className="max-w-md text-xs leading-5 text-moss">
-              {t.workshops.archiveFeaturedHint}
-            </p>
-          ) : null}
-        </div>
+        <h2 className="text-lg font-medium text-forest">
+          {t.workshops.archive}
+        </h2>
         {archive.length === 0 ? (
           <p className="mt-3 text-sm text-moss">{t.workshops.emptyArchive}</p>
         ) : pastProminent ? (
-          <ul className="mt-5 grid gap-5 sm:grid-cols-2">
+          <ul className="mt-5 grid auto-rows-fr gap-5 sm:grid-cols-2">
             {archive.map((w) => {
               const session = w.sessions[0];
               return (
-                <li key={w.id}>
+                <li key={w.id} className="h-full">
                   <Link
                     href={`/${locale}/workshops/${w.slug}`}
-                    className="group glass block overflow-hidden rounded-[1.35rem] transition hover:shadow-md"
+                    className="group glass flex h-full flex-col overflow-hidden rounded-[1.35rem] transition hover:shadow-md"
                   >
-                    <div className="relative aspect-[4/3] bg-cream">
+                    <div className="relative aspect-[4/3] shrink-0 bg-cream">
                       {w.coverImage ? (
                         <Image
                           src={w.coverImage}
@@ -260,11 +248,11 @@ export default async function WorkshopsIndexPage({
                         />
                       ) : null}
                     </div>
-                    <div className="p-5">
-                      <h3 className="serif text-2xl text-forest">
+                    <div className="flex flex-1 flex-col p-5">
+                      <h3 className="serif line-clamp-2 min-h-[2.6em] text-2xl leading-snug text-forest">
                         {pickLocalized(w.title, locale)}
                       </h3>
-                      <p className="mt-2 line-clamp-3 text-sm leading-6 text-moss">
+                      <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-moss">
                         {pickLocalized(w.excerpt, locale)}
                       </p>
                       <p className="mt-3 text-xs text-moss">
@@ -283,16 +271,16 @@ export default async function WorkshopsIndexPage({
             })}
           </ul>
         ) : (
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-4 grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {archive.map((w) => {
               const session = w.sessions[0];
               return (
-                <li key={w.id}>
+                <li key={w.id} className="h-full">
                   <Link
                     href={`/${locale}/workshops/${w.slug}`}
                     className="group flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-forest/10 bg-white/75 transition hover:shadow-md"
                   >
-                    <div className="relative aspect-[16/11] bg-cream">
+                    <div className="relative aspect-[16/11] shrink-0 bg-cream">
                       {w.coverImage ? (
                         <Image
                           src={w.coverImage}
@@ -307,10 +295,10 @@ export default async function WorkshopsIndexPage({
                       ) : null}
                     </div>
                     <div className="flex flex-1 flex-col p-4">
-                      <h3 className="serif text-lg text-forest">
+                      <h3 className="serif line-clamp-2 min-h-[2.5em] text-lg leading-snug text-forest">
                         {pickLocalized(w.title, locale)}
                       </h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-5 text-moss">
+                      <p className="mt-1 line-clamp-2 flex-1 text-xs leading-5 text-moss">
                         {pickLocalized(w.excerpt, locale)}
                       </p>
                       {session ? (
