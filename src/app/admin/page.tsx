@@ -216,18 +216,6 @@ export default async function AdminDashboardPage({
             {formatVnd(stats.avgTicket, locale)}
           </p>
         </div>
-        {canSwitchCity && city === "all" ? (
-          <>
-            <div className="admin-card admin-dash-tile">
-              <p className="admin-dash-label">{t.nav.cityDaNang}</p>
-              <p className="admin-dash-value">{stats.danangCount}</p>
-            </div>
-            <div className="admin-card admin-dash-tile">
-              <p className="admin-dash-label">{t.nav.cityDaLat}</p>
-              <p className="admin-dash-value">{stats.dalatCount}</p>
-            </div>
-          </>
-        ) : null}
       </div>
 
       <DashboardCharts
