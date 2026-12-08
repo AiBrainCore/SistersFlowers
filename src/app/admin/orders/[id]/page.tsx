@@ -17,7 +17,8 @@ import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
-import { orderMatchesCityScope } from "@/lib/staff-roles";
+import { listOrderAudit } from "@/lib/staff-audit";
+import { orderMatchesCityScope, roleAtLeast } from "@/lib/staff-roles";
 import {
   CHECKLIST_FIELDS,
   CHECKLIST_LABELS,
@@ -78,6 +79,7 @@ export default async function AdminOrderDetailPage({
   }
 
   const isStudio = order.source === "studio";
+  const canEdit = roleAtLeast(staff.role, "manager");
   const checklist = order.fulfillmentChecklist;
   const complete = checklist ? checklistComplete(checklist) : false;
   const intent = order.paymentIntents[0];
@@ -87,17 +89,18 @@ export default async function AdminOrderDetailPage({
   const titleCode = isStudio
     ? order.saleCode || order.reference
     : order.reference;
+  const auditRows = await listOrderAudit(order.id);
 
   return (
     <AdminShell title={`${t.orders.ref} ${titleCode}`} section="orders">
       <p style={{ marginBottom: 16 }}>
         <Link href="/admin/orders">← {t.common.backToList}</Link>
-        {" · "}
-        <Link href={`/admin/orders/${order.id}/edit`}>{t.orders.editDetails}</Link>
-        {isStudio ? (
+        {canEdit ? (
           <>
             {" · "}
-            <Link href="/admin/studio-orders">{t.orders.dayBoard}</Link>
+            <Link href={`/admin/orders/${order.id}/edit`}>
+              {t.orders.editDetails}
+            </Link>
           </>
         ) : null}
       </p>
@@ -609,7 +612,9 @@ export default async function AdminOrderDetailPage({
       )}
 
       <div className="admin-card" style={{ marginTop: 16 }}>
-        <h2 style={{ fontFamily: "serif", marginTop: 0 }}>Timeline</h2>
+        <h2 style={{ fontFamily: "serif", marginTop: 0 }}>
+          {t.orders.timeline}
+        </h2>
         <ul
           style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.7 }}
         >
@@ -631,6 +636,50 @@ export default async function AdminOrderDetailPage({
             </li>
           ))}
         </ul>
+      </div>
+
+      <div className="admin-card" style={{ marginTop: 16 }}>
+        <h2 style={{ fontFamily: "serif", marginTop: 0 }}>
+          {t.orders.auditLog}
+        </h2>
+        {auditRows.length === 0 ? (
+          <p style={{ margin: 0, fontSize: 13, opacity: 0.7 }}>
+            {t.orders.auditEmpty}
+          </p>
+        ) : (
+          <ul
+            style={{
+              margin: 0,
+              paddingLeft: 18,
+              fontSize: 13,
+              lineHeight: 1.7,
+            }}
+          >
+            {auditRows.map(
+              (row: {
+                id: string;
+                createdAt: Date;
+                summary: string;
+                staffName: string | null;
+                staffEmail: string | null;
+                role: string | null;
+                action: string;
+              }) => (
+              <li key={row.id}>
+                {row.createdAt.toLocaleString(
+                  loc === "vi" ? "vi-VN" : "en-GB",
+                )}{" "}
+                · <strong>{row.summary}</strong>
+                {" · "}
+                {row.staffName || row.staffEmail || "—"}
+                {row.role ? ` (${row.role})` : ""}
+                {" · "}
+                {row.action}
+              </li>
+            ),
+            )}
+          </ul>
+        )}
       </div>
     </AdminShell>
   );

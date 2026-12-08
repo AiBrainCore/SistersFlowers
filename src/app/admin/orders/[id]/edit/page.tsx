@@ -16,7 +16,8 @@ export default async function AdminOrderEditPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string }>;
 }) {
-  const staff = await requireStaff({ minRole: "florist" });
+  // Full buyer/receiver/address edit — manager+ so florists don't change by mistake.
+  const staff = await requireStaff({ minRole: "manager" });
   const { id } = await params;
   const { error } = await searchParams;
   const { locale, t } = await getAdminT();
@@ -39,6 +40,9 @@ export default async function AdminOrderEditPage({
         <Link href={`/admin/orders/${order.id}`}>← {t.common.backToList}</Link>
         {" · "}
         <Link href="/admin/orders">{t.orders.title}</Link>
+      </p>
+      <p className="admin-banner-err" style={{ marginBottom: 16 }}>
+        {t.orders.editWarning}
       </p>
       <OrderEditForm
         locale={locale}

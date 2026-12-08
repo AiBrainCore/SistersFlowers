@@ -16,7 +16,7 @@ import {
 } from "@/lib/staff-roles";
 
 type CityFilter = "all" | "danang" | "dalat";
-type ArchiveFilter = "active" | "archived";
+type ArchiveFilter = "active" | "deleted";
 
 function studioStatusLabel(
   status: string,
@@ -73,7 +73,7 @@ export default async function AdminOrdersPage({
 
   const cityFilter = resolveCityFilter(cityRaw, staff.cityScope);
   const archiveFilter: ArchiveFilter =
-    viewRaw === "archived" ? "archived" : "active";
+    viewRaw === "deleted" || viewRaw === "archived" ? "deleted" : "active";
   const canCancel = roleAtLeast(staff.role, "florist");
   const canSwitchCity = staff.cityScope === "both";
 
@@ -85,7 +85,7 @@ export default async function AdminOrdersPage({
   const orders = await prisma.order.findMany({
     where: {
       ...cityWhere,
-      ...(archiveFilter === "archived"
+      ...(archiveFilter === "deleted"
         ? { status: "cancelled" }
         : { status: { not: "cancelled" } }),
     },
@@ -105,7 +105,7 @@ export default async function AdminOrdersPage({
     const city = opts.city ?? cityFilter;
     const view = opts.view ?? archiveFilter;
     if (city !== "all") q.set("city", city);
-    if (view === "archived") q.set("view", "archived");
+    if (view === "deleted") q.set("view", "deleted");
     const s = q.toString();
     return s ? `/admin/orders?${s}` : "/admin/orders";
   }
@@ -126,7 +126,7 @@ export default async function AdminOrdersPage({
 
   const archiveChips: { id: ArchiveFilter; label: string }[] = [
     { id: "active", label: t.orders.viewActive },
-    { id: "archived", label: t.orders.viewArchived },
+    { id: "deleted", label: t.orders.viewDeleted },
   ];
 
   const studioLabels = {
@@ -144,7 +144,7 @@ export default async function AdminOrdersPage({
       ) : null}
 
       <div className="admin-orders-toolbar">
-        <Link href="/admin/studio-orders/new" className="admin-btn">
+        <Link href="/admin/orders/new" className="admin-btn">
           {t.orders.newOrder}
         </Link>
       </div>

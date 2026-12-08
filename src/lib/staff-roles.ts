@@ -24,12 +24,11 @@ export function roleAtLeast(role: StaffRole, min: StaffRole): boolean {
 
 /**
  * Admin nav / route sections and the minimum role that may open them.
- * Owners see everything; florists stay on the day board + orders.
+ * Owners see everything; florists work orders for their city.
  */
 export const STAFF_SECTION_MIN_ROLE: Record<string, StaffRole> = {
   dashboard: "viewer",
   orders: "viewer",
-  studio: "viewer",
   customers: "florist",
   inquiries: "florist",
   products: "manager",
@@ -50,7 +49,7 @@ export const STAFF_SECTION_MIN_ROLE: Record<string, StaffRole> = {
 export function staffSectionForPath(pathname: string): string | null {
   if (pathname === "/admin" || pathname === "/admin/") return "dashboard";
   if (pathname.startsWith("/admin/login")) return null;
-  if (pathname.startsWith("/admin/studio-orders")) return "studio";
+  if (pathname.startsWith("/admin/studio-orders")) return "orders";
   if (pathname.startsWith("/admin/orders")) return "orders";
   if (pathname.startsWith("/admin/customers")) return "customers";
   if (pathname.startsWith("/admin/inquiries")) return "inquiries";

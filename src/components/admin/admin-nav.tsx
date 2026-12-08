@@ -83,7 +83,6 @@ const NAV_GROUPS: NavGroup[] = [
     labelKey: "groupSales",
     items: [
       { href: "/admin/orders", key: "orders", section: "orders" },
-      { href: "/admin/studio-orders", key: "studio", section: "studio" },
       { href: "/admin/customers", key: "customers", section: "customers" },
       { href: "/admin/inquiries", key: "inquiries", section: "inquiries" },
     ],
