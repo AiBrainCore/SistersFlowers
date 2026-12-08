@@ -1,16 +1,20 @@
 import { AdminShell } from "@/app/admin/_shell";
 import { updateInquiryStatusAction } from "@/app/admin/actions";
+import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
+import { inquiryWhereForCityScope } from "@/lib/staff-roles";
 
 export default async function AdminInquiriesPage() {
+  const staff = await requireStaff({ minRole: "florist" });
   const { locale, t } = await getAdminT();
   const inquiries = await prisma.inquiry.findMany({
+    where: inquiryWhereForCityScope(staff.cityScope),
     orderBy: { createdAt: "desc" },
   });
 
   return (
-    <AdminShell title={t.inquiries.title}>
+    <AdminShell title={t.inquiries.title} section="inquiries">
       <div className="admin-card" style={{ padding: 0, overflow: "hidden" }}>
         <table className="admin-table">
           <thead>

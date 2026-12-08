@@ -10,7 +10,7 @@ export default async function AdminCardCalibratePage() {
   const c = t.cards;
 
   return (
-    <AdminShell title={c.calibrateTitle}>
+    <AdminShell title={c.calibrateTitle} section="cards">
       <p style={{ maxWidth: 720, color: "#5c574f", lineHeight: 1.6 }}>
         {c.calibrateIntro}
       </p>

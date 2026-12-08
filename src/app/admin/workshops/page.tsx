@@ -12,7 +12,7 @@ export default async function AdminWorkshopsPage() {
   ]);
 
   return (
-    <AdminShell title={t.workshops.title}>
+    <AdminShell title={t.workshops.title} section="workshops">
       <p style={{ fontSize: 14, opacity: 0.75, maxWidth: 720, marginTop: 0 }}>
         {t.workshops.intro}
       </p>

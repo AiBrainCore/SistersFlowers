@@ -21,7 +21,7 @@ export default async function AdminWorkshopEditPage({
   if (!workshop) notFound();
 
   return (
-    <AdminShell title={t.workshops.editTitle}>
+    <AdminShell title={t.workshops.editTitle} section="workshops">
       <p style={{ marginTop: 0, display: "flex", gap: 12, flexWrap: "wrap" }}>
         <Link href="/admin/workshops">{t.common.backToList}</Link>
         <Link href={`/admin/workshops/${id}/registrations`}>

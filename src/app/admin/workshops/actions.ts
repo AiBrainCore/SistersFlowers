@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
 import { slugify } from "@/lib/products";
 import {
   asLocalized,
@@ -14,7 +14,7 @@ import {
 import { uploadWorkshopFile } from "@/lib/workshops/upload";
 
 async function requireAdmin() {
-  if (!(await isAdminAuthenticated())) redirect("/admin/login");
+  await requireStaff({ minRole: "manager" });
 }
 
 function locFromForm(formData: FormData, prefix: string): LocalizedString {

@@ -2,12 +2,14 @@ import Link from "next/link";
 import { AdminShell } from "@/app/admin/_shell";
 import { confirmShopPaymentAction } from "@/app/admin/payments/actions";
 import { formatVnd } from "@/data/products";
+import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
 import {
   deliveryBookingStatusLabel,
   shopOrderStatusLabel,
 } from "@/lib/payments/order-status-labels";
+import { orderWhereForCityScope } from "@/lib/staff-roles";
 
 type SourceFilter = "all" | "shop" | "studio";
 
@@ -32,20 +34,29 @@ export default async function AdminOrdersPage({
     delivery?: string;
     source?: string;
     saved?: string;
+    denied?: string;
   }>;
 }) {
+  const staff = await requireStaff({ minRole: "viewer" });
   const { locale, t } = await getAdminT();
   const loc = locale === "en" ? "en" : "vi";
-  const { paid, delivery, source: sourceRaw, saved } = await searchParams;
+  const {
+    paid,
+    delivery,
+    source: sourceRaw,
+    saved,
+    denied,
+  } = await searchParams;
 
   const sourceFilter: SourceFilter =
     sourceRaw === "shop" || sourceRaw === "studio" ? sourceRaw : "all";
 
+  const cityWhere = orderWhereForCityScope(staff.cityScope);
   const orders = await prisma.order.findMany({
-    where:
-      sourceFilter === "all"
-        ? undefined
-        : { source: sourceFilter },
+    where: {
+      ...cityWhere,
+      ...(sourceFilter === "all" ? {} : { source: sourceFilter }),
+    },
     include: {
       items: true,
       paymentIntents: { orderBy: { createdAt: "desc" }, take: 1 },
@@ -68,7 +79,10 @@ export default async function AdminOrdersPage({
   ];
 
   return (
-    <AdminShell title={t.orders.title}>
+    <AdminShell title={t.orders.title} section="orders">
+      {denied ? (
+        <p className="admin-banner-err">{t.staff.denied}</p>
+      ) : null}
       <div
         style={{
           display: "flex",

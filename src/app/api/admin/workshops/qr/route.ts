@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import QRCode from "qrcode";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { getStaffSession } from "@/lib/admin-auth";
 import { isLocale, type Locale } from "@/i18n/config";
 import { workshopAbsoluteUrl } from "@/lib/workshops/format";
+import { roleAtLeast } from "@/lib/staff-roles";
 
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
-  if (!(await isAdminAuthenticated())) {
+  const staff = await getStaffSession();
+  if (!staff || !roleAtLeast(staff.role, "manager")) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const { searchParams } = new URL(request.url);

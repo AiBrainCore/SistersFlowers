@@ -14,7 +14,7 @@ export default async function AdminVouchersPage({
   const { locale, t } = await getAdminT();
 
   return (
-    <AdminShell title={t.vouchers.title}>
+    <AdminShell title={t.vouchers.title} section="vouchers">
       {redeemed ? (
         <p style={{ marginBottom: 16, color: "#5c6b52" }}>
           {t.vouchers.redeemedOk}

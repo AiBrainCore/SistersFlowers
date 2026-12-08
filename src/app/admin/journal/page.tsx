@@ -18,7 +18,7 @@ export default async function AdminJournalPage() {
   };
 
   return (
-    <AdminShell title={t.journal.title}>
+    <AdminShell title={t.journal.title} section="journal">
       <p style={{ fontSize: 14, opacity: 0.75, maxWidth: 640, marginTop: 0 }}>
         {t.journal.intro}
       </p>

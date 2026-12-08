@@ -1,17 +1,30 @@
 import Link from "next/link";
 import { AdminShell } from "@/app/admin/_shell";
+import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
 import { listOpsAlerts } from "@/lib/payments/alerts";
+import {
+  inquiryWhereForCityScope,
+  orderWhereForCityScope,
+} from "@/lib/staff-roles";
 
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ denied?: string }>;
+}) {
+  const staff = await requireStaff({ minRole: "viewer" });
+  const { denied } = await searchParams;
   const { locale, t } = await getAdminT();
+  const cityWhere = orderWhereForCityScope(staff.cityScope);
+  const inquiryWhere = inquiryWhereForCityScope(staff.cityScope);
   const [products, orders, customers, inquiries, vouchersOpen, alerts] =
     await Promise.all([
       prisma.product.count(),
-      prisma.order.count(),
+      prisma.order.count({ where: cityWhere }),
       prisma.customer.count(),
-      prisma.inquiry.count(),
+      prisma.inquiry.count({ where: inquiryWhere }),
       prisma.orderItem.count({
         where: { voucherCode: { not: null }, voucherStatus: "issued" },
       }),
@@ -19,7 +32,10 @@ export default async function AdminDashboardPage() {
     ]);
 
   return (
-    <AdminShell title={t.dashboard.title}>
+    <AdminShell title={t.dashboard.title} section="dashboard">
+      {denied ? (
+        <p className="admin-banner-err">{t.staff.denied}</p>
+      ) : null}
       {alerts.length > 0 ? (
         <div
           className="admin-card"

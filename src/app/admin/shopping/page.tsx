@@ -67,7 +67,7 @@ export default async function AdminShoppingPage({
   const issuePreview = feedVi.issues.slice(0, 40);
 
   return (
-    <AdminShell title={t.shopping.title}>
+    <AdminShell title={t.shopping.title} section="shopping">
       {saved ? (
         <p style={{ marginBottom: 16, color: "#5c6b52" }}>{t.common.saved}</p>
       ) : null}

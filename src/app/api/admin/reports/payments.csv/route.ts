@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { getStaffSession } from "@/lib/admin-auth";
 import {
   buildPaymentsReport,
   paymentsReportToCsv,
 } from "@/lib/payments/reporting";
+import { roleAtLeast } from "@/lib/staff-roles";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  if (!(await isAdminAuthenticated())) {
+  const staff = await getStaffSession();
+  if (!staff || !roleAtLeast(staff.role, "manager")) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const url = new URL(req.url);

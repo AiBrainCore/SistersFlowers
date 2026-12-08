@@ -5,8 +5,10 @@ import {
   markStudioPaymentAction,
 } from "@/app/admin/actions";
 import { formatVnd } from "@/data/products";
+import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
+import { orderWhereForCityScope } from "@/lib/staff-roles";
 import {
   remainAmount,
   STUDIO_NEXT,
@@ -62,6 +64,7 @@ export default async function AdminStudioOrdersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const staff = await requireStaff({ minRole: "viewer" });
   const { locale, t } = await getAdminT();
   const loc = locale === "en" ? "en" : "vi";
   const raw = await searchParams;
@@ -92,6 +95,7 @@ export default async function AdminStudioOrdersPage({
   const orders = await prisma.order.findMany({
     where: {
       source: "studio",
+      ...orderWhereForCityScope(staff.cityScope),
       ...(dayFilter ? { deliveryDate: dayFilter } : {}),
       ...(statusFilter ? { status: statusFilter } : {}),
     },
@@ -127,7 +131,7 @@ export default async function AdminStudioOrdersPage({
   }
 
   return (
-    <AdminShell title={t.studio.title}>
+    <AdminShell title={t.studio.title} section="studio">
       <p style={{ maxWidth: 640, opacity: 0.8, marginTop: 0 }}>{t.studio.intro}</p>
 
       <div className="admin-studio-toolbar">

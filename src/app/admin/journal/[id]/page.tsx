@@ -17,7 +17,7 @@ export default async function EditJournalPostPage({
   if (!post) notFound();
 
   return (
-    <AdminShell title={t.journal.editTitle}>
+    <AdminShell title={t.journal.editTitle} section="journal">
       <JournalForm post={post} t={t} />
     </AdminShell>
   );

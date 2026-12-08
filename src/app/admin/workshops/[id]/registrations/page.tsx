@@ -22,7 +22,7 @@ export default async function AdminWorkshopRegistrationsPage({
   if (!workshop) notFound();
 
   return (
-    <AdminShell title={`${t.workshops.registrations} · ${pickLocalized(workshop.title, locale)}`}>
+    <AdminShell title={`${t.workshops.registrations} · ${pickLocalized(workshop.title, locale)}`} section="workshops">
       <p style={{ marginTop: 0 }}>
         <Link href={`/admin/workshops/${id}`}>{t.common.backToList}</Link>
       </p>

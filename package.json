@@ -8,7 +8,7 @@
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/features/shop-bot/*.test.ts src/lib/payments/*.test.ts src/lib/checkout-test-product.test.ts src/lib/cards/*.test.ts src/lib/product-votes.test.ts src/lib/seo-product-meta.test.ts src/lib/html-lang.test.ts",
+    "test": "tsx --test src/features/shop-bot/*.test.ts src/lib/payments/*.test.ts src/lib/checkout-test-product.test.ts src/lib/cards/*.test.ts src/lib/product-votes.test.ts src/lib/seo-product-meta.test.ts src/lib/html-lang.test.ts src/lib/staff-roles.test.ts",
     "cards:export-canva-sample": "node --import tsx scripts/export-canva-two-pass.mjs",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
@@ -23,6 +23,7 @@
     "catalog:translate-five": "node scripts/translate-catalog-five-locales.mjs",
     "catalog:apply-locales": "node scripts/apply-product-locale-json.mjs",
     "orders:wipe-test": "node scripts/wipe-test-orders.mjs",
+    "staff:ensure-owner": "node scripts/ensure-staff-owner.mjs",
     "journal:seed-v3": "node scripts/seed-journal-v3.mjs",
     "journal:seed-rocks": "node scripts/seed-journal-rocks.mjs",
     "payments:storefront-defaults": "node scripts/apply-storefront-payments.mjs"

@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
 import { OrderEditForm } from "@/components/admin/order-edit-form";
+import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
+import { orderMatchesCityScope } from "@/lib/staff-roles";
 
 export const dynamic = "force-dynamic";
 
@@ -14,18 +16,25 @@ export default async function AdminOrderEditPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string }>;
 }) {
+  const staff = await requireStaff({ minRole: "florist" });
   const { id } = await params;
   const { error } = await searchParams;
   const { locale, t } = await getAdminT();
 
   const order = await prisma.order.findUnique({
     where: { id },
-    include: { items: { orderBy: { id: "asc" } } },
+    include: {
+      items: { orderBy: { id: "asc" } },
+      branch: { include: { city: true } },
+    },
   });
   if (!order) notFound();
+  if (!orderMatchesCityScope(staff.cityScope, order)) {
+    redirect("/admin/orders?denied=city");
+  }
 
   return (
-    <AdminShell title={`${t.common.edit} · ${order.saleCode || order.reference}`}>
+    <AdminShell title={`${t.common.edit} · ${order.saleCode || order.reference}`} section="orders">
       <p style={{ marginBottom: 16 }}>
         <Link href={`/admin/orders/${order.id}`}>← {t.common.backToList}</Link>
         {" · "}

@@ -119,7 +119,7 @@ export default async function AdminProductsPage({
     .replace("{total}", String(products.length));
 
   return (
-    <AdminShell title={t.products.title}>
+    <AdminShell title={t.products.title} section="products">
       <Suspense fallback={null}>
         <AdminScrollToProduct />
       </Suspense>
