@@ -122,7 +122,7 @@ export async function listPublicArchiveWorkshops() {
     orderBy: [{ publishedAt: "desc" }, { sortOrder: "asc" }],
     include: {
       partners: { orderBy: { sortOrder: "asc" }, take: 3 },
-      sessions: { orderBy: { sessionDate: "desc" }, take: 2 },
+      sessions: { orderBy: { sessionDate: "desc" } },
     },
   });
 }

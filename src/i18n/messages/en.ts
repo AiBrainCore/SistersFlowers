@@ -544,7 +544,17 @@ export const en = {
     upcoming: "Upcoming",
     archive: "Past workshops",
     emptyUpcoming: "New workshops will appear here when published.",
+    emptyUpcomingHint:
+      "Browse past afternoons below, or check the calendar for dates we have already hosted.",
+    archiveFeaturedHint:
+      "While the next date is being planned, revisit recent workshops from our studios.",
     emptyArchive: "Past workshops will be collected here.",
+    calendarTitle: "Workshop calendar",
+    calendarLegendPast: "Past workshop",
+    calendarLegendUpcoming: "Upcoming workshop",
+    calendarLegendToday: "Today",
+    calendarPrev: "Previous month",
+    calendarNext: "Next month",
     viewEvent: "View event",
     register: "Register",
     registrationClosed: "Registration closed",

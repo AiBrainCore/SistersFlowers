@@ -542,7 +542,17 @@ export const ko = {
     upcoming: "예정",
     archive: "지난 워크숍",
     emptyUpcoming: "새 워크숍이 공개되면 여기에 표시됩니다.",
+    emptyUpcomingHint:
+      "아래에서 지난 워크숍을 보거나 캘린더에서 진행했던 날짜를 확인하세요.",
+    archiveFeaturedHint:
+      "다음 일정이 준비되는 동안, 최근 스튜디오 워크숍을 다시 살펴보세요.",
     emptyArchive: "지난 워크숍이 여기에 모입니다.",
+    calendarTitle: "워크숍 캘린더",
+    calendarLegendPast: "지난 워크숍",
+    calendarLegendUpcoming: "예정 워크숍",
+    calendarLegendToday: "오늘",
+    calendarPrev: "이전 달",
+    calendarNext: "다음 달",
     viewEvent: "행사 보기",
     register: "등록",
     registrationClosed: "등록 마감",
