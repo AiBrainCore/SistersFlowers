@@ -229,6 +229,7 @@ export async function confirmShopPaymentAction(formData: FormData) {
         citySlug,
         fulfillment: order.fulfillment,
         advancedTo,
+        locale: order.locale,
       }).catch((error) =>
         console.error("[payments] studio paid mail", error),
       );
@@ -238,7 +239,7 @@ export async function confirmShopPaymentAction(formData: FormData) {
         await notifyOrderStatusEmail({
           orderId: order.id,
           reference: order.reference,
-          locale: order.locale === "en" ? "en" : "vi",
+          locale: order.locale,
           status: "payment_accepted",
           customerName: order.customerName,
           email: order.email,

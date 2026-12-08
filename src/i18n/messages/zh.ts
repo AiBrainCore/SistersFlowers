@@ -183,6 +183,10 @@ export const zh = {
   shop: {
     kicker: "工作室商店",
     title: "每一刻都有合适的花。",
+    seoTitle: "岘港与大叻花店 | 手工花束 | Sisters Flowers",
+    seoDescription:
+      "浏览 Sisters Flowers 手工花束。岘港与大叻鲜花配送或到店自取——生日、浪漫、婚礼与礼品。",
+    productSeoTitleSuffix: "岘港与大叻鲜花配送 | Sisters Flowers",
     intro:
       "来自我们 {city} 工作室的手工花束——混搭、玫瑰、花园与丝带款式。",
     search: "搜索",
@@ -334,6 +338,9 @@ export const zh = {
   custom: {
     kicker: "花束定制器",
     title: "组合您的花束。",
+    seoTitle: "岘港与大叻定制花束 | Sisters Flowers",
+    seoDescription:
+      "在 Sisters Flowers 定制花束——尺寸、色调、包装与丝带。岘港与大叻配送或到店自取。",
     intro:
       "选择尺寸、色彩氛围、包装与丝带。花艺师会从当日花材中挑选枝茎。可选礼品与高级升级价格清晰标示。",
   },
@@ -417,12 +424,18 @@ export const zh = {
   weddings: {
     kicker: "婚礼与活动",
     title: "如田野般自然的桌花。",
+    seoTitle: "岘港与大叻婚礼花艺 | 仪式与桌花 | Sisters Flowers",
+    seoDescription:
+      "岘港与大叻婚礼与活动花艺——仪式、晚宴与迎宾花，由 Sisters Flowers 亲手完成。",
     intro:
       "仪式、晚宴、迎宾花艺。我们按 {city} 的光线设计——花瓣亲手完成，绝不像进口货。",
   },
   hotels: {
     kicker: "酒店配送",
     title: "一束花，等在门后。",
+    seoTitle: "岘港与大叻酒店送花 | Sisters Flowers",
+    seoDescription:
+      "送花到岘港与大叻酒店——前台交接、配送前照片，海外下单可用 WhatsApp。",
     intro:
       "为即将抵达 {city} 或已在房内的客人准备。请提供酒店名称、房间或预订姓名，以及收件人电话——需要时我们会与前台协调。",
     pointPhoto: "多数酒店订单在配送前发送完成包装的照片。",
@@ -432,6 +445,9 @@ export const zh = {
   delivery: {
     kicker: "按距离计价配送",
     title: "选择区域，查看费用。",
+    seoTitle: "岘港与大叻鲜花配送 | 费用与时段 | Sisters Flowers",
+    seoDescription:
+      "岘港与大叻鲜花配送——按区域查看费用、可选当日时段，花束离开工作室前发送照片确认。",
     intro:
       "选择收件人附近的 {city} 区域——我们从工作室估算。花材与产能允许时提供当日时段；确切时间通过 Zalo（海外用 WhatsApp）确认。",
     calculatorKicker: "配送区域",
@@ -466,6 +482,9 @@ export const zh = {
   about: {
     kicker: "关于 Sisters",
     title: "来自花城，带着心意。",
+    seoTitle: "关于 Sisters Flowers | 岘港与大叻花艺工作室",
+    seoDescription:
+      "Sisters Flowers 是越南岘港与大叻的手工花艺工作室——新鲜花束、礼品与配送，由本地花艺师完成。",
     p1: "越南的花文化源远流长——清凉的清晨、雾中的温室、海边的庆典，以及离开我们双手时仍在饮水的花束。",
     p2: "Sisters Flowers 由此而生——一家本地花艺工作室，一双手、一把刀、丝带，以及当日采收。不是库存照片：而是按顾客从工作室已知晓的方式准备鲜花。",
     p3: "我们为生日、浪漫、庆祝、婚礼与酒店抵达精心制作花束与贴心礼品。每笔订单都在 {city} 用心完成，再送上门。",
@@ -490,6 +509,9 @@ export const zh = {
   journal: {
     kicker: "手记",
     title: "技巧、故事与工作室笔记。",
+    seoTitle: "花艺手记 | 技巧与工作室笔记 | Sisters Flowers 岘港与大叻",
+    seoDescription:
+      "鲜花养护技巧、配送笔记与 Sisters Flowers 岘港、大叻工作室故事。",
     intro:
       "实用护花技巧、城市配送说明、合作伙伴关系，以及 Sisters Flowers 在岘港与大叻的静静消息。",
     empty: "新文章即将到来。",
@@ -505,6 +527,9 @@ export const zh = {
   workshops: {
     kicker: "工作坊",
     title: "Sisters Flowers 花艺工作坊",
+    seoTitle: "岘港与大叻花艺工作坊 | Sisters Flowers",
+    seoDescription:
+      "参加 Sisters Flowers 岘港与大叻花艺工作坊——与本地花艺师一起动手做花束。",
     intro:
       "在我们的岘港与大叻店铺——以及精选合作场地——亲手体验花艺工作坊。装饰、与花艺师学习，并把作品带回家。",
     upcoming: "即将开始",
@@ -627,6 +652,9 @@ export const zh = {
   contact: {
     kicker: "联系",
     title: "与工作室聊聊。",
+    seoTitle: "联系 Sisters Flowers | 岘港与大叻工作室",
+    seoDescription:
+      "联系 Sisters Flowers 岘港与大叻——越南客人用 Zalo，海外用 WhatsApp，以及电话、Facebook 与 TikTok。",
     intro:
       "Sisters Flowers 在岘港与大叻有两家工作室——致电或通过 Zalo 聊天（越南客人首选），海外用 WhatsApp，或在 Facebook 与 TikTok 关注我们。欢迎使用越南语与英语。",
     phonesLabel: "电话",

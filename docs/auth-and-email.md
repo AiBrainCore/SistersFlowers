@@ -59,7 +59,9 @@ MAIL_FROM=…@sistersflowers.vn
 MAIL_FROM_INFO=…@sistersflowers.vn
 MAIL_FROM_ORDERS=…@sistersflowers.vn
 MAIL_STUDIO_INBOX=…@sistersflowers.vn
-MAIL_PREVIEW_TO=felsendorff@gmail.com,butchi0603@gmail.com,dinhlamhung50@gmail.com
+MAIL_PREVIEW_TO=orders@sistersflowers.vn
+# Opt-in BCC of outbound mail to MAIL_PREVIEW_TO (default off):
+# MAIL_BCC_OWNERS=1
 MAIL_PUBLIC_SITE_URL=https://sistersflowers.vn
 ```
 

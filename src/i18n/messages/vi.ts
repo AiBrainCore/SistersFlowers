@@ -186,6 +186,10 @@ export const vi = {
   shop: {
     kicker: "Cửa hàng studio",
     title: "Hoa cho mọi khoảnh khắc.",
+    seoTitle: "Shop hoa Đà Nẵng & Đà Lạt | Bó hoa thủ công | Sisters Flowers",
+    seoDescription:
+      "Xem bó hoa thủ công tại Sisters Flowers. Điện hoa và nhận tại studio Đà Nẵng, Đà Lạt — sinh nhật, lãng mạn, cưới hỏi và quà tặng.",
+    productSeoTitleSuffix: "Điện hoa Đà Nẵng & Đà Lạt | Sisters Flowers",
     intro:
       "Bó hoa thủ công từ studio {city} — mix, hồng, garden và nơ.",
     search: "Tìm",
@@ -338,6 +342,9 @@ export const vi = {
   custom: {
     kicker: "Tạo bó hoa",
     title: "Tạo bó hoa theo ý.",
+    seoTitle: "Bó hoa theo ý Đà Nẵng & Đà Lạt | Custom bouquet | Sisters Flowers",
+    seoDescription:
+      "Thiết kế bó hoa theo ý tại Sisters Flowers — cỡ, màu, giấy gói và nơ. Giao tận nơi hoặc nhận tại studio Đà Nẵng và Đà Lạt.",
     intro:
       "Chọn cỡ, tone màu, giấy gói và nơ. Florist chọn hoa theo ngày. Quà kèm và nâng cấp premium có giá rõ ràng.",
   },
@@ -423,12 +430,18 @@ export const vi = {
   weddings: {
     kicker: "Cưới hỏi & sự kiện",
     title: "Những bàn tiệc vẫn như một thửa ruộng hoa.",
+    seoTitle: "Hoa cưới Đà Nẵng & Đà Lạt | Lễ & bàn tiệc | Sisters Flowers",
+    seoDescription:
+      "Hoa cưới và sự kiện tại Đà Nẵng, Đà Lạt — lễ, tiệc và hoa chào được hoàn thiện bằng tay tại Sisters Flowers.",
     intro:
       "Lễ, tiệc, hoa chào. Chúng tôi làm cho ánh sáng {city} — cánh hoa hoàn thiện bằng tay, không trông như hàng nhập.",
   },
   hotels: {
     kicker: "Giao hoa khách sạn",
     title: "Một bó hoa đợi sau cánh cửa.",
+    seoTitle: "Giao hoa khách sạn Đà Nẵng & Đà Lạt | Sisters Flowers",
+    seoDescription:
+      "Gửi hoa đến khách sạn Đà Nẵng và Đà Lạt — giao qua lễ tân, ảnh trước khi giao, thuận tiện cho khách đặt từ nước ngoài qua WhatsApp.",
     intro:
       "Cho khách vừa tới {city}, hoặc đã ở trong phòng. Ghi tên khách sạn, số phòng hoặc tên đặt phòng, và SĐT người nhận — chúng tôi phối hợp lễ tân khi cần.",
     pointPhoto: "Ảnh bó hoàn thiện trước khi giao cho hầu hết đơn khách sạn.",
@@ -438,6 +451,9 @@ export const vi = {
   delivery: {
     kicker: "Giao hoa theo khoảng cách",
     title: "Chọn khu vực. Thấy phí ngay.",
+    seoTitle: "Điện hoa Đà Nẵng & Đà Lạt | Phí giao & khung giờ | Sisters Flowers",
+    seoDescription:
+      "Điện hoa Đà Nẵng và Đà Lạt — xem phí theo khu, khung giờ trong ngày khi còn chỗ, và ảnh xác nhận trước khi bó hoa rời studio.",
     intro:
       "Chọn khu {city} gần người nhận — chúng tôi ước tính từ studio. Giao trong ngày khi hoa và sức chứa cho phép; giờ cụ thể xác nhận trên Zalo (hoặc WhatsApp cho khách nước ngoài).",
     calculatorKicker: "Khu vực giao",
@@ -473,6 +489,9 @@ export const vi = {
   about: {
     kicker: "Về Sisters",
     title: "Từ thành phố ngàn hoa, bằng cảm xúc.",
+    seoTitle: "Về Sisters Flowers | Studio hoa Đà Nẵng & Đà Lạt",
+    seoDescription:
+      "Sisters Flowers là studio hoa thủ công tại Đà Nẵng và Đà Lạt — bó hoa tươi, quà tặng và điện hoa do florist địa phương hoàn thiện.",
     p1: "Văn hóa hoa Việt Nam rất sâu — buổi sớm se lạnh, nhà kính trong sương, lễ hội ven biển, và những bó hoa vẫn còn uống nước khi rời tay chúng tôi.",
     p2: "Sisters Flowers bắt đầu từ đó — một studio hoa địa phương với hai bàn tay, dao, nơ và hoa của ngày. Không phải ảnh catalogue: hoa được chuẩn bị như khách đã biết từ studio.",
     p3: "Chúng tôi làm bó hoa và món quà ý nghĩa cho sinh nhật, lãng mạn, lễ hội, cưới hỏi và khách sạn. Mỗi đơn hàng được hoàn thiện tại {city} trước khi đến tay người nhận.",
@@ -498,6 +517,9 @@ export const vi = {
   journal: {
     kicker: "Nhật ký",
     title: "Mẹo, câu chuyện & ghi chú từ studio.",
+    seoTitle: "Nhật ký hoa | Mẹo & ghi chú studio | Sisters Flowers Đà Nẵng & Đà Lạt",
+    seoDescription:
+      "Mẹo chăm sóc hoa, ghi chú giao hàng và câu chuyện studio từ Sisters Flowers tại Đà Nẵng và Đà Lạt.",
     intro:
       "Chăm sóc hoa, giao hàng theo thành phố, hợp tác và tin ngắn từ Sisters Flowers tại Đà Nẵng và Đà Lạt.",
     empty: "Bài viết mới sẽ sớm có mặt.",
@@ -513,6 +535,9 @@ export const vi = {
   workshops: {
     kicker: "Workshop",
     title: "Workshop hoa tại Sisters Flowers",
+    seoTitle: "Workshop hoa Đà Nẵng & Đà Lạt | Sisters Flowers",
+    seoDescription:
+      "Tham gia workshop hoa tại Sisters Flowers Đà Nẵng và Đà Lạt — lớp bó hoa thực hành cùng florist địa phương.",
     intro:
       "Workshop hoa thực hành tại tiệm Đà Nẵng và Đà Lạt — và một số địa điểm đối tác. Trang trí, học cùng florist, mang sản phẩm về nhà.",
     upcoming: "Sắp diễn ra",
@@ -638,6 +663,9 @@ export const vi = {
   contact: {
     kicker: "Liên hệ",
     title: "Nhắn studio.",
+    seoTitle: "Liên hệ Sisters Flowers | Studio Đà Nẵng & Đà Lạt",
+    seoDescription:
+      "Liên hệ Sisters Flowers Đà Nẵng và Đà Lạt — Zalo cho khách Việt, WhatsApp cho khách nước ngoài, điện thoại, Facebook và TikTok.",
     intro:
       "Hai studio Sisters Flowers tại Đà Nẵng và Đà Lạt — gọi điện hoặc nhắn Zalo (chính cho khách Việt), WhatsApp cho khách nước ngoài, hoặc theo dõi Facebook và TikTok. Tiếng Việt và English đều được chào đón.",
     phonesLabel: "Điện thoại",

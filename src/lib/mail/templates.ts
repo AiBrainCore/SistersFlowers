@@ -5,7 +5,7 @@ import {
   formatVnd,
   inquiryCopy,
   inquiryStudioCopy,
-  MAIL_STAFF_LOCALE,
+  mailStaffLocaleForCustomer,
   orderCustomerCopy,
   orderStatusCopy,
   orderStudioCopy,
@@ -173,8 +173,8 @@ export function buildOrderCustomerEmail(payload: OrderMailPayload) {
 export function buildOrderStudioEmail(
   payload: OrderMailPayload & { orderId?: string },
 ) {
-  const c = orderStudioCopy();
-  const staffLocale = MAIL_STAFF_LOCALE;
+  const staffLocale = mailStaffLocaleForCustomer(payload.locale);
+  const c = orderStudioCopy(staffLocale);
   const studio = studioContactForCity(payload.citySlug);
   const city = cityLabel(payload.citySlug, staffLocale) || "—";
   const when =
@@ -356,7 +356,7 @@ export function buildOrderStatusEmail(input: {
   };
 }
 
-/** Studio: money confirmed — start making the bouquet (always VI). */
+/** Studio: money confirmed — start making the bouquet (VI if guest was vi, else EN). */
 export function buildStudioPaymentConfirmedEmail(input: {
   orderId: string;
   reference: string;
@@ -366,9 +366,10 @@ export function buildStudioPaymentConfirmedEmail(input: {
   citySlug?: string | null;
   fulfillment?: string | null;
   advancedTo?: string | null;
+  locale?: string | null;
 }) {
-  const c = studioPaymentCopy();
-  const staffLocale = MAIL_STAFF_LOCALE;
+  const staffLocale = mailStaffLocaleForCustomer(input.locale);
+  const c = studioPaymentCopy(staffLocale);
   const city = cityLabel(input.citySlug, staffLocale) || "—";
   const next =
     input.fulfillment === "pickup" ? c.nextPickup : c.nextDelivery;
@@ -403,8 +404,8 @@ export function buildStudioPaymentConfirmedEmail(input: {
 }
 
 export function buildInquiryStudioEmail(payload: InquiryMailPayload) {
-  const c = inquiryStudioCopy();
-  const staffLocale = MAIL_STAFF_LOCALE;
+  const staffLocale = mailStaffLocaleForCustomer(payload.locale);
+  const c = inquiryStudioCopy(staffLocale);
   const city = cityLabel(payload.citySlug, staffLocale) || "—";
   const rows: Array<[string, string]> = [
     [

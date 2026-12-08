@@ -70,7 +70,7 @@ export function mailSocialLinks(citySlug?: string | null) {
       href:
         process.env.MAIL_SOCIAL_TIKTOK?.trim() ||
         studio?.socials.tiktok ||
-        "https://www.tiktok.com/@sisterflowerdanang",
+        "https://www.tiktok.com/@sistersflower.danang",
       cid: "sf-social-tiktok",
       path: "/brand/social/tiktok.png",
     },
