@@ -10,6 +10,7 @@ import { buildPageMetadata, siteUrl, workshopEventJsonLd } from "@/lib/seo";
 import {
   assertPublicWorkshop,
   getWorkshopBySlug,
+  markChronologicallyPastWorkshops,
   sessionAvailability,
 } from "@/lib/workshops/db";
 import {
@@ -19,7 +20,10 @@ import {
   timeLabel,
   workshopAbsoluteUrl,
 } from "@/lib/workshops/format";
-import { pickLocalized } from "@/lib/workshops/types";
+import {
+  isWorkshopChronologicallyPast,
+  pickLocalized,
+} from "@/lib/workshops/types";
 
 export const dynamic = "force-dynamic";
 
@@ -69,6 +73,8 @@ export default async function WorkshopDetailPage({
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
 
+  await markChronologicallyPastWorkshops();
+
   const found = await getWorkshopBySlug(slug);
   if (!found) notFound();
 
@@ -85,6 +91,7 @@ export default async function WorkshopDetailPage({
   // For QR testing before publish: draft still resolves so printed URL works once published;
   // while draft, show a soft "coming soon" only if someone hits the exact QR early.
   const isDraft = w.status === "draft" || w.status === "hidden";
+  const chronologicallyPast = isWorkshopChronologicallyPast(w.sessions);
 
   const { dictionary: t } = await getStorefrontDictionary(locale);
   const accent = w.accentColor || "#C24712";
@@ -101,7 +108,7 @@ export default async function WorkshopDetailPage({
   const certificatePdf = certificateMedia.find((m: { url: string }) =>
     /\.pdf$/i.test(m.url),
   );
-  const canRegister = w.status === "open";
+  const canRegister = w.status === "open" && !chronologicallyPast;
 
   const sessionOpts: Array<{
     id: string;
@@ -178,7 +185,8 @@ export default async function WorkshopDetailPage({
         startDate: `${primarySession.sessionDate.toISOString().slice(0, 10)}T${
           primarySession.startTime?.trim() || "14:00"
         }:00+07:00`,
-        status: w.status,
+        status:
+          chronologicallyPast && w.status === "open" ? "past" : w.status,
         venueName: w.venueName || "Sisters Flowers",
         venueAddress: w.venueAddress || "",
         citySlug: w.citySlug || "danang",

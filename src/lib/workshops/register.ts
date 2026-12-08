@@ -2,9 +2,15 @@ import { prisma } from "@/lib/db";
 import { createPaymentIntentForOrder } from "@/lib/payments/intents";
 import {
   expireStaleHolds,
+  markChronologicallyPastWorkshops,
   sessionSeatsUsed,
 } from "@/lib/workshops/db";
-import { HOLD_MINUTES, pickLocalized, seatsFor } from "@/lib/workshops/types";
+import {
+  HOLD_MINUTES,
+  isSessionChronologicallyPast,
+  pickLocalized,
+  seatsFor,
+} from "@/lib/workshops/types";
 
 function makeReference() {
   const stamp = new Date()
@@ -42,6 +48,8 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
   }
   const trees = Math.max(1, Math.floor(input.trees));
 
+  await markChronologicallyPastWorkshops();
+
   const workshop = await prisma.workshop.findUnique({
     where: { id: input.workshopId },
   });
@@ -54,6 +62,9 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
   });
   if (!session) {
     return { ok: false as const, error: "session_not_found" };
+  }
+  if (isSessionChronologicallyPast(session.sessionDate)) {
+    return { ok: false as const, error: "registration_closed" };
   }
 
   const pkg = await prisma.workshopPackage.findFirst({

@@ -3,8 +3,35 @@ import {
   ARCHIVE_WORKSHOP_STATUSES,
   isPublicWorkshopStatus,
   UPCOMING_WORKSHOP_STATUSES,
+  vietnamTodaySessionCutoff,
   type WorkshopStatus,
 } from "@/lib/workshops/types";
+
+/**
+ * Persist status=past for open/sold_out/closed workshops whose last session
+ * day is already before today (Asia/Ho_Chi_Minh). Safe to call on public reads.
+ */
+export async function markChronologicallyPastWorkshops() {
+  const cutoff = vietnamTodaySessionCutoff();
+  const candidates = await prisma.workshop.findMany({
+    where: {
+      status: { in: [...UPCOMING_WORKSHOP_STATUSES] },
+      sessions: { some: {} },
+      NOT: {
+        sessions: {
+          some: { sessionDate: { gte: cutoff } },
+        },
+      },
+    },
+    select: { id: true },
+  });
+  if (!candidates.length) return 0;
+  const result = await prisma.workshop.updateMany({
+    where: { id: { in: candidates.map((row) => row.id) } },
+    data: { status: "past" },
+  });
+  return result.count;
+}
 
 const workshopInclude = {
   partners: { orderBy: { sortOrder: "asc" as const } },
@@ -59,12 +86,25 @@ export async function getWorkshopBySlug(slug: string) {
 }
 
 export async function listPublicUpcomingWorkshops() {
-  return prisma.workshop.findMany({
-    where: { status: { in: [...UPCOMING_WORKSHOP_STATUSES] } },
+  await markChronologicallyPastWorkshops();
+  const cutoff = vietnamTodaySessionCutoff();
+  const rows = await prisma.workshop.findMany({
+    where: {
+      status: { in: [...UPCOMING_WORKSHOP_STATUSES] },
+      OR: [
+        // Still has a session today or later
+        { sessions: { some: { sessionDate: { gte: cutoff } } } },
+        // No sessions yet — keep in upcoming until staff archive
+        { sessions: { none: {} } },
+      ],
+    },
     orderBy: [{ sortOrder: "asc" }, { publishedAt: "desc" }],
     include: {
       partners: { orderBy: { sortOrder: "asc" }, take: 3 },
-      sessions: { orderBy: { sessionDate: "asc" } },
+      sessions: {
+        where: { sessionDate: { gte: cutoff } },
+        orderBy: { sessionDate: "asc" },
+      },
       packages: {
         where: { active: true, priceConfirmed: true, priceVnd: { not: null } },
         orderBy: { sortOrder: "asc" },
@@ -72,9 +112,11 @@ export async function listPublicUpcomingWorkshops() {
       },
     },
   });
+  return rows;
 }
 
 export async function listPublicArchiveWorkshops() {
+  await markChronologicallyPastWorkshops();
   return prisma.workshop.findMany({
     where: { status: { in: [...ARCHIVE_WORKSHOP_STATUSES] } },
     orderBy: [{ publishedAt: "desc" }, { sortOrder: "asc" }],
