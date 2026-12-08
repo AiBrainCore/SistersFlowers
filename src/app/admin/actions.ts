@@ -1241,7 +1241,11 @@ export async function advanceStudioOrderAction(formData: FormData) {
   await prisma.$transaction([
     prisma.order.update({
       where: { id },
-      data: { status: next, version: { increment: 1 } },
+      data: {
+        status: next,
+        version: { increment: 1 },
+        ...(order.acknowledgedAt ? {} : { acknowledgedAt: new Date() }),
+      },
     }),
     prisma.orderStatusHistory.create({
       data: {
@@ -1379,7 +1383,13 @@ export async function setStudioOrderStatusAction(formData: FormData) {
     await prisma.$transaction([
       prisma.order.update({
         where: { id },
-        data: { status, version: { increment: 1 } },
+        data: {
+          status,
+          version: { increment: 1 },
+          ...(order.acknowledgedAt
+            ? {}
+            : { acknowledgedAt: new Date() }),
+        },
       }),
       prisma.orderStatusHistory.create({
         data: {
@@ -1403,6 +1413,61 @@ export async function setStudioOrderStatusAction(formData: FormData) {
 
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);
+  redirect(`/admin/orders/${id}?saved=1`);
+}
+
+/**
+ * Accept a New order → leaves New queue; first progress step becomes Waiting.
+ * Sets acknowledgedAt without advancing production status.
+ */
+export async function acceptOrderAction(formData: FormData) {
+  const staff = await requireAdmin("florist");
+  const id = String(formData.get("id") || "").trim();
+  const returnTo = String(formData.get("returnTo") || "").trim();
+  if (!id) redirect("/admin/orders");
+
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { branch: { include: { city: true } } },
+  });
+  if (!order || !orderMatchesCityScope(staff.cityScope, order)) {
+    redirect("/admin/orders?denied=city");
+  }
+  if (order.status === "cancelled") {
+    redirect("/admin/orders");
+  }
+
+  if (!order.acknowledgedAt) {
+    await prisma.$transaction([
+      prisma.order.update({
+        where: { id },
+        data: { acknowledgedAt: new Date(), version: { increment: 1 } },
+      }),
+      prisma.orderStatusHistory.create({
+        data: {
+          orderId: id,
+          fromStatus: order.status,
+          toStatus: order.status,
+          note: "Accepted — waiting / in queue",
+          actor: staffActor(staff),
+        },
+      }),
+    ]);
+    await writeStaffAudit({
+      staff,
+      action: "order.accept",
+      entityType: "order",
+      entityId: id,
+      summary: `Accepted ${order.saleCode || order.reference} (New → Waiting)`,
+      meta: { saleCode: order.saleCode, reference: order.reference },
+    });
+  }
+
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${id}`);
+  if (returnTo.startsWith("/admin/orders")) {
+    redirect(returnTo.includes("?") ? `${returnTo}&saved=1` : `${returnTo}?saved=1`);
+  }
   redirect(`/admin/orders/${id}?saved=1`);
 }
 
