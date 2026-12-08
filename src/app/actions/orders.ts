@@ -184,13 +184,23 @@ export async function submitOrderAction(
   const primaryBranch = payload.citySlug
     ? await prisma.branch.findFirst({
         where: { city: { slug: payload.citySlug }, isPrimary: true },
-        select: { id: true },
+        select: { id: true, slug: true },
       })
     : null;
+
+  // Same city/day sequence as studio (DN/DL-YYMMDD-NNN) so channels share one counter.
+  let saleCode: string | null = null;
+  if (payload.citySlug || primaryBranch?.slug) {
+    const { allocateSaleCode } = await import("@/lib/studio-orders");
+    saleCode = await allocateSaleCode(
+      payload.citySlug || primaryBranch?.slug || "sf",
+    );
+  }
 
   const order = await prisma.order.create({
     data: {
       reference,
+      saleCode: saleCode || undefined,
       locale: payload.locale,
       customerName: payload.customerName.trim(),
       phone: payload.phone.trim(),

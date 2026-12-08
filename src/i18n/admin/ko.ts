@@ -488,6 +488,8 @@ export const ko = {
     sourceStudio: "스튜디오",
     dayBoard: "일일 보드",
     newStudio: "새 스튜디오 주문",
+    newOrder: "새 주문",
+    cityAll: "전체 도시",
     checklist: "이행 체크리스트",
     checklistOverride: "오버라이드 메모(권한 있음)",
     checklistRequired: "이 상태 전에 체크리스트를 완료하거나 승인된 오버라이드를 추가하세요.",

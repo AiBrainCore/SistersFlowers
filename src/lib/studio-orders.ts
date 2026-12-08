@@ -38,9 +38,10 @@ export function remainAmount(input: {
   return input.deliveryTotal;
 }
 
-function salePrefix(branchSlug: string) {
-  if (branchSlug.includes("danang")) return "DN";
-  if (branchSlug.includes("dalat")) return "DL";
+function salePrefix(cityOrBranch: string) {
+  const key = cityOrBranch.toLowerCase();
+  if (key.includes("danang") || key === "dn") return "DN";
+  if (key.includes("dalat") || key === "dl") return "DL";
   return "SF";
 }
 
@@ -51,26 +52,36 @@ function yymmdd(d = new Date()) {
   return `${y}${m}${day}`;
 }
 
-/** DN-260412-017 style sale codes, unique per day+branch prefix. */
-export async function allocateSaleCode(branchSlug: string) {
-  const prefix = `${salePrefix(branchSlug)}-${yymmdd()}`;
-  const existing = await prisma.order.findMany({
-    where: { saleCode: { startsWith: `${prefix}-` } },
-    select: { saleCode: true },
+/**
+ * DN/DL-YYMMDD-NNN sale codes shared by web + studio for that city/day.
+ * Uses a Postgres advisory lock so concurrent creates cannot mint the same number.
+ */
+export async function allocateSaleCode(cityOrBranch: string) {
+  const prefix = `${salePrefix(cityOrBranch)}-${yymmdd()}`;
+  const lockKey = `sf-sale:${prefix}`;
+
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))`;
+
+    const existing = await tx.order.findMany({
+      where: { saleCode: { startsWith: `${prefix}-` } },
+      select: { saleCode: true },
+    });
+    let maxSeq = 0;
+    for (const row of existing) {
+      const tail = (row.saleCode || "").slice(prefix.length + 1);
+      const n = Number(tail);
+      if (Number.isFinite(n) && n > maxSeq) maxSeq = n;
+    }
+
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const seq = String(maxSeq + 1 + attempt).padStart(3, "0");
+      const saleCode = `${prefix}-${seq}`;
+      const clash = await tx.order.findUnique({ where: { saleCode } });
+      if (!clash) return saleCode;
+    }
+    return `${prefix}-${Date.now().toString(36).toUpperCase().slice(-4)}`;
   });
-  let maxSeq = 0;
-  for (const row of existing) {
-    const tail = (row.saleCode || "").slice(prefix.length + 1);
-    const n = Number(tail);
-    if (Number.isFinite(n) && n > maxSeq) maxSeq = n;
-  }
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const seq = String(maxSeq + 1 + attempt).padStart(3, "0");
-    const saleCode = `${prefix}-${seq}`;
-    const clash = await prisma.order.findUnique({ where: { saleCode } });
-    if (!clash) return saleCode;
-  }
-  return `${prefix}-${Date.now().toString(36).toUpperCase().slice(-4)}`;
 }
 
 export function parseStudioLines(raw: string) {

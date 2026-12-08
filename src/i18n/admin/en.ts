@@ -517,6 +517,8 @@ export const en = {
     sourceStudio: "Studio",
     dayBoard: "Day board",
     newStudio: "New studio order",
+    newOrder: "New order",
+    cityAll: "All cities",
     checklist: "Fulfillment checklist",
     checklistOverride: "Override note (authorized)",
     checklistRequired:
