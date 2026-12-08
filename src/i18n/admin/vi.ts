@@ -640,6 +640,9 @@ export const vi = {
     itemPhotosHint:
       "Không bắt buộc, tối đa 4 ảnh. Ảnh iPhone được nén tự động — nếu lỗi hãy chọn JPEG trong Photos.",
     addPhotos: "Thêm ảnh",
+    photoPreparing: "Đang chuẩn bị…",
+    photoPickError: "Không đọc được ảnh. Thử ảnh khác hoặc JPEG.",
+    creating: "Đang lưu…",
     photoError:
       "Đã lưu đơn nhưng không lưu được ảnh. Thử lại với JPEG/PNG nhỏ hơn (không dùng HEIC).",
     photoPartial:

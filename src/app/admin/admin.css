@@ -1437,6 +1437,14 @@
   opacity: 0.7;
 }
 
+.studio-photos-busy {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c24712;
+}
+
 .studio-photo-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1492,6 +1500,11 @@
   text-align: center;
   padding: 6px;
   box-sizing: border-box;
+}
+
+.studio-photo-add.is-busy {
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .studio-photo-add > span:first-child {

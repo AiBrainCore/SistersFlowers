@@ -596,6 +596,9 @@ export const ko = {
     itemPhotosHint:
       "선택, 최대 4장. iPhone 사진은 자동 압축됩니다 — 실패하면 Photos에서 JPEG를 고르세요.",
     addPhotos: "사진 추가",
+    photoPreparing: "준비 중…",
+    photoPickError: "사진을 읽을 수 없습니다. 다른 이미지 또는 JPEG를 선택하세요.",
+    creating: "저장 중…",
     photoError:
       "주문은 저장됐지만 사진을 저장하지 못했습니다. 더 작은 JPEG/PNG로 다시 시도하세요(HEIC 제외).",
     photoPartial:
