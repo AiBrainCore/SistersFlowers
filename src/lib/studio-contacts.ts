@@ -49,8 +49,8 @@ export const STUDIO_CONTACTS: StudioContact[] = [
     slug: "danang",
     nameEn: "Da Nang",
     nameVi: "Đà Nẵng",
-    addressEn: "53 Luong Nhu Hoc, Hoa Cuong Bac, Hai Chau, Da Nang",
-    addressVi: "53 Lương Nhữ Hộc, Hòa Cường Bắc, Hải Châu, Đà Nẵng",
+    addressEn: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
+    addressVi: "53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng",
     // GBP “Sisters Flowers Shop” @ 53 Lương Nhữ Hộc
     // ftid 0x3142192e3a8f7347:0x84da47c9867ffe4a
     lat: 16.0414349,
@@ -63,9 +63,9 @@ export const STUDIO_CONTACTS: StudioContact[] = [
       { display: "0904 985 761", digits: "84904985761" },
     ],
     socials: {
-      facebook: "https://www.facebook.com/sistersflowers.Danang",
-      messenger: "https://m.me/sistersflowers.Danang",
-      tiktok: "https://www.tiktok.com/@sisterflowerdanang",
+      facebook: "https://www.facebook.com/sistersflowers.danang",
+      messenger: "https://m.me/sistersflowers.danang",
+      tiktok: "https://www.tiktok.com/@sistersflower.danang",
     },
   },
   {
@@ -88,7 +88,8 @@ export const STUDIO_CONTACTS: StudioContact[] = [
     socials: {
       facebook: "https://www.facebook.com/Sistersflowers.DaLat",
       messenger: "https://m.me/Sistersflowers.DaLat",
-      tiktok: "https://www.tiktok.com/@cogaibanbong94",
+      // Brand TikTok (renamed handle) — same Find us / email social as Da Nang.
+      tiktok: "https://www.tiktok.com/@sistersflower.danang",
     },
   },
 ];

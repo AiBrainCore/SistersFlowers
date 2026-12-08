@@ -254,10 +254,19 @@ function applyPostFilters(
             product.productType || "",
             product.names.en,
             product.names.vi,
+            product.names.ru,
+            product.names.ko,
+            product.names.zh,
             product.tags.en,
             product.tags.vi,
+            product.tags.ru,
+            product.tags.ko,
+            product.tags.zh,
             product.blurb.en,
             product.blurb.vi,
+            product.blurb.ru,
+            product.blurb.ko,
+            product.blurb.zh,
           ].join(" "),
         );
         // Every word must match (accent-insensitive) so “red rose” finds roses.
@@ -268,7 +277,17 @@ function applyPostFilters(
 
   if (query.styles?.length) {
     next = next.filter((product) => {
-      const hay = stripDiacritics(`${product.tags.en} ${product.tags.vi}`);
+      const hay = stripDiacritics(
+        [
+          product.tags.en,
+          product.tags.vi,
+          product.tags.ru,
+          product.tags.ko,
+          product.tags.zh,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
       return query.styles!.some((style) => {
         const needles = STYLE_NEEDLES[style];
         return needles?.some((n) => hay.includes(n));
@@ -331,9 +350,18 @@ const shopCardSelect = (citySlug?: string) =>
     accent: true,
     nameEn: true,
     nameVi: true,
+    nameRu: true,
+    nameKo: true,
+    nameZh: true,
     tagEn: true,
     tagVi: true,
+    tagRu: true,
+    tagKo: true,
+    tagZh: true,
     published: true,
+    likeCount: true,
+    ratingSum: true,
+    ratingCount: true,
     sortOrder: true,
     createdAt: true,
     cityStock: {
@@ -394,7 +422,7 @@ export type ShopCatalogPage = {
 
 function shopCatalogCacheKey(query: CatalogQuery, kind: "page" | "count") {
   return [
-    "shop-catalog-v2",
+    "shop-catalog-v4",
     kind,
     query.citySlug || "",
     query.cityId || "",
@@ -668,7 +696,7 @@ export const getProductBySlug = cache(async function getProductBySlug(
   const draft = opts?.includeDraft ? "1" : "0";
   return unstable_cache(
     () => getProductBySlugUncached(slug, opts),
-    ["product-by-slug-v1", slug, cityId, citySlug, draft],
+    ["product-by-slug-v2", slug, cityId, citySlug, draft],
     { revalidate: 60, tags: [SHOP_CATALOG_TAG, `product:${slug}`] },
   )();
 });
@@ -735,7 +763,7 @@ export async function listRelatedProducts(input: {
       return rows.map((row) => toShopCardProduct(row, citySlug || undefined));
     },
     [
-      "related-products-v1",
+      "related-products-v2",
       input.excludeSlug,
       type,
       cityId,
@@ -752,6 +780,31 @@ export async function getProductById(id: string): Promise<Product | null> {
     include: productInclude,
   });
   return row ? toProduct(row) : null;
+}
+
+/** Product-type chips with at least one published item (city stock respected). */
+export async function listProductTypesWithStock(
+  cityId?: string,
+): Promise<string[]> {
+  const rows = await prisma.product.groupBy({
+    by: ["productType"],
+    where: {
+      published: true,
+      ...(cityId
+        ? {
+            NOT: {
+              cityStock: {
+                some: { cityId, available: false },
+              },
+            },
+          }
+        : {}),
+    },
+    _count: { _all: true },
+  });
+  return rows
+    .filter((row) => row._count._all > 0)
+    .map((row) => row.productType);
 }
 
 export function slugify(input: string) {

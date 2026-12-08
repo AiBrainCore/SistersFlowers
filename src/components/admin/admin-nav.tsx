@@ -7,6 +7,11 @@ import { useEffect, useId, useState } from "react";
 import { logoutAction } from "@/app/admin/actions";
 import { AdminLangSwitch } from "@/components/admin-lang-switch";
 import type { AdminLocale } from "@/i18n/admin-dictionaries";
+import {
+  canAccessSection,
+  type CityScope,
+  type StaffRole,
+} from "@/lib/staff-roles";
 
 export type AdminNavLabels = {
   dashboard: string;
@@ -18,31 +23,84 @@ export type AdminNavLabels = {
   shopping: string;
   reports: string;
   builder: string;
+  cards: string;
   orders: string;
+  studio: string;
   customers: string;
   inquiries: string;
   journal: string;
+  workshops: string;
+  staff: string;
   viewShop: string;
   logout: string;
   menu: string;
   menuOpen: string;
   menuClose: string;
+  groupCatalog: string;
+  groupSales: string;
+  groupOps: string;
+  groupContent: string;
+  signedInAs: string;
+  cityDaNang: string;
+  cityDaLat: string;
+  cityBoth: string;
+  roleOwner: string;
+  roleManager: string;
+  roleFlorist: string;
+  roleViewer: string;
 };
 
-const LINKS: { href: string; key: keyof AdminNavLabels }[] = [
-  { href: "/admin", key: "dashboard" },
-  { href: "/admin/products", key: "products" },
-  { href: "/admin/addons", key: "addons" },
-  { href: "/admin/vouchers", key: "vouchers" },
-  { href: "/admin/delivery", key: "delivery" },
-  { href: "/admin/payments", key: "payments" },
-  { href: "/admin/shopping", key: "shopping" },
-  { href: "/admin/reports", key: "reports" },
-  { href: "/admin/builder", key: "builder" },
-  { href: "/admin/orders", key: "orders" },
-  { href: "/admin/customers", key: "customers" },
-  { href: "/admin/inquiries", key: "inquiries" },
-  { href: "/admin/journal", key: "journal" },
+type NavLink = {
+  href: string;
+  key: keyof AdminNavLabels;
+  section: string;
+};
+
+type NavGroup = {
+  labelKey?: keyof AdminNavLabels;
+  items: NavLink[];
+};
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    items: [{ href: "/admin", key: "dashboard", section: "dashboard" }],
+  },
+  {
+    labelKey: "groupCatalog",
+    items: [
+      { href: "/admin/products", key: "products", section: "products" },
+      { href: "/admin/builder", key: "builder", section: "builder" },
+      { href: "/admin/cards", key: "cards", section: "cards" },
+      { href: "/admin/addons", key: "addons", section: "addons" },
+      { href: "/admin/vouchers", key: "vouchers", section: "vouchers" },
+    ],
+  },
+  {
+    labelKey: "groupSales",
+    items: [
+      { href: "/admin/orders", key: "orders", section: "orders" },
+      { href: "/admin/studio-orders", key: "studio", section: "studio" },
+      { href: "/admin/customers", key: "customers", section: "customers" },
+      { href: "/admin/inquiries", key: "inquiries", section: "inquiries" },
+    ],
+  },
+  {
+    labelKey: "groupOps",
+    items: [
+      { href: "/admin/delivery", key: "delivery", section: "delivery" },
+      { href: "/admin/payments", key: "payments", section: "payments" },
+      { href: "/admin/shopping", key: "shopping", section: "shopping" },
+      { href: "/admin/reports", key: "reports", section: "reports" },
+      { href: "/admin/staff", key: "staff", section: "staff" },
+    ],
+  },
+  {
+    labelKey: "groupContent",
+    items: [
+      { href: "/admin/journal", key: "journal", section: "journal" },
+      { href: "/admin/workshops", key: "workshops", section: "workshops" },
+    ],
+  },
 ];
 
 function linkActive(pathname: string, href: string) {
@@ -50,12 +108,31 @@ function linkActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function cityLabel(scope: CityScope, labels: AdminNavLabels) {
+  if (scope === "danang") return labels.cityDaNang;
+  if (scope === "dalat") return labels.cityDaLat;
+  return labels.cityBoth;
+}
+
+function roleLabel(role: StaffRole, labels: AdminNavLabels) {
+  if (role === "owner") return labels.roleOwner;
+  if (role === "manager") return labels.roleManager;
+  if (role === "florist") return labels.roleFlorist;
+  return labels.roleViewer;
+}
+
 export function AdminNav({
   locale,
   labels,
+  role,
+  cityScope,
+  staffName,
 }: {
   locale: AdminLocale;
   labels: AdminNavLabels;
+  role: StaffRole;
+  cityScope: CityScope;
+  staffName: string;
 }) {
   const pathname = usePathname() || "/admin";
   const [open, setOpen] = useState(false);
@@ -79,25 +156,52 @@ export function AdminNav({
     };
   }, [open]);
 
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => canAccessSection(role, item.section)),
+  })).filter((group) => group.items.length > 0);
+
   const navLinks = (
     <nav className="admin-nav-links" aria-label={labels.menu}>
-      {LINKS.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className={
-            linkActive(pathname, item.href) ? "admin-nav-link on" : "admin-nav-link"
-          }
-          onClick={() => setOpen(false)}
+      {groups.map((group, groupIndex) => (
+        <div
+          key={group.labelKey ?? `top-${groupIndex}`}
+          className="admin-nav-group"
         >
-          {labels[item.key]}
-        </Link>
+          {group.labelKey ? (
+            <p className="admin-nav-group-label">{labels[group.labelKey]}</p>
+          ) : null}
+          {group.items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={
+                linkActive(pathname, item.href)
+                  ? "admin-nav-link on"
+                  : "admin-nav-link"
+              }
+              onClick={() => setOpen(false)}
+            >
+              {labels[item.key]}
+            </Link>
+          ))}
+        </div>
       ))}
     </nav>
   );
 
+  const identity = (
+    <div className="admin-nav-identity">
+      <p className="admin-nav-identity-name">{staffName}</p>
+      <p className="admin-nav-identity-meta">
+        {roleLabel(role, labels)} · {cityLabel(cityScope, labels)}
+      </p>
+    </div>
+  );
+
   const foot = (
     <div className="admin-nav-foot">
+      {identity}
       <Link
         href={`/${locale}/shop`}
         className="admin-nav-shop"
@@ -107,7 +211,7 @@ export function AdminNav({
       </Link>
       <div className="admin-nav-tools">
         <AdminLangSwitch locale={locale} />
-        <form action={logoutAction}>
+        <form action={logoutAction} className="admin-logout-form">
           <button type="submit" className="admin-btn secondary admin-logout">
             {labels.logout}
           </button>
@@ -119,7 +223,11 @@ export function AdminNav({
   return (
     <>
       <header className="admin-topbar">
-        <Link href="/admin" className="admin-topbar-brand" aria-label="Sisters Flowers">
+        <Link
+          href="/admin"
+          className="admin-topbar-brand"
+          aria-label="Sisters Flowers"
+        >
           <Image
             src="/brand/mark-white.png"
             alt=""
@@ -141,7 +249,11 @@ export function AdminNav({
       </header>
 
       <aside className="admin-nav admin-nav-desktop">
-        <Link href="/admin" className="admin-nav-brand" aria-label="Sisters Flowers">
+        <Link
+          href="/admin"
+          className="admin-nav-brand"
+          aria-label="Sisters Flowers"
+        >
           <Image
             src="/brand/mark-white.png"
             alt="Sisters Flowers"

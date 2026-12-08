@@ -85,16 +85,20 @@ const deliveryVi: Record<string, string> = {
 
 export function shopOrderStatusLabel(
   status: string,
-  locale: "en" | "vi" = "vi",
+  locale: string = "vi",
 ) {
-  const map = locale === "en" ? shopEn : shopVi;
+  const map = locale === "en" || locale === "ru" || locale === "ko" || locale === "zh"
+    ? shopEn
+    : shopVi;
   return map[status] || status;
 }
 
 export function deliveryBookingStatusLabel(
   status: string,
-  locale: "en" | "vi" = "vi",
+  locale: string = "vi",
 ) {
-  const map = locale === "en" ? deliveryEn : deliveryVi;
+  const map = locale === "en" || locale === "ru" || locale === "ko" || locale === "zh"
+    ? deliveryEn
+    : deliveryVi;
   return map[status] || status;
 }

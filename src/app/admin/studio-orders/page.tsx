@@ -5,8 +5,10 @@ import {
   markStudioPaymentAction,
 } from "@/app/admin/actions";
 import { formatVnd } from "@/data/products";
+import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
+import { orderWhereForCityScope } from "@/lib/staff-roles";
 import {
   remainAmount,
   STUDIO_NEXT,
@@ -62,6 +64,7 @@ export default async function AdminStudioOrdersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const staff = await requireStaff({ minRole: "viewer" });
   const { locale, t } = await getAdminT();
   const loc = locale === "en" ? "en" : "vi";
   const raw = await searchParams;
@@ -85,6 +88,8 @@ export default async function AdminStudioOrdersPage({
 
   const created = typeof raw.created === "string" ? raw.created : "";
   const needPayment = raw.needPayment === "1";
+  const photoError = raw.photoError === "1";
+  const photoPartial = raw.photoPartial === "1";
 
   const returnDay = dayFilter || "";
   const returnStatus = statusFilter || "";
@@ -92,11 +97,16 @@ export default async function AdminStudioOrdersPage({
   const orders = await prisma.order.findMany({
     where: {
       source: "studio",
+      ...orderWhereForCityScope(staff.cityScope),
       ...(dayFilter ? { deliveryDate: dayFilter } : {}),
       ...(statusFilter ? { status: statusFilter } : {}),
     },
     include: {
-      items: true,
+      items: {
+        include: {
+          media: { orderBy: { sortOrder: "asc" }, take: 1 },
+        },
+      },
       media: { orderBy: { sortOrder: "asc" }, take: 3 },
       branch: { include: { city: true } },
     },
@@ -127,7 +137,7 @@ export default async function AdminStudioOrdersPage({
   }
 
   return (
-    <AdminShell title={t.studio.title}>
+    <AdminShell title={t.studio.title} section="studio">
       <p style={{ maxWidth: 640, opacity: 0.8, marginTop: 0 }}>{t.studio.intro}</p>
 
       <div className="admin-studio-toolbar">
@@ -200,9 +210,15 @@ export default async function AdminStudioOrdersPage({
       </p>
 
       {created ? (
-        <p style={{ color: "#5c6b52" }}>
+        <p className="admin-banner-ok">
           {t.studio.created} <strong>{created}</strong>
         </p>
+      ) : null}
+      {photoError ? (
+        <p className="admin-banner-err">{t.studio.photoError}</p>
+      ) : null}
+      {photoPartial ? (
+        <p className="admin-banner-err">{t.studio.photoPartial}</p>
       ) : null}
       {needPayment ? (
         <p style={{ color: "#a34b2e" }}>{t.studio.needPayment}</p>
@@ -270,11 +286,24 @@ export default async function AdminStudioOrdersPage({
                 </dl>
 
                 <div className="admin-studio-order-items">
-                  {order.items.map((item) => (
-                    <div key={item.id}>
-                      {item.qty}× {item.name}
-                    </div>
-                  ))}
+                  {order.items.map((item) => {
+                    const thumb = item.image || item.media[0]?.url || "";
+                    return (
+                      <div key={item.id} className="admin-studio-order-item">
+                        {thumb ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={thumb}
+                            alt=""
+                            className="admin-studio-order-thumb"
+                          />
+                        ) : null}
+                        <span>
+                          {item.qty}× {item.name}
+                        </span>
+                      </div>
+                    );
+                  })}
                   {order.cardMessage ? (
                     <div className="admin-studio-order-card">
                       {t.studio.card}: “{order.cardMessage}”

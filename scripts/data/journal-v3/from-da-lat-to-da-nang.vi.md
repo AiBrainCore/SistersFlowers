@@ -12,7 +12,7 @@ Khách đã biết chúng tôi như một tiệm hoa địa phương — không 
 
 Khi nói Đà Lạt và Đà Nẵng, chúng tôi muốn nói một ngôn ngữ chăm sóc được nói bằng hai khí hậu. Cùng một cái nhìn của chị em về tỷ lệ. Cùng sự ưu tiên cho những cành hoa trông còn sống, không bóng bẩy giả. Cùng lời chào song ngữ — English và Tiếng Việt đứng cạnh nhau — vì khách Việt, khách quốc tế và gia đình xa quê đều bước vào cửa với những câu chuyện cần được lắng nghe rõ ràng.
 
-Đà Nẵng đang chuẩn bị mở tại 53 Lương Nhữ Hộc, Hòa Cường Bắc, Hải Châu. Trước khi cửa mở hoàn toàn, Đà Lạt vẫn là xưởng đập nhịp: chọn hoa, thiết kế và giao với sự bình thản của buổi sớm cao nguyên. Khi Đà Nẵng mở, studio sẽ không sao chép Đà Lạt như một khuôn. Nó sẽ mang cùng tiêu chuẩn vào lịch sống ven biển — sinh nhật bên sông, sảnh khách sạn cần sự thanh lịch lặng, lời chúc mừng phải đến trước hoàng hôn.
+Đà Nẵng đang chuẩn bị mở tại 53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng. Trước khi cửa mở hoàn toàn, Đà Lạt vẫn là xưởng đập nhịp: chọn hoa, thiết kế và giao với sự bình thản của buổi sớm cao nguyên. Khi Đà Nẵng mở, studio sẽ không sao chép Đà Lạt như một khuôn. Nó sẽ mang cùng tiêu chuẩn vào lịch sống ven biển — sinh nhật bên sông, sảnh khách sạn cần sự thanh lịch lặng, lời chúc mừng phải đến trước hoàng hôn.
 
 ## Giữ một thương hiệu mà không làm phẳng địa phương
 

@@ -15,9 +15,12 @@ export const en = {
     delivery: "Delivery",
     about: "About",
     journal: "Journal",
+    workshops: "Workshops",
     contact: "Contact",
     terms: "Terms",
     returnPolicy: "Return policy",
+    privacy: "Privacy",
+    paymentPolicy: "Payment",
     menu: "Menu",
     close: "Close",
     language: "Language",
@@ -30,9 +33,12 @@ export const en = {
     guestBody: "Sign in to see your orders, or create an account in a minute.",
     joinKicker: "Join Sisters Flowers",
     loginTitle: "Welcome back",
-    loginSubtitle: "Sign in with email, Google, or Zalo.",
+    loginSubtitle: "Sign in with your email.",
+    /** Used only when Google and/or Zalo buttons are actually enabled. */
+    loginSubtitleSocial: "Sign in with email, Google, or Zalo.",
     registerTitle: "Create your account",
-    registerSubtitle: "Email & password, or continue with Google / Zalo.",
+    registerSubtitle: "Create an account with email and password.",
+    registerSubtitleSocial: "Email & password, or continue with Google / Zalo.",
     registerCheckEmail:
       "Check your inbox to confirm your email, then sign in.",
     name: "Name",
@@ -44,8 +50,7 @@ export const en = {
     orContinue: "Or continue with",
     continueGoogle: "Continue with Google",
     continueZalo: "Continue with Zalo",
-    zaloSoon:
-      "Phone sign-in via Zalo appears here once Zalo App ID + Secret are set on the server.",
+    zaloSoon: "",
     noAccount: "New here?",
     hasAccount: "Already have an account?",
     loginLink: "Sign in",
@@ -72,12 +77,15 @@ export const en = {
     label: "Language",
     en: "English",
     vi: "Tiếng Việt",
+    ru: "Русский",
+    ko: "한국어",
+    zh: "中文",
   },
   hero: {
     brand: "Sisters Flowers",
     kicker: "Handcrafted floristry · Vietnam",
-    titleBefore: "Beauty you can ",
-    titleAccent: "feel",
+    titleBefore: "Flowers speak the language of ",
+    titleAccent: "love",
     titleAfter: ".",
     subtitle: "Handcrafted bouquets, delivered in {city}.",
     subtitleLead: "Handcrafted bouquets, delivered in",
@@ -119,9 +127,10 @@ export const en = {
       "Birthday, romance, congratulations, anniversary, wedding, graduation, condolences, everyday.",
   },
   home: {
-    seoTitle: "Sisters Flowers | Flower Delivery Da Nang & Da Lat, Vietnam",
+    seoTitle:
+      "Sisters Flowers | Flowers Speak the Language of Love — Da Nang & Da Lat",
     seoDescription:
-      "Order handcrafted bouquets and gifts from Sisters Flowers. Flower delivery in Da Nang and Da Lat, Vietnam — English & Vietnamese.",
+      "Flowers speak the language of love. Order handcrafted bouquets from Sisters Flowers — delivery and studio pickup in Da Nang and Da Lat. Vietnamese, English, Russian, Korean & Chinese.",
     fieldKicker: "Vietnam · Da Nang & Da Lat",
     occasionsKicker: "By occasion",
     occasionsTitle: "The right flowers for the moment.",
@@ -133,7 +142,7 @@ export const en = {
     handmade: "Wrapped by hand",
     gifting: "Cards & extras",
     local: "Doorstep delivery",
-    featured: "Flowers guests love",
+    featured: "Flowers customers love",
     viewAll: "See all flowers",
     personalKicker: "Bouquet builder",
     personalTitle: "Compose your bouquet.",
@@ -143,13 +152,13 @@ export const en = {
     promisePhotoTitle: "See it before it leaves",
     promisePhotoBody:
       "We send you a photo of the finished flowers before they head out — so you know exactly what’s arriving.",
-    promiseSameDayTitle: "Same-day when we can",
+    promiseSameDayTitle: "Your preferred time",
     promiseSameDayBody:
-      "Order earlier and we’ll aim for today in {city}. We’ll confirm the time with you on Zalo or WhatsApp.",
+      "At checkout you choose when you want delivery in {city}. We aim for that window — we message on Zalo or WhatsApp only if we need to adjust.",
     promiseOverseasTitle: "Order from anywhere",
     promiseOverseasBody:
-      "Message us in Vietnamese or English. Choose flowers here, then finish details and payment on Zalo or WhatsApp — PayPal, Wise, or bank transfer as agreed.",
-    reviewsKicker: "From guests",
+      "Shop in Vietnamese, English, Russian, Korean or Chinese. Choose flowers here and pay by prepaid VietQR (banks & MoMo). We’re notified when payment clears — then we make your bouquet. Questions? Zalo or WhatsApp.",
+    reviewsKicker: "From customers",
     reviewsTitle: "Trusted for local delivery.",
     reviewsBody:
       "A few notes from recent orders — hotels, homes, and celebrations across Vietnam. Read more on Google Reviews.",
@@ -158,7 +167,7 @@ export const en = {
     reviewsViaGoogle: "Google",
     reviewsSeeGoogle: "Open Google reviews",
     reviewsSeeGoogleReviews: "See Google Reviews",
-    reviewsWritePrompt: "Been a guest? Leave a short review for the next person.",
+    reviewsWritePrompt: "Ordered with us? Leave a short review for the next customer.",
     reviewsLeaveGoogle: "Leave a Google review",
     reviewsGoogleNewListing: "Google Reviews — be the first to write one",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
@@ -172,12 +181,16 @@ export const en = {
     dalatCta: "Shop Da Lat",
     danangName: "Da Nang",
     danangStatus: "Open now",
-    danangNote: "53 Luong Nhu Hoc, Hoa Cuong Bac, Hai Chau, Da Nang",
+    danangNote: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
     danangCta: "Shop Da Nang",
   },
   shop: {
     kicker: "Studio shop",
     title: "Flowers for every moment.",
+    seoTitle: "Flower Shop Da Nang & Da Lat | Handcrafted Bouquets | Sisters Flowers",
+    seoDescription:
+      "Browse handcrafted bouquets from Sisters Flowers. Flower delivery and studio pickup in Da Nang and Da Lat — birthdays, romance, weddings and gifts.",
+    productSeoTitleSuffix: "Flower delivery Da Nang & Da Lat | Sisters Flowers",
     intro:
       "Handcrafted bouquets from our {city} studio — mix, rose, garden and ribbon finishes.",
     search: "Search",
@@ -251,7 +264,7 @@ export const en = {
     customSizeHint: "Need something larger or fully custom?",
     customSizeCta: "Build a custom bouquet",
     addonsTitle: "Make it personal",
-    addonsHint: "Add a card, teddy, or chocolate to complete the gift.",
+    addonsHint: "Add a handwritten card to complete the gift.",
     partnersTitle: "A treat with the flowers",
     partnersHint:
       "Spa, salon, taxi, or hotel credit your recipient can enjoy. If they spend a little more, they simply pay the difference.",
@@ -261,6 +274,11 @@ export const en = {
     withExtras: "Gift + selected",
     totalLabel: "Total",
     voucherValidDays: "Enjoy within {days} days",
+    love: "Love",
+    loved: "Loved",
+    rate: "Rate this bouquet",
+    ratings: "ratings",
+    thanks: "Thanks!",
   },
   cart: {
     title: "Your tray",
@@ -299,6 +317,8 @@ export const en = {
     sending: "Sending…",
     payNote:
       "Pay by VietQR (banks & MoMo) before the studio makes your bouquet. Delivery fee and final total are confirmed before you pay. Questions? Message the studio on Zalo or WhatsApp.",
+    acceptTerms: "I have read and accept the",
+    acceptTermsError: "Please accept the policies to place your order.",
     fulfillment: "Receive",
     fulfillmentDelivery: "Delivery",
     fulfillmentPickup: "Pickup",
@@ -323,6 +343,9 @@ export const en = {
   custom: {
     kicker: "Bouquet builder",
     title: "Compose your bouquet.",
+    seoTitle: "Custom Bouquet Da Nang & Da Lat | Build Your Own | Sisters Flowers",
+    seoDescription:
+      "Design a custom bouquet with Sisters Flowers — size, colour, wrap and ribbon. Delivery or studio pickup in Da Nang and Da Lat.",
     intro:
       "Choose size, colour mood, wrap and ribbon. Our florist picks the stems from today’s flowers. Optional gifts and premium upgrades are priced clearly.",
   },
@@ -408,12 +431,18 @@ export const en = {
   weddings: {
     kicker: "Weddings & events",
     title: "Tables that still feel like a field.",
+    seoTitle: "Wedding Flowers Da Nang & Da Lat | Ceremony & Tables | Sisters Flowers",
+    seoDescription:
+      "Wedding and event flowers in Da Nang and Da Lat — ceremony, dinner and welcome arrangements finished by hand at Sisters Flowers.",
     intro:
       "Ceremony, dinner, welcome flowers. We design for {city} light — petals finished by hand, never looking imported.",
   },
   hotels: {
     kicker: "Hotel delivery",
     title: "A bouquet waiting behind the door.",
+    seoTitle: "Hotel Flower Delivery Da Nang & Da Lat | Sisters Flowers",
+    seoDescription:
+      "Send flowers to hotels in Da Nang and Da Lat — reception-friendly handover, photo before delivery, easy for overseas senders on WhatsApp.",
     intro:
       "For guests arriving in {city}, or already in the room. Share hotel name, room or reservation name, and recipient phone — we coordinate with reception when needed.",
     pointPhoto: "Photo of the finished wrap before delivery for most hotel orders.",
@@ -423,6 +452,9 @@ export const en = {
   delivery: {
     kicker: "Distance-based delivery",
     title: "Pick your area. See the fee.",
+    seoTitle: "Flower Delivery Da Nang & Da Lat | Fees & Same-Day Windows | Sisters Flowers",
+    seoDescription:
+      "Flower delivery in Da Nang and Da Lat — see area fees, same-day windows when available, and photo confirmation before the bouquet leaves our studio.",
     intro:
       "Choose a {city} area near the recipient — we estimate from the studio. Same-day windows when flowers and capacity allow; exact timing confirmed on Zalo (or WhatsApp overseas).",
     calculatorKicker: "Delivery areas",
@@ -449,15 +481,18 @@ export const en = {
     promiseSlaTitle: "Clear timing",
     promiseSlaBody:
       "Pick a date and preferred window. We confirm what is possible for that day in {city}.",
-    promisePayTitle: "Confirm, then pay",
+    promisePayTitle: "Pay by VietQR",
     promisePayBody:
-      "No surprise fees. Final total is confirmed with you on Zalo (or WhatsApp overseas) before you pay.",
+      "Prepaid VietQR at checkout (banks & MoMo). The total is shown before you pay — we’re notified when payment clears, then we make the bouquet.",
     shopCta: "Browse bouquets",
     checkoutCta: "Go to checkout",
   },
   about: {
     kicker: "About Sisters",
     title: "From the flower city, with feeling.",
+    seoTitle: "About Sisters Flowers | Flower Studio Da Nang & Da Lat",
+    seoDescription:
+      "Sisters Flowers is a handcrafted flower studio in Da Nang and Da Lat, Vietnam — fresh bouquets, gifts and delivery finished by local florists.",
     p1: "Vietnam’s flower culture runs deep — cool mornings, greenhouses in the mist, coastal celebrations, and bunches that still drink water when they leave our hands.",
     p2: "Sisters Flowers begins there — a local florist studio with two hands, a knife, ribbon, and the day’s harvest. Not stock photos: flowers prepared the way our customers already know from the studio.",
     p3: "We craft bouquets and thoughtful gifts for birthdays, romance, celebrations, weddings, and hotel arrivals. Every order is finished with care in {city} before it finds its way to the door.",
@@ -483,6 +518,9 @@ export const en = {
   journal: {
     kicker: "Journal",
     title: "Tips, stories & studio notes.",
+    seoTitle: "Flower Journal | Tips & Studio Notes | Sisters Flowers Da Nang & Da Lat",
+    seoDescription:
+      "Flower care tips, delivery notes and studio stories from Sisters Flowers in Da Nang and Da Lat, Vietnam.",
     intro:
       "Practical flower care, city delivery notes, partnerships, and quiet news from Sisters Flowers in Da Nang and Da Lat.",
     empty: "New posts are on the way.",
@@ -495,6 +533,80 @@ export const en = {
       partnership: "Partnership",
     },
   },
+  workshops: {
+    kicker: "Workshops",
+    title: "Flower workshops at Sisters Flowers",
+    seoTitle: "Flower Workshops Da Nang & Da Lat | Sisters Flowers",
+    seoDescription:
+      "Join flower workshops at Sisters Flowers in Da Nang and Da Lat — hands-on bouquet classes with local florists.",
+    intro:
+      "Hands-on flower workshops at our Da Nang and Da Lat shops — and selected partner venues. Decorate, learn with our florists, and take your creation home.",
+    upcoming: "Upcoming",
+    archive: "Past workshops",
+    emptyUpcoming: "New workshops will appear here when published.",
+    emptyArchive: "Past workshops will be collected here.",
+    calendarTitle: "Workshop calendar",
+    calendarLegendPast: "Past workshop",
+    calendarLegendUpcoming: "Upcoming workshop",
+    calendarLegendToday: "Today",
+    calendarPrev: "Previous month",
+    calendarNext: "Next month",
+    viewEvent: "View event",
+    register: "Register",
+    registrationClosed: "Registration closed",
+    soldOut: "Fully booked",
+    seatsLeft: "{count} seats left",
+    timeTbd: "Time to be confirmed",
+    addressPending: "Exact address to be confirmed",
+    fromPrice: "From",
+    pricePending: "Price to be confirmed",
+    partner: "Partner",
+    organizer: "Organizer",
+    when: "When",
+    where: "Where",
+    packages: "Packages",
+    program: "Program",
+    whatYouGet: "What you get",
+    terms: "Terms",
+    cancelPolicy: "Cancellation",
+    paymentNotes: "Payment",
+    certificate: "Certificate",
+    afterNotes: "After the event",
+    booklets: "Booklets",
+    banners: "Booklet sides",
+    bannersHint:
+      "Booklet faces: page 1 is this workshop (swaps per event); page 2 is the Sisters Flowers city promo.",
+    certificateHint:
+      "At the end of the afternoon we hand you a Sisters Flowers keepsake certificate.",
+    contactToChange: "Message or call the studio to change or cancel:",
+    downloadPdf: "PDF",
+    call: "Call",
+    instagram: "Instagram",
+    howTo: "Before you book",
+    extras: "Add-ons",
+    gallery: "Photos",
+    photosSoon: "A few photos from the afternoon will appear here after the event.",
+    adults: "Adults",
+    children: "Children",
+    trees: "Trees",
+    session: "Session",
+    package: "Package",
+    name: "Full name",
+    phone: "Phone",
+    email: "Email (optional)",
+    drink: "Drink preference (optional)",
+    allergies: "Allergies / needs (optional)",
+    photoConsent: "I agree to photos being used by Sisters Flowers (optional)",
+    holdNote:
+      "After you continue, finish payment within about {minutes} minutes so your places stay reserved.",
+    submit: "Continue to payment",
+    successTitle: "Registration received",
+    successBody:
+      "Reference {ref}. Check your session, package, and payment status below.",
+    backToList: "All workshops",
+    maps: "Open map",
+    capacity: "Up to {count} guests per session",
+  },
   footer: {
     line: "Come by either studio — we wrap, deliver, and answer from both cities.",
     phone: "Call",
@@ -504,7 +616,7 @@ export const en = {
     call: "Call",
     seo: "Sisters Flowers is a flower studio in Da Nang and Da Lat, Vietnam. In our studios we craft fresh bouquets, wedding arrangements, and distinctive gifts that delight from the first moment.",
     seoExtra:
-      "Order online, pick up at our studios, or arrange flower delivery in Da Nang and Da Lat.",
+      "Order online for delivery or studio pickup in Da Nang and Da Lat.",
     localSeoTitle: "Find us by city",
     flowerShopDanang: "Flower shop in Da Nang",
     flowerDeliveryDanang: "Flower delivery in Da Nang",
@@ -516,6 +628,18 @@ export const en = {
     legalContact: "Ask a question",
     rights:
       "© {years} Sisters Flowers. All rights reserved.",
+    sellerRights:
+      "© {years} {legalName}. Trade name Sisters Flowers. All rights reserved.",
+  },
+  seller: {
+    kicker: "Website owner",
+    tradeName: "Trade name",
+    taxCode: "Tax code (MST)",
+    regNumber: "Business registration",
+    issuedOn: "issued",
+    address: "Registered address",
+    phone: "Contact",
+    studiosNote: "Fulfilment studios (same seller):",
   },
   payments: {
     methodsTitle: "Payment options",
@@ -545,6 +669,9 @@ export const en = {
   contact: {
     kicker: "Contact",
     title: "Talk to the studio.",
+    seoTitle: "Contact Sisters Flowers | Da Nang & Da Lat Studios",
+    seoDescription:
+      "Contact Sisters Flowers in Da Nang and Da Lat — Zalo for guests in Vietnam, WhatsApp overseas, phone, Facebook and TikTok. Vietnamese and English welcome.",
     intro:
       "Two Sisters Flowers studios in Da Nang and Da Lat — call or chat on Zalo (main for guests in Vietnam), WhatsApp for overseas, or follow us on Facebook and TikTok. Vietnamese and English welcome.",
     phonesLabel: "Phone",
@@ -558,18 +685,84 @@ export const en = {
   },
   terms: {
     kicker: "Legal",
-    title: "Terms & privacy.",
+    title: "Terms of sale.",
     intro:
-      "Simple studio terms for online bouquet requests. Full confirmation happens with our team before payment.",
-    ordersTitle: "Orders",
+      "These are the general transaction conditions for Sisters Flowers online bouquet orders in Vietnam. Placing an order means you accept these terms together with our Privacy, Payment, Delivery, and Return policies.",
+    sellerTitle: "Seller",
+    sellerBody:
+      "The seller is Hộ kinh doanh Sister Flower (trade name Sisters Flowers), tax code (MST) 044192008767, registered at 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong. Studios in Da Nang and Da Lat fulfil orders under this seller. Contact: 0964 889 329.",
+    ordersTitle: "Orders & contract",
     ordersBody:
-      "Website orders are requests. The studio confirms flowers, timing, and fees before you pay. Prices on the shop are in VND and visible without login.",
-    deliveryTitle: "Delivery",
+      "Website checkout creates an order request. The studio confirms flowers, timing, delivery fee, and the payable total before or when you pay. We may suggest stem changes if a variety is unavailable that day, with your agreement. You may cancel before payment is completed.",
+    pricesTitle: "Prices",
+    pricesBody:
+      "Catalogue prices are in Vietnamese đồng (VND) and are visible without login. Listed product prices do not include delivery unless a product page says otherwise. Delivery is calculated separately at checkout from your city and distance. Packaging for a standard bouquet is included in the product price. Any other fees are shown before you pay.",
+    inspectionTitle: "Inspection before acceptance",
+    inspectionBody:
+      "When the order flow allows, we share a photo of the finished arrangement for your approval before delivery or handover. Please check the bouquet on receipt for obvious packing damage or wrong order. Fresh flowers continue to age after delivery — normal opening or soft wilting after a correct delivery is not a defect.",
+    deliveryTitle: "Delivery & pickup",
     deliveryBody:
-      "Delivery fees are estimated by distance from the selected city studio and confirmed with your address.",
-    privacyTitle: "Privacy",
-    privacyBody:
-      "We use your contact details only to fulfil and confirm your order. We do not sell personal data.",
+      "We deliver in the active city (Da Nang or Da Lat) within the zones shown on the Delivery page. Fees are estimated by distance from the studio and confirmed with your address. Pickup at the selected studio is free. Geographic limits and fee bands are on /delivery.",
+    paymentTitle: "Payment",
+    paymentBody:
+      "Payment methods, timing, and transfer details are set out in the Payment policy. Bouquets are made after prepaid VietQR payment unless the studio agrees otherwise in writing on Zalo or WhatsApp.",
+    returnsTitle: "Returns & complaints",
+    returnsBody:
+      "Fresh flowers are perishable. Our Return policy explains when we do not accept returns and how we handle studio errors. Complaints: call or message the fulfilling studio as soon as you receive the order, with photos.",
+    dutiesTitle: "Buyer & seller duties",
+    dutiesBody:
+      "You provide accurate contact and delivery details and pay the confirmed total. We supply the arrangement as confirmed, protect your personal data as in the Privacy policy, and respond to quality complaints within working hours.",
+    lawTitle: "Governing law",
+    lawBody:
+      "These terms are governed by the laws of Vietnam. For e-commerce disclosure we notify the Ministry of Industry and Trade when required for this sales website.",
+  },
+  privacy: {
+    kicker: "Privacy",
+    title: "Privacy policy.",
+    intro:
+      "How Hộ kinh doanh Sister Flower (Sisters Flowers) collects and uses personal data when you order online or contact the studio.",
+    collectTitle: "What we collect",
+    collectBody:
+      "Name, phone, email, delivery address, recipient details, order notes, payment references, and messages you send on the website, Zalo, WhatsApp, or email. Account sign-in may also store login identifiers from email, Google, or Zalo.",
+    useTitle: "How we use data",
+    useBody:
+      "We use your data to confirm and fulfil orders, arrange delivery or pickup, process payment, send transactional messages, handle complaints, and improve the shop. We do not sell personal data.",
+    shareTitle: "Sharing",
+    shareBody:
+      "We share data only with providers needed to run the service (hosting, email, payment rails, maps) and when Vietnamese law requires disclosure. Studio staff in Da Nang and Da Lat access orders to fulfil them.",
+    keepTitle: "Retention",
+    keepBody:
+      "Order and contact records are kept as long as needed for fulfilment, accounting, and legal obligations, then deleted or anonymised when no longer required.",
+    rightsTitle: "Your choices",
+    rightsBody:
+      "Ask us to correct contact details, or to stop non-transactional email via the unsubscribe link. For access or deletion requests related to marketing contacts, message the studio. Transactional order records may be retained where the law requires.",
+    contactTitle: "Contact",
+    contactBody:
+      "Privacy questions: call 0964 889 329 or use the Contact page. Seller: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sach, Cam Ly, Da Lat.",
+  },
+  paymentPolicy: {
+    kicker: "Payment",
+    title: "Payment policy.",
+    intro:
+      "How you pay for Sisters Flowers orders placed on this website.",
+    methodsTitle: "Methods",
+    methodsBody:
+      "Primary method: prepaid VietQR (Vietnamese banks and compatible apps such as MoMo). Available methods for your city appear at checkout. Cash on delivery and unpaid “pay later” options are not offered on the website.",
+    whenTitle: "When you pay",
+    whenBody:
+      "Pay the confirmed total before the studio makes the bouquet, unless we agree otherwise on Zalo or WhatsApp. After checkout you receive a pay page with amount, account name, and transfer content.",
+    amountTitle: "Amount & fees",
+    amountBody:
+      "The payable amount is the confirmed product total plus delivery (if any). Product prices are in VND and exclude delivery unless stated. Bank or app fees charged by your payment provider are yours; we do not add a separate website payment surcharge.",
+    proofTitle: "Confirmation",
+    proofBody:
+      "Keep the transfer reference. The studio marks the order paid after the transfer is verified. Website receipts confirm the order — they are not a VAT e-invoice unless we issue one separately.",
+    failedTitle: "Failed or late payment",
+    failedBody:
+      "If payment is not completed, the studio may hold or cancel the order. Message us if you paid but the status is still awaiting payment.",
+    contactTitle: "Help",
+    contactBody:
+      "Payment questions: Zalo / WhatsApp / phone on the Contact page. Seller account name on VietQR is the household business receiving account.",
   },
   returnPolicy: {
     kicker: "Policy",
@@ -657,7 +850,7 @@ export const en = {
     viewProduct: "View details",
     productTitle: "Your bouquet",
     extrasTitle: "Add a little something?",
-    extrasHint: "A handwritten card, teddy, chocolate, or a spa / hotel treat.",
+    extrasHint: "A handwritten card with your flowers, if you like.",
     extrasNone: "No extras — continue",
     extrasContinue: "Continue",
     extrasSection: "Make it personal",

@@ -12,6 +12,10 @@ import {
 import type { Product } from "@/data/products";
 import type { Locale } from "@/i18n/config";
 import type { AddonPublic } from "@/lib/addons";
+import {
+  addonDisplayName,
+  addonDisplayPartnerName,
+} from "@/lib/addon-locales";
 
 export type CartItem = {
   /** Unique line key */
@@ -154,10 +158,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
           qty: 1,
           image: selected.addon.image || product.image,
           price: selected.addon.price,
-          name: locale === "vi" ? selected.addon.nameVi : selected.addon.nameEn,
+          name: addonDisplayName(selected.addon, locale),
           note,
           addonKind: selected.addon.kind,
-          partnerName: selected.addon.partnerName || undefined,
+          partnerName:
+            addonDisplayPartnerName(selected.addon, locale) || undefined,
           commissionPercent: selected.addon.commissionPercent || undefined,
           validityDays:
             selected.addon.kind === "partner"
@@ -185,10 +190,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         qty: 1,
         image: addon.image || "/bouquets/shown/w-01.jpg",
         price: addon.price,
-        name: locale === "vi" ? addon.nameVi : addon.nameEn,
+        name: addonDisplayName(addon, locale),
         note: clean,
         addonKind: addon.kind,
-        partnerName: addon.partnerName || undefined,
+        partnerName: addonDisplayPartnerName(addon, locale) || undefined,
         commissionPercent: addon.commissionPercent || undefined,
         validityDays:
           addon.kind === "partner" ? addon.validityDays || 90 : undefined,

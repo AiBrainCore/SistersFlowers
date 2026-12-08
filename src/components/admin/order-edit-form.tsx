@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { updateOrderDetailsAction } from "@/app/admin/actions";
+import { StudioDateField } from "@/components/admin/studio-date-field";
 import type { AdminDictionary, AdminLocale } from "@/i18n/admin-dictionaries";
 
 type EditItem = {
@@ -48,6 +50,7 @@ export function OrderEditForm({
   error?: boolean;
 }) {
   const isPickup = order.fulfillment === "pickup";
+  const [deliveryDate, setDeliveryDate] = useState(order.deliveryDate || "");
 
   return (
     <form action={updateOrderDetailsAction} className="studio-form">
@@ -137,10 +140,9 @@ export function OrderEditForm({
         <div className="admin-grid-2 studio-datetime-row">
           <label className="admin-field">
             <span>{t.studio.date}</span>
-            <input
-              type="date"
-              name="deliveryDate"
-              defaultValue={order.deliveryDate || ""}
+            <StudioDateField
+              value={deliveryDate}
+              onChange={setDeliveryDate}
             />
           </label>
           <label className="admin-field">

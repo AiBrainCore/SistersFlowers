@@ -61,8 +61,8 @@ const SEED_CITIES = [
       nameVi: "Sisters Flowers Đà Nẵng",
       status: "open" as const,
       isPrimary: true,
-      addressEn: "53 Luong Nhu Hoc, Hoa Cuong Bac, Hai Chau, Da Nang",
-      addressVi: "53 Lương Nhữ Hộc, Hòa Cường Bắc, Hải Châu, Đà Nẵng",
+      addressEn: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
+      addressVi: "53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng",
     },
   },
   {

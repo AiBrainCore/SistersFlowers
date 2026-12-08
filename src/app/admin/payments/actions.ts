@@ -3,20 +3,34 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
 import { setCheckoutTestProductEnabled } from "@/lib/checkout-test-product";
 import { ensurePaymentMethodSettings } from "@/lib/payments/catalog";
 import { markIntentPaidAndAdvance } from "@/lib/payments/confirm-flow";
+import {
+  orderMatchesCityScope,
+  type CityScope,
+  type StaffRole,
+} from "@/lib/staff-roles";
 
-async function requireAdmin() {
-  if (!(await isAdminAuthenticated())) {
-    redirect("/admin/login");
+async function requireAdmin(minRole: StaffRole = "florist") {
+  return requireStaff({ minRole });
+}
+
+async function loadOrderForStaff(orderId: string, cityScope: CityScope) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { branch: { include: { city: true } } },
+  });
+  if (!order || !orderMatchesCityScope(cityScope, order)) {
+    return null;
   }
+  return order;
 }
 
 /** Publish / hide the 1,000₫ staff checkout smoke-test product. */
 export async function setCheckoutTestProductAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("owner");
   const enabled = String(formData.get("enabled") || "") === "1";
   await setCheckoutTestProductEnabled(enabled);
   console.info("[payments-audit]", `checkout-test:enabled=${enabled}`);
@@ -30,7 +44,7 @@ export async function setCheckoutTestProductAction(formData: FormData) {
 }
 
 export async function savePaymentMethodSettingsAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   await ensurePaymentMethodSettings();
   const methodId = String(formData.get("methodId") || "");
   if (!methodId) redirect("/admin/payments?error=method");
@@ -54,7 +68,7 @@ export async function savePaymentMethodSettingsAction(formData: FormData) {
 }
 
 export async function savePaymentAccountAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   const label = String(formData.get("label") || "").trim();
   const bankCode = String(formData.get("bankCode") || "").trim();
@@ -139,10 +153,13 @@ export async function deletePaymentAccountAction(formData: FormData) {
 }
 
 export async function confirmShopPaymentAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const orderId = String(formData.get("orderId") || "");
   const intentId = String(formData.get("intentId") || "");
   if (!orderId) redirect("/admin/orders");
+  if (!(await loadOrderForStaff(orderId, staff.cityScope))) {
+    redirect("/admin/orders?denied=city");
+  }
 
   let advancedTo: string | null = null;
   let paidAmount = 0;
@@ -229,6 +246,7 @@ export async function confirmShopPaymentAction(formData: FormData) {
         citySlug,
         fulfillment: order.fulfillment,
         advancedTo,
+        locale: order.locale,
       }).catch((error) =>
         console.error("[payments] studio paid mail", error),
       );
@@ -238,7 +256,7 @@ export async function confirmShopPaymentAction(formData: FormData) {
         await notifyOrderStatusEmail({
           orderId: order.id,
           reference: order.reference,
-          locale: order.locale === "en" ? "en" : "vi",
+          locale: order.locale,
           status: "payment_accepted",
           customerName: order.customerName,
           email: order.email,
@@ -256,9 +274,12 @@ export async function confirmShopPaymentAction(formData: FormData) {
 }
 
 export async function updateDeliveryBookingAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const orderId = String(formData.get("orderId") || "");
   if (!orderId) redirect("/admin/orders");
+  if (!(await loadOrderForStaff(orderId, staff.cityScope))) {
+    redirect("/admin/orders?denied=city");
+  }
 
   const status = String(formData.get("status") || "awaiting_arrangement");
   const provider = String(formData.get("provider") || "grab_manual");
@@ -305,9 +326,12 @@ export async function updateDeliveryBookingAction(formData: FormData) {
 }
 
 export async function acknowledgeOrderAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const orderId = String(formData.get("orderId") || "");
   if (!orderId) redirect("/admin/orders");
+  if (!(await loadOrderForStaff(orderId, staff.cityScope))) {
+    redirect("/admin/orders?denied=city");
+  }
   await prisma.order.update({
     where: { id: orderId },
     data: { acknowledgedAt: new Date() },
@@ -326,9 +350,12 @@ export async function acknowledgeOrderAction(formData: FormData) {
 }
 
 export async function saveFulfillmentChecklistAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const orderId = String(formData.get("orderId") || "");
   if (!orderId) redirect("/admin/orders");
+  if (!(await loadOrderForStaff(orderId, staff.cityScope))) {
+    redirect("/admin/orders?denied=city");
+  }
 
   const {
     CHECKLIST_FIELDS,
@@ -381,7 +408,7 @@ export async function saveFulfillmentChecklistAction(formData: FormData) {
 }
 
 export async function updateShopOrderStatusAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const orderId = String(formData.get("orderId") || "");
   const status = String(formData.get("status") || "new");
   if (!orderId) redirect("/admin/orders");
@@ -393,7 +420,9 @@ export async function updateShopOrderStatusAction(formData: FormData) {
       branch: { include: { city: true } },
     },
   });
-  if (!order) redirect("/admin/orders");
+  if (!order || !orderMatchesCityScope(staff.cityScope, order)) {
+    redirect("/admin/orders?denied=city");
+  }
 
   const {
     CHECKLIST_GATE_STATUSES,
@@ -464,7 +493,7 @@ export async function updateShopOrderStatusAction(formData: FormData) {
 }
 
 export async function setDeliveryQuoteAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const orderId = String(formData.get("orderId") || "");
   const fee = Math.max(
     0,
@@ -479,7 +508,9 @@ export async function setDeliveryQuoteAction(formData: FormData) {
       branch: { include: { city: true } },
     },
   });
-  if (!order) redirect("/admin/orders");
+  if (!order || !orderMatchesCityScope(staff.cityScope, order)) {
+    redirect("/admin/orders?denied=city");
+  }
 
   const payableTotal = order.subtotal + fee;
   const method = order.paymentMethod || "vietqr";

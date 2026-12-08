@@ -11,8 +11,22 @@ import { ProductPurchase } from "@/components/product-purchase";
 import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product-gallery";
 import { SalePrice } from "@/components/sale-price";
-import { buildPageMetadata, productJsonLd, siteUrl } from "@/lib/seo";
+import {
+  buildPageMetadata,
+  buildProductMetaDescription,
+  productJsonLd,
+  seoPublicUrl,
+} from "@/lib/seo";
 import { hasAnySizePrice } from "@/lib/product-sizes";
+import { ProductEngagementBar } from "@/components/product-engagement";
+import {
+  averageFromSums,
+  engagementFromProduct,
+  getVisitorVote,
+  getVisitorVotesMap,
+  readVisitorKey,
+} from "@/lib/product-votes";
+import { pickLocaleText } from "@/lib/locale-text";
 
 /** City cookie still forces dynamic; data paths below are short-cached. */
 export const dynamic = "force-dynamic";
@@ -22,38 +36,48 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/shop/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
-  const { activeCity } = await getStorefrontDictionary(locale as Locale);
+  const { dictionary, activeCity } = await getStorefrontDictionary(
+    locale as Locale,
+  );
   const product = await getProductBySlug(slug, {
     cityId: activeCity.id,
     citySlug: activeCity.slug,
   });
   if (!product) return {};
-  const name = product.names[locale];
-  const seoTitle = product.seoTitle?.[locale]?.trim() || name;
-  const description = (
-    product.seoDescription?.[locale]?.trim() ||
-    product.blurb?.[locale] ||
-    product.story?.[locale] ||
-    `${name} · Sisters Flowers`
-  ).slice(0, 160);
+  const name = pickLocaleText(product.names, locale as Locale);
+  const deliveryHint = `${dictionary.footer.flowerDeliveryDanang} · ${dictionary.footer.flowerDeliveryDalat}`;
+  const customSeoTitle = pickLocaleText(
+    product.seoTitle,
+    locale as Locale,
+  ).trim();
+  const seoTitle =
+    customSeoTitle || `${name} | ${dictionary.shop.productSeoTitleSuffix}`;
+  const description = buildProductMetaDescription({
+    name,
+    seoDescription: pickLocaleText(product.seoDescription, locale as Locale),
+    blurb: pickLocaleText(product.blurb, locale as Locale),
+    story: pickLocaleText(product.story, locale as Locale),
+    deliveryHint,
+  });
   const meta = buildPageMetadata({
     locale: locale as Locale,
     title: seoTitle,
     description,
     pathWithoutLocale: `/shop/${slug}`,
   });
-  const alt = product.imageAlt?.[locale]?.trim() || name;
+  const alt =
+    pickLocaleText(product.imageAlt, locale as Locale).trim() || name;
   if (product.image) {
+    const imageUrl = product.image.startsWith("http")
+      ? product.image
+      : seoPublicUrl(product.image);
     meta.openGraph = {
       ...meta.openGraph,
-      images: [
-        {
-          url: product.image.startsWith("http")
-            ? product.image
-            : siteUrl(product.image),
-          alt,
-        },
-      ],
+      images: [{ url: imageUrl, alt }],
+    };
+    meta.twitter = {
+      ...meta.twitter,
+      images: [{ url: imageUrl, alt }],
     };
   }
   return meta;
@@ -70,7 +94,8 @@ export default async function ProductPage({
     citySlug: activeCity.slug,
   });
   if (!product) notFound();
-  const [others, addons] = await Promise.all([
+  const visitorKey = await readVisitorKey();
+  const [others, addons, myVote] = await Promise.all([
     listRelatedProducts({
       excludeSlug: slug,
       productType: product.productType,
@@ -79,17 +104,46 @@ export default async function ProductPage({
       take: 4,
     }),
     listActiveAddons(),
+    product.id ? getVisitorVote(product.id, visitorKey) : Promise.resolve(null),
   ]);
+  const relatedVotes = await getVisitorVotesMap(
+    others.map((p) => p.id).filter(Boolean) as string[],
+    visitorKey,
+  );
 
-  const pageUrl = siteUrl(`/${locale}/shop/${slug}`);
+  const pageUrl = seoPublicUrl(`/${locale}/shop/${slug}`);
+  const ratingAverage = averageFromSums(
+    product.ratingSum ?? 0,
+    product.ratingCount ?? 0,
+  );
+  const productName = pickLocaleText(product.names, locale);
+  const productStory = pickLocaleText(product.story, locale);
+  const productTag = pickLocaleText(product.tags, locale);
+  const productAlt =
+    pickLocaleText(product.imageAlt, locale).trim() || productName;
+  const jsonLdDescription = buildProductMetaDescription({
+    name: productName,
+    seoDescription: pickLocaleText(product.seoDescription, locale),
+    blurb: pickLocaleText(product.blurb, locale),
+    story: productStory,
+    deliveryHint: `${t.footer.flowerDeliveryDanang} · ${t.footer.flowerDeliveryDalat}`,
+  });
   const jsonLd = productJsonLd({
     locale,
-    name: product.names[locale],
-    description: product.story[locale],
+    name: productName,
+    description: jsonLdDescription || productStory,
     image: product.image,
     price: product.price,
     url: pageUrl,
+    sku: product.sku,
+    ratingAverage,
+    ratingCount: product.ratingCount ?? 0,
   });
+  const engagementLabels = {
+    rate: t.product.rate,
+    ratings: t.product.ratings,
+    thanks: t.product.thanks,
+  };
 
   return (
     <div>
@@ -101,13 +155,12 @@ export default async function ProductPage({
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 lg:grid-cols-2 lg:items-start lg:gap-10 lg:px-8 lg:py-8">
           <div className="w-full lg:sticky lg:top-24">
             <ProductGallery
+              key={product.slug}
               images={[
                 {
                   src: product.image,
                   fallback: product.imageFallback,
-                  alt:
-                    product.imageAlt?.[locale]?.trim() ||
-                    product.names[locale],
+                  alt: productAlt,
                 },
               ]}
             />
@@ -117,7 +170,7 @@ export default async function ProductPage({
               {t.product.handmade}
             </p>
             <h1 className="serif mt-2 text-3xl text-forest sm:text-4xl">
-              {product.names[locale]}
+              {productName}
             </h1>
             {product.sku ? (
               <p className="mt-2 text-[11px] tracking-[0.12em] text-moss/80">
@@ -128,8 +181,8 @@ export default async function ProductPage({
               </p>
             ) : null}
             {(() => {
-              const tag = product.tags[locale]?.trim() || "";
-              const name = product.names[locale]?.trim() || "";
+              const tag = productTag.trim();
+              const name = productName.trim();
               // Skip tags that repeat the product title (e.g. “Romantic Rose Bouquet”).
               const fold = (value: string) =>
                 value
@@ -156,7 +209,16 @@ export default async function ProductPage({
             <p className="mt-4 max-w-md text-sm leading-6 text-moss line-clamp-4 sm:line-clamp-5">
               {product.story[locale]}
             </p>
-            <p className="mt-3 text-xs text-moss">{t.product.deliveryNote}</p>
+            {product.id ? (
+              <ProductEngagementBar
+                key={`engage-${product.id}`}
+                productId={product.id}
+                slug={product.slug}
+                locale={locale}
+                initial={engagementFromProduct(product, myVote)}
+                labels={engagementLabels}
+              />
+            ) : null}
             {!hasAnySizePrice(product.sizePrices) ? (
               <div className="mt-6">
                 <SalePrice
@@ -168,6 +230,7 @@ export default async function ProductPage({
               </div>
             ) : null}
             <ProductPurchase
+              key={`buy-${product.slug}`}
               product={product}
               locale={locale}
               dictionary={t}
@@ -189,6 +252,8 @@ export default async function ProductPage({
                 product={item}
                 locale={locale}
                 citySlug={activeCity.slug}
+                dictionary={t}
+                myVote={item.id ? relatedVotes.get(item.id) ?? null : null}
               />
             ))}
           </div>

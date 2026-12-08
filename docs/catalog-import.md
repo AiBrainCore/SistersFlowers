@@ -69,6 +69,17 @@ ENRICH_APPLY=1 ENRICH_PRODUCT_TYPE=stand-funeral npm run catalog:enrich-ai
 By default enrich only processes **new / placeholder / pending** products (`ENRICH_ONLY_NEW=1`).  
 To re-run the whole type: `ENRICH_ONLY_NEW=0 ENRICH_APPLY=1 ENRICH_PRODUCT_TYPE=bouquet npm run catalog:enrich-ai`.
 
+## Fill missing blurbs (all five locales)
+
+When import/enrich left `blurbEn`/`blurbVi` empty (GSC Product `description` warnings), generate shop blurbs in **vi / en / ru / ko / zh**:
+
+```bash
+FILL_DRY_RUN=1 FILL_LIMIT=3 npm run catalog:fill-blurbs
+FILL_APPLY=1 npm run catalog:fill-blurbs
+# optional longer PDP stories too:
+# FILL_APPLY=1 FILL_STORIES=1 npm run catalog:fill-blurbs
+```
+
 ## Notes
 
 - Re-running is safe: matches on `sourceKey` (`{type}:{filename}`) and upserts

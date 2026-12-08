@@ -13,7 +13,7 @@ export default async function NewProductPage() {
     listActiveAttributes(),
   ]);
   return (
-    <AdminShell title={t.products.newTitle}>
+    <AdminShell title={t.products.newTitle} section="products">
       <ProductForm
         t={t}
         locale={locale}

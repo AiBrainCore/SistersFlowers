@@ -1,0 +1,31 @@
+---
+description: Sisters Flowers — always maintain all 5 site languages
+alwaysApply: true
+---
+
+# Five locales (mandatory)
+
+Storefront + admin UI and customer-facing copy must stay in sync across:
+
+1. `vi` — Tiếng Việt  
+2. `en` — English  
+3. `ru` — Русский  
+4. `ko` — 한국어  
+5. `zh` — 简体中文  
+
+## Rules for every change
+
+- **Never** add or edit a user-visible string in only one language.
+- Storefront dictionaries: separate files under `src/i18n/messages/{vi,en,ru,ko,zh}.ts`.
+- Admin dictionaries: separate files under `src/i18n/admin/{vi,en,ru,ko,zh}.ts` (wired via `admin-dictionaries.ts`).
+- Workshop / localized JSON content: include `en`, `vi`, `ru`, `ko`, `zh` keys.
+- Product catalog fields: keep `*En`/`*Vi` and `*Ru`/`*Ko`/`*Zh` (or shared locale helper) updated together.
+- Customer emails (`src/lib/mail/copy.ts`): translate all five locales for order/auth/status/inquiry ack.
+- Studio / staff emails: **Vietnamese only when the customer ordered/inquired in `vi`**; otherwise **English** (`mailStaffLocaleForCustomer`) — so staff see VI = local guest, EN = foreign-locale guest. Never RU/KO/ZH for the studio inbox.
+- Locale switcher labels must stay **native endonyms** (`localeNativeLabels`: English / Tiếng Việt / Русский / 한국어 / 中文) — never translate language names into the active UI language.
+- Locale switcher and `src/i18n/config.ts` `locales` array must list all five.
+- Prefer SEO-friendly locale prefixes (`/vi`, `/en`, `/ru`, `/ko`, `/zh`) and `hreflang` alternates.
+
+## When unsure
+
+If a string is customer-facing or admin UI, translate all five before merging.

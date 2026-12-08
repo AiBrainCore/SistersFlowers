@@ -59,6 +59,7 @@ export function CheckoutForm({
     "delivery",
   );
   const [paymentMethod, setPaymentMethod] = useState("vietqr");
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
   const [payMethods, setPayMethods] = useState<
     Array<{
       id: string;
@@ -144,6 +145,11 @@ export function CheckoutForm({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!acceptedPolicies) {
+      setStatus("error");
+      setError(dictionary.checkout.acceptTermsError);
+      return;
+    }
     setStatus("sending");
     setError("");
     const form = new FormData(event.currentTarget);
@@ -476,11 +482,52 @@ export function CheckoutForm({
           </div>
         </div>
         <p className="mt-4 text-xs leading-6 text-moss">{dictionary.checkout.payNote}</p>
+        <label className="mt-4 flex items-start gap-3 text-xs leading-6 text-forest/85">
+          <input
+            type="checkbox"
+            name="acceptPolicies"
+            checked={acceptedPolicies}
+            onChange={(e) => setAcceptedPolicies(e.target.checked)}
+            className="mt-1 h-4 w-4 shrink-0 rounded border-forest/30 text-citrus focus:ring-citrus"
+            required
+          />
+          <span>
+            {dictionary.checkout.acceptTerms}{" "}
+            <Link
+              href={`/${locale}/terms`}
+              className="underline decoration-citrus/40 underline-offset-2 hover:text-citrus"
+            >
+              {dictionary.nav.terms}
+            </Link>
+            {", "}
+            <Link
+              href={`/${locale}/privacy`}
+              className="underline decoration-citrus/40 underline-offset-2 hover:text-citrus"
+            >
+              {dictionary.nav.privacy}
+            </Link>
+            {", "}
+            <Link
+              href={`/${locale}/payment-policy`}
+              className="underline decoration-citrus/40 underline-offset-2 hover:text-citrus"
+            >
+              {dictionary.nav.paymentPolicy}
+            </Link>
+            {", "}
+            <Link
+              href={`/${locale}/return-policy`}
+              className="underline decoration-citrus/40 underline-offset-2 hover:text-citrus"
+            >
+              {dictionary.nav.returnPolicy}
+            </Link>
+            .
+          </span>
+        </label>
         {error ? <p className="mt-3 hidden text-sm text-rose lg:block">{error}</p> : null}
         <button
           type="submit"
           form="checkout-form"
-          disabled={status === "sending"}
+          disabled={status === "sending" || !acceptedPolicies}
           className="mt-5 w-full rounded-full bg-citrus px-8 py-3 text-[12px] tracking-[0.18em] text-ivory uppercase transition hover:bg-citrus/90 disabled:opacity-60"
         >
           {submitLabel}

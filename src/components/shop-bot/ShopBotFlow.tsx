@@ -10,6 +10,7 @@ import { formatVnd, type Product } from "@/data/products";
 import { useCart } from "@/context/cart-context";
 import { useLocation } from "@/context/location-context";
 import type { AddonPublic } from "@/lib/addons";
+import { addonDisplayName } from "@/lib/addon-locales";
 import type { ShopBotCity } from "@/features/shop-bot/types";
 import {
   recommendShopBotAction,
@@ -483,7 +484,13 @@ export function ShopBotFlow({
               <button
                 type="button"
                 className="min-h-11 flex-1 rounded-full bg-forest px-4 text-[11px] tracking-[0.14em] text-ivory uppercase"
-                onClick={() => setState(confirmProduct(state))}
+                onClick={() =>
+                  setState(
+                    confirmProduct(state, {
+                      hasStorefrontAddons: addons.length > 0,
+                    }),
+                  )
+                }
               >
                 {t.chooseBouquet}
               </button>
@@ -617,7 +624,7 @@ export function ShopBotFlow({
                     className="flex justify-between gap-3 rounded-2xl bg-cream/60 px-3 py-3 text-sm"
                   >
                     <span>
-                      {locale === "vi" ? addon.nameVi : addon.nameEn}
+                      {addonDisplayName(addon, locale)}
                     </span>
                     <span className="text-citrus">
                       {formatVnd(addon.price, locale)}

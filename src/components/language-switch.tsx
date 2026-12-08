@@ -2,19 +2,32 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
-import { LOCALE_COOKIE, locales } from "@/i18n/config";
+import { LOCALE_COOKIE, localeNativeLabels, locales } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { IconGlobe } from "@/components/nav-icons";
 
-const LOCALE_LABEL: Record<Locale, keyof Dictionary["language"]> = {
-  en: "en",
-  vi: "vi",
-};
-
 function rememberLocale(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale};path=/;max-age=31536000;samesite=lax`;
+}
+
+/** Path for the same page under another locale (keeps query string). */
+function localeHref(pathname: string, item: Locale) {
+  const rest = pathname.split("/").slice(2).join("/");
+  const search =
+    typeof window !== "undefined" ? window.location.search : "";
+  return `/${item}${rest ? `/${rest}` : ""}${search}`;
+}
+
+/**
+ * Soft Next.js <Link> navigations can reuse a stale `[locale]` layout RSC
+ * payload — UI stays in the old language until a hard refresh, and the logo
+ * still points at `/${oldLocale}`. Full assign matches a manual refresh.
+ */
+function switchLocale(locale: Locale, href: string) {
+  rememberLocale(locale);
+  window.location.assign(href);
 }
 
 export function LanguageSwitch({
@@ -30,11 +43,8 @@ export function LanguageSwitch({
   /** onBrand = white controls for the citrus glass header */
   tone?: "default" | "onBrand";
 }) {
-  const pathname = usePathname();
-  const rest = pathname.split("/").slice(2).join("/");
-  const hrefFor = (item: Locale) => `/${item}${rest ? `/${rest}` : ""}`;
+  const pathname = usePathname() || "/";
   const t = dictionary.language;
-  const [, startTransition] = useTransition();
 
   if (variant === "panel") {
     return (
@@ -45,14 +55,17 @@ export function LanguageSwitch({
         <div className="flex flex-col gap-1">
           {locales.map((item) => {
             const selected = item === locale;
+            const href = localeHref(pathname, item);
             return (
               <Link
                 key={item}
-                href={hrefFor(item)}
-                prefetch
-                onClick={() => {
-                  rememberLocale(item);
-                  startTransition(() => undefined);
+                href={href}
+                prefetch={false}
+                scroll={false}
+                onClick={(event) => {
+                  event.preventDefault();
+                  if (selected) return;
+                  switchLocale(item, href);
                 }}
                 className={`flex min-h-11 items-center justify-between rounded-xl px-3 text-sm transition ${
                   selected
@@ -60,7 +73,7 @@ export function LanguageSwitch({
                     : "text-forest hover:bg-cream/80"
                 }`}
               >
-                <span>{t[LOCALE_LABEL[item]]}</span>
+                <span>{localeNativeLabels[item]}</span>
                 {selected ? (
                   <span className="text-citrus" aria-hidden>
                     ✓
@@ -93,8 +106,7 @@ function LanguageDropdown({
   tone?: "default" | "onBrand";
 }) {
   const onBrand = tone === "onBrand";
-  const pathname = usePathname();
-  const rest = pathname.split("/").slice(2).join("/");
+  const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const t = dictionary.language;
@@ -127,8 +139,8 @@ function LanguageDropdown({
         onClick={() => setOpen((v) => !v)}
         className={
           onBrand
-            ? "inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25"
-            : "inline-flex h-10 w-10 items-center justify-center rounded-full border border-forest/12 bg-white/55 text-forest transition hover:border-citrus/35"
+            ? "inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25 sm:h-10 sm:w-10"
+            : "inline-flex h-9 w-9 items-center justify-center rounded-full border border-forest/12 bg-white/55 text-forest transition hover:border-citrus/35 sm:h-10 sm:w-10"
         }
       >
         {/* Icon-only — matches bag / account; language names stay in the menu */}
@@ -143,16 +155,20 @@ function LanguageDropdown({
         >
           {locales.map((item) => {
             const selected = item === locale;
+            const href = localeHref(pathname, item);
             return (
               <Link
                 key={item}
                 role="option"
                 aria-selected={selected}
-                href={`/${item}${rest ? `/${rest}` : ""}`}
-                prefetch
-                onClick={() => {
-                  rememberLocale(item);
+                href={href}
+                prefetch={false}
+                scroll={false}
+                onClick={(event) => {
+                  event.preventDefault();
                   setOpen(false);
+                  if (selected) return;
+                  switchLocale(item, href);
                 }}
                 className={`flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-sm normal-case tracking-normal transition ${
                   selected
@@ -160,7 +176,7 @@ function LanguageDropdown({
                     : "text-forest hover:bg-cream/70"
                 }`}
               >
-                <span>{t[LOCALE_LABEL[item]]}</span>
+                <span>{localeNativeLabels[item]}</span>
                 {selected ? (
                   <span className="text-citrus" aria-hidden>
                     ✓

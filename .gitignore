@@ -66,3 +66,6 @@ secrets/supabase-service.env
 !/import/stand for congrats/.gitkeep
 /import/stand-congrats/**
 !/import/stand-congrats/.gitkeep
+
+# Offline MT scratch
+scripts/data/product-locales/mt-cache.json

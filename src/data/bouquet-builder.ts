@@ -241,7 +241,8 @@ export const builderAddons: BuilderOption[] = [
   {
     id: "teddy",
     price: 120000,
-    active: true,
+    /** Hidden until physical stock — keep row for future enable. */
+    active: false,
     sortOrder: 20,
     labelEn: "Mini teddy",
     labelVi: "Gấu nhỏ",
@@ -249,7 +250,7 @@ export const builderAddons: BuilderOption[] = [
   {
     id: "chocolate",
     price: 90000,
-    active: true,
+    active: false,
     sortOrder: 30,
     labelEn: "Chocolate",
     labelVi: "Socola",
@@ -257,7 +258,7 @@ export const builderAddons: BuilderOption[] = [
   {
     id: "balloon",
     price: 70000,
-    active: true,
+    active: false,
     sortOrder: 40,
     labelEn: "Balloon",
     labelVi: "Bóng bay",
@@ -302,7 +303,7 @@ export function activeBuilderCatalog(catalog: BuilderCatalog): BuilderCatalog {
 
 export function optionLabel(
   option: BuilderOption | undefined,
-  locale: "en" | "vi",
+  locale: string,
   fallbackId: string,
 ) {
   if (!option) return fallbackId;
@@ -412,7 +413,7 @@ export function parseBuilderQuery(
 export function buildOrderSnapshot(
   selection: BuilderSelection,
   catalog: BuilderCatalog,
-  locale: "en" | "vi",
+  locale: string,
   cityLabel: string,
   specialRequest?: string,
 ) {

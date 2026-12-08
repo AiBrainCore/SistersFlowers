@@ -52,7 +52,7 @@ export const JOURNAL_INTERNAL_LINKS: InternalLinkTarget[] = [
   },
 ];
 
-export function localePath(locale: "en" | "vi", path: string) {
+export function localePath(locale: string, path: string) {
   const clean = path.startsWith("/") ? path : `/${path}`;
   return `/${locale}${clean}`;
 }

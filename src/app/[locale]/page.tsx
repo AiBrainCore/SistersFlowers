@@ -7,6 +7,10 @@ import { getStorefrontDictionary } from "@/lib/storefront";
 import { listShopCatalogPage } from "@/lib/products";
 import { listActiveCategories } from "@/lib/categories";
 import { prisma } from "@/lib/db";
+import {
+  getVisitorVotesMap,
+  readVisitorKey,
+} from "@/lib/product-votes";
 import { ProductCard } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
 import { ImmersiveHero } from "@/components/immersive-hero";
@@ -19,11 +23,14 @@ import {
 } from "@/components/launch-promises";
 import {
   buildPageMetadata,
+  buildProductMetaDescription,
   homepageProductListJsonLd,
   organizationJsonLd,
 } from "@/lib/seo";
+import { averageFromSums } from "@/lib/product-votes";
 import { HERO_BOUQUETS, type HeroBouquetItem } from "@/lib/hero-bouquets";
 import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
+import { pickLocaleText } from "@/lib/locale-text";
 
 const studioImage = "/home/culture-vietnam.jpg";
 const personalImage = "/home/personal-custom.jpg";
@@ -68,6 +75,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   ]);
 
   const featured = catalog.items.slice(0, 8);
+  const visitorKey = await readVisitorKey();
+  const voteByProduct = await getVisitorVotesMap(
+    featured.map((p) => p.id).filter(Boolean) as string[],
+    visitorKey,
+  );
   const heroOk = new Set(heroPublished.map((row) => row.slug));
 
   const heroBouquets: HeroBouquetItem[] = HERO_BOUQUETS.map((entry) => ({
@@ -82,20 +94,55 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     alt: firstHero.name,
     width: 640,
     height: 800,
-    quality: 60,
+    // 50 is allowlisted in next.config images.qualities (Next 16).
+    quality: 50,
     sizes: HERO_LCP_SIZES,
   });
+  // Prefer ~640w for the preload `href` — Next's default `src` can be 1600w
+  // and that oversized candidate was racing Slow-4G LCP discovery.
+  const heroPreloadHref = (() => {
+    const srcSet = heroImageProps.srcSet ?? "";
+    let bestUrl = heroImageProps.src;
+    let bestW = Number.POSITIVE_INFINITY;
+    for (const part of srcSet.split(",")) {
+      const [url, descriptor] = part.trim().split(/\s+/);
+      const width = Number.parseInt(descriptor ?? "", 10);
+      if (!url || !Number.isFinite(width)) continue;
+      if (width >= 640 && width < bestW) {
+        bestUrl = url;
+        bestW = width;
+      }
+    }
+    return bestUrl;
+  })();
 
   const orgLd = organizationJsonLd(locale);
   const listLd = homepageProductListJsonLd(
     locale,
-    featured.map((product) => ({
-      name: product.names[locale],
-      description: product.blurb[locale],
-      image: product.image,
-      price: product.price,
-      slug: product.slug,
-    })),
+    featured.map((product) => {
+      const name = pickLocaleText(product.names, locale);
+      // GSC "Missing field description" — many catalog rows have empty blurb;
+      // fall back like PDP meta (seo → blurb → story → name).
+      const description =
+        buildProductMetaDescription({
+          name,
+          seoDescription: pickLocaleText(product.seoDescription, locale),
+          blurb: pickLocaleText(product.blurb, locale),
+          story: pickLocaleText(product.story, locale),
+        }) || name;
+      return {
+        name,
+        description,
+        image: product.image,
+        price: product.price,
+        slug: product.slug,
+        ratingAverage: averageFromSums(
+          product.ratingSum ?? 0,
+          product.ratingCount ?? 0,
+        ),
+        ratingCount: product.ratingCount ?? 0,
+      };
+    }),
   );
 
   return (
@@ -104,7 +151,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <link
         rel="preload"
         as="image"
-        href={heroImageProps.src}
+        href={heroPreloadHref}
         imageSrcSet={heroImageProps.srcSet}
         imageSizes={HERO_LCP_SIZES}
         fetchPriority="high"
@@ -184,6 +231,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               product={product}
               locale={locale}
               citySlug={activeCity.slug}
+              dictionary={t}
+              myVote={product.id ? voteByProduct.get(product.id) ?? null : null}
             />
           ))}
         </div>

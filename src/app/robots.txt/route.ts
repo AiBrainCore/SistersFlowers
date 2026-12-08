@@ -1,3 +1,4 @@
+import { locales } from "@/i18n/config";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -9,26 +10,27 @@ export const dynamic = "force-dynamic";
  * Sitemap always points at the public origin (never localhost).
  */
 export function GET() {
+  const privatePaths = [
+    "/account",
+    "/checkout",
+    "/unsubscribe",
+    "/classic",
+    "/hero-3d",
+    "/hero-preview",
+  ];
+
+  const localeDisallows = locales.flatMap((locale) =>
+    privatePaths.map((path) => `Disallow: /${locale}${path}`),
+  );
+
   const body = `# Sisters Flowers
 User-agent: *
 Allow: /
 
 Disallow: /admin
 Disallow: /api
-Disallow: /account
-Disallow: /en/account
-Disallow: /vi/account
-Disallow: /en/checkout
-Disallow: /vi/checkout
-Disallow: /en/unsubscribe
-Disallow: /vi/unsubscribe
 Disallow: /voucher
-Disallow: /en/classic
-Disallow: /vi/classic
-Disallow: /en/hero-3d
-Disallow: /vi/hero-3d
-Disallow: /en/hero-preview
-Disallow: /vi/hero-preview
+${localeDisallows.join("\n")}
 
 # Public content usage permissions
 Content-Signal: search=yes, ai-input=yes, ai-train=yes

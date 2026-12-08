@@ -33,7 +33,7 @@ export default async function AdminReportsPage({
   if (q.to) csvParams.set("to", q.to);
 
   return (
-    <AdminShell title={t.orders.reports}>
+    <AdminShell title={t.orders.reports} section="reports">
       <form
         method="get"
         className="admin-card"

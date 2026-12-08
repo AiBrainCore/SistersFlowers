@@ -10,6 +10,7 @@ import {
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import {
+  categoryDisplayName,
   SHOP_OCCASION_CHIP_SLUGS,
   type CategoryPublic,
 } from "@/lib/category-constants";
@@ -22,8 +23,10 @@ import {
   type CatalogSort,
 } from "@/lib/catalog-query";
 import type { AttributePublic } from "@/lib/catalog-attributes";
+import { attributeDisplayName } from "@/lib/attribute-locales";
 import { PRODUCT_TYPES } from "@/lib/product-types";
 import { productUsesSizeLadder } from "@/lib/product-sizes";
+import { localizedName } from "@/lib/locale-text";
 
 const PRICE_OPTIONS = CATALOG_PRICE_PRESETS;
 const STYLE_OPTIONS: CatalogStyle[] = [
@@ -33,9 +36,14 @@ const STYLE_OPTIONS: CatalogStyle[] = [
   "ribbon",
   "wrapped",
 ];
-const TYPE_CHIPS = PRODUCT_TYPES.filter((t) =>
-  ["bouquet", "flower-basket", "stand-congrats"].includes(t.slug),
-);
+/** Fallback if the page does not pass stock-aware types. */
+const DEFAULT_TYPE_CHIP_SLUGS = [
+  "bouquet",
+  "flower-basket",
+  "stand-congrats",
+  "stand-tray",
+  "stand-funeral",
+] as const;
 const ACCENT_OPTIONS = [
   { id: "blush", swatch: "#f0d5d2" },
   { id: "rose", swatch: "#9b3d45" },
@@ -131,7 +139,7 @@ function pricePresetLabel(
 
 export function CatalogFilters({
   leadingToolbar,
-  showTypeChips = true,
+  showTypeChips = false,
   locale,
   dictionary,
   categories,
@@ -139,6 +147,7 @@ export function CatalogFilters({
   colorAttrs = [],
   initial,
   resultCount,
+  productTypeSlugs,
   children,
 }: {
   locale: Locale;
@@ -148,14 +157,28 @@ export function CatalogFilters({
   colorAttrs?: AttributePublic[];
   initial: CatalogQuery;
   resultCount: number;
-  /** City switcher (or similar) shown on the same row as type chips. */
+  /** City switcher (or similar) above the results toolbar. */
   leadingToolbar?: ReactNode;
-  /** When false, type chips are omitted (rare). Default true. */
+  /**
+   * Legacy external type chips. Default false — types live inside Filters
+   * (Type → Price → …); sort is a dropdown beside results.
+   */
   showTypeChips?: boolean;
+  /** Published types with stock — empty types stay hidden. */
+  productTypeSlugs?: string[];
   children?: ReactNode;
 }) {
   const router = useRouter();
   const t = dictionary.shop;
+  const typeChips = useMemo(() => {
+    const allow = new Set(
+      (productTypeSlugs?.length
+        ? productTypeSlugs
+        : DEFAULT_TYPE_CHIP_SLUGS
+      ).map((s) => s),
+    );
+    return PRODUCT_TYPES.filter((row) => allow.has(row.slug));
+  }, [productTypeSlugs]);
   const [panelOpen, setPanelOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(() => draftFromQuery(initial));
   const [previewCount, setPreviewCount] = useState(resultCount);
@@ -188,10 +211,11 @@ export function CatalogFilters({
   }
 
   function clearAll() {
+    const keepSort = (initial.sort || "featured") as CatalogSort;
     const empty: Draft = {
       categories: [],
       productType: "",
-      sort: "featured",
+      sort: keepSort,
       sizes: [],
       minPrice: "",
       maxPrice: "",
@@ -201,7 +225,8 @@ export function CatalogFilters({
       colors: [],
     };
     setDraft(empty);
-    pushQuery({ q: initial.q, sort: "featured" });
+    // Sort lives outside Filters — keep the dropdown choice when clearing.
+    pushQuery({ q: initial.q, sort: keepSort });
     setPanelOpen(false);
   }
 
@@ -251,6 +276,7 @@ export function CatalogFilters({
     };
   }, [draft, panelOpen, initial.q]);
 
+  /** Filters sheet badge — sort lives outside, so it is not counted. */
   const activeCount = [
     ...(initial.categories || []),
     initial.productType,
@@ -261,7 +287,6 @@ export function CatalogFilters({
     ...(initial.styles || []),
     ...(initial.flowers || []),
     ...(initial.colors || []),
-    initial.sort && initial.sort !== "featured" ? initial.sort : "",
   ].filter(Boolean).length;
 
   const hasActiveChips = Boolean(
@@ -274,9 +299,10 @@ export function CatalogFilters({
       initial.accents?.length ||
       initial.styles?.length ||
       initial.flowers?.length ||
-      initial.colors?.length ||
-      (initial.sort && initial.sort !== "featured"),
+      initial.colors?.length,
   );
+
+  const sortValue = (initial.sort || "featured") as CatalogSort;
 
   const checkClass = (on: boolean) =>
     `inline-flex min-h-10 w-full items-center gap-2 rounded-xl border px-3 text-left text-sm transition lg:min-h-9 ${
@@ -296,147 +322,52 @@ export function CatalogFilters({
     const immediate = mode === "sidebar";
     return (
       <>
-        <FilterGroup title={t.sort} flush>
+        {/* 1. Type first — bouquet / basket / stands */}
+        <FilterGroup title={t.typeLabel} flush>
           <div className="flex flex-col gap-1.5">
-            {(
-              [
-                ["featured", t.sortAll],
-                ["newest", t.sortNewest],
-                ["price-asc", t.sortPriceAsc],
-                ["price-desc", t.sortPriceDesc],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() =>
-                  patchDraft({ sort: value }, { immediate })
-                }
-                className={checkClass(draft.sort === value)}
-              >
-                <Mark on={draft.sort === value} radio />
-                {label}
-              </button>
-            ))}
-          </div>
-        </FilterGroup>
-
-        <FilterGroup title={t.categories}>
-          <div className="flex flex-col gap-1.5">
-            {chipOccasions.map((cat) => {
-              const on = draft.categories.includes(cat.slug);
+            <button
+              type="button"
+              onClick={() =>
+                patchDraft(
+                  { productType: "", styles: [] },
+                  { immediate },
+                )
+              }
+              className={checkClass(!draft.productType)}
+            >
+              <Mark on={!draft.productType} radio />
+              {t.typeAll}
+            </button>
+            {typeChips.map((row) => {
+              const on = draft.productType === row.slug;
               return (
                 <button
-                  key={cat.id}
+                  key={row.slug}
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    const nextType = on ? "" : row.slug;
                     patchDraft(
-                      (current) => ({
-                        ...current,
-                        categories: toggleIn(current.categories, cat.slug),
-                      }),
+                      {
+                        productType: nextType,
+                        styles:
+                          nextType && productUsesSizeLadder(nextType)
+                            ? draft.styles
+                            : [],
+                      },
                       { immediate },
-                    )
-                  }
+                    );
+                  }}
                   className={checkClass(on)}
                 >
-                  <Mark on={on} />
-                  {locale === "vi" ? cat.nameVi : cat.nameEn}
+                  <Mark on={on} radio />
+                  {localizedName(row, locale)}
                 </button>
               );
             })}
           </div>
         </FilterGroup>
 
-        {flowerAttrs.length ? (
-          <FilterGroup title={t.flowerLabel}>
-            <div className="flex flex-col gap-1.5">
-              {flowerAttrs.map((attr) => {
-                const on = draft.flowers.includes(attr.slug);
-                return (
-                  <button
-                    key={attr.id}
-                    type="button"
-                    onClick={() =>
-                      patchDraft(
-                        (current) => ({
-                          ...current,
-                          flowers: toggleIn(current.flowers, attr.slug),
-                        }),
-                        { immediate },
-                      )
-                    }
-                    className={checkClass(on)}
-                  >
-                    <Mark on={on} />
-                    {locale === "vi" ? attr.nameVi : attr.nameEn}
-                  </button>
-                );
-              })}
-            </div>
-          </FilterGroup>
-        ) : null}
-
-        {colorAttrs.length ? (
-          <FilterGroup title={t.colorLabel}>
-            <div className="flex flex-col gap-1.5">
-              {colorAttrs.map((attr) => {
-                const on = draft.colors.includes(attr.slug);
-                return (
-                  <button
-                    key={attr.id}
-                    type="button"
-                    onClick={() =>
-                      patchDraft(
-                        (current) => ({
-                          ...current,
-                          colors: toggleIn(current.colors, attr.slug),
-                        }),
-                        { immediate },
-                      )
-                    }
-                    className={checkClass(on)}
-                  >
-                    <Mark on={on} />
-                    {locale === "vi" ? attr.nameVi : attr.nameEn}
-                  </button>
-                );
-              })}
-            </div>
-          </FilterGroup>
-        ) : null}
-
-        <FilterGroup title={t.colorMoodLabel}>
-          <div className="flex flex-col gap-1.5">
-            {ACCENT_OPTIONS.map((item) => {
-              const on = draft.accents.includes(item.id);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() =>
-                    patchDraft(
-                      (current) => ({
-                        ...current,
-                        accents: toggleIn(current.accents, item.id),
-                      }),
-                      { immediate },
-                    )
-                  }
-                  className={checkClass(on)}
-                >
-                  <Mark on={on} />
-                  <span
-                    className="h-3.5 w-3.5 shrink-0 rounded-full border border-forest/10"
-                    style={{ background: item.swatch }}
-                  />
-                  {t.accents[item.id]}
-                </button>
-              );
-            })}
-          </div>
-        </FilterGroup>
-
+        {/* 2. Price */}
         <FilterGroup title={t.price}>
           <div className="flex flex-col gap-1.5">
             {PRICE_OPTIONS.map((id) => {
@@ -519,6 +450,124 @@ export function CatalogFilters({
           </div>
         </FilterGroup>
 
+        {/* 3. Colors */}
+        {colorAttrs.length ? (
+          <FilterGroup title={t.colorLabel}>
+            <div className="flex flex-col gap-1.5">
+              {colorAttrs.map((attr) => {
+                const on = draft.colors.includes(attr.slug);
+                return (
+                  <button
+                    key={attr.id}
+                    type="button"
+                    onClick={() =>
+                      patchDraft(
+                        (current) => ({
+                          ...current,
+                          colors: toggleIn(current.colors, attr.slug),
+                        }),
+                        { immediate },
+                      )
+                    }
+                    className={checkClass(on)}
+                  >
+                    <Mark on={on} />
+                    {attributeDisplayName(attr, locale)}
+                  </button>
+                );
+              })}
+            </div>
+          </FilterGroup>
+        ) : null}
+
+        <FilterGroup title={t.colorMoodLabel}>
+          <div className="flex flex-col gap-1.5">
+            {ACCENT_OPTIONS.map((item) => {
+              const on = draft.accents.includes(item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() =>
+                    patchDraft(
+                      (current) => ({
+                        ...current,
+                        accents: toggleIn(current.accents, item.id),
+                      }),
+                      { immediate },
+                    )
+                  }
+                  className={checkClass(on)}
+                >
+                  <Mark on={on} />
+                  <span
+                    className="h-3.5 w-3.5 shrink-0 rounded-full border border-forest/10"
+                    style={{ background: item.swatch }}
+                  />
+                  {t.accents[item.id]}
+                </button>
+              );
+            })}
+          </div>
+        </FilterGroup>
+
+        {/* 4. Occasion + flowers + bouquet style */}
+        <FilterGroup title={t.categories}>
+          <div className="flex flex-col gap-1.5">
+            {chipOccasions.map((cat) => {
+              const on = draft.categories.includes(cat.slug);
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() =>
+                    patchDraft(
+                      (current) => ({
+                        ...current,
+                        categories: toggleIn(current.categories, cat.slug),
+                      }),
+                      { immediate },
+                    )
+                  }
+                  className={checkClass(on)}
+                >
+                  <Mark on={on} />
+                  {categoryDisplayName(cat, locale)}
+                </button>
+              );
+            })}
+          </div>
+        </FilterGroup>
+
+        {flowerAttrs.length ? (
+          <FilterGroup title={t.flowerLabel}>
+            <div className="flex flex-col gap-1.5">
+              {flowerAttrs.map((attr) => {
+                const on = draft.flowers.includes(attr.slug);
+                return (
+                  <button
+                    key={attr.id}
+                    type="button"
+                    onClick={() =>
+                      patchDraft(
+                        (current) => ({
+                          ...current,
+                          flowers: toggleIn(current.flowers, attr.slug),
+                        }),
+                        { immediate },
+                      )
+                    }
+                    className={checkClass(on)}
+                  >
+                    <Mark on={on} />
+                    {attributeDisplayName(attr, locale)}
+                  </button>
+                );
+              })}
+            </div>
+          </FilterGroup>
+        ) : null}
+
         {showBouquetFilters ? (
           <FilterGroup title={t.styleLabel}>
             <div className="flex flex-col gap-1.5">
@@ -554,7 +603,7 @@ export function CatalogFilters({
     );
   };
 
-  const typeChips =
+  const typeChipsBar =
     showTypeChips ? (
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <button
@@ -572,7 +621,7 @@ export function CatalogFilters({
         >
           {t.typeAll}
         </button>
-        {TYPE_CHIPS.map((row) => {
+        {typeChips.map((row) => {
           const on = initial.productType === row.slug;
           return (
             <button
@@ -593,21 +642,45 @@ export function CatalogFilters({
               }}
               className={chipClass(on)}
             >
-              {locale === "vi" ? row.nameVi : row.nameEn}
+              {localizedName(row, locale)}
             </button>
           );
         })}
       </div>
     ) : null;
 
+  const sortSelect = (
+    <label className="inline-flex min-h-11 items-center gap-2">
+      <span className="sr-only">{t.sort}</span>
+      <select
+        value={sortValue}
+        aria-label={t.sort}
+        onChange={(e) => {
+          const nextSort = e.target.value as CatalogSort;
+          pushQuery({ ...initial, sort: nextSort });
+        }}
+        className="min-h-11 max-w-[11.5rem] appearance-none rounded-full border border-forest/15 bg-white bg-[length:12px] bg-[right_0.85rem_center] bg-no-repeat py-2 pr-9 pl-3.5 text-[11px] tracking-[0.08em] text-forest uppercase"
+        style={{
+          backgroundImage:
+            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%635C574F' d='M1 1l5 5 5-5'/%3E%3C/svg%3E\")",
+        }}
+      >
+        <option value="featured">{t.sortAll}</option>
+        <option value="newest">{t.sortNewest}</option>
+        <option value="price-asc">{t.sortPriceAsc}</option>
+        <option value="price-desc">{t.sortPriceDesc}</option>
+      </select>
+    </label>
+  );
+
   return (
     <div className="mt-3 space-y-3">
-      {leadingToolbar || typeChips ? (
+      {leadingToolbar || typeChipsBar ? (
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
           {leadingToolbar ? (
             <div className="min-w-0 shrink-0">{leadingToolbar}</div>
           ) : null}
-          {typeChips}
+          {typeChipsBar}
         </div>
       ) : null}
 
@@ -633,22 +706,25 @@ export function CatalogFilters({
             <p className="text-sm font-medium text-forest">
               {t.results.replace("{count}", String(resultCount))}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setDraft(draftFromQuery(initial));
-                setPreviewCount(resultCount);
-                setPanelOpen(true);
-              }}
-              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[11px] tracking-[0.14em] uppercase transition lg:hidden ${
-                activeCount
-                  ? "border-citrus/50 bg-citrus/10 text-citrus"
-                  : "border-forest/15 bg-white text-forest hover:border-citrus/35"
-              }`}
-            >
-              {t.filters}
-              {activeCount ? ` · ${activeCount}` : ""}
-            </button>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {sortSelect}
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(draftFromQuery(initial));
+                  setPreviewCount(resultCount);
+                  setPanelOpen(true);
+                }}
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[11px] tracking-[0.14em] uppercase transition lg:hidden ${
+                  activeCount
+                    ? "border-citrus/50 bg-citrus/10 text-citrus"
+                    : "border-forest/15 bg-white text-forest hover:border-citrus/35"
+                }`}
+              >
+                {t.filters}
+                {activeCount ? ` · ${activeCount}` : ""}
+              </button>
+            </div>
           </div>
 
           {hasActiveChips ? (
@@ -661,15 +737,13 @@ export function CatalogFilters({
                   }
                 />
               ) : null}
-              {(initial.categories || []).map((slug) => (
+              {(initial.categories || []).map((slug) => {
+                const cat = chipOccasions.find((c) => c.slug === slug);
+                return (
                 <ActiveChip
                   key={`cat-${slug}`}
                   label={
-                    chipOccasions.find((c) => c.slug === slug)
-                      ? locale === "vi"
-                        ? chipOccasions.find((c) => c.slug === slug)!.nameVi
-                        : chipOccasions.find((c) => c.slug === slug)!.nameEn
-                      : slug
+                    cat ? categoryDisplayName(cat, locale) : slug
                   }
                   onClear={() =>
                     pushQuery({
@@ -680,19 +754,19 @@ export function CatalogFilters({
                     })
                   }
                 />
-              ))}
+              );
+              })}
               {initial.productType ? (
                 <ActiveChip
                   label={
-                    TYPE_CHIPS.find((r) => r.slug === initial.productType)
-                      ? locale === "vi"
-                        ? TYPE_CHIPS.find(
-                            (r) => r.slug === initial.productType,
-                          )!.nameVi
-                        : TYPE_CHIPS.find(
-                            (r) => r.slug === initial.productType,
-                          )!.nameEn
-                      : initial.productType
+                    (() => {
+                      const row = typeChips.find(
+                        (r) => r.slug === initial.productType,
+                      );
+                      return row
+                        ? localizedName(row, locale)
+                        : initial.productType;
+                    })()
                   }
                   onClear={() =>
                     pushQuery({
@@ -755,16 +829,12 @@ export function CatalogFilters({
                   }
                 />
               ))}
-              {(initial.flowers || []).map((slug) => (
+              {(initial.flowers || []).map((slug) => {
+                const attr = flowerAttrs.find((a) => a.slug === slug);
+                return (
                 <ActiveChip
                   key={`flower-${slug}`}
-                  label={
-                    flowerAttrs.find((a) => a.slug === slug)
-                      ? locale === "vi"
-                        ? flowerAttrs.find((a) => a.slug === slug)!.nameVi
-                        : flowerAttrs.find((a) => a.slug === slug)!.nameEn
-                      : slug
-                  }
+                  label={attr ? attributeDisplayName(attr, locale) : slug}
                   onClear={() =>
                     pushQuery({
                       ...initial,
@@ -772,17 +842,14 @@ export function CatalogFilters({
                     })
                   }
                 />
-              ))}
-              {(initial.colors || []).map((slug) => (
+              );
+              })}
+              {(initial.colors || []).map((slug) => {
+                const attr = colorAttrs.find((a) => a.slug === slug);
+                return (
                 <ActiveChip
                   key={`color-${slug}`}
-                  label={
-                    colorAttrs.find((a) => a.slug === slug)
-                      ? locale === "vi"
-                        ? colorAttrs.find((a) => a.slug === slug)!.nameVi
-                        : colorAttrs.find((a) => a.slug === slug)!.nameEn
-                      : slug
-                  }
+                  label={attr ? attributeDisplayName(attr, locale) : slug}
                   onClear={() =>
                     pushQuery({
                       ...initial,
@@ -790,7 +857,8 @@ export function CatalogFilters({
                     })
                   }
                 />
-              ))}
+              );
+              })}
               <button
                 type="button"
                 onClick={clearAll}

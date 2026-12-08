@@ -2,9 +2,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isLocale, type Locale } from "@/i18n/config";
+import { isLocale, type Locale, localeHtmlLang } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
-import { getJournalPostBySlug, listPublishedJournalPosts } from "@/lib/journal";
+import {
+  getJournalPostBySlug,
+  journalBody,
+  journalCoverAlt,
+  journalExcerpt,
+  journalSeoDescription,
+  journalSeoTitle,
+  journalTitle,
+  listPublishedJournalPosts,
+} from "@/lib/journal";
 import {
   isJournalHtml,
   sanitizeJournalHtml,
@@ -20,14 +29,8 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const post = await getJournalPostBySlug(slug);
   if (!post) return {};
-  const title =
-    (locale === "vi" ? post.seoTitleVi : post.seoTitleEn)?.trim() ||
-    (locale === "vi" ? post.titleVi : post.titleEn);
-  const description = (
-    (locale === "vi" ? post.seoDescriptionVi : post.seoDescriptionEn)?.trim() ||
-    (locale === "vi" ? post.excerptVi : post.excerptEn) ||
-    ""
-  ).slice(0, 160);
+  const title = journalSeoTitle(post, locale as Locale);
+  const description = journalSeoDescription(post, locale as Locale).slice(0, 160);
   const meta = buildPageMetadata({
     locale: locale as Locale,
     title,
@@ -35,8 +38,7 @@ export async function generateMetadata({
     pathWithoutLocale: `/journal/${slug}`,
   });
   if (post.coverImage) {
-    const alt =
-      (locale === "vi" ? post.coverAltVi : post.coverAltEn) || title;
+    const alt = journalCoverAlt(post, locale as Locale) || title;
     meta.openGraph = {
       ...meta.openGraph,
       type: "article",
@@ -65,10 +67,10 @@ export default async function JournalPostPage({
     .filter((p) => p.slug !== post.slug)
     .slice(0, 3);
 
-  const title = locale === "vi" ? post.titleVi : post.titleEn;
-  const bodyRaw = locale === "vi" ? post.bodyVi : post.bodyEn;
-  const coverAlt =
-    (locale === "vi" ? post.coverAltVi : post.coverAltEn) || title;
+  const title = journalTitle(post, locale);
+  const bodyRaw = journalBody(post, locale);
+  const coverAlt = journalCoverAlt(post, locale) || title;
+  const excerpt = journalExcerpt(post, locale);
 
   const kindLabel =
     post.kind === "story"
@@ -79,19 +81,41 @@ export default async function JournalPostPage({
           ? t.journal.kinds.partnership
           : t.journal.kinds.tip;
 
+  const dateTag =
+    (
+      {
+        vi: "vi-VN",
+        en: "en-GB",
+        ru: "ru-RU",
+        ko: "ko-KR",
+        zh: "zh-CN",
+      } as const
+    )[locale] || "en-GB";
+
   const dateLabel = post.publishedAt
-    ? new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", {
+    ? new Intl.DateTimeFormat(dateTag, {
         day: "numeric",
         month: "long",
         year: "numeric",
       }).format(new Date(post.publishedAt))
     : null;
 
+  const relatedLabel =
+    (
+      {
+        vi: "Bài liên quan",
+        en: "Related",
+        ru: "Похожие статьи",
+        ko: "관련 글",
+        zh: "相关文章",
+      } as const
+    )[locale] || "Related";
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: title,
-    description: (locale === "vi" ? post.excerptVi : post.excerptEn) || undefined,
+    description: excerpt || undefined,
     datePublished: post.publishedAt?.toISOString(),
     dateModified: post.updatedAt.toISOString(),
     image: post.coverImage
@@ -101,7 +125,7 @@ export default async function JournalPostPage({
             : siteUrl(post.coverImage),
         ]
       : undefined,
-    inLanguage: locale === "vi" ? "vi-VN" : "en-US",
+    inLanguage: localeHtmlLang[locale],
     author: { "@type": "Organization", name: "Sisters Flowers" },
     publisher: { "@type": "Organization", name: "Sisters Flowers" },
     mainEntityOfPage: siteUrl(`/${locale}/journal/${slug}`),
@@ -159,7 +183,7 @@ export default async function JournalPostPage({
         {related.length ? (
           <aside className="mt-14 border-t border-forest/10 pt-8">
             <p className="text-[11px] tracking-[0.18em] text-moss uppercase">
-              {locale === "vi" ? "Bài liên quan" : "Related"}
+              {relatedLabel}
             </p>
             <ul className="mt-4 space-y-3">
               {related.map((item) => (
@@ -168,7 +192,7 @@ export default async function JournalPostPage({
                     href={`/${locale}/journal/${item.slug}`}
                     className="text-forest underline-offset-4 hover:text-citrus hover:underline"
                   >
-                    {locale === "vi" ? item.titleVi : item.titleEn}
+                    {journalTitle(item, locale)}
                   </Link>
                 </li>
               ))}

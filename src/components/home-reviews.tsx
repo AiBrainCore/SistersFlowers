@@ -1,14 +1,16 @@
 import type { Dictionary } from "@/i18n/dictionaries";
 import { Reveal } from "@/components/reveal";
 import {
-  pickGuestReviews,
-  STUDIO_GOOGLE_PROFILES,
   studioGoogleListingUrl,
   studioReviewCtaIsGoogle,
   studioReviewCtaUrl,
   type GuestReview,
   type StudioGoogleProfile,
 } from "@/lib/guest-reviews";
+import {
+  getStudioGoogleFromDb,
+  pickHomepageGuestReviews,
+} from "@/lib/google-reviews-sync";
 
 /** Multicolor “G” so guests recognize Google Reviews at a glance. */
 function GoogleMark({ className = "h-5 w-5" }: { className?: string }) {
@@ -42,8 +44,9 @@ function GoogleMark({ className = "h-5 w-5" }: { className?: string }) {
 function StarRow({ stars }: { stars: number }) {
   return (
     <p
-      className="flex items-center gap-0.5 text-citrus"
+      role="img"
       aria-label={`${stars} out of 5`}
+      className="flex items-center gap-0.5 text-citrus"
     >
       {Array.from({ length: 5 }, (_, i) => (
         <span
@@ -88,7 +91,7 @@ function CityReviewActions({
               </span>
               <span>
                 {" "}
-                · {profile.reviewCount}+ {t.reviewsOnGoogleReviews}
+                · {profile.reviewCount} {t.reviewsOnGoogleReviews}
               </span>
             </p>
           ) : (
@@ -101,6 +104,7 @@ function CityReviewActions({
         href={seeHref}
         target="_blank"
         rel="noopener noreferrer"
+        aria-label={`${t.reviewsSeeGoogleReviews} — ${label}`}
         className="inline-flex min-h-11 items-center justify-center rounded-full border border-forest/15 bg-white px-4 text-center text-xs tracking-[0.1em] text-forest uppercase transition hover:border-citrus/40"
       >
         {t.reviewsSeeGoogleReviews}
@@ -109,6 +113,7 @@ function CityReviewActions({
         href={leaveHref}
         target="_blank"
         rel="noopener noreferrer"
+        aria-label={`${t.reviewsLeaveGoogle} — ${label}`}
         className="inline-flex min-h-11 items-center justify-center rounded-full bg-citrus px-4 text-center text-xs tracking-[0.1em] text-ivory uppercase transition hover:bg-citrus/90"
       >
         {t.reviewsLeaveGoogle}
@@ -148,9 +153,12 @@ function ReviewCard({
   );
 }
 
-export function HomeReviews({ dictionary }: { dictionary: Dictionary }) {
+export async function HomeReviews({ dictionary }: { dictionary: Dictionary }) {
   const t = dictionary.home;
-  const reviews = pickGuestReviews(3);
+  const [{ profiles }, reviews] = await Promise.all([
+    getStudioGoogleFromDb(),
+    pickHomepageGuestReviews(3),
+  ]);
 
   return (
     <section className="border-y border-forest/8 bg-cream/40">
@@ -182,7 +190,7 @@ export function HomeReviews({ dictionary }: { dictionary: Dictionary }) {
           <div className="mt-10">
             <p className="text-sm text-moss">{t.reviewsWritePrompt}</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4">
-              {STUDIO_GOOGLE_PROFILES.map((profile) => (
+              {profiles.map((profile) => (
                 <CityReviewActions
                   key={profile.slug}
                   profile={profile}

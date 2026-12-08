@@ -15,8 +15,8 @@ export async function generateMetadata({
   const { dictionary: t } = await getStorefrontDictionary(locale as Locale);
   return buildPageMetadata({
     locale: locale as Locale,
-    title: t.about.title,
-    description: t.about.p1.slice(0, 160),
+    title: t.about.seoTitle,
+    description: t.about.seoDescription,
     pathWithoutLocale: "/about",
   });
 }

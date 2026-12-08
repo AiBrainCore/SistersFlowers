@@ -29,12 +29,12 @@ export function cityLabel(citySlug?: string | null, locale: Locale = "en") {
   return locale === "vi" ? studio.nameVi : studio.nameEn;
 }
 
-/** Inbox subject marker so staff can sort Da Lat vs Da Nang at a glance. */
+/** Inbox subject marker so staff can sort Da Lat vs Da Nang at a glance (VI). */
 export function citySubjectTag(citySlug?: string | null) {
-  const label = cityLabel(citySlug, "en");
+  const label = cityLabel(citySlug, "vi");
   if (!label) return null;
-  // e.g. [Branch: Da Lat] — clear even when both cities share info@
-  return `[Branch: ${label}]`;
+  // e.g. [Chi nhánh: Đà Lạt] — clear even when both cities share info@
+  return `[Chi nhánh: ${label}]`;
 }
 
 export function studioAddress(
@@ -70,7 +70,7 @@ export function mailSocialLinks(citySlug?: string | null) {
       href:
         process.env.MAIL_SOCIAL_TIKTOK?.trim() ||
         studio?.socials.tiktok ||
-        "https://www.tiktok.com/@sisterflowerdanang",
+        "https://www.tiktok.com/@sistersflower.danang",
       cid: "sf-social-tiktok",
       path: "/brand/social/tiktok.png",
     },

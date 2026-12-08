@@ -1,12 +1,24 @@
 import type { MetadataRoute } from "next";
-import { locales } from "@/i18n/config";
+import { locales, type Locale } from "@/i18n/config";
 import { listPublishedJournalPosts } from "@/lib/journal";
 import { PRODUCT_TYPES } from "@/lib/product-types";
 import { listPublishedProducts } from "@/lib/products";
-import { siteUrl } from "@/lib/seo";
+import { seoPublicUrl } from "@/lib/seo";
+import {
+  listPublicArchiveWorkshops,
+  listPublicUpcomingWorkshops,
+} from "@/lib/workshops/db";
 
 /** Keep sitemap fresh for Search Console without full rebuild. */
 export const revalidate = 3600;
+
+/**
+ * Single root `/sitemap.xml` for robots.txt + Google Search Console.
+ *
+ * Do NOT use `generateSitemaps()` here: Next only emits `/sitemap/[id].xml`
+ * and leaves `/sitemap.xml` as 404 — which is exactly what GSC reported.
+ * URL count stays well under Google’s 50k limit.
+ */
 
 /**
  * Indexable marketing + catalog URLs only.
@@ -25,18 +37,23 @@ const staticPaths: {
   { path: "/delivery", changeFrequency: "weekly", priority: 0.8 },
   { path: "/about", changeFrequency: "monthly", priority: 0.6 },
   { path: "/journal", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/workshops", changeFrequency: "weekly", priority: 0.75 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.65 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/payment-policy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/return-policy", changeFrequency: "yearly", priority: 0.4 },
 ];
 
 function languageAlternates(pathWithoutLocale: string) {
   const languages: Record<string, string> = {};
   for (const locale of locales) {
-    languages[locale] = siteUrl(`/${locale}${pathWithoutLocale}`);
+    // Match buildPageMetadata / Google: zh-CN for Simplified Chinese.
+    const hrefLang = locale === "zh" ? "zh-CN" : locale;
+    languages[hrefLang] = seoPublicUrl(`/${locale}${pathWithoutLocale}`);
   }
   // Prefer Vietnamese as default market for x-default.
-  languages["x-default"] = siteUrl(`/vi${pathWithoutLocale}`);
+  languages["x-default"] = seoPublicUrl(`/vi${pathWithoutLocale}`);
   return languages;
 }
 
@@ -50,7 +67,7 @@ function entry(opts: {
 }): MetadataRoute.Sitemap[number] {
   const path = opts.pathWithoutLocale;
   return {
-    url: siteUrl(`/${opts.locale}${path}`),
+    url: seoPublicUrl(`/${opts.locale}${path}`),
     lastModified: opts.lastModified,
     changeFrequency: opts.changeFrequency,
     priority: opts.priority,
@@ -64,72 +81,105 @@ function entry(opts: {
 function absoluteImage(src: string | undefined | null) {
   if (!src?.trim()) return undefined;
   if (src.startsWith("http://") || src.startsWith("https://")) return src;
-  return siteUrl(src.startsWith("/") ? src : `/${src}`);
+  return seoPublicUrl(src.startsWith("/") ? src : `/${src}`);
+}
+
+function appendLocalePages(
+  pages: MetadataRoute.Sitemap,
+  locale: Locale,
+  products: Awaited<ReturnType<typeof listPublishedProducts>>,
+  posts: Awaited<ReturnType<typeof listPublishedJournalPosts>>,
+  workshops: Array<
+    | Awaited<ReturnType<typeof listPublicUpcomingWorkshops>>[number]
+    | Awaited<ReturnType<typeof listPublicArchiveWorkshops>>[number]
+  >,
+  now: Date,
+) {
+  for (const item of staticPaths) {
+    pages.push(
+      entry({
+        locale,
+        pathWithoutLocale: item.path,
+        lastModified: now,
+        changeFrequency: item.changeFrequency,
+        priority: item.priority,
+      }),
+    );
+  }
+
+  // Product-type hubs (canonical shop page accepts ?type=).
+  for (const type of PRODUCT_TYPES) {
+    pages.push(
+      entry({
+        locale,
+        pathWithoutLocale: `/shop?type=${type.slug}`,
+        lastModified: now,
+        changeFrequency: "daily",
+        priority: 0.85,
+      }),
+    );
+  }
+
+  for (const product of products) {
+    if (!product.slug || product.published === false) continue;
+    const image = absoluteImage(product.image);
+    const lastModified = product.updatedAt || product.createdAt || now;
+    pages.push(
+      entry({
+        locale,
+        pathWithoutLocale: `/shop/${product.slug}`,
+        lastModified,
+        changeFrequency: "weekly",
+        priority: 0.8,
+        images: image ? [image] : undefined,
+      }),
+    );
+  }
+
+  for (const post of posts) {
+    if (!post.slug) continue;
+    pages.push(
+      entry({
+        locale,
+        pathWithoutLocale: `/journal/${post.slug}`,
+        lastModified: post.updatedAt || now,
+        changeFrequency: "monthly",
+        priority: 0.65,
+      }),
+    );
+  }
+
+  for (const workshop of workshops) {
+    if (!workshop.slug) continue;
+    pages.push(
+      entry({
+        locale,
+        pathWithoutLocale: `/workshops/${workshop.slug}`,
+        lastModified: workshop.updatedAt || workshop.publishedAt || now,
+        changeFrequency: "weekly",
+        priority: 0.7,
+        images: absoluteImage(workshop.coverImage)
+          ? [absoluteImage(workshop.coverImage)!]
+          : undefined,
+      }),
+    );
+  }
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, posts] = await Promise.all([
-    listPublishedProducts(),
-    listPublishedJournalPosts(),
-  ]);
+  const [products, posts, upcomingWorkshops, archiveWorkshops] =
+    await Promise.all([
+      listPublishedProducts(),
+      listPublishedJournalPosts(),
+      listPublicUpcomingWorkshops(),
+      listPublicArchiveWorkshops(),
+    ]);
+  const workshops = [...upcomingWorkshops, ...archiveWorkshops];
   const now = new Date();
   const pages: MetadataRoute.Sitemap = [];
 
   for (const locale of locales) {
-    for (const item of staticPaths) {
-      pages.push(
-        entry({
-          locale,
-          pathWithoutLocale: item.path,
-          lastModified: now,
-          changeFrequency: item.changeFrequency,
-          priority: item.priority,
-        }),
-      );
-    }
-
-    // Product-type hubs (canonical shop page accepts ?type=).
-    for (const type of PRODUCT_TYPES) {
-      pages.push(
-        entry({
-          locale,
-          pathWithoutLocale: `/shop?type=${type.slug}`,
-          lastModified: now,
-          changeFrequency: "daily",
-          priority: 0.85,
-        }),
-      );
-    }
-
-    for (const product of products) {
-      if (!product.slug || product.published === false) continue;
-      const image = absoluteImage(product.image);
-      const lastModified =
-        product.updatedAt || product.createdAt || now;
-      pages.push(
-        entry({
-          locale,
-          pathWithoutLocale: `/shop/${product.slug}`,
-          lastModified,
-          changeFrequency: "weekly",
-          priority: 0.8,
-          images: image ? [image] : undefined,
-        }),
-      );
-    }
-
-    for (const post of posts) {
-      if (!post.slug) continue;
-      pages.push(
-        entry({
-          locale,
-          pathWithoutLocale: `/journal/${post.slug}`,
-          lastModified: post.updatedAt || now,
-          changeFrequency: "monthly",
-          priority: 0.65,
-        }),
-      );
-    }
+    appendLocalePages(pages, locale, products, posts, workshops, now);
   }
 
   return pages;

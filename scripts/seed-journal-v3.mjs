@@ -94,10 +94,16 @@ function resolveLinks(md, locale) {
   const catalog = `/${locale}/shop`;
   const occasions = `/${locale}/shop`;
   const custom = `/${locale}/custom`;
+  const contact = `/${locale}/contact`;
+  const shopDanang = `/${locale}/shop?city=danang`;
+  const shopDalat = `/${locale}/shop?city=dalat`;
   return md
     .replaceAll("CATALOG_LINK", catalog)
     .replaceAll("OCCASIONS_LINK", occasions)
     .replaceAll("CUSTOM_LINK", custom)
+    .replaceAll("CONTACT_LINK", contact)
+    .replaceAll("SHOP_DANANG_LINK", shopDanang)
+    .replaceAll("SHOP_DALAT_LINK", shopDalat)
     .replaceAll("(internal:catalog)", `(${catalog})`)
     .replaceAll("(internal:occasions)", `(${occasions})`)
     .replaceAll("(internal:custom)", `(${custom})`);
@@ -110,28 +116,59 @@ async function main() {
   const meta = JSON.parse(await fs.readFile(path.join(DATA, "meta.json"), "utf8"));
   const posts = Array.isArray(meta) ? meta : meta.posts;
 
+  async function readBody(slug, locale) {
+    try {
+      const md = await fs.readFile(
+        path.join(DATA, `${slug}.${locale}.md`),
+        "utf8",
+      );
+      return markdownLiteToHtml(resolveLinks(md, locale));
+    } catch {
+      return "";
+    }
+  }
+
   for (const post of posts) {
-    const enMd = await fs.readFile(path.join(DATA, `${post.slug}.en.md`), "utf8");
-    const viMd = await fs.readFile(path.join(DATA, `${post.slug}.vi.md`), "utf8");
-    const bodyEn = markdownLiteToHtml(resolveLinks(enMd, "en"));
-    const bodyVi = markdownLiteToHtml(resolveLinks(viMd, "vi"));
+    const bodyEn = await readBody(post.slug, "en");
+    const bodyVi = await readBody(post.slug, "vi");
+    const bodyRu = await readBody(post.slug, "ru");
+    const bodyKo = await readBody(post.slug, "ko");
+    const bodyZh = await readBody(post.slug, "zh");
 
     const data = {
       kind: post.kind,
       cityScope: post.cityScope,
       titleEn: post.titleEn,
       titleVi: post.titleVi,
+      titleRu: post.titleRu || "",
+      titleKo: post.titleKo || "",
+      titleZh: post.titleZh || "",
       excerptEn: post.excerptEn,
       excerptVi: post.excerptVi,
+      excerptRu: post.excerptRu || "",
+      excerptKo: post.excerptKo || "",
+      excerptZh: post.excerptZh || "",
       bodyEn,
       bodyVi,
+      bodyRu,
+      bodyKo,
+      bodyZh,
       coverImage: post.cover,
       coverAltEn: post.coverAltEn || "",
       coverAltVi: post.coverAltVi || "",
+      coverAltRu: post.coverAltRu || "",
+      coverAltKo: post.coverAltKo || "",
+      coverAltZh: post.coverAltZh || "",
       seoTitleEn: post.seoTitleEn || "",
       seoTitleVi: post.seoTitleVi || "",
+      seoTitleRu: post.seoTitleRu || "",
+      seoTitleKo: post.seoTitleKo || "",
+      seoTitleZh: post.seoTitleZh || "",
       seoDescriptionEn: post.seoDescriptionEn || "",
       seoDescriptionVi: post.seoDescriptionVi || "",
+      seoDescriptionRu: post.seoDescriptionRu || "",
+      seoDescriptionKo: post.seoDescriptionKo || "",
+      seoDescriptionZh: post.seoDescriptionZh || "",
       published: true,
       publishedAt: new Date(post.publishedAtISO),
       sortOrder: post.sortOrder ?? 0,

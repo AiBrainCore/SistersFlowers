@@ -15,9 +15,12 @@ export const vi = {
     delivery: "Giao hoa",
     about: "Câu chuyện",
     journal: "Nhật ký",
+    workshops: "Workshop",
     contact: "Liên hệ",
     terms: "Điều khoản",
     returnPolicy: "Chính sách đổi trả",
+    privacy: "Bảo mật",
+    paymentPolicy: "Thanh toán",
     menu: "Menu",
     close: "Đóng",
     language: "Ngôn ngữ",
@@ -31,9 +34,11 @@ export const vi = {
       "Đăng nhập để xem đơn hàng, hoặc tạo tài khoản chỉ trong một phút.",
     joinKicker: "Tham gia Sisters Flowers",
     loginTitle: "Chào mừng trở lại",
-    loginSubtitle: "Đăng nhập bằng email, Google hoặc Zalo.",
+    loginSubtitle: "Đăng nhập bằng email.",
+    loginSubtitleSocial: "Đăng nhập bằng email, Google hoặc Zalo.",
     registerTitle: "Tạo tài khoản",
-    registerSubtitle: "Email & mật khẩu, hoặc tiếp tục với Google / Zalo.",
+    registerSubtitle: "Tạo tài khoản bằng email và mật khẩu.",
+    registerSubtitleSocial: "Email & mật khẩu, hoặc tiếp tục với Google / Zalo.",
     registerCheckEmail:
       "Hãy kiểm tra hộp thư để xác nhận email, rồi đăng nhập.",
     name: "Tên",
@@ -45,8 +50,7 @@ export const vi = {
     orContinue: "Hoặc tiếp tục với",
     continueGoogle: "Tiếp tục với Google",
     continueZalo: "Tiếp tục với Zalo",
-    zaloSoon:
-      "Đăng nhập bằng số điện thoại qua Zalo sẽ hiện khi cấu hình Zalo App ID + Secret trên máy chủ.",
+    zaloSoon: "",
     noAccount: "Chưa có tài khoản?",
     hasAccount: "Đã có tài khoản?",
     loginLink: "Đăng nhập",
@@ -73,13 +77,16 @@ export const vi = {
     label: "Ngôn ngữ",
     en: "English",
     vi: "Tiếng Việt",
+    ru: "Русский",
+    ko: "한국어",
+    zh: "中文",
   },
   hero: {
     brand: "Sisters Flowers",
     kicker: "Hoa thủ công · Việt Nam",
-    titleBefore: "Vẻ đẹp ",
-    titleAccent: "cảm nhận được",
-    titleAfter: ".",
+    titleBefore: "Hoa thay ",
+    titleAccent: "lời yêu thương",
+    titleAfter: "",
     subtitle: "Bó hoa thủ công, giao tại {city}.",
     subtitleLead: "Bó hoa thủ công, giao tại",
     body: "Bó hoa thủ công, giao tại {city}.",
@@ -120,9 +127,10 @@ export const vi = {
       "Sinh nhật, lãng mạn, chúc mừng, kỷ niệm, cưới hỏi, tốt nghiệp, chia buồn, hàng ngày.",
   },
   home: {
-    seoTitle: "Sisters Flowers | Giao hoa Đà Nẵng & Đà Lạt, Việt Nam",
+    seoTitle:
+      "Sisters Flowers | Hoa thay lời yêu thương — Giao hoa Đà Nẵng & Đà Lạt",
     seoDescription:
-      "Đặt bó hoa thủ công và quà tặng tại Sisters Flowers. Giao hoa Đà Nẵng và Đà Lạt — tiếng Việt & English.",
+      "Hoa thay lời yêu thương. Đặt bó hoa thủ công tại Sisters Flowers — giao tận nơi hoặc nhận tại studio Đà Nẵng và Đà Lạt. Tiếng Việt, English, русский, 한국어 & 中文.",
     fieldKicker: "Việt Nam · Đà Nẵng & Đà Lạt",
     occasionsKicker: "Theo dịp",
     occasionsTitle: "Hoa đúng cảm xúc của ngày.",
@@ -144,13 +152,13 @@ export const vi = {
     promisePhotoTitle: "Xem ảnh trước khi giao",
     promisePhotoBody:
       "Chúng tôi gửi ảnh hoa đã hoàn thiện trước khi rời tiệm — bạn biết rõ món quà sẽ tới.",
-    promiseSameDayTitle: "Giao trong ngày khi có thể",
+    promiseSameDayTitle: "Giờ giao bạn chọn",
     promiseSameDayBody:
-      "Đặt sớm hơn và chúng tôi sẽ cố giao hôm nay tại {city}. Giờ giao xác nhận với bạn qua Zalo hoặc WhatsApp.",
+      "Khi thanh toán bạn chọn khung giờ muốn nhận tại {city}. Chúng tôi giao theo khung đó — chỉ nhắn Zalo hoặc WhatsApp nếu cần điều chỉnh.",
     promiseOverseasTitle: "Đặt từ mọi nơi",
     promiseOverseasBody:
-      "Nhắn tiếng Việt hoặc English. Chọn hoa tại đây, rồi hoàn tất chi tiết và thanh toán qua Zalo hoặc WhatsApp — PayPal, Wise hoặc chuyển khoản theo thỏa thuận.",
-    reviewsKicker: "Từ khách",
+      "Xem shop tiếng Việt, English, русский, 한국어 hoặc 中文. Chọn hoa tại đây và thanh toán VietQR trước (ngân hàng & MoMo). Hệ thống báo khi đã nhận tiền — rồi mới làm bó hoa. Cần hỗ trợ? Zalo hoặc WhatsApp.",
+    reviewsKicker: "Từ khách hàng",
     reviewsTitle: "Tin cậy cho giao hoa địa phương.",
     reviewsBody:
       "Vài lời từ đơn gần đây — khách sạn, nhà riêng và dịp đặc biệt tại Việt Nam. Xem thêm trên Google Reviews.",
@@ -159,7 +167,7 @@ export const vi = {
     reviewsViaGoogle: "Google",
     reviewsSeeGoogle: "Xem đánh giá Google",
     reviewsSeeGoogleReviews: "Xem Google Reviews",
-    reviewsWritePrompt: "Đã đặt hoa? Viết đánh giá ngắn cho khách sau.",
+    reviewsWritePrompt: "Đã đặt hoa? Viết đánh giá ngắn cho khách hàng sau.",
     reviewsLeaveGoogle: "Viết đánh giá Google",
     reviewsGoogleNewListing: "Google Reviews — hãy là người viết đầu tiên",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
@@ -172,12 +180,16 @@ export const vi = {
     dalatCta: "Xem Đà Lạt",
     danangName: "Đà Nẵng",
     danangStatus: "Đang mở",
-    danangNote: "53 Lương Nhữ Hộc, Hòa Cường Bắc, Hải Châu, Đà Nẵng",
+    danangNote: "53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng",
     danangCta: "Xem Đà Nẵng",
   },
   shop: {
     kicker: "Cửa hàng studio",
     title: "Hoa cho mọi khoảnh khắc.",
+    seoTitle: "Shop hoa Đà Nẵng & Đà Lạt | Bó hoa thủ công | Sisters Flowers",
+    seoDescription:
+      "Xem bó hoa thủ công tại Sisters Flowers. Điện hoa và nhận tại studio Đà Nẵng, Đà Lạt — sinh nhật, lãng mạn, cưới hỏi và quà tặng.",
+    productSeoTitleSuffix: "Điện hoa Đà Nẵng & Đà Lạt | Sisters Flowers",
     intro:
       "Bó hoa thủ công từ studio {city} — mix, hồng, garden và nơ.",
     search: "Tìm",
@@ -226,8 +238,8 @@ export const vi = {
     },
     styles: {
       rose: "Hồng",
-      mix: "Mix",
-      garden: "Garden",
+      mix: "Hoa mix",
+      garden: "Vườn",
       ribbon: "Nơ",
       wrapped: "Gói giấy",
     },
@@ -251,7 +263,7 @@ export const vi = {
     customSizeHint: "Cần bó lớn hơn hoặc hoàn toàn theo ý?",
     customSizeCta: "Tạo bó theo yêu cầu",
     addonsTitle: "Thêm chút riêng tư",
-    addonsHint: "Thêm thiệp, gấu bông hoặc chocolate để món quà trọn vẹn hơn.",
+    addonsHint: "Thêm thiệp viết tay để món quà trọn vẹn hơn.",
     partnersTitle: "Thêm một trải nghiệm",
     partnersHint:
       "Spa, salon, taxi hoặc khách sạn — món quà người nhận có thể tận hưởng. Nếu dùng nhiều hơn một chút, chỉ cần trả phần chênh.",
@@ -261,6 +273,11 @@ export const vi = {
     withExtras: "Quà + đã chọn",
     totalLabel: "Tổng",
     voucherValidDays: "Dùng trong {days} ngày",
+    love: "Yêu thích",
+    loved: "Đã thích",
+    rate: "Đánh giá bó hoa",
+    ratings: "lượt đánh giá",
+    thanks: "Cảm ơn!",
   },
   cart: {
     title: "Khay của bạn",
@@ -299,6 +316,8 @@ export const vi = {
     sending: "Đang gửi…",
     payNote:
       "Thanh toán VietQR (ngân hàng & MoMo) trước khi studio làm bó hoa. Phí giao và tổng cuối được xác nhận trước khi bạn trả. Cần hỏi thêm? Nhắn studio qua Zalo hoặc WhatsApp.",
+    acceptTerms: "Tôi đã đọc và đồng ý với",
+    acceptTermsError: "Vui lòng đồng ý với các chính sách để gửi đơn.",
     fulfillment: "Nhận",
     fulfillmentDelivery: "Giao",
     fulfillmentPickup: "Tại studio",
@@ -323,6 +342,9 @@ export const vi = {
   custom: {
     kicker: "Tạo bó hoa",
     title: "Tạo bó hoa theo ý.",
+    seoTitle: "Bó hoa theo ý Đà Nẵng & Đà Lạt | Custom bouquet | Sisters Flowers",
+    seoDescription:
+      "Thiết kế bó hoa theo ý tại Sisters Flowers — cỡ, màu, giấy gói và nơ. Giao tận nơi hoặc nhận tại studio Đà Nẵng và Đà Lạt.",
     intro:
       "Chọn cỡ, tone màu, giấy gói và nơ. Florist chọn hoa theo ngày. Quà kèm và nâng cấp premium có giá rõ ràng.",
   },
@@ -408,12 +430,18 @@ export const vi = {
   weddings: {
     kicker: "Cưới hỏi & sự kiện",
     title: "Những bàn tiệc vẫn như một thửa ruộng hoa.",
+    seoTitle: "Hoa cưới Đà Nẵng & Đà Lạt | Lễ & bàn tiệc | Sisters Flowers",
+    seoDescription:
+      "Hoa cưới và sự kiện tại Đà Nẵng, Đà Lạt — lễ, tiệc và hoa chào được hoàn thiện bằng tay tại Sisters Flowers.",
     intro:
       "Lễ, tiệc, hoa chào. Chúng tôi làm cho ánh sáng {city} — cánh hoa hoàn thiện bằng tay, không trông như hàng nhập.",
   },
   hotels: {
     kicker: "Giao hoa khách sạn",
     title: "Một bó hoa đợi sau cánh cửa.",
+    seoTitle: "Giao hoa khách sạn Đà Nẵng & Đà Lạt | Sisters Flowers",
+    seoDescription:
+      "Gửi hoa đến khách sạn Đà Nẵng và Đà Lạt — giao qua lễ tân, ảnh trước khi giao, thuận tiện cho khách đặt từ nước ngoài qua WhatsApp.",
     intro:
       "Cho khách vừa tới {city}, hoặc đã ở trong phòng. Ghi tên khách sạn, số phòng hoặc tên đặt phòng, và SĐT người nhận — chúng tôi phối hợp lễ tân khi cần.",
     pointPhoto: "Ảnh bó hoàn thiện trước khi giao cho hầu hết đơn khách sạn.",
@@ -423,6 +451,9 @@ export const vi = {
   delivery: {
     kicker: "Giao hoa theo khoảng cách",
     title: "Chọn khu vực. Thấy phí ngay.",
+    seoTitle: "Điện hoa Đà Nẵng & Đà Lạt | Phí giao & khung giờ | Sisters Flowers",
+    seoDescription:
+      "Điện hoa Đà Nẵng và Đà Lạt — xem phí theo khu, khung giờ trong ngày khi còn chỗ, và ảnh xác nhận trước khi bó hoa rời studio.",
     intro:
       "Chọn khu {city} gần người nhận — chúng tôi ước tính từ studio. Giao trong ngày khi hoa và sức chứa cho phép; giờ cụ thể xác nhận trên Zalo (hoặc WhatsApp cho khách nước ngoài).",
     calculatorKicker: "Khu vực giao",
@@ -449,15 +480,18 @@ export const vi = {
     promiseSlaTitle: "Giờ giao rõ ràng",
     promiseSlaBody:
       "Chọn ngày và khung giờ mong muốn. Chúng tôi xác nhận khả năng trong ngày tại {city}.",
-    promisePayTitle: "Xác nhận rồi mới trả",
+    promisePayTitle: "Thanh toán VietQR",
     promisePayBody:
-      "Không phí ẩn. Tổng cuối xác nhận với bạn trên Zalo (hoặc WhatsApp cho khách nước ngoài) trước khi bạn trả.",
+      "Trả trước bằng VietQR lúc checkout (ngân hàng & MoMo). Tổng hiện trước khi trả — hệ thống báo khi nhận tiền, rồi mới làm bó hoa.",
     shopCta: "Xem bó hoa",
     checkoutCta: "Tới đặt hàng",
   },
   about: {
     kicker: "Về Sisters",
     title: "Từ thành phố ngàn hoa, bằng cảm xúc.",
+    seoTitle: "Về Sisters Flowers | Studio hoa Đà Nẵng & Đà Lạt",
+    seoDescription:
+      "Sisters Flowers là studio hoa thủ công tại Đà Nẵng và Đà Lạt — bó hoa tươi, quà tặng và điện hoa do florist địa phương hoàn thiện.",
     p1: "Văn hóa hoa Việt Nam rất sâu — buổi sớm se lạnh, nhà kính trong sương, lễ hội ven biển, và những bó hoa vẫn còn uống nước khi rời tay chúng tôi.",
     p2: "Sisters Flowers bắt đầu từ đó — một studio hoa địa phương với hai bàn tay, dao, nơ và hoa của ngày. Không phải ảnh catalogue: hoa được chuẩn bị như khách đã biết từ studio.",
     p3: "Chúng tôi làm bó hoa và món quà ý nghĩa cho sinh nhật, lãng mạn, lễ hội, cưới hỏi và khách sạn. Mỗi đơn hàng được hoàn thiện tại {city} trước khi đến tay người nhận.",
@@ -483,6 +517,9 @@ export const vi = {
   journal: {
     kicker: "Nhật ký",
     title: "Mẹo, câu chuyện & ghi chú từ studio.",
+    seoTitle: "Nhật ký hoa | Mẹo & ghi chú studio | Sisters Flowers Đà Nẵng & Đà Lạt",
+    seoDescription:
+      "Mẹo chăm sóc hoa, ghi chú giao hàng và câu chuyện studio từ Sisters Flowers tại Đà Nẵng và Đà Lạt.",
     intro:
       "Chăm sóc hoa, giao hàng theo thành phố, hợp tác và tin ngắn từ Sisters Flowers tại Đà Nẵng và Đà Lạt.",
     empty: "Bài viết mới sẽ sớm có mặt.",
@@ -495,6 +532,81 @@ export const vi = {
       partnership: "Hợp tác",
     },
   },
+  workshops: {
+    kicker: "Workshop",
+    title: "Workshop hoa tại Sisters Flowers",
+    seoTitle: "Workshop hoa Đà Nẵng & Đà Lạt | Sisters Flowers",
+    seoDescription:
+      "Tham gia workshop hoa tại Sisters Flowers Đà Nẵng và Đà Lạt — lớp bó hoa thực hành cùng florist địa phương.",
+    intro:
+      "Workshop hoa thực hành tại tiệm Đà Nẵng và Đà Lạt — và một số địa điểm đối tác. Trang trí, học cùng florist, mang sản phẩm về nhà.",
+    upcoming: "Sắp diễn ra",
+    archive: "Workshop đã qua",
+    emptyUpcoming: "Workshop mới sẽ hiện khi được đăng.",
+    emptyArchive: "Các workshop đã qua sẽ được lưu tại đây.",
+    calendarTitle: "Lịch workshop",
+    calendarLegendPast: "Workshop đã qua",
+    calendarLegendUpcoming: "Workshop sắp diễn ra",
+    calendarLegendToday: "Hôm nay",
+    calendarPrev: "Tháng trước",
+    calendarNext: "Tháng sau",
+    viewEvent: "Xem sự kiện",
+    register: "Đăng ký",
+    registrationClosed: "Đã đóng đăng ký",
+    soldOut: "Hết chỗ",
+    seatsLeft: "Còn {count} chỗ",
+    timeTbd: "Giờ sẽ được xác nhận",
+    addressPending: "Địa chỉ chính xác sẽ được xác nhận",
+    fromPrice: "Từ",
+    pricePending: "Giá sẽ được xác nhận",
+    partner: "Đối tác",
+    organizer: "Tổ chức",
+    when: "Thời gian",
+    where: "Địa điểm",
+    packages: "Gói tham gia",
+    program: "Chương trình",
+    whatYouGet: "Bạn nhận được",
+    terms: "Điều khoản",
+    cancelPolicy: "Hủy đăng ký",
+    paymentNotes: "Thanh toán",
+    certificate: "Chứng nhận",
+    afterNotes: "Sau sự kiện",
+    booklets: "Booklet",
+    banners: "Hai mặt booklet",
+    bannersHint:
+      "Hai mặt booklet: trang 1 là workshop này (đổi theo sự kiện); trang 2 là promo studio Sisters Flowers.",
+    certificateHint:
+      "Cuối buổi chiều chúng tôi trao chứng nhận lưu niệm Sisters Flowers.",
+    contactToChange: "Nhắn hoặc gọi studio để đổi lịch / hủy:",
+    downloadPdf: "PDF",
+    call: "Gọi",
+    instagram: "Instagram",
+    howTo: "Trước khi đăng ký",
+    extras: "Phụ thu",
+    gallery: "Ảnh",
+    photosSoon: "Sau buổi workshop sẽ có vài ảnh tại đây.",
+    adults: "Người lớn",
+    children: "Trẻ em",
+    trees: "Số cây",
+    session: "Suất",
+    package: "Gói",
+    name: "Họ tên",
+    phone: "Điện thoại",
+    email: "Email (không bắt buộc)",
+    drink: "Đồ uống (không bắt buộc)",
+    allergies: "Dị ứng / nhu cầu (không bắt buộc)",
+    photoConsent:
+      "Tôi đồng ý để Sisters Flowers sử dụng ảnh (không bắt buộc)",
+    holdNote:
+      "Sau khi bấm tiếp tục, hãy thanh toán trong khoảng {minutes} phút để giữ chỗ.",
+    submit: "Tiếp tục thanh toán",
+    successTitle: "Đã nhận đăng ký",
+    successBody:
+      "Mã {ref}. Kiểm tra suất, gói và trạng thái thanh toán bên dưới.",
+    backToList: "Tất cả workshop",
+    maps: "Mở bản đồ",
+    capacity: "Tối đa {count} khách mỗi suất",
+  },
   footer: {
     line: "Ghé studio nào cũng được — chúng tôi gói, giao và trả lời từ cả hai thành phố.",
     phone: "Gọi",
@@ -504,7 +616,7 @@ export const vi = {
     call: "Gọi",
     seo: "Sisters Flowers là studio hoa tại Đà Nẵng và Đà Lạt, Việt Nam. Tại studio chúng tôi tạo những bó hoa tươi, hoa cưới và món quà đặc biệt — làm vui ngay từ khoảnh khắc đầu tiên.",
     seoExtra:
-      "Đặt online, nhận hoa tại studio, hoặc giao hoa tại Đà Nẵng và Đà Lạt.",
+      "Đặt online để giao tận nơi hoặc nhận tại studio Đà Nẵng và Đà Lạt.",
     localSeoTitle: "Tìm theo thành phố",
     flowerShopDanang: "Shop hoa Đà Nẵng",
     flowerDeliveryDanang: "Điện hoa Đà Nẵng",
@@ -516,6 +628,18 @@ export const vi = {
     legalContact: "Gửi câu hỏi",
     rights:
       "© {years} Sisters Flowers. Mọi quyền được bảo lưu.",
+    sellerRights:
+      "© {years} {legalName}. Tên giao dịch Sisters Flowers. Mọi quyền được bảo lưu.",
+  },
+  seller: {
+    kicker: "Chủ sở hữu website",
+    tradeName: "Tên giao dịch",
+    taxCode: "Mã số thuế (MST)",
+    regNumber: "Đăng ký hộ kinh doanh",
+    issuedOn: "cấp ngày",
+    address: "Địa chỉ đăng ký",
+    phone: "Liên hệ",
+    studiosNote: "Studio thực hiện đơn (cùng người bán):",
   },
   payments: {
     methodsTitle: "Phương thức thanh toán",
@@ -545,6 +669,9 @@ export const vi = {
   contact: {
     kicker: "Liên hệ",
     title: "Nhắn studio.",
+    seoTitle: "Liên hệ Sisters Flowers | Studio Đà Nẵng & Đà Lạt",
+    seoDescription:
+      "Liên hệ Sisters Flowers Đà Nẵng và Đà Lạt — Zalo cho khách Việt, WhatsApp cho khách nước ngoài, điện thoại, Facebook và TikTok.",
     intro:
       "Hai studio Sisters Flowers tại Đà Nẵng và Đà Lạt — gọi điện hoặc nhắn Zalo (chính cho khách Việt), WhatsApp cho khách nước ngoài, hoặc theo dõi Facebook và TikTok. Tiếng Việt và English đều được chào đón.",
     phonesLabel: "Điện thoại",
@@ -558,18 +685,84 @@ export const vi = {
   },
   terms: {
     kicker: "Pháp lý",
-    title: "Điều khoản & bảo mật.",
+    title: "Điều kiện giao dịch.",
     intro:
-      "Điều khoản ngắn cho yêu cầu bó hoa online. Studio xác nhận trước khi thanh toán.",
-    ordersTitle: "Đơn hàng",
+      "Đây là điều kiện giao dịch chung cho đơn bó hoa online của Sisters Flowers tại Việt Nam. Khi đặt hàng, bạn chấp nhận các điều khoản này cùng Chính sách bảo mật, Thanh toán, Giao hàng và Đổi trả.",
+    sellerTitle: "Người bán",
+    sellerBody:
+      "Người bán là Hộ kinh doanh Sister Flower (tên giao dịch Sisters Flowers), mã số thuế (MST) 044192008767, địa chỉ đăng ký 27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng. Studio tại Đà Nẵng và Đà Lạt thực hiện đơn thuộc cùng người bán. Liên hệ: 0964 889 329.",
+    ordersTitle: "Đơn hàng & hợp đồng",
     ordersBody:
-      "Đơn trên website là yêu cầu. Studio xác nhận hoa, thời gian và phí trước khi bạn trả tiền. Giá trên cửa hàng tính bằng VND, xem được không cần đăng nhập.",
-    deliveryTitle: "Giao hàng",
+      "Thanh toán trên website tạo yêu cầu đơn hàng. Studio xác nhận hoa, thời gian, phí giao và số tiền phải trả trước hoặc khi bạn thanh toán. Nếu thiếu loại hoa trong ngày, chúng tôi có thể đề xuất thay thế khi bạn đồng ý. Bạn có thể hủy trước khi hoàn tất thanh toán.",
+    pricesTitle: "Giá cả",
+    pricesBody:
+      "Giá trên cửa hàng tính bằng đồng Việt Nam (VND), xem được không cần đăng nhập. Giá sản phẩm chưa gồm phí giao trừ khi trang sản phẩm ghi rõ. Phí giao tính riêng tại checkout theo thành phố và khoảng cách. Gói giấy tiêu chuẩn đã gồm trong giá sản phẩm. Mọi khoản khác được thể hiện trước khi bạn trả tiền.",
+    inspectionTitle: "Kiểm hàng",
+    inspectionBody:
+      "Khi quy trình cho phép, studio gửi ảnh bó hoa thành phẩm để bạn duyệt trước khi giao hoặc trao. Khi nhận, hãy kiểm tra hư hại do đóng gói hoặc sai đơn rõ ràng. Hoa tươi tiếp tục già sau giao — nở hoặc héo mềm sau giao đúng không phải lỗi.",
+    deliveryTitle: "Giao hàng & nhận tại studio",
     deliveryBody:
-      "Phí giao ước tính theo khoảng cách từ studio thành phố đã chọn và được xác nhận theo địa chỉ của bạn.",
-    privacyTitle: "Bảo mật",
-    privacyBody:
-      "Chúng tôi dùng thông tin liên hệ chỉ để xử lý và xác nhận đơn. Không bán dữ liệu cá nhân.",
+      "Chúng tôi giao trong thành phố đang chọn (Đà Nẵng hoặc Đà Lạt) theo các vùng trên trang Giao hoa. Phí ước tính theo khoảng cách từ studio và được xác nhận theo địa chỉ. Nhận tại studio miễn phí. Giới hạn địa lý và bảng phí xem tại /delivery.",
+    paymentTitle: "Thanh toán",
+    paymentBody:
+      "Phương thức, thời điểm và chi tiết chuyển khoản nằm trong Chính sách thanh toán. Bó hoa được làm sau khi thanh toán VietQR trả trước, trừ khi studio thỏa thuận khác bằng văn bản trên Zalo hoặc WhatsApp.",
+    returnsTitle: "Đổi trả & khiếu nại",
+    returnsBody:
+      "Hoa tươi dễ hỏng. Chính sách đổi trả giải thích khi nào không nhận trả và cách xử lý lỗi thuộc studio. Khiếu nại: gọi hoặc nhắn studio thực hiện đơn ngay khi nhận, kèm ảnh.",
+    dutiesTitle: "Nghĩa vụ các bên",
+    dutiesBody:
+      "Bạn cung cấp thông tin liên hệ và giao hàng chính xác và thanh toán tổng đã xác nhận. Chúng tôi cung cấp bó hoa như đã xác nhận, bảo vệ dữ liệu cá nhân theo Chính sách bảo mật, và phản hồi khiếu nại chất lượng trong giờ làm việc.",
+    lawTitle: "Luật áp dụng",
+    lawBody:
+      "Các điều khoản này tuân theo pháp luật Việt Nam. Về thương mại điện tử, chúng tôi thông báo Bộ Công Thương khi website bán hàng thuộc diện phải thông báo.",
+  },
+  privacy: {
+    kicker: "Bảo mật",
+    title: "Chính sách bảo mật.",
+    intro:
+      "Hộ kinh doanh Sister Flower (Sisters Flowers) thu thập và sử dụng dữ liệu cá nhân như thế nào khi bạn đặt online hoặc liên hệ studio.",
+    collectTitle: "Chúng tôi thu thập gì",
+    collectBody:
+      "Họ tên, số điện thoại, email, địa chỉ giao, thông tin người nhận, ghi chú đơn, tham chiếu thanh toán, và tin nhắn bạn gửi qua website, Zalo, WhatsApp hoặc email. Đăng nhập tài khoản có thể lưu định danh từ email, Google hoặc Zalo.",
+    useTitle: "Mục đích sử dụng",
+    useBody:
+      "Dùng để xác nhận và thực hiện đơn, giao hoặc nhận tại studio, xử lý thanh toán, gửi thông báo giao dịch, xử lý khiếu nại và cải thiện cửa hàng. Chúng tôi không bán dữ liệu cá nhân.",
+    shareTitle: "Chia sẻ",
+    shareBody:
+      "Chỉ chia sẻ với nhà cung cấp cần thiết để vận hành (hosting, email, thanh toán, bản đồ) và khi pháp luật Việt Nam yêu cầu. Nhân viên studio Đà Nẵng và Đà Lạt xem đơn để thực hiện.",
+    keepTitle: "Lưu trữ",
+    keepBody:
+      "Hồ sơ đơn và liên hệ được giữ trong thời gian cần thiết cho thực hiện đơn, kế toán và nghĩa vụ pháp lý, rồi xóa hoặc ẩn danh khi không còn cần.",
+    rightsTitle: "Lựa chọn của bạn",
+    rightsBody:
+      "Bạn có thể yêu cầu sửa thông tin liên hệ, hoặc dừng email không mang tính giao dịch qua liên kết hủy đăng ký. Yêu cầu truy cập hoặc xóa liên hệ marketing: nhắn studio. Hồ sơ đơn giao dịch có thể được giữ khi luật yêu cầu.",
+    contactTitle: "Liên hệ",
+    contactBody:
+      "Câu hỏi về bảo mật: gọi 0964 889 329 hoặc dùng trang Liên hệ. Người bán: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sách, Cam Ly, Đà Lạt.",
+  },
+  paymentPolicy: {
+    kicker: "Thanh toán",
+    title: "Chính sách thanh toán.",
+    intro:
+      "Cách bạn thanh toán đơn Sisters Flowers đặt trên website này.",
+    methodsTitle: "Phương thức",
+    methodsBody:
+      "Chính: VietQR trả trước (ngân hàng Việt Nam và ứng dụng tương thích như MoMo). Phương thức khả dụng theo thành phố hiện ở checkout. Website không hỗ trợ COD hoặc trả sau.",
+    whenTitle: "Khi nào thanh toán",
+    whenBody:
+      "Thanh toán tổng đã xác nhận trước khi studio làm bó hoa, trừ khi thỏa thuận khác trên Zalo hoặc WhatsApp. Sau checkout bạn nhận trang thanh toán với số tiền, tên tài khoản và nội dung chuyển khoản.",
+    amountTitle: "Số tiền & phí",
+    amountBody:
+      "Số phải trả là tổng sản phẩm đã xác nhận cộng phí giao (nếu có). Giá sản phẩm bằng VND, chưa gồm giao trừ khi ghi rõ. Phí ngân hàng/app do nhà cung cấp thanh toán của bạn — chúng tôi không cộng phụ phí thanh toán riêng trên website.",
+    proofTitle: "Xác nhận",
+    proofBody:
+      "Giữ nội dung chuyển khoản. Studio đánh dấu đã thanh toán sau khi xác minh tiền vào. Biên nhận website xác nhận đơn — không phải hóa đơn VAT trừ khi chúng tôi xuất riêng.",
+    failedTitle: "Thanh toán lỗi hoặc chậm",
+    failedBody:
+      "Nếu chưa hoàn tất thanh toán, studio có thể giữ hoặc hủy đơn. Nếu đã chuyển nhưng trạng thái vẫn chờ, hãy nhắn chúng tôi.",
+    contactTitle: "Hỗ trợ",
+    contactBody:
+      "Hỏi về thanh toán: Zalo / WhatsApp / điện thoại trên trang Liên hệ. Tên tài khoản VietQR là tài khoản nhận của hộ kinh doanh.",
   },
   returnPolicy: {
     kicker: "Chính sách",
@@ -657,7 +850,7 @@ export const vi = {
     viewProduct: "Xem chi tiết",
     productTitle: "Bó hoa của bạn",
     extrasTitle: "Thêm một món quà nhỏ nhé?",
-    extrasHint: "Thiệp viết tay, gấu bông, chocolate hoặc trải nghiệm spa / khách sạn.",
+    extrasHint: "Thêm thiệp viết tay kèm bó hoa, nếu bạn muốn.",
     extrasNone: "Không thêm — tiếp tục",
     extrasContinue: "Tiếp tục",
     extrasSection: "Thêm chút riêng tư",

@@ -61,7 +61,7 @@ export function AccountAuthForm({
             {mode === "login" ? t.loginTitle : t.registerTitle}
           </h1>
           <p className="mt-2 text-center text-sm leading-6 text-moss">
-            {mode === "login" ? t.loginSubtitle : t.registerSubtitle}
+            {authSubtitle(mode, t, googleEnabled, zaloEnabled)}
           </p>
 
           <div
@@ -159,57 +159,70 @@ export function AccountAuthForm({
             </form>
           )}
 
-          <div className="my-6 flex items-center gap-3">
-            <div className="h-px flex-1 bg-forest/10" />
-            <span className="text-[11px] tracking-[0.16em] text-moss uppercase">
-              {t.orContinue}
-            </span>
-            <div className="h-px flex-1 bg-forest/10" />
-          </div>
+          {googleEnabled || zaloEnabled ? (
+            <>
+              <div className="my-6 flex items-center gap-3">
+                <div className="h-px flex-1 bg-forest/10" />
+                <span className="text-[11px] tracking-[0.16em] text-moss uppercase">
+                  {t.orContinue}
+                </span>
+                <div className="h-px flex-1 bg-forest/10" />
+              </div>
 
-          <div className="space-y-2.5">
-            {googleEnabled ? (
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => {
-                  setError(null);
-                  startTransition(async () => {
-                    const result = await startGoogleOAuthAction(locale);
-                    if (!result.ok) {
-                      setError(mapError(result.error, t));
-                      return;
-                    }
-                    if ("url" in result && result.url) {
-                      window.location.href = result.url;
-                    }
-                  });
-                }}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-forest/12 bg-white px-4 text-sm font-medium text-forest transition hover:border-citrus/35 hover:bg-cream/60 disabled:opacity-60"
-              >
-                <GoogleMark />
-                {t.continueGoogle}
-              </button>
-            ) : null}
+              <div className="space-y-2.5">
+                {googleEnabled ? (
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => {
+                      setError(null);
+                      startTransition(async () => {
+                        const result = await startGoogleOAuthAction(locale);
+                        if (!result.ok) {
+                          setError(mapError(result.error, t));
+                          return;
+                        }
+                        if ("url" in result && result.url) {
+                          window.location.href = result.url;
+                        }
+                      });
+                    }}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-forest/12 bg-white px-4 text-sm font-medium text-forest transition hover:border-citrus/35 hover:bg-cream/60 disabled:opacity-60"
+                  >
+                    <GoogleMark />
+                    {t.continueGoogle}
+                  </button>
+                ) : null}
 
-            {zaloEnabled ? (
-              <a
-                href={`/auth/zalo/start?locale=${locale}`}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-[#0068FF]/25 bg-[#0068FF] px-4 text-sm font-medium text-white transition hover:bg-[#0056d6]"
-              >
-                <ZaloMark />
-                {t.continueZalo}
-              </a>
-            ) : (
-              <p className="rounded-2xl bg-cream/70 px-4 py-3 text-center text-xs leading-5 text-moss">
-                {t.zaloSoon}
-              </p>
-            )}
-          </div>
+                {zaloEnabled ? (
+                  <a
+                    href={`/auth/zalo/start?locale=${locale}`}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-[#0068FF]/25 bg-[#0068FF] px-4 text-sm font-medium text-white transition hover:bg-[#0056d6]"
+                  >
+                    <ZaloMark />
+                    {t.continueZalo}
+                  </a>
+                ) : null}
+              </div>
+            </>
+          ) : null}
         </div>
       </div>
     </div>
   );
+}
+
+function authSubtitle(
+  mode: "login" | "register",
+  t: Dictionary["account"],
+  googleEnabled: boolean,
+  zaloEnabled: boolean,
+) {
+  const social = googleEnabled || zaloEnabled;
+  if (mode === "login") {
+    return social ? t.loginSubtitleSocial : t.loginSubtitle;
+  }
+  return social ? t.registerSubtitleSocial : t.registerSubtitle;
 }
 
 function GoogleMark() {

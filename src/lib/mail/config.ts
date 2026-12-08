@@ -58,26 +58,23 @@ export function studioInboxForCity(citySlug?: string | null) {
   return MAILBOX.studioInbox;
 }
 
-/** Always BCC this teammate so they see every outbound system email. */
-const MAIL_TEAM_ALWAYS = ["dinhlamhung50@gmail.com"];
-
-/** Team inboxes that receive a BCC of every outbound system email. */
+/**
+ * Optional BCC list when `MAIL_BCC_OWNERS=1`.
+ * Default: orders@ only — never personal Gmail inboxes.
+ */
 export const MAIL_PREVIEW_TO = Array.from(
   new Set(
-    (
-      process.env.MAIL_PREVIEW_TO ||
-      "felsendorff@gmail.com,butchi0603@gmail.com,dinhlamhung50@gmail.com"
-    )
+    (process.env.MAIL_PREVIEW_TO || "orders@sistersflowers.vn")
       .split(",")
       .map((s) => s.trim())
-      .filter(Boolean)
-      .concat(MAIL_TEAM_ALWAYS),
+      .filter(Boolean),
   ),
 );
 
-/** When false (`MAIL_BCC_OWNERS=0`), skip automatic team BCC copies. */
+/** Opt-in only: set `MAIL_BCC_OWNERS=1` to BCC MAIL_PREVIEW_TO on outbound mail. */
 export function mailTeamBccEnabled() {
-  return process.env.MAIL_BCC_OWNERS !== "0";
+  const raw = (process.env.MAIL_BCC_OWNERS || "").trim().toLowerCase();
+  return raw === "1" || raw === "true" || raw === "yes";
 }
 
 export type SmtpConfig = {

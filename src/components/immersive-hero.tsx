@@ -15,6 +15,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { HeroBouquetItem } from "@/lib/hero-bouquets";
 import { CitySwitcher } from "@/components/city-switcher";
 import { useLocation } from "@/context/location-context";
+import { cityDisplayName } from "@/lib/city-display";
 
 type Pose = { rx: number; ry: number; px: number; py: number };
 
@@ -42,7 +43,7 @@ export function ImmersiveHero({
 }) {
   const t = dictionary.hero;
   const { activeCity } = useLocation();
-  const cityName = locale === "vi" ? activeCity.nameVi : activeCity.nameEn;
+  const cityName = cityDisplayName(activeCity, locale);
   const items =
     bouquets.length > 0
       ? bouquets
@@ -64,6 +65,8 @@ export function ImmersiveHero({
   const [reduced, setReduced] = useState(false);
   /** Defer rAF parallax until interaction / idle — cuts first-paint JS CPU. */
   const [motionArmed, setMotionArmed] = useState(false);
+  /** Decorative petals + thumbs compete with LCP bandwidth — mount after settle. */
+  const [deferDecor, setDeferDecor] = useState(false);
   const [index, setIndex] = useState(0);
 
   const active = items[Math.min(index, items.length - 1)]!;
@@ -129,6 +132,47 @@ export function ImmersiveHero({
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
     };
   }, [reduced, motionArmed, tick]);
+
+  /**
+   * Defer petals/thumbs so the first hero image wins the network.
+   * Lighthouse LCP often blamed "resource load delay" when these raced it.
+   */
+  useEffect(() => {
+    let idleId: number | undefined;
+    const timeoutId = window.setTimeout(() => setDeferDecor(true), 3500);
+    const ric = window.requestIdleCallback;
+    if (typeof ric === "function") {
+      idleId = ric(() => setDeferDecor(true), { timeout: 4000 });
+    }
+    return () => {
+      window.clearTimeout(timeoutId);
+      if (idleId != null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+    };
+  }, []);
+
+  /**
+   * Auto-advance every 3s — but only AFTER LCP can settle on slide 0.
+   * Starting at 3s made each new slide a fresh LCP candidate (~8s scores).
+   */
+  useEffect(() => {
+    if (reduced || items.length < 2) return;
+    let intervalId: number | undefined;
+    const startId = window.setTimeout(() => {
+      intervalId = window.setInterval(() => {
+        if (drag.current?.active) return;
+        setIndex((currentIndex) => (currentIndex + 1) % items.length);
+        target.current = { ...REST };
+        current.current = { ...REST };
+        setPose(REST);
+      }, 3000);
+    }, 10000);
+    return () => {
+      window.clearTimeout(startId);
+      if (intervalId != null) window.clearInterval(intervalId);
+    };
+  }, [reduced, items.length]);
 
   function goTo(next: number) {
     const len = items.length;
@@ -265,59 +309,63 @@ export function ImmersiveHero({
     <section className="relative overflow-hidden bg-[linear-gradient(168deg,#fff8f2_0%,#ffe9dc_42%,#f7d7c6_100%)]">
       <div className="ih-bloom pointer-events-none absolute inset-0 opacity-70" />
 
-      {/* Soft flower petals around the composition */}
-      <div
-        aria-hidden
-        className="hero-petal -left-8 top-16 h-28 w-28 opacity-40 sm:left-2 sm:h-36 sm:w-36"
-      >
-        <Image
-          src="/bouquets/shown/w-06.jpg"
-          alt=""
-          fill
-          sizes="160px"
-          quality={50}
-          loading="lazy"
-        />
-      </div>
-      <div
-        aria-hidden
-        className="hero-petal -right-6 top-28 h-24 w-24 rotate-12 opacity-45 sm:right-4 sm:h-32 sm:w-32"
-      >
-        <Image
-          src="/bouquets/shown/w-01.jpg"
-          alt=""
-          fill
-          sizes="140px"
-          quality={50}
-          loading="lazy"
-        />
-      </div>
-      <div
-        aria-hidden
-        className="hero-petal bottom-28 -left-10 hidden h-32 w-32 -rotate-6 opacity-35 sm:block"
-      >
-        <Image
-          src="/bouquets/shown/w-08.jpg"
-          alt=""
-          fill
-          sizes="140px"
-          quality={50}
-          loading="lazy"
-        />
-      </div>
-      <div
-        aria-hidden
-        className="hero-petal right-[8%] bottom-40 hidden h-20 w-20 rotate-[-10deg] opacity-40 lg:block"
-      >
-        <Image
-          src="/bouquets/shown/w-03.jpg"
-          alt=""
-          fill
-          sizes="100px"
-          quality={50}
-          loading="lazy"
-        />
-      </div>
+      {/* Soft flower petals — deferred so they never race the LCP bouquet. */}
+      {deferDecor ? (
+        <>
+          <div
+            aria-hidden
+            className="hero-petal -left-8 top-16 hidden h-28 w-28 opacity-40 sm:left-2 sm:block sm:h-36 sm:w-36"
+          >
+            <Image
+              src="/bouquets/shown/w-06.jpg"
+              alt=""
+              fill
+              sizes="160px"
+              quality={45}
+              loading="lazy"
+            />
+          </div>
+          <div
+            aria-hidden
+            className="hero-petal -right-6 top-28 hidden h-24 w-24 rotate-12 opacity-45 sm:right-4 sm:block sm:h-32 sm:w-32"
+          >
+            <Image
+              src="/bouquets/shown/w-01.jpg"
+              alt=""
+              fill
+              sizes="140px"
+              quality={45}
+              loading="lazy"
+            />
+          </div>
+          <div
+            aria-hidden
+            className="hero-petal bottom-28 -left-10 hidden h-32 w-32 -rotate-6 opacity-35 sm:block"
+          >
+            <Image
+              src="/bouquets/shown/w-08.jpg"
+              alt=""
+              fill
+              sizes="140px"
+              quality={45}
+              loading="lazy"
+            />
+          </div>
+          <div
+            aria-hidden
+            className="hero-petal right-[8%] bottom-40 hidden h-20 w-20 rotate-[-10deg] opacity-40 lg:block"
+          >
+            <Image
+              src="/bouquets/shown/w-03.jpg"
+              alt=""
+              fill
+              sizes="100px"
+              quality={45}
+              loading="lazy"
+            />
+          </div>
+        </>
+      ) : null}
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 pt-7 pb-8 sm:gap-8 sm:px-5 sm:pt-12 sm:pb-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10 lg:pt-14 lg:pb-12">
         <div className="order-1 max-w-xl">
@@ -402,12 +450,14 @@ export function ImmersiveHero({
                 src={active.image}
                 alt={active.name}
                 fill
-                priority={index === 0}
+                // Manual <link rel=preload> on the homepage owns discovery —
+                // avoid a second priority preload (duplicate head links).
                 fetchPriority={index === 0 ? "high" : "auto"}
+                loading={index === 0 ? "eager" : "lazy"}
                 className="object-cover object-[center_22%]"
                 // Stage is max ~380–480px with ~10% inset — 85vw over-fetched LCP.
                 sizes="(min-width: 1024px) 480px, (min-width: 640px) 400px, 320px"
-                quality={60}
+                quality={50}
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest/20 via-transparent to-white/10" />
               <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/40" />
@@ -448,21 +498,28 @@ export function ImmersiveHero({
                     aria-selected={selected}
                     aria-label={`${t.selectBouquet}: ${item.name}`}
                     onClick={() => goTo(i)}
-                    className={`relative h-9 w-9 shrink-0 overflow-hidden rounded-xl transition duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-citrus/50 sm:h-11 sm:w-11 sm:rounded-2xl lg:h-12 lg:w-12 ${
+                    className={`relative h-9 w-9 shrink-0 overflow-hidden rounded-xl transition-[opacity,transform] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-citrus/50 sm:h-11 sm:w-11 sm:rounded-2xl lg:h-12 lg:w-12 ${
                       selected
-                        ? "ring-2 ring-citrus/70 ring-offset-2 ring-offset-[#ffe9dc] shadow-[0_8px_20px_rgba(36,53,42,0.14)]"
+                        ? "ring-2 ring-citrus/70 ring-offset-2 ring-offset-[#ffe9dc]"
                         : "ring-1 ring-forest/10 opacity-65 hover:opacity-100"
                     }`}
                   >
-                    <Image
-                      src={item.image}
-                      alt=""
-                      fill
-                      className="object-cover object-[center_25%]"
-                      sizes="56px"
-                      quality={55}
-                      loading="lazy"
-                    />
+                    {deferDecor ? (
+                      <Image
+                        src={item.image}
+                        alt=""
+                        fill
+                        className="object-cover object-[center_25%]"
+                        sizes="56px"
+                        quality={50}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden
+                        className="absolute inset-0 bg-[#f3c9b8]/80"
+                      />
+                    )}
                   </button>
                 );
               })}

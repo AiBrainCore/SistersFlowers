@@ -3,13 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
 import { BRAND } from "@/lib/brand";
 
 async function requireAdmin() {
-  if (!(await isAdminAuthenticated())) {
-    redirect("/admin/login");
-  }
+  await requireStaff({ minRole: "owner" });
 }
 
 export async function saveGoogleMerchantSettingsAction(formData: FormData) {

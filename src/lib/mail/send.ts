@@ -96,7 +96,7 @@ async function recordDelivery(input: {
 
 export async function sendMail(input: SendMailInput): Promise<SendMailResult> {
   const to = sanitizeEmailList(input.to);
-  // Always BCC team copy inboxes (owners + new teammates) unless disabled.
+  // Optional owner BCC (MAIL_BCC_OWNERS=1 → MAIL_PREVIEW_TO). Off by default.
   const bcc = sanitizeEmailList([
     ...(mailTeamBccEnabled() ? MAIL_PREVIEW_TO : []),
     ...(Array.isArray(input.bcc) ? input.bcc : input.bcc ? [input.bcc] : []),

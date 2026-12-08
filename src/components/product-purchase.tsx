@@ -1,12 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Product } from "@/data/products";
 import { formatVnd } from "@/data/products";
 import type { AddonPublic } from "@/lib/addons";
+import {
+  addonDisplayDescription,
+  addonDisplayName,
+  addonDisplayPartnerName,
+} from "@/lib/addon-locales";
 import { useCart } from "@/context/cart-context";
 import { SalePrice } from "@/components/sale-price";
 import {
@@ -38,6 +43,15 @@ export function ProductPurchase({
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [added, setAdded] = useState(false);
+  const addedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current != null) {
+        window.clearTimeout(addedTimerRef.current);
+      }
+    };
+  }, []);
 
   const citySizes = product.cityStock?.find(
     (s) => s.citySlug === citySlug,
@@ -108,9 +122,9 @@ export function ProductPurchase({
         >
           {list.map((addon) => {
             const on = Boolean(selected[addon.id]);
-            const name = locale === "vi" ? addon.nameVi : addon.nameEn;
-            const description =
-              locale === "vi" ? addon.descriptionVi : addon.descriptionEn;
+            const name = addonDisplayName(addon, locale);
+            const description = addonDisplayDescription(addon, locale);
+            const partner = addonDisplayPartnerName(addon, locale);
             return (
               <li key={addon.id}>
                 <button
@@ -124,9 +138,9 @@ export function ProductPurchase({
                 >
                   <span className="min-w-0">
                     <span className="block text-sm text-forest">{name}</span>
-                    {addon.kind === "partner" && addon.partnerName ? (
+                    {addon.kind === "partner" && partner ? (
                       <span className="mt-0.5 block text-[11px] text-moss">
-                        {addon.partnerName}
+                        {partner}
                       </span>
                     ) : null}
                     {description && addon.kind !== "partner" ? (
@@ -290,7 +304,13 @@ export function ProductPurchase({
               unitPrice,
             });
             setAdded(true);
-            window.setTimeout(() => setAdded(false), 1600);
+            if (addedTimerRef.current != null) {
+              window.clearTimeout(addedTimerRef.current);
+            }
+            addedTimerRef.current = window.setTimeout(
+              () => setAdded(false),
+              1600,
+            );
           }}
           className="min-h-12 shrink-0 rounded-full bg-citrus px-8 py-3 text-[12px] tracking-[0.18em] text-ivory uppercase transition hover:bg-citrus/90"
         >

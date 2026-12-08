@@ -1,8 +1,32 @@
 /** Bouquet size tiers sold in the shop (same photo/name, different price). */
 export const PRODUCT_SIZES = [
-  { id: "sm", labelEn: "Small", labelVi: "Nhỏ", short: "S" },
-  { id: "md", labelEn: "Medium", labelVi: "Vừa", short: "M" },
-  { id: "lg", labelEn: "Large", labelVi: "Lớn", short: "L" },
+  {
+    id: "sm",
+    labelEn: "Small",
+    labelVi: "Nhỏ",
+    labelRu: "Маленький",
+    labelKo: "스몰",
+    labelZh: "小号",
+    short: "S",
+  },
+  {
+    id: "md",
+    labelEn: "Medium",
+    labelVi: "Vừa",
+    labelRu: "Средний",
+    labelKo: "미디엄",
+    labelZh: "中号",
+    short: "M",
+  },
+  {
+    id: "lg",
+    labelEn: "Large",
+    labelVi: "Lớn",
+    labelRu: "Большой",
+    labelKo: "라지",
+    labelZh: "大号",
+    short: "L",
+  },
 ] as const;
 
 /**
@@ -46,12 +70,22 @@ export function isProductSizeId(value: string): value is ProductSizeId {
 
 export function sizeLabel(
   size: ProductSizeId | "grand",
-  locale: "en" | "vi",
+  locale: string,
 ): string {
-  if (size === "grand") return locale === "vi" ? "Grand / XL" : "Grand / XL";
+  if (size === "grand") {
+    if (locale === "vi") return "Grand / XL";
+    if (locale === "ru") return "Гранд / XL";
+    if (locale === "ko") return "그랜드 / XL";
+    if (locale === "zh") return "特大 / XL";
+    return "Grand / XL";
+  }
   const row = PRODUCT_SIZES.find((s) => s.id === size);
   if (!row) return size;
-  return locale === "vi" ? row.labelVi : row.labelEn;
+  if (locale === "vi") return row.labelVi;
+  if (locale === "ru") return row.labelRu;
+  if (locale === "ko") return row.labelKo;
+  if (locale === "zh") return row.labelZh;
+  return row.labelEn;
 }
 
 /** Network base size prices from product columns. */

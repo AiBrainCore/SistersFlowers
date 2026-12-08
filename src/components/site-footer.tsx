@@ -4,23 +4,25 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { BRAND } from "@/lib/brand";
+import { LEGAL_SELLER, sellerLegalName } from "@/lib/legal-seller";
+import { SellerDisclosure } from "@/components/seller-disclosure";
 
 const BRAND_SINCE = 2020;
 
 export function SiteFooter({
   locale,
   dictionary,
-  whatsappDigits,
 }: {
   locale: Locale;
   dictionary: Dictionary;
-  whatsappDigits: string;
 }) {
   const t = dictionary.footer;
   const nav = dictionary.nav;
   const year = new Date().getFullYear();
   const yearsLabel = year > BRAND_SINCE ? `${BRAND_SINCE}–${year}` : `${BRAND_SINCE}`;
-  const rights = t.rights.replace("{years}", yearsLabel);
+  const rights = t.sellerRights
+    .replace("{years}", yearsLabel)
+    .replace("{legalName}", sellerLegalName(locale));
 
   const shopLinks = [
     { href: `/${locale}/shop`, label: nav.shop },
@@ -31,19 +33,17 @@ export function SiteFooter({
   ];
 
   const studioLinks = [
+    { href: `/${locale}/account`, label: nav.account },
     { href: `/${locale}/about`, label: nav.about },
     { href: `/${locale}/journal`, label: nav.journal },
+    { href: `/${locale}/workshops`, label: nav.workshops },
     { href: `/${locale}/contact`, label: nav.contact },
-    { href: `/${locale}/account`, label: nav.account },
-    {
-      href: `https://wa.me/${whatsappDigits}`,
-      label: "WhatsApp",
-      external: true,
-    },
   ];
 
   const legalLinks = [
     { href: `/${locale}/terms`, label: nav.terms },
+    { href: `/${locale}/privacy`, label: nav.privacy },
+    { href: `/${locale}/payment-policy`, label: nav.paymentPolicy },
     { href: `/${locale}/return-policy`, label: nav.returnPolicy },
     { href: `/${locale}/contact`, label: t.legalContact },
   ];
@@ -98,23 +98,11 @@ export function SiteFooter({
           </FooterColumn>
 
           <FooterColumn title={t.colStudio}>
-            {studioLinks.map((item) =>
-              "external" in item && item.external ? (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="min-h-10 inline-flex items-center text-sm text-forest/80 transition hover:text-citrus"
-                >
-                  {item.label}
-                </a>
-              ) : (
-                <FooterLink key={item.href} href={item.href}>
-                  {item.label}
-                </FooterLink>
-              ),
-            )}
+            {studioLinks.map((item) => (
+              <FooterLink key={item.href} href={item.href}>
+                {item.label}
+              </FooterLink>
+            ))}
           </FooterColumn>
 
           <FooterColumn title={t.colLegal}>
@@ -125,10 +113,20 @@ export function SiteFooter({
             ))}
           </FooterColumn>
         </div>
+
+        <SellerDisclosure
+          locale={locale}
+          dictionary={dictionary}
+          className="mt-12 border-t border-forest/10 pt-10"
+        />
       </div>
 
-      <div className="border-t border-forest/10 px-4 py-5 sm:px-5">
-        <p className="text-center text-[10px] tracking-[0.14em] text-citrus uppercase">
+      {/* data-nosnippet: keep city/legal chrome out of Google SERP snippets */}
+      <div
+        data-nosnippet
+        className="border-t border-forest/10 px-4 py-5 sm:px-5"
+      >
+        <p className="text-center text-[10px] tracking-[0.14em] text-forest/80 uppercase">
           {t.localSeoTitle}
         </p>
         <nav
@@ -147,8 +145,14 @@ export function SiteFooter({
         </nav>
       </div>
 
-      <p className="border-t border-forest/10 px-5 py-4 text-center text-[11px] leading-5 tracking-[0.08em] text-moss">
+      <p
+        data-nosnippet
+        className="border-t border-forest/10 px-5 py-4 text-center text-[11px] leading-5 tracking-[0.08em] text-moss"
+      >
         {rights}
+        <span className="mt-1 block tracking-normal normal-case">
+          MST {LEGAL_SELLER.taxCode}
+        </span>
       </p>
     </footer>
   );
@@ -163,7 +167,7 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <p className="text-[11px] tracking-[0.16em] text-citrus uppercase">
+      <p className="text-[11px] tracking-[0.16em] text-forest/80 uppercase">
         {title}
       </p>
       <div className="mt-4 flex flex-col gap-1">{children}</div>

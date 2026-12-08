@@ -107,7 +107,7 @@ export default async function AdminCustomersPage({
   })();
 
   return (
-    <AdminShell title={t.customers.title}>
+    <AdminShell title={t.customers.title} section="customers">
       <p style={{ fontSize: 14, opacity: 0.75, maxWidth: 720, lineHeight: 1.6 }}>
         {t.customers.intro}
       </p>

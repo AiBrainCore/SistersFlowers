@@ -48,19 +48,40 @@ model Product {
   accent     String            @default("rose")
   nameEn     String
   nameVi     String
+  nameRu     String           @default("")
+  nameKo     String           @default("")
+  nameZh     String           @default("")
   tagEn      String
   tagVi      String
+  tagRu      String           @default("")
+  tagKo      String           @default("")
+  tagZh      String           @default("")
   blurbEn    String
   blurbVi    String
+  blurbRu    String           @default("")
+  blurbKo    String           @default("")
+  blurbZh    String           @default("")
   storyEn    String
   storyVi    String
+  storyRu    String           @default("")
+  storyKo    String           @default("")
+  storyZh    String           @default("")
   /// SEO (falls back to name/blurb when empty).
   seoTitleEn       String @default("")
   seoTitleVi       String @default("")
+  seoTitleRu       String @default("")
+  seoTitleKo       String @default("")
+  seoTitleZh       String @default("")
   seoDescriptionEn String @default("")
   seoDescriptionVi String @default("")
+  seoDescriptionRu String @default("")
+  seoDescriptionKo String @default("")
+  seoDescriptionZh String @default("")
   imageAltEn       String @default("")
   imageAltVi       String @default("")
+  imageAltRu       String @default("")
+  imageAltKo       String @default("")
+  imageAltZh       String @default("")
   /// import | ai | manual — manual never overwritten by enrichment.
   contentSource String  @default("import")
   contentLocked Boolean @default(false)
@@ -73,6 +94,11 @@ model Product {
   published  Boolean           @default(true)
   /// Include in Google Merchant / Shopping product feed.
   googleShopping Boolean       @default(true)
+  /// Guest “love” / heart count (denormalized).
+  likeCount  Int               @default(0)
+  /// Sum of 1–5 star votes (denormalized for avg = ratingSum / ratingCount).
+  ratingSum  Int               @default(0)
+  ratingCount Int              @default(0)
   sortOrder  Int               @default(0)
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt
@@ -80,12 +106,33 @@ model Product {
   cityStock  ProductCityAvailability[]
   attributes ProductAttribute[]
   analysis   ProductAnalysis?
+  votes      ProductVote[]
 
   @@index([productType, published])
   @@index([googleShopping, published])
   @@index([sourceKey])
   @@index([aiStatus])
   @@index([contentSource])
+  @@index([likeCount])
+  @@index([ratingCount])
+}
+
+/// One guest vote per product (cookie visitor key): optional like + optional 1–5 stars.
+model ProductVote {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// Stable anonymous id from sf_vote cookie (UUID).
+  visitorKey  String
+  liked       Boolean  @default(false)
+  /// 1–5 when the guest rated; null = no stars yet.
+  stars       Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([productId, visitorKey])
+  @@index([productId, liked])
+  @@index([productId, stars])
 }
 
 /// Singleton-ish Merchant Center feed defaults (one row id = "default").
@@ -269,6 +316,7 @@ model Order {
   fulfillmentChecklist FulfillmentChecklist?
   /// Staff acknowledged new paid order (clears ops alert)
   acknowledgedAt DateTime?
+  workshopRegistrations WorkshopRegistration[]
 }
 
 /// Reference photos — preferably per order line item.
@@ -623,18 +671,36 @@ model JournalPost {
   cityScope   String    @default("both")
   titleEn     String
   titleVi     String
+  titleRu     String    @default("")
+  titleKo     String    @default("")
+  titleZh     String    @default("")
   excerptEn   String    @default("")
   excerptVi   String    @default("")
+  excerptRu   String    @default("")
+  excerptKo   String    @default("")
+  excerptZh   String    @default("")
   /// HTML from TipTap (sanitized on save)
   bodyEn      String    @default("")
   bodyVi      String    @default("")
+  bodyRu      String    @default("")
+  bodyKo      String    @default("")
+  bodyZh      String    @default("")
   coverImage  String?
   coverAltEn  String    @default("")
   coverAltVi  String    @default("")
+  coverAltRu  String    @default("")
+  coverAltKo  String    @default("")
+  coverAltZh  String    @default("")
   seoTitleEn  String    @default("")
   seoTitleVi  String    @default("")
+  seoTitleRu  String    @default("")
+  seoTitleKo  String    @default("")
+  seoTitleZh  String    @default("")
   seoDescriptionEn String @default("")
   seoDescriptionVi String @default("")
+  seoDescriptionRu String @default("")
+  seoDescriptionKo String @default("")
+  seoDescriptionZh String @default("")
   published   Boolean   @default(false)
   publishedAt DateTime?
   sortOrder   Int       @default(0)
@@ -684,4 +750,227 @@ model EmailSuppression {
   updatedAt DateTime @updatedAt
 
   @@index([createdAt])
+}
+
+/// Two-pass long gift-card print calibration (Brother Legal-length passes).
+model CardPrintProfile {
+  id             String   @id @default(cuid())
+  /// e.g. brother-dcp-t430w
+  printerKey     String
+  /// Optional workstation label (office-mac, …)
+  hostKey        String   @default("default")
+  gapWidthMm     Float    @default(30)
+  outerMarginMm  Float    @default(8)
+  gapSafetyMm    Float    @default(5)
+  pass1OffsetXMm Float    @default(0)
+  pass1OffsetYMm Float    @default(0)
+  pass2OffsetXMm Float    @default(0)
+  pass2OffsetYMm Float    @default(0)
+  notes          String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([printerKey, hostKey])
+}
+
+/// Workshop / event (admin-managed; public under /[locale]/workshops/[slug]).
+/// Multilingual copy uses JSON maps: { en, vi, ru, ko } — site shell stays vi/en.
+model Workshop {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  /// draft | open | sold_out | closed | past | hidden | archived
+  status          String   @default("draft")
+  /// Accent hex for event page mood (booklet-aligned).
+  accentColor     String   @default("#C24712")
+  organizerName   String   @default("Sisters Flowers")
+  citySlug        String   @default("danang")
+  venueName       String   @default("")
+  venueAddress    String   @default("")
+  /// When false, public copy says address is pending confirmation.
+  venueAddressConfirmed Boolean @default(false)
+  mapsUrl         String   @default("")
+  coverImage      String?
+  coverAlt        Json     @default("{}")
+  /// Localized strings as Json maps {en,vi,ru,ko}
+  title           Json
+  excerpt         Json     @default("{}")
+  description     Json     @default("{}")
+  program         Json     @default("{}")
+  whatYouGet      Json     @default("{}")
+  terms           Json     @default("{}")
+  cancelPolicy    Json     @default("{}")
+  paymentNotes    Json     @default("{}")
+  /// Post-event recap (archive).
+  afterNotes      Json     @default("{}")
+  certificateEnabled Boolean @default(false)
+  certificateName Json     @default("{}")
+  certificateDesc Json     @default("{}")
+  /// Pending-confirmation flags for admin (JSON object of field keys).
+  pendingFlags    Json     @default("{}")
+  sortOrder       Int      @default(0)
+  publishedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  partners        WorkshopPartner[]
+  media           WorkshopMedia[]
+  sessions        WorkshopSession[]
+  packages        WorkshopPackage[]
+  redirects       WorkshopSlugRedirect[]
+  registrations   WorkshopRegistration[]
+
+  @@index([status, publishedAt])
+  @@index([citySlug])
+}
+
+/// Old slug → workshop redirect (printed QR safety).
+model WorkshopSlugRedirect {
+  id         String   @id @default(cuid())
+  fromSlug   String   @unique
+  workshopId String
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([workshopId])
+}
+
+model WorkshopPartner {
+  id         String   @id @default(cuid())
+  workshopId String
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  name       String
+  url        String   @default("")
+  logoUrl    String   @default("")
+  sortOrder  Int      @default(0)
+
+  @@index([workshopId, sortOrder])
+}
+
+model WorkshopMedia {
+  id         String   @id @default(cuid())
+  workshopId String
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  /// image | booklet | after | certificate
+  kind       String   @default("image")
+  url        String
+  alt        Json     @default("{}")
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([workshopId, kind, sortOrder])
+}
+
+model WorkshopSession {
+  id         String   @id @default(cuid())
+  workshopId String
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  /// Calendar date (UTC noon stored; display in VN).
+  sessionDate DateTime
+  /// HH:mm local — null/empty = time TBD (“Laikas bus patvirtintas”).
+  startTime  String?
+  capacity   Int      @default(20)
+  label      Json     @default("{}")
+  sortOrder  Int      @default(0)
+  registrations WorkshopRegistration[]
+
+  @@index([workshopId, sessionDate])
+}
+
+model WorkshopPackage {
+  id              String   @id @default(cuid())
+  workshopId      String
+  workshop        Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  slug            String
+  name            Json
+  description     Json     @default("{}")
+  /// Null = price not confirmed — do not show as final publicly.
+  priceVnd        Int?
+  priceConfirmed  Boolean  @default(false)
+  adultsDefault   Int      @default(1)
+  childrenDefault Int      @default(0)
+  treesIncluded   Int      @default(1)
+  drinksIncluded  Int      @default(0)
+  snacksIncluded  Int      @default(0)
+  certificatesCount Int    @default(0)
+  childAgeMax     Int?
+  extrasNote      Json     @default("{}")
+  active          Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  registrations   WorkshopRegistration[]
+
+  @@unique([workshopId, slug])
+  @@index([workshopId, sortOrder])
+}
+
+/// Guest workshop booking — seats = adults + children (physical headcount).
+model WorkshopRegistration {
+  id            String   @id @default(cuid())
+  reference     String   @unique
+  workshopId    String
+  workshop      Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  sessionId     String
+  session       WorkshopSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  packageId     String
+  package       WorkshopPackage @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  locale        String   @default("vi")
+  customerName  String
+  phone         String
+  email         String?
+  adults        Int
+  children      Int      @default(0)
+  /// Physical seats reserved (adults + children).
+  seats         Int
+  trees         Int      @default(1)
+  drinkChoice   String   @default("")
+  allergies     String   @default("")
+  photoConsent  Boolean  @default(false)
+  totalVnd      Int      @default(0)
+  /// held | pending_payment | confirmed | cancelled | expired
+  status        String   @default("held")
+  /// unpaid | pending | paid | expired | refunded
+  paymentStatus String   @default("unpaid")
+  holdExpiresAt DateTime?
+  /// Optional link into shop Order + VietQR PaymentIntent.
+  orderId       String?
+  order         Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([workshopId, sessionId, status])
+  @@index([sessionId, status, holdExpiresAt])
+  @@index([orderId])
+  @@index([reference])
+}
+
+/// Daily Google review snapshot (filled by OpenAI web-search cron — not Places API).
+model GooglePlaceSnapshot {
+  /// "dalat" | "danang"
+  id          String   @id
+  placeId     String
+  rating      Float?
+  reviewCount Int?
+  /// Cached 5★ quotes: GuestReview-shaped JSON array
+  reviewsJson Json     @default("[]")
+  syncedAt    DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// Studio staff / admin accounts (separate from customer Auth).
+/// Roles: owner > manager > florist > viewer. City scope: danang | dalat | both.
+model StaffUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  /// owner | manager | florist | viewer
+  role         String    @default("florist")
+  /// danang | dalat | both
+  cityScope    String    @default("danang")
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([role, active])
+  @@index([cityScope, active])
 }

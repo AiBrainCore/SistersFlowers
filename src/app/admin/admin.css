@@ -10,7 +10,7 @@
 .admin-shell {
   display: grid;
   min-height: 100vh;
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: 232px 1fr;
   width: 100%;
   max-width: 100vw;
 }
@@ -18,7 +18,9 @@
 .admin-nav {
   background: #b0542c;
   color: #fffdf8;
-  padding: 28px 20px;
+  padding: 24px 16px;
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .admin-nav a,
@@ -26,11 +28,12 @@
   display: block;
   color: #fffdf8;
   text-decoration: none;
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 10px 0;
+  padding: 7px 0;
   opacity: 0.9;
+  line-height: 1.35;
 }
 
 .admin-nav a:hover,
@@ -462,9 +465,27 @@
 }
 
 .admin-studio-order-items {
+  display: grid;
+  gap: 8px;
   font-size: 13px;
   line-height: 1.4;
   opacity: 0.85;
+}
+
+.admin-studio-order-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-studio-order-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  background: rgba(26, 23, 20, 0.06);
 }
 
 .admin-studio-order-card {
@@ -1124,7 +1145,8 @@
   margin-bottom: 14px;
 }
 
-.admin-field span {
+/* Only the field label — never nested value text (e.g. studio date face). */
+.admin-field > span {
   display: block;
   font-size: 11px;
   letter-spacing: 0.14em;
@@ -1415,6 +1437,14 @@
   opacity: 0.7;
 }
 
+.studio-photos-busy {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c24712;
+}
+
 .studio-photo-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1472,6 +1502,11 @@
   box-sizing: border-box;
 }
 
+.studio-photo-add.is-busy {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
 .studio-photo-add > span:first-child {
   font-size: 22px;
   line-height: 1;
@@ -1513,15 +1548,145 @@
 
 .studio-form .admin-grid-2 .admin-field input[type="date"] {
   padding-inline: 6px 4px;
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compact DD-MM-YYYY face + transparent native date on top (opens calendar). */
+.studio-date-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.studio-date-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 8px;
+  padding-right: 28px;
+  border: 1px solid rgba(31, 42, 36, 0.15);
+  border-radius: 12px;
+  background: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235C574F' d='M1.4 1.2 6 5.8l4.6-4.6 1.1 1.1L6 8 0.3 2.3z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px 7px;
+  color: #1f2a24;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+  opacity: 1;
+  min-height: 44px;
+  pointer-events: none;
+}
+
+.studio-date-text {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #1f2a24;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+  opacity: 1;
+}
+
+.studio-date-native {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  opacity: 0.011; /* keep slightly visible so some WebKits still open picker */
+  cursor: pointer;
+  color-scheme: light;
+}
+
+.studio-date-native:focus-visible {
+  outline: 2px solid var(--sf-orange, #c24712);
+  outline-offset: 1px;
+  opacity: 0.15;
+}
+
+.studio-form .admin-grid-2 .admin-field input.studio-date-native {
+  padding: 0;
+  min-height: 0;
+  font-size: 16px;
 }
 
 .studio-datetime-row {
   overflow: hidden;
+  margin-bottom: 12px;
 }
 
 .studio-datetime-row .admin-field {
   overflow: hidden;
+}
+
+.studio-datetime-row .admin-field > span {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* Date face + time select/input must share one type scale on phones. */
+.studio-datetime-row .studio-date-display,
+.studio-datetime-row .studio-date-text,
+.studio-datetime-row .admin-field select,
+.studio-datetime-row .admin-field input:not(.studio-date-native) {
+  font-family: inherit !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.02em !important;
+  font-variant-numeric: tabular-nums !important;
+  text-transform: none !important;
+  opacity: 1 !important;
+  color: #1f2a24 !important;
+  box-sizing: border-box;
+}
+
+.studio-datetime-row .studio-date-display,
+.studio-datetime-row .admin-field select,
+.studio-datetime-row .admin-field input:not(.studio-date-native) {
+  min-height: 44px;
+  padding: 10px 8px;
+  padding-right: 28px;
+  border: 1px solid rgba(31, 42, 36, 0.15);
+  border-radius: 12px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235C574F' d='M1.4 1.2 6 5.8l4.6-4.6 1.1 1.1L6 8 0.3 2.3z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px 7px;
+}
+
+.studio-datetime-row .admin-field select {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .studio-sticky {
@@ -1558,55 +1723,366 @@
 
 .admin-nav-brand {
   display: inline-flex;
-  margin: 0 0 20px;
+  margin: 0 0 16px;
   line-height: 0;
+  flex: 0 0 auto;
 }
 
 .admin-nav-brand img {
   border-radius: 10px;
 }
 
+.admin-nav-desktop {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  max-height: 100vh;
+  box-sizing: border-box;
+}
+
 .admin-nav-desktop .admin-nav-links {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.admin-nav-group + .admin-nav-group {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 253, 248, 0.14);
+}
+
+.admin-nav-group-label {
+  margin: 0 0 2px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  font-weight: 600;
+}
+
+.admin-nav-identity {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-nav-identity-name {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fffdf8;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-nav-identity-meta {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 253, 248, 0.72);
+  line-height: 1.35;
+}
+
+.admin-banner-ok {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(46, 125, 50, 0.1);
+  color: #1b5e20;
+  font-size: 14px;
+}
+
+.admin-banner-err {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(139, 58, 58, 0.1);
+  color: #8b3a3a;
+  font-size: 14px;
+}
+
+.admin-staff-intro {
+  max-width: 720px;
+  line-height: 1.5;
+  opacity: 0.85;
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+
+.admin-staff-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.admin-staff-card-head h2 {
+  font-family: serif;
+  margin: 0;
+  font-size: 22px;
+}
+
+.admin-staff-card-head p {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.admin-staff-count {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.admin-staff-add,
+.admin-staff-edit,
+.admin-staff-list-card {
+  margin-bottom: 16px;
+}
+
+.admin-staff-add-form,
+.admin-staff-edit-form {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px 12px;
+  align-items: end;
+}
+
+.admin-staff-add-form .admin-field,
+.admin-staff-edit-form .admin-field {
+  margin: 0;
+  min-width: 0;
+}
+
+.admin-staff-add-form .admin-field span,
+.admin-staff-edit-form .admin-field span {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.admin-staff-add-form .admin-field input,
+.admin-staff-add-form .admin-field select,
+.admin-staff-edit-form .admin-field input,
+.admin-staff-edit-form .admin-field select {
+  min-height: 40px;
+  padding: 8px 10px;
+}
+
+.admin-staff-add-btn {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.admin-staff-active-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 13px;
+  margin: 0;
+}
+
+.admin-staff-active-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: #c24712;
+}
+
+.admin-staff-table-wrap {
+  overflow-x: auto;
+  margin: 0 -4px;
+}
+
+.admin-staff-table {
+  min-width: 720px;
+}
+
+.admin-staff-table th,
+.admin-staff-table td {
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+.admin-staff-table tr.is-inactive td {
+  opacity: 0.55;
+}
+
+.admin-staff-table tr.is-editing {
+  background: rgba(194, 71, 18, 0.06);
+}
+
+.admin-staff-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.admin-staff-you {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(194, 71, 18, 0.12);
+  color: #c24712;
+  vertical-align: middle;
+}
+
+.admin-staff-empty {
+  padding: 24px 12px;
+  opacity: 0.7;
+}
+
+.admin-staff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.admin-staff-delete {
+  color: #8b3a3a;
+}
+
+.admin-staff-switch-form {
+  margin: 0;
+}
+
+.admin-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  min-height: 32px;
+  color: inherit;
+  font: inherit;
+}
+
+.admin-switch-track {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(92, 87, 79, 0.28);
+  flex: 0 0 auto;
+  transition: background 0.15s ease;
+}
+
+.admin-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s ease;
+}
+
+.admin-switch.on .admin-switch-track {
+  background: #c24712;
+}
+
+.admin-switch.on .admin-switch-knob {
+  transform: translateX(16px);
+}
+
+.admin-switch-label {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+@media (max-width: 1100px) {
+  .admin-staff-add-form,
+  .admin-staff-edit-form {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .admin-staff-add-form,
+  .admin-staff-edit-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-staff-add-btn {
+    grid-column: 1 / -1;
+  }
 }
 
 .admin-nav-foot {
-  margin-top: 28px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 253, 248, 0.18);
   display: grid;
-  gap: 14px;
+  gap: 12px;
+  flex: 0 0 auto;
+  min-width: 0;
 }
 
 .admin-nav-shop {
   display: block;
   color: #fffdf8;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.9;
 }
 
 .admin-nav-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
   gap: 10px;
+  width: 100%;
+  min-width: 0;
 }
 
 .admin-lang {
-  display: inline-flex;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-lang form {
+  min-width: 0;
 }
 
 .admin-lang-btn {
+  box-sizing: border-box;
+  width: 100%;
   border: 1px solid rgba(255, 253, 248, 0.45);
   background: transparent;
   color: #fffdf8;
   border-radius: 999px;
-  padding: 8px 12px;
-  min-height: 36px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  padding: 6px 0;
+  min-height: 32px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
   cursor: pointer;
   opacity: 0.85;
 }
@@ -1617,7 +2093,12 @@
   border-color: #fffdf8;
 }
 
+.admin-logout-form {
+  width: 100%;
+}
+
 .admin-logout {
+  width: 100%;
   color: #fffdf8 !important;
   border-color: rgba(255, 253, 248, 0.45) !important;
   padding: 8px 14px !important;
@@ -1782,9 +2263,16 @@
   }
 
   .admin-drawer .admin-nav-links {
-    display: grid;
-    gap: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .admin-drawer .admin-nav-group + .admin-nav-group {
+    margin-top: 8px;
   }
 
   .admin-drawer .admin-nav-link {
@@ -1807,6 +2295,10 @@
     margin-top: 18px;
     padding-top: 14px;
     border-top: 1px solid rgba(255, 253, 248, 0.2);
+  }
+
+  .admin-drawer .admin-lang {
+    max-width: 100%;
   }
 
   .admin-main {

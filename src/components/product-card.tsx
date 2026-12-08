@@ -1,26 +1,35 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import type { Product } from "@/data/products";
 import { ProductImage } from "@/components/product-image";
 import { SalePrice } from "@/components/sale-price";
+import { ProductEngagementBar } from "@/components/product-engagement";
 import {
   hasAnySizePrice,
   minPriceCompareAt,
   productUsesSizeLadder,
 } from "@/lib/product-sizes";
 import { getProductType } from "@/lib/product-types";
+import { engagementFromProduct } from "@/lib/product-votes";
+import { localizedName, pickLocaleText } from "@/lib/locale-text";
 
 export function ProductCard({
   product,
   locale,
   citySlug,
   priority = false,
+  dictionary,
+  myVote = null,
 }: {
   product: Product;
   locale: Locale;
   citySlug?: string;
   /** First-row cards — improves LCP on shop. */
   priority?: boolean;
+  dictionary?: Dictionary;
+  /** Visitor's saved like/stars for this product (from sf_vote cookie). */
+  myVote?: { liked: boolean; stars: number | null } | null;
 }) {
   const usesLadder = productUsesSizeLadder(product.productType);
   const from = usesLadder && hasAnySizePrice(product.sizePrices);
@@ -35,49 +44,82 @@ export function ProductCard({
     product.compareAtPrice,
   );
   const typeMeta = getProductType(product.productType || "bouquet");
-  const typeLabel = locale === "vi" ? typeMeta.nameVi : typeMeta.nameEn;
+  const typeLabel = localizedName(typeMeta, locale);
+  const name = pickLocaleText(product.names, locale);
+  const alt =
+    pickLocaleText(product.imageAlt, locale).trim() || name;
+  const fromLabel =
+    dictionary?.product?.fromPrice ||
+    ({ vi: "Từ", en: "From", ru: "От", ko: "부터", zh: "起" }[locale] ??
+      "From");
+  const href = `/${locale}/shop/${product.slug}`;
+
   return (
-    <Link
-      href={`/${locale}/shop/${product.slug}`}
-      className="group flex h-full flex-col [perspective:900px]"
-    >
-      <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-[0_12px_28px_rgba(44,41,38,0.08)] transition duration-500 ease-out will-change-transform group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_40px_rgba(176,84,44,0.16)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
-        <ProductImage
-          src={product.image}
-          fallback={product.imageFallback}
-          alt={product.imageAlt?.[locale]?.trim() || product.names[locale]}
-          fill
-          priority={priority}
-          className="object-cover transition duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          sizes="(min-width: 1280px) 33vw, 50vw"
-        />
-        <span className="absolute left-2 top-2 rounded-full bg-cream/95 px-2.5 py-1 text-[10px] tracking-[0.12em] text-forest uppercase shadow-sm">
-          {typeLabel}
-        </span>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-forest/25 to-transparent opacity-0 transition duration-500 group-hover:opacity-100 motion-reduce:hidden" />
-      </div>
-      <div className="mt-3 flex min-h-[4.5rem] flex-1 flex-col gap-1 px-0.5">
-        <h3 className="serif line-clamp-2 text-lg leading-snug text-forest sm:text-xl">
-          {product.names[locale]}
-        </h3>
-        {product.sku ? (
-          <p className="text-[10px] tracking-[0.1em] text-moss/75 uppercase">
-            SKU{" "}
-            <span className="font-medium tracking-[0.04em] text-forest/85 normal-case">
-              {product.sku}
-            </span>
-          </p>
-        ) : null}
-        <p className="mt-auto">
-          <SalePrice
-            price={priced.price}
-            compareAt={priced.compareAt}
-            locale={locale}
-            from={from}
-            fromLabel={locale === "vi" ? "Từ" : "From"}
+    // Article shell — Link must NOT wrap star buttons (nested interactive /
+    // stopPropagation was making product opens feel dead or racey on mobile).
+    <article className="group flex h-full flex-col [perspective:900px]">
+      <Link
+        href={href}
+        // force-dynamic PDP RSC payloads — default Link prefetch stacks cost
+        // as guests scroll more catalog pages in one session.
+        prefetch={false}
+        className="flex min-h-0 flex-1 flex-col"
+      >
+        <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-[0_12px_28px_rgba(44,41,38,0.08)] transition duration-500 ease-out will-change-transform group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_40px_rgba(176,84,44,0.16)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+          <ProductImage
+            src={product.image}
+            fallback={product.imageFallback}
+            alt={alt}
+            fill
+            priority={priority}
+            className="object-cover transition duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            sizes="(min-width: 1280px) 33vw, 50vw"
           />
-        </p>
-      </div>
-    </Link>
+          <span className="absolute left-2 top-2 rounded-full bg-cream/95 px-2.5 py-1 text-[10px] tracking-[0.12em] text-forest uppercase shadow-sm">
+            {typeLabel}
+          </span>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-forest/25 to-transparent opacity-0 transition duration-500 group-hover:opacity-100 motion-reduce:hidden" />
+        </div>
+        <div className="mt-3 flex min-h-[4.5rem] flex-1 flex-col gap-1 px-0.5">
+          <h3 className="serif line-clamp-2 text-lg leading-snug text-forest sm:text-xl">
+            {name}
+          </h3>
+          {product.sku ? (
+            <p className="text-[10px] tracking-[0.1em] text-moss/75 uppercase">
+              SKU{" "}
+              <span className="font-medium tracking-[0.04em] text-forest/85 normal-case">
+                {product.sku}
+              </span>
+            </p>
+          ) : null}
+          {/* Price above stars — primary commerce signal stays closest to the name. */}
+          <p className="mt-auto pt-1">
+            <SalePrice
+              price={priced.price}
+              compareAt={priced.compareAt}
+              locale={locale}
+              from={from}
+              fromLabel={fromLabel}
+            />
+          </p>
+        </div>
+      </Link>
+      {dictionary && product.id ? (
+        <div className="mt-1.5 px-0.5">
+          <ProductEngagementBar
+            productId={product.id}
+            slug={product.slug}
+            locale={locale}
+            compact
+            initial={engagementFromProduct(product, myVote)}
+            labels={{
+              rate: dictionary.product.rate,
+              ratings: dictionary.product.ratings,
+              thanks: dictionary.product.thanks,
+            }}
+          />
+        </div>
+      ) : null}
+    </article>
   );
 }

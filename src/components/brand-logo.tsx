@@ -33,7 +33,10 @@ const SIZE: Record<
   wordmark: {
     width: 200,
     height: 34,
-    className: "h-9 w-auto max-w-[12rem] sm:h-10 sm:max-w-[14rem]",
+    // Narrow Android (~360px): full wordmark, capped so 4 header icons stay
+    // on the citrus bar. min-w-0 lets flex shrink past intrinsic PNG width.
+    className:
+      "h-7 w-auto min-w-0 max-w-[8.25rem] sm:h-9 sm:max-w-[12rem] min-[1200px]:h-10 min-[1200px]:max-w-[14rem]",
   },
   stacked: {
     width: 140,
@@ -61,7 +64,7 @@ export function BrandLogo({
     <Link
       href={`/${locale}`}
       aria-label={BRAND.name}
-      className={`inline-flex items-center ${className}`}
+      className={`inline-flex min-w-0 max-w-full items-center ${className}`}
       onClick={onClick}
     >
       <Image

@@ -75,6 +75,7 @@ export async function notifyStudioPaymentConfirmed(input: {
   citySlug?: string | null;
   fulfillment?: string | null;
   advancedTo?: string | null;
+  locale?: string | null;
 }) {
   const mail = buildStudioPaymentConfirmedEmail(input);
   const studioTo = studioInboxForCity(input.citySlug);
@@ -95,7 +96,7 @@ export async function notifyStudioPaymentConfirmed(input: {
 export async function notifyOrderStatusEmail(input: {
   orderId: string;
   reference: string;
-  locale: "en" | "vi";
+  locale: string;
   status: string;
   customerName: string;
   email?: string | null;
@@ -113,8 +114,10 @@ export async function notifyOrderStatusEmail(input: {
   ];
   if (!customerFacing.includes(input.status) || !input.email) return null;
 
+  const { isLocale } = await import("@/i18n/config");
+  const locale = isLocale(input.locale) ? input.locale : "en";
   const mail = buildOrderStatusEmail({
-    locale: input.locale,
+    locale,
     reference: input.reference,
     customerName: input.customerName,
     status: input.status,

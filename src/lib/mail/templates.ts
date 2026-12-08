@@ -4,9 +4,12 @@ import {
   authCopy,
   formatVnd,
   inquiryCopy,
+  inquiryStudioCopy,
+  mailStaffLocaleForCustomer,
   orderCustomerCopy,
   orderStatusCopy,
   orderStudioCopy,
+  studioPaymentCopy,
 } from "@/lib/mail/copy";
 import {
   escapeHtml,
@@ -110,8 +113,7 @@ function cityRow(
 ): Array<[string, string]> {
   const label = cityLabel(citySlug, locale);
   if (!label) return [];
-  const key =
-    branchLabel || (locale === "vi" ? "Chi nhánh" : "Branch");
+  const key = branchLabel || orderCustomerCopy(locale).branchLabel;
   return [
     [
       key,
@@ -171,9 +173,10 @@ export function buildOrderCustomerEmail(payload: OrderMailPayload) {
 export function buildOrderStudioEmail(
   payload: OrderMailPayload & { orderId?: string },
 ) {
-  const c = orderStudioCopy();
+  const staffLocale = mailStaffLocaleForCustomer(payload.locale);
+  const c = orderStudioCopy(staffLocale);
   const studio = studioContactForCity(payload.citySlug);
-  const city = cityLabel(payload.citySlug, "en") || "—";
+  const city = cityLabel(payload.citySlug, staffLocale) || "—";
   const when =
     [payload.deliveryDate, payload.deliveryTime].filter(Boolean).join(" · ") ||
     "—";
@@ -185,35 +188,35 @@ export function buildOrderStudioEmail(
         ]
           .filter(Boolean)
           .join(" · ")
-      : "Same as buyer (no separate recipient)";
+      : c.receiverSameAsBuyer;
   const card = payload.cardMessage?.trim();
   const rows: Array<[string, string]> = [
     [
-      "Branch",
+      c.branchLabel,
       `<strong style="color:#C24712;">${escapeHtml(city)}</strong>`,
     ],
-    ["Reference", escapeHtml(payload.reference)],
-    ["Locale", escapeHtml(payload.locale)],
-    ["Fulfillment", escapeHtml(payload.fulfillment || "delivery")],
-    ["Payment method", escapeHtml(payload.paymentMethod || "—")],
+    [c.referenceLabel, escapeHtml(payload.reference)],
+    [c.localeLabel, escapeHtml(payload.locale)],
+    [c.fulfillmentLabel, escapeHtml(payload.fulfillment || "delivery")],
+    [c.paymentMethodLabel, escapeHtml(payload.paymentMethod || "—")],
     [
-      "Buyer (payer)",
+      c.buyerLabel,
       `${escapeHtml(payload.customerName)}<br/>${escapeHtml(payload.phone)}${
         payload.email ? `<br/>${escapeHtml(payload.email)}` : ""
       }${
         payload.anonymousSender
-          ? `<br/><em style="color:#C24712;">Anonymous to recipient</em>`
+          ? `<br/><em style="color:#C24712;">${escapeHtml(c.anonymousToRecipient)}</em>`
           : ""
       }`,
     ],
-    ["Receiver (gift)", escapeHtml(receiver)],
-    ["Address", escapeHtml(payload.address)],
-    ["Zone", escapeHtml(payload.zone || "—")],
-    ["Delivery when", escapeHtml(when)],
+    [c.receiverLabel, escapeHtml(receiver)],
+    [c.addressLabel, escapeHtml(payload.address)],
+    [c.zoneLabel, escapeHtml(payload.zone || "—")],
+    [c.deliveryWhenLabel, escapeHtml(when)],
   ];
   if (payload.hotelName || payload.roomNumber) {
     rows.push([
-      "Hotel / room",
+      c.hotelRoomLabel,
       escapeHtml(
         [payload.hotelName, payload.roomNumber].filter(Boolean).join(" · ") ||
           "—",
@@ -222,26 +225,26 @@ export function buildOrderStudioEmail(
   }
   if (card) {
     rows.push([
-      "Handwritten card",
-      `<strong style="color:#C24712;">WRITE THIS ON THE CARD</strong><br/><em style="font-size:15px;">“${escapeHtml(card)}”</em>`,
+      c.handwrittenCardLabel,
+      `<strong style="color:#C24712;">${escapeHtml(c.handwrittenCardWrite)}</strong><br/><em style="font-size:15px;">“${escapeHtml(card)}”</em>`,
     ]);
   } else {
-    rows.push(["Handwritten card", "— (none ordered / no text)"]);
+    rows.push([c.handwrittenCardLabel, escapeHtml(c.handwrittenCardNone)]);
   }
   rows.push(
-    ["Notes", escapeHtml(payload.notes || "—")],
-    ["Total", escapeHtml(formatVnd(payload.deliveryTotal, "en"))],
+    [c.notesLabel, escapeHtml(payload.notes || "—")],
+    [c.totalLabel, escapeHtml(formatVnd(payload.deliveryTotal, staffLocale))],
   );
   if (studio) {
     rows.splice(1, 0, [
-      "Studio desk",
-      `${escapeHtml(studioAddress(studio, "en"))}<br/>${escapeHtml(studioPhoneLine(studio))}`,
+      c.studioDeskLabel,
+      `${escapeHtml(studioAddress(studio, staffLocale))}<br/>${escapeHtml(studioPhoneLine(studio))}`,
     ]);
   }
 
   const cardBanner = card
     ? mailParagraph(
-        `<strong style="color:#C24712;">Handwritten card required</strong> — text is in the table below. Do not skip.`,
+        `<strong style="color:#C24712;">${escapeHtml(c.handwrittenCardBanner)}</strong>`,
       )
     : "";
 
@@ -250,8 +253,8 @@ export function buildOrderStudioEmail(
     mailParagraph(escapeHtml(c.intro(city === "—" ? null : city))),
     cardBanner,
     mailDetailTable(rows),
-    `<p style="margin:16px 0 6px;font-size:13px;color:#6b635c;text-align:center;">Items</p>`,
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${itemsHtml(payload.items, "en")}</table>`,
+    `<p style="margin:16px 0 6px;font-size:13px;color:#6b635c;text-align:center;">${escapeHtml(c.itemsLabel)}</p>`,
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${itemsHtml(payload.items, staffLocale)}</table>`,
     mailButton(studioOrderUrl(payload.orderId), c.openAdmin),
   ].join("\n");
 
@@ -264,7 +267,7 @@ export function buildOrderStudioEmail(
       bodyHtml: body,
       preheader: c.preheader(payload.reference),
       citySlug: payload.citySlug,
-      locale: "en",
+      locale: staffLocale,
       toEmail: MAILBOX.studioInbox,
     }),
   };
@@ -282,7 +285,7 @@ export function buildWelcomeEmail(
     mailParagraph(escapeHtml(c.welcomeBody)),
     mailButton(
       mailPublicSiteUrl(`/${locale}/account`),
-      locale === "vi" ? "Vào tài khoản" : "Open account",
+      c.accountCta,
     ),
   ].join("\n");
   return {
@@ -330,26 +333,16 @@ export function buildOrderStatusEmail(input: {
   const c = orderStatusCopy(input.locale, input.status);
   const branch = cityLabel(input.citySlug, input.locale);
   const rows: Array<[string, string]> = [
-    ...cityRow(
-      input.locale,
-      input.citySlug,
-      input.locale === "vi" ? "Chi nhánh" : "Branch",
-    ),
+    ...cityRow(input.locale, input.citySlug, c.branchLabel),
     ["Ref", escapeHtml(input.reference)],
-    [
-      input.locale === "vi" ? "Trạng thái" : "Status",
-      escapeHtml(c.heading),
-    ],
+    [c.statusLabel, escapeHtml(c.heading)],
   ];
   const body = [
     mailHeading(c.heading),
     mailParagraph(escapeHtml(c.intro(input.customerName, branch))),
     mailDetailTable(rows),
     mailMuted(escapeHtml(c.support)),
-    mailButton(
-      customerOrderUrl(input.locale, input.reference),
-      input.locale === "vi" ? "Xem đơn hàng" : "View your order",
-    ),
+    mailButton(customerOrderUrl(input.locale, input.reference), c.cta),
   ].join("\n");
   return {
     subject: withCityTag(c.subject(input.reference), input.citySlug),
@@ -363,7 +356,7 @@ export function buildOrderStatusEmail(input: {
   };
 }
 
-/** Studio: money confirmed — start making the bouquet. */
+/** Studio: money confirmed — start making the bouquet (VI if guest was vi, else EN). */
 export function buildStudioPaymentConfirmedEmail(input: {
   orderId: string;
   reference: string;
@@ -373,74 +366,67 @@ export function buildStudioPaymentConfirmedEmail(input: {
   citySlug?: string | null;
   fulfillment?: string | null;
   advancedTo?: string | null;
+  locale?: string | null;
 }) {
-  const city = cityLabel(input.citySlug, "en") || "—";
+  const staffLocale = mailStaffLocaleForCustomer(input.locale);
+  const c = studioPaymentCopy(staffLocale);
+  const city = cityLabel(input.citySlug, staffLocale) || "—";
   const next =
-    input.fulfillment === "pickup"
-      ? "Prepare the bouquet for salon pickup."
-      : "Prepare the bouquet, then arrange Grab when ready to dispatch.";
+    input.fulfillment === "pickup" ? c.nextPickup : c.nextDelivery;
   const rows: Array<[string, string]> = [
     [
-      "Branch",
+      c.branchLabel,
       `<strong style="color:#C24712;">${escapeHtml(city)}</strong>`,
     ],
-    ["Reference", escapeHtml(input.reference)],
-    ["Customer", escapeHtml(input.customerName)],
-    ["Phone", escapeHtml(input.phone)],
-    ["Amount paid", escapeHtml(formatVnd(input.amount, "en"))],
-    ["Fulfillment", escapeHtml(input.fulfillment || "—")],
-    ["Order status", escapeHtml(input.advancedTo || "unchanged")],
+    [c.referenceLabel, escapeHtml(input.reference)],
+    [c.customerLabel, escapeHtml(input.customerName)],
+    [c.phoneLabel, escapeHtml(input.phone)],
+    [c.amountLabel, escapeHtml(formatVnd(input.amount, staffLocale))],
+    [c.fulfillmentLabel, escapeHtml(input.fulfillment || "—")],
+    [c.statusLabel, escapeHtml(input.advancedTo || "—")],
   ];
   const body = [
-    mailHeading("Payment confirmed — start production"),
+    mailHeading(c.heading),
     mailParagraph(escapeHtml(next)),
     mailDetailTable(rows),
-    mailButton(studioOrderUrl(input.orderId), "Open order"),
+    mailButton(studioOrderUrl(input.orderId), c.openOrder),
   ].join("\n");
   return {
-    subject: withCityTag(
-      `PAID ${input.reference} — start making`,
-      input.citySlug,
-    ),
+    subject: withCityTag(c.subject(input.reference), input.citySlug),
     html: renderMailLayout({
       bodyHtml: body,
-      preheader: `Paid · start production · ${input.reference}`,
+      preheader: c.preheader(input.reference),
       citySlug: input.citySlug,
-      locale: "en",
+      locale: staffLocale,
       toEmail: MAILBOX.studioInbox,
     }),
   };
 }
 
 export function buildInquiryStudioEmail(payload: InquiryMailPayload) {
-  const c = inquiryCopy("en");
-  const city = cityLabel(payload.citySlug, "en") || "—";
+  const staffLocale = mailStaffLocaleForCustomer(payload.locale);
+  const c = inquiryStudioCopy(staffLocale);
+  const city = cityLabel(payload.citySlug, staffLocale) || "—";
   const rows: Array<[string, string]> = [
     [
-      "Branch",
+      c.studioBranchLabel,
       `<strong style="color:#C24712;">${escapeHtml(city)}</strong>`,
     ],
-    ["Type", escapeHtml(payload.variant)],
-    ["Name", escapeHtml(payload.name)],
-    ["Email", escapeHtml(payload.email)],
-    ["Phone", escapeHtml(payload.phone || "—")],
-    ["Date", escapeHtml(payload.date || "—")],
-    ["Hotel", escapeHtml(payload.hotel || "—")],
-    ["Venue", escapeHtml(payload.venue || "—")],
-    ["Message", escapeHtml(payload.message)],
+    [c.studioTypeLabel, escapeHtml(payload.variant)],
+    [c.studioNameLabel, escapeHtml(payload.name)],
+    [c.studioEmailLabel, escapeHtml(payload.email)],
+    [c.studioPhoneLabel, escapeHtml(payload.phone || "—")],
+    [c.studioDateLabel, escapeHtml(payload.date || "—")],
+    [c.studioHotelLabel, escapeHtml(payload.hotel || "—")],
+    [c.studioVenueLabel, escapeHtml(payload.venue || "—")],
+    [c.studioMessageLabel, escapeHtml(payload.message)],
   ];
   const heading = c.studioHeading(city === "—" ? null : city);
   const body = [
     mailHeading(heading),
-    mailParagraph(
-      escapeHtml(
-        city === "—"
-          ? "A customer sent a new inquiry. Details below."
-          : `A customer sent a new inquiry for the ${city} branch. Details below — do not mix with the other city.`,
-      ),
-    ),
+    mailParagraph(escapeHtml(c.studioIntro(city === "—" ? null : city))),
     mailDetailTable(rows),
-    mailButton(mailPublicSiteUrl("/admin/inquiries"), "Open inquiries"),
+    mailButton(mailPublicSiteUrl("/admin/inquiries"), c.studioOpen),
   ].join("\n");
   return {
     subject: withCityTag(
@@ -451,7 +437,7 @@ export function buildInquiryStudioEmail(payload: InquiryMailPayload) {
       bodyHtml: body,
       preheader: heading,
       citySlug: payload.citySlug,
-      locale: "en",
+      locale: staffLocale,
       toEmail: MAILBOX.studioInbox,
     }),
   };
@@ -468,7 +454,7 @@ export function buildInquiryAckEmail(payload: InquiryMailPayload) {
       ? [
           mailDetailTable([
             [
-              payload.locale === "vi" ? "Chi nhánh" : "Branch",
+              c.studioBranchLabel,
               `<strong style="color:#C24712;">${escapeHtml(branch)}</strong>`,
             ],
           ]),
@@ -476,7 +462,7 @@ export function buildInquiryAckEmail(payload: InquiryMailPayload) {
       : []),
     mailButton(
       mailPublicSiteUrl(`/${payload.locale}/shop`),
-      payload.locale === "vi" ? "Xem cửa hàng" : "Browse shop",
+      c.shopCta,
     ),
   ].join("\n");
   return {

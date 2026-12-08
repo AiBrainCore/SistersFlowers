@@ -5,7 +5,8 @@ import {
   listAvailableProductIdsForCity,
 } from "@/lib/locations";
 import { listPublishedProducts } from "@/lib/products";
-import type { Locale } from "@/i18n/config";
+import { isLocale, type Locale } from "@/i18n/config";
+import { pickLocaleText } from "@/lib/locale-text";
 import { occasionToCategorySlug, rankBotProducts } from "./recommend";
 import type { BotProduct, BotRecommendInput, BotRecommendResult } from "./types";
 
@@ -17,12 +18,12 @@ function toBotProduct(
   return {
     id: product.id || product.slug,
     slug: product.slug,
-    name: product.names[locale],
+    name: pickLocaleText(product.names, locale),
     imageUrl: product.image || null,
     priceVnd: product.price,
     available: product.published !== false,
     productUrl: `/${locale}/shop/${product.slug}`,
-    blurb: product.blurb[locale],
+    blurb: pickLocaleText(product.blurb, locale),
     tag: categorySlugs.join(","),
   };
 }
@@ -50,7 +51,8 @@ export async function loadDalAtBotCatalog(
 export async function recommendForShopBot(
   input: BotRecommendInput,
 ): Promise<BotRecommendResult> {
-  const catalog = await loadDalAtBotCatalog(input.locale, input.city);
+  const locale: Locale = isLocale(input.locale) ? input.locale : "en";
+  const catalog = await loadDalAtBotCatalog(locale, input.city);
   const occasionCategorySlug = occasionToCategorySlug(input.occasion);
 
   return rankBotProducts({

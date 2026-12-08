@@ -117,6 +117,35 @@ export const GUEST_REVIEW_POOL: GuestReview[] = [
     source: "google",
     studio: "danang",
   },
+  {
+    id: "google-danang-kieu-oanh",
+    quote:
+      "Mình mua từ cs1 ở Đà Lạt, nay mở ở Đà Nẵng gần nhà chắc chắn sẽ ủng hộ dài dài",
+    name: "Kiều Oanh",
+    meta: "Đà Nẵng",
+    stars: 5,
+    source: "google",
+    studio: "danang",
+  },
+  {
+    id: "google-danang-tram",
+    quote:
+      "Hoa ở shop rất xinh, giá lại mềm, có gu thẩm mỹ lắm, mình rất thích, nhất định sẽ ủng hộ shop",
+    name: "Trâm",
+    meta: "Đà Nẵng",
+    stars: 5,
+    source: "google",
+    studio: "danang",
+  },
+  {
+    id: "google-danang-tham",
+    quote: "Shop này trang trí cây thông tươi xinh và thơm lắm nè",
+    name: "Thắm",
+    meta: "Đà Nẵng",
+    stars: 5,
+    source: "google",
+    studio: "danang",
+  },
 ];
 
 function studioBySlug(slug: "dalat" | "danang") {
@@ -137,20 +166,21 @@ function studioBySlug(slug: "dalat" | "danang") {
  */
 export const STUDIO_GOOGLE_PROFILES: StudioGoogleProfile[] = [
   {
+    slug: "danang",
+    placeId: "ChIJR3OPOi4ZQjERSv5_hslH2oQ",
+    rating: 5.0,
+    // Fallback until daily OpenAI sync writes GooglePlaceSnapshot.
+    reviewCount: 6,
+    mapsUrl: studioMapsUrl(studioBySlug("danang")),
+    facebookUrl: studioBySlug("danang").socials.facebook,
+  },
+  {
     slug: "dalat",
     placeId: "ChIJD3G8K7YTcTERRCQM8wSngQc",
     rating: 4.8,
     reviewCount: 21,
     mapsUrl: studioMapsUrl(studioBySlug("dalat")),
     facebookUrl: studioBySlug("dalat").socials.facebook,
-  },
-  {
-    slug: "danang",
-    placeId: "ChIJR3OPOi4ZQjERSv5_hslH2oQ",
-    rating: 5.0,
-    reviewCount: 2,
-    mapsUrl: studioMapsUrl(studioBySlug("danang")),
-    facebookUrl: studioBySlug("danang").socials.facebook,
   },
 ];
 
@@ -182,8 +212,9 @@ export function studioGoogleWriteReviewUrl(profile: StudioGoogleProfile) {
 export function pickGuestReviews(
   count = 3,
   dayKey = utcDayKey(new Date()),
+  poolIn: GuestReview[] = GUEST_REVIEW_POOL,
 ): GuestReview[] {
-  const pool = GUEST_REVIEW_POOL.filter((r) => r.stars === 5);
+  const pool = poolIn.filter((r) => r.stars === 5);
   if (pool.length <= count) return pool.slice();
 
   const order = seededOrder(pool.length, dayKey);

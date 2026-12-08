@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
 import {
+  listProductTypesWithStock,
   listShopCatalogPage,
   parseCatalogSearchParams,
 } from "@/lib/products";
@@ -12,7 +13,13 @@ import { ProductCard } from "@/components/product-card";
 import { CatalogFilters } from "@/components/catalog-filters";
 import { CatalogPagination } from "@/components/catalog-pagination";
 import { DeliveryCityBar } from "@/components/delivery-city-bar";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildPageMetadata, shopCatalogJsonLd, siteUrl } from "@/lib/seo";
+import { pickLocaleText } from "@/lib/locale-text";
+import {
+  averageFromSums,
+  getVisitorVotesMap,
+  readVisitorKey,
+} from "@/lib/product-votes";
 
 export const dynamic = "force-dynamic";
 
@@ -49,8 +56,8 @@ export async function generateMetadata({
     : "/shop";
   return buildPageMetadata({
     locale: locale as Locale,
-    title: t.shop.title,
-    description: t.shop.intro,
+    title: t.shop.seoTitle,
+    description: t.shop.seoDescription,
     pathWithoutLocale,
   });
 }
@@ -86,17 +93,49 @@ export default async function ShopPage({
     citySlug: activeCity.slug,
   };
 
-  const [catalog, categories, flowerAttrs, colorAttrs] = await Promise.all([
-    listShopCatalogPage(catalogQuery),
-    listActiveCategories(),
-    listAttributesForFilterChips("flower"),
-    listAttributesForFilterChips("color"),
-  ]);
+  const [catalog, categories, flowerAttrs, colorAttrs, productTypeSlugs] =
+    await Promise.all([
+      listShopCatalogPage(catalogQuery),
+      listActiveCategories(),
+      listAttributesForFilterChips("flower"),
+      listAttributesForFilterChips("color"),
+      listProductTypesWithStock(activeCity.id),
+    ]);
 
   const { items: products, page, totalPages, total } = catalog;
+  const visitorKey = await readVisitorKey();
+  const voteByProduct = await getVisitorVotesMap(
+    products.map((p) => p.id).filter(Boolean) as string[],
+    visitorKey,
+  );
+
+  const catalogLd = shopCatalogJsonLd(locale, {
+    name: t.shop.title,
+    description: t.shop.intro,
+    url: siteUrl(`/${locale}/shop`),
+    products: products.map((product) => {
+      const name = pickLocaleText(product.names, locale);
+      return {
+        name,
+        description: pickLocaleText(product.blurb, locale) || name,
+        image: product.image,
+        price: product.price,
+        slug: product.slug,
+        ratingAverage: averageFromSums(
+          product.ratingSum ?? 0,
+          product.ratingCount ?? 0,
+        ),
+        ratingCount: product.ratingCount ?? 0,
+      };
+    }),
+  });
 
   return (
     <div className="relative overflow-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogLd) }}
+      />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,rgba(176,84,44,0.08),transparent_60%)]"
@@ -117,6 +156,7 @@ export default async function ShopPage({
           colorAttrs={colorAttrs}
           initial={query}
           resultCount={total}
+          productTypeSlugs={productTypeSlugs}
           leadingToolbar={
             <DeliveryCityBar locale={locale} dictionary={t} />
           }
@@ -134,6 +174,10 @@ export default async function ShopPage({
                     locale={locale}
                     citySlug={activeCity.slug}
                     priority={index < 4}
+                    dictionary={t}
+                    myVote={
+                      product.id ? voteByProduct.get(product.id) ?? null : null
+                    }
                   />
                 ))}
               </div>

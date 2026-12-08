@@ -256,6 +256,7 @@ export function BouquetBuilder({
             </Step>
           ) : null}
 
+          {active.addons.length > 0 ? (
           <Step title={t.steps.addons} hint={t.hints.addons}>
             <ToggleList
               options={active.addons}
@@ -278,6 +279,7 @@ export function BouquetBuilder({
               </label>
             ) : null}
           </Step>
+          ) : null}
 
           <Step title={t.steps.special} hint={t.hints.special}>
             <textarea
@@ -297,6 +299,7 @@ export function BouquetBuilder({
               mood={moodSwatch}
               wrap={wrapSwatch}
               ribbon={ribbonSwatch}
+              size={sizeId}
               className="aspect-[4/5] w-full"
             />
             <div className="space-y-4 px-5 py-5 sm:px-6 sm:py-6">

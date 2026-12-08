@@ -2,7 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import type { CategoryPublic } from "@/lib/category-constants";
+import {
+  categoryDisplayName,
+  type CategoryPublic,
+} from "@/lib/category-constants";
 import { OCCASION_SHOWCASE } from "@/lib/occasion-showcase";
 import { Reveal } from "@/components/reveal";
 
@@ -59,7 +62,7 @@ export function ShopByOccasion({
         role="list"
       >
         {cards.map((card, index) => {
-          const name = locale === "vi" ? card.nameVi : card.nameEn;
+          const name = categoryDisplayName(card, locale);
           const calm = card.mood === "calm";
           return (
             <Reveal
@@ -67,61 +70,62 @@ export function ShopByOccasion({
               delay={(index % 3) as 0 | 1 | 2 | 3}
               className="w-[42%] max-w-[11.5rem] shrink-0 snap-start sm:w-[38%] sm:max-w-[13rem] md:w-auto md:max-w-none md:shrink"
             >
-              <Link
-                role="listitem"
-                href={`/${locale}/shop?category=${card.slug}`}
-                className={`group relative block aspect-[3/4] overflow-hidden rounded-[1.15rem] outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citrus ${
-                  calm
-                    ? "shadow-[0_8px_24px_rgba(44,41,38,0.06)]"
-                    : "shadow-[0_10px_28px_rgba(44,41,38,0.08)]"
-                } transition duration-500 ease-out motion-safe:hover:-translate-y-1 motion-safe:hover:shadow-[0_16px_36px_rgba(44,41,38,0.12)]`}
-              >
-                <Image
-                  src={card.image}
-                  alt={
-                    locale === "vi"
-                      ? `Hoa ${name} — Sisters Flowers`
-                      : `${name} flowers — Sisters Flowers`
-                  }
-                  fill
-                  sizes="(min-width: 768px) 18vw, 42vw"
-                  quality={68}
-                  loading="lazy"
-                  className={`object-cover transition duration-700 ease-out ${
+              <div role="listitem" className="h-full">
+                <Link
+                  href={`/${locale}/shop?category=${card.slug}`}
+                  className={`group relative block aspect-[3/4] overflow-hidden rounded-[1.15rem] outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-citrus ${
                     calm
-                      ? "motion-safe:group-hover:scale-[1.03]"
-                      : "motion-safe:group-hover:scale-105"
-                  }`}
-                />
-                {/* Soft bottom read gradient — keeps glass label legible */}
-                <div
-                  aria-hidden
-                  className={`pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t ${
-                    calm
-                      ? "from-forest/35 via-forest/10 to-transparent"
-                      : "from-forest/40 via-forest/12 to-transparent"
-                  }`}
-                />
-                <div
-                  className={`glass-label absolute inset-x-2 bottom-2 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 ${
-                    calm ? "opacity-95" : ""
-                  }`}
+                      ? "shadow-[0_8px_24px_rgba(44,41,38,0.06)]"
+                      : "shadow-[0_10px_28px_rgba(44,41,38,0.08)]"
+                  } transition duration-500 ease-out motion-safe:hover:-translate-y-1 motion-safe:hover:shadow-[0_16px_36px_rgba(44,41,38,0.12)]`}
                 >
-                  <span className="serif text-[15px] leading-tight text-forest sm:text-base">
-                    {name}
-                  </span>
-                  <span
-                    aria-hidden
-                    className={`shrink-0 text-[11px] text-citrus transition duration-300 ${
+                  <Image
+                    src={card.image}
+                    alt={
+                      locale === "vi"
+                        ? `Hoa ${name} — Sisters Flowers`
+                        : `${name} flowers — Sisters Flowers`
+                    }
+                    fill
+                    sizes="(min-width: 768px) 18vw, 42vw"
+                    quality={68}
+                    loading="lazy"
+                    className={`object-cover transition duration-700 ease-out ${
                       calm
-                        ? "opacity-50"
-                        : "opacity-60 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:opacity-100"
+                        ? "motion-safe:group-hover:scale-[1.03]"
+                        : "motion-safe:group-hover:scale-105"
+                    }`}
+                  />
+                  {/* Soft bottom read gradient — keeps glass label legible */}
+                  <div
+                    aria-hidden
+                    className={`pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t ${
+                      calm
+                        ? "from-forest/35 via-forest/10 to-transparent"
+                        : "from-forest/40 via-forest/12 to-transparent"
+                    }`}
+                  />
+                  <div
+                    className={`glass-label absolute inset-x-2 bottom-2 flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 ${
+                      calm ? "opacity-95" : ""
                     }`}
                   >
-                    →
-                  </span>
-                </div>
-              </Link>
+                    <span className="serif text-[15px] leading-tight text-forest sm:text-base">
+                      {name}
+                    </span>
+                    <span
+                      aria-hidden
+                      className={`shrink-0 text-[11px] text-citrus transition duration-300 ${
+                        calm
+                          ? "opacity-50"
+                          : "opacity-60 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:opacity-100"
+                      }`}
+                    >
+                      →
+                    </span>
+                  </div>
+                </Link>
+              </div>
             </Reveal>
           );
         })}

@@ -1,10 +1,23 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Be_Vietnam_Pro, Source_Serif_4 } from "next/font/google";
 import {
   GoogleTagManagerBody,
   GoogleTagManagerHead,
 } from "@/components/google-tag-manager";
+import { BRAND } from "@/lib/brand";
+import { resolveHtmlLangFromHeaders } from "@/lib/html-lang";
+import { PUBLIC_SITE_ORIGIN, seoPublicUrl } from "@/lib/seo";
 import "./globals.css";
+
+/** SSR `<html lang>` from middleware — crawlers never run LocaleHtmlLang. */
+async function resolveHtmlLang(): Promise<string> {
+  const h = await headers();
+  return resolveHtmlLangFromHeaders({
+    localeHeader: h.get("x-locale"),
+    pathnameHeader: h.get("x-pathname"),
+  });
+}
 
 const sans = Be_Vietnam_Pro({
   variable: "--font-sans",
@@ -19,7 +32,15 @@ const serif = Source_Serif_4({
   weight: ["400", "600"],
 });
 
+const defaultOgImage = {
+  url: seoPublicUrl(BRAND.ogDefault),
+  width: 1024,
+  height: 1024,
+  alt: BRAND.name,
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(PUBLIC_SITE_ORIGIN),
   title: {
     default: "Sisters Flowers | Flower Delivery Da Nang & Da Lat, Vietnam",
     template: "%s · Sisters Flowers",
@@ -38,24 +59,34 @@ export const metadata: Metadata = {
     apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180" }],
   },
   openGraph: {
-    images: [
-      {
-        url: "/brand/og-default.png",
-        width: 1024,
-        height: 1024,
-        alt: "Sisters Flowers",
-      },
-    ],
+    siteName: BRAND.name,
+    images: [defaultOgImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [defaultOgImage],
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const htmlLang = await resolveHtmlLang();
   return (
     <html
-      lang="vi"
+      lang={htmlLang}
+      suppressHydrationWarning
       className={`${sans.variable} ${serif.variable} h-full antialiased`}
     >
       <head>
+        {/* Warm image origin before hero /_next/image fetches the CDN file. */}
+        <link
+          rel="preconnect"
+          href="https://vztzjqodazcolxfcljsf.supabase.co"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="dns-prefetch"
+          href="https://vztzjqodazcolxfcljsf.supabase.co"
+        />
         <GoogleTagManagerHead />
       </head>
       <body className="min-h-full bg-paper font-sans text-ink">

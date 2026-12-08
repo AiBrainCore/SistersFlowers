@@ -1,8 +1,11 @@
+import { spawnSync } from "node:child_process";
+import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { products } from "../src/data/seed-products";
 import { ensureOccasionCategoryLinks } from "../src/lib/categories";
 
 const prisma = new PrismaClient();
+const REPO_ROOT = process.cwd();
 
 const DEFAULT_ZONES = [
   {
@@ -169,8 +172,8 @@ async function main() {
         nameEn: "Sisters Flowers Da Nang",
         nameVi: "Sisters Flowers Đà Nẵng",
         status: "open",
-        addressEn: "53 Luong Nhu Hoc, Hoa Cuong Bac, Hai Chau, Da Nang",
-        addressVi: "53 Lương Nhữ Hộc, Hòa Cường Bắc, Hải Châu, Đà Nẵng",
+        addressEn: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
+        addressVi: "53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng",
       },
     },
     {
@@ -242,6 +245,56 @@ async function main() {
 
   await ensureOccasionCategoryLinks();
   console.log("Ensured occasion category links");
+
+  // Bilingual Journal posts (covers under public/journal/covers).
+  // Skip on local SQLite / missing URL so product seed still works offline.
+  const dbUrl = process.env.DATABASE_URL || "";
+  if (dbUrl.startsWith("postgres")) {
+    const journal = spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "scripts", "seed-journal-v3.mjs")],
+      { cwd: REPO_ROOT, stdio: "inherit", env: process.env },
+    );
+    if (journal.status !== 0) {
+      throw new Error(`journal seed-v3 failed (exit ${journal.status})`);
+    }
+  } else {
+    console.log("Skipped journal seed (DATABASE_URL is not Postgres)");
+  }
+
+  if (dbUrl.startsWith("postgres")) {
+    const workshops = spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "scripts", "seed-workshop-christmas.mjs")],
+      { cwd: REPO_ROOT, stdio: "inherit", env: process.env },
+    );
+    if (workshops.status !== 0) {
+      throw new Error(`workshop christmas seed failed (exit ${workshops.status})`);
+    }
+
+    const pastStudio = spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "scripts", "seed-workshop-studio-past.mjs")],
+      { cwd: REPO_ROOT, stdio: "inherit", env: process.env },
+    );
+    if (pastStudio.status !== 0) {
+      throw new Error(
+        `workshop past studio seed failed (exit ${pastStudio.status})`,
+      );
+    }
+
+    // Repair accidental 4★ on SF-0018 (guest meant 5) + recompute denorm totals.
+    const ratingFix = spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "scripts", "fix-sf0018-rating.mjs")],
+      { cwd: REPO_ROOT, stdio: "inherit", env: process.env },
+    );
+    if (ratingFix.status !== 0) {
+      throw new Error(`SF-0018 rating repair failed (exit ${ratingFix.status})`);
+    }
+  } else {
+    console.log("Skipped workshop seed (DATABASE_URL is not Postgres)");
+  }
 }
 
 main()

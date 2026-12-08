@@ -4,8 +4,11 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import type { CategoryPublic } from "@/lib/category-constants";
-import { OCCASION_NAV_SLUGS } from "@/lib/category-constants";
+import {
+  categoryDisplayName,
+  OCCASION_NAV_SLUGS,
+  type CategoryPublic,
+} from "@/lib/category-constants";
 import { useCart } from "@/context/cart-context";
 import { LanguageSwitch } from "@/components/language-switch";
 import { BrandLogo } from "@/components/brand-logo";
@@ -91,8 +94,7 @@ export function SiteHeader({
     };
   }, [menuOpen]);
 
-  const label = (item: OccasionLink) =>
-    locale === "vi" ? item.nameVi : item.nameEn;
+  const label = (item: OccasionLink) => categoryDisplayName(item, locale);
 
   const closeAll = () => {
     setMenuOpen(false);
@@ -109,8 +111,8 @@ export function SiteHeader({
       label: dictionary.nav.servicesHotels,
     },
     {
-      href: `/${locale}/delivery`,
-      label: dictionary.nav.delivery,
+      href: `/${locale}/workshops`,
+      label: dictionary.nav.workshops,
     },
   ];
 
@@ -119,15 +121,14 @@ export function SiteHeader({
 
   return (
     <>
-      <header className="site-header-bar sticky top-0 z-50">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-5 sm:py-3.5">
+      <header className="site-header-bar sticky top-0 z-50 w-full">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-1.5 px-2.5 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5">
           {/* Brand only — city switching lives on hero / shop delivery bar */}
-          <div className="min-w-0 shrink-0">
+          <div className="min-w-0 flex-1 overflow-hidden pr-1 min-[1200px]:flex-none min-[1200px]:shrink-0 min-[1200px]:overflow-visible min-[1200px]:pr-0">
             <BrandLogo
               locale={locale}
               tone="onBrand"
               variant="wordmark"
-              priority
               onClick={closeAll}
             />
           </div>
@@ -224,7 +225,7 @@ export function SiteHeader({
             Desktop: Lupa · Language · Account · Cart
             Language stays in the header so overseas guests can switch without opening the menu.
           */}
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             <div className="order-1">
               <Suspense fallback={null}>
                 <HeaderSearch
@@ -260,7 +261,7 @@ export function SiteHeader({
               onClick={() => setOpen(true)}
               aria-label={dictionary.cart.openAria}
               title={dictionary.cart.openAria}
-              className="relative order-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25 min-[1200px]:order-4"
+              className="relative order-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25 sm:h-10 sm:w-10 min-[1200px]:order-4"
             >
               <IconBag className="h-4 w-4" />
               {count > 0 ? (
@@ -272,7 +273,7 @@ export function SiteHeader({
 
             <button
               type="button"
-              className="order-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/15 text-[13px] text-white min-[1200px]:hidden"
+              className="order-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/15 text-[13px] text-white sm:h-10 sm:w-10 min-[1200px]:hidden"
               aria-expanded={menuOpen}
               aria-controls="site-mobile-menu"
               aria-label={menuOpen ? dictionary.nav.close : dictionary.nav.menu}
@@ -406,6 +407,13 @@ export function SiteHeader({
               className="flex min-h-12 items-center border-b border-forest/10 text-[15px] text-forest"
             >
               {dictionary.nav.journal}
+            </Link>
+            <Link
+              href={`/${locale}/workshops`}
+              onClick={closeAll}
+              className="flex min-h-12 items-center border-b border-forest/10 text-[15px] text-forest"
+            >
+              {dictionary.nav.workshops}
             </Link>
           </nav>
         </div>

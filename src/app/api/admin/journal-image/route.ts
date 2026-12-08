@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/admin-auth";
+import { getStaffSession } from "@/lib/admin-auth";
 import { uploadJournalImage } from "@/lib/journal-upload";
+import { roleAtLeast } from "@/lib/staff-roles";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  if (!(await isAdminAuthenticated())) {
+  const staff = await getStaffSession();
+  if (!staff || !roleAtLeast(staff.role, "manager")) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 

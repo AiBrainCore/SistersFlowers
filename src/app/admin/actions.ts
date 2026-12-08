@@ -6,10 +6,12 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import {
   clearAdminSession,
-  setAdminSession,
-  verifyAdminPassword,
-  isAdminAuthenticated,
+  requireStaff,
 } from "@/lib/admin-auth";
+import {
+  orderMatchesCityScope,
+  type StaffRole,
+} from "@/lib/staff-roles";
 import { slugify } from "@/lib/products";
 import { resolveUniqueSku } from "@/lib/product-sku";
 import { makeAddonSlug } from "@/lib/addons";
@@ -99,18 +101,19 @@ async function readCityStockFromForm(formData: FormData) {
   });
 }
 
-async function requireAdmin() {
-  if (!(await isAdminAuthenticated())) {
-    redirect("/admin/login");
-  }
+async function requireAdmin(minRole: StaffRole = "florist") {
+  return requireStaff({ minRole });
 }
 
 export async function loginAction(formData: FormData) {
+  const { authenticateStaff, setStaffSession } = await import("@/lib/admin-auth");
+  const email = String(formData.get("email") || "");
   const password = String(formData.get("password") || "");
-  if (!verifyAdminPassword(password)) {
+  const staff = await authenticateStaff(email, password);
+  if (!staff) {
     redirect("/admin/login?error=1");
   }
-  await setAdminSession();
+  await setStaffSession(staff.id);
   redirect("/admin");
 }
 
@@ -136,11 +139,14 @@ export async function setAdminLocaleAction(formData: FormData) {
 }
 
 export async function saveProductAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
 
   const id = String(formData.get("id") || "");
   const nameEn = String(formData.get("nameEn") || "").trim();
   const nameVi = String(formData.get("nameVi") || "").trim();
+  const nameRu = String(formData.get("nameRu") || "").trim();
+  const nameKo = String(formData.get("nameKo") || "").trim();
+  const nameZh = String(formData.get("nameZh") || "").trim();
   const productTypeRaw = String(formData.get("productType") || "bouquet").trim();
   const productType = isProductTypeSlug(productTypeRaw)
     ? productTypeRaw
@@ -168,16 +174,34 @@ export async function saveProductAction(formData: FormData) {
   const accent = String(formData.get("accent") || "rose");
   const tagEn = String(formData.get("tagEn") || "Wrapped bouquet");
   const tagVi = String(formData.get("tagVi") || "Bó hoa gói giấy");
+  const tagRu = String(formData.get("tagRu") || "");
+  const tagKo = String(formData.get("tagKo") || "");
+  const tagZh = String(formData.get("tagZh") || "");
   const blurbEn = String(formData.get("blurbEn") || "");
   const blurbVi = String(formData.get("blurbVi") || "");
+  const blurbRu = String(formData.get("blurbRu") || "");
+  const blurbKo = String(formData.get("blurbKo") || "");
+  const blurbZh = String(formData.get("blurbZh") || "");
   const storyEn = String(formData.get("storyEn") || "");
   const storyVi = String(formData.get("storyVi") || "");
+  const storyRu = String(formData.get("storyRu") || "");
+  const storyKo = String(formData.get("storyKo") || "");
+  const storyZh = String(formData.get("storyZh") || "");
   const seoTitleEn = String(formData.get("seoTitleEn") || "");
   const seoTitleVi = String(formData.get("seoTitleVi") || "");
+  const seoTitleRu = String(formData.get("seoTitleRu") || "");
+  const seoTitleKo = String(formData.get("seoTitleKo") || "");
+  const seoTitleZh = String(formData.get("seoTitleZh") || "");
   const seoDescriptionEn = String(formData.get("seoDescriptionEn") || "");
   const seoDescriptionVi = String(formData.get("seoDescriptionVi") || "");
+  const seoDescriptionRu = String(formData.get("seoDescriptionRu") || "");
+  const seoDescriptionKo = String(formData.get("seoDescriptionKo") || "");
+  const seoDescriptionZh = String(formData.get("seoDescriptionZh") || "");
   const imageAltEn = String(formData.get("imageAltEn") || "");
   const imageAltVi = String(formData.get("imageAltVi") || "");
+  const imageAltRu = String(formData.get("imageAltRu") || "");
+  const imageAltKo = String(formData.get("imageAltKo") || "");
+  const imageAltZh = String(formData.get("imageAltZh") || "");
   const contentLocked = formData.get("contentLocked") === "on";
   const sortOrder = Number(formData.get("sortOrder") || 0);
   const published = formData.get("published") === "on";
@@ -225,12 +249,44 @@ export async function saveProductAction(formData: FormData) {
   const seoData = {
     seoTitleEn,
     seoTitleVi,
+    seoTitleRu,
+    seoTitleKo,
+    seoTitleZh,
     seoDescriptionEn,
     seoDescriptionVi,
+    seoDescriptionRu,
+    seoDescriptionKo,
+    seoDescriptionZh,
     imageAltEn,
     imageAltVi,
+    imageAltRu,
+    imageAltKo,
+    imageAltZh,
     contentLocked,
     contentSource: "manual" as const,
+  };
+
+  const localeCopy = {
+    nameEn,
+    nameVi,
+    nameRu,
+    nameKo,
+    nameZh,
+    tagEn,
+    tagVi,
+    tagRu,
+    tagKo,
+    tagZh,
+    blurbEn,
+    blurbVi,
+    blurbRu,
+    blurbKo,
+    blurbZh,
+    storyEn,
+    storyVi,
+    storyRu,
+    storyKo,
+    storyZh,
   };
 
   let productId = id;
@@ -265,14 +321,7 @@ export async function saveProductAction(formData: FormData) {
         ...sizeData,
         image,
         accent,
-        nameEn,
-        nameVi,
-        tagEn,
-        tagVi,
-        blurbEn,
-        blurbVi,
-        storyEn,
-        storyVi,
+        ...localeCopy,
         ...seoData,
         sortOrder,
         published,
@@ -302,14 +351,7 @@ export async function saveProductAction(formData: FormData) {
         ...sizeData,
         image,
         accent,
-        nameEn,
-        nameVi,
-        tagEn,
-        tagVi,
-        blurbEn,
-        blurbVi,
-        storyEn,
-        storyVi,
+        ...localeCopy,
         ...seoData,
         sortOrder,
         published,
@@ -358,7 +400,7 @@ export async function saveProductAction(formData: FormData) {
 
 /** Quick inline save of size/sale prices + city sell flags from the list. */
 export async function quickSaveProductCityPricesAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   if (!id) redirect("/admin/products");
 
@@ -420,7 +462,7 @@ export async function quickSaveProductCityPricesAction(formData: FormData) {
 }
 
 export async function bulkSetAbsolutePricesAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const scope = readBulkScope(formData);
   const sm = Number(formData.get("bulkSm") || 0);
   const md = Number(formData.get("bulkMd") || 0);
@@ -446,7 +488,7 @@ export async function bulkSetAbsolutePricesAction(formData: FormData) {
 }
 
 export async function bulkSetFixedPriceAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const scope = readBulkScope(formData);
   const productType = readBulkTypeScope(formData);
   const price = Number(formData.get("bulkFixedPrice") || 0);
@@ -474,7 +516,7 @@ export async function bulkSetFixedPriceAction(formData: FormData) {
 }
 
 export async function bulkMarkupPricesAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const scope = readBulkScope(formData);
   const productType = readBulkTypeScope(formData);
   const percent = Number(formData.get("markupPercent") || 0);
@@ -490,7 +532,7 @@ export async function bulkMarkupPricesAction(formData: FormData) {
 }
 
 export async function bulkDiscountPricesAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const scope = readBulkScope(formData);
   const productType = readBulkTypeScope(formData);
   const percent = Number(formData.get("discountPercent") || 0);
@@ -506,7 +548,7 @@ export async function bulkDiscountPricesAction(formData: FormData) {
 }
 
 export async function bulkClearDiscountsAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   // Explicit checkbox + browser confirm — Reset ends markup and discount together.
   if (formData.get("confirmReset") !== "1") {
     bulkRedirect(formData, { error: "bulk" });
@@ -522,7 +564,7 @@ export async function bulkClearDiscountsAction(formData: FormData) {
 }
 
 export async function deleteProductAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   const focusAfter = String(formData.get("focusAfter") || "").trim();
   if (id) {
@@ -565,10 +607,17 @@ export async function syncGuestCustomersAction(formData: FormData) {
 }
 
 export async function updateOrderStatusAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const id = String(formData.get("id") || "");
   const status = String(formData.get("status") || "new");
   if (id) {
+    const order = await prisma.order.findUnique({
+      where: { id },
+      include: { branch: { include: { city: true } } },
+    });
+    if (!order || !orderMatchesCityScope(staff.cityScope, order)) {
+      redirect("/admin/orders?denied=city");
+    }
     await prisma.order.update({ where: { id }, data: { status } });
   }
   redirect("/admin/orders");
@@ -585,7 +634,7 @@ export async function updateInquiryStatusAction(formData: FormData) {
 }
 
 export async function saveDeliverySettingsAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
 
   const citySlug =
     String(formData.get("citySlug") || "").trim() === "dalat"
@@ -630,7 +679,7 @@ export async function saveDeliverySettingsAction(formData: FormData) {
 }
 
 export async function saveDeliveryZoneAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
 
   const id = String(formData.get("id") || "");
   const citySlug =
@@ -689,7 +738,7 @@ export async function saveDeliveryZoneAction(formData: FormData) {
 }
 
 export async function deleteDeliveryZoneAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   const citySlug =
     String(formData.get("citySlug") || "").trim() === "dalat"
@@ -706,7 +755,7 @@ export async function deleteDeliveryZoneAction(formData: FormData) {
 }
 
 export async function saveAddonAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
 
   const id = String(formData.get("id") || "");
   const kind = String(formData.get("kind") || "extra") === "partner" ? "partner" : "extra";
@@ -787,7 +836,7 @@ export async function saveAddonAction(formData: FormData) {
 }
 
 export async function deleteAddonAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   if (id) {
     await prisma.addon.delete({ where: { id } });
@@ -812,7 +861,7 @@ export async function redeemVoucherAdminAction(formData: FormData) {
 }
 
 export async function createStudioOrderAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
 
   const {
     allocateSaleCode,
@@ -880,6 +929,12 @@ export async function createStudioOrderAction(formData: FormData) {
     (fulfillment === "delivery" && !address)
   ) {
     redirect("/admin/studio-orders/new?error=1");
+  }
+  if (
+    staff.cityScope !== "both" &&
+    branch.city.slug !== staff.cityScope
+  ) {
+    redirect("/admin/studio-orders/new?denied=city");
   }
 
   const subtotal = lines.reduce((sum, line) => sum + line.qty * line.price, 0);
@@ -963,16 +1018,25 @@ export async function createStudioOrderAction(formData: FormData) {
     },
   });
 
-  const { mkdir, writeFile } = await import("fs/promises");
-  const path = await import("path");
-  const dir = path.join(process.cwd(), "public", "studio-orders");
-  let wroteDir = false;
+  const {
+    looksLikeStudioPhoto,
+    saveStudioOrderPhoto,
+  } = await import("@/lib/studio-order-photos");
+
+  let attachedPhotos = 0;
+  let savedPhotos = 0;
 
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex];
+    // Server Actions may give File or plain Blob depending on runtime.
     const files = formData
       .getAll(`linePhotos_${lineIndex}`)
-      .filter((value): value is File => value instanceof File && value.size > 0)
+      .filter(
+        (value): value is Blob =>
+          typeof Blob !== "undefined" &&
+          value instanceof Blob &&
+          value.size > 0,
+      )
       .slice(0, 4);
 
     let primaryImage = "";
@@ -985,26 +1049,35 @@ export async function createStudioOrderAction(formData: FormData) {
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      if (file.size > 6 * 1024 * 1024) continue;
-      const type = file.type || "";
-      if (!["image/jpeg", "image/png", "image/webp"].includes(type)) continue;
-      if (!wroteDir) {
-        await mkdir(dir, { recursive: true });
-        wroteDir = true;
+      const filenameHint =
+        typeof File !== "undefined" && file instanceof File
+          ? file.name
+          : `photo-${i + 1}.jpg`;
+      attachedPhotos += 1;
+      if (
+        !looksLikeStudioPhoto({
+          type: file.type,
+          name: filenameHint,
+          size: file.size,
+        })
+      ) {
+        continue;
       }
-      const ext =
-        type === "image/png" ? ".png" : type === "image/webp" ? ".webp" : ".jpg";
-      const filename = `${order.id}-${lineIndex}-${i}${ext}`;
-      await writeFile(
-        path.join(dir, filename),
-        Buffer.from(await file.arrayBuffer()),
-      );
-      const url = `/studio-orders/${filename}`;
-      if (!primaryImage) primaryImage = url;
+      const saved = await saveStudioOrderPhoto({
+        bytes: Buffer.from(await file.arrayBuffer()),
+        orderId: order.id,
+        lineIndex,
+        photoIndex: i,
+        mime: file.type,
+        filenameHint,
+      });
+      if (!saved) continue;
+      savedPhotos += 1;
+      if (!primaryImage) primaryImage = saved.url;
       mediaCreates.push({
         orderId: order.id,
-        url,
-        mime: type,
+        url: saved.url,
+        mime: saved.mime,
         sortOrder: i,
       });
     }
@@ -1032,7 +1105,19 @@ export async function createStudioOrderAction(formData: FormData) {
   }
 
   revalidatePath("/admin/studio-orders");
-  redirect(`/admin/studio-orders?created=${order.saleCode || order.reference}`);
+  revalidatePath(`/admin/orders/${order.id}`);
+  const created = order.saleCode || order.reference;
+  if (attachedPhotos > 0 && savedPhotos === 0) {
+    redirect(
+      `/admin/studio-orders?created=${encodeURIComponent(created)}&photoError=1`,
+    );
+  }
+  if (attachedPhotos > savedPhotos) {
+    redirect(
+      `/admin/studio-orders?created=${encodeURIComponent(created)}&photoPartial=1`,
+    );
+  }
+  redirect(`/admin/studio-orders?created=${encodeURIComponent(created)}`);
 }
 
 function studioOrdersReturnPath(
@@ -1054,14 +1139,21 @@ function studioOrdersReturnPath(
 }
 
 export async function advanceStudioOrderAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const studio = await import("@/lib/studio-orders");
 
   const id = String(formData.get("id") || "");
   if (!id) redirect("/admin/studio-orders");
 
-  const order = await prisma.order.findUnique({ where: { id } });
-  if (!order || order.source !== "studio") {
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { branch: { include: { city: true } } },
+  });
+  if (
+    !order ||
+    order.source !== "studio" ||
+    !orderMatchesCityScope(staff.cityScope, order)
+  ) {
     redirect("/admin/studio-orders");
   }
 
@@ -1095,15 +1187,22 @@ export async function advanceStudioOrderAction(formData: FormData) {
 }
 
 export async function markStudioPaymentAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const id = String(formData.get("id") || "");
   const mode = String(formData.get("mode") || "paid");
   const amount = Math.max(0, Math.round(Number(formData.get("amount") || 0) || 0));
   const returnTo = String(formData.get("returnTo") || "").trim();
 
   if (!id) redirect("/admin/studio-orders");
-  const order = await prisma.order.findUnique({ where: { id } });
-  if (!order || order.source !== "studio") {
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { branch: { include: { city: true } } },
+  });
+  if (
+    !order ||
+    order.source !== "studio" ||
+    !orderMatchesCityScope(staff.cityScope, order)
+  ) {
     redirect("/admin/studio-orders");
   }
 
@@ -1155,16 +1254,23 @@ export async function markStudioPaymentAction(formData: FormData) {
 
 /** Set studio order status from the unified order detail page. */
 export async function setStudioOrderStatusAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const studio = await import("@/lib/studio-orders");
 
   const id = String(formData.get("id") || "").trim();
   const statusRaw = String(formData.get("status") || "").trim();
   if (!id) redirect("/admin/orders");
 
-  const order = await prisma.order.findUnique({ where: { id } });
-  if (!order || order.source !== "studio") {
-    redirect(id ? `/admin/orders/${id}` : "/admin/orders");
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { branch: { include: { city: true } } },
+  });
+  if (
+    !order ||
+    order.source !== "studio" ||
+    !orderMatchesCityScope(staff.cityScope, order)
+  ) {
+    redirect(id ? `/admin/orders` : "/admin/orders");
   }
 
   const status = (
@@ -1206,15 +1312,17 @@ export async function setStudioOrderStatusAction(formData: FormData) {
 
 /** Correct buyer / receiver / delivery / payment fields on shop or studio orders. */
 export async function updateOrderDetailsAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("florist");
   const id = String(formData.get("id") || "").trim();
   if (!id) redirect("/admin/orders");
 
   const order = await prisma.order.findUnique({
     where: { id },
-    include: { items: true },
+    include: { items: true, branch: { include: { city: true } } },
   });
-  if (!order) redirect("/admin/orders");
+  if (!order || !orderMatchesCityScope(staff.cityScope, order)) {
+    redirect("/admin/orders?denied=city");
+  }
 
   const customerName = String(formData.get("customerName") || "").trim();
   const phone = String(formData.get("phone") || "").trim();
@@ -1358,12 +1466,15 @@ export async function updateOrderDetailsAction(formData: FormData) {
 }
 
 export async function saveJournalPostAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const { makeJournalSlug } = await import("@/lib/journal");
 
   const id = String(formData.get("id") || "");
   const titleEn = String(formData.get("titleEn") || "").trim();
   const titleVi = String(formData.get("titleVi") || "").trim();
+  const titleRu = String(formData.get("titleRu") || "").trim();
+  const titleKo = String(formData.get("titleKo") || "").trim();
+  const titleZh = String(formData.get("titleZh") || "").trim();
   let slug =
     String(formData.get("slug") || "").trim() ||
     makeJournalSlug(titleEn || titleVi);
@@ -1371,15 +1482,30 @@ export async function saveJournalPostAction(formData: FormData) {
   const cityScope = String(formData.get("cityScope") || "both");
   const excerptEn = String(formData.get("excerptEn") || "");
   const excerptVi = String(formData.get("excerptVi") || "");
+  const excerptRu = String(formData.get("excerptRu") || "");
+  const excerptKo = String(formData.get("excerptKo") || "");
+  const excerptZh = String(formData.get("excerptZh") || "");
   const { sanitizeJournalHtml } = await import("@/lib/journal-html");
   const bodyEn = sanitizeJournalHtml(String(formData.get("bodyEn") || ""));
   const bodyVi = sanitizeJournalHtml(String(formData.get("bodyVi") || ""));
+  const bodyRu = sanitizeJournalHtml(String(formData.get("bodyRu") || ""));
+  const bodyKo = sanitizeJournalHtml(String(formData.get("bodyKo") || ""));
+  const bodyZh = sanitizeJournalHtml(String(formData.get("bodyZh") || ""));
   const seoTitleEn = String(formData.get("seoTitleEn") || "");
   const seoTitleVi = String(formData.get("seoTitleVi") || "");
+  const seoTitleRu = String(formData.get("seoTitleRu") || "");
+  const seoTitleKo = String(formData.get("seoTitleKo") || "");
+  const seoTitleZh = String(formData.get("seoTitleZh") || "");
   const seoDescriptionEn = String(formData.get("seoDescriptionEn") || "");
   const seoDescriptionVi = String(formData.get("seoDescriptionVi") || "");
+  const seoDescriptionRu = String(formData.get("seoDescriptionRu") || "");
+  const seoDescriptionKo = String(formData.get("seoDescriptionKo") || "");
+  const seoDescriptionZh = String(formData.get("seoDescriptionZh") || "");
   const coverAltEn = String(formData.get("coverAltEn") || "");
   const coverAltVi = String(formData.get("coverAltVi") || "");
+  const coverAltRu = String(formData.get("coverAltRu") || "");
+  const coverAltKo = String(formData.get("coverAltKo") || "");
+  const coverAltZh = String(formData.get("coverAltZh") || "");
   const sortOrder = Number(formData.get("sortOrder") || 0);
   const published = formData.get("published") === "on";
   const clearCover = formData.get("clearCover") === "1";
@@ -1412,17 +1538,35 @@ export async function saveJournalPostAction(formData: FormData) {
     cityScope,
     titleEn,
     titleVi,
+    titleRu,
+    titleKo,
+    titleZh,
     excerptEn,
     excerptVi,
+    excerptRu,
+    excerptKo,
+    excerptZh,
     bodyEn,
     bodyVi,
+    bodyRu,
+    bodyKo,
+    bodyZh,
     coverImage,
     coverAltEn,
     coverAltVi,
+    coverAltRu,
+    coverAltKo,
+    coverAltZh,
     seoTitleEn,
     seoTitleVi,
+    seoTitleRu,
+    seoTitleKo,
+    seoTitleZh,
     seoDescriptionEn,
     seoDescriptionVi,
+    seoDescriptionRu,
+    seoDescriptionKo,
+    seoDescriptionZh,
     sortOrder: Number.isFinite(sortOrder) ? sortOrder : 0,
     published,
     publishedAt: published ? new Date() : null,
@@ -1493,7 +1637,7 @@ export async function saveJournalPostAction(formData: FormData) {
 }
 
 export async function deleteJournalPostAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   if (id) {
     await prisma.journalPost.delete({ where: { id } });
@@ -1537,7 +1681,7 @@ function parseBuilderSection(formData: FormData, section: string) {
 }
 
 export async function saveBuilderSettingsAction(formData: FormData) {
-  await requireAdmin();
+  await requireAdmin("manager");
   const { saveBuilderCatalog } = await import("@/lib/builder-settings");
   await saveBuilderCatalog({
     sizes: parseBuilderSection(formData, "sizes"),
@@ -1553,7 +1697,7 @@ export async function saveBuilderSettingsAction(formData: FormData) {
 }
 
 export async function resetBuilderSettingsAction() {
-  await requireAdmin();
+  await requireAdmin("manager");
   const { DEFAULT_BUILDER_CATALOG } = await import("@/data/bouquet-builder");
   const { saveBuilderCatalog } = await import("@/lib/builder-settings");
   await saveBuilderCatalog(structuredClone(DEFAULT_BUILDER_CATALOG));

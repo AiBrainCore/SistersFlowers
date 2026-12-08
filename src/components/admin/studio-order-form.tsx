@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { createStudioOrderAction } from "@/app/admin/actions";
+import { StudioDateField } from "@/components/admin/studio-date-field";
 import type { AdminDictionary, AdminLocale } from "@/i18n/admin-dictionaries";
 
 type BranchOption = {
@@ -83,6 +84,9 @@ export function StudioOrderForm({
   const [deliveryTime, setDeliveryTime] = useState(nearestSlot());
   const [fee, setFee] = useState("0");
   const [deposit, setDeposit] = useState("0");
+  const [photoBusyKey, setPhotoBusyKey] = useState<string | null>(null);
+  const [photoNotice, setPhotoNotice] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const branch = branches.find((b) => b.id === branchId) || branches[0];
   const orderNoPreview = `${salePrefix(branch?.slug || "")}-${ymd(new Date()).replace(/-/g, "").slice(2)}-###`;
@@ -136,27 +140,116 @@ export function StudioOrderForm({
   }
 
   function isImageFile(file: File) {
+    if (!file || file.size <= 0) return false;
     if (file.type.startsWith("image/")) return true;
-    // iPhone often sends HEIC with an empty MIME type
-    return /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name);
+    // iPhone often sends HEIC / camera captures with empty MIME or odd names
+    if (/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name)) return true;
+    return !file.type && file.size >= 64;
   }
 
-  function addLinePhotos(key: string, files: FileList | null) {
+  function fileLabel(file: File, index: number) {
+    const raw = (file.name || "").trim();
+    if (raw && raw !== "image" && raw !== "blob") {
+      return raw.replace(/\.[^.]+$/, "") || `photo-${index + 1}`;
+    }
+    return `photo-${index + 1}`;
+  }
+
+  /** Shrink phone photos before POST — large HEIC/JPEG was causing silent drops / 502. */
+  async function compressForUpload(file: File, index: number): Promise<File> {
+    if (file.size < 900_000 && /image\/(jpeg|png|webp)/i.test(file.type)) {
+      return file;
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxEdge = 1600;
+      const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        bitmap.close();
+        return file;
+      }
+      ctx.drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+      const blob: Blob | null = await new Promise((resolve) =>
+        canvas.toBlob((b) => resolve(b), "image/jpeg", 0.82),
+      );
+      if (!blob || blob.size < 32) return file;
+      return new File([blob], `${fileLabel(file, index)}.jpg`, {
+        type: "image/jpeg",
+      });
+    } catch {
+      // HEIC that the browser cannot decode — keep original for the server.
+      return file;
+    }
+  }
+
+  async function addLinePhotos(key: string, files: FileList | null) {
     if (!files?.length) return;
+    const incoming = Array.from(files).filter(isImageFile);
+    if (!incoming.length) {
+      setPhotoNotice(t.studio.photoPickError);
+      return;
+    }
+
+    const current = lines.find((l) => l.key === key);
+    const startIndex = current?.photos.length || 0;
+    const room = Math.max(0, 4 - startIndex);
+    if (room <= 0) return;
+
+    const accepted = incoming.slice(0, room);
+    setPhotoBusyKey(key);
+    setPhotoNotice(null);
+
+    // Show previews immediately (before compress) so iPhone users see the tile.
+    const slots = accepted.map((file) => ({
+      raw: file,
+      preview: URL.createObjectURL(file),
+    }));
+
     setLines((prev) =>
       prev.map((line) => {
         if (line.key !== key) return line;
-        const photos = [...line.photos];
-        const previews = [...line.previews];
-        for (const file of Array.from(files)) {
-          if (photos.length >= 4) break;
-          if (!isImageFile(file)) continue;
-          photos.push(file);
-          previews.push(URL.createObjectURL(file));
-        }
-        return { ...line, photos, previews };
+        return {
+          ...line,
+          photos: [...line.photos, ...slots.map((s) => s.raw)],
+          previews: [...line.previews, ...slots.map((s) => s.preview)],
+        };
       }),
     );
+
+    try {
+      for (let i = 0; i < slots.length; i++) {
+        const slot = slots[i];
+        const slotIndex = startIndex + i;
+        const compressed = await compressForUpload(slot.raw, slotIndex);
+        if (compressed === slot.raw) continue;
+        const nextPreview = URL.createObjectURL(compressed);
+        setLines((prev) =>
+          prev.map((line) => {
+            if (line.key !== key) return line;
+            if (slotIndex >= line.photos.length) {
+              URL.revokeObjectURL(nextPreview);
+              return line;
+            }
+            const photos = [...line.photos];
+            const previews = [...line.previews];
+            const oldPreview = previews[slotIndex];
+            photos[slotIndex] = compressed;
+            previews[slotIndex] = nextPreview;
+            if (oldPreview) URL.revokeObjectURL(oldPreview);
+            return { ...line, photos, previews };
+          }),
+        );
+      }
+    } finally {
+      setPhotoBusyKey(null);
+    }
   }
 
   function removeLinePhoto(key: string, index: number) {
@@ -186,19 +279,31 @@ export function StudioOrderForm({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
-    const fd = new FormData(form);
-    lines.forEach((line, index) => {
-      for (const file of line.photos) {
-        fd.append(`linePhotos_${index}`, file);
-      }
-    });
-    await createStudioOrderAction(fd);
+    if (submitting || photoBusyKey) return;
+    setSubmitting(true);
+    setPhotoNotice(null);
+    try {
+      const form = event.currentTarget;
+      const fd = new FormData(form);
+      lines.forEach((line, index) => {
+        for (const file of line.photos) {
+          fd.append(`linePhotos_${index}`, file);
+        }
+      });
+      await createStudioOrderAction(fd);
+    } catch (err) {
+      console.error("[studio-order] create failed", err);
+      setPhotoNotice(t.studio.error);
+      setSubmitting(false);
+    }
   }
 
   return (
     <form onSubmit={onSubmit} className="studio-form">
       {error ? <p className="studio-form-error">{t.studio.error}</p> : null}
+      {photoNotice ? (
+        <p className="studio-form-error">{photoNotice}</p>
+      ) : null}
 
       <section className="admin-section">
         <h2>{t.studio.orderNo}</h2>
@@ -283,6 +388,9 @@ export function StudioOrderForm({
             <div className="studio-photos">
               <p className="studio-photos-label">{t.studio.itemPhotos}</p>
               <p className="studio-photos-hint">{t.studio.itemPhotosHint}</p>
+              {photoBusyKey === line.key ? (
+                <p className="studio-photos-busy">{t.studio.photoPreparing}</p>
+              ) : null}
               <div className="studio-photo-grid">
                 {line.previews.map((src, i) => (
                   <div key={`${line.key}-photo-${i}`} className="studio-photo">
@@ -293,24 +401,32 @@ export function StudioOrderForm({
                       className="studio-photo-remove"
                       onClick={() => removeLinePhoto(line.key, i)}
                       aria-label="Remove"
+                      disabled={photoBusyKey === line.key || submitting}
                     >
                       ×
                     </button>
                   </div>
                 ))}
                 {line.photos.length < 4 ? (
-                  <label className="studio-photo studio-photo-add">
+                  <label
+                    className={`studio-photo studio-photo-add${
+                      photoBusyKey === line.key || submitting ? " is-busy" : ""
+                    }`}
+                  >
                     <span aria-hidden>+</span>
                     <span className="studio-photo-add-label">
-                      {t.studio.addPhotos}
+                      {photoBusyKey === line.key
+                        ? t.studio.photoPreparing
+                        : t.studio.addPhotos}
                     </span>
                     <input
                       type="file"
-                      accept="image/*,.heic,.heif"
+                      accept="image/*,.heic,.heif,image/heic,image/heif"
                       multiple
                       hidden
+                      disabled={photoBusyKey === line.key || submitting}
                       onChange={(e) => {
-                        addLinePhotos(line.key, e.target.files);
+                        void addLinePhotos(line.key, e.target.files);
                         e.target.value = "";
                       }}
                     />
@@ -372,11 +488,9 @@ export function StudioOrderForm({
         <div className="admin-grid-2 studio-datetime-row">
           <label className="admin-field">
             <span>{t.studio.date}</span>
-            <input
-              type="date"
-              name="deliveryDate"
+            <StudioDateField
               value={deliveryDate}
-              onChange={(e) => setDeliveryDate(e.target.value)}
+              onChange={setDeliveryDate}
             />
           </label>
           <label className="admin-field">
@@ -514,8 +628,12 @@ export function StudioOrderForm({
             {t.studio.remain} {money(remain, locale)}đ
           </div>
         </div>
-        <button type="submit" className="admin-btn">
-          {t.studio.create}
+        <button
+          type="submit"
+          className="admin-btn"
+          disabled={submitting || Boolean(photoBusyKey)}
+        >
+          {submitting ? t.studio.creating : t.studio.create}
         </button>
       </div>
     </form>

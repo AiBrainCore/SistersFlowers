@@ -15,9 +15,16 @@ Handcrafted flower bouquets and gifts — delivery in Da Nang and Da Lat, Vietna
 - Contact: ${siteUrl(`/${locale}/contact`)}
 - About: ${siteUrl(`/${locale}/about`)}
 - Terms: ${siteUrl(`/${locale}/terms`)}
+- Privacy: ${siteUrl(`/${locale}/privacy`)}
+- Payment policy: ${siteUrl(`/${locale}/payment-policy`)}
+- Return policy: ${siteUrl(`/${locale}/return-policy`)}
+
+## Seller
+- Hộ kinh doanh Sister Flower (Sisters Flowers), MST 044192008767
+- Registered address: Da Lat studio — see Contact
 
 ## Studios
-- Da Nang — 53 Luong Nhu Hoc, Hoa Cuong Bac, Hai Chau — 0904 985 761 / 032 745 3536
+- Da Nang — 53 Luong Nhu Hoc, Hoa Cuong, Da Nang — 0904 985 761 / 032 745 3536
 - Da Lat — 27T Thi Sach Street, Cam Ly — 0904 985 761 / 0964 889 329
 - WhatsApp: https://wa.me/84327453536
 

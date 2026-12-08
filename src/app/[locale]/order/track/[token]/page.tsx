@@ -7,25 +7,115 @@ import { formatVnd } from "@/data/products";
 
 export const dynamic = "force-dynamic";
 
-const CUSTOMER_STATUS_LABEL: Record<string, { en: string; vi: string }> = {
-  new: { en: "Received", vi: "Đã nhận" },
+const CUSTOMER_STATUS_LABEL: Record<
+  string,
+  { en: string; vi: string; ru: string; ko: string; zh: string }
+> = {
+  new: {
+    en: "Received",
+    vi: "Đã nhận",
+    ru: "Получен",
+    ko: "접수됨",
+    zh: "已收到",
+  },
   awaiting_delivery_quote: {
     en: "Waiting for delivery quote",
     vi: "Đang chờ báo giá giao hàng",
+    ru: "Ожидание расчёта доставки",
+    ko: "배송 견적 대기",
+    zh: "等待配送报价",
   },
-  awaiting_payment: { en: "Awaiting payment", vi: "Chờ thanh toán" },
-  confirmed: { en: "Accepted by studio", vi: "Studio đã nhận" },
-  preparing: { en: "Preparing", vi: "Đang chuẩn bị" },
-  making: { en: "Preparing", vi: "Đang làm" },
-  ready: { en: "Ready", vi: "Sẵn sàng" },
-  ready_for_pickup: { en: "Ready for pickup", vi: "Sẵn sàng nhận" },
-  ready_for_dispatch: { en: "Ready for delivery", vi: "Sẵn sàng giao" },
-  out_for_delivery: { en: "Out for delivery", vi: "Đang giao" },
-  dispatched: { en: "Out for delivery", vi: "Đang giao" },
-  delivered: { en: "Delivered", vi: "Đã giao" },
-  completed: { en: "Completed", vi: "Hoàn tất" },
-  cancelled: { en: "Cancelled", vi: "Đã hủy" },
-  exception: { en: "Needs attention", vi: "Cần xử lý" },
+  awaiting_payment: {
+    en: "Awaiting payment",
+    vi: "Chờ thanh toán",
+    ru: "Ожидание оплаты",
+    ko: "결제 대기",
+    zh: "等待付款",
+  },
+  confirmed: {
+    en: "Accepted by studio",
+    vi: "Studio đã nhận",
+    ru: "Принято студией",
+    ko: "스튜디오 수락",
+    zh: "工作室已接单",
+  },
+  preparing: {
+    en: "Preparing",
+    vi: "Đang chuẩn bị",
+    ru: "Готовится",
+    ko: "준비 중",
+    zh: "准备中",
+  },
+  making: {
+    en: "Preparing",
+    vi: "Đang làm",
+    ru: "В работе",
+    ko: "제작 중",
+    zh: "制作中",
+  },
+  ready: {
+    en: "Ready",
+    vi: "Sẵn sàng",
+    ru: "Готово",
+    ko: "준비 완료",
+    zh: "已就绪",
+  },
+  ready_for_pickup: {
+    en: "Ready for pickup",
+    vi: "Sẵn sàng nhận",
+    ru: "Готово к самовывозу",
+    ko: "픽업 준비 완료",
+    zh: "可自取",
+  },
+  ready_for_dispatch: {
+    en: "Ready for delivery",
+    vi: "Sẵn sàng giao",
+    ru: "Готово к доставке",
+    ko: "배송 준비 완료",
+    zh: "待配送",
+  },
+  out_for_delivery: {
+    en: "Out for delivery",
+    vi: "Đang giao",
+    ru: "В доставке",
+    ko: "배송 중",
+    zh: "配送中",
+  },
+  dispatched: {
+    en: "Out for delivery",
+    vi: "Đang giao",
+    ru: "В доставке",
+    ko: "배송 중",
+    zh: "配送中",
+  },
+  delivered: {
+    en: "Delivered",
+    vi: "Đã giao",
+    ru: "Доставлено",
+    ko: "배송 완료",
+    zh: "已送达",
+  },
+  completed: {
+    en: "Completed",
+    vi: "Hoàn tất",
+    ru: "Завершено",
+    ko: "완료",
+    zh: "已完成",
+  },
+  cancelled: {
+    en: "Cancelled",
+    vi: "Đã hủy",
+    ru: "Отменено",
+    ko: "취소됨",
+    zh: "已取消",
+  },
+  exception: {
+    en: "Needs attention",
+    vi: "Cần xử lý",
+    ru: "Требует внимания",
+    ko: "확인 필요",
+    zh: "需处理",
+  },
 };
 
 export default async function OrderTrackPage({
@@ -48,8 +138,11 @@ export default async function OrderTrackPage({
   });
   if (!order) notFound();
 
+  const statusMap = CUSTOMER_STATUS_LABEL[order.status];
   const statusLabel =
-    CUSTOMER_STATUS_LABEL[order.status]?.[locale] || order.status;
+    (statusMap &&
+      (statusMap[locale as keyof typeof statusMap] || statusMap.en)) ||
+    order.status;
   const payLabel =
     order.paymentStatus === "paid"
       ? t.payments.paid

@@ -12,7 +12,10 @@ import { sendMail } from "@/lib/mail/send";
 import { buildVerifyEmail } from "@/lib/mail/templates";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { supabaseConfigured } from "@/lib/supabase/env";
+import {
+  googleOAuthConfigured,
+  supabaseConfigured,
+} from "@/lib/supabase/env";
 
 export type AuthResult = { ok: true } | { ok: false; error: string };
 
@@ -160,7 +163,7 @@ export async function logoutAction(locale: Locale = "vi") {
 export async function startGoogleOAuthAction(
   locale: Locale = "vi",
 ): Promise<AuthResult | { ok: true; url: string }> {
-  if (!supabaseConfigured()) {
+  if (!googleOAuthConfigured()) {
     return { ok: false, error: "auth_not_configured" };
   }
   const supabase = await createSupabaseServerClient();
