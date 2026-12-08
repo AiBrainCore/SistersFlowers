@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { isLocale, locales, type Locale } from "@/i18n/config";
+import { locales, type Locale } from "@/i18n/config";
 import { listPublishedJournalPosts } from "@/lib/journal";
 import { PRODUCT_TYPES } from "@/lib/product-types";
 import { listPublishedProducts } from "@/lib/products";
@@ -13,12 +13,12 @@ import {
 export const revalidate = 3600;
 
 /**
- * One child sitemap per locale → lighter files for Googlebot / GSC.
- * Root `/sitemap.xml` becomes a sitemap index automatically.
+ * Single root `/sitemap.xml` for robots.txt + Google Search Console.
+ *
+ * Do NOT use `generateSitemaps()` here: Next only emits `/sitemap/[id].xml`
+ * and leaves `/sitemap.xml` as 404 — which is exactly what GSC reported.
+ * URL count stays well under Google’s 50k limit.
  */
-export async function generateSitemaps() {
-  return locales.map((locale) => ({ id: locale }));
-}
 
 /**
  * Indexable marketing + catalog URLs only.
@@ -84,24 +84,17 @@ function absoluteImage(src: string | undefined | null) {
   return siteUrl(src.startsWith("/") ? src : `/${src}`);
 }
 
-export default async function sitemap(props: {
-  id: Promise<string>;
-}): Promise<MetadataRoute.Sitemap> {
-  const id = await props.id;
-  if (!isLocale(id)) return [];
-  const locale = id as Locale;
-
-  const [products, posts, upcomingWorkshops, archiveWorkshops] =
-    await Promise.all([
-      listPublishedProducts(),
-      listPublishedJournalPosts(),
-      listPublicUpcomingWorkshops(),
-      listPublicArchiveWorkshops(),
-    ]);
-  const workshops = [...upcomingWorkshops, ...archiveWorkshops];
-  const now = new Date();
-  const pages: MetadataRoute.Sitemap = [];
-
+function appendLocalePages(
+  pages: MetadataRoute.Sitemap,
+  locale: Locale,
+  products: Awaited<ReturnType<typeof listPublishedProducts>>,
+  posts: Awaited<ReturnType<typeof listPublishedJournalPosts>>,
+  workshops: Array<
+    | Awaited<ReturnType<typeof listPublicUpcomingWorkshops>>[number]
+    | Awaited<ReturnType<typeof listPublicArchiveWorkshops>>[number]
+  >,
+  now: Date,
+) {
   for (const item of staticPaths) {
     pages.push(
       entry({
@@ -170,6 +163,23 @@ export default async function sitemap(props: {
           : undefined,
       }),
     );
+  }
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [products, posts, upcomingWorkshops, archiveWorkshops] =
+    await Promise.all([
+      listPublishedProducts(),
+      listPublishedJournalPosts(),
+      listPublicUpcomingWorkshops(),
+      listPublicArchiveWorkshops(),
+    ]);
+  const workshops = [...upcomingWorkshops, ...archiveWorkshops];
+  const now = new Date();
+  const pages: MetadataRoute.Sitemap = [];
+
+  for (const locale of locales) {
+    appendLocalePages(pages, locale, products, posts, workshops, now);
   }
 
   return pages;
