@@ -544,7 +544,17 @@ export const ru = {
     upcoming: "Предстоящие",
     archive: "Прошедшие мастер-классы",
     emptyUpcoming: "Новые мастер-классы появятся здесь после публикации.",
+    emptyUpcomingHint:
+      "Посмотрите прошедшие встречи ниже или отметьте даты в календаре.",
+    archiveFeaturedHint:
+      "Пока готовим следующую дату — листайте недавние мастер-классы наших студий.",
     emptyArchive: "Прошедшие мастер-классы будут собраны здесь.",
+    calendarTitle: "Календарь мастер-классов",
+    calendarLegendPast: "Прошедший мастер-класс",
+    calendarLegendUpcoming: "Предстоящий мастер-класс",
+    calendarLegendToday: "Сегодня",
+    calendarPrev: "Предыдущий месяц",
+    calendarNext: "Следующий месяц",
     viewEvent: "Смотреть событие",
     register: "Записаться",
     registrationClosed: "Запись закрыта",
