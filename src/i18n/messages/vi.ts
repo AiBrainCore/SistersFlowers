@@ -543,10 +543,6 @@ export const vi = {
     upcoming: "Sắp diễn ra",
     archive: "Workshop đã qua",
     emptyUpcoming: "Workshop mới sẽ hiện khi được đăng.",
-    emptyUpcomingHint:
-      "Xem các buổi đã qua bên dưới, hoặc xem lịch để biết ngày chúng tôi đã tổ chức.",
-    archiveFeaturedHint:
-      "Trong lúc chờ lịch mới, xem lại các workshop gần đây tại studio của chúng tôi.",
     emptyArchive: "Các workshop đã qua sẽ được lưu tại đây.",
     calendarTitle: "Lịch workshop",
     calendarLegendPast: "Workshop đã qua",

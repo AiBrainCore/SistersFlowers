@@ -535,8 +535,6 @@ export const zh = {
     upcoming: "即将开始",
     archive: "往期工作坊",
     emptyUpcoming: "新工作坊发布后将显示在这里。",
-    emptyUpcomingHint: "可先浏览下方往期活动，或在日历中查看我们已举办的日期。",
-    archiveFeaturedHint: "下一次档期筹备中时，欢迎回顾工作室近期工作坊。",
     emptyArchive: "往期工作坊将汇总在此。",
     calendarTitle: "工作坊日历",
     calendarLegendPast: "往期工作坊",
