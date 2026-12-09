@@ -1,0 +1,82 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+type Props = {
+  day: string;
+  todayYmd: string;
+  prevHref: string;
+  nextHref: string;
+  label: string;
+  prevLabel: string;
+  nextLabel: string;
+  pickLabel: string;
+  /** Optional filters preserved when picking a date. */
+  city?: string;
+  status?: string;
+};
+
+function hrefForDay(
+  ymd: string,
+  todayYmd: string,
+  city?: string,
+  status?: string,
+) {
+  const q = new URLSearchParams();
+  if (city && city !== "all") q.set("city", city);
+  if (status && status !== "all") q.set("status", status);
+  if (ymd !== todayYmd) q.set("day", ymd);
+  const s = q.toString();
+  return s ? `/admin/orders?${s}` : "/admin/orders";
+}
+
+/** Center date + left/right day arrows (mobile + desktop). */
+export function OrderDayNav({
+  day,
+  todayYmd,
+  prevHref,
+  nextHref,
+  label,
+  prevLabel,
+  nextLabel,
+  pickLabel,
+  city,
+  status,
+}: Props) {
+  const router = useRouter();
+
+  return (
+    <div className="admin-orders-day-nav" role="navigation" aria-label={pickLabel}>
+      <Link
+        href={prevHref}
+        className="admin-orders-day-arrow"
+        aria-label={prevLabel}
+      >
+        ‹
+      </Link>
+      <label className="admin-orders-day-center">
+        <span className="admin-orders-day-center-label">{label}</span>
+        <input
+          type="date"
+          className="admin-orders-day-input"
+          value={day}
+          aria-label={pickLabel}
+          onChange={(e) => {
+            const next = e.target.value;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(next)) {
+              router.push(hrefForDay(next, todayYmd, city, status));
+            }
+          }}
+        />
+      </label>
+      <Link
+        href={nextHref}
+        className="admin-orders-day-arrow"
+        aria-label={nextLabel}
+      >
+        ›
+      </Link>
+    </div>
+  );
+}

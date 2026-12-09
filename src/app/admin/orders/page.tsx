@@ -4,6 +4,7 @@ import { AdminShell } from "@/app/admin/_shell";
 import { acceptOrderAction } from "@/app/admin/actions";
 import { OrderBoardProgress } from "@/components/admin/order-board-progress";
 import { OrderCancelButton } from "@/components/admin/order-cancel-button";
+import { OrderDayNav } from "@/components/admin/order-day-nav";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
@@ -12,10 +13,16 @@ import {
   BOARD_STAGES,
   boardDoneLabel,
   boardStageWhere,
-  boardTimeLabel,
+  boardWhenParts,
   orderBoardStage,
   type BoardStage,
 } from "@/lib/order-board";
+import {
+  addDaysYmd,
+  formatDayNavLabel,
+  parseYmd,
+  ymdInSaigon,
+} from "@/lib/saigon-date";
 import { remainAmount } from "@/lib/studio-orders";
 import {
   orderWhereForCityScope,
@@ -56,6 +63,7 @@ export default async function AdminOrdersPage({
     city?: string;
     status?: string;
     view?: string;
+    day?: string;
     saved?: string;
     denied?: string;
     cancelled?: string;
@@ -69,6 +77,7 @@ export default async function AdminOrdersPage({
     city: cityRaw,
     status: statusRaw,
     view: viewRaw,
+    day: dayRaw,
     saved,
     denied,
     cancelled,
@@ -80,13 +89,31 @@ export default async function AdminOrdersPage({
   const canAccept = roleAtLeast(staff.role, "florist");
   const canSwitchCity = staff.cityScope === "both";
 
+  const todayYmd = ymdInSaigon();
+  const day = parseYmd(dayRaw) || todayYmd;
+  const prevDay = addDaysYmd(day, -1);
+  const nextDay = addDaysYmd(day, 1);
+
   const cityWhere =
     cityFilter === "all"
       ? orderWhereForCityScope(staff.cityScope)
       : orderWhereForCityScope(cityFilter);
 
   const stageWhere = boardStageWhere(statusFilter);
-  const listWhere = { AND: [cityWhere, stageWhere] };
+  // Today also shows undated orders (ops catch-all). Other days = exact date.
+  const dayWhere =
+    day === todayYmd
+      ? {
+          OR: [
+            { deliveryDate: day },
+            { deliveryDate: null },
+            { deliveryDate: "" },
+          ],
+        }
+      : { deliveryDate: day };
+
+  const listWhere = { AND: [cityWhere, stageWhere, dayWhere] };
+  const chipWhere = { AND: [cityWhere, dayWhere] };
 
   const [
     orders,
@@ -124,32 +151,31 @@ export default async function AdminOrdersPage({
         _count: { select: { items: true } },
       },
       orderBy: [
-        { deliveryDate: "asc" },
         { deliveryTime: "asc" },
         { createdAt: "desc" },
       ],
       take: LIST_TAKE,
     }),
     prisma.order.count({
-      where: { AND: [cityWhere, boardStageWhere("all")] },
+      where: { AND: [chipWhere, boardStageWhere("all")] },
     }),
     prisma.order.count({
-      where: { AND: [cityWhere, boardStageWhere("new")] },
+      where: { AND: [chipWhere, boardStageWhere("new")] },
     }),
     prisma.order.count({
-      where: { AND: [cityWhere, boardStageWhere("waiting")] },
+      where: { AND: [chipWhere, boardStageWhere("waiting")] },
     }),
     prisma.order.count({
-      where: { AND: [cityWhere, boardStageWhere("making")] },
+      where: { AND: [chipWhere, boardStageWhere("making")] },
     }),
     prisma.order.count({
-      where: { AND: [cityWhere, boardStageWhere("ready")] },
+      where: { AND: [chipWhere, boardStageWhere("ready")] },
     }),
     prisma.order.count({
-      where: { AND: [cityWhere, boardStageWhere("done")] },
+      where: { AND: [chipWhere, boardStageWhere("done")] },
     }),
     prisma.order.count({
-      where: { AND: [cityWhere, boardStageWhere("cancelled")] },
+      where: { AND: [chipWhere, boardStageWhere("cancelled")] },
     }),
   ]);
 
@@ -165,12 +191,15 @@ export default async function AdminOrdersPage({
   function listHref(opts: {
     city?: CityFilter;
     status?: BoardStage | "all";
+    day?: string;
   }) {
     const q = new URLSearchParams();
     const city = opts.city ?? cityFilter;
     const status = opts.status ?? statusFilter;
+    const dayValue = opts.day ?? day;
     if (city !== "all") q.set("city", city);
     if (status !== "all") q.set("status", status);
+    if (dayValue !== todayYmd) q.set("day", dayValue);
     const s = q.toString();
     return s ? `/admin/orders?${s}` : "/admin/orders";
   }
@@ -182,6 +211,12 @@ export default async function AdminOrdersPage({
     ready: t.orders.statusReady,
     done: t.orders.statusDone,
     cancelled: t.orders.statusCancelled,
+  };
+
+  const whenLabels = {
+    today: t.orders.dayToday,
+    tomorrow: t.orders.dayTomorrow,
+    noDate: t.orders.dayNoDate,
   };
 
   const filterChips: { id: BoardStage | "all"; label: string; count: number }[] =
@@ -202,6 +237,13 @@ export default async function AdminOrdersPage({
         count: counts.cancelled,
       },
     ];
+
+  const dayNavLabel = formatDayNavLabel(
+    day,
+    todayYmd,
+    { today: t.orders.dayToday, tomorrow: t.orders.dayTomorrow },
+    locale,
+  );
 
   return (
     <AdminShell title={t.orders.title} section="orders">
@@ -241,6 +283,19 @@ export default async function AdminOrdersPage({
             </div>
           ) : null}
         </div>
+
+        <OrderDayNav
+          day={day}
+          todayYmd={todayYmd}
+          prevHref={listHref({ day: prevDay })}
+          nextHref={listHref({ day: nextDay })}
+          label={dayNavLabel}
+          prevLabel={t.orders.dayPrev}
+          nextLabel={t.orders.dayNext}
+          pickLabel={t.orders.dayPick}
+          city={cityFilter}
+          status={statusFilter}
+        />
 
         <div className="admin-orders-status-scroll" role="tablist">
           {filterChips.map((chip) => (
@@ -290,7 +345,13 @@ export default async function AdminOrdersPage({
                 paymentStatus: order.paymentStatus,
                 depositAmount: order.depositAmount,
               });
-              const time = boardTimeLabel(order.deliveryTime);
+              const when = boardWhenParts({
+                deliveryDate: order.deliveryDate,
+                deliveryTime: order.deliveryTime,
+                todayYmd,
+                locale,
+                labels: whenLabels,
+              });
               const doneLabel = boardDoneLabel(order.fulfillment, {
                 delivered: t.orders.statusDelivered,
                 pickup: t.orders.statusPickupDone,
@@ -312,7 +373,10 @@ export default async function AdminOrdersPage({
                   className={`admin-card admin-order-card stage-${stage}`}
                 >
                   <div className="admin-order-card-top">
-                    <div className="admin-order-time">{time}</div>
+                    <div className="admin-order-when">
+                      <span className="admin-order-when-day">{when.day}</span>
+                      <span className="admin-order-when-time">{when.time}</span>
+                    </div>
                     <div className="admin-order-badges">
                       <span className={`admin-order-badge stage-${stage}`}>
                         {stageLabels[stage]}

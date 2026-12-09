@@ -352,7 +352,92 @@
   gap: 8px;
 }
 
+.admin-orders-day-nav {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+}
+
+.admin-orders-day-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(31, 42, 36, 0.14);
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.admin-orders-day-arrow:hover,
+.admin-orders-day-arrow:focus-visible {
+  border-color: #c24712;
+  color: #c24712;
+  outline: none;
+}
+
+.admin-orders-day-center {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(31, 42, 36, 0.14);
+  background: #fff;
+  cursor: pointer;
+}
+
+.admin-orders-day-center-label {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: center;
+  pointer-events: none;
+}
+
+.admin-orders-day-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
 .admin-order-time {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.admin-order-when {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-order-when-day {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c24712;
+  line-height: 1.2;
+}
+
+.admin-order-when-time {
   font-size: 22px;
   font-weight: 700;
   line-height: 1;
