@@ -451,11 +451,22 @@ export async function saveFulfillmentChecklistAction(formData: FormData) {
   redirect(`/admin/orders/${orderId}?saved=1`);
 }
 
+function adminOrdersReturnTo(formData: FormData, fallback: string) {
+  const returnTo = String(formData.get("returnTo") || "").trim();
+  if (returnTo.startsWith("/admin/orders")) return returnTo;
+  return fallback;
+}
+
+function withQueryFlag(path: string, flag: string) {
+  return path.includes("?") ? `${path}&${flag}` : `${path}?${flag}`;
+}
+
 export async function updateShopOrderStatusAction(formData: FormData) {
   const staff = await requireAdmin("florist");
   const orderId = String(formData.get("orderId") || "");
   const status = String(formData.get("status") || "new");
   if (!orderId) redirect("/admin/orders");
+  const returnTo = adminOrdersReturnTo(formData, `/admin/orders/${orderId}`);
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
@@ -478,7 +489,7 @@ export async function updateShopOrderStatusAction(formData: FormData) {
     const ok =
       (cl && checklistComplete(cl)) || Boolean(cl?.overrideNote?.trim());
     if (!ok) {
-      redirect(`/admin/orders/${orderId}?err=checklist`);
+      redirect(withQueryFlag(returnTo, "err=checklist"));
     }
   }
 
@@ -536,7 +547,7 @@ export async function updateShopOrderStatusAction(formData: FormData) {
 
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
-  redirect(`/admin/orders/${orderId}?saved=1`);
+  redirect(withQueryFlag(returnTo, "saved=1"));
 }
 
 export async function setDeliveryQuoteAction(formData: FormData) {
