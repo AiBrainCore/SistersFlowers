@@ -544,6 +544,12 @@ export const en = {
     newStudio: "New order",
     newOrder: "New order",
     cityAll: "All cities",
+    dayToday: "Today",
+    dayTomorrow: "Tomorrow",
+    dayNoDate: "No date",
+    dayPrev: "Previous day",
+    dayNext: "Next day",
+    dayPick: "Choose delivery day",
     checklist: "Fulfillment checklist",
     checklistOverride: "Override note (authorized)",
     checklistRequired:

@@ -7,6 +7,11 @@
  */
 
 import type { Prisma } from "@prisma/client";
+import {
+  addDaysYmd,
+  formatDayShort,
+  parseYmd,
+} from "@/lib/saigon-date";
 
 export const BOARD_STAGES = [
   "new",
@@ -177,4 +182,39 @@ export function boardTimeLabel(deliveryTime: string | null | undefined) {
     return `${hh}:${mm}`;
   }
   return raw.length > 8 ? raw.slice(0, 8) : raw;
+}
+
+export type BoardWhenLabels = {
+  today: string;
+  tomorrow: string;
+  noDate: string;
+};
+
+/**
+ * Card corner: Today/Tomorrow/dd.mm + clock.
+ * Relative to Asia/Saigon “today” so labels roll forward each morning.
+ */
+export function boardWhenParts(input: {
+  deliveryDate?: string | null;
+  deliveryTime?: string | null;
+  todayYmd: string;
+  locale: string;
+  labels: BoardWhenLabels;
+}) {
+  const time = boardTimeLabel(input.deliveryTime);
+  const date = parseYmd(input.deliveryDate);
+  if (!date) {
+    return { day: input.labels.noDate, time };
+  }
+  const tomorrow = addDaysYmd(input.todayYmd, 1);
+  if (date === input.todayYmd) {
+    return { day: input.labels.today, time };
+  }
+  if (date === tomorrow) {
+    return { day: input.labels.tomorrow, time };
+  }
+  return {
+    day: formatDayShort(date, input.locale),
+    time,
+  };
 }

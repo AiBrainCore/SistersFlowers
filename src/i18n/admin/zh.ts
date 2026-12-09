@@ -543,6 +543,12 @@ export const zh = {
     newStudio: "新订单",
     newOrder: "新订单",
     cityAll: "全部城市",
+    dayToday: "今天",
+    dayTomorrow: "明天",
+    dayNoDate: "无日期",
+    dayPrev: "前一天",
+    dayNext: "后一天",
+    dayPick: "选择配送日",
     checklist: "履约清单",
     checklistOverride: "覆盖备注（已授权）",
     checklistRequired:

@@ -545,6 +545,12 @@ export const vi = {
     newStudio: "Đơn mới",
     newOrder: "Đơn mới",
     cityAll: "Tất cả thành phố",
+    dayToday: "Hôm nay",
+    dayTomorrow: "Ngày mai",
+    dayNoDate: "Chưa có ngày",
+    dayPrev: "Ngày trước",
+    dayNext: "Ngày sau",
+    dayPick: "Chọn ngày giao / nhận",
     checklist: "Checklist chuẩn bị",
     checklistOverride: "Ghi chú override (có quyền)",
     checklistRequired:
