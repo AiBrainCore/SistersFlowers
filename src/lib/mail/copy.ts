@@ -107,8 +107,11 @@ type InquiryCopy = {
 
 type StudioPaymentCopy = {
   subject: (ref: string) => string;
+  depositSubject: (ref: string) => string;
   preheader: (ref: string) => string;
+  depositPreheader: (ref: string) => string;
   heading: string;
+  depositHeading: string;
   nextPickup: string;
   nextDelivery: string;
   branchLabel: string;
@@ -116,6 +119,8 @@ type StudioPaymentCopy = {
   customerLabel: string;
   phoneLabel: string;
   amountLabel: string;
+  remainLabel: string;
+  totalLabel: string;
   fulfillmentLabel: string;
   statusLabel: string;
   openOrder: string;
@@ -936,15 +941,20 @@ const inquiry: Record<Locale, InquiryCopy> = {
 
 const studioPaymentVi: StudioPaymentCopy = {
   subject: (ref) => `ĐÃ THANH TOÁN ${ref} — bắt đầu làm hoa`,
+  depositSubject: (ref) => `CỌC ${ref} — có thể bắt đầu`,
   preheader: (ref) => `Đã thanh toán · bắt đầu sản xuất · ${ref}`,
+  depositPreheader: (ref) => `Đã nhận cọc · ${ref}`,
   heading: "Đã xác nhận thanh toán — bắt đầu làm hoa",
+  depositHeading: "Đã nhận cọc — có thể bắt đầu làm",
   nextPickup: "Chuẩn bị bó hoa để khách nhận tại studio.",
   nextDelivery: "Chuẩn bị bó hoa, rồi sắp xếp Grab khi sẵn sàng giao.",
   branchLabel: "Chi nhánh",
   referenceLabel: "Mã đơn",
   customerLabel: "Khách",
   phoneLabel: "Điện thoại",
-  amountLabel: "Số tiền đã thanh toán",
+  amountLabel: "Số tiền vừa nhận",
+  remainLabel: "Còn lại",
+  totalLabel: "Tổng đơn",
   fulfillmentLabel: "Hình thức",
   statusLabel: "Trạng thái đơn",
   openOrder: "Mở đơn",
@@ -952,15 +962,20 @@ const studioPaymentVi: StudioPaymentCopy = {
 
 const studioPaymentEn: StudioPaymentCopy = {
   subject: (ref) => `PAID ${ref} — start arranging`,
+  depositSubject: (ref) => `DEPOSIT ${ref} — can start`,
   preheader: (ref) => `Payment confirmed · start production · ${ref}`,
+  depositPreheader: (ref) => `Deposit received · ${ref}`,
   heading: "Payment confirmed — start arranging",
+  depositHeading: "Deposit received — production can start",
   nextPickup: "Prepare the bouquet for studio pickup.",
   nextDelivery: "Prepare the bouquet, then arrange Grab when ready to deliver.",
   branchLabel: "Branch",
   referenceLabel: "Reference",
   customerLabel: "Customer",
   phoneLabel: "Phone",
-  amountLabel: "Amount paid",
+  amountLabel: "Amount just received",
+  remainLabel: "Remaining",
+  totalLabel: "Order total",
   fulfillmentLabel: "Fulfillment",
   statusLabel: "Order status",
   openOrder: "Open order",

@@ -38,6 +38,48 @@ export function remainAmount(input: {
   return input.deliveryTotal;
 }
 
+/**
+ * Studio / Zalo intake: amount received now → deposit or paid.
+ * previousDeposit counts money already recorded.
+ */
+export function resolveStudioPayment(input: {
+  deliveryTotal: number;
+  amountReceivedNow: number;
+  previousDeposit?: number;
+}) {
+  const total = Math.max(0, Math.round(input.deliveryTotal));
+  const received = Math.max(0, Math.round(input.amountReceivedNow));
+  const previous = Math.max(0, Math.round(input.previousDeposit || 0));
+  const collected = previous + received;
+  if (received <= 0) {
+    return {
+      ok: false as const,
+      paymentStatus: "unpaid" as const,
+      depositAmount: previous,
+      remain: total - previous,
+      collected,
+    };
+  }
+  if (collected >= total) {
+    return {
+      ok: true as const,
+      paymentStatus: "paid" as const,
+      depositAmount: previous,
+      remain: 0,
+      collected: total,
+      thisPayment: received,
+    };
+  }
+  return {
+    ok: true as const,
+    paymentStatus: "deposit" as const,
+    depositAmount: collected,
+    remain: total - collected,
+    collected,
+    thisPayment: received,
+  };
+}
+
 function salePrefix(cityOrBranch: string) {
   const key = cityOrBranch.toLowerCase();
   if (key.includes("danang") || key === "dn") return "DN";

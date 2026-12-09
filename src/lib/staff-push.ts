@@ -181,6 +181,8 @@ function ensureWebPushConfigured() {
   return cfg;
 }
 
+export type StaffNotifyLocale = "vi" | "en";
+
 export type NewOrderPushInput = {
   orderId: string;
   reference: string;
@@ -197,6 +199,20 @@ export type NewOrderPushInput = {
   onlyStaffId?: string | null;
 };
 
+export type PaymentPushInput = {
+  orderId: string;
+  reference: string;
+  saleCode?: string | null;
+  customerName: string;
+  citySlug?: string | null;
+  /** deposit | paid */
+  paymentStatus: "deposit" | "paid";
+  /** Amount received in this confirmation. */
+  amount: number;
+  total: number;
+  remain: number;
+};
+
 function cityLabel(slug: string | null | undefined) {
   if (slug === "dalat") return "Đà Lạt";
   if (slug === "danang") return "Đà Nẵng";
@@ -211,20 +227,38 @@ function formatVndShort(amount: number) {
   }
 }
 
-export function buildPushPayload(input: NewOrderPushInput) {
+function normalizeNotifyLocale(value: string | null | undefined): StaffNotifyLocale {
+  return value === "en" ? "en" : "vi";
+}
+
+export function buildPushPayload(
+  input: NewOrderPushInput,
+  locale: StaffNotifyLocale = "vi",
+) {
   const code = (input.saleCode || input.reference).trim();
   const city = cityLabel(input.citySlug);
+  const en = locale === "en";
   const sourceLabel =
     input.source === "studio"
-      ? "Studio"
+      ? en
+        ? "Studio"
+        : "Studio"
       : input.source === "workshop"
-        ? "Workshop"
-        : "Web";
+        ? en
+          ? "Workshop"
+          : "Workshop"
+        : en
+          ? "Web"
+          : "Web";
   const fulfillment =
     input.fulfillment === "pickup"
-      ? "Pickup"
+      ? en
+        ? "Pickup"
+        : "Nhận tại studio"
       : input.fulfillment
-        ? "Delivery"
+        ? en
+          ? "Delivery"
+          : "Giao hàng"
         : "";
   const when = [input.deliveryDate?.trim(), input.deliveryTime?.trim()]
     .filter(Boolean)
@@ -234,9 +268,9 @@ export function buildPushPayload(input: NewOrderPushInput) {
       ? formatVndShort(input.total)
       : "";
 
-  const title = `Đơn mới · ${code}`;
+  const title = en ? `New order · ${code}` : `Đơn mới · ${code}`;
   const bodyParts = [
-    input.customerName.trim() || "Khách",
+    input.customerName.trim() || (en ? "Guest" : "Khách"),
     total,
     when,
     fulfillment,
@@ -252,6 +286,45 @@ export function buildPushPayload(input: NewOrderPushInput) {
         ? "/admin/orders"
         : `/admin/orders/${input.orderId}`,
     tag: `order-${input.orderId}`,
+  };
+}
+
+export function buildPaymentPushPayload(
+  input: PaymentPushInput,
+  locale: StaffNotifyLocale = "vi",
+) {
+  const code = (input.saleCode || input.reference).trim();
+  const en = locale === "en";
+  const paidLabel =
+    input.paymentStatus === "paid"
+      ? en
+        ? "PAID"
+        : "ĐÃ THANH TOÁN"
+      : en
+        ? "DEPOSIT"
+        : "CỌC";
+  const title = `${paidLabel} · ${code}`;
+  const remain =
+    input.remain > 0
+      ? en
+        ? `remain ${formatVndShort(input.remain)}`
+        : `còn ${formatVndShort(input.remain)}`
+      : en
+        ? "fully paid"
+        : "đủ tiền";
+  const body = [
+    input.customerName.trim() || (en ? "Guest" : "Khách"),
+    formatVndShort(input.amount),
+    remain,
+    cityLabel(input.citySlug),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return {
+    title,
+    body,
+    url: `/admin/orders/${input.orderId}`,
+    tag: `pay-${input.orderId}`,
   };
 }
 
@@ -291,6 +364,7 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
       role: true,
       cityScope: true,
       active: true,
+      notifyLocale: true,
       pushSubscriptions: {
         select: { id: true, endpoint: true, p256dh: true, auth: true },
       },
@@ -300,7 +374,92 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
   const targets = onlyStaffId
     ? staffRows
     : staffRows.filter((row) => staffShouldReceiveOrderPush(row, citySlug));
-  const devices = targets.reduce(
+  return sendLocalizedPush({
+    targets,
+    citySlug,
+    orderId: input.orderId,
+    code: input.saleCode || input.reference,
+    build: (locale) => buildPushPayload(input, locale),
+  });
+}
+
+export async function notifyStaffPaymentPush(input: PaymentPushInput) {
+  if (!ensureWebPushConfigured()) {
+    console.warn(
+      "[staff-push] payment skipped — missing VAPID on this server",
+    );
+    return {
+      sent: 0,
+      failed: 0,
+      skipped: "missing_vapid" as const,
+      devices: 0,
+      lastStatusCode: 0,
+    };
+  }
+
+  const citySlug = input.citySlug?.trim() || null;
+  const staffRows = await prisma.staffUser.findMany({
+    where: {
+      active: true,
+      OR: [
+        { role: "owner" },
+        {
+          role: { in: ["florist", "manager"] },
+          ...(citySlug
+            ? { OR: [{ cityScope: citySlug }, { cityScope: "both" }] }
+            : { cityScope: "both" }),
+        },
+      ],
+    },
+    select: {
+      id: true,
+      role: true,
+      cityScope: true,
+      active: true,
+      notifyLocale: true,
+      pushSubscriptions: {
+        select: { id: true, endpoint: true, p256dh: true, auth: true },
+      },
+    },
+  });
+
+  const targets = staffRows.filter((row) =>
+    staffShouldReceiveOrderPush(row, citySlug),
+  );
+  return sendLocalizedPush({
+    targets,
+    citySlug,
+    orderId: input.orderId,
+    code: input.saleCode || input.reference,
+    build: (locale) => buildPaymentPushPayload(input, locale),
+  });
+}
+
+async function sendLocalizedPush(input: {
+  targets: Array<{
+    id: string;
+    role: string;
+    cityScope: string;
+    active: boolean;
+    notifyLocale: string;
+    pushSubscriptions: Array<{
+      id: string;
+      endpoint: string;
+      p256dh: string;
+      auth: string;
+    }>;
+  }>;
+  citySlug: string | null;
+  orderId: string;
+  code: string;
+  build: (locale: StaffNotifyLocale) => {
+    title: string;
+    body: string;
+    url: string;
+    tag: string;
+  };
+}) {
+  const devices = input.targets.reduce(
     (sum, row) => sum + row.pushSubscriptions.length,
     0,
   );
@@ -308,9 +467,8 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
     console.warn(
       "[staff-push] no device subscriptions for targets",
       JSON.stringify({
-        citySlug,
-        onlyStaffId,
-        staff: targets.map((t) => ({ id: t.id, role: t.role })),
+        citySlug: input.citySlug,
+        staff: input.targets.map((t) => ({ id: t.id, role: t.role })),
       }),
     );
     return {
@@ -322,22 +480,22 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
     };
   }
 
-  const payload = buildPushPayload(input);
-  const body = JSON.stringify({
-    title: payload.title,
-    body: payload.body,
-    url: payload.url,
-    tag: payload.tag,
-  });
-
   let sent = 0;
   let failed = 0;
   const staleIds: string[] = [];
   let lastStatusCode = 0;
 
   await Promise.all(
-    targets.flatMap((staff) =>
-      staff.pushSubscriptions.map(async (sub) => {
+    input.targets.flatMap((staff) => {
+      const locale = normalizeNotifyLocale(staff.notifyLocale);
+      const payload = input.build(locale);
+      const body = JSON.stringify({
+        title: payload.title,
+        body: payload.body,
+        url: payload.url,
+        tag: payload.tag,
+      });
+      return staff.pushSubscriptions.map(async (sub) => {
         try {
           await sendNotification(
             {
@@ -358,7 +516,6 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
               ? Number((error as { statusCode?: number }).statusCode)
               : 0;
           lastStatusCode = statusCode || lastStatusCode;
-          // Gone / mismatched VAPID key — drop so owners re-subscribe cleanly.
           if (
             statusCode === 404 ||
             statusCode === 410 ||
@@ -374,8 +531,8 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
             );
           }
         }
-      }),
-    ),
+      });
+    }),
   );
 
   if (staleIds.length) {
@@ -388,13 +545,13 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
     "[staff-push] notified",
     JSON.stringify({
       orderId: input.orderId,
-      code: input.saleCode || input.reference,
+      code: input.code,
       sent,
       failed,
       devices,
       stale: staleIds.length,
       lastStatusCode,
-      citySlug,
+      citySlug: input.citySlug,
     }),
   );
 

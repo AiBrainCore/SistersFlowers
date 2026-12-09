@@ -80,18 +80,22 @@ describe("staff push recipients", () => {
   });
 
   it("builds body with code, total, and delivery when", () => {
-    const payload = buildPushPayload({
-      orderId: "ord_1",
-      reference: "SF-REF",
-      saleCode: "DL-261208-003",
-      customerName: "Smoke test",
-      citySlug: "dalat",
-      source: "shop",
-      fulfillment: "pickup",
-      total: 1000,
-      deliveryDate: "2026-12-09",
-      deliveryTime: "11:00",
-    });
+    const payload = buildPushPayload(
+      {
+        orderId: "ord_1",
+        reference: "SF-REF",
+        saleCode: "DL-261208-003",
+        customerName: "Smoke test",
+        citySlug: "dalat",
+        source: "shop",
+        fulfillment: "pickup",
+        total: 1000,
+        deliveryDate: "2026-12-09",
+        deliveryTime: "11:00",
+      },
+      "en",
+    );
+    assert.match(payload.title, /New order/);
     assert.match(payload.title, /DL-261208-003/);
     assert.match(payload.body, /Smoke test/);
     assert.match(payload.body, /1\.000₫|1000₫/);
@@ -112,5 +116,42 @@ describe("staff push recipients", () => {
     });
     assert.equal(payload.url, "/admin/orders");
     assert.equal(payload.tag, "order-test");
+  });
+
+  it("builds Vietnamese new-order title by default", () => {
+    const payload = buildPushPayload({
+      orderId: "ord_2",
+      reference: "R",
+      saleCode: "DN-1",
+      customerName: "A",
+      source: "studio",
+    });
+    assert.match(payload.title, /Đơn mới/);
+  });
+});
+
+describe("studio payment resolve", () => {
+  it("marks deposit when amount is below total", async () => {
+    const { resolveStudioPayment } = await import("./studio-orders");
+    const r = resolveStudioPayment({
+      deliveryTotal: 1_000_000,
+      amountReceivedNow: 100_000,
+    });
+    assert.equal(r.ok, true);
+    assert.equal(r.paymentStatus, "deposit");
+    assert.equal(r.depositAmount, 100_000);
+    assert.equal(r.remain, 900_000);
+  });
+
+  it("marks paid when collected reaches total", async () => {
+    const { resolveStudioPayment } = await import("./studio-orders");
+    const r = resolveStudioPayment({
+      deliveryTotal: 1_000_000,
+      amountReceivedNow: 900_000,
+      previousDeposit: 100_000,
+    });
+    assert.equal(r.ok, true);
+    assert.equal(r.paymentStatus, "paid");
+    assert.equal(r.remain, 0);
   });
 });

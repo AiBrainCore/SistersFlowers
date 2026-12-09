@@ -189,6 +189,7 @@ export async function confirmShopPaymentAction(formData: FormData) {
           where: { id: orderId },
           data: {
             paymentStatus: "paid",
+            acknowledgedAt: order.acknowledgedAt || new Date(),
             ...(shouldAdvance ? { status: "confirmed" } : {}),
           },
         }),
@@ -231,6 +232,12 @@ export async function confirmShopPaymentAction(formData: FormData) {
     }
   }
 
+  // Intent path may not set Waiting — ensure acknowledgedAt after confirm.
+  await prisma.order.updateMany({
+    where: { id: orderId, acknowledgedAt: null },
+    data: { acknowledgedAt: new Date() },
+  });
+
   try {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
@@ -238,37 +245,43 @@ export async function confirmShopPaymentAction(formData: FormData) {
     });
     if (order) {
       const citySlug = order.branch?.city.slug || null;
-      const {
-        notifyOrderStatusEmail,
-        notifyStudioPaymentConfirmed,
-      } = await import("@/lib/mail/order-notify");
+      const { notifyStudioPaymentConfirmed } = await import(
+        "@/lib/mail/order-notify"
+      );
+      const { notifyStaffPaymentPush } = await import("@/lib/staff-push");
+      const amount = paidAmount || order.deliveryTotal;
 
       await notifyStudioPaymentConfirmed({
         orderId: order.id,
         reference: order.reference,
         customerName: order.customerName,
         phone: order.phone,
-        amount: paidAmount || order.deliveryTotal,
+        amount,
         citySlug,
         fulfillment: order.fulfillment,
         advancedTo,
         locale: order.locale,
+        paymentStatus: "paid",
+        remain: 0,
+        total: order.deliveryTotal,
       }).catch((error) =>
         console.error("[payments] studio paid mail", error),
       );
 
-      if (order.email) {
-        // Shop: full payment confirmed → clear “payment accepted” (not deposit).
-        await notifyOrderStatusEmail({
-          orderId: order.id,
-          reference: order.reference,
-          locale: order.locale,
-          status: "payment_accepted",
-          customerName: order.customerName,
-          email: order.email,
-          citySlug,
-        });
-      }
+      // Staff push only — customers get Ready email later, not Paid.
+      await notifyStaffPaymentPush({
+        orderId: order.id,
+        reference: order.reference,
+        saleCode: order.saleCode,
+        customerName: order.customerName,
+        citySlug,
+        paymentStatus: "paid",
+        amount,
+        total: order.deliveryTotal,
+        remain: 0,
+      }).catch((error) =>
+        console.error("[payments] staff payment push", error),
+      );
     }
   } catch (error) {
     console.error("[payments] confirm notify", error);
@@ -494,21 +507,15 @@ export async function updateShopOrderStatusAction(formData: FormData) {
   });
 
   try {
-    // Shop storefront: full payment first — no customer emails for preparing noise.
+    // Customers: Ready (pickup/ship) + cancelled only.
     const mailStatus =
-      status === "confirmed"
-        ? "accepted"
-        : status === "ready_for_pickup"
-          ? "ready_pickup"
-          : status === "ready_for_dispatch"
-            ? "ready_ship"
-            : status === "out_for_delivery"
-              ? "dispatched"
-              : status === "completed" || status === "delivered"
-                ? "completed"
-                : status === "cancelled"
-                  ? "cancelled"
-                  : null;
+      status === "ready_for_pickup"
+        ? "ready_pickup"
+        : status === "ready_for_dispatch"
+          ? "ready_ship"
+          : status === "cancelled"
+            ? "cancelled"
+            : null;
     if (mailStatus && order.email) {
       const { notifyOrderStatusEmail } = await import(
         "@/lib/mail/order-notify"

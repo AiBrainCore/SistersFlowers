@@ -57,16 +57,31 @@ export default async function AdminCustomersPage({
   const synced = params.synced;
   const scanned = params.scanned;
 
-  const customers = await prisma.customer.findMany({
-    orderBy: { createdAt: "desc" },
-    include: {
-      _count: { select: { orders: true } },
-      orders: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: { address: true, createdAt: true },
+  const [customersRaw, staffRows] = await Promise.all([
+    prisma.customer.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        _count: { select: { orders: true } },
+        orders: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { address: true, createdAt: true },
+        },
       },
-    },
+    }),
+    prisma.staffUser.findMany({
+      where: { active: true },
+      select: { email: true },
+    }),
+  ]);
+
+  // Staff accounts are not customers — hide matching emails from the list.
+  const staffEmails = new Set(
+    staffRows.map((row) => row.email.trim().toLowerCase()).filter(Boolean),
+  );
+  const customers = customersRaw.filter((c) => {
+    const email = (c.email || "").trim().toLowerCase();
+    return !email || !staffEmails.has(email);
   });
 
   const qFold = fold(q);

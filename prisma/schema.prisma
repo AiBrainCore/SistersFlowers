@@ -968,6 +968,8 @@ model StaffUser {
   role         String    @default("florist")
   /// danang | dalat | both
   cityScope    String    @default("danang")
+  /// Web Push language: vi | en
+  notifyLocale String    @default("vi")
   active       Boolean   @default(true)
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
