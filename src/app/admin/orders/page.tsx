@@ -394,6 +394,7 @@ export default async function AdminOrdersPage({
                       <Link
                         href={`/admin/orders/${order.id}`}
                         className="admin-order-code"
+                        prefetch={false}
                       >
                         {code}
                       </Link>
@@ -442,6 +443,7 @@ export default async function AdminOrdersPage({
                       <Link
                         href={`/admin/orders/${order.id}`}
                         className="admin-order-photo"
+                        prefetch={false}
                       >
                         <Image
                           src={thumb}
@@ -487,6 +489,7 @@ export default async function AdminOrdersPage({
                       className="admin-order-icon-btn"
                       aria-label={t.orders.open}
                       title={t.orders.open}
+                      prefetch={false}
                     >
                       <svg
                         width="18"
