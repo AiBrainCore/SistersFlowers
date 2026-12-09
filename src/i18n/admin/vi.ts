@@ -496,6 +496,7 @@ export const vi = {
     hotelRoom: "Khách sạn / phòng",
     notes: "Ghi chú",
     items: "Món",
+    deliveryFee: "Phí giao",
     total: "Tổng",
     empty: "Chưa có đơn.",
     partner: "Đối tác",

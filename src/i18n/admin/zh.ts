@@ -495,6 +495,7 @@ export const zh = {
     hotelRoom: "酒店 / 房间",
     notes: "备注",
     items: "项目",
+    deliveryFee: "配送费",
     total: "合计",
     empty: "尚无订单。",
     partner: "合作方",

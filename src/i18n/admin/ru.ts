@@ -468,6 +468,7 @@ export const ru = {
     hotelRoom: "Отель / номер",
     notes: "Заметки",
     items: "Позиции",
+    deliveryFee: "Доставка",
     total: "Итого",
     empty: "Заказов пока нет.",
     partner: "Партнёр",

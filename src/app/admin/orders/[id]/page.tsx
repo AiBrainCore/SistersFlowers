@@ -297,7 +297,7 @@ export default async function AdminOrderDetailPage({
           ) : null}
         </div>
 
-        <div className="admin-card admin-order-detail-card">
+        <div className="admin-card admin-order-detail-card admin-order-detail-card-commerce">
           <h2>
             {t.orders.items} · {t.orders.payment}
           </h2>
@@ -310,8 +310,8 @@ export default async function AdminOrderDetailPage({
                     <img
                       src={item.image}
                       alt=""
-                      width={88}
-                      height={88}
+                      width={132}
+                      height={132}
                       className="admin-order-detail-thumb"
                     />
                   ) : (
@@ -339,15 +339,19 @@ export default async function AdminOrderDetailPage({
             </div>
             <div className="admin-order-detail-money">
               <div className="admin-order-detail-total">
-                <span className="admin-order-detail-label">
-                  {t.orders.total}
-                </span>
-                <div>
-                  {formatVnd(order.subtotal, locale)}
-                  {order.deliveryFee
-                    ? ` + ${formatVnd(order.deliveryFee, locale)}`
-                    : ""}{" "}
-                  = <strong>{formatVnd(order.deliveryTotal, locale)}</strong>
+                <div className="admin-order-detail-breakline">
+                  <span>{t.orders.items}</span>
+                  <strong>{formatVnd(order.subtotal, locale)}</strong>
+                </div>
+                {order.deliveryFee ? (
+                  <div className="admin-order-detail-breakline">
+                    <span>{t.orders.deliveryFee}</span>
+                    <strong>{formatVnd(order.deliveryFee, locale)}</strong>
+                  </div>
+                ) : null}
+                <div className="admin-order-detail-breakline admin-order-detail-breakline-total">
+                  <span>{t.orders.total}</span>
+                  <strong>{formatVnd(order.deliveryTotal, locale)}</strong>
                 </div>
                 <div className="admin-order-detail-paymeta">
                   {order.paymentStatus}
@@ -356,13 +360,10 @@ export default async function AdminOrderDetailPage({
                   {order.paymentStatus === "deposit"
                     ? ` · ${t.studio.deposit} ${formatVnd(order.depositAmount, locale)}`
                     : ""}
+                  {remain > 0
+                    ? ` · ${t.orders.remainCollect} ${formatVnd(remain, locale)}`
+                    : ""}
                 </div>
-                {remain > 0 ? (
-                  <div>
-                    {t.orders.remainCollect}{" "}
-                    <strong>{formatVnd(remain, locale)}</strong>
-                  </div>
-                ) : null}
               </div>
               {canOps ? (
                 <div className="admin-order-detail-actions">
@@ -379,20 +380,28 @@ export default async function AdminOrderDetailPage({
                             name="returnTo"
                             value={`/admin/orders/${order.id}`}
                           />
-                          <label className="admin-field admin-order-pay-field">
-                            <span>{t.studio.amountReceived}</span>
-                            <input
-                              name="amount"
-                              type="number"
-                              required
-                              min={1000}
-                              step={1000}
-                              defaultValue={
-                                remain > 0 ? remain : order.deliveryTotal
-                              }
-                              inputMode="numeric"
-                            />
-                          </label>
+                          <div className="admin-order-pay-row">
+                            <label className="admin-field admin-order-pay-field">
+                              <span>{t.studio.amountReceived}</span>
+                              <input
+                                name="amount"
+                                type="number"
+                                required
+                                min={1000}
+                                step={1000}
+                                defaultValue={
+                                  remain > 0 ? remain : order.deliveryTotal
+                                }
+                                inputMode="numeric"
+                              />
+                            </label>
+                            <button
+                              type="submit"
+                              className="admin-btn admin-btn-sm"
+                            >
+                              {t.studio.recordPayment}
+                            </button>
+                          </div>
                           <p className="admin-order-pay-hint">
                             {t.studio.payHint
                               .replace(
@@ -410,12 +419,6 @@ export default async function AdminOrderDetailPage({
                               )
                               .replace("{remain}", formatVnd(remain, locale))}
                           </p>
-                          <button
-                            type="submit"
-                            className="admin-btn admin-btn-sm"
-                          >
-                            {t.studio.recordPayment}
-                          </button>
                         </form>
                       ) : null}
                     </>
@@ -469,22 +472,24 @@ export default async function AdminOrderDetailPage({
                             name="orderId"
                             value={order.id}
                           />
-                          <label className="admin-field admin-order-pay-field">
-                            <span>{t.orders.quoteFee}</span>
-                            <input
-                              name="deliveryFee"
-                              type="number"
-                              required
-                              min={0}
-                              step={1000}
-                            />
-                          </label>
-                          <button
-                            type="submit"
-                            className="admin-btn admin-btn-sm"
-                          >
-                            {t.orders.sendQuote}
-                          </button>
+                          <div className="admin-order-pay-row">
+                            <label className="admin-field admin-order-pay-field">
+                              <span>{t.orders.quoteFee}</span>
+                              <input
+                                name="deliveryFee"
+                                type="number"
+                                required
+                                min={0}
+                                step={1000}
+                              />
+                            </label>
+                            <button
+                              type="submit"
+                              className="admin-btn admin-btn-sm"
+                            >
+                              {t.orders.sendQuote}
+                            </button>
+                          </div>
                         </form>
                       ) : null}
                     </>
