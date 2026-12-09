@@ -11,8 +11,8 @@ import { getAdminT } from "@/lib/admin-locale";
 import {
   BOARD_STAGES,
   boardDoneLabel,
+  boardStageWhere,
   boardTimeLabel,
-  countBoardStages,
   orderBoardStage,
   type BoardStage,
 } from "@/lib/order-board";
@@ -24,6 +24,8 @@ import {
 } from "@/lib/staff-roles";
 
 type CityFilter = "all" | "danang" | "dalat";
+
+const LIST_TAKE = 80;
 
 function resolveCityFilter(
   requested: string | undefined,
@@ -83,23 +85,82 @@ export default async function AdminOrdersPage({
       ? orderWhereForCityScope(staff.cityScope)
       : orderWhereForCityScope(cityFilter);
 
-  const orders = await prisma.order.findMany({
-    where: cityWhere,
-    include: {
-      items: {
-        include: { media: { orderBy: { sortOrder: "asc" }, take: 1 } },
-      },
-      branch: { include: { city: true } },
-    },
-    orderBy: [{ deliveryDate: "asc" }, { deliveryTime: "asc" }, { createdAt: "desc" }],
-    take: 300,
-  });
+  const stageWhere = boardStageWhere(statusFilter);
+  const listWhere = { AND: [cityWhere, stageWhere] };
 
-  const counts = countBoardStages(orders);
-  const visible =
-    statusFilter === "all"
-      ? orders.filter((o) => orderBoardStage(o) !== "cancelled")
-      : orders.filter((o) => orderBoardStage(o) === statusFilter);
+  const [
+    orders,
+    countAll,
+    countNew,
+    countWaiting,
+    countMaking,
+    countReady,
+    countDone,
+    countCancelled,
+  ] = await Promise.all([
+    prisma.order.findMany({
+      where: listWhere,
+      select: {
+        id: true,
+        reference: true,
+        saleCode: true,
+        source: true,
+        status: true,
+        fulfillment: true,
+        acknowledgedAt: true,
+        customerName: true,
+        phone: true,
+        address: true,
+        deliveryDate: true,
+        deliveryTime: true,
+        deliveryTotal: true,
+        paymentStatus: true,
+        depositAmount: true,
+        items: {
+          take: 1,
+          select: { name: true, qty: true, image: true },
+          orderBy: { id: "asc" },
+        },
+        _count: { select: { items: true } },
+      },
+      orderBy: [
+        { deliveryDate: "asc" },
+        { deliveryTime: "asc" },
+        { createdAt: "desc" },
+      ],
+      take: LIST_TAKE,
+    }),
+    prisma.order.count({
+      where: { AND: [cityWhere, boardStageWhere("all")] },
+    }),
+    prisma.order.count({
+      where: { AND: [cityWhere, boardStageWhere("new")] },
+    }),
+    prisma.order.count({
+      where: { AND: [cityWhere, boardStageWhere("waiting")] },
+    }),
+    prisma.order.count({
+      where: { AND: [cityWhere, boardStageWhere("making")] },
+    }),
+    prisma.order.count({
+      where: { AND: [cityWhere, boardStageWhere("ready")] },
+    }),
+    prisma.order.count({
+      where: { AND: [cityWhere, boardStageWhere("done")] },
+    }),
+    prisma.order.count({
+      where: { AND: [cityWhere, boardStageWhere("cancelled")] },
+    }),
+  ]);
+
+  const counts = {
+    new: countNew,
+    waiting: countWaiting,
+    making: countMaking,
+    ready: countReady,
+    done: countDone,
+    cancelled: countCancelled,
+  };
 
   function listHref(opts: {
     city?: CityFilter;
@@ -128,7 +189,7 @@ export default async function AdminOrdersPage({
       {
         id: "all",
         label: t.orders.filterAll,
-        count: orders.filter((o) => orderBoardStage(o) !== "cancelled").length,
+        count: countAll,
       },
       { id: "new", label: stageLabels.new, count: counts.new },
       { id: "waiting", label: stageLabels.waiting, count: counts.waiting },
@@ -206,23 +267,24 @@ export default async function AdminOrdersPage({
           </p>
         ) : null}
 
-        {visible.length === 0 ? (
+        {orders.length === 0 ? (
           <div className="admin-card admin-orders-empty">{t.orders.empty}</div>
         ) : (
           <div className="admin-orders-list">
-            {visible.map((order) => {
+            {orders.map((order) => {
               const stage = orderBoardStage(order);
               const code = order.saleCode || order.reference;
               const thumb =
-                order.items
-                  .map((item) => item.image || item.media[0]?.url || "")
-                  .find(Boolean) || "";
+                order.items.map((item) => item.image || "").find(Boolean) ||
+                "";
               const itemSummary = order.items
                 .slice(0, 1)
                 .map((item) => `${item.qty}× ${item.name}`)
                 .join("");
               const moreItems =
-                order.items.length > 1 ? ` +${order.items.length - 1}` : "";
+                order._count.items > 1
+                  ? ` +${order._count.items - 1}`
+                  : "";
               const remain = remainAmount({
                 deliveryTotal: order.deliveryTotal,
                 paymentStatus: order.paymentStatus,

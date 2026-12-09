@@ -6,6 +6,8 @@
  * Then Making → Ready → Done (Delivered or Pickup by fulfillment).
  */
 
+import type { Prisma } from "@prisma/client";
+
 export const BOARD_STAGES = [
   "new",
   "waiting",
@@ -27,6 +29,82 @@ export type BoardOrderLike = {
   fulfillment: string;
   acknowledgedAt?: Date | string | null;
 };
+
+/** Statuses that leave the New/Waiting queues (shop + studio). */
+const EARLY_STAGE_EXCLUDE: Prisma.OrderWhereInput = {
+  NOT: {
+    OR: [
+      {
+        source: "studio",
+        status: { in: ["making", "ready", "delivered", "cancelled", "exception"] },
+      },
+      {
+        source: { not: "studio" },
+        status: {
+          in: [
+            "preparing",
+            "ready_for_pickup",
+            "ready_for_dispatch",
+            "delivered",
+            "completed",
+            "out_for_delivery",
+            "cancelled",
+            "exception",
+          ],
+        },
+      },
+    ],
+  },
+};
+
+/**
+ * Prisma where for a board stage — keeps filtering in SQL instead of loading
+ * hundreds of rows and classifying in Node.
+ */
+export function boardStageWhere(
+  stage: BoardStage | "all",
+): Prisma.OrderWhereInput {
+  if (stage === "all") {
+    return { status: { notIn: ["cancelled", "exception"] } };
+  }
+  if (stage === "cancelled") {
+    return { status: { in: ["cancelled", "exception"] } };
+  }
+  if (stage === "making") {
+    return {
+      OR: [
+        { source: "studio", status: "making" },
+        { source: { not: "studio" }, status: "preparing" },
+      ],
+    };
+  }
+  if (stage === "ready") {
+    return {
+      OR: [
+        { source: "studio", status: "ready" },
+        {
+          source: { not: "studio" },
+          status: { in: ["ready_for_pickup", "ready_for_dispatch"] },
+        },
+      ],
+    };
+  }
+  if (stage === "done") {
+    return {
+      OR: [
+        { source: "studio", status: "delivered" },
+        {
+          source: { not: "studio" },
+          status: { in: ["delivered", "completed", "out_for_delivery"] },
+        },
+      ],
+    };
+  }
+  if (stage === "new") {
+    return { AND: [EARLY_STAGE_EXCLUDE, { acknowledgedAt: null }] };
+  }
+  return { AND: [EARLY_STAGE_EXCLUDE, { acknowledgedAt: { not: null } }] };
+}
 
 export function orderBoardStage(order: BoardOrderLike): BoardStage {
   const status = order.status;
