@@ -337,166 +337,153 @@ export default async function AdminOrderDetailPage({
                 </div>
               ))}
             </div>
-            <div className="admin-order-detail-money">
-              <div className="admin-order-detail-total">
-                <div className="admin-order-detail-breakline">
-                  <span>{t.orders.items}</span>
-                  <strong>{formatVnd(order.subtotal, locale)}</strong>
-                </div>
-                {order.deliveryFee ? (
-                  <div className="admin-order-detail-breakline">
-                    <span>{t.orders.deliveryFee}</span>
-                    <strong>{formatVnd(order.deliveryFee, locale)}</strong>
-                  </div>
-                ) : null}
-                <div className="admin-order-detail-breakline admin-order-detail-breakline-total">
-                  <span>{t.orders.total}</span>
-                  <strong>{formatVnd(order.deliveryTotal, locale)}</strong>
-                </div>
-                <div className="admin-order-detail-paymeta">
-                  {order.paymentStatus}
-                  {order.paymentMethod ? ` · ${order.paymentMethod}` : ""}
-                  {intent ? ` · ${intent.method}` : ""}
-                  {order.paymentStatus === "deposit"
-                    ? ` · ${t.studio.deposit} ${formatVnd(order.depositAmount, locale)}`
-                    : ""}
-                  {remain > 0
-                    ? ` · ${t.orders.remainCollect} ${formatVnd(remain, locale)}`
-                    : ""}
-                </div>
+            <div className="admin-order-detail-total">
+              <div className="admin-order-detail-breakline">
+                <span>{t.orders.items}</span>
+                <strong>{formatVnd(order.subtotal, locale)}</strong>
               </div>
-              {canOps ? (
-                <div className="admin-order-detail-actions">
-                  {isStudio ? (
-                    <>
-                      {order.paymentStatus !== "paid" ? (
-                        <form
-                          action={markStudioPaymentAction}
-                          className="admin-order-pay-form"
-                        >
-                          <input type="hidden" name="id" value={order.id} />
-                          <input
-                            type="hidden"
-                            name="returnTo"
-                            value={`/admin/orders/${order.id}`}
-                          />
-                          <div className="admin-order-pay-row">
-                            <label className="admin-field admin-order-pay-field">
-                              <span>{t.studio.amountReceived}</span>
-                              <input
-                                name="amount"
-                                type="number"
-                                required
-                                min={1000}
-                                step={1000}
-                                defaultValue={
-                                  remain > 0 ? remain : order.deliveryTotal
-                                }
-                                inputMode="numeric"
-                              />
-                            </label>
-                            <button
-                              type="submit"
-                              className="admin-btn admin-btn-sm"
-                            >
-                              {t.studio.recordPayment}
-                            </button>
-                          </div>
-                          <p className="admin-order-pay-hint">
-                            {t.studio.payHint
-                              .replace(
-                                "{received}",
-                                formatVnd(
-                                  order.paymentStatus === "deposit"
-                                    ? order.depositAmount
-                                    : 0,
-                                  locale,
-                                ),
-                              )
-                              .replace(
-                                "{total}",
-                                formatVnd(order.deliveryTotal, locale),
-                              )
-                              .replace("{remain}", formatVnd(remain, locale))}
-                          </p>
-                        </form>
-                      ) : null}
-                    </>
-                  ) : (
-                    <>
-                      {order.paymentStatus !== "paid" ? (
-                        <form action={confirmShopPaymentAction}>
-                          <input
-                            type="hidden"
-                            name="orderId"
-                            value={order.id}
-                          />
-                          {intent ? (
-                            <input
-                              type="hidden"
-                              name="intentId"
-                              value={intent.id}
-                            />
-                          ) : null}
-                          <button
-                            type="submit"
-                            className="admin-btn admin-btn-sm"
-                          >
-                            {t.orders.confirmPaid}
-                          </button>
-                        </form>
-                      ) : null}
-                      {!order.acknowledgedAt &&
-                      order.paymentStatus === "paid" ? (
-                        <form action={acknowledgeOrderAction}>
-                          <input
-                            type="hidden"
-                            name="orderId"
-                            value={order.id}
-                          />
-                          <button
-                            type="submit"
-                            className="admin-btn secondary admin-btn-sm"
-                          >
-                            {t.orders.acknowledge}
-                          </button>
-                        </form>
-                      ) : null}
-                      {order.status === "awaiting_delivery_quote" ? (
-                        <form
-                          action={setDeliveryQuoteAction}
-                          className="admin-order-pay-form"
-                        >
-                          <input
-                            type="hidden"
-                            name="orderId"
-                            value={order.id}
-                          />
-                          <div className="admin-order-pay-row">
-                            <label className="admin-field admin-order-pay-field">
-                              <span>{t.orders.quoteFee}</span>
-                              <input
-                                name="deliveryFee"
-                                type="number"
-                                required
-                                min={0}
-                                step={1000}
-                              />
-                            </label>
-                            <button
-                              type="submit"
-                              className="admin-btn admin-btn-sm"
-                            >
-                              {t.orders.sendQuote}
-                            </button>
-                          </div>
-                        </form>
-                      ) : null}
-                    </>
-                  )}
+              {order.deliveryFee ? (
+                <div className="admin-order-detail-breakline">
+                  <span>{t.orders.deliveryFee}</span>
+                  <strong>{formatVnd(order.deliveryFee, locale)}</strong>
                 </div>
               ) : null}
+              <div className="admin-order-detail-breakline admin-order-detail-breakline-total">
+                <span>{t.orders.total}</span>
+                <strong>{formatVnd(order.deliveryTotal, locale)}</strong>
+              </div>
+              <div className="admin-order-detail-paymeta">
+                {order.paymentStatus}
+                {order.paymentMethod ? ` · ${order.paymentMethod}` : ""}
+                {intent ? ` · ${intent.method}` : ""}
+                {order.paymentStatus === "deposit"
+                  ? ` · ${t.studio.deposit} ${formatVnd(order.depositAmount, locale)}`
+                  : ""}
+                {remain > 0
+                  ? ` · ${t.orders.remainCollect} ${formatVnd(remain, locale)}`
+                  : ""}
+              </div>
             </div>
+            {canOps ? (
+              <div className="admin-order-detail-actions">
+                {isStudio ? (
+                  <>
+                    {order.paymentStatus !== "paid" ? (
+                      <form
+                        action={markStudioPaymentAction}
+                        className="admin-order-pay-form"
+                      >
+                        <input type="hidden" name="id" value={order.id} />
+                        <input
+                          type="hidden"
+                          name="returnTo"
+                          value={`/admin/orders/${order.id}`}
+                        />
+                        <span className="admin-order-pay-label">
+                          {t.studio.amountReceived}
+                        </span>
+                        <div className="admin-order-pay-controls">
+                          <input
+                            name="amount"
+                            type="number"
+                            required
+                            min={1000}
+                            step={1000}
+                            defaultValue={
+                              remain > 0 ? remain : order.deliveryTotal
+                            }
+                            inputMode="numeric"
+                            aria-label={t.studio.amountReceived}
+                          />
+                          <button
+                            type="submit"
+                            className="admin-btn admin-order-pay-btn"
+                          >
+                            {t.studio.recordPayment}
+                          </button>
+                        </div>
+                        <p className="admin-order-pay-hint">
+                          {t.studio.payHint
+                            .replace(
+                              "{received}",
+                              formatVnd(
+                                order.paymentStatus === "deposit"
+                                  ? order.depositAmount
+                                  : 0,
+                                locale,
+                              ),
+                            )
+                            .replace(
+                              "{total}",
+                              formatVnd(order.deliveryTotal, locale),
+                            )
+                            .replace("{remain}", formatVnd(remain, locale))}
+                        </p>
+                      </form>
+                    ) : null}
+                  </>
+                ) : (
+                  <>
+                    {order.paymentStatus !== "paid" ? (
+                      <form action={confirmShopPaymentAction}>
+                        <input type="hidden" name="orderId" value={order.id} />
+                        {intent ? (
+                          <input
+                            type="hidden"
+                            name="intentId"
+                            value={intent.id}
+                          />
+                        ) : null}
+                        <button
+                          type="submit"
+                          className="admin-btn admin-order-pay-btn"
+                        >
+                          {t.orders.confirmPaid}
+                        </button>
+                      </form>
+                    ) : null}
+                    {!order.acknowledgedAt && order.paymentStatus === "paid" ? (
+                      <form action={acknowledgeOrderAction}>
+                        <input type="hidden" name="orderId" value={order.id} />
+                        <button
+                          type="submit"
+                          className="admin-btn secondary admin-order-pay-btn"
+                        >
+                          {t.orders.acknowledge}
+                        </button>
+                      </form>
+                    ) : null}
+                    {order.status === "awaiting_delivery_quote" ? (
+                      <form
+                        action={setDeliveryQuoteAction}
+                        className="admin-order-pay-form"
+                      >
+                        <input type="hidden" name="orderId" value={order.id} />
+                        <span className="admin-order-pay-label">
+                          {t.orders.quoteFee}
+                        </span>
+                        <div className="admin-order-pay-controls">
+                          <input
+                            name="deliveryFee"
+                            type="number"
+                            required
+                            min={0}
+                            step={1000}
+                            aria-label={t.orders.quoteFee}
+                          />
+                          <button
+                            type="submit"
+                            className="admin-btn admin-order-pay-btn"
+                          >
+                            {t.orders.sendQuote}
+                          </button>
+                        </div>
+                      </form>
+                    ) : null}
+                  </>
+                )}
+              </div>
+            ) : null}
           </div>
         </div>
 
