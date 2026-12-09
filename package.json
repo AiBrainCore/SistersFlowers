@@ -26,6 +26,7 @@
     "staff:ensure-owner": "node scripts/ensure-staff-owner.mjs",
     "journal:seed-v3": "node scripts/seed-journal-v3.mjs",
     "journal:seed-rocks": "node scripts/seed-journal-rocks.mjs",
+    "catalog:seed-christmas-trees": "node scripts/seed-christmas-trees.mjs",
     "payments:storefront-defaults": "node scripts/apply-storefront-payments.mjs"
   },
   "prisma": {

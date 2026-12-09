@@ -11,6 +11,7 @@ export type { CategoryPublic };
 export { FEATURED_CATEGORY_SLUGS };
 
 export const DEFAULT_CATEGORIES = [
+  { slug: "christmas", nameEn: "Christmas", nameVi: "Giáng sinh", sortOrder: 0 },
   { slug: "birthday", nameEn: "Birthday", nameVi: "Sinh nhật", sortOrder: 1 },
   { slug: "romance", nameEn: "Romance", nameVi: "Lãng mạn", sortOrder: 2 },
   { slug: "anniversary", nameEn: "Anniversary", nameVi: "Kỷ niệm", sortOrder: 3 },
@@ -47,6 +48,22 @@ const ASSIGN_RULES: { slug: string; needles: string[] }[] = [
   { slug: "condolences", needles: ["tang", "chia buồn", "condolence", "funeral", "white"] },
   { slug: "hotel", needles: ["hotel", "khách sạn", "room"] },
   { slug: "premium", needles: ["grand", "premium", "sang", "luxury"] },
+  {
+    slug: "christmas",
+    needles: [
+      "christmas",
+      "noel",
+      "giáng sinh",
+      "giang sinh",
+      "pine",
+      "thông",
+      "thong",
+      "ёлк",
+      "ель",
+      "트리",
+      "圣诞",
+    ],
+  },
 ];
 
 let defaultCategoriesEnsured = false;

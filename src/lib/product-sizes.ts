@@ -34,7 +34,8 @@ export const PRODUCT_SIZES = [
  * Baskets / stands are sold as a single fixed size+price.
  */
 export function productUsesSizeLadder(productType?: string | null) {
-  return (productType || "bouquet") === "bouquet";
+  const type = productType || "bouquet";
+  return type === "bouquet" || type === "christmas-tree";
 }
 
 /** Default studio size ladder (VND) — bouquets only. */

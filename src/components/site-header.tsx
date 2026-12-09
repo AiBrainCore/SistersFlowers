@@ -24,6 +24,7 @@ const OCCASION_FALLBACK: Record<
   (typeof OCCASION_NAV_SLUGS)[number],
   { en: string; vi: string }
 > = {
+  christmas: { en: "Christmas", vi: "Giáng sinh" },
   birthday: { en: "Birthday", vi: "Sinh nhật" },
   romance: { en: "Romance", vi: "Lãng mạn" },
   congratulations: { en: "Congratulations", vi: "Chúc mừng" },

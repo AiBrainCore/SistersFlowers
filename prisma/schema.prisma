@@ -41,7 +41,7 @@ model Product {
   image      String
   /// JPEG fallback for clients that mishandle WebP (Zalo/FB/mail).
   imageFallback String         @default("")
-  /// bouquet | flower-basket | stand-tray | stand-congrats | stand-funeral
+  /// bouquet | flower-basket | stand-tray | stand-congrats | stand-funeral | christmas-tree
   productType String           @default("bouquet")
   /// Original import filename for re-runs / audit.
   sourceKey  String?

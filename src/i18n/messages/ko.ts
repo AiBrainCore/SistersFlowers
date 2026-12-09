@@ -123,7 +123,7 @@ export const ko = {
     customBody: "톤, 크기, 리본 — 특별한 사람을 위한 포장.",
     occasionTitle: "모든 순간을 위해",
     occasionBody:
-      "생일, 로맨스, 축하, 기념일, 웨딩, 졸업, 조의, 일상.",
+      "크리스마스, 생일, 로맨스, 축하, 기념일, 웨딩, 졸업, 조의, 일상.",
   },
   home: {
     seoTitle: "Sisters Flowers | 꽃은 사랑의 언어로 말합니다 — 다낭 & 달랏",
@@ -142,6 +142,13 @@ export const ko = {
     local: "문앞 배송",
     featured: "고객들이 사랑하는 꽃",
     viewAll: "모든 꽃 보기",
+    christmasBanner: {
+      kicker: "시즌 · 다낭 & 다랏",
+      title: "장식된 크리스마스 트리",
+      body: "진짜 소나무, 장식 포함 — Small 900.000₫부터.",
+      cta: "트리 보러 가기",
+      dismiss: "닫기",
+    },
     personalKicker: "꽃다발 빌더",
     personalTitle: "나만의 꽃다발을 구성하세요.",
     personalBody:
