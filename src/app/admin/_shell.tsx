@@ -4,10 +4,7 @@ import {
   canAccessSection,
   type StaffRole,
 } from "@/lib/staff-roles";
-import {
-  canEnableStaffPush,
-  staffHasPushSubscription,
-} from "@/lib/staff-push";
+import { canEnableStaffPush } from "@/lib/staff-push";
 import { getAdminT } from "@/lib/admin-locale";
 import { AdminNav } from "@/components/admin/admin-nav";
 
@@ -30,7 +27,7 @@ export async function AdminShell({
 
   const { locale, t } = await getAdminT();
   const showPush = canEnableStaffPush(staff.role);
-  const pushEnabled = showPush ? await staffHasPushSubscription(staff.id) : false;
+  // Skip DB push lookup — StaffPushToggle reads the live browser subscription.
 
   return (
     <div className="admin-shell">
@@ -42,7 +39,7 @@ export async function AdminShell({
         push={
           showPush
             ? {
-                initiallyEnabled: pushEnabled,
+                initiallyEnabled: false,
                 labels: {
                   enable: t.push.enable,
                   enabled: t.push.enabled,

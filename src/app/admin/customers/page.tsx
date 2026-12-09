@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Prisma } from "@prisma/client";
 import { AdminShell } from "@/app/admin/_shell";
 import {
   deleteCustomerAction,
@@ -56,11 +57,76 @@ export default async function AdminCustomersPage({
   const deleted = params.deleted;
   const synced = params.synced;
   const scanned = params.scanned;
+  const LIST_TAKE = 50;
 
-  const [customersRaw, staffRows] = await Promise.all([
+  const staffRows = await prisma.staffUser.findMany({
+    where: { active: true },
+    select: { email: true },
+  });
+  const staffEmails = staffRows
+    .map((row) => row.email.trim().toLowerCase())
+    .filter(Boolean);
+
+  const notStaff: Prisma.CustomerWhereInput | null =
+    staffEmails.length > 0
+      ? {
+          OR: [
+            { email: null },
+            { email: "" },
+            { email: { notIn: staffEmails } },
+          ],
+        }
+      : null;
+
+  const searchWhere: Prisma.CustomerWhereInput | null = q
+    ? {
+        OR: [
+          { name: { contains: q, mode: "insensitive" } },
+          { email: { contains: q, mode: "insensitive" } },
+          { phone: { contains: q } },
+          { zaloId: { contains: q, mode: "insensitive" } },
+          { address: { contains: q, mode: "insensitive" } },
+        ],
+      }
+    : null;
+
+  const providerWhere: Prisma.CustomerWhereInput | null =
+    providerFilter !== "all" ? { provider: providerFilter } : null;
+
+  const listParts = [notStaff, searchWhere, providerWhere].filter(
+    (part): part is Prisma.CustomerWhereInput => Boolean(part),
+  );
+  const listWhere: Prisma.CustomerWhereInput =
+    listParts.length === 0
+      ? {}
+      : listParts.length === 1
+        ? listParts[0]
+        : { AND: listParts };
+
+  const baseWhere: Prisma.CustomerWhereInput = notStaff || {};
+
+  const [
+    filtered,
+    unlinkedOrders,
+    countAll,
+    countGuest,
+    countEmail,
+    countGoogle,
+    countZalo,
+  ] = await Promise.all([
     prisma.customer.findMany({
+      where: listWhere,
       orderBy: { createdAt: "desc" },
-      include: {
+      take: LIST_TAKE,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        address: true,
+        provider: true,
+        zaloId: true,
+        createdAt: true,
         _count: { select: { orders: true } },
         orders: {
           orderBy: { createdAt: "desc" },
@@ -69,49 +135,56 @@ export default async function AdminCustomersPage({
         },
       },
     }),
-    prisma.staffUser.findMany({
-      where: { active: true },
-      select: { email: true },
+    prisma.order.count({ where: { customerId: null } }),
+    prisma.customer.count({ where: baseWhere }),
+    prisma.customer.count({
+      where: notStaff
+        ? { AND: [notStaff, { provider: "guest" }] }
+        : { provider: "guest" },
+    }),
+    prisma.customer.count({
+      where: notStaff
+        ? { AND: [notStaff, { provider: "email" }] }
+        : { provider: "email" },
+    }),
+    prisma.customer.count({
+      where: notStaff
+        ? { AND: [notStaff, { provider: "google" }] }
+        : { provider: "google" },
+    }),
+    prisma.customer.count({
+      where: notStaff
+        ? { AND: [notStaff, { provider: "zalo" }] }
+        : { provider: "zalo" },
     }),
   ]);
 
-  // Staff accounts are not customers — hide matching emails from the list.
-  const staffEmails = new Set(
-    staffRows.map((row) => row.email.trim().toLowerCase()).filter(Boolean),
-  );
-  const customers = customersRaw.filter((c) => {
-    const email = (c.email || "").trim().toLowerCase();
-    return !email || !staffEmails.has(email);
-  });
-
-  const qFold = fold(q);
-  const filtered = customers.filter((c) => {
-    if (providerFilter !== "all" && c.provider !== providerFilter) return false;
-    if (!qFold) return true;
-    const latestAddress = c.address || c.orders[0]?.address || "";
-    return fold(
-      [
-        c.name || "",
-        c.email || "",
-        c.phone || "",
-        latestAddress,
-        c.provider,
-        c.zaloId || "",
-      ].join(" "),
-    ).includes(qFold);
-  });
-
-  const unlinkedOrders = await prisma.order.count({
-    where: { customerId: null },
-  });
-
+  const customers = { length: countAll };
   const counts = {
-    all: customers.length,
-    guest: customers.filter((c) => c.provider === "guest").length,
-    email: customers.filter((c) => c.provider === "email").length,
-    google: customers.filter((c) => c.provider === "google").length,
-    zalo: customers.filter((c) => c.provider === "zalo").length,
+    all: countAll,
+    guest: countGuest,
+    email: countEmail,
+    google: countGoogle,
+    zalo: countZalo,
   };
+
+  // Accent-insensitive refine for Vietnamese search (SQL contains is exact).
+  const qFold = fold(q);
+  const shown = qFold
+    ? filtered.filter((c) => {
+        const latestAddress = c.address || c.orders[0]?.address || "";
+        return fold(
+          [
+            c.name || "",
+            c.email || "",
+            c.phone || "",
+            latestAddress,
+            c.provider,
+            c.zaloId || "",
+          ].join(" "),
+        ).includes(qFold);
+      })
+    : filtered;
 
   const returnQs = (() => {
     const p = new URLSearchParams();
@@ -191,7 +264,7 @@ export default async function AdminCustomersPage({
 
         <span style={{ fontSize: 13, opacity: 0.7 }}>
           {t.customers.count
-            .replace("{shown}", String(filtered.length))
+            .replace("{shown}", String(shown.length))
             .replace("{total}", String(customers.length))}
         </span>
         {deleted ? (
@@ -223,7 +296,7 @@ export default async function AdminCustomersPage({
             </tr>
           </thead>
           <tbody>
-            {filtered.length === 0 ? (
+            {shown.length === 0 ? (
               <tr>
                 <td colSpan={10} style={{ padding: 24, opacity: 0.7 }}>
                   {customers.length === 0
@@ -232,7 +305,7 @@ export default async function AdminCustomersPage({
                 </td>
               </tr>
             ) : (
-              filtered.map((c, index) => {
+              shown.map((c, index) => {
                 const address =
                   c.address ||
                   (c.orders[0]?.address && c.orders[0].address !== "—"
@@ -244,7 +317,7 @@ export default async function AdminCustomersPage({
                     <td className="admin-customers-num">
                       <span
                         className="admin-customers-index"
-                        title={`${index + 1} / ${filtered.length}`}
+                        title={`${index + 1} / ${shown.length}`}
                       >
                         {index + 1}
                       </span>

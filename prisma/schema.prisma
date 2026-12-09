@@ -319,6 +319,14 @@ model Order {
   /// Staff acknowledged new paid order (clears ops alert)
   acknowledgedAt DateTime?
   workshopRegistrations WorkshopRegistration[]
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([paymentStatus, acknowledgedAt])
+  @@index([zone])
+  @@index([customerId])
+  @@index([source, createdAt])
+  @@index([branchId, deliveryDate])
 }
 
 /// Reference photos — preferably per order line item.
@@ -396,6 +404,8 @@ model OrderItem {
   /// Amount Sisters remits to partner after commission (face value − commission)
   remitAmount        Int?
   media              OrderMedia[]
+
+  @@index([orderId])
 }
 
 /// Florist preparation checklist — blocks careless completion.

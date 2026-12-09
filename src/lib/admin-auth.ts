@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { prisma } from "@/lib/db";
 import {
   canAccessPath,
@@ -161,20 +162,23 @@ export async function ensureBootstrapOwner() {
   });
 }
 
-export async function getStaffSession(): Promise<StaffSession | null> {
-  const staffId = await readStaffIdFromCookie();
-  if (!staffId) return null;
-  const row = await prisma.staffUser.findUnique({ where: { id: staffId } });
-  if (!row || !row.active) return null;
-  if (!isStaffRole(row.role) || !isCityScope(row.cityScope)) return null;
-  return {
-    id: row.id,
-    email: row.email,
-    name: row.name,
-    role: row.role,
-    cityScope: row.cityScope,
-  };
-}
+/** Per-request memo — AdminShell + page both call requireStaff. */
+export const getStaffSession = cache(
+  async (): Promise<StaffSession | null> => {
+    const staffId = await readStaffIdFromCookie();
+    if (!staffId) return null;
+    const row = await prisma.staffUser.findUnique({ where: { id: staffId } });
+    if (!row || !row.active) return null;
+    if (!isStaffRole(row.role) || !isCityScope(row.cityScope)) return null;
+    return {
+      id: row.id,
+      email: row.email,
+      name: row.name,
+      role: row.role,
+      cityScope: row.cityScope,
+    };
+  },
+);
 
 export async function isAdminAuthenticated() {
   return Boolean(await getStaffSession());

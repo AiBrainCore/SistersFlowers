@@ -183,23 +183,35 @@ export async function loadDashboardStats(input: {
       ? orderWhereForCityScope(input.staffScope)
       : orderWhereForCityScope(input.city);
 
-  const orders = await prisma.order.findMany({
-    where: {
-      ...cityWhere,
-      createdAt: { gte: input.from, lte: input.to },
-    },
-    select: {
-      id: true,
-      status: true,
-      deliveryTotal: true,
-      createdAt: true,
-      zone: true,
-      items: { select: { qty: true } },
-      branch: { select: { city: { select: { slug: true } } } },
-    },
-    orderBy: { createdAt: "asc" },
-    take: 5000,
-  });
+  const rangeWhere = {
+    ...cityWhere,
+    createdAt: { gte: input.from, lte: input.to },
+  };
+
+  const [orders, itemSum] = await Promise.all([
+    prisma.order.findMany({
+      where: rangeWhere,
+      select: {
+        id: true,
+        status: true,
+        deliveryTotal: true,
+        createdAt: true,
+        zone: true,
+        branch: { select: { city: { select: { slug: true } } } },
+      },
+      orderBy: { createdAt: "asc" },
+      take: 5000,
+    }),
+    prisma.orderItem.aggregate({
+      where: {
+        order: {
+          ...rangeWhere,
+          status: { not: "cancelled" },
+        },
+      },
+      _sum: { qty: true },
+    }),
+  ]);
 
   const keys = enumerateKeys(input.fromYmd, input.toYmd, input.range);
   const map = new Map<string, DashBucket>();
@@ -217,7 +229,6 @@ export async function loadDashboardStats(input: {
 
   let orderCount = 0;
   let revenue = 0;
-  let itemQty = 0;
   let cancelledCount = 0;
   let danangCount = 0;
   let dalatCount = 0;
@@ -227,10 +238,8 @@ export async function loadDashboardStats(input: {
       cancelledCount += 1;
       continue;
     }
-    const qty = order.items.reduce((sum, item) => sum + item.qty, 0);
     orderCount += 1;
     revenue += order.deliveryTotal;
-    itemQty += qty;
     const citySlug = orderCitySlug(order);
     if (citySlug === "dalat") dalatCount += 1;
     else if (citySlug === "danang") danangCount += 1;
@@ -240,9 +249,17 @@ export async function loadDashboardStats(input: {
     if (!bucket) continue;
     bucket.orders += 1;
     bucket.revenue += order.deliveryTotal;
-    bucket.items += qty;
     if (citySlug === "dalat") bucket.dalat += 1;
     else if (citySlug === "danang") bucket.danang += 1;
+  }
+
+  const itemQty = itemSum._sum.qty || 0;
+  // Spread item qty across buckets by order share (chart secondary series).
+  if (orderCount > 0 && itemQty > 0) {
+    for (const bucket of map.values()) {
+      if (!bucket.orders) continue;
+      bucket.items = Math.round((itemQty * bucket.orders) / orderCount);
+    }
   }
 
   return {

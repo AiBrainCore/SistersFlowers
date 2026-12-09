@@ -17,24 +17,78 @@ export async function listOpsAlerts(limit = 40): Promise<OpsAlert[]> {
   const dayMs = 1000 * 60 * 60 * 24;
   const alerts: OpsAlert[] = [];
 
-  const paidUnacked = await prisma.order.findMany({
-    where: {
-      paymentStatus: "paid",
-      acknowledgedAt: null,
-      status: { notIn: ["cancelled", "completed", "delivered"] },
-    },
-    orderBy: { createdAt: "asc" },
-    take: limit,
-    select: {
-      id: true,
-      reference: true,
-      createdAt: true,
-      deliveryDate: true,
-      fulfillment: true,
-      status: true,
-      deliveryBooking: { select: { status: true } },
-    },
-  });
+  const [paidUnacked, awaitingQuote, deliveryPending, pendingPayOld, failedMail] =
+    await Promise.all([
+      prisma.order.findMany({
+        where: {
+          paymentStatus: "paid",
+          acknowledgedAt: null,
+          status: { notIn: ["cancelled", "completed", "delivered"] },
+        },
+        orderBy: { createdAt: "asc" },
+        take: limit,
+        select: {
+          id: true,
+          reference: true,
+          createdAt: true,
+          deliveryDate: true,
+          fulfillment: true,
+          status: true,
+        },
+      }),
+      prisma.order.findMany({
+        where: { status: "awaiting_delivery_quote" },
+        orderBy: { createdAt: "asc" },
+        take: 20,
+        select: { id: true, reference: true, createdAt: true },
+      }),
+      prisma.order.findMany({
+        where: {
+          fulfillment: "delivery",
+          paymentStatus: "paid",
+          status: {
+            in: ["confirmed", "preparing", "ready_for_dispatch", "paid"],
+          },
+          OR: [
+            { deliveryBooking: null },
+            {
+              deliveryBooking: {
+                status: {
+                  in: ["awaiting_arrangement", "courier_requested"],
+                },
+              },
+            },
+          ],
+        },
+        take: 20,
+        select: {
+          id: true,
+          reference: true,
+          createdAt: true,
+          deliveryDate: true,
+        },
+      }),
+      prisma.order.findMany({
+        where: {
+          paymentStatus: "pending",
+          createdAt: { lt: new Date(now - dayMs) },
+          status: { notIn: ["cancelled"] },
+        },
+        take: 15,
+        select: { id: true, reference: true, createdAt: true },
+      }),
+      prisma.notificationOutbox.findMany({
+        where: { status: "failed" },
+        orderBy: { updatedAt: "desc" },
+        take: 10,
+        select: {
+          id: true,
+          dedupeKey: true,
+          template: true,
+          createdAt: true,
+        },
+      }),
+    ]);
 
   for (const o of paidUnacked) {
     alerts.push({
@@ -49,12 +103,6 @@ export async function listOpsAlerts(limit = 40): Promise<OpsAlert[]> {
     });
   }
 
-  const awaitingQuote = await prisma.order.findMany({
-    where: { status: "awaiting_delivery_quote" },
-    orderBy: { createdAt: "asc" },
-    take: 20,
-    select: { id: true, reference: true, createdAt: true },
-  });
   for (const o of awaitingQuote) {
     alerts.push({
       id: `quote:${o.id}`,
@@ -68,32 +116,9 @@ export async function listOpsAlerts(limit = 40): Promise<OpsAlert[]> {
     });
   }
 
-  const deliveryPending = await prisma.order.findMany({
-    where: {
-      fulfillment: "delivery",
-      paymentStatus: "paid",
-      status: { in: ["confirmed", "preparing", "ready_for_dispatch", "paid"] },
-      OR: [
-        { deliveryBooking: null },
-        {
-          deliveryBooking: {
-            status: { in: ["awaiting_arrangement", "courier_requested"] },
-          },
-        },
-      ],
-    },
-    take: 20,
-    select: {
-      id: true,
-      reference: true,
-      createdAt: true,
-      deliveryDate: true,
-    },
-  });
+  const todayYmd = new Date().toISOString().slice(0, 10);
   for (const o of deliveryPending) {
-    const sameDay =
-      o.deliveryDate &&
-      o.deliveryDate === new Date().toISOString().slice(0, 10);
+    const sameDay = o.deliveryDate && o.deliveryDate === todayYmd;
     alerts.push({
       id: `delivery:${o.id}`,
       severity: sameDay ? "high" : "medium",
@@ -110,15 +135,6 @@ export async function listOpsAlerts(limit = 40): Promise<OpsAlert[]> {
     });
   }
 
-  const pendingPayOld = await prisma.order.findMany({
-    where: {
-      paymentStatus: "pending",
-      createdAt: { lt: new Date(now - dayMs) },
-      status: { notIn: ["cancelled"] },
-    },
-    take: 15,
-    select: { id: true, reference: true, createdAt: true },
-  });
   for (const o of pendingPayOld) {
     alerts.push({
       id: `pending:${o.id}`,
@@ -132,11 +148,6 @@ export async function listOpsAlerts(limit = 40): Promise<OpsAlert[]> {
     });
   }
 
-  const failedMail = await prisma.notificationOutbox.findMany({
-    where: { status: "failed" },
-    orderBy: { updatedAt: "desc" },
-    take: 10,
-  });
   for (const n of failedMail) {
     alerts.push({
       id: `mail:${n.id}`,
