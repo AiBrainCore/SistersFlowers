@@ -474,31 +474,55 @@ body {
 .christmas-trees-banner {
   border-bottom: 1px solid rgba(194, 71, 18, 0.16);
   background: linear-gradient(
-    90deg,
-    rgba(194, 71, 18, 0.08) 0%,
-    rgba(255, 244, 235, 0.95) 42%,
-    #fff4eb 100%
+    105deg,
+    rgba(194, 71, 18, 0.1) 0%,
+    rgba(255, 244, 235, 0.98) 38%,
+    #fff4eb 50%,
+    rgba(255, 244, 235, 0.98) 62%,
+    rgba(194, 71, 18, 0.08) 100%
   );
 }
 
 .christmas-trees-banner-inner {
   position: relative;
-  display: flex;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-areas:
+    "media start"
+    "media end";
+  column-gap: 12px;
+  row-gap: 6px;
   align-items: center;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 10px 16px;
+  padding: 12px 40px 12px 16px;
+}
+
+.christmas-trees-banner-side--start {
+  grid-area: start;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.christmas-trees-banner-side--end {
+  grid-area: end;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  min-width: 0;
 }
 
 .christmas-trees-banner-media {
+  grid-area: media;
   flex: 0 0 auto;
   display: block;
-  width: 88px;
-  height: 110px;
-  border-radius: 12px;
+  width: 96px;
+  height: 120px;
+  border-radius: 14px;
   overflow: hidden;
   background: rgba(26, 23, 20, 0.06);
+  box-shadow: 0 8px 20px rgba(31, 42, 36, 0.08);
 }
 
 .christmas-trees-banner-img {
@@ -506,13 +530,6 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-.christmas-trees-banner-copy {
-  min-width: 0;
-  flex: 1 1 auto;
-  display: grid;
-  gap: 2px;
 }
 
 .christmas-trees-banner-kicker {
@@ -540,11 +557,11 @@ body {
 }
 
 .christmas-trees-banner-cta {
-  margin-top: 6px;
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
-  padding: 0 14px;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 16px;
   border-radius: 999px;
   background: #c24712;
   color: #fffdf8;
@@ -564,8 +581,8 @@ body {
   position: absolute;
   top: 6px;
   right: 8px;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -581,15 +598,17 @@ body {
   outline: none;
 }
 
+/* Tablet+: larger photo, still compact row */
 @media (min-width: 640px) {
   .christmas-trees-banner-inner {
-    gap: 16px;
-    padding: 12px 20px;
+    grid-template-columns: 132px minmax(0, 1fr);
+    column-gap: 18px;
+    padding: 14px 48px 14px 20px;
   }
 
   .christmas-trees-banner-media {
-    width: 120px;
-    height: 140px;
+    width: 132px;
+    height: 160px;
   }
 
   .christmas-trees-banner-title {
@@ -598,5 +617,72 @@ body {
 
   .christmas-trees-banner-body {
     font-size: 14px;
+  }
+}
+
+/* Desktop: centered triptych — copy | large photo | copy+CTA */
+@media (min-width: 900px) {
+  .christmas-trees-banner-inner {
+    grid-template-columns: minmax(0, 1fr) 200px minmax(0, 1fr);
+    grid-template-areas: "start media end";
+    align-items: center;
+    column-gap: 28px;
+    row-gap: 0;
+    max-width: 58rem;
+    padding: 18px 52px;
+  }
+
+  .christmas-trees-banner-side--start {
+    justify-items: end;
+    text-align: right;
+  }
+
+  .christmas-trees-banner-side--end {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .christmas-trees-banner-media {
+    width: 200px;
+    height: 240px;
+    border-radius: 18px;
+    justify-self: center;
+  }
+
+  .christmas-trees-banner-kicker {
+    font-size: 11px;
+  }
+
+  .christmas-trees-banner-title {
+    font-size: 22px;
+    max-width: 14ch;
+  }
+
+  .christmas-trees-banner-body {
+    font-size: 15px;
+    max-width: 28ch;
+  }
+
+  .christmas-trees-banner-cta {
+    min-height: 40px;
+    padding: 0 18px;
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .christmas-trees-banner-inner {
+    grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr);
+    column-gap: 36px;
+    max-width: 64rem;
+  }
+
+  .christmas-trees-banner-media {
+    width: 220px;
+    height: 264px;
+  }
+
+  .christmas-trees-banner-title {
+    font-size: 24px;
   }
 }

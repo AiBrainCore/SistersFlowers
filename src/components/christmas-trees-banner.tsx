@@ -42,26 +42,31 @@ export function ChristmasTreesBanner({
   return (
     <aside className="christmas-trees-banner" aria-label={copy.title}>
       <div className="christmas-trees-banner-inner">
+        <div className="christmas-trees-banner-side christmas-trees-banner-side--start">
+          <p className="christmas-trees-banner-kicker">{copy.kicker}</p>
+          <p className="christmas-trees-banner-title">{copy.title}</p>
+        </div>
+
         <Link href={href} className="christmas-trees-banner-media">
           <Image
             src="/catalog/christmas-trees/01.webp"
             alt=""
-            width={160}
-            height={200}
+            width={280}
+            height={340}
             className="christmas-trees-banner-img"
-            sizes="(min-width: 640px) 120px, 88px"
-            quality={65}
+            sizes="(min-width: 1024px) 200px, (min-width: 768px) 160px, 96px"
+            quality={70}
             loading="lazy"
           />
         </Link>
-        <div className="christmas-trees-banner-copy">
-          <p className="christmas-trees-banner-kicker">{copy.kicker}</p>
-          <p className="christmas-trees-banner-title">{copy.title}</p>
+
+        <div className="christmas-trees-banner-side christmas-trees-banner-side--end">
           <p className="christmas-trees-banner-body">{copy.body}</p>
           <Link href={href} className="christmas-trees-banner-cta">
             {copy.cta}
           </Link>
         </div>
+
         <button
           type="button"
           className="christmas-trees-banner-dismiss"
