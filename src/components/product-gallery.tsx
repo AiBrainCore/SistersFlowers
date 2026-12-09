@@ -38,7 +38,7 @@ export function ProductGallery({ images }: { images: ProductGalleryImage[] }) {
       </figure>
 
       {slides.length > 1 ? (
-        <ul className="mt-3 flex gap-2 overflow-x-auto pb-1">
+        <ul className="mt-3 flex gap-2.5 overflow-x-auto pb-1 sm:gap-3">
           {slides.slice(0, 4).map((img, index) => {
             const on = index === active;
             return (
@@ -48,7 +48,7 @@ export function ProductGallery({ images }: { images: ProductGalleryImage[] }) {
                   onClick={() => setActive(index)}
                   aria-label={img.alt}
                   aria-current={on ? "true" : undefined}
-                  className={`relative block h-14 w-12 overflow-hidden rounded-xl border bg-white transition ${
+                  className={`relative block h-16 w-14 overflow-hidden rounded-xl border bg-white transition sm:h-[4.5rem] sm:w-16 ${
                     on
                       ? "border-citrus ring-2 ring-citrus/35"
                       : "border-[#B58B65]/35 opacity-85 hover:opacity-100"
@@ -61,7 +61,7 @@ export function ProductGallery({ images }: { images: ProductGalleryImage[] }) {
                     fill
                     quality={55}
                     className="object-cover"
-                    sizes="48px"
+                    sizes="64px"
                   />
                 </button>
               </li>
