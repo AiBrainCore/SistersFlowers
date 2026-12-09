@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { getVapidStatus } from "@/lib/staff-push";
 import { sendStaffPushTest } from "@/lib/staff-push-admin";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST() {
@@ -19,5 +21,10 @@ export async function POST() {
                 result.error === "send_failed"
               ? 409
               : 500;
-  return NextResponse.json(result, { status });
+  return NextResponse.json(
+    result.ok || result.error !== "missing_vapid"
+      ? result
+      : { ...result, status: getVapidStatus() },
+    { status },
+  );
 }

@@ -1,6 +1,9 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import * as webpush from "web-push";
+import { existsSync, readFileSync } from "fs";
+import { join } from "path";
+import {
+  sendNotification,
+  setVapidDetails,
+} from "web-push";
 import { prisma } from "@/lib/db";
 import { siteUrl } from "@/lib/seo";
 import type { CityScope, StaffRole } from "@/lib/staff-roles";
@@ -43,51 +46,114 @@ function stripEnvValue(raw: string | undefined | null) {
 
 /**
  * Read env by dynamic key so `next build` cannot inline a stale empty
- * VAPID_* value. Keys added later via Mac apply + systemd EnvironmentFile
- * must still work without a rebuild.
+ * VAPID_* value. Also merge on-disk env files — systemd/npm often never
+ * forwards VAPID_* into the Next process even when Mac apply wrote them.
  */
 function runtimeEnv(name: string) {
   const bag = process.env as Record<string, string | undefined>;
   const fromProc = stripEnvValue(bag[name]);
   if (fromProc) return fromProc;
-  // VPS: keys often exist in .env on disk while the Node process (npm → next)
-  // never received them via systemd EnvironmentFile. Fall back to the file.
-  return stripEnvValue(readDotEnvMap()[name]);
+  const fromFile = stripEnvValue(readDotEnvMap()[name]);
+  if (fromFile) {
+    // Hydrate process.env so later callers / native addons see the same value.
+    bag[name] = fromFile;
+  }
+  return fromFile;
 }
 
 let dotEnvCache: { at: number; map: Record<string, string> } | null = null;
 
+function envFileCandidates() {
+  const cwd = process.cwd();
+  return [
+    "/var/www/sisters-flowers/secrets/vapid.env",
+    "/var/www/sisters-flowers/.env",
+    join(cwd, "secrets/vapid.env"),
+    join(cwd, ".env"),
+    process.env.ENV_FILE?.trim() || "",
+  ].filter(Boolean);
+}
+
+function parseEnvText(text: string) {
+  const map: Record<string, string> = {};
+  for (const raw of text.split(/\r?\n/)) {
+    let line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    if (line.startsWith("export ")) line = line.slice(7).trim();
+    const eq = line.indexOf("=");
+    if (eq <= 0) continue;
+    const key = line.slice(0, eq).trim();
+    map[key] = stripEnvValue(line.slice(eq + 1));
+  }
+  return map;
+}
+
 function readDotEnvMap(): Record<string, string> {
   const now = Date.now();
-  if (dotEnvCache && now - dotEnvCache.at < 15_000) return dotEnvCache.map;
-
-  const candidates = [
-    process.env.ENV_FILE?.trim(),
-    join(process.cwd(), ".env"),
-    "/var/www/sisters-flowers/.env",
-  ].filter((p): p is string => Boolean(p));
+  if (dotEnvCache && now - dotEnvCache.at < 10_000) return dotEnvCache.map;
 
   const map: Record<string, string> = {};
-  for (const path of candidates) {
-    if (!existsSync(path)) continue;
+  const tried: string[] = [];
+  for (const path of envFileCandidates()) {
+    if (!existsSync(path)) {
+      tried.push(`${path}:missing`);
+      continue;
+    }
     try {
-      const text = readFileSync(path, "utf8");
-      for (const raw of text.split(/\r?\n/)) {
-        const line = raw.trim();
-        if (!line || line.startsWith("#")) continue;
-        const eq = line.indexOf("=");
-        if (eq <= 0) continue;
-        const key = line.slice(0, eq).trim();
-        map[key] = stripEnvValue(line.slice(eq + 1));
+      const parsed = parseEnvText(readFileSync(path, "utf8"));
+      // Merge: later files fill blanks; dedicated vapid.env listed first so it wins.
+      for (const [key, value] of Object.entries(parsed)) {
+        if (!value) continue;
+        if (!map[key]) map[key] = value;
       }
-      break;
+      tried.push(
+        `${path}:ok(pub=${Boolean(parsed.VAPID_PUBLIC_KEY)},priv=${Boolean(parsed.VAPID_PRIVATE_KEY)})`,
+      );
     } catch (error) {
+      tried.push(`${path}:error`);
       console.warn("[staff-push] could not read env file", path, error);
     }
   }
 
+  if (!map.VAPID_PUBLIC_KEY || !map.VAPID_PRIVATE_KEY) {
+    console.warn(
+      "[staff-push] VAPID still missing after disk merge",
+      JSON.stringify({
+        cwd: process.cwd(),
+        tried,
+        procPub: Boolean(
+          stripEnvValue(
+            (process.env as Record<string, string | undefined>).VAPID_PUBLIC_KEY,
+          ),
+        ),
+        procPriv: Boolean(
+          stripEnvValue(
+            (process.env as Record<string, string | undefined>)
+              .VAPID_PRIVATE_KEY,
+          ),
+        ),
+      }),
+    );
+  }
+
   dotEnvCache = { at: now, map };
   return map;
+}
+
+/** Admin diagnostics — never returns key material. */
+export function getVapidStatus() {
+  const cfg = vapidConfig();
+  const fileMap = readDotEnvMap();
+  return {
+    configured: Boolean(cfg),
+    hasPublic: Boolean(cfg?.publicKey || fileMap.VAPID_PUBLIC_KEY),
+    hasPrivate: Boolean(cfg?.privateKey || fileMap.VAPID_PRIVATE_KEY),
+    cwd: process.cwd(),
+    candidates: envFileCandidates().map((path) => ({
+      path,
+      exists: existsSync(path),
+    })),
+  };
 }
 
 function vapidConfig() {
@@ -95,12 +161,7 @@ function vapidConfig() {
   const privateKey = runtimeEnv("VAPID_PRIVATE_KEY");
   const subject =
     runtimeEnv("VAPID_SUBJECT") || "mailto:info@sistersflowers.vn";
-  if (!publicKey || !privateKey) {
-    console.warn(
-      "[staff-push] VAPID missing — process env and .env fallback both empty",
-    );
-    return null;
-  }
+  if (!publicKey || !privateKey) return null;
   return { publicKey, privateKey, subject };
 }
 
@@ -112,7 +173,7 @@ function ensureWebPushConfigured() {
   const cfg = vapidConfig();
   if (!cfg) return null;
   try {
-    webpush.setVapidDetails(cfg.subject, cfg.publicKey, cfg.privateKey);
+    setVapidDetails(cfg.subject, cfg.publicKey, cfg.privateKey);
   } catch (error) {
     console.error("[staff-push] invalid VAPID details", error);
     return null;
@@ -278,7 +339,7 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
     targets.flatMap((staff) =>
       staff.pushSubscriptions.map(async (sub) => {
         try {
-          await webpush.sendNotification(
+          await sendNotification(
             {
               endpoint: sub.endpoint,
               keys: { p256dh: sub.p256dh, auth: sub.auth },

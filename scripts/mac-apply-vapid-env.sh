@@ -69,11 +69,15 @@ echo "== scp vapid env -> $VPS =="
 "${SCP_BASE[@]}" "$VAPID_ENV" "$VPS:/tmp/sf-vapid.env"
 "${SCP_BASE[@]}" "$ROOT/scripts/apply-vapid-env.mjs" "$VPS:$APP_DIR/scripts/apply-vapid-env.mjs"
 
-echo "== upsert .env + restart =="
+echo "== upsert .env + secrets/vapid.env + restart =="
 "${SSH_BASE[@]}" "$VPS" bash -s -- "$APP_DIR" <<'REMOTE'
 set -euo pipefail
 APP_DIR="$1"
 cd "$APP_DIR"
+mkdir -p "$APP_DIR/secrets"
+# Dedicated file the app reads first (survives messy .env / systemd quirks).
+cp /tmp/sf-vapid.env "$APP_DIR/secrets/vapid.env"
+chmod 600 "$APP_DIR/secrets/vapid.env"
 ENV_FILE="$APP_DIR/.env" VAPID_ENV_FILE=/tmp/sf-vapid.env \
   node scripts/apply-vapid-env.mjs
 rm -f /tmp/sf-vapid.env
@@ -82,18 +86,26 @@ sleep 2
 systemctl is-active sisters-flowers
 REMOTE
 
-echo "== verify VAPID lines on VPS .env =="
+echo "== verify VAPID lines on VPS =="
 "${SSH_BASE[@]}" "$VPS" bash -s -- "$APP_DIR" <<'REMOTE'
 set -euo pipefail
 APP_DIR="$1"
 cd "$APP_DIR"
+ok=1
 if grep -qE '^VAPID_PUBLIC_KEY=.+' .env && grep -qE '^VAPID_PRIVATE_KEY=.+' .env; then
-  echo "OK: VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY present in $APP_DIR/.env"
+  echo "OK: keys in $APP_DIR/.env"
 else
-  echo "FAIL: VAPID keys missing from $APP_DIR/.env"
-  exit 1
+  echo "FAIL: missing keys in $APP_DIR/.env"
+  ok=0
+fi
+if grep -qE '^VAPID_PUBLIC_KEY=.+' secrets/vapid.env && grep -qE '^VAPID_PRIVATE_KEY=.+' secrets/vapid.env; then
+  echo "OK: keys in $APP_DIR/secrets/vapid.env"
+else
+  echo "FAIL: missing keys in $APP_DIR/secrets/vapid.env"
+  ok=0
 fi
 systemctl is-active sisters-flowers
+[ "$ok" = "1" ]
 REMOTE
 
 echo "DONE. VAPID live on VPS."

@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { getStaffSession } from "@/lib/admin-auth";
-import { canEnableStaffPush, getVapidPublicKey } from "@/lib/staff-push";
+import {
+  canEnableStaffPush,
+  getVapidPublicKey,
+  getVapidStatus,
+} from "@/lib/staff-push";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
@@ -15,7 +20,12 @@ export async function GET() {
   const publicKey = getVapidPublicKey();
   if (!publicKey) {
     return NextResponse.json(
-      { publicKey: null, error: "missing_vapid" as const, configured: false },
+      {
+        publicKey: null,
+        error: "missing_vapid" as const,
+        configured: false,
+        status: getVapidStatus(),
+      },
       { status: 503 },
     );
   }
