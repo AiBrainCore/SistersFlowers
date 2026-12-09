@@ -18,6 +18,7 @@ import {
   seoPublicUrl,
 } from "@/lib/seo";
 import { hasAnySizePrice } from "@/lib/product-sizes";
+import { productGalleryImages } from "@/lib/product-gallery-images";
 import { ProductEngagementBar } from "@/components/product-engagement";
 import {
   averageFromSums,
@@ -156,13 +157,12 @@ export default async function ProductPage({
           <div className="w-full lg:sticky lg:top-24">
             <ProductGallery
               key={product.slug}
-              images={[
-                {
-                  src: product.image,
-                  fallback: product.imageFallback,
-                  alt: productAlt,
-                },
-              ]}
+              images={productGalleryImages({
+                productType: product.productType,
+                image: product.image,
+                imageFallback: product.imageFallback,
+                alt: productAlt,
+              })}
             />
           </div>
           <div className="glass flex w-full flex-col rounded-[1.5rem] p-5 sm:p-6">
