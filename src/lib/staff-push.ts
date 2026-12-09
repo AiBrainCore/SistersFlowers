@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { prisma } from "@/lib/db";
 import { siteUrl } from "@/lib/seo";
 import type { CityScope, StaffRole } from "@/lib/staff-roles";
