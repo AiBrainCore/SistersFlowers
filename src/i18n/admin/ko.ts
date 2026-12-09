@@ -91,7 +91,7 @@ export const ko = {
     missingKeys: "서버에 Web Push 키가 아직 설정되지 않았습니다.",
     test: "테스트 알림 보내기",
     testOk:
-      "이 휴대폰에만 테스트 발송(다른 직원에게는 안 감). 실제 새 주문은 팀 전체에 알림.",
+      "테스트: 직원 {staff}명 / 기기 {devices}대. 휴대폰에서 Enable 안 한 사람은 못 받습니다.",
     testNoDevice: "먼저 이 휴대폰에서 알림을 켠 뒤 테스트하세요.",
     testNoSubscribers: "구독된 기기가 없습니다 — 각 휴대폰에서 끄고 다시 켜세요.",
     testSendFailed:

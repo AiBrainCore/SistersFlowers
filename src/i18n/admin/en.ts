@@ -91,7 +91,7 @@ export const en = {
     missingKeys: "Push keys are not configured on the server yet.",
     test: "Send test alert",
     testOk:
-      "Test sent to this phone only (not other staff). Real new orders still alert the whole team.",
+      "Test sent to {staff} staff ({devices} device(s)). Anyone without Enable on their phone gets nothing.",
     testNoDevice: "Enable alerts on this phone first, then test.",
     testNoSubscribers: "No devices subscribed — turn alerts off/on on each phone.",
     testSendFailed:

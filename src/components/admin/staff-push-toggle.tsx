@@ -25,6 +25,10 @@ type PushApiResult = {
   ok: boolean;
   error?: string;
   sent?: number;
+  devices?: number;
+  staffReached?: number;
+  staffWithDevices?: number;
+  failed?: number;
 };
 
 function urlBase64ToUint8Array(base64String: string) {
@@ -239,18 +243,7 @@ export function StaffPushToggle({
     startTransition(() => {
       void (async () => {
         try {
-          // Ping only THIS phone — DB may still list old browsers/devices.
-          const reg = await navigator.serviceWorker.getRegistration("/");
-          const sub = await reg?.pushManager.getSubscription();
-          if (!sub?.endpoint) {
-            setEnabled(false);
-            setHint(labels.testNoDevice);
-            return;
-          }
-
-          const result = await postJson("/api/admin/push/test", {
-            endpoint: sub.endpoint,
-          });
+          const result = await postJson("/api/admin/push/test");
           if (!result.ok) {
             if (result.error === "missing_vapid") {
               setHint(labels.missingKeys);
@@ -270,7 +263,11 @@ export function StaffPushToggle({
             }
             return;
           }
-          setHint(labels.testOk);
+          setHint(
+            labels.testOk
+              .replace("{staff}", String(result.staffReached ?? 0))
+              .replace("{devices}", String(result.sent ?? 0)),
+          );
         } catch {
           setHint(labels.testError);
         }

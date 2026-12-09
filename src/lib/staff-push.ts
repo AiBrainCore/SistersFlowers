@@ -195,10 +195,8 @@ export type NewOrderPushInput = {
   total?: number | null;
   deliveryDate?: string | null;
   deliveryTime?: string | null;
-  /** When set, only this staff account’s devices are targeted (test alert). */
+  /** When set, only this staff account’s devices are targeted. */
   onlyStaffId?: string | null;
-  /** When set with onlyStaffId, ping only this browser’s endpoint (not every saved device). */
-  onlyEndpoint?: string | null;
 };
 
 export type PaymentPushInput = {
@@ -340,13 +338,15 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
       failed: 0,
       skipped: "missing_vapid" as const,
       devices: 0,
+      staffTargeted: 0,
+      staffWithDevices: 0,
+      staffReached: 0,
       lastStatusCode: 0,
     };
   }
 
   const citySlug = input.citySlug?.trim() || null;
   const onlyStaffId = input.onlyStaffId?.trim() || null;
-  const onlyEndpoint = input.onlyEndpoint?.trim() || null;
   const staffRows = await prisma.staffUser.findMany({
     where: onlyStaffId
       ? { id: onlyStaffId, active: true }
@@ -369,7 +369,6 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
       active: true,
       notifyLocale: true,
       pushSubscriptions: {
-        where: onlyEndpoint ? { endpoint: onlyEndpoint } : undefined,
         select: { id: true, endpoint: true, p256dh: true, auth: true },
       },
     },
@@ -397,6 +396,9 @@ export async function notifyStaffPaymentPush(input: PaymentPushInput) {
       failed: 0,
       skipped: "missing_vapid" as const,
       devices: 0,
+      staffTargeted: 0,
+      staffWithDevices: 0,
+      staffReached: 0,
       lastStatusCode: 0,
     };
   }
@@ -463,6 +465,10 @@ async function sendLocalizedPush(input: {
     tag: string;
   };
 }) {
+  const staffTargeted = input.targets.length;
+  const staffWithDevices = input.targets.filter(
+    (row) => row.pushSubscriptions.length > 0,
+  ).length;
   const devices = input.targets.reduce(
     (sum, row) => sum + row.pushSubscriptions.length,
     0,
@@ -480,6 +486,9 @@ async function sendLocalizedPush(input: {
       failed: 0,
       skipped: "no_subscribers" as const,
       devices: 0,
+      staffTargeted,
+      staffWithDevices: 0,
+      staffReached: 0,
       lastStatusCode: 0,
     };
   }
@@ -487,6 +496,7 @@ async function sendLocalizedPush(input: {
   let sent = 0;
   let failed = 0;
   const staleIds: string[] = [];
+  const reachedStaff = new Set<string>();
   let lastStatusCode = 0;
 
   await Promise.all(
@@ -513,6 +523,7 @@ async function sendLocalizedPush(input: {
             },
           );
           sent += 1;
+          reachedStaff.add(staff.id);
         } catch (error) {
           failed += 1;
           const statusCode =
@@ -545,6 +556,8 @@ async function sendLocalizedPush(input: {
     });
   }
 
+  const staffReached = reachedStaff.size;
+
   console.info(
     "[staff-push] notified",
     JSON.stringify({
@@ -553,13 +566,25 @@ async function sendLocalizedPush(input: {
       sent,
       failed,
       devices,
+      staffTargeted,
+      staffWithDevices,
+      staffReached,
       stale: staleIds.length,
       lastStatusCode,
       citySlug: input.citySlug,
     }),
   );
 
-  return { sent, failed, skipped: null, devices, lastStatusCode };
+  return {
+    sent,
+    failed,
+    skipped: null,
+    devices,
+    staffTargeted,
+    staffWithDevices,
+    staffReached,
+    lastStatusCode,
+  };
 }
 
 export async function upsertStaffPushSubscription(input: {

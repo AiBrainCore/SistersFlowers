@@ -10,7 +10,15 @@ import {
 } from "@/lib/staff-push";
 
 export type StaffPushAdminResult =
-  | { ok: true; sent?: number; devices?: number }
+  | {
+      ok: true;
+      sent?: number;
+      devices?: number;
+      staffReached?: number;
+      staffTargeted?: number;
+      staffWithDevices?: number;
+      failed?: number;
+    }
   | {
       ok: false;
       error:
@@ -24,6 +32,9 @@ export type StaffPushAdminResult =
         | "send_failed";
       sent?: number;
       devices?: number;
+      staffReached?: number;
+      staffTargeted?: number;
+      staffWithDevices?: number;
       failed?: number;
       lastStatusCode?: number;
     };
@@ -91,49 +102,39 @@ export async function removeStaffPushSubscription(input: {
   }
 }
 
-export async function sendStaffPushTest(input?: {
-  /** This browser’s PushSubscription.endpoint — test only this phone. */
-  endpoint?: string | null;
-}): Promise<StaffPushAdminResult> {
+/**
+ * Team test — same audience as a real new-order push for the clicker’s city.
+ * Requires the clicker to have Enable on this phone (sanity check).
+ */
+export async function sendStaffPushTest(): Promise<StaffPushAdminResult> {
   try {
     const staff = await getStaffSession();
     if (!staff) return { ok: false, error: "auth" };
     if (!canEnableStaffPush(staff.role)) return { ok: false, error: "role" };
     if (!getVapidPublicKey()) return { ok: false, error: "missing_vapid" };
 
-    const endpoint = String(input?.endpoint || "").trim() || null;
+    const mine = await prisma.staffPushSubscription.count({
+      where: { staffId: staff.id },
+    });
+    if (mine === 0) return { ok: false, error: "no_device" };
 
-    if (endpoint) {
-      const mine = await prisma.staffPushSubscription.findFirst({
-        where: { staffId: staff.id, endpoint },
-        select: { id: true },
-      });
-      if (!mine) return { ok: false, error: "no_device" };
-    } else {
-      const mine = await prisma.staffPushSubscription.count({
-        where: { staffId: staff.id },
-      });
-      if (mine === 0) return { ok: false, error: "no_device" };
-    }
+    const citySlug =
+      staff.cityScope === "dalat" || staff.cityScope === "danang"
+        ? staff.cityScope
+        : "dalat";
 
+    // No onlyStaffId — broadcast like a real order to everyone in scope.
     const result = await notifyStaffNewOrderPush({
       orderId: "test",
       reference: "TEST-PUSH",
       saleCode: "TEST-PUSH",
       customerName: staff.name || staff.email || "Staff test",
-      citySlug:
-        staff.cityScope === "dalat" || staff.cityScope === "danang"
-          ? staff.cityScope
-          : "dalat",
+      citySlug,
       source: "studio",
       fulfillment: "pickup",
       total: 1000,
       deliveryDate: new Date().toISOString().slice(0, 10),
       deliveryTime: "now",
-      onlyStaffId: staff.id,
-      // Prefer this phone only — old “sent to 3 devices” counted ghost endpoints
-      // on the same staff login (other phones/browsers), not 3 people.
-      onlyEndpoint: endpoint,
     });
 
     if (result.skipped === "missing_vapid") {
@@ -145,6 +146,9 @@ export async function sendStaffPushTest(input?: {
         error: "no_subscribers",
         sent: result.sent,
         devices: result.devices,
+        staffReached: result.staffReached,
+        staffTargeted: result.staffTargeted,
+        staffWithDevices: result.staffWithDevices,
       };
     }
     if (result.sent === 0) {
@@ -154,10 +158,21 @@ export async function sendStaffPushTest(input?: {
         sent: 0,
         devices: result.devices,
         failed: result.failed,
+        staffReached: result.staffReached,
+        staffTargeted: result.staffTargeted,
+        staffWithDevices: result.staffWithDevices,
         lastStatusCode: result.lastStatusCode,
       };
     }
-    return { ok: true, sent: result.sent, devices: result.devices };
+    return {
+      ok: true,
+      sent: result.sent,
+      devices: result.devices,
+      failed: result.failed,
+      staffReached: result.staffReached,
+      staffTargeted: result.staffTargeted,
+      staffWithDevices: result.staffWithDevices,
+    };
   } catch (error) {
     console.error("[staff-push] test failed", error);
     return { ok: false, error: "server" };
