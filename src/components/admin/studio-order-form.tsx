@@ -477,6 +477,15 @@ export function StudioOrderForm({
           </label>
         </div>
         <label className="admin-field">
+          <span>{t.studio.email}</span>
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder={t.studio.emailPlaceholder}
+          />
+        </label>
+        <label className="admin-field">
           <span>{t.studio.card}</span>
           <textarea
             name="cardMessage"

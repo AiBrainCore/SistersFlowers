@@ -210,9 +210,11 @@ export function AdminNav({
 
   const identity = (
     <div className="admin-nav-identity">
-      <p className="admin-nav-identity-name">{staffName}</p>
-      <p className="admin-nav-identity-meta">
-        {roleLabel(role, labels)} · {cityLabel(cityScope, labels)}
+      <p className="admin-nav-identity-line">
+        <span className="admin-nav-identity-name">{staffName}</span>
+        <span className="admin-nav-identity-meta">
+          {roleLabel(role, labels)} · {cityLabel(cityScope, labels)}
+        </span>
       </p>
     </div>
   );

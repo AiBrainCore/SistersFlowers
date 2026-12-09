@@ -5,6 +5,7 @@ import {
 } from "@/lib/admin-auth";
 import { getAdminT } from "@/lib/admin-locale";
 import { AdminLangSwitch } from "@/components/admin-lang-switch";
+import { PasswordField } from "@/components/admin/password-field";
 import { redirect } from "next/navigation";
 
 export default async function AdminLoginPage({
@@ -62,15 +63,12 @@ export default async function AdminLoginPage({
               autoFocus
             />
           </label>
-          <label className="admin-field">
-            <span>{t.login.password}</span>
-            <input
-              type="password"
-              name="password"
-              required
-              autoComplete="current-password"
-            />
-          </label>
+          <PasswordField
+            name="password"
+            label={t.login.password}
+            required
+            autoComplete="current-password"
+          />
           <button type="submit" className="admin-btn">
             {t.login.enter}
           </button>

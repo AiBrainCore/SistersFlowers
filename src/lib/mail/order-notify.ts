@@ -65,7 +65,7 @@ export async function notifyOrderEmails(
   return results;
 }
 
-/** Studio inbox: bank confirmed — start production. */
+/** Studio inbox: bank confirmed — start production (full or deposit). */
 export async function notifyStudioPaymentConfirmed(input: {
   orderId: string;
   reference: string;
@@ -76,9 +76,13 @@ export async function notifyStudioPaymentConfirmed(input: {
   fulfillment?: string | null;
   advancedTo?: string | null;
   locale?: string | null;
+  paymentStatus?: "deposit" | "paid" | string | null;
+  remain?: number | null;
+  total?: number | null;
 }) {
   const mail = buildStudioPaymentConfirmedEmail(input);
   const studioTo = studioInboxForCity(input.citySlug);
+  const kind = input.paymentStatus === "deposit" ? "deposit" : "paid";
   return sendMail({
     to: studioTo,
     from: "orders",
@@ -87,7 +91,7 @@ export async function notifyStudioPaymentConfirmed(input: {
     replyTo: MAILBOX.replyTo,
     citySlug: input.citySlug,
     transactional: true,
-    eventKey: `order:${input.orderId}:payment-confirmed:studio`,
+    eventKey: `order:${input.orderId}:payment-${kind}:studio`,
     relatedType: "order",
     relatedId: input.orderId,
   });
@@ -102,16 +106,8 @@ export async function notifyOrderStatusEmail(input: {
   email?: string | null;
   citySlug?: string | null;
 }) {
-  const customerFacing = [
-    "accepted",
-    "payment_accepted",
-    "ready",
-    "ready_pickup",
-    "ready_ship",
-    "dispatched",
-    "completed",
-    "cancelled",
-  ];
+  // Customer mail: Ready (pickup/ship) + cancelled only — skip paid/accepted noise.
+  const customerFacing = ["ready_pickup", "ready_ship", "cancelled"];
   if (!customerFacing.includes(input.status) || !input.email) return null;
 
   const { isLocale } = await import("@/i18n/config");

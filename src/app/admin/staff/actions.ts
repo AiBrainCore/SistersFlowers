@@ -33,6 +33,10 @@ export async function createStaffAction(formData: FormData) {
   const password = String(formData.get("password") || "");
   const roleRaw = String(formData.get("role") || "florist");
   const cityRaw = String(formData.get("cityScope") || "danang");
+  const notifyLocaleRaw = String(formData.get("notifyLocale") || "vi")
+    .trim()
+    .toLowerCase();
+  const notifyLocale = notifyLocaleRaw === "en" ? "en" : "vi";
   const role: StaffRole = isStaffRole(roleRaw) ? roleRaw : "florist";
   const cityScope: CityScope = isCityScope(cityRaw) ? cityRaw : "danang";
 
@@ -53,6 +57,7 @@ export async function createStaffAction(formData: FormData) {
       passwordHash: hashStaffPassword(password),
       role,
       cityScope,
+      notifyLocale,
       active: true,
     },
   });
@@ -66,6 +71,10 @@ export async function updateStaffAction(formData: FormData) {
   const name = String(formData.get("name") || "").trim();
   const roleRaw = String(formData.get("role") || "florist");
   const cityRaw = String(formData.get("cityScope") || "danang");
+  const notifyLocaleRaw = String(formData.get("notifyLocale") || "vi")
+    .trim()
+    .toLowerCase();
+  const notifyLocale = notifyLocaleRaw === "en" ? "en" : "vi";
   const active = formData.get("active") === "on";
   const password = String(formData.get("password") || "");
   const role: StaffRole = isStaffRole(roleRaw) ? roleRaw : "florist";
@@ -91,6 +100,7 @@ export async function updateStaffAction(formData: FormData) {
       name,
       role,
       cityScope,
+      notifyLocale,
       active,
       ...(password.length >= 8
         ? { passwordHash: hashStaffPassword(password) }

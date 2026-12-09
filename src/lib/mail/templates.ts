@@ -367,12 +367,16 @@ export function buildStudioPaymentConfirmedEmail(input: {
   fulfillment?: string | null;
   advancedTo?: string | null;
   locale?: string | null;
+  paymentStatus?: "deposit" | "paid" | string | null;
+  remain?: number | null;
+  total?: number | null;
 }) {
   const staffLocale = mailStaffLocaleForCustomer(input.locale);
   const c = studioPaymentCopy(staffLocale);
   const city = cityLabel(input.citySlug, staffLocale) || "—";
   const next =
     input.fulfillment === "pickup" ? c.nextPickup : c.nextDelivery;
+  const isDeposit = input.paymentStatus === "deposit";
   const rows: Array<[string, string]> = [
     [
       c.branchLabel,
@@ -382,20 +386,36 @@ export function buildStudioPaymentConfirmedEmail(input: {
     [c.customerLabel, escapeHtml(input.customerName)],
     [c.phoneLabel, escapeHtml(input.phone)],
     [c.amountLabel, escapeHtml(formatVnd(input.amount, staffLocale))],
+  ];
+  if (typeof input.total === "number") {
+    rows.push([c.totalLabel, escapeHtml(formatVnd(input.total, staffLocale))]);
+  }
+  if (isDeposit && typeof input.remain === "number") {
+    rows.push([
+      c.remainLabel,
+      escapeHtml(formatVnd(input.remain, staffLocale)),
+    ]);
+  }
+  rows.push(
     [c.fulfillmentLabel, escapeHtml(input.fulfillment || "—")],
     [c.statusLabel, escapeHtml(input.advancedTo || "—")],
-  ];
+  );
   const body = [
-    mailHeading(c.heading),
+    mailHeading(isDeposit ? c.depositHeading : c.heading),
     mailParagraph(escapeHtml(next)),
     mailDetailTable(rows),
     mailButton(studioOrderUrl(input.orderId), c.openOrder),
   ].join("\n");
   return {
-    subject: withCityTag(c.subject(input.reference), input.citySlug),
+    subject: withCityTag(
+      isDeposit ? c.depositSubject(input.reference) : c.subject(input.reference),
+      input.citySlug,
+    ),
     html: renderMailLayout({
       bodyHtml: body,
-      preheader: c.preheader(input.reference),
+      preheader: isDeposit
+        ? c.depositPreheader(input.reference)
+        : c.preheader(input.reference),
       citySlug: input.citySlug,
       locale: staffLocale,
       toEmail: MAILBOX.studioInbox,

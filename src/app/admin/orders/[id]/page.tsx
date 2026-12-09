@@ -343,34 +343,48 @@ export default async function AdminOrderDetailPage({
             <div className="admin-order-detail-actions">
               {isStudio ? (
                 <>
-                  {order.paymentStatus === "unpaid" ? (
-                    <form action={markStudioPaymentAction}>
-                      <input type="hidden" name="id" value={order.id} />
-                      <input
-                        type="hidden"
-                        name="returnTo"
-                        value={`/admin/orders/${order.id}`}
-                      />
-                      <input type="hidden" name="mode" value="deposit" />
-                      <button
-                        type="submit"
-                        className="admin-btn secondary admin-btn-sm"
-                      >
-                        {t.studio.markDeposit}
-                      </button>
-                    </form>
-                  ) : null}
                   {order.paymentStatus !== "paid" ? (
-                    <form action={markStudioPaymentAction}>
+                    <form
+                      action={markStudioPaymentAction}
+                      className="admin-order-pay-form"
+                    >
                       <input type="hidden" name="id" value={order.id} />
                       <input
                         type="hidden"
                         name="returnTo"
                         value={`/admin/orders/${order.id}`}
                       />
-                      <input type="hidden" name="mode" value="paid" />
+                      <label className="admin-field" style={{ margin: 0 }}>
+                        <span>{t.studio.amountReceived}</span>
+                        <input
+                          name="amount"
+                          type="number"
+                          required
+                          min={1000}
+                          step={1000}
+                          defaultValue={remain > 0 ? remain : order.deliveryTotal}
+                          inputMode="numeric"
+                        />
+                      </label>
+                      <p className="admin-order-pay-hint">
+                        {t.studio.payHint
+                          .replace(
+                            "{received}",
+                            formatVnd(
+                              order.paymentStatus === "deposit"
+                                ? order.depositAmount
+                                : 0,
+                              locale,
+                            ),
+                          )
+                          .replace(
+                            "{total}",
+                            formatVnd(order.deliveryTotal, locale),
+                          )
+                          .replace("{remain}", formatVnd(remain, locale))}
+                      </p>
                       <button type="submit" className="admin-btn admin-btn-sm">
-                        {t.studio.markPaid}
+                        {t.studio.recordPayment}
                       </button>
                     </form>
                   ) : null}

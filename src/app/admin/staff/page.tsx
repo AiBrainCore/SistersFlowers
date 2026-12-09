@@ -5,6 +5,7 @@ import {
   setStaffActiveAction,
   updateStaffAction,
 } from "@/app/admin/staff/actions";
+import { PasswordField } from "@/components/admin/password-field";
 import { StaffDeleteButton } from "@/components/admin/staff-delete-button";
 import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
@@ -85,10 +86,13 @@ export default async function AdminStaffPage({
             <span>{t.staff.email}</span>
             <input name="email" type="email" required autoComplete="off" />
           </label>
-          <label className="admin-field">
-            <span>{t.staff.password}</span>
-            <input name="password" type="password" minLength={8} required />
-          </label>
+          <PasswordField
+            name="password"
+            label={t.staff.password}
+            required
+            minLength={8}
+            autoComplete="new-password"
+          />
           <label className="admin-field">
             <span>{t.staff.role}</span>
             <select name="role" defaultValue="florist">
@@ -107,6 +111,13 @@ export default async function AdminStaffPage({
                   {t.staff.cities[c]}
                 </option>
               ))}
+            </select>
+          </label>
+          <label className="admin-field">
+            <span>{t.staff.notifyLocale}</span>
+            <select name="notifyLocale" defaultValue="vi">
+              <option value="vi">{t.staff.notifyLocales.vi}</option>
+              <option value="en">{t.staff.notifyLocales.en}</option>
             </select>
           </label>
           <button type="submit" className="admin-btn admin-staff-add-btn">
@@ -156,14 +167,24 @@ export default async function AdminStaffPage({
               </select>
             </label>
             <label className="admin-field">
-              <span>{t.staff.newPassword}</span>
-              <input
-                name="password"
-                type="password"
-                minLength={8}
-                placeholder={t.staff.newPasswordPlaceholder}
-              />
+              <span>{t.staff.notifyLocale}</span>
+              <select
+                name="notifyLocale"
+                defaultValue={
+                  editing.notifyLocale === "en" ? "en" : "vi"
+                }
+              >
+                <option value="vi">{t.staff.notifyLocales.vi}</option>
+                <option value="en">{t.staff.notifyLocales.en}</option>
+              </select>
             </label>
+            <PasswordField
+              name="password"
+              label={t.staff.newPassword}
+              minLength={8}
+              autoComplete="new-password"
+              placeholder={t.staff.newPasswordPlaceholder}
+            />
             <label className="admin-staff-active-check">
               <input
                 type="checkbox"

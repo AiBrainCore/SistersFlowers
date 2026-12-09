@@ -903,6 +903,9 @@ export async function createStudioOrderAction(formData: FormData) {
   const deliveryTime = String(formData.get("deliveryTime") || "").trim();
   const cardMessage = String(formData.get("cardMessage") || "").trim();
   const notes = String(formData.get("notes") || "").trim();
+  const emailRaw = String(formData.get("email") || "").trim().toLowerCase();
+  const email =
+    emailRaw && emailRaw.includes("@") ? emailRaw : null;
   const paymentStatusRaw = String(formData.get("paymentStatus") || "unpaid");
   const paymentStatus = ["unpaid", "deposit", "paid", "cod"].includes(
     paymentStatusRaw,
@@ -976,6 +979,7 @@ export async function createStudioOrderAction(formData: FormData) {
   const customerId = await upsertBuyerCustomer({
     name: customerName,
     phone: phone || null,
+    email,
     address: orderAddress,
     preferredLocale: "vi",
   });
@@ -991,6 +995,7 @@ export async function createStudioOrderAction(formData: FormData) {
         locale: "vi",
         customerName,
         phone: phone || "—",
+        email: email || undefined,
         customerId: customerId || undefined,
         zone,
         deliveryFee: fee || null,
@@ -1162,6 +1167,39 @@ export async function createStudioOrderAction(formData: FormData) {
     console.error("[studio-order] staff push failed", error);
   }
 
+  try {
+    const { notifyOrderEmails } = await import("@/lib/mail/order-notify");
+    await notifyOrderEmails({
+      locale: "vi",
+      reference: order.saleCode || order.reference,
+      orderId: order.id,
+      customerName: order.customerName,
+      phone: order.phone,
+      email: order.email,
+      address: order.address,
+      zone: order.zone,
+      citySlug: branch.city.slug,
+      deliveryDate: order.deliveryDate,
+      deliveryTime: order.deliveryTime,
+      notes: order.notes,
+      fulfillment: order.fulfillment,
+      paymentMethod: paymentStatus,
+      recipientName: order.recipientName,
+      recipientPhone: order.recipientPhone,
+      cardMessage: order.cardMessage,
+      subtotal: order.subtotal,
+      deliveryFee: order.deliveryFee,
+      deliveryTotal: order.deliveryTotal,
+      items: lines.map((line) => ({
+        name: line.name,
+        qty: line.qty,
+        price: line.price,
+      })),
+    });
+  } catch (error) {
+    console.error("[studio-order] notify emails failed", error);
+  }
+
   await writeStaffAudit({
     staff,
     action: "order.create",
@@ -1268,6 +1306,30 @@ export async function advanceStudioOrderAction(formData: FormData) {
     meta: { from: current, to: next, source: "studio" },
   });
 
+  if (order.email && (next === "ready" || next === "cancelled")) {
+    try {
+      const { notifyOrderStatusEmail } = await import(
+        "@/lib/mail/order-notify"
+      );
+      await notifyOrderStatusEmail({
+        orderId: order.id,
+        reference: order.saleCode || order.reference,
+        locale: order.locale === "en" ? "en" : "vi",
+        status:
+          next === "cancelled"
+            ? "cancelled"
+            : order.fulfillment === "pickup"
+              ? "ready_pickup"
+              : "ready_ship",
+        customerName: order.customerName,
+        email: order.email,
+        citySlug: order.branch?.city.slug || null,
+      });
+    } catch (error) {
+      console.error("[studio-order] status email failed", error);
+    }
+  }
+
   revalidatePath("/admin/orders");
   redirect(studioOrdersReturnPath(formData));
 }
@@ -1275,7 +1337,6 @@ export async function advanceStudioOrderAction(formData: FormData) {
 export async function markStudioPaymentAction(formData: FormData) {
   const staff = await requireAdmin("florist");
   const id = String(formData.get("id") || "");
-  const mode = String(formData.get("mode") || "paid");
   const amount = Math.max(0, Math.round(Number(formData.get("amount") || 0) || 0));
   const returnTo = String(formData.get("returnTo") || "").trim();
 
@@ -1291,12 +1352,24 @@ export async function markStudioPaymentAction(formData: FormData) {
   ) {
     redirect("/admin/orders");
   }
+  if (order.paymentStatus === "paid") {
+    redirect(`/admin/orders/${id}?saved=1`);
+  }
 
-  const paymentStatus = mode === "deposit" ? "deposit" : "paid";
-  const depositAmount =
-    paymentStatus === "deposit"
-      ? amount || order.depositAmount || Math.round(order.deliveryTotal / 2)
-      : order.depositAmount;
+  const studio = await import("@/lib/studio-orders");
+  const previousDeposit =
+    order.paymentStatus === "deposit" ? order.depositAmount : 0;
+  const resolved = studio.resolveStudioPayment({
+    deliveryTotal: order.deliveryTotal,
+    amountReceivedNow: amount,
+    previousDeposit,
+  });
+  if (!resolved.ok) {
+    redirect(`/admin/orders/${id}?payError=1`);
+  }
+
+  const paymentStatus = resolved.paymentStatus;
+  const depositAmount = resolved.depositAmount;
 
   await prisma.$transaction([
     prisma.order.update({
@@ -1304,6 +1377,8 @@ export async function markStudioPaymentAction(formData: FormData) {
       data: {
         paymentStatus,
         depositAmount: paymentStatus === "deposit" ? depositAmount : order.depositAmount,
+        // Deposit or paid → production queue (Waiting)
+        acknowledgedAt: order.acknowledgedAt || new Date(),
         version: { increment: 1 },
       },
     }),
@@ -1312,10 +1387,12 @@ export async function markStudioPaymentAction(formData: FormData) {
         orderId: id,
         kind: paymentStatus === "deposit" ? "deposit" : "full",
         method: "other",
-        amount:
-          paymentStatus === "deposit" ? depositAmount : order.deliveryTotal,
+        amount: resolved.thisPayment || amount,
         seenAt: new Date(),
-        note: "Marked by admin",
+        note:
+          paymentStatus === "deposit"
+            ? `Deposit received ${resolved.thisPayment}; remain ${resolved.remain}`
+            : "Marked paid by admin",
       },
     }),
     prisma.orderStatusHistory.create({
@@ -1323,7 +1400,7 @@ export async function markStudioPaymentAction(formData: FormData) {
         orderId: id,
         fromStatus: order.status,
         toStatus: order.status,
-        note: `payment:${paymentStatus}`,
+        note: `payment:${paymentStatus}:received=${resolved.thisPayment}:remain=${resolved.remain}`,
         actor: staffActor(staff),
       },
     }),
@@ -1334,9 +1411,54 @@ export async function markStudioPaymentAction(formData: FormData) {
     action: "order.payment",
     entityType: "order",
     entityId: id,
-    summary: `Marked payment ${paymentStatus}`,
-    meta: { paymentStatus, depositAmount },
+    summary: `Marked payment ${paymentStatus} (+${resolved.thisPayment}, remain ${resolved.remain})`,
+    meta: {
+      paymentStatus,
+      depositAmount,
+      received: resolved.thisPayment,
+      remain: resolved.remain,
+    },
   });
+
+  try {
+    const citySlug = order.branch?.city.slug || null;
+    const {
+      notifyStudioPaymentConfirmed,
+    } = await import("@/lib/mail/order-notify");
+    const {
+      notifyStaffPaymentPush,
+    } = await import("@/lib/staff-push");
+    await notifyStudioPaymentConfirmed({
+      orderId: order.id,
+      reference: order.saleCode || order.reference,
+      customerName: order.customerName,
+      phone: order.phone,
+      amount: resolved.thisPayment || amount,
+      citySlug,
+      fulfillment: order.fulfillment,
+      advancedTo:
+        paymentStatus === "paid"
+          ? "paid"
+          : `deposit remain ${resolved.remain}`,
+      locale: "vi",
+      paymentStatus,
+      remain: resolved.remain,
+      total: order.deliveryTotal,
+    });
+    await notifyStaffPaymentPush({
+      orderId: order.id,
+      reference: order.reference,
+      saleCode: order.saleCode,
+      customerName: order.customerName,
+      citySlug,
+      paymentStatus,
+      amount: resolved.thisPayment || amount,
+      total: order.deliveryTotal,
+      remain: resolved.remain,
+    });
+  } catch (error) {
+    console.error("[studio-order] payment notify failed", error);
+  }
 
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);
@@ -1411,6 +1533,30 @@ export async function setStudioOrderStatusAction(formData: FormData) {
       summary: `Status ${order.status} → ${status}`,
       meta: { from: order.status, to: status, source: "studio" },
     });
+
+    if (order.email && (status === "ready" || status === "cancelled")) {
+      try {
+        const { notifyOrderStatusEmail } = await import(
+          "@/lib/mail/order-notify"
+        );
+        await notifyOrderStatusEmail({
+          orderId: order.id,
+          reference: order.saleCode || order.reference,
+          locale: order.locale === "en" ? "en" : "vi",
+          status:
+            status === "cancelled"
+              ? "cancelled"
+              : order.fulfillment === "pickup"
+                ? "ready_pickup"
+                : "ready_ship",
+          customerName: order.customerName,
+          email: order.email,
+          citySlug: order.branch?.city.slug || null,
+        });
+      } catch (error) {
+        console.error("[studio-order] status email failed", error);
+      }
+    }
   }
 
   revalidatePath("/admin/orders");

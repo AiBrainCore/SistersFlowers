@@ -10,6 +10,7 @@ import {
   registerWithEmailAction,
   startGoogleOAuthAction,
 } from "@/app/actions/auth";
+import { PasswordField } from "@/components/password-field";
 
 export function AccountAuthForm({
   locale,
@@ -125,21 +126,18 @@ export function AccountAuthForm({
                   className="min-h-12 w-full rounded-2xl border border-forest/12 bg-cream/40 px-4 text-forest outline-none transition focus:border-citrus/50 focus:bg-white"
                 />
               </label>
-              <label className="block text-sm">
-                <span className="mb-1.5 block text-[11px] tracking-[0.14em] text-moss uppercase">
-                  {t.password}
-                </span>
-                <input
-                  name="password"
-                  type="password"
-                  required
-                  minLength={8}
-                  autoComplete={
-                    mode === "login" ? "current-password" : "new-password"
-                  }
-                  className="min-h-12 w-full rounded-2xl border border-forest/12 bg-cream/40 px-4 text-forest outline-none transition focus:border-citrus/50 focus:bg-white"
-                />
-              </label>
+              <PasswordField
+                name="password"
+                label={t.password}
+                required
+                minLength={8}
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                className="block text-sm"
+                labelClassName="mb-1.5 block text-[11px] tracking-[0.14em] text-moss uppercase"
+                inputClassName="min-h-12 w-full rounded-2xl border border-forest/12 bg-cream/40 px-4 pr-12 text-forest outline-none transition focus:border-citrus/50 focus:bg-white"
+              />
               {error ? (
                 <p className="text-sm text-citrus" role="alert">
                   {error}

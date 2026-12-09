@@ -2328,9 +2328,17 @@
 }
 
 .admin-nav-identity {
-  display: grid;
-  gap: 2px;
   min-width: 0;
+}
+
+.admin-nav-identity-line {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.55rem;
+  min-width: 0;
+  line-height: 1.35;
 }
 
 .admin-nav-identity-name {
@@ -2338,10 +2346,10 @@
   font-size: 13px;
   font-weight: 600;
   color: #fffdf8;
-  line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  max-width: 100%;
 }
 
 .admin-nav-identity-meta {
@@ -2350,7 +2358,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: rgba(255, 253, 248, 0.72);
-  line-height: 1.35;
+  white-space: nowrap;
 }
 
 .admin-banner-ok {
@@ -2608,12 +2616,25 @@
 
 .admin-push-actions {
   display: grid;
-  gap: 0.35rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
 }
 
 .admin-push-btn {
   width: 100%;
   justify-content: center;
+  color: #fffdf8 !important;
+  border-color: rgba(255, 253, 248, 0.5) !important;
+}
+
+.admin-push-btn.secondary,
+.admin-btn.secondary.admin-push-btn {
+  color: #fffdf8 !important;
+  background: transparent !important;
+}
+
+.admin-push > .admin-push-btn {
+  width: 100%;
 }
 
 .admin-push-hint {
@@ -2621,6 +2642,53 @@
   font-size: 0.72rem;
   line-height: 1.35;
   color: rgba(255, 244, 235, 0.78);
+}
+
+.admin-password-wrap {
+  position: relative;
+  display: block;
+}
+
+.admin-password-wrap input {
+  width: 100%;
+  padding-right: 2.75rem;
+}
+
+.admin-password-toggle {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #5c574f;
+  cursor: pointer;
+}
+
+.admin-password-toggle:hover,
+.admin-password-toggle:focus-visible {
+  color: #c24712;
+  outline: none;
+}
+
+.admin-order-pay-form {
+  display: grid;
+  gap: 0.55rem;
+  min-width: min(100%, 220px);
+}
+
+.admin-order-pay-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0.75;
 }
 
 .admin-nav-foot {
