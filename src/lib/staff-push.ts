@@ -39,12 +39,21 @@ function stripEnvValue(raw: string | undefined | null) {
   return value;
 }
 
+/**
+ * Read env by dynamic key so `next build` cannot inline a stale empty
+ * VAPID_* value. Keys added later via Mac apply + systemd EnvironmentFile
+ * must still work without a rebuild.
+ */
+function runtimeEnv(name: string) {
+  const bag = process.env as Record<string, string | undefined>;
+  return stripEnvValue(bag[name]);
+}
+
 function vapidConfig() {
-  const publicKey = stripEnvValue(process.env.VAPID_PUBLIC_KEY);
-  const privateKey = stripEnvValue(process.env.VAPID_PRIVATE_KEY);
+  const publicKey = runtimeEnv("VAPID_PUBLIC_KEY");
+  const privateKey = runtimeEnv("VAPID_PRIVATE_KEY");
   const subject =
-    stripEnvValue(process.env.VAPID_SUBJECT) ||
-    "mailto:info@sistersflowers.vn";
+    runtimeEnv("VAPID_SUBJECT") || "mailto:info@sistersflowers.vn";
   if (!publicKey || !privateKey) return null;
   return { publicKey, privateKey, subject };
 }

@@ -99,7 +99,14 @@ export function StaffPushToggle({
       }
 
       const keyRes = await fetch("/api/admin/push/vapid", { cache: "no-store" });
-      const keyJson = (await keyRes.json()) as { publicKey?: string | null };
+      const keyJson = (await keyRes.json()) as {
+        publicKey?: string | null;
+        error?: string | null;
+      };
+      if (keyRes.status === 401 || keyJson.error === "auth") {
+        setHint(labels.sessionExpired);
+        return;
+      }
       if (!keyJson.publicKey) {
         setHint(labels.missingKeys);
         return;

@@ -120,6 +120,13 @@ trap 'rm -f "$LOCK_PID_FILE"' EXIT
     node scripts/ensure-auth-env.mjs
   fi
 
+  if [ -f .env ] && grep -qE '^VAPID_PUBLIC_KEY=.+' .env && grep -qE '^VAPID_PRIVATE_KEY=.+' .env; then
+    echo "VAPID keys present in .env (staff push)"
+  else
+    echo "WARN: VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY missing in .env — staff phone alerts will show “not configured”."
+    echo "      From Mac: bash scripts/mac-apply-vapid-env.sh"
+  fi
+
   # Seed + prerender need more than one pooled connection.
   if [ -f .env ] && grep -q 'connection_limit=1' .env; then
     sed -i 's/connection_limit=1/connection_limit=5/g' .env

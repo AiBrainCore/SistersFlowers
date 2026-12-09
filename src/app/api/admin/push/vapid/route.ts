@@ -7,7 +7,21 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const staff = await getStaffSession();
   if (!staff || !canEnableStaffPush(staff.role)) {
-    return NextResponse.json({ publicKey: null }, { status: 401 });
+    return NextResponse.json(
+      { publicKey: null, error: "auth" as const },
+      { status: 401 },
+    );
   }
-  return NextResponse.json({ publicKey: getVapidPublicKey() });
+  const publicKey = getVapidPublicKey();
+  if (!publicKey) {
+    return NextResponse.json(
+      { publicKey: null, error: "missing_vapid" as const, configured: false },
+      { status: 503 },
+    );
+  }
+  return NextResponse.json({
+    publicKey,
+    configured: true,
+    error: null,
+  });
 }
