@@ -1,10 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { AdminShell } from "@/app/admin/_shell";
-import {
-  deleteCustomerAction,
-  syncGuestCustomersAction,
-} from "@/app/admin/actions";
+import { deleteCustomerAction } from "@/app/admin/actions";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
 import { supabaseConfigured } from "@/lib/supabase/env";
@@ -36,8 +33,6 @@ export default async function AdminCustomersPage({
   searchParams?: Promise<{
     q?: string;
     deleted?: string;
-    synced?: string;
-    scanned?: string;
     provider?: string;
   }>;
 }) {
@@ -48,15 +43,11 @@ export default async function AdminCustomersPage({
   const params = sp as {
     q?: string;
     deleted?: string;
-    synced?: string;
-    scanned?: string;
     provider?: string;
   };
   const q = (params.q || "").trim();
   const providerFilter = (params.provider || "all").trim() || "all";
   const deleted = params.deleted;
-  const synced = params.synced;
-  const scanned = params.scanned;
   const LIST_TAKE = 50;
 
   const staffRows = await prisma.staffUser.findMany({
@@ -107,7 +98,6 @@ export default async function AdminCustomersPage({
 
   const [
     filtered,
-    unlinkedOrders,
     countAll,
     countGuest,
     countEmail,
@@ -135,7 +125,6 @@ export default async function AdminCustomersPage({
         },
       },
     }),
-    prisma.order.count({ where: { customerId: null } }),
     prisma.customer.count({ where: baseWhere }),
     prisma.customer.count({
       where: notStaff
@@ -253,15 +242,6 @@ export default async function AdminCustomersPage({
           ) : null}
         </form>
 
-        {unlinkedOrders > 0 ? (
-          <form action={syncGuestCustomersAction}>
-            <input type="hidden" name="returnQ" value={q} />
-            <button type="submit" className="admin-btn admin-btn-sm">
-              {t.customers.syncGuests.replace("{n}", String(unlinkedOrders))}
-            </button>
-          </form>
-        ) : null}
-
         <span style={{ fontSize: 13, opacity: 0.7 }}>
           {t.customers.count
             .replace("{shown}", String(shown.length))
@@ -269,13 +249,6 @@ export default async function AdminCustomersPage({
         </span>
         {deleted ? (
           <span className="admin-products-saved">{t.customers.deleted}</span>
-        ) : null}
-        {synced != null ? (
-          <span className="admin-products-saved">
-            {t.customers.synced
-              .replace("{linked}", synced)
-              .replace("{scanned}", scanned || synced)}
-          </span>
         ) : null}
       </div>
 

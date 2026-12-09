@@ -207,8 +207,6 @@ export const zh = {
     emptyFilter: "没有符合此筛选的客户。",
     deleted: "客户已删除。历史订单仍保留在订单记录中。",
     clearSearch: "清除",
-    syncGuests: "导入 {n} 笔未关联订单",
-    synced: "已将 {scanned} 笔中的 {linked} 笔关联到客户联系人。",
   },
   products: {
     title: "商品",

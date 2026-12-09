@@ -207,8 +207,6 @@ export const vi = {
     emptyFilter: "Không khớp bộ lọc.",
     deleted: "Đã xóa khách. Đơn cũ vẫn ở Đơn hàng.",
     clearSearch: "Xóa lọc",
-    syncGuests: "Nhập {n} đơn chưa gắn",
-    synced: "Đã gắn {linked} / {scanned} đơn vào contact.",
   },
   products: {
     title: "Sản phẩm",

@@ -207,8 +207,6 @@ export const en = {
     emptyFilter: "No customers match this filter.",
     deleted: "Customer removed. Past orders stay in Orders history.",
     clearSearch: "Clear",
-    syncGuests: "Import {n} unlinked orders",
-    synced: "Linked {linked} of {scanned} orders to customer contacts.",
   },
   products: {
     title: "Products",

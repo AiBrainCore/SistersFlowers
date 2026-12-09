@@ -204,8 +204,6 @@ export const ko = {
     emptyFilter: "이 필터에 맞는 고객이 없습니다.",
     deleted: "고객이 삭제되었습니다. 이전 주문은 주문 이력에 남습니다.",
     clearSearch: "지우기",
-    syncGuests: "연결되지 않은 주문 {n}건 가져오기",
-    synced: "스캔한 {scanned}건 중 {linked}건을 고객 연락처에 연결했습니다.",
   },
   products: {
     title: "상품",

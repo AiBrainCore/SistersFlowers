@@ -123,37 +123,3 @@ export async function upsertBuyerCustomer(input: {
   return created.id;
 }
 
-/** Attach Customer rows to past orders that only stored name/phone on the order. */
-export async function backfillGuestCustomersFromOrders(limit = 200) {
-  const orders = await prisma.order.findMany({
-    where: { customerId: null },
-    orderBy: { createdAt: "desc" },
-    take: limit,
-    select: {
-      id: true,
-      customerName: true,
-      phone: true,
-      email: true,
-      address: true,
-      locale: true,
-    },
-  });
-
-  let linked = 0;
-  for (const order of orders) {
-    const customerId = await upsertBuyerCustomer({
-      name: order.customerName,
-      phone: order.phone === "—" ? null : order.phone,
-      email: order.email,
-      address: order.address,
-      preferredLocale: order.locale,
-    });
-    if (!customerId) continue;
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { customerId },
-    });
-    linked += 1;
-  }
-  return { scanned: orders.length, linked };
-}

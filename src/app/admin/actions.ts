@@ -596,22 +596,6 @@ export async function deleteCustomerAction(formData: FormData) {
   redirect(`/admin/customers?${params.toString()}`);
 }
 
-/** Build Customer rows from past orders that had no account link. */
-export async function syncGuestCustomersAction(formData: FormData) {
-  await requireAdmin();
-  const { backfillGuestCustomersFromOrders } = await import(
-    "@/lib/customer-identity"
-  );
-  const result = await backfillGuestCustomersFromOrders(500);
-  const q = String(formData.get("returnQ") || "").trim();
-  const params = new URLSearchParams({
-    synced: String(result.linked),
-    scanned: String(result.scanned),
-  });
-  if (q) params.set("q", q);
-  redirect(`/admin/customers?${params.toString()}`);
-}
-
 export async function updateOrderStatusAction(formData: FormData) {
   const staff = await requireAdmin("florist");
   const id = String(formData.get("id") || "");
