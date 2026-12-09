@@ -56,9 +56,9 @@ export function ShopByOccasion({
         </p>
       </Reveal>
 
-      {/* Mobile: snap rail · Desktop: responsive occasion grid */}
+      {/* Mobile: snap rail · Desktop: 3×3 (9 occasions) with capped width so cards stay compact */}
       <div
-        className="mt-7 flex gap-3 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] snap-x snap-mandatory scroll-px-4 sm:mt-8 sm:gap-3.5 md:grid md:grid-cols-4 md:gap-3.5 md:overflow-visible md:pb-0 md:snap-none [&::-webkit-scrollbar]:hidden"
+        className="mt-7 flex gap-3 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] snap-x snap-mandatory scroll-px-4 sm:mt-8 sm:gap-3.5 md:mx-auto md:grid md:max-w-4xl md:grid-cols-3 md:gap-4 md:overflow-visible md:pb-0 md:snap-none lg:max-w-5xl lg:gap-5 [&::-webkit-scrollbar]:hidden"
         role="list"
       >
         {cards.map((card, index) => {
@@ -87,7 +87,7 @@ export function ShopByOccasion({
                         : `${name} flowers — Sisters Flowers`
                     }
                     fill
-                    sizes="(min-width: 768px) 18vw, 42vw"
+                    sizes="(min-width: 1024px) 280px, (min-width: 768px) 240px, 42vw"
                     quality={68}
                     loading="lazy"
                     className={`object-cover transition duration-700 ease-out ${
