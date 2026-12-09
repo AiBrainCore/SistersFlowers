@@ -91,17 +91,30 @@ export async function removeStaffPushSubscription(input: {
   }
 }
 
-export async function sendStaffPushTest(): Promise<StaffPushAdminResult> {
+export async function sendStaffPushTest(input?: {
+  /** This browser’s PushSubscription.endpoint — test only this phone. */
+  endpoint?: string | null;
+}): Promise<StaffPushAdminResult> {
   try {
     const staff = await getStaffSession();
     if (!staff) return { ok: false, error: "auth" };
     if (!canEnableStaffPush(staff.role)) return { ok: false, error: "role" };
     if (!getVapidPublicKey()) return { ok: false, error: "missing_vapid" };
 
-    const mine = await prisma.staffPushSubscription.count({
-      where: { staffId: staff.id },
-    });
-    if (mine === 0) return { ok: false, error: "no_device" };
+    const endpoint = String(input?.endpoint || "").trim() || null;
+
+    if (endpoint) {
+      const mine = await prisma.staffPushSubscription.findFirst({
+        where: { staffId: staff.id, endpoint },
+        select: { id: true },
+      });
+      if (!mine) return { ok: false, error: "no_device" };
+    } else {
+      const mine = await prisma.staffPushSubscription.count({
+        where: { staffId: staff.id },
+      });
+      if (mine === 0) return { ok: false, error: "no_device" };
+    }
 
     const result = await notifyStaffNewOrderPush({
       orderId: "test",
@@ -118,6 +131,9 @@ export async function sendStaffPushTest(): Promise<StaffPushAdminResult> {
       deliveryDate: new Date().toISOString().slice(0, 10),
       deliveryTime: "now",
       onlyStaffId: staff.id,
+      // Prefer this phone only — old “sent to 3 devices” counted ghost endpoints
+      // on the same staff login (other phones/browsers), not 3 people.
+      onlyEndpoint: endpoint,
     });
 
     if (result.skipped === "missing_vapid") {

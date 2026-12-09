@@ -197,6 +197,8 @@ export type NewOrderPushInput = {
   deliveryTime?: string | null;
   /** When set, only this staff account’s devices are targeted (test alert). */
   onlyStaffId?: string | null;
+  /** When set with onlyStaffId, ping only this browser’s endpoint (not every saved device). */
+  onlyEndpoint?: string | null;
 };
 
 export type PaymentPushInput = {
@@ -344,6 +346,7 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
 
   const citySlug = input.citySlug?.trim() || null;
   const onlyStaffId = input.onlyStaffId?.trim() || null;
+  const onlyEndpoint = input.onlyEndpoint?.trim() || null;
   const staffRows = await prisma.staffUser.findMany({
     where: onlyStaffId
       ? { id: onlyStaffId, active: true }
@@ -366,6 +369,7 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
       active: true,
       notifyLocale: true,
       pushSubscriptions: {
+        where: onlyEndpoint ? { endpoint: onlyEndpoint } : undefined,
         select: { id: true, endpoint: true, p256dh: true, auth: true },
       },
     },

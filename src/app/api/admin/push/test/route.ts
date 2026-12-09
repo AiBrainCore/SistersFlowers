@@ -5,8 +5,16 @@ import { sendStaffPushTest } from "@/lib/staff-push-admin";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function POST() {
-  const result = await sendStaffPushTest();
+export async function POST(request: Request) {
+  let endpoint: string | null = null;
+  try {
+    const body = (await request.json()) as { endpoint?: string };
+    endpoint = String(body?.endpoint || "").trim() || null;
+  } catch {
+    // Empty body is fine — falls back to all devices on this staff account.
+  }
+
+  const result = await sendStaffPushTest({ endpoint });
   const status =
     result.ok
       ? 200

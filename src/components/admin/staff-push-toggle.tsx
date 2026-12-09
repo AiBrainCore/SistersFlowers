@@ -239,7 +239,18 @@ export function StaffPushToggle({
     startTransition(() => {
       void (async () => {
         try {
-          const result = await postJson("/api/admin/push/test");
+          // Ping only THIS phone — DB may still list old browsers/devices.
+          const reg = await navigator.serviceWorker.getRegistration("/");
+          const sub = await reg?.pushManager.getSubscription();
+          if (!sub?.endpoint) {
+            setEnabled(false);
+            setHint(labels.testNoDevice);
+            return;
+          }
+
+          const result = await postJson("/api/admin/push/test", {
+            endpoint: sub.endpoint,
+          });
           if (!result.ok) {
             if (result.error === "missing_vapid") {
               setHint(labels.missingKeys);
@@ -259,7 +270,7 @@ export function StaffPushToggle({
             }
             return;
           }
-          setHint(labels.testOk.replace("{n}", String(result.sent ?? 1)));
+          setHint(labels.testOk);
         } catch {
           setHint(labels.testError);
         }

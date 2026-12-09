@@ -90,7 +90,8 @@ export const en = {
     error: "Could not enable alerts. Try again.",
     missingKeys: "Push keys are not configured on the server yet.",
     test: "Send test alert",
-    testOk: "Test alert sent to {n} device(s).",
+    testOk:
+      "Test sent to this phone only (not other staff). Real new orders still alert the whole team.",
     testNoDevice: "Enable alerts on this phone first, then test.",
     testNoSubscribers: "No devices subscribed — turn alerts off/on on each phone.",
     testSendFailed:
