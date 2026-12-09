@@ -468,6 +468,7 @@ export const ko = {
     hotelRoom: "호텔 / 객실",
     notes: "메모",
     items: "항목",
+    deliveryFee: "배송비",
     total: "합계",
     empty: "아직 주문이 없습니다.",
     partner: "파트너",

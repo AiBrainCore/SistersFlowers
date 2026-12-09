@@ -495,6 +495,7 @@ export const en = {
     hotelRoom: "Hotel / room",
     notes: "Notes",
     items: "Items",
+    deliveryFee: "Delivery fee",
     total: "Total",
     empty: "No orders yet.",
     partner: "Partner",
