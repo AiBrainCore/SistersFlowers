@@ -29,6 +29,12 @@ function asOptions(
           : typeof o.labelEn === "string"
             ? o.labelEn
             : fallbackRow?.labelEn || id;
+      const pickLabel = (
+        key: "labelVi" | "labelRu" | "labelKo" | "labelZh",
+      ) =>
+        typeof o[key] === "string"
+          ? (o[key] as string)
+          : fallbackRow?.[key] || id;
       return {
         id,
         price:
@@ -41,10 +47,10 @@ function asOptions(
             ? o.sortOrder
             : 0,
         labelEn,
-        labelVi:
-          typeof o.labelVi === "string"
-            ? o.labelVi
-            : fallbackRow?.labelVi || id,
+        labelVi: pickLabel("labelVi"),
+        labelRu: pickLabel("labelRu"),
+        labelKo: pickLabel("labelKo"),
+        labelZh: pickLabel("labelZh"),
       } satisfies BuilderOption;
     })
     .filter(Boolean) as BuilderOption[];

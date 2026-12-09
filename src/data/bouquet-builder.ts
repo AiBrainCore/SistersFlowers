@@ -17,6 +17,9 @@ export type BuilderOption = {
   sortOrder?: number;
   labelEn?: string;
   labelVi?: string;
+  labelRu?: string;
+  labelKo?: string;
+  labelZh?: string;
 };
 
 export type BuilderCatalog = {
@@ -43,6 +46,9 @@ export const builderSizes: BuilderOption[] = [
     sortOrder: 10,
     labelEn: "Small",
     labelVi: "Nhỏ",
+    labelRu: "Маленький",
+    labelKo: "소",
+    labelZh: "小",
   },
   {
     id: "medium",
@@ -52,6 +58,9 @@ export const builderSizes: BuilderOption[] = [
     sortOrder: 20,
     labelEn: "Medium",
     labelVi: "Vừa",
+    labelRu: "Средний",
+    labelKo: "중",
+    labelZh: "中",
   },
   {
     id: "large",
@@ -61,6 +70,9 @@ export const builderSizes: BuilderOption[] = [
     sortOrder: 30,
     labelEn: "Large",
     labelVi: "Lớn",
+    labelRu: "Большой",
+    labelKo: "대",
+    labelZh: "大",
   },
 ];
 
@@ -88,6 +100,9 @@ export const builderMoods: BuilderOption[] = [
     sortOrder: 10,
     labelEn: "Soft blush",
     labelVi: "Hồng mềm",
+    labelRu: "Нежный румянец",
+    labelKo: "소프트 블러시",
+    labelZh: "柔粉",
   },
   {
     id: "bold-rose",
@@ -97,6 +112,9 @@ export const builderMoods: BuilderOption[] = [
     sortOrder: 20,
     labelEn: "Deep rose",
     labelVi: "Hồng đậm",
+    labelRu: "Глубокая роза",
+    labelKo: "딥 로즈",
+    labelZh: "深玫红",
   },
   {
     id: "garden",
@@ -106,6 +124,9 @@ export const builderMoods: BuilderOption[] = [
     sortOrder: 30,
     labelEn: "Garden colour",
     labelVi: "Vườn xanh",
+    labelRu: "Садовый",
+    labelKo: "가든",
+    labelZh: "花园色",
   },
   {
     id: "white-clean",
@@ -115,6 +136,9 @@ export const builderMoods: BuilderOption[] = [
     sortOrder: 40,
     labelEn: "Ivory & soft",
     labelVi: "Trắng mềm",
+    labelRu: "Слоновая кость",
+    labelKo: "아이보리",
+    labelZh: "象牙白",
   },
   {
     id: "sunset",
@@ -124,6 +148,9 @@ export const builderMoods: BuilderOption[] = [
     sortOrder: 50,
     labelEn: "Warm sunset",
     labelVi: "Hoàng hôn ấm",
+    labelRu: "Тёплый закат",
+    labelKo: "웜 선셋",
+    labelZh: "暖日落",
   },
 ];
 
@@ -137,6 +164,9 @@ export const builderWraps: BuilderOption[] = [
     sortOrder: 10,
     labelEn: "Kraft",
     labelVi: "Kraft",
+    labelRu: "Крафт",
+    labelKo: "크라프트",
+    labelZh: "牛皮纸",
   },
   {
     id: "pastel",
@@ -146,6 +176,9 @@ export const builderWraps: BuilderOption[] = [
     sortOrder: 20,
     labelEn: "Pastel",
     labelVi: "Pastel",
+    labelRu: "Пастель",
+    labelKo: "파스텔",
+    labelZh: "粉彩",
   },
   {
     id: "deep-ink",
@@ -155,6 +188,9 @@ export const builderWraps: BuilderOption[] = [
     sortOrder: 30,
     labelEn: "Deep ink",
     labelVi: "Đậm",
+    labelRu: "Тёмные чернила",
+    labelKo: "딥 잉크",
+    labelZh: "深墨",
   },
   {
     id: "cream",
@@ -164,6 +200,9 @@ export const builderWraps: BuilderOption[] = [
     sortOrder: 40,
     labelEn: "Cream",
     labelVi: "Kem",
+    labelRu: "Кремовый",
+    labelKo: "크림",
+    labelZh: "奶油色",
   },
 ];
 
@@ -177,6 +216,9 @@ export const builderRibbons: BuilderOption[] = [
     sortOrder: 10,
     labelEn: "Blush satin",
     labelVi: "Satin hồng",
+    labelRu: "Атласный румянец",
+    labelKo: "블러시 새틴",
+    labelZh: "胭脂缎带",
   },
   {
     id: "citrus",
@@ -186,6 +228,9 @@ export const builderRibbons: BuilderOption[] = [
     sortOrder: 20,
     labelEn: "Citrus",
     labelVi: "Cam cháy",
+    labelRu: "Цитрус",
+    labelKo: "시트러스",
+    labelZh: "柑橘",
   },
   {
     id: "pearl",
@@ -195,6 +240,9 @@ export const builderRibbons: BuilderOption[] = [
     sortOrder: 30,
     labelEn: "Pearl",
     labelVi: "Ngọc trai",
+    labelRu: "Жемчуг",
+    labelKo: "펄",
+    labelZh: "珍珠",
   },
   {
     id: "forest",
@@ -204,6 +252,9 @@ export const builderRibbons: BuilderOption[] = [
     sortOrder: 40,
     labelEn: "Forest",
     labelVi: "Rừng",
+    labelRu: "Лес",
+    labelKo: "포레스트",
+    labelZh: "森林",
   },
 ];
 
@@ -217,6 +268,9 @@ export const builderPremiums: BuilderOption[] = [
     sortOrder: 10,
     labelEn: "Premium silk wrap",
     labelVi: "Giấy lụa cao cấp",
+    labelRu: "Премиум шёлк",
+    labelKo: "프리미엄 실크 포장",
+    labelZh: "高级丝绸包装",
   },
   {
     id: "extra-blooms",
@@ -226,6 +280,9 @@ export const builderPremiums: BuilderOption[] = [
     sortOrder: 20,
     labelEn: "Extra seasonal blooms",
     labelVi: "Thêm hoa theo mùa",
+    labelRu: "Доп. сезонные цветы",
+    labelKo: "시즌 꽃 추가",
+    labelZh: "加季节鲜花",
   },
 ];
 
@@ -237,6 +294,9 @@ export const builderAddons: BuilderOption[] = [
     sortOrder: 10,
     labelEn: "Handwritten card",
     labelVi: "Thiệp viết tay",
+    labelRu: "Открытка от руки",
+    labelKo: "손글씨 카드",
+    labelZh: "手写贺卡",
   },
   {
     id: "teddy",
@@ -246,6 +306,9 @@ export const builderAddons: BuilderOption[] = [
     sortOrder: 20,
     labelEn: "Mini teddy",
     labelVi: "Gấu nhỏ",
+    labelRu: "Мини-мишка",
+    labelKo: "미니 테디",
+    labelZh: "迷你泰迪",
   },
   {
     id: "chocolate",
@@ -254,6 +317,9 @@ export const builderAddons: BuilderOption[] = [
     sortOrder: 30,
     labelEn: "Chocolate",
     labelVi: "Socola",
+    labelRu: "Шоколад",
+    labelKo: "초콜릿",
+    labelZh: "巧克力",
   },
   {
     id: "balloon",
@@ -262,6 +328,9 @@ export const builderAddons: BuilderOption[] = [
     sortOrder: 40,
     labelEn: "Balloon",
     labelVi: "Bóng bay",
+    labelRu: "Шарик",
+    labelKo: "풍선",
+    labelZh: "气球",
   },
 ];
 
@@ -308,6 +377,9 @@ export function optionLabel(
 ) {
   if (!option) return fallbackId;
   if (locale === "vi") return option.labelVi || option.labelEn || option.id;
+  if (locale === "ru") return option.labelRu || option.labelEn || option.id;
+  if (locale === "ko") return option.labelKo || option.labelEn || option.id;
+  if (locale === "zh") return option.labelZh || option.labelEn || option.id;
   return option.labelEn || option.labelVi || option.id;
 }
 

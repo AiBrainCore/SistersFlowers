@@ -33,7 +33,7 @@ export default async function AdminCustomerDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams?: Promise<{ returnQ?: string; returnProvider?: string }>;
+  searchParams?: Promise<{ returnQ?: string }>;
 }) {
   const [{ id }, sp, { locale, t }] = await Promise.all([
     params,
@@ -41,8 +41,6 @@ export default async function AdminCustomerDetailPage({
     getAdminT(),
   ]);
   const returnQ = (sp as { returnQ?: string }).returnQ || "";
-  const returnProvider =
-    (sp as { returnProvider?: string }).returnProvider || "";
 
   const customer = await prisma.customer.findUnique({
     where: { id },
@@ -72,9 +70,6 @@ export default async function AdminCustomerDetailPage({
 
   const backParams = new URLSearchParams();
   if (returnQ) backParams.set("q", returnQ);
-  if (returnProvider && returnProvider !== "all") {
-    backParams.set("provider", returnProvider);
-  }
   const backQs = backParams.toString();
   const backHref = `/admin/customers${backQs ? `?${backQs}` : ""}`;
 

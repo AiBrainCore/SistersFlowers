@@ -170,12 +170,10 @@ export const en = {
   },
   customers: {
     title: "Customers",
-    intro:
-      "All buyers we can identify: registered (email / Google / Zalo) and guests from checkout or studio orders. Guests are contacts for analytics — not login accounts. Same phone/email merges into one row.",
     authOff:
-      "Supabase Auth is not configured in this environment — new email/Google sign-ups will fail until keys are set. Guest contacts from orders still work.",
+      "Sign-in is not configured here yet — email/Google registration will fail until keys are set. Guest contacts from orders still work.",
     search: "Search",
-    searchPlaceholder: "Name, email, phone…",
+    searchPlaceholder: "Search name, email, or phone…",
     filterAll: "All",
     count: "Showing {shown} of {total}",
     colNum: "#",
@@ -202,9 +200,8 @@ export const en = {
     authId: "Auth ID",
     verified: "Email verified",
     unverified: "Email pending",
-    empty:
-      "No customers yet. They appear after checkout, studio order, or /account/register.",
-    emptyFilter: "No customers match this filter.",
+    empty: "No customers yet. They appear after a shop or studio order.",
+    emptyFilter: "No customers match this search.",
     deleted: "Customer removed. Past orders stay in Orders history.",
     clearSearch: "Clear",
   },
@@ -471,7 +468,7 @@ export const en = {
     title: "Bouquet builder",
     saved: "Builder catalog saved.",
     intro:
-      "V3 rules: keep 3 sizes. Mood / wrap / ribbon are free style choices (prices forced to 0). Only sizes, premiums, and gifts affect the quoted total. Hide a row with Active off — historical inquiry snapshots stay intact.",
+      "Edit sizes and extras for the custom bouquet page. Mood, wrap, and ribbon are free style choices. The quote uses size, premiums, and gifts. Turn Active off to hide a row — old quotes keep their past choices.",
     sizes: "Sizes",
     moods: "Colour moods (free)",
     wraps: "Wrapping colours (free)",

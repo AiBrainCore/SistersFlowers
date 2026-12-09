@@ -26,6 +26,9 @@ function OptionRows({
     id: string;
     nameEn: string;
     nameVi: string;
+    nameRu: string;
+    nameKo: string;
+    nameZh: string;
     price: string;
     active: string;
     hidden: string;
@@ -35,14 +38,13 @@ function OptionRows({
   };
 }) {
   return (
-    <div style={{ display: "grid", gap: 12 }}>
+    <div className="admin-builder-rows">
       {options.map((option, index) => (
         <div
           key={`${section}-${option.id}-${index}`}
-          className="admin-card"
-          style={{ maxWidth: 960 }}
+          className="admin-builder-row"
         >
-          <div className="admin-grid-2">
+          <div className="admin-builder-meta">
             <label className="admin-field">
               <span>{labels.id}</span>
               <input name={`${section}Id`} defaultValue={option.id} required />
@@ -58,36 +60,6 @@ function OptionRows({
                 required
               />
             </label>
-          </div>
-          <div className="admin-grid-2">
-            <label className="admin-field">
-              <span>{labels.nameEn}</span>
-              <input
-                name={`${section}LabelEn`}
-                defaultValue={option.labelEn || option.id}
-                required
-              />
-            </label>
-            <label className="admin-field">
-              <span>{labels.nameVi}</span>
-              <input
-                name={`${section}LabelVi`}
-                defaultValue={option.labelVi || option.id}
-                required
-              />
-            </label>
-          </div>
-          <div className="admin-grid-2">
-            <label className="admin-field">
-              <span>{labels.swatch}</span>
-              <input name={`${section}Swatch`} defaultValue={option.swatch || ""} />
-            </label>
-            <label className="admin-field">
-              <span>{labels.imagePath}</span>
-              <input name={`${section}Image`} defaultValue={option.image || ""} />
-            </label>
-          </div>
-          <div className="admin-grid-2">
             <label className="admin-field">
               <span>{labels.sort}</span>
               <input
@@ -105,6 +77,61 @@ function OptionRows({
                 <option value="1">{labels.active}</option>
                 <option value="0">{labels.hidden}</option>
               </select>
+            </label>
+          </div>
+          <div className="admin-builder-names">
+            <label className="admin-field">
+              <span>{labels.nameEn}</span>
+              <input
+                name={`${section}LabelEn`}
+                defaultValue={option.labelEn || option.id}
+                required
+              />
+            </label>
+            <label className="admin-field">
+              <span>{labels.nameVi}</span>
+              <input
+                name={`${section}LabelVi`}
+                defaultValue={option.labelVi || option.id}
+                required
+              />
+            </label>
+            <label className="admin-field">
+              <span>{labels.nameRu}</span>
+              <input
+                name={`${section}LabelRu`}
+                defaultValue={option.labelRu || option.labelEn || option.id}
+              />
+            </label>
+            <label className="admin-field">
+              <span>{labels.nameKo}</span>
+              <input
+                name={`${section}LabelKo`}
+                defaultValue={option.labelKo || option.labelEn || option.id}
+              />
+            </label>
+            <label className="admin-field">
+              <span>{labels.nameZh}</span>
+              <input
+                name={`${section}LabelZh`}
+                defaultValue={option.labelZh || option.labelEn || option.id}
+              />
+            </label>
+          </div>
+          <div className="admin-builder-extra">
+            <label className="admin-field">
+              <span>{labels.swatch}</span>
+              <input
+                name={`${section}Swatch`}
+                defaultValue={option.swatch || ""}
+              />
+            </label>
+            <label className="admin-field">
+              <span>{labels.imagePath}</span>
+              <input
+                name={`${section}Image`}
+                defaultValue={option.image || ""}
+              />
             </label>
           </div>
         </div>
@@ -125,6 +152,9 @@ export default async function AdminBuilderPage({
     id: t.builder.id,
     nameEn: t.common.nameEn,
     nameVi: t.common.nameVi,
+    nameRu: t.common.nameRu,
+    nameKo: t.common.nameKo,
+    nameZh: t.common.nameZh,
     price: t.common.price,
     active: t.common.active,
     hidden: t.common.hidden,
@@ -150,31 +180,29 @@ export default async function AdminBuilderPage({
   return (
     <AdminShell title={t.builder.title} section="builder">
       {saved ? (
-        <p style={{ marginBottom: 16, color: "#5c6b52" }}>{t.builder.saved}</p>
+        <p className="admin-builder-saved">{t.builder.saved}</p>
       ) : null}
-      <p style={{ fontSize: 14, opacity: 0.75, maxWidth: 720, lineHeight: 1.6 }}>
-        {t.builder.intro}
-      </p>
+      <p className="admin-builder-intro">{t.builder.intro}</p>
 
-      <form action={saveBuilderSettingsAction} style={{ marginTop: 20 }}>
+      <form action={saveBuilderSettingsAction} className="admin-builder-form">
         {sections.map((section) => (
-          <div key={section.key} style={{ marginBottom: 28 }}>
-            <h2 style={{ fontFamily: "serif", fontSize: 28, marginBottom: 12 }}>
-              {section.title}
-            </h2>
+          <section key={section.key} className="admin-builder-section">
+            <h2>{section.title}</h2>
             <OptionRows
               section={section.key}
               options={section.options}
               labels={fieldLabels}
             />
-          </div>
+          </section>
         ))}
-        <button type="submit" className="admin-btn">
-          {t.common.save}
-        </button>
+        <div className="admin-builder-actions">
+          <button type="submit" className="admin-btn">
+            {t.common.save}
+          </button>
+        </div>
       </form>
 
-      <form action={resetBuilderSettingsAction} style={{ marginTop: 16 }}>
+      <form action={resetBuilderSettingsAction} className="admin-builder-reset">
         <button type="submit" className="admin-btn secondary">
           {t.builder.resetDefaults}
         </button>

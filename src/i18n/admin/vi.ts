@@ -170,12 +170,10 @@ export const vi = {
   },
   customers: {
     title: "Khách hàng",
-    intro:
-      "Mọi khách nhận diện được: đã đăng ký (email / Google / Zalo) và guest từ checkout hoặc đơn studio. Guest là contact cho phân tích — không phải tài khoản login. Cùng SĐT/email gộp một dòng.",
     authOff:
-      "Supabase Auth chưa cấu hình — đăng ký email/Google sẽ lỗi đến khi có keys. Contact guest từ đơn vẫn hoạt động.",
+      "Đăng nhập chưa cấu hình ở đây — đăng ký email/Google sẽ lỗi đến khi có keys. Contact guest từ đơn vẫn hoạt động.",
     search: "Tìm",
-    searchPlaceholder: "Tên, email, SĐT…",
+    searchPlaceholder: "Tìm tên, email hoặc SĐT…",
     filterAll: "Tất cả",
     count: "Hiển thị {shown} / {total}",
     colNum: "#",
@@ -202,11 +200,10 @@ export const vi = {
     authId: "Auth ID",
     verified: "Email đã xác nhận",
     unverified: "Email chờ xác nhận",
-    empty:
-      "Chưa có khách. Xuất hiện sau checkout, đơn studio, hoặc /account/register.",
-    emptyFilter: "Không khớp bộ lọc.",
+    empty: "Chưa có khách. Xuất hiện sau đơn shop hoặc studio.",
+    emptyFilter: "Không khớp tìm kiếm.",
     deleted: "Đã xóa khách. Đơn cũ vẫn ở Đơn hàng.",
-    clearSearch: "Xóa lọc",
+    clearSearch: "Xóa",
   },
   products: {
     title: "Sản phẩm",
@@ -472,7 +469,7 @@ export const vi = {
     title: "Tạo bó hoa",
     saved: "Đã lưu catalog tạo bó.",
     intro:
-      "V3: giữ 3 cỡ. Tone / giấy / nơ là lựa chọn miễn phí (giá = 0). Chỉ cỡ, premium và quà kèm ảnh hưởng tổng báo. Tắt Active để ẩn — snapshot yêu cầu cũ vẫn giữ.",
+      "Sửa cỡ và quà kèm cho trang bó hoa tùy chỉnh. Tone, giấy và nơ là lựa chọn miễn phí. Báo giá lấy từ cỡ, premium và quà. Tắt Active để ẩn dòng — báo giá cũ vẫn giữ lựa chọn trước đó.",
     sizes: "Cỡ bó",
     moods: "Tone màu (miễn phí)",
     wraps: "Màu giấy gói (miễn phí)",

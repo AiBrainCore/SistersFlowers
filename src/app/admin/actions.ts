@@ -2046,6 +2046,9 @@ function parseBuilderSection(formData: FormData, section: string) {
   const prices = formData.getAll(`${section}Price`).map(String);
   const labelsEn = formData.getAll(`${section}LabelEn`).map(String);
   const labelsVi = formData.getAll(`${section}LabelVi`).map(String);
+  const labelsRu = formData.getAll(`${section}LabelRu`).map(String);
+  const labelsKo = formData.getAll(`${section}LabelKo`).map(String);
+  const labelsZh = formData.getAll(`${section}LabelZh`).map(String);
   const swatches = formData.getAll(`${section}Swatch`).map(String);
   const images = formData.getAll(`${section}Image`).map(String);
   const sorts = formData.getAll(`${section}Sort`).map(String);
@@ -2058,12 +2061,16 @@ function parseBuilderSection(formData: FormData, section: string) {
     const sortOrder = Number(sorts[index] || index * 10);
     const swatch = (swatches[index] || "").trim();
     const image = (images[index] || "").trim();
+    const en = (labelsEn[index] || cleanId).trim();
     return [
       {
         id: cleanId,
         price: Number.isFinite(price) ? Math.max(0, Math.round(price)) : 0,
-        labelEn: (labelsEn[index] || cleanId).trim(),
+        labelEn: en,
         labelVi: (labelsVi[index] || cleanId).trim(),
+        labelRu: (labelsRu[index] || en).trim(),
+        labelKo: (labelsKo[index] || en).trim(),
+        labelZh: (labelsZh[index] || en).trim(),
         swatch: swatch || undefined,
         image: image || undefined,
         sortOrder: Number.isFinite(sortOrder) ? sortOrder : index * 10,
@@ -2072,6 +2079,14 @@ function parseBuilderSection(formData: FormData, section: string) {
       },
     ];
   });
+}
+
+function revalidateCustomBuilderPaths() {
+  revalidatePath("/en/custom");
+  revalidatePath("/vi/custom");
+  revalidatePath("/ru/custom");
+  revalidatePath("/ko/custom");
+  revalidatePath("/zh/custom");
 }
 
 export async function saveBuilderSettingsAction(formData: FormData) {
@@ -2085,8 +2100,7 @@ export async function saveBuilderSettingsAction(formData: FormData) {
     premiums: parseBuilderSection(formData, "premiums"),
     addons: parseBuilderSection(formData, "addons"),
   });
-  revalidatePath("/en/custom");
-  revalidatePath("/vi/custom");
+  revalidateCustomBuilderPaths();
   redirect("/admin/builder?saved=1");
 }
 
@@ -2095,7 +2109,6 @@ export async function resetBuilderSettingsAction() {
   const { DEFAULT_BUILDER_CATALOG } = await import("@/data/bouquet-builder");
   const { saveBuilderCatalog } = await import("@/lib/builder-settings");
   await saveBuilderCatalog(structuredClone(DEFAULT_BUILDER_CATALOG));
-  revalidatePath("/en/custom");
-  revalidatePath("/vi/custom");
+  revalidateCustomBuilderPaths();
   redirect("/admin/builder?saved=1");
 }
