@@ -205,11 +205,7 @@ export default async function AdminOrderDetailPage({
                           ? t.orders.statusReady
                           : t.orders.statusCancelled}
               </span>
-              <span
-                className={`admin-order-badge fulfill-${order.fulfillment === "pickup" ? "pickup" : "delivery"}`}
-              >
-                {fulfillLabel}
-              </span>
+              <span className="admin-order-fulfill-tag">{fulfillLabel}</span>
             </div>
           </div>
           <OrderBoardProgress stage={stage} labels={progressLabels} />

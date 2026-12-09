@@ -1,9 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AdminShell } from "@/app/admin/_shell";
-import { acceptOrderAction } from "@/app/admin/actions";
+import {
+  acceptOrderAction,
+  setStudioOrderStatusAction,
+} from "@/app/admin/actions";
+import { updateShopOrderStatusAction } from "@/app/admin/payments/actions";
 import { OrderBoardProgress } from "@/components/admin/order-board-progress";
 import { OrderCancelButton } from "@/components/admin/order-cancel-button";
+import { OrderCardStatus } from "@/components/admin/order-card-status";
 import { OrderDayNav } from "@/components/admin/order-day-nav";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
@@ -67,6 +72,7 @@ export default async function AdminOrdersPage({
     saved?: string;
     denied?: string;
     cancelled?: string;
+    err?: string;
   }>;
 }) {
   const staff = await requireStaff({ minRole: "viewer" });
@@ -81,12 +87,14 @@ export default async function AdminOrdersPage({
     saved,
     denied,
     cancelled,
+    err,
   } = await searchParams;
 
   const cityFilter = resolveCityFilter(cityRaw, staff.cityScope);
   const statusFilter = resolveStatusFilter(statusRaw || viewRaw);
   const canCancel = roleAtLeast(staff.role, "florist");
   const canAccept = roleAtLeast(staff.role, "florist");
+  const canOps = roleAtLeast(staff.role, "florist");
   const canSwitchCity = staff.cityScope === "both";
 
   const todayYmd = ymdInSaigon();
@@ -251,6 +259,12 @@ export default async function AdminOrdersPage({
         {denied ? (
           <p className="admin-banner-err">{t.staff.denied}</p>
         ) : null}
+        {err === "payment" ? (
+          <p className="admin-banner-err">{t.studio.needPayment}</p>
+        ) : null}
+        {err === "checklist" ? (
+          <p className="admin-banner-err">{t.orders.checklistRequired}</p>
+        ) : null}
 
         <div className="admin-orders-toolbar-compact">
           <Link
@@ -366,6 +380,44 @@ export default async function AdminOrdersPage({
                 order.fulfillment === "pickup"
                   ? t.orders.pickupShort
                   : t.orders.deliveryShort;
+              const isStudio = order.source === "studio";
+              const studioStatusOptions = [
+                { value: "new", label: t.orders.statusWaiting },
+                { value: "making", label: t.orders.statusMaking },
+                { value: "ready", label: t.orders.statusReady },
+                { value: "delivered", label: doneLabel },
+                { value: "cancelled", label: t.orders.statusCancelled },
+              ];
+              const shopStatusOptions =
+                order.fulfillment === "pickup"
+                  ? [
+                      { value: "confirmed", label: t.orders.statusWaiting },
+                      { value: "preparing", label: t.orders.statusMaking },
+                      {
+                        value: "ready_for_pickup",
+                        label: t.orders.statusReady,
+                      },
+                      { value: "completed", label: doneLabel },
+                      { value: "cancelled", label: t.orders.statusCancelled },
+                    ]
+                  : [
+                      { value: "confirmed", label: t.orders.statusWaiting },
+                      { value: "preparing", label: t.orders.statusMaking },
+                      {
+                        value: "ready_for_dispatch",
+                        label: t.orders.statusReady,
+                      },
+                      { value: "delivered", label: doneLabel },
+                      { value: "cancelled", label: t.orders.statusCancelled },
+                    ];
+              const statusOptions = isStudio
+                ? studioStatusOptions
+                : shopStatusOptions;
+              const statusCurrent = statusOptions.some(
+                (row) => row.value === order.status,
+              )
+                ? order.status
+                : statusOptions[0]?.value || order.status;
 
               return (
                 <article
@@ -378,14 +430,33 @@ export default async function AdminOrdersPage({
                       <span className="admin-order-when-time">{when.time}</span>
                     </div>
                     <div className="admin-order-badges">
-                      <span className={`admin-order-badge stage-${stage}`}>
-                        {stageLabels[stage]}
-                      </span>
-                      <span
-                        className={`admin-order-badge fulfill-${order.fulfillment === "pickup" ? "pickup" : "delivery"}`}
-                      >
-                        {fulfillLabel}
-                      </span>
+                      {canOps && stage !== "new" && stage !== "cancelled" ? (
+                        <OrderCardStatus
+                          action={
+                            isStudio
+                              ? setStudioOrderStatusAction
+                              : updateShopOrderStatusAction
+                          }
+                          hidden={
+                            isStudio
+                              ? {
+                                  id: order.id,
+                                  returnTo: listHref({}),
+                                }
+                              : {
+                                  orderId: order.id,
+                                  returnTo: listHref({}),
+                                }
+                          }
+                          options={statusOptions}
+                          current={statusCurrent}
+                          ariaLabel={t.orders.orderStatus}
+                        />
+                      ) : (
+                        <span className={`admin-order-badge stage-${stage}`}>
+                          {stageLabels[stage]}
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -406,9 +477,12 @@ export default async function AdminOrdersPage({
                           </strong>
                         </p>
                       ) : null}
-                      {order.fulfillment !== "pickup" && order.address ? (
-                        <p className="admin-order-address">{order.address}</p>
-                      ) : null}
+                      <p className="admin-order-fulfill">
+                        {fulfillLabel}
+                        {order.fulfillment !== "pickup" && order.address
+                          ? ` · ${order.address}`
+                          : null}
+                      </p>
                       <p className="admin-order-customer">
                         <strong>{order.customerName}</strong>
                         {order.phone && order.phone !== "—" ? (

@@ -1453,6 +1453,16 @@ export async function markStudioPaymentAction(formData: FormData) {
 }
 
 /** Set studio order status from the unified order detail page. */
+function adminOrdersReturnTo(formData: FormData, fallback: string) {
+  const returnTo = String(formData.get("returnTo") || "").trim();
+  if (returnTo.startsWith("/admin/orders")) return returnTo;
+  return fallback;
+}
+
+function withQueryFlag(path: string, flag: string) {
+  return path.includes("?") ? `${path}&${flag}` : `${path}?${flag}`;
+}
+
 export async function setStudioOrderStatusAction(formData: FormData) {
   const staff = await requireAdmin("florist");
   const studio = await import("@/lib/studio-orders");
@@ -1460,6 +1470,7 @@ export async function setStudioOrderStatusAction(formData: FormData) {
   const id = String(formData.get("id") || "").trim();
   const statusRaw = String(formData.get("status") || "").trim();
   if (!id) redirect("/admin/orders");
+  const returnTo = adminOrdersReturnTo(formData, `/admin/orders/${id}`);
 
   const order = await prisma.order.findUnique({
     where: { id },
@@ -1484,7 +1495,7 @@ export async function setStudioOrderStatusAction(formData: FormData) {
     !studio.canStartMaking(order.paymentStatus) &&
     order.status !== "making"
   ) {
-    redirect(`/admin/orders/${id}?err=payment`);
+    redirect(withQueryFlag(returnTo, "err=payment"));
   }
 
   if (status !== order.status) {
@@ -1545,7 +1556,7 @@ export async function setStudioOrderStatusAction(formData: FormData) {
 
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);
-  redirect(`/admin/orders/${id}?saved=1`);
+  redirect(withQueryFlag(returnTo, "saved=1"));
 }
 
 /**
