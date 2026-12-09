@@ -25,6 +25,10 @@ type PushApiResult = {
   ok: boolean;
   error?: string;
   sent?: number;
+  devices?: number;
+  staffReached?: number;
+  staffWithDevices?: number;
+  failed?: number;
 };
 
 function urlBase64ToUint8Array(base64String: string) {
@@ -259,7 +263,11 @@ export function StaffPushToggle({
             }
             return;
           }
-          setHint(labels.testOk.replace("{n}", String(result.sent ?? 1)));
+          setHint(
+            labels.testOk
+              .replace("{staff}", String(result.staffReached ?? 0))
+              .replace("{devices}", String(result.sent ?? 0)),
+          );
         } catch {
           setHint(labels.testError);
         }

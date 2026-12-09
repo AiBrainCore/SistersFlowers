@@ -90,7 +90,8 @@ export const zh = {
     error: "无法开启提醒，请重试。",
     missingKeys: "服务器尚未配置 Web Push 密钥。",
     test: "发送测试提醒",
-    testOk: "测试提醒已发到 {n} 台设备。",
+    testOk:
+      "测试已发给 {staff} 位员工（{devices} 台设备）。手机未点 Enable 的人收不到。",
     testNoDevice: "请先在此手机开启提醒，再测试。",
     testNoSubscribers: "没有已订阅设备 — 请在每台手机上关闭再开启。",
     testSendFailed:

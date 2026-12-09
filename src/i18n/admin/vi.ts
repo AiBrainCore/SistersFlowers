@@ -90,7 +90,8 @@ export const vi = {
     error: "Không bật được thông báo. Thử lại.",
     missingKeys: "Máy chủ chưa cấu hình khóa Web Push.",
     test: "Gửi thử báo",
-    testOk: "Đã gửi thử tới {n} thiết bị.",
+    testOk:
+      "Đã gửi thử tới {staff} nhân viên ({devices} thiết bị). Ai chưa bật Enable trên máy sẽ không nhận.",
     testNoDevice: "Hãy bật báo trên máy này trước, rồi thử lại.",
     testNoSubscribers: "Chưa có máy nào đăng ký — tắt/bật lại trên từng điện thoại.",
     testSendFailed:
