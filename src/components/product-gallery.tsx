@@ -38,17 +38,17 @@ export function ProductGallery({ images }: { images: ProductGalleryImage[] }) {
       </figure>
 
       {slides.length > 1 ? (
-        <ul className="mt-3 flex gap-2.5 overflow-x-auto pb-1 sm:gap-3">
+        <ul className="mt-3 grid grid-cols-4 gap-2 sm:gap-2.5">
           {slides.slice(0, 4).map((img, index) => {
             const on = index === active;
             return (
-              <li key={`${img.src}-${index}`} className="shrink-0">
+              <li key={`${img.src}-${index}`} className="min-w-0">
                 <button
                   type="button"
                   onClick={() => setActive(index)}
                   aria-label={img.alt}
                   aria-current={on ? "true" : undefined}
-                  className={`relative block h-16 w-14 overflow-hidden rounded-xl border bg-white transition sm:h-[4.5rem] sm:w-16 ${
+                  className={`relative block aspect-[4/5] w-full overflow-hidden rounded-xl border bg-white transition ${
                     on
                       ? "border-citrus ring-2 ring-citrus/35"
                       : "border-[#B58B65]/35 opacity-85 hover:opacity-100"
@@ -61,7 +61,7 @@ export function ProductGallery({ images }: { images: ProductGalleryImage[] }) {
                     fill
                     quality={55}
                     className="object-cover"
-                    sizes="64px"
+                    sizes="(min-width: 1024px) 10vw, 22vw"
                   />
                 </button>
               </li>

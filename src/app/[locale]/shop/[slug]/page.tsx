@@ -158,6 +158,7 @@ export default async function ProductPage({
             <ProductGallery
               key={product.slug}
               images={productGalleryImages({
+                slug: product.slug,
                 productType: product.productType,
                 image: product.image,
                 imageFallback: product.imageFallback,
