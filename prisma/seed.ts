@@ -292,6 +292,17 @@ async function main() {
     if (ratingFix.status !== 0) {
       throw new Error(`SF-0018 rating repair failed (exit ${ratingFix.status})`);
     }
+
+    const christmasTrees = spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "scripts", "seed-christmas-trees.mjs")],
+      { cwd: REPO_ROOT, stdio: "inherit", env: process.env },
+    );
+    if (christmasTrees.status !== 0) {
+      throw new Error(
+        `christmas trees seed failed (exit ${christmasTrees.status})`,
+      );
+    }
   } else {
     console.log("Skipped workshop seed (DATABASE_URL is not Postgres)");
   }

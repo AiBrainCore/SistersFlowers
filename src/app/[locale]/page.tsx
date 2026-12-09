@@ -14,6 +14,7 @@ import {
 import { ProductCard } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
 import { ImmersiveHero } from "@/components/immersive-hero";
+import { ChristmasTreesBanner } from "@/components/christmas-trees-banner";
 import { ShopByOccasion } from "@/components/shop-by-occasion";
 import { StudiosSection } from "@/components/studios-section";
 import { HomeReviews } from "@/components/home-reviews";
@@ -168,6 +169,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         locale={locale}
         dictionary={t}
         bouquets={heroBouquets}
+      />
+
+      <ChristmasTreesBanner
+        locale={locale as Locale}
+        copy={t.home.christmasBanner}
       />
 
       <ShopByOccasion

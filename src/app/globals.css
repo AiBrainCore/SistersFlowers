@@ -469,3 +469,134 @@ body {
   color: var(--citrus, #c24712);
   outline: none;
 }
+
+/* Seasonal Christmas trees — inline, no overlay */
+.christmas-trees-banner {
+  border-bottom: 1px solid rgba(194, 71, 18, 0.16);
+  background: linear-gradient(
+    90deg,
+    rgba(194, 71, 18, 0.08) 0%,
+    rgba(255, 244, 235, 0.95) 42%,
+    #fff4eb 100%
+  );
+}
+
+.christmas-trees-banner-inner {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 10px 16px;
+}
+
+.christmas-trees-banner-media {
+  flex: 0 0 auto;
+  display: block;
+  width: 88px;
+  height: 110px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(26, 23, 20, 0.06);
+}
+
+.christmas-trees-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.christmas-trees-banner-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: grid;
+  gap: 2px;
+}
+
+.christmas-trees-banner-kicker {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c24712;
+  font-weight: 700;
+}
+
+.christmas-trees-banner-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1f2a24;
+  line-height: 1.25;
+}
+
+.christmas-trees-banner-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #5c574f;
+}
+
+.christmas-trees-banner-cta {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #c24712;
+  color: #fffdf8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  width: fit-content;
+}
+
+.christmas-trees-banner-cta:hover {
+  filter: brightness(1.05);
+}
+
+.christmas-trees-banner-dismiss {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #5c574f;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.christmas-trees-banner-dismiss:hover,
+.christmas-trees-banner-dismiss:focus-visible {
+  color: #c24712;
+  outline: none;
+}
+
+@media (min-width: 640px) {
+  .christmas-trees-banner-inner {
+    gap: 16px;
+    padding: 12px 20px;
+  }
+
+  .christmas-trees-banner-media {
+    width: 120px;
+    height: 140px;
+  }
+
+  .christmas-trees-banner-title {
+    font-size: 18px;
+  }
+
+  .christmas-trees-banner-body {
+    font-size: 14px;
+  }
+}

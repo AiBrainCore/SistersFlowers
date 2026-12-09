@@ -12,6 +12,7 @@ import { listAttributesForFilterChips } from "@/lib/catalog-attributes";
 import { ProductCard } from "@/components/product-card";
 import { CatalogFilters } from "@/components/catalog-filters";
 import { CatalogPagination } from "@/components/catalog-pagination";
+import { ChristmasTreesBanner } from "@/components/christmas-trees-banner";
 import { DeliveryCityBar } from "@/components/delivery-city-bar";
 import { buildPageMetadata, shopCatalogJsonLd, siteUrl } from "@/lib/seo";
 import { pickLocaleText } from "@/lib/locale-text";
@@ -139,6 +140,10 @@ export default async function ShopPage({
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,rgba(176,84,44,0.08),transparent_60%)]"
+      />
+      <ChristmasTreesBanner
+        locale={locale as Locale}
+        copy={t.home.christmasBanner}
       />
       <div className="relative mx-auto max-w-6xl px-4 py-6 sm:px-5 sm:py-8">
         <h1 className="serif text-3xl text-forest sm:text-4xl">

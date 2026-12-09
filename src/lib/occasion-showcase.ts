@@ -4,6 +4,11 @@
  */
 export const OCCASION_SHOWCASE = [
   {
+    slug: "christmas",
+    image: "/catalog/christmas-trees/01.jpg",
+    mood: "warm" as const,
+  },
+  {
     slug: "birthday",
     image: "/home/occasion-birthday.jpg",
     mood: "playful" as const,

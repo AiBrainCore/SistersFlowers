@@ -121,7 +121,7 @@ export const zh = {
     customBody: "色调、尺寸、丝带——为特定的人精心包扎。",
     occasionTitle: "每一份心意",
     occasionBody:
-      "生日、浪漫、祝贺、纪念日、婚礼、毕业、慰问、日常。",
+      "圣诞、生日、浪漫、祝贺、纪念日、婚礼、毕业、慰问、日常。",
   },
   home: {
     seoTitle: "Sisters Flowers | 鲜花诉说爱的语言 — 岘港与大叻",
@@ -140,6 +140,13 @@ export const zh = {
     local: "送货上门",
     featured: "顾客喜爱的花",
     viewAll: "查看全部花束",
+    christmasBanner: {
+      kicker: "季节限定 · 岘港与大叻",
+      title: "装饰圣诞松树",
+      body: "真松树，含装饰 — Small 起 900.000₫。",
+      cta: "选购圣诞树",
+      dismiss: "关闭",
+    },
     personalKicker: "花束定制器",
     personalTitle: "组合您的花束。",
     personalBody:

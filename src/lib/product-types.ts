@@ -70,6 +70,20 @@ export const PRODUCT_TYPES = [
     tagZh: "吊唁花架",
     sortOrder: 5,
   },
+  {
+    slug: "christmas-tree",
+    nameEn: "Christmas tree",
+    nameVi: "Cây thông Noel",
+    nameRu: "Рождественская ель",
+    nameKo: "크리스마스 트리",
+    nameZh: "圣诞树",
+    tagEn: "Decorated pine tree",
+    tagVi: "Cây thông trang trí",
+    tagRu: "Украшенная ель",
+    tagKo: "장식 트리",
+    tagZh: "装饰松树",
+    sortOrder: 6,
+  },
 ] as const;
 
 export type ProductTypeSlug = (typeof PRODUCT_TYPES)[number]["slug"];

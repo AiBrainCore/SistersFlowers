@@ -124,7 +124,7 @@ export const en = {
     customBody: "Tone, size, ribbon — a wrap composed for someone specific.",
     occasionTitle: "For every occasion",
     occasionBody:
-      "Birthday, romance, congratulations, anniversary, wedding, graduation, condolences, everyday.",
+      "Christmas, birthday, romance, congratulations, anniversary, wedding, graduation, condolences, everyday.",
   },
   home: {
     seoTitle:
@@ -144,6 +144,13 @@ export const en = {
     local: "Doorstep delivery",
     featured: "Flowers customers love",
     viewAll: "See all flowers",
+    christmasBanner: {
+      kicker: "Seasonal · Da Nang & Da Lat",
+      title: "Decorated Christmas pine trees",
+      body: "Real pine, studio decorations included — Small from 900.000₫.",
+      cta: "Shop Christmas trees",
+      dismiss: "Dismiss",
+    },
     personalKicker: "Bouquet builder",
     personalTitle: "Compose your bouquet.",
     personalBody:

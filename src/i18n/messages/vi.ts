@@ -124,7 +124,7 @@ export const vi = {
     customBody: "Tone, size, nơ — một bó dành riêng cho một người.",
     occasionTitle: "Cho mọi dịp",
     occasionBody:
-      "Sinh nhật, lãng mạn, chúc mừng, kỷ niệm, cưới hỏi, tốt nghiệp, chia buồn, hàng ngày.",
+      "Giáng sinh, sinh nhật, lãng mạn, chúc mừng, kỷ niệm, cưới hỏi, tốt nghiệp, chia buồn, hàng ngày.",
   },
   home: {
     seoTitle:
@@ -144,6 +144,13 @@ export const vi = {
     local: "Giao tận cửa",
     featured: "Hoa được yêu thích",
     viewAll: "Xem tất cả hoa",
+    christmasBanner: {
+      kicker: "Theo mùa · Đà Nẵng & Đà Lạt",
+      title: "Cây thông Noel trang trí sẵn",
+      body: "Thông thật, đã gồm đồ trang trí — Small từ 900.000₫.",
+      cta: "Mua cây thông Noel",
+      dismiss: "Đóng",
+    },
     personalKicker: "Tạo bó hoa",
     personalTitle: "Tạo bó hoa theo ý.",
     personalBody:

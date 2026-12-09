@@ -15,6 +15,13 @@ export type CategoryPublic = {
  * so homepage / nav / chips match the active locale without a schema migration.
  */
 export const CATEGORY_LOCALE_NAMES: Record<string, LocaleText> = {
+  christmas: {
+    en: "Christmas",
+    vi: "Giáng sinh",
+    ru: "Рождество",
+    ko: "크리스마스",
+    zh: "圣诞",
+  },
   birthday: {
     en: "Birthday",
     vi: "Sinh nhật",
@@ -101,6 +108,7 @@ export function categoryDisplayName(
 
 /** Occasions dropdown — stable IA on every page (no Premium / Hotel gifts / All flowers). */
 export const OCCASION_NAV_SLUGS = [
+  "christmas",
   "birthday",
   "romance",
   "congratulations",
@@ -113,6 +121,7 @@ export const OCCASION_NAV_SLUGS = [
 
 /** Shop chip row — primary occasions + All. */
 export const SHOP_OCCASION_CHIP_SLUGS = [
+  "christmas",
   "birthday",
   "romance",
   "congratulations",
