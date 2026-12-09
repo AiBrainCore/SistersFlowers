@@ -33,7 +33,6 @@ export default async function AdminCustomersPage({
   searchParams?: Promise<{
     q?: string;
     deleted?: string;
-    provider?: string;
   }>;
 }) {
   const [{ locale, t }, sp] = await Promise.all([
@@ -43,10 +42,8 @@ export default async function AdminCustomersPage({
   const params = sp as {
     q?: string;
     deleted?: string;
-    provider?: string;
   };
   const q = (params.q || "").trim();
-  const providerFilter = (params.provider || "all").trim() || "all";
   const deleted = params.deleted;
   const LIST_TAKE = 50;
 
@@ -81,10 +78,7 @@ export default async function AdminCustomersPage({
       }
     : null;
 
-  const providerWhere: Prisma.CustomerWhereInput | null =
-    providerFilter !== "all" ? { provider: providerFilter } : null;
-
-  const listParts = [notStaff, searchWhere, providerWhere].filter(
+  const listParts = [notStaff, searchWhere].filter(
     (part): part is Prisma.CustomerWhereInput => Boolean(part),
   );
   const listWhere: Prisma.CustomerWhereInput =
@@ -96,14 +90,7 @@ export default async function AdminCustomersPage({
 
   const baseWhere: Prisma.CustomerWhereInput = notStaff || {};
 
-  const [
-    filtered,
-    countAll,
-    countGuest,
-    countEmail,
-    countGoogle,
-    countZalo,
-  ] = await Promise.all([
+  const [filtered, countAll] = await Promise.all([
     prisma.customer.findMany({
       where: listWhere,
       orderBy: { createdAt: "desc" },
@@ -126,36 +113,7 @@ export default async function AdminCustomersPage({
       },
     }),
     prisma.customer.count({ where: baseWhere }),
-    prisma.customer.count({
-      where: notStaff
-        ? { AND: [notStaff, { provider: "guest" }] }
-        : { provider: "guest" },
-    }),
-    prisma.customer.count({
-      where: notStaff
-        ? { AND: [notStaff, { provider: "email" }] }
-        : { provider: "email" },
-    }),
-    prisma.customer.count({
-      where: notStaff
-        ? { AND: [notStaff, { provider: "google" }] }
-        : { provider: "google" },
-    }),
-    prisma.customer.count({
-      where: notStaff
-        ? { AND: [notStaff, { provider: "zalo" }] }
-        : { provider: "zalo" },
-    }),
   ]);
-
-  const customers = { length: countAll };
-  const counts = {
-    all: countAll,
-    guest: countGuest,
-    email: countEmail,
-    google: countGoogle,
-    zalo: countZalo,
-  };
 
   // Accent-insensitive refine for Vietnamese search (SQL contains is exact).
   const qFold = fold(q);
@@ -178,29 +136,14 @@ export default async function AdminCustomersPage({
   const returnQs = (() => {
     const p = new URLSearchParams();
     if (q) p.set("returnQ", q);
-    if (providerFilter !== "all") p.set("returnProvider", providerFilter);
     const s = p.toString();
     return s ? `?${s}` : "";
   })();
 
   return (
     <AdminShell title={t.customers.title} section="customers">
-      <p style={{ fontSize: 14, opacity: 0.75, maxWidth: 720, lineHeight: 1.6 }}>
-        {t.customers.intro}
-      </p>
       {!supabaseConfigured() ? (
-        <p
-          style={{
-            marginTop: 12,
-            padding: "10px 12px",
-            borderRadius: 8,
-            background: "rgba(194,71,18,0.08)",
-            color: "#8a3a12",
-            fontSize: 13,
-          }}
-        >
-          {t.customers.authOff}
-        </p>
+        <p className="admin-customers-auth-off">{t.customers.authOff}</p>
       ) : null}
 
       <div className="admin-customers-toolbar">
@@ -211,28 +154,13 @@ export default async function AdminCustomersPage({
             defaultValue={q}
             placeholder={t.customers.searchPlaceholder}
             className="admin-customers-search"
+            aria-label={t.customers.search}
+            autoComplete="off"
           />
-          <select name="provider" defaultValue={providerFilter}>
-            <option value="all">
-              {t.customers.filterAll} ({counts.all})
-            </option>
-            <option value="guest">
-              {t.customers.providerGuest} ({counts.guest})
-            </option>
-            <option value="email">
-              {t.customers.providerEmail} ({counts.email})
-            </option>
-            <option value="google">
-              {t.customers.providerGoogle} ({counts.google})
-            </option>
-            <option value="zalo">
-              {t.customers.providerZalo} ({counts.zalo})
-            </option>
-          </select>
           <button type="submit" className="admin-btn secondary admin-btn-sm">
             {t.customers.search}
           </button>
-          {q || providerFilter !== "all" ? (
+          {q ? (
             <Link
               href="/admin/customers"
               className="admin-btn secondary admin-btn-sm"
@@ -242,10 +170,10 @@ export default async function AdminCustomersPage({
           ) : null}
         </form>
 
-        <span style={{ fontSize: 13, opacity: 0.7 }}>
+        <span className="admin-customers-count">
           {t.customers.count
             .replace("{shown}", String(shown.length))
-            .replace("{total}", String(customers.length))}
+            .replace("{total}", String(countAll))}
         </span>
         {deleted ? (
           <span className="admin-products-saved">{t.customers.deleted}</span>
@@ -272,7 +200,7 @@ export default async function AdminCustomersPage({
             {shown.length === 0 ? (
               <tr>
                 <td colSpan={10} style={{ padding: 24, opacity: 0.7 }}>
-                  {customers.length === 0
+                  {countAll === 0
                     ? t.customers.empty
                     : t.customers.emptyFilter}
                 </td>

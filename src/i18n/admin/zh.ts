@@ -170,12 +170,10 @@ export const zh = {
   },
   customers: {
     title: "客户",
-    intro:
-      "可识别的全部买家：已注册（email / Google / Zalo）以及结账或工作室订单中的访客。访客是分析用联系人，不是登录账号。相同电话/邮箱会合并为一行。",
     authOff:
-      "此环境未配置 Supabase Auth — 在设置密钥之前，新的 email/Google 注册会失败。订单产生的访客联系人仍可用。",
+      "此处尚未配置登录 — 设置密钥前，email/Google 注册会失败。订单产生的访客联系人仍可用。",
     search: "搜索",
-    searchPlaceholder: "姓名、邮箱、电话…",
+    searchPlaceholder: "搜索姓名、邮箱或电话…",
     filterAll: "全部",
     count: "显示 {shown} / {total}",
     colNum: "#",
@@ -202,9 +200,8 @@ export const zh = {
     authId: "Auth ID",
     verified: "邮箱已验证",
     unverified: "邮箱待验证",
-    empty:
-      "暂无客户。结账、工作室下单或 /account/register 后会出现。",
-    emptyFilter: "没有符合此筛选的客户。",
+    empty: "暂无客户。网店或工作室下单后会出现。",
+    emptyFilter: "没有符合此搜索的客户。",
     deleted: "客户已删除。历史订单仍保留在订单记录中。",
     clearSearch: "清除",
   },
@@ -471,7 +468,7 @@ export const zh = {
     title: "花束定制器",
     saved: "定制器目录已保存。",
     intro:
-      "V3 规则：保留 3 个尺寸。氛围 / 包装纸 / 丝带为免费风格选择（价格强制为 0）。仅尺寸、升级项与礼品影响报价总额。关闭 Active 可隐藏一行 — 历史咨询快照保持完整。",
+      "编辑定制花束页的尺寸与加购。氛围、包装纸和丝带是免费风格选择。报价来自尺寸、升级项和礼品。关闭 Active 可隐藏一行 — 旧报价仍保留当时的选择。",
     sizes: "尺寸",
     moods: "色彩氛围（免费）",
     wraps: "包装纸颜色（免费）",
