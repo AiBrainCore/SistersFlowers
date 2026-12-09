@@ -1,11 +1,6 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import {
-  saveStaffPushSubscriptionAction,
-  removeStaffPushSubscriptionAction,
-  sendStaffPushTestAction,
-} from "@/app/admin/push-actions";
 
 export type StaffPushLabels = {
   enable: string;
@@ -24,6 +19,12 @@ export type StaffPushLabels = {
   testError: string;
   sessionExpired: string;
   reenableHint: string;
+};
+
+type PushApiResult = {
+  ok: boolean;
+  error?: string;
+  sent?: number;
 };
 
 function urlBase64ToUint8Array(base64String: string) {
@@ -45,6 +46,20 @@ function isIosSafari() {
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const webkit = /WebKit/.test(ua);
   return iOS && webkit;
+}
+
+async function postJson(url: string, body?: unknown): Promise<PushApiResult> {
+  const res = await fetch(url, {
+    method: "POST",
+    cache: "no-store",
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  try {
+    return (await res.json()) as PushApiResult;
+  } catch {
+    return { ok: false, error: "server" };
+  }
 }
 
 export function StaffPushToggle({
@@ -149,10 +164,10 @@ export function StaffPushToggle({
       startTransition(() => {
         void (async () => {
           try {
-            const result = await saveStaffPushSubscriptionAction({
-              endpoint: json.endpoint!,
-              p256dh: json.keys!.p256dh!,
-              auth: json.keys!.auth!,
+            const result = await postJson("/api/admin/push/subscribe", {
+              endpoint: json.endpoint,
+              p256dh: json.keys!.p256dh,
+              auth: json.keys!.auth,
               userAgent: navigator.userAgent,
               replaceEndpoint,
             });
@@ -202,10 +217,9 @@ export function StaffPushToggle({
       startTransition(() => {
         void (async () => {
           try {
-            const result = await removeStaffPushSubscriptionAction(
-              endpoint
-                ? { endpoint }
-                : { clearAll: true },
+            const result = await postJson(
+              "/api/admin/push/unsubscribe",
+              endpoint ? { endpoint } : { clearAll: true },
             );
             if (!result.ok && result.error !== "auth") {
               setHint(labels.error);
@@ -225,7 +239,7 @@ export function StaffPushToggle({
     startTransition(() => {
       void (async () => {
         try {
-          const result = await sendStaffPushTestAction();
+          const result = await postJson("/api/admin/push/test");
           if (!result.ok) {
             if (result.error === "missing_vapid") {
               setHint(labels.missingKeys);
@@ -245,7 +259,7 @@ export function StaffPushToggle({
             }
             return;
           }
-          setHint(labels.testOk.replace("{n}", String(result.sent)));
+          setHint(labels.testOk.replace("{n}", String(result.sent ?? 1)));
         } catch {
           setHint(labels.testError);
         }
