@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import webpush from "web-push";
 import { prisma } from "@/lib/db";
 import { siteUrl } from "@/lib/seo";
@@ -46,7 +48,46 @@ function stripEnvValue(raw: string | undefined | null) {
  */
 function runtimeEnv(name: string) {
   const bag = process.env as Record<string, string | undefined>;
-  return stripEnvValue(bag[name]);
+  const fromProc = stripEnvValue(bag[name]);
+  if (fromProc) return fromProc;
+  // VPS: keys often exist in .env on disk while the Node process (npm → next)
+  // never received them via systemd EnvironmentFile. Fall back to the file.
+  return stripEnvValue(readDotEnvMap()[name]);
+}
+
+let dotEnvCache: { at: number; map: Record<string, string> } | null = null;
+
+function readDotEnvMap(): Record<string, string> {
+  const now = Date.now();
+  if (dotEnvCache && now - dotEnvCache.at < 15_000) return dotEnvCache.map;
+
+  const candidates = [
+    process.env.ENV_FILE?.trim(),
+    join(process.cwd(), ".env"),
+    "/var/www/sisters-flowers/.env",
+  ].filter((p): p is string => Boolean(p));
+
+  const map: Record<string, string> = {};
+  for (const path of candidates) {
+    if (!existsSync(path)) continue;
+    try {
+      const text = readFileSync(path, "utf8");
+      for (const raw of text.split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!line || line.startsWith("#")) continue;
+        const eq = line.indexOf("=");
+        if (eq <= 0) continue;
+        const key = line.slice(0, eq).trim();
+        map[key] = stripEnvValue(line.slice(eq + 1));
+      }
+      break;
+    } catch (error) {
+      console.warn("[staff-push] could not read env file", path, error);
+    }
+  }
+
+  dotEnvCache = { at: now, map };
+  return map;
 }
 
 function vapidConfig() {
@@ -54,7 +95,12 @@ function vapidConfig() {
   const privateKey = runtimeEnv("VAPID_PRIVATE_KEY");
   const subject =
     runtimeEnv("VAPID_SUBJECT") || "mailto:info@sistersflowers.vn";
-  if (!publicKey || !privateKey) return null;
+  if (!publicKey || !privateKey) {
+    console.warn(
+      "[staff-push] VAPID missing — process env and .env fallback both empty",
+    );
+    return null;
+  }
   return { publicKey, privateKey, subject };
 }
 

@@ -1,5 +1,3 @@
-"use server";
-
 import { getStaffSession } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import {
@@ -11,34 +9,42 @@ import {
   upsertStaffPushSubscription,
 } from "@/lib/staff-push";
 
-/**
- * Never redirect from these actions — a thrown NEXT_REDIRECT during a
- * client transition crashes the whole admin page ("This page couldn't load").
- */
-export async function saveStaffPushSubscriptionAction(input: {
+export type StaffPushAdminResult =
+  | { ok: true; sent?: number; devices?: number }
+  | {
+      ok: false;
+      error:
+        | "auth"
+        | "role"
+        | "missing_vapid"
+        | "invalid"
+        | "server"
+        | "no_device"
+        | "no_subscribers"
+        | "send_failed";
+      sent?: number;
+      devices?: number;
+      failed?: number;
+      lastStatusCode?: number;
+    };
+
+export async function saveStaffPushSubscription(input: {
   endpoint: string;
   p256dh: string;
   auth: string;
   userAgent?: string;
-  /** Previous browser endpoint to drop after re-subscribe. */
   replaceEndpoint?: string;
-}) {
+}): Promise<StaffPushAdminResult> {
   try {
     const staff = await getStaffSession();
-    if (!staff) return { ok: false as const, error: "auth" as const };
-    if (!canEnableStaffPush(staff.role)) {
-      return { ok: false as const, error: "role" as const };
-    }
-    if (!getVapidPublicKey()) {
-      return { ok: false as const, error: "missing_vapid" as const };
-    }
+    if (!staff) return { ok: false, error: "auth" };
+    if (!canEnableStaffPush(staff.role)) return { ok: false, error: "role" };
+    if (!getVapidPublicKey()) return { ok: false, error: "missing_vapid" };
 
     const endpoint = String(input.endpoint || "").trim();
     const p256dh = String(input.p256dh || "").trim();
     const auth = String(input.auth || "").trim();
-    if (!endpoint || !p256dh || !auth) {
-      return { ok: false as const, error: "invalid" as const };
-    }
+    if (!endpoint || !p256dh || !auth) return { ok: false, error: "invalid" };
 
     await upsertStaffPushSubscription({
       staffId: staff.id,
@@ -56,54 +62,46 @@ export async function saveStaffPushSubscriptionAction(input: {
       });
     }
 
-    return { ok: true as const };
+    return { ok: true };
   } catch (error) {
     console.error("[staff-push] save failed", error);
-    return { ok: false as const, error: "server" as const };
+    return { ok: false, error: "server" };
   }
 }
 
-export async function removeStaffPushSubscriptionAction(input: {
+export async function removeStaffPushSubscription(input: {
   endpoint?: string;
-  /** When true (or no endpoint), clear every device for this staff account. */
   clearAll?: boolean;
-}) {
+}): Promise<StaffPushAdminResult> {
   try {
     const staff = await getStaffSession();
-    if (!staff) return { ok: false as const, error: "auth" as const };
+    if (!staff) return { ok: false, error: "auth" };
 
     if (input.clearAll || !String(input.endpoint || "").trim()) {
       await deleteAllStaffPushSubscriptions(staff.id);
-      return { ok: true as const };
+      return { ok: true };
     }
 
     const endpoint = String(input.endpoint || "").trim();
     await deleteStaffPushSubscription({ staffId: staff.id, endpoint });
-    return { ok: true as const };
+    return { ok: true };
   } catch (error) {
     console.error("[staff-push] remove failed", error);
-    return { ok: false as const, error: "server" as const };
+    return { ok: false, error: "server" };
   }
 }
 
-/** Smoke-test Web Push on this staff account’s subscribed devices. */
-export async function sendStaffPushTestAction() {
+export async function sendStaffPushTest(): Promise<StaffPushAdminResult> {
   try {
     const staff = await getStaffSession();
-    if (!staff) return { ok: false as const, error: "auth" as const };
-    if (!canEnableStaffPush(staff.role)) {
-      return { ok: false as const, error: "role" as const };
-    }
-    if (!getVapidPublicKey()) {
-      return { ok: false as const, error: "missing_vapid" as const };
-    }
+    if (!staff) return { ok: false, error: "auth" };
+    if (!canEnableStaffPush(staff.role)) return { ok: false, error: "role" };
+    if (!getVapidPublicKey()) return { ok: false, error: "missing_vapid" };
 
     const mine = await prisma.staffPushSubscription.count({
       where: { staffId: staff.id },
     });
-    if (mine === 0) {
-      return { ok: false as const, error: "no_device" as const };
-    }
+    if (mine === 0) return { ok: false, error: "no_device" };
 
     const result = await notifyStaffNewOrderPush({
       orderId: "test",
@@ -123,33 +121,29 @@ export async function sendStaffPushTestAction() {
     });
 
     if (result.skipped === "missing_vapid") {
-      return { ok: false as const, error: "missing_vapid" as const };
+      return { ok: false, error: "missing_vapid" };
     }
     if (result.skipped === "no_subscribers") {
       return {
-        ok: false as const,
-        error: "no_subscribers" as const,
+        ok: false,
+        error: "no_subscribers",
         sent: result.sent,
         devices: result.devices,
       };
     }
     if (result.sent === 0) {
       return {
-        ok: false as const,
-        error: "send_failed" as const,
+        ok: false,
+        error: "send_failed",
         sent: 0,
         devices: result.devices,
         failed: result.failed,
         lastStatusCode: result.lastStatusCode,
       };
     }
-    return {
-      ok: true as const,
-      sent: result.sent,
-      devices: result.devices,
-    };
+    return { ok: true, sent: result.sent, devices: result.devices };
   } catch (error) {
     console.error("[staff-push] test failed", error);
-    return { ok: false as const, error: "server" as const };
+    return { ok: false, error: "server" };
   }
 }
