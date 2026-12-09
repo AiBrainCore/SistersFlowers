@@ -82,4 +82,19 @@ sleep 2
 systemctl is-active sisters-flowers
 REMOTE
 
-echo "DONE. VAPID live on VPS. Owners/florists: open /admin → Enable order alerts."
+echo "== verify VAPID lines on VPS .env =="
+"${SSH_BASE[@]}" "$VPS" bash -s -- "$APP_DIR" <<'REMOTE'
+set -euo pipefail
+APP_DIR="$1"
+cd "$APP_DIR"
+if grep -qE '^VAPID_PUBLIC_KEY=.+' .env && grep -qE '^VAPID_PRIVATE_KEY=.+' .env; then
+  echo "OK: VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY present in $APP_DIR/.env"
+else
+  echo "FAIL: VAPID keys missing from $APP_DIR/.env"
+  exit 1
+fi
+systemctl is-active sisters-flowers
+REMOTE
+
+echo "DONE. VAPID live on VPS."
+echo "Owners/florists: hard-refresh /admin → Enable order alerts → Send test alert."
