@@ -14,6 +14,7 @@ import {
   CITY_HEADER,
   isCityQuerySlug,
 } from "@/lib/city-slugs";
+import { rewriteLegacyShopStyleRose } from "@/lib/catalog-query";
 
 function prefersMarkdown(accept: string | null) {
   if (!accept) return false;
@@ -126,6 +127,20 @@ export async function middleware(request: NextRequest) {
       pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
   );
   if (pathLocale) {
+    // Legacy ?style=rose → ?flower=rose (308) so Search Console consolidates.
+    if (
+      pathname === `/${pathLocale}/shop` ||
+      pathname === `/${pathLocale}/shop/`
+    ) {
+      const rewritten = rewriteLegacyShopStyleRose(request.nextUrl.searchParams);
+      if (rewritten.changed) {
+        const url = request.nextUrl.clone();
+        const qs = rewritten.searchParams.toString();
+        url.search = qs ? `?${qs}` : "";
+        return NextResponse.redirect(url, 308);
+      }
+    }
+
     // Keep preference in sync when browsing a locale URL directly.
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-pathname", pathname);
