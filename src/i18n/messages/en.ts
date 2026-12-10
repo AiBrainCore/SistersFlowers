@@ -633,10 +633,7 @@ export const en = {
     colStudio: "Studio",
     colLegal: "Legal",
     legalContact: "Ask a question",
-    rights:
-      "© {years} Sisters Flowers. All rights reserved.",
-    sellerRights:
-      "© {years} {legalName}. Trade name Sisters Flowers. All rights reserved.",
+    rights: "© {years} Sisters Flowers. All rights reserved.",
   },
   seller: {
     kicker: "Website owner",

@@ -633,10 +633,7 @@ export const vi = {
     colStudio: "Studio",
     colLegal: "Pháp lý",
     legalContact: "Gửi câu hỏi",
-    rights:
-      "© {years} Sisters Flowers. Mọi quyền được bảo lưu.",
-    sellerRights:
-      "© {years} {legalName}. Tên giao dịch Sisters Flowers. Mọi quyền được bảo lưu.",
+    rights: "© {years} Sisters Flowers. Mọi quyền được bảo lưu.",
   },
   seller: {
     kicker: "Chủ sở hữu website",
