@@ -37,7 +37,7 @@ export type CatalogQuery = {
   sort?: CatalogSort;
   /** Colour moods from product.accent (OR). */
   accents?: string[];
-  /** Bouquet styles matched from tags (OR). */
+  /** Bouquet finish styles matched from tags (OR). Rose removed — use flowers. */
   styles?: CatalogStyle[];
   /** Size bands approximated from price (OR). */
   sizes?: CatalogSizeBand[];
@@ -177,6 +177,39 @@ export function parseCatalogSearchParams(input: {
     page:
       Number.isFinite(pageNum) && pageNum >= 1 ? Math.floor(pageNum) : 1,
   };
+}
+
+/**
+ * Legacy Bouquet style=rose → Flower=rose.
+ * Keeps other style chips; strips rose from `style` and merges into `flower`.
+ * Used for 308 redirects so GSC consolidates old filtered URLs.
+ */
+export function rewriteLegacyShopStyleRose(
+  searchParams: URLSearchParams,
+): { changed: boolean; searchParams: URLSearchParams } {
+  const next = new URLSearchParams(searchParams.toString());
+  const styles = (next.get("style") || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (!styles.some((s) => s.toLowerCase() === "rose")) {
+    return { changed: false, searchParams: next };
+  }
+
+  const keptStyles = styles.filter((s) => s.toLowerCase() !== "rose");
+  if (keptStyles.length) next.set("style", keptStyles.join(","));
+  else next.delete("style");
+
+  const flowers = (next.get("flower") || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (!flowers.some((s) => s.toLowerCase() === "rose")) {
+    flowers.push("rose");
+  }
+  next.set("flower", flowers.join(","));
+
+  return { changed: true, searchParams: next };
 }
 
 /** Build shop query-string from a CatalogQuery (multi values as comma lists). */
