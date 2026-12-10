@@ -100,24 +100,26 @@ function CityReviewActions({
         </div>
       </div>
 
-      <a
-        href={seeHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${t.reviewsSeeGoogleReviews} — ${label}`}
-        className="inline-flex min-h-11 items-center justify-center rounded-full border border-forest/15 bg-white px-4 text-center text-xs tracking-[0.1em] text-forest uppercase transition hover:border-citrus/40"
-      >
-        {t.reviewsSeeGoogleReviews}
-      </a>
-      <a
-        href={leaveHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${t.reviewsLeaveGoogle} — ${label}`}
-        className="inline-flex min-h-11 items-center justify-center rounded-full bg-citrus px-4 text-center text-xs tracking-[0.1em] text-ivory uppercase transition hover:bg-citrus/90"
-      >
-        {t.reviewsLeaveGoogle}
-      </a>
+      <div className="mt-auto grid gap-2 sm:grid-cols-2 sm:gap-2.5">
+        <a
+          href={seeHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${t.reviewsSeeGoogleReviews} — ${label}`}
+          className="inline-flex min-h-11 items-center justify-center rounded-full border border-forest/25 bg-white px-3 text-center text-[11px] tracking-[0.08em] text-forest uppercase transition hover:border-citrus/50 sm:px-3.5 sm:text-xs sm:tracking-[0.1em]"
+        >
+          {t.reviewsSeeGoogleReviews}
+        </a>
+        <a
+          href={leaveHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${t.reviewsLeaveGoogle} — ${label}`}
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-citrus px-3 text-center text-[11px] tracking-[0.08em] text-ivory uppercase transition hover:bg-citrus/90 sm:px-3.5 sm:text-xs sm:tracking-[0.1em]"
+        >
+          {t.reviewsLeaveGoogle}
+        </a>
+      </div>
     </div>
   );
 }
