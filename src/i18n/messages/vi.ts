@@ -683,7 +683,6 @@ export const vi = {
       "Hai studio Sisters Flowers tại Đà Nẵng và Đà Lạt — gọi điện hoặc nhắn Zalo (chính cho khách Việt), WhatsApp cho khách nước ngoài, hoặc theo dõi Facebook và TikTok. Tiếng Việt và English đều được chào đón.",
     phonesLabel: "Điện thoại",
     socialLabel: "Nhắn tin cho chúng tôi",
-    chatHint: "Ưu tiên Zalo tại Việt Nam — WhatsApp cho khách nước ngoài",
     facebook: "Facebook",
     messenger: "Messenger",
     tiktok: "TikTok",

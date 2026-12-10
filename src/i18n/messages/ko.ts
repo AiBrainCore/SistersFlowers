@@ -681,7 +681,6 @@ export const ko = {
       "다낭과 달랏의 Sisters Flowers 스튜디오 두 곳 — 전화 또는 Zalo(베트남 손님 주요 채널), 해외는 WhatsApp, Facebook과 TikTok도 팔로우하세요. 베트남어와 영어 환영합니다.",
     phonesLabel: "전화",
     socialLabel: "채팅하기",
-    chatHint: "베트남에서는 Zalo 우선 — 해외는 WhatsApp",
     facebook: "Facebook",
     messenger: "Messenger",
     tiktok: "TikTok",

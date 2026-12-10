@@ -683,7 +683,6 @@ export const ru = {
       "Две студии Sisters Flowers в Da Nang и Da Lat — звоните или пишите в Zalo (основной канал для гостей во Вьетнаме), WhatsApp для зарубежных гостей, или следите за нами в Facebook и TikTok. Добро пожаловать на вьетнамском и английском.",
     phonesLabel: "Телефон",
     socialLabel: "Написать нам",
-    chatHint: "Сначала Zalo во Вьетнаме — WhatsApp для зарубежных гостей",
     facebook: "Facebook",
     messenger: "Messenger",
     tiktok: "TikTok",
