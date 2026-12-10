@@ -47,7 +47,6 @@ export async function generateMetadata({
     query.minPrice == null &&
     query.maxPrice == null &&
     !query.accents?.length &&
-    !query.styles?.length &&
     !query.sizes?.length &&
     !query.flowers?.length &&
     !query.colors?.length &&
@@ -81,6 +80,7 @@ export default async function ShopPage({
       sort?: string | string[];
       accent?: string | string[];
       style?: string | string[];
+      attrStyle?: string | string[];
       size?: string | string[];
       flower?: string | string[];
       color?: string | string[];
@@ -94,12 +94,19 @@ export default async function ShopPage({
     citySlug: activeCity.slug,
   };
 
-  const [catalog, categories, flowerAttrs, colorAttrs, productTypeSlugs] =
-    await Promise.all([
+  const [
+    catalog,
+    categories,
+    flowerAttrs,
+    colorAttrs,
+    styleAttrs,
+    productTypeSlugs,
+  ] = await Promise.all([
       listShopCatalogPage(catalogQuery),
       listActiveCategories(),
       listAttributesForFilterChips("flower"),
       listAttributesForFilterChips("color"),
+      listAttributesForFilterChips("style"),
       listProductTypesWithStock(activeCity.id),
     ]);
 
@@ -159,6 +166,7 @@ export default async function ShopPage({
           categories={categories}
           flowerAttrs={flowerAttrs}
           colorAttrs={colorAttrs}
+          styleAttrs={styleAttrs}
           initial={query}
           resultCount={total}
           productTypeSlugs={productTypeSlugs}

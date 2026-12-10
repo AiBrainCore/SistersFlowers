@@ -198,7 +198,7 @@ export const vi = {
       "Xem bó hoa thủ công tại Sisters Flowers. Điện hoa và nhận tại studio Đà Nẵng, Đà Lạt — sinh nhật, lãng mạn, cưới hỏi và quà tặng.",
     productSeoTitleSuffix: "Điện hoa Đà Nẵng & Đà Lạt | Sisters Flowers",
     intro:
-      "Bó hoa thủ công từ studio {city} — mix, garden, nơ và gói giấy.",
+      "Bó hoa thủ công từ studio {city} — lọc theo màu, hoa, dịp và phong cách.",
     search: "Tìm",
     searchPlaceholder: "Hoa, quà, màu, dịp…",
     categories: "Dịp",

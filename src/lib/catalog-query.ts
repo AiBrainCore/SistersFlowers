@@ -180,9 +180,10 @@ export function parseCatalogSearchParams(input: {
 }
 
 /**
- * Legacy Bouquet style=rose → Flower=rose.
- * Keeps other style chips; strips rose from `style` and merges into `flower`.
- * Used for 308 redirects so GSC consolidates old filtered URLs.
+ * Legacy tag-based `?style=` (mix/garden/ribbon/wrapped/rose) is retired.
+ * - `rose` → merge into `flower=rose`
+ * - all `style` values stripped (real styles use `attrStyle=`)
+ * 308 in middleware so GSC consolidates old filtered URLs.
  */
 export function rewriteLegacyShopStyleRose(
   searchParams: URLSearchParams,
@@ -192,22 +193,23 @@ export function rewriteLegacyShopStyleRose(
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  if (!styles.some((s) => s.toLowerCase() === "rose")) {
+  if (!styles.length) {
     return { changed: false, searchParams: next };
   }
 
-  const keptStyles = styles.filter((s) => s.toLowerCase() !== "rose");
-  if (keptStyles.length) next.set("style", keptStyles.join(","));
-  else next.delete("style");
+  const hadRose = styles.some((s) => s.toLowerCase() === "rose");
+  next.delete("style");
 
-  const flowers = (next.get("flower") || "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (!flowers.some((s) => s.toLowerCase() === "rose")) {
-    flowers.push("rose");
+  if (hadRose) {
+    const flowers = (next.get("flower") || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!flowers.some((s) => s.toLowerCase() === "rose")) {
+      flowers.push("rose");
+    }
+    next.set("flower", flowers.join(","));
   }
-  next.set("flower", flowers.join(","));
 
   return { changed: true, searchParams: next };
 }
@@ -225,7 +227,7 @@ export function catalogQueryToSearchParams(
   if (query.sort && query.sort !== "featured") params.set("sort", query.sort);
   if (query.sizes?.length) params.set("size", query.sizes.join(","));
   if (query.accents?.length) params.set("accent", query.accents.join(","));
-  if (query.styles?.length) params.set("style", query.styles.join(","));
+  // Legacy tag `style=` is never emitted — real styles use attrStyle=.
   if (query.flowers?.length) params.set("flower", query.flowers.join(","));
   if (query.colors?.length) params.set("color", query.colors.join(","));
   if (query.attrStyles?.length) {
