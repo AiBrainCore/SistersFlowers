@@ -127,7 +127,7 @@ export async function middleware(request: NextRequest) {
       pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
   );
   if (pathLocale) {
-    // Legacy ?style=rose → ?flower=rose (308) so Search Console consolidates.
+    // Legacy tag ?style= (mix/garden/ribbon/wrapped/rose) → strip; rose → flower=rose.
     if (
       pathname === `/${pathLocale}/shop` ||
       pathname === `/${pathLocale}/shop/`

@@ -195,7 +195,7 @@ export const zh = {
       "浏览 Sisters Flowers 手工花束。岘港与大叻鲜花配送或到店自取——生日、浪漫、婚礼与礼品。",
     productSeoTitleSuffix: "岘港与大叻鲜花配送 | Sisters Flowers",
     intro:
-      "来自我们 {city} 工作室的手工花束——混搭、花园、丝带与包装款式。",
+      "来自我们 {city} 工作室的手工花束——可按颜色、花材、场合与风格筛选。",
     search: "搜索",
     searchPlaceholder: "花束、礼品、颜色、场合…",
     categories: "场合",
@@ -236,7 +236,7 @@ export const zh = {
     },
     accents: {
       blush: "腮红粉",
-      rose: "玫瑰",
+      rose: "深玫红",
       ivory: "象牙白",
       sage: "鼠尾草绿",
     },

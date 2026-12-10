@@ -19,22 +19,14 @@ import {
   catalogQueryToSearchParams,
   type CatalogQuery,
   type CatalogSizeBand,
-  type CatalogStyle,
   type CatalogSort,
 } from "@/lib/catalog-query";
 import type { AttributePublic } from "@/lib/catalog-attributes";
 import { attributeDisplayName } from "@/lib/attribute-locales";
 import { PRODUCT_TYPES } from "@/lib/product-types";
-import { productUsesSizeLadder } from "@/lib/product-sizes";
 import { localizedName } from "@/lib/locale-text";
 
 const PRICE_OPTIONS = CATALOG_PRICE_PRESETS;
-const STYLE_OPTIONS: CatalogStyle[] = [
-  "mix",
-  "garden",
-  "ribbon",
-  "wrapped",
-];
 /** Fallback if the page does not pass stock-aware types. */
 const DEFAULT_TYPE_CHIP_SLUGS = [
   "bouquet",
@@ -67,7 +59,8 @@ type Draft = {
   minPrice: string;
   maxPrice: string;
   accents: string[];
-  styles: CatalogStyle[];
+  /** CatalogAttribute kind=style slugs (URL attrStyle=). */
+  attrStyles: string[];
   flowers: string[];
   colors: string[];
 };
@@ -93,7 +86,7 @@ function draftFromQuery(initial: CatalogQuery): Draft {
         ? String(initial.maxPrice)
         : "",
     accents: initial.accents ? [...initial.accents] : [],
-    styles: initial.styles ? [...initial.styles] : [],
+    attrStyles: initial.attrStyles ? [...initial.attrStyles] : [],
     flowers: initial.flowers ? [...initial.flowers] : [],
     colors: initial.colors ? [...initial.colors] : [],
   };
@@ -117,10 +110,7 @@ function draftToQuery(draft: Draft, q?: string): CatalogQuery {
     minPrice: customPrice ? minPrice : undefined,
     maxPrice: customPrice ? maxPrice : undefined,
     accents: draft.accents.length ? draft.accents : undefined,
-    styles:
-      draft.styles.length && productUsesSizeLadder(draft.productType || "bouquet")
-        ? draft.styles
-        : undefined,
+    attrStyles: draft.attrStyles.length ? draft.attrStyles : undefined,
     flowers: draft.flowers.length ? draft.flowers : undefined,
     colors: draft.colors.length ? draft.colors : undefined,
   };
@@ -144,6 +134,7 @@ export function CatalogFilters({
   categories,
   flowerAttrs = [],
   colorAttrs = [],
+  styleAttrs = [],
   initial,
   resultCount,
   productTypeSlugs,
@@ -154,6 +145,7 @@ export function CatalogFilters({
   categories: CategoryPublic[];
   flowerAttrs?: AttributePublic[];
   colorAttrs?: AttributePublic[];
+  styleAttrs?: AttributePublic[];
   initial: CatalogQuery;
   resultCount: number;
   /** City switcher (or similar) above the results toolbar. */
@@ -191,13 +183,10 @@ export function CatalogFilters({
   const chipOccasions = useMemo(() => {
     const bySlug = new Map(categories.map((c) => [c.slug, c]));
     return SHOP_OCCASION_CHIP_SLUGS.map((slug) => bySlug.get(slug)).filter(
-      Boolean,
-    ) as CategoryPublic[];
+      (cat): cat is CategoryPublic =>
+        Boolean(cat) && (cat!.productCount ?? 0) > 0,
+    );
   }, [categories]);
-
-  const showBouquetFilters = productUsesSizeLadder(
-    draft.productType || "bouquet",
-  );
 
   function pushQuery(next: CatalogQuery) {
     const qs = catalogQueryToSearchParams(next).toString();
@@ -219,7 +208,7 @@ export function CatalogFilters({
       minPrice: "",
       maxPrice: "",
       accents: [],
-      styles: [],
+      attrStyles: [],
       flowers: [],
       colors: [],
     };
@@ -237,9 +226,6 @@ export function CatalogFilters({
     setDraft((current) => {
       const next =
         typeof patch === "function" ? patch(current) : { ...current, ...patch };
-      if (!productUsesSizeLadder(next.productType || "bouquet")) {
-        next.styles = [];
-      }
       if (opts?.immediate) {
         queueMicrotask(() => applyDraft(next));
       }
@@ -283,7 +269,7 @@ export function CatalogFilters({
     initial.minPrice != null ? "min" : "",
     initial.maxPrice != null ? "max" : "",
     ...(initial.accents || []),
-    ...(initial.styles || []),
+    ...(initial.attrStyles || []),
     ...(initial.flowers || []),
     ...(initial.colors || []),
   ].filter(Boolean).length;
@@ -296,7 +282,7 @@ export function CatalogFilters({
       initial.minPrice != null ||
       initial.maxPrice != null ||
       initial.accents?.length ||
-      initial.styles?.length ||
+      initial.attrStyles?.length ||
       initial.flowers?.length ||
       initial.colors?.length,
   );
@@ -327,10 +313,7 @@ export function CatalogFilters({
             <button
               type="button"
               onClick={() =>
-                patchDraft(
-                  { productType: "", styles: [] },
-                  { immediate },
-                )
+                patchDraft({ productType: "" }, { immediate })
               }
               className={checkClass(!draft.productType)}
             >
@@ -346,13 +329,7 @@ export function CatalogFilters({
                   onClick={() => {
                     const nextType = on ? "" : row.slug;
                     patchDraft(
-                      {
-                        productType: nextType,
-                        styles:
-                          nextType && productUsesSizeLadder(nextType)
-                            ? draft.styles
-                            : [],
-                      },
+                      { productType: nextType },
                       { immediate },
                     );
                   }}
@@ -567,23 +544,20 @@ export function CatalogFilters({
           </FilterGroup>
         ) : null}
 
-        {showBouquetFilters ? (
+        {styleAttrs.length ? (
           <FilterGroup title={t.styleLabel}>
             <div className="flex flex-col gap-1.5">
-              {STYLE_OPTIONS.map((id) => {
-                const on = draft.styles.includes(id);
+              {styleAttrs.map((attr) => {
+                const on = draft.attrStyles.includes(attr.slug);
                 return (
                   <button
-                    key={id}
+                    key={attr.id}
                     type="button"
                     onClick={() =>
                       patchDraft(
                         (current) => ({
                           ...current,
-                          styles: toggleIn(
-                            current.styles,
-                            id,
-                          ) as CatalogStyle[],
+                          attrStyles: toggleIn(current.attrStyles, attr.slug),
                         }),
                         { immediate },
                       )
@@ -591,7 +565,7 @@ export function CatalogFilters({
                     className={checkClass(on)}
                   >
                     <Mark on={on} />
-                    {t.styles[id]}
+                    {attributeDisplayName(attr, locale)}
                   </button>
                 );
               })}
@@ -611,7 +585,6 @@ export function CatalogFilters({
             const next = {
               ...draftFromQuery(initial),
               productType: "",
-              styles: [] as CatalogStyle[],
             };
             setDraft(next);
             applyDraft(next);
@@ -632,9 +605,6 @@ export function CatalogFilters({
                 const next = {
                   ...base,
                   productType: nextType,
-                  styles: productUsesSizeLadder(nextType || "bouquet")
-                    ? base.styles
-                    : [],
                 };
                 setDraft(next);
                 applyDraft(next);
@@ -737,7 +707,9 @@ export function CatalogFilters({
                 />
               ) : null}
               {(initial.categories || []).map((slug) => {
-                const cat = chipOccasions.find((c) => c.slug === slug);
+                const cat =
+                  chipOccasions.find((c) => c.slug === slug) ||
+                  categories.find((c) => c.slug === slug);
                 return (
                 <ActiveChip
                   key={`cat-${slug}`}
@@ -771,7 +743,6 @@ export function CatalogFilters({
                     pushQuery({
                       ...initial,
                       productType: undefined,
-                      styles: undefined,
                     })
                   }
                 />
@@ -816,18 +787,23 @@ export function CatalogFilters({
                   }
                 />
               ))}
-              {(initial.styles || []).map((id) => (
-                <ActiveChip
-                  key={`style-${id}`}
-                  label={t.styles[id]}
-                  onClear={() =>
-                    pushQuery({
-                      ...initial,
-                      styles: (initial.styles || []).filter((s) => s !== id),
-                    })
-                  }
-                />
-              ))}
+              {(initial.attrStyles || []).map((slug) => {
+                const attr = styleAttrs.find((a) => a.slug === slug);
+                return (
+                  <ActiveChip
+                    key={`attrStyle-${slug}`}
+                    label={attr ? attributeDisplayName(attr, locale) : slug}
+                    onClear={() =>
+                      pushQuery({
+                        ...initial,
+                        attrStyles: (initial.attrStyles || []).filter(
+                          (s) => s !== slug,
+                        ),
+                      })
+                    }
+                  />
+                );
+              })}
               {(initial.flowers || []).map((slug) => {
                 const attr = flowerAttrs.find((a) => a.slug === slug);
                 return (
