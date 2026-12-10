@@ -259,7 +259,7 @@ export const zh = {
     added: "已加入托盘",
     deliveryNote:
       "可到店自取，或下单后配送——我们会与您确认时间与费用。",
-    more: "更多花束",
+    more: "你可能还喜欢",
     sizeLabel: "尺寸",
     fromPrice: "起",
     fromPriceHint: "起",

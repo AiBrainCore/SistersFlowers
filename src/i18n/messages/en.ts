@@ -264,7 +264,7 @@ export const en = {
     added: "Added to tray",
     deliveryNote:
       "Pickup at the studio, or delivery after you order — we confirm timing and fee with you.",
-    more: "More bouquets",
+    more: "You may also like",
     sizeLabel: "Size",
     fromPrice: "From",
     fromPriceHint: "from",

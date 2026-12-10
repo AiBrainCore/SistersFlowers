@@ -262,7 +262,7 @@ export const ko = {
     added: "트레이에 담겼습니다",
     deliveryNote:
       "스튜디오 픽업 또는 주문 후 배송 — 시간과 요금은 함께 확인합니다.",
-    more: "더 많은 꽃다발",
+    more: "이런 상품은 어때요",
     sizeLabel: "크기",
     fromPrice: "부터",
     fromPriceHint: "부터",
