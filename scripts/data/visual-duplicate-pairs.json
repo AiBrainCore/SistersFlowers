@@ -1,0 +1,79 @@
+[
+  {
+    "keep": "basket-img-0950",
+    "drop": "basket-img-0950-2",
+    "keepPrice": 1500000,
+    "dropPrice": 1850000,
+    "note": "Drop has higher price — confirm before unpublish"
+  },
+  {
+    "keep": "basket-img-0978",
+    "drop": "basket-img-6177",
+    "keepPrice": 600000,
+    "dropPrice": 600000
+  },
+  {
+    "keep": "basket-img-1032",
+    "drop": "basket-img-1049",
+    "keepPrice": 600000,
+    "dropPrice": 650000,
+    "note": "Drop has higher price — confirm before unpublish"
+  },
+  {
+    "keep": "bouquet-img-1289",
+    "drop": "bouquet-img-8873",
+    "keepPrice": 450000,
+    "dropPrice": 550000,
+    "note": "Drop has higher price — confirm before unpublish"
+  },
+  {
+    "keep": "bouquet-img-1290",
+    "drop": "bouquet-img-8755",
+    "keepPrice": 450000,
+    "dropPrice": 450000
+  },
+  {
+    "keep": "bouquet-img-1298",
+    "drop": "bouquet-img-8330",
+    "keepPrice": 450000,
+    "dropPrice": 850000,
+    "note": "Drop has much higher price — confirm before unpublish"
+  },
+  {
+    "keep": "bouquet-img-1305",
+    "drop": "bouquet-img-8241",
+    "keepPrice": 450000,
+    "dropPrice": 550000,
+    "note": "Drop has higher price — confirm before unpublish"
+  },
+  {
+    "keep": "bouquet-img-1327",
+    "drop": "bouquet-img-6112",
+    "keepPrice": 450000,
+    "dropPrice": 450000
+  },
+  {
+    "keep": "stand-congrats-img-8691",
+    "drop": "stand-congrats-img-9047",
+    "keepPrice": 1000000,
+    "dropPrice": 1000000
+  },
+  {
+    "keep": "stand-funeral-img-1825",
+    "drop": "stand-funeral-img-1831",
+    "keepPrice": 1000000,
+    "dropPrice": 1000000
+  },
+  {
+    "keep": "stand-funeral-img-1829",
+    "drop": "stand-funeral-img-1830",
+    "keepPrice": 1000000,
+    "dropPrice": 1000000
+  },
+  {
+    "keep": "stand-funeral-img-1839",
+    "drop": "stand-funeral-img-1857",
+    "keepPrice": 1000000,
+    "dropPrice": 1000000
+  }
+]
