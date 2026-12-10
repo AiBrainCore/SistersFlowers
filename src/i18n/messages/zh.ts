@@ -672,7 +672,6 @@ export const zh = {
       "Sisters Flowers 在岘港与大叻有两家工作室——致电或通过 Zalo 聊天（越南客人首选），海外用 WhatsApp，或在 Facebook 与 TikTok 关注我们。欢迎使用越南语与英语。",
     phonesLabel: "电话",
     socialLabel: "与我们聊天",
-    chatHint: "在越南优先使用 Zalo——海外用 WhatsApp",
     facebook: "Facebook",
     messenger: "Messenger",
     tiktok: "TikTok",

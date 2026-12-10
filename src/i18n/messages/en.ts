@@ -683,7 +683,6 @@ export const en = {
       "Two Sisters Flowers studios in Da Nang and Da Lat — call or chat on Zalo (main for guests in Vietnam), WhatsApp for overseas, or follow us on Facebook and TikTok. Vietnamese and English welcome.",
     phonesLabel: "Phone",
     socialLabel: "Chat with us",
-    chatHint: "Zalo first in Vietnam — WhatsApp for overseas",
     facebook: "Facebook",
     messenger: "Messenger",
     tiktok: "TikTok",

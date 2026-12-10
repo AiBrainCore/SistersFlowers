@@ -16,8 +16,6 @@ type SocialLabels = {
   tiktok: string;
   whatsapp: string;
   zalo: string;
-  /** Short friendly hint, e.g. “Chat with us” — no jargon. */
-  chatHint?: string;
 };
 
 const SOCIAL_ICONS: Record<string, string | "messenger-svg"> = {
@@ -69,6 +67,28 @@ function SocialGlyph({
       className="object-contain"
       style={{ width: size, height: size }}
     />
+  );
+}
+
+function PhoneRow({ phones }: { phones: StudioContact["phones"] }) {
+  return (
+    <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+      {phones.map((phone, index) => (
+        <span key={phone.digits} className="inline-flex items-center gap-x-2">
+          {index > 0 ? (
+            <span aria-hidden className="text-[0.65rem] text-forest/55">
+              ★
+            </span>
+          ) : null}
+          <a
+            href={`tel:+${phone.digits}`}
+            className="inline-flex min-h-10 items-center text-base font-medium tabular-nums tracking-wide text-forest hover:text-citrus sm:text-[1.05rem]"
+          >
+            {phone.display}
+          </a>
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -126,11 +146,7 @@ export function StudioCard({
     },
   ];
 
-  const chatHint =
-    socialLabels?.chatHint ||
-    (locale === "vi"
-      ? "Ưu tiên Zalo tại Việt Nam — WhatsApp cho khách nước ngoài"
-      : "Zalo first in Vietnam — WhatsApp for overseas");
+  const socialNavLabel = socialLabels?.social || "Social";
 
   return (
     <article
@@ -162,128 +178,60 @@ export function StudioCard({
         </h3>
       </div>
 
-      <div className={`px-5 pb-5 ${emphasize ? "pt-5" : "pt-4"}`}>
-        {!emphasize ? (
-          <>
-            <a
-              href={mapsHref}
-              target="_blank"
-              rel="noreferrer"
-              className="block text-sm leading-6 text-forest transition hover:text-citrus"
-            >
-              {address}
-            </a>
-            <ul className="mt-3 space-y-0.5">
-              {studio.phones.map((phone) => (
-                <li key={phone.digits}>
-                  <a
-                    href={`tel:+${phone.digits}`}
-                    className="inline-flex min-h-10 items-center text-base font-medium tabular-nums tracking-wide text-forest hover:text-citrus sm:text-[1.05rem]"
-                  >
-                    {phone.display}
-                  </a>
-                </li>
-              ))}
-            </ul>
+      <div className={`px-5 pb-4 ${emphasize ? "pt-4" : "pt-3.5"}`}>
+        <a
+          href={mapsHref}
+          target="_blank"
+          rel="noreferrer"
+          className="block text-sm leading-6 text-forest transition hover:text-citrus"
+        >
+          {address}
+        </a>
 
-            <p className="mt-3 text-xs leading-5 text-moss">{chatHint}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <nav
-                aria-label={chatHint}
-                className="flex flex-wrap items-center gap-2"
-              >
-                {socialLinks.map((item) => (
-                  <a
-                    key={item.key}
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={item.label}
-                    title={item.label}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-forest/10 bg-[#fff8f2] shadow-[0_1px_0_rgba(44,41,38,0.04)] transition hover:-translate-y-0.5 hover:border-citrus/35 hover:bg-white hover:shadow-[0_6px_16px_rgba(44,41,38,0.1)] active:translate-y-0"
-                  >
-                    <SocialGlyph kind={item.key} size={22} />
-                  </a>
-                ))}
-              </nav>
+        {emphasize && socialLabels ? (
+          <p className="mt-3 text-[10px] tracking-[0.16em] text-citrus uppercase">
+            {socialLabels.phones}
+          </p>
+        ) : null}
+
+        <PhoneRow phones={studio.phones} />
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <nav
+            aria-label={socialNavLabel}
+            className="flex flex-wrap items-center gap-2"
+          >
+            {socialLinks.map((item) => (
               <a
-                href={mapsHref}
+                key={item.key}
+                href={item.href}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-citrus px-4 text-[11px] tracking-[0.14em] text-ivory uppercase transition hover:bg-citrus/90"
+                aria-label={item.label}
+                title={item.label}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-forest/10 bg-[#fff8f2] shadow-[0_1px_0_rgba(44,41,38,0.04)] transition hover:-translate-y-0.5 hover:border-citrus/35 hover:bg-white hover:shadow-[0_6px_16px_rgba(44,41,38,0.1)] active:translate-y-0"
               >
-                {directionsLabel}
+                <SocialGlyph kind={item.key} size={22} />
               </a>
-            </div>
-          </>
-        ) : (
-          <>
+            ))}
+          </nav>
+          <a
+            href={mapsHref}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-citrus px-4 text-[11px] tracking-[0.14em] text-ivory uppercase transition hover:bg-citrus/90"
+          >
+            {directionsLabel}
+          </a>
+          {emphasize && showCallButton ? (
             <a
-              href={mapsHref}
-              target="_blank"
-              rel="noreferrer"
-              className="block text-sm leading-6 text-forest transition hover:text-citrus"
+              href={`tel:+${primaryPhone.digits}`}
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-forest/20 bg-white/60 px-4 text-[11px] tracking-[0.14em] text-forest uppercase transition hover:border-citrus/40"
             >
-              {address}
+              {callLabel}
             </a>
-
-            {socialLabels ? (
-              <p className="mt-5 text-[10px] tracking-[0.16em] text-citrus uppercase">
-                {socialLabels.phones}
-              </p>
-            ) : null}
-            <ul className={`${socialLabels ? "mt-2" : "mt-3"} space-y-0.5`}>
-              {studio.phones.map((phone) => (
-                <li key={phone.digits}>
-                  <a
-                    href={`tel:+${phone.digits}`}
-                    className="inline-flex min-h-11 items-center text-base font-medium tabular-nums tracking-wide text-forest hover:text-citrus sm:text-[1.05rem]"
-                  >
-                    {phone.display}
-                  </a>
-                </li>
-              ))}
-            </ul>
-
-            <p className="mt-5 text-xs leading-5 text-moss">{chatHint}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <nav
-                aria-label={socialLabels?.social || chatHint}
-                className="flex flex-wrap items-center gap-2"
-              >
-                {socialLinks.map((item) => (
-                  <a
-                    key={item.key}
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={item.label}
-                    title={item.label}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-forest/10 bg-[#fff8f2] shadow-[0_1px_0_rgba(44,41,38,0.04)] transition hover:-translate-y-0.5 hover:border-citrus/35 hover:bg-white hover:shadow-[0_6px_16px_rgba(44,41,38,0.1)] active:translate-y-0"
-                  >
-                    <SocialGlyph kind={item.key} size={22} />
-                  </a>
-                ))}
-              </nav>
-              <a
-                href={mapsHref}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-citrus px-4 text-[11px] tracking-[0.14em] text-ivory uppercase transition hover:bg-citrus/90"
-              >
-                {directionsLabel}
-              </a>
-              {showCallButton ? (
-                <a
-                  href={`tel:+${primaryPhone.digits}`}
-                  className="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-forest/20 bg-white/60 px-4 text-[11px] tracking-[0.14em] text-forest uppercase transition hover:border-citrus/40"
-                >
-                  {callLabel}
-                </a>
-              ) : null}
-            </div>
-          </>
-        )}
+          ) : null}
+        </div>
       </div>
     </article>
   );
