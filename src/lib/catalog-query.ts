@@ -18,7 +18,7 @@ export type CatalogSizeBand =
   | "mini"
   | "classic"
   | "grand";
-export type CatalogStyle = "rose" | "mix" | "garden" | "ribbon" | "wrapped";
+export type CatalogStyle = "mix" | "garden" | "ribbon" | "wrapped";
 
 export const CATALOG_PRICE_PRESETS: Exclude<
   CatalogSizeBand,
@@ -139,7 +139,6 @@ export function parseCatalogSearchParams(input: {
 
   const styles = styleRaw.filter(
     (s): s is CatalogStyle =>
-      s === "rose" ||
       s === "mix" ||
       s === "garden" ||
       s === "ribbon" ||

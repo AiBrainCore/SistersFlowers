@@ -77,7 +77,6 @@ const SIZE_BANDS: Record<CatalogSizeBand, { min?: number; max?: number }> = {
 };
 
 const STYLE_NEEDLES: Record<CatalogStyle, string[]> = {
-  rose: ["rose"],
   mix: ["mix"],
   garden: ["garden"],
   ribbon: ["ribbon"],

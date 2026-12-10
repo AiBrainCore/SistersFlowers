@@ -199,7 +199,7 @@ export const en = {
       "Browse handcrafted bouquets from Sisters Flowers. Flower delivery and studio pickup in Da Nang and Da Lat — birthdays, romance, weddings and gifts.",
     productSeoTitleSuffix: "Flower delivery Da Nang & Da Lat | Sisters Flowers",
     intro:
-      "Handcrafted bouquets from our {city} studio — mix, rose, garden and ribbon finishes.",
+      "Handcrafted bouquets from our {city} studio — mix, garden, ribbon and wrapped finishes.",
     search: "Search",
     searchPlaceholder: "Flowers, gifts, colour, occasion…",
     categories: "Occasion",
@@ -245,7 +245,6 @@ export const en = {
       sage: "Sage",
     },
     styles: {
-      rose: "Rose",
       mix: "Mix",
       garden: "Garden",
       ribbon: "Ribbon",

@@ -30,7 +30,6 @@ import { localizedName } from "@/lib/locale-text";
 
 const PRICE_OPTIONS = CATALOG_PRICE_PRESETS;
 const STYLE_OPTIONS: CatalogStyle[] = [
-  "rose",
   "mix",
   "garden",
   "ribbon",

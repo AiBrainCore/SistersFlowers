@@ -197,7 +197,7 @@ export const ko = {
       "Sisters Flowers 핸드메이드 꽃다발을 둘러보세요. 다낭·달랏 배송 및 스튜디오 픽업 — 생일, 로맨스, 웨딩, 선물.",
     productSeoTitleSuffix: "다낭·달랏 꽃 배송 | Sisters Flowers",
     intro:
-      "{city} 스튜디오의 핸드메이드 꽃다발 — 믹스, 로즈, 가든, 리본 마감.",
+      "{city} 스튜디오의 핸드메이드 꽃다발 — 믹스, 가든, 리본, 래핑 마감.",
     search: "검색",
     searchPlaceholder: "꽃, 선물, 색상, 기념일…",
     categories: "기념일",
@@ -243,7 +243,6 @@ export const ko = {
       sage: "세이지",
     },
     styles: {
-      rose: "로즈",
       mix: "믹스",
       garden: "가든",
       ribbon: "리본",
