@@ -263,7 +263,7 @@ export const vi = {
     added: "Đã thêm vào khay",
     deliveryNote:
       "Nhận tại studio, hoặc giao sau khi đặt — chúng tôi xác nhận giờ và phí với bạn.",
-    more: "Thêm bó hoa",
+    more: "Có thể bạn cũng thích",
     sizeLabel: "Kích thước",
     fromPrice: "Từ",
     fromPriceHint: "từ",

@@ -7,12 +7,18 @@ import { SalePrice } from "@/components/sale-price";
 import { ProductEngagementBar } from "@/components/product-engagement";
 import {
   hasAnySizePrice,
+  isOnSale,
   minPriceCompareAt,
   productUsesSizeLadder,
 } from "@/lib/product-sizes";
 import { getProductType } from "@/lib/product-types";
 import { engagementFromProduct } from "@/lib/product-votes";
 import { localizedName, pickLocaleText } from "@/lib/locale-text";
+
+function salePercentOff(price: number, compareAt: number) {
+  if (!(compareAt > price) || price <= 0) return 0;
+  return Math.max(1, Math.round(((compareAt - price) / compareAt) * 100));
+}
 
 export function ProductCard({
   product,
@@ -43,6 +49,11 @@ export function ProductCard({
     product.price,
     product.compareAtPrice,
   );
+  const onSale = isOnSale(priced.price, priced.compareAt);
+  const percentOff =
+    onSale && priced.compareAt != null
+      ? salePercentOff(priced.price, priced.compareAt)
+      : 0;
   const typeMeta = getProductType(product.productType || "bouquet");
   const typeLabel = localizedName(typeMeta, locale);
   const name = pickLocaleText(product.names, locale);
@@ -75,7 +86,23 @@ export function ProductCard({
             className="object-cover transition duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             sizes="(min-width: 1280px) 33vw, 50vw"
           />
-          <span className="absolute left-2 top-2 rounded-full bg-cream/95 px-2.5 py-1 text-[10px] tracking-[0.12em] text-forest uppercase shadow-sm">
+          {onSale && percentOff > 0 ? (
+            <span
+              className="absolute left-2 top-2 z-[1] flex h-11 w-11 items-center justify-center rounded-full bg-[#C24712] shadow-[0_4px_12px_rgba(194,71,18,0.35)]"
+              aria-label={`-${percentOff}%`}
+            >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute text-[1.75rem] leading-none text-[#F5C518]"
+              >
+                ★
+              </span>
+              <span className="relative z-[1] text-[10px] font-bold tracking-tight text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
+                −{percentOff}%
+              </span>
+            </span>
+          ) : null}
+          <span className="absolute right-2 top-2 rounded-full bg-cream/95 px-2.5 py-1 text-[10px] tracking-[0.12em] text-forest uppercase shadow-sm">
             {typeLabel}
           </span>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-forest/25 to-transparent opacity-0 transition duration-500 group-hover:opacity-100 motion-reduce:hidden" />
