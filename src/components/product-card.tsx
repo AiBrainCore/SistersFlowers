@@ -88,16 +88,10 @@ export function ProductCard({
           />
           {onSale && percentOff > 0 ? (
             <span
-              className="absolute left-2 top-2 z-[1] flex h-11 w-11 items-center justify-center rounded-full bg-[#C24712] shadow-[0_4px_12px_rgba(194,71,18,0.35)]"
+              className="absolute left-2 top-2 z-[1] flex h-12 w-12 items-center justify-center rounded-full bg-[#C24712] shadow-[0_6px_14px_rgba(194,71,18,0.4)] sm:h-[3.25rem] sm:w-[3.25rem]"
               aria-label={`-${percentOff}%`}
             >
-              <span
-                aria-hidden
-                className="pointer-events-none absolute text-[1.75rem] leading-none text-[#F5C518]"
-              >
-                ★
-              </span>
-              <span className="relative z-[1] text-[10px] font-bold tracking-tight text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
+              <span className="text-[12px] font-extrabold leading-none tracking-tight text-white sm:text-[13px]">
                 −{percentOff}%
               </span>
             </span>
