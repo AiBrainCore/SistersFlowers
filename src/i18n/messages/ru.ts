@@ -199,7 +199,7 @@ export const ru = {
       "Смотрите букеты ручной работы Sisters Flowers. Доставка цветов и самовывоз в Da Nang и Da Lat — дни рождения, романтика, свадьбы и подарки.",
     productSeoTitleSuffix: "Доставка цветов Da Nang & Da Lat | Sisters Flowers",
     intro:
-      "Букеты ручной работы из нашей студии в {city} — микс, розы, сад и ленточные финиши.",
+      "Букеты ручной работы из нашей студии в {city} — микс, сад, лента и упаковка.",
     search: "Поиск",
     searchPlaceholder: "Цветы, подарки, цвет, повод…",
     categories: "Повод",
@@ -245,7 +245,6 @@ export const ru = {
       sage: "Шалфей",
     },
     styles: {
-      rose: "Роза",
       mix: "Микс",
       garden: "Сад",
       ribbon: "Лента",
