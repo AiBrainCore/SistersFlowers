@@ -631,10 +631,7 @@ export const ko = {
     colStudio: "스튜디오",
     colLegal: "법적 고지",
     legalContact: "문의하기",
-    rights:
-      "© {years} Sisters Flowers. All rights reserved.",
-    sellerRights:
-      "© {years} {legalName}. 상호 Sisters Flowers. 모든 권리 보유.",
+    rights: "© {years} Sisters Flowers. 모든 권리 보유.",
   },
   seller: {
     kicker: "웹사이트 운영자",

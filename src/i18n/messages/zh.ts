@@ -624,8 +624,6 @@ export const zh = {
     colLegal: "法律信息",
     legalContact: "提问",
     rights: "© {years} Sisters Flowers。保留所有权利。",
-    sellerRights:
-      "© {years} {legalName}。商号 Sisters Flowers。保留所有权利。",
   },
   seller: {
     kicker: "网站所有者",
