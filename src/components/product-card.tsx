@@ -6,7 +6,7 @@ import { ProductImage } from "@/components/product-image";
 import { SalePrice } from "@/components/sale-price";
 import { ProductEngagementBar } from "@/components/product-engagement";
 import { getNetworkListPrice, offeredNetworkSizes } from "@/lib/network-pricing";
-import { applyPercentOff } from "@/lib/promotions";
+import { applyPercentOff } from "@/lib/promotions-core";
 import {
   isOnSale,
   productUsesSizeLadder,

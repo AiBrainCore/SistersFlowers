@@ -19,7 +19,7 @@ import {
   getNetworkSellPrice,
   offeredNetworkSizes,
 } from "@/lib/network-pricing";
-import { applyPercentOff } from "@/lib/promotions";
+import { applyPercentOff } from "@/lib/promotions-core";
 import {
   isOnSale,
   productUsesSizeLadder,

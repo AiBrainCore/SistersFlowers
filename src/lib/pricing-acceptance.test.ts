@@ -9,7 +9,7 @@ import {
   getNetworkSellPrice,
 } from "@/lib/network-pricing";
 import { deliveryFeeMismatch } from "@/lib/checkout-delivery";
-import { applyPercentOff, pickPromotion } from "@/lib/promotions";
+import { applyPercentOff, pickPromotion } from "@/lib/promotions-core";
 import { isOnSale } from "@/lib/product-sizes";
 
 describe("Phase 7 pricing acceptance", () => {
