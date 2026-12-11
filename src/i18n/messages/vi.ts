@@ -349,6 +349,15 @@ export const vi = {
     vouchersHint:
       "Đưa mã này khi đến nơi. Tận hưởng món quà — nếu hóa đơn cao hơn, chỉ cần trả phần chênh.",
     voucherUntil: "Dùng đến",
+    buyerModeTitle: "Đặt hàng với tư cách",
+    buyerGuest: "Khách",
+    buyerAccount: "Thành viên",
+    buyerLogin: "Đăng nhập",
+    buyerRegister: "Tạo tài khoản",
+    buyerBenefitsTitle: "Vì sao nên đăng ký?",
+    buyerBenefits:
+      "Tin studio, cập nhật đơn, ưu đãi thành viên & mã quà — lần sau checkout nhanh hơn.",
+    buyerSignedIn: "Bạn đã đăng nhập — chúng tôi điền sẵn thông tin của bạn.",
   },
   custom: {
     kicker: "Tạo bó hoa",

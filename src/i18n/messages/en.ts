@@ -350,6 +350,15 @@ export const en = {
     vouchersHint:
       "Show this code when you arrive. Enjoy your treat — if the bill is higher, just pay the difference.",
     voucherUntil: "Enjoy until",
+    buyerModeTitle: "Checkout as",
+    buyerGuest: "Guest",
+    buyerAccount: "Member",
+    buyerLogin: "Sign in",
+    buyerRegister: "Create account",
+    buyerBenefitsTitle: "Why join?",
+    buyerBenefits:
+      "Studio news, order updates, member discounts & treat coupons — plus faster checkout next time.",
+    buyerSignedIn: "You're signed in — we prefilled your details.",
   },
   custom: {
     kicker: "Bouquet builder",

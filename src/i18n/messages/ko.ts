@@ -348,6 +348,15 @@ export const ko = {
     vouchersHint:
       "도착하시면 이 코드를 보여 주세요. 혜택을 즐기시고 — 금액이 더 나오면 차액만 결제하시면 됩니다.",
     voucherUntil: "이용 기한",
+    buyerModeTitle: "주문 방식",
+    buyerGuest: "게스트",
+    buyerAccount: "회원",
+    buyerLogin: "로그인",
+    buyerRegister: "계정 만들기",
+    buyerBenefitsTitle: "왜 가입하나요?",
+    buyerBenefits:
+      "스튜디오 소식, 주문 안내, 회원 할인·쿠폰 — 다음 결제도 더 빨라집니다.",
+    buyerSignedIn: "로그인됨 — 저장된 정보를 미리 채웠습니다.",
   },
   custom: {
     kicker: "꽃다발 빌더",

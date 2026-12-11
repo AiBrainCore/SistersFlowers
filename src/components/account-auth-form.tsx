@@ -11,6 +11,7 @@ import {
   startGoogleOAuthAction,
 } from "@/app/actions/auth";
 import { PasswordField } from "@/components/password-field";
+import { safeAuthNextPath } from "@/lib/auth-next-path";
 
 export function AccountAuthForm({
   locale,
@@ -19,6 +20,7 @@ export function AccountAuthForm({
   errorCode,
   googleEnabled,
   zaloEnabled,
+  nextPath,
 }: {
   locale: Locale;
   dictionary: Dictionary;
@@ -26,12 +28,18 @@ export function AccountAuthForm({
   errorCode?: string | null;
   googleEnabled: boolean;
   zaloEnabled: boolean;
+  /** Optional safe return path after login (e.g. /en/checkout). */
+  nextPath?: string | null;
 }) {
   const router = useRouter();
   const t = dictionary.account;
   const [error, setError] = useState<string | null>(mapError(errorCode, t));
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
+  const safeNext = safeAuthNextPath(nextPath, locale);
+  const nextQuery = safeNext
+    ? `?next=${encodeURIComponent(safeNext)}`
+    : "";
 
   function onSubmit(formData: FormData) {
     setError(null);
@@ -49,7 +57,7 @@ export function AccountAuthForm({
         setDone(true);
         return;
       }
-      router.push(`/${locale}/account`);
+      router.push(safeNext || `/${locale}/account`);
       router.refresh();
     });
   }
@@ -71,7 +79,7 @@ export function AccountAuthForm({
             className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-cream/90 p-1"
           >
             <Link
-              href={`/${locale}/account/login`}
+              href={`/${locale}/account/login${nextQuery}`}
               role="tab"
               aria-selected={mode === "login"}
               className={`flex min-h-11 items-center justify-center rounded-full text-sm transition ${
@@ -83,7 +91,7 @@ export function AccountAuthForm({
               {t.loginLink}
             </Link>
             <Link
-              href={`/${locale}/account/register`}
+              href={`/${locale}/account/register${nextQuery}`}
               role="tab"
               aria-selected={mode === "register"}
               className={`flex min-h-11 items-center justify-center rounded-full text-sm transition ${
