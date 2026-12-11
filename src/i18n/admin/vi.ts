@@ -259,7 +259,7 @@ export const vi = {
       "Mã ngắn cho studio / Zalo / đơn hàng. Một SKU / sản phẩm (size là S/M/L, không SKU riêng). Có thể sửa bất cứ lúc nào.",
     priceWarn: "Kiểm tra giá",
     priceShort: "Giá",
-    copyBlockTitle: "Nội dung",
+    copyBlockTitle: "Văn bản",
     identityBlockTitle: "Sản phẩm",
     priceCitiesTitle: "Giá",
     shopMetaTitle: "Hiển thị shop",
