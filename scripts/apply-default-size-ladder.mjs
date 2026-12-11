@@ -20,13 +20,7 @@ async function main() {
       priceLg: LG,
     },
   });
-  await prisma.productCityAvailability.updateMany({
-    data: {
-      priceSm: null,
-      priceMd: null,
-      priceLg: null,
-    },
-  });
+  // City price overrides were dropped (Phase 4B); assortment is available-only.
   console.log(`Updated ${result.count} products → S ${SM} / M ${MD} / L ${LG}`);
 }
 
