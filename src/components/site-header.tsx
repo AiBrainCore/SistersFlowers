@@ -222,9 +222,9 @@ export function SiteHeader({
           </nav>
 
           {/*
-            Mobile (<1200): Lupa · Language · Cart · ☰
-            Desktop: Lupa · Language · Account · Cart
-            Language stays in the header so overseas guests can switch without opening the menu.
+            Mobile (<1200): Lupa · Language · Account · Cart · ☰
+            Desktop (≥1200): Lupa · Language · Account · Cart
+            Account stays in the citrus bar (not only inside hamburger) so guests can register.
           */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             <div className="order-1">
@@ -251,7 +251,7 @@ export function SiteHeader({
               onClick={closeAll}
               aria-label={dictionary.nav.account}
               title={dictionary.nav.account}
-              className="order-3 relative hidden h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25 min-[1200px]:inline-flex"
+              className="order-3 relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25 sm:h-10 sm:w-10"
             >
               <IconAccount className="h-4 w-4" />
               <span className="sr-only">{dictionary.nav.account}</span>
@@ -262,7 +262,7 @@ export function SiteHeader({
               onClick={() => setOpen(true)}
               aria-label={dictionary.cart.openAria}
               title={dictionary.cart.openAria}
-              className="relative order-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25 sm:h-10 sm:w-10 min-[1200px]:order-4"
+              className="relative order-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white transition hover:bg-white/25 sm:h-10 sm:w-10"
             >
               <IconBag className="h-4 w-4" />
               {count > 0 ? (
@@ -274,7 +274,7 @@ export function SiteHeader({
 
             <button
               type="button"
-              className="order-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/15 text-[13px] text-white sm:h-10 sm:w-10 min-[1200px]:hidden"
+              className="order-5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/15 text-[13px] text-white sm:h-10 sm:w-10 min-[1200px]:hidden"
               aria-expanded={menuOpen}
               aria-controls="site-mobile-menu"
               aria-label={menuOpen ? dictionary.nav.close : dictionary.nav.menu}
@@ -311,14 +311,6 @@ export function SiteHeader({
             </button>
           </div>
           <nav className="mx-auto flex h-[calc(100dvh-3.5rem)] max-w-6xl flex-col gap-1 overflow-y-auto px-4 py-5 sm:px-5">
-            <Link
-              href={`/${locale}/account`}
-              onClick={closeAll}
-              className="mb-2 flex min-h-12 items-center gap-2 rounded-xl border border-forest/10 bg-cream/60 px-3 text-[15px] text-forest"
-            >
-              <IconAccount className="h-4 w-4 text-citrus" />
-              {dictionary.nav.account}
-            </Link>
             <Link
               href={`/${locale}/shop`}
               onClick={closeAll}

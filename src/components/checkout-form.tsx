@@ -18,6 +18,7 @@ import {
   clearCheckoutHints,
   readCheckoutHints,
 } from "@/features/shop-bot/checkout-hints";
+import { CheckoutBuyerMode } from "@/components/checkout-buyer-mode";
 
 export function CheckoutForm({
   locale,
@@ -26,6 +27,7 @@ export function CheckoutForm({
   deliveryConfig,
   zones,
   defaults,
+  signedIn = false,
 }: {
   locale: Locale;
   dictionary: Dictionary;
@@ -38,6 +40,7 @@ export function CheckoutForm({
     phone?: string;
     address?: string;
   };
+  signedIn?: boolean;
 }) {
   const router = useRouter();
   const { items, subtotal, clear, hydrated, applyServerPrices } = useCart();
@@ -275,6 +278,12 @@ export function CheckoutForm({
         className="grid gap-5"
       >
         <DeliveryCityBar locale={locale} dictionary={dictionary} />
+
+        <CheckoutBuyerMode
+          locale={locale}
+          dictionary={dictionary}
+          signedIn={signedIn}
+        />
 
         <fieldset className="grid gap-2">
           <legend className="text-[11px] tracking-[0.16em] text-moss uppercase">

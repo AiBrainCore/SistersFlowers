@@ -343,6 +343,15 @@ export const zh = {
     vouchersHint:
       "到达时出示此码。享用您的礼遇——若账单更高，只需补差价。",
     voucherUntil: "有效期至",
+    buyerModeTitle: "结账身份",
+    buyerGuest: "访客",
+    buyerAccount: "会员",
+    buyerLogin: "登录",
+    buyerRegister: "创建账户",
+    buyerBenefitsTitle: "为何注册？",
+    buyerBenefits:
+      "工作室资讯、订单动态、会员折扣与礼遇券——下次结账更快。",
+    buyerSignedIn: "您已登录——我们已预填您的资料。",
   },
   custom: {
     kicker: "花束定制器",

@@ -350,6 +350,15 @@ export const ru = {
     vouchersHint:
       "Покажите этот код по прибытии. Наслаждайтесь — если счёт выше, просто доплатите разницу.",
     voucherUntil: "Действует до",
+    buyerModeTitle: "Оформить как",
+    buyerGuest: "Гость",
+    buyerAccount: "Участник",
+    buyerLogin: "Войти",
+    buyerRegister: "Создать аккаунт",
+    buyerBenefitsTitle: "Зачем регистрироваться?",
+    buyerBenefits:
+      "Новости студии, статус заказа, скидки и купоны — и быстрый checkout в следующий раз.",
+    buyerSignedIn: "Вы вошли — мы подставили ваши данные.",
   },
   custom: {
     kicker: "Конструктор букета",

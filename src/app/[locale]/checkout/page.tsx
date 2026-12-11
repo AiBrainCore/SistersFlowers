@@ -47,6 +47,7 @@ export default async function CheckoutPage({
           citySlug={city.slug}
           deliveryConfig={deliveryConfig}
           zones={zones}
+          signedIn={Boolean(customer)}
           defaults={{
             name: customer?.name || undefined,
             email: customer?.email || undefined,
