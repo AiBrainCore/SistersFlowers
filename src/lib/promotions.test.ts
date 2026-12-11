@@ -7,7 +7,7 @@ import {
   promotionMatches,
   promotionSpecificity,
   type ActivePromotion,
-} from "@/lib/promotions";
+} from "@/lib/promotions-core";
 
 function promo(
   partial: Partial<ActivePromotion> & Pick<ActivePromotion, "id" | "percentOff">,
