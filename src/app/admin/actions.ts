@@ -35,7 +35,6 @@ function readBaseSizePrices(formData: FormData): SizePriceMap {
     sm: parseOptionalVnd(formData.get("priceSm")),
     md: parseOptionalVnd(formData.get("priceMd")),
     lg: parseOptionalVnd(formData.get("priceLg")),
-    grand: null,
   };
 }
 
@@ -52,17 +51,12 @@ function bulkRedirect(formData: FormData, extra: Record<string, string> = {}) {
   redirect(`/admin/products?${params.toString()}`);
 }
 
-/** City assortment toggles only — legacy city price form fields are ignored. */
+/** City assortment toggles only. */
 async function readCityAvailabilityFromForm(formData: FormData) {
   const cities = await listCitiesForPricing();
   return cities.map((city) => ({
     cityId: city.id,
     available: formData.get(`cityAvailable_${city.slug}`) === "on",
-    priceOverride: null as number | null,
-    priceSm: null as number | null,
-    priceMd: null as number | null,
-    priceLg: null as number | null,
-    priceGrand: null as number | null,
   }));
 }
 
@@ -124,12 +118,11 @@ export async function saveProductAction(formData: FormData) {
   const usesLadder = productUsesSizeLadder(productType);
   const sizePrices = usesLadder
     ? readBaseSizePrices(formData)
-    : { sm: null, md: null, lg: null, grand: null };
+    : { sm: null, md: null, lg: null };
   const legacyPrice = Number(formData.get("price") || 0);
   const price = usesLadder
     ? syncListPrice(sizePrices, legacyPrice)
     : Math.round(legacyPrice);
-  // Preserve legacy compareAt* in DB; admin no longer edits Regular/Sale dual.
   let slug = String(formData.get("slug") || "").trim() || slugify(nameEn || nameVi);
   const skuRaw = String(formData.get("sku") || "").trim();
   const accent = String(formData.get("accent") || "rose");
@@ -177,7 +170,6 @@ export async function saveProductAction(formData: FormData) {
     priceSm: sizePrices.sm,
     priceMd: sizePrices.md,
     priceLg: sizePrices.lg,
-    priceGrand: null as number | null,
   };
 
   let image = existingImage || "/bouquets/shown/w-01.jpg";
@@ -366,7 +358,7 @@ export async function quickSaveProductCityPricesAction(formData: FormData) {
   const usesLadder = productUsesSizeLadder(current.productType);
   const sizePrices = usesLadder
     ? readBaseSizePrices(formData)
-    : { sm: null, md: null, lg: null, grand: null };
+    : { sm: null, md: null, lg: null };
   const legacyPrice = Number(formData.get("price") || current.price || 0);
   const price = usesLadder
     ? syncListPrice(sizePrices, legacyPrice)
@@ -382,7 +374,6 @@ export async function quickSaveProductCityPricesAction(formData: FormData) {
       priceSm: sizePrices.sm,
       priceMd: sizePrices.md,
       priceLg: sizePrices.lg,
-      priceGrand: null,
     },
   });
 

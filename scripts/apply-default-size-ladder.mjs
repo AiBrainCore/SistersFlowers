@@ -18,12 +18,6 @@ async function main() {
       priceSm: SM,
       priceMd: MD,
       priceLg: LG,
-      priceGrand: null,
-      compareAtPrice: null,
-      compareAtSm: null,
-      compareAtMd: null,
-      compareAtLg: null,
-      compareAtGrand: null,
     },
   });
   await prisma.productCityAvailability.updateMany({
@@ -31,8 +25,6 @@ async function main() {
       priceSm: null,
       priceMd: null,
       priceLg: null,
-      priceGrand: null,
-      priceOverride: null,
     },
   });
   console.log(`Updated ${result.count} products → S ${SM} / M ${MD} / L ${LG}`);

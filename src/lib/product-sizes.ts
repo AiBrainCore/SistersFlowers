@@ -60,10 +60,7 @@ export function defaultFixedPriceForType(productType?: string | null) {
 
 export type ProductSizeId = (typeof PRODUCT_SIZES)[number]["id"];
 
-/** Includes legacy `grand` (XL) for DB reads; not offered in shop. */
-export type SizePriceMap = Partial<
-  Record<ProductSizeId | "grand", number | null>
->;
+export type SizePriceMap = Partial<Record<ProductSizeId, number | null>>;
 
 export function isProductSizeId(value: string): value is ProductSizeId {
   return PRODUCT_SIZES.some((s) => s.id === value);
@@ -94,23 +91,12 @@ export function baseSizePrices(input: {
   priceSm?: number | null;
   priceMd?: number | null;
   priceLg?: number | null;
-  priceGrand?: number | null;
 }): SizePriceMap {
   return {
     sm: input.priceSm ?? null,
     md: input.priceMd ?? null,
     lg: input.priceLg ?? null,
-    grand: input.priceGrand ?? null,
   };
-}
-
-export function citySizePrices(input: {
-  priceSm?: number | null;
-  priceMd?: number | null;
-  priceLg?: number | null;
-  priceGrand?: number | null;
-}): SizePriceMap {
-  return baseSizePrices(input);
 }
 
 export function hasAnySizePrice(map: SizePriceMap | undefined): boolean {
@@ -180,91 +166,9 @@ export function syncListPrice(
   return minOfferedPrice(base, undefined, legacyPrice);
 }
 
-/** Network compare-at (“was”) prices from product columns. */
-export function baseCompareAtPrices(input: {
-  compareAtSm?: number | null;
-  compareAtMd?: number | null;
-  compareAtLg?: number | null;
-  compareAtGrand?: number | null;
-}): SizePriceMap {
-  return {
-    sm: input.compareAtSm ?? null,
-    md: input.compareAtMd ?? null,
-    lg: input.compareAtLg ?? null,
-    grand: input.compareAtGrand ?? null,
-  };
-}
-
-export function resolveCompareAt(
-  size: ProductSizeId | null | undefined,
-  compareAts: SizePriceMap | undefined,
-  fallbackCompareAt?: number | null,
-): number | null {
-  if (size) {
-    const sized = compareAts?.[size];
-    if (sized != null && sized > 0) return sized;
-  }
-  if (fallbackCompareAt != null && fallbackCompareAt > 0) {
-    return fallbackCompareAt;
-  }
-  return null;
-}
-
 /** Dual-price / strikethrough only when Regular is strictly above Sale. */
 export function isOnSale(price: number, compareAt: number | null | undefined) {
   return compareAt != null && compareAt > price && price > 0;
-}
-
-/** Keep Regular when set; otherwise copy Sale so baseline is always filled. */
-export function fillCompareAtFromSale(
-  sale: number | null | undefined,
-  compareAt: number | null | undefined,
-): number | null {
-  if (compareAt != null && compareAt > 0) return compareAt;
-  if (sale != null && sale > 0) return sale;
-  return null;
-}
-
-export function fillCompareAtsFromSales(
-  sales: SizePriceMap,
-  compareAts: SizePriceMap,
-): SizePriceMap {
-  return {
-    sm: fillCompareAtFromSale(sales.sm, compareAts.sm),
-    md: fillCompareAtFromSale(sales.md, compareAts.md),
-    lg: fillCompareAtFromSale(sales.lg, compareAts.lg),
-    grand: fillCompareAtFromSale(sales.grand, compareAts.grand),
-  };
-}
-
-/** Compare-at paired with the lowest current size price (for cards). */
-export function minPriceCompareAt(
-  base: SizePriceMap | undefined,
-  city: SizePriceMap | undefined,
-  compareAts: SizePriceMap | undefined,
-  fallbackPrice: number,
-  fallbackCompareAt?: number | null,
-): { price: number; compareAt: number | null } {
-  const sizes = offeredSizes(base, city);
-  if (!sizes.length) {
-    return {
-      price: fallbackPrice,
-      compareAt: resolveCompareAt(null, compareAts, fallbackCompareAt),
-    };
-  }
-  let bestSize = sizes[0]!;
-  let bestPrice = resolveSizePrice(bestSize, base, city, fallbackPrice);
-  for (const size of sizes.slice(1)) {
-    const price = resolveSizePrice(size, base, city, fallbackPrice);
-    if (price < bestPrice) {
-      bestPrice = price;
-      bestSize = size;
-    }
-  }
-  return {
-    price: bestPrice,
-    compareAt: resolveCompareAt(bestSize, compareAts, fallbackCompareAt),
-  };
 }
 
 /** Round VND amounts to nearest 1 000. */

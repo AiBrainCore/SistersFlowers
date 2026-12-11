@@ -187,15 +187,9 @@ async function main() {
   for (const row of data.ProductCityAvailability) {
     await client.query(
       `INSERT INTO "ProductCityAvailability" (
-        id, "productId", "cityId", available, "priceOverride"
-      ) VALUES ($1,$2,$3,$4,$5)`,
-      [
-        row.id,
-        row.productId,
-        row.cityId,
-        bool(row.available),
-        intOrNull(row.priceOverride),
-      ],
+        id, "productId", "cityId", available
+      ) VALUES ($1,$2,$3,$4)`,
+      [row.id, row.productId, row.cityId, bool(row.available)],
     );
   }
 
