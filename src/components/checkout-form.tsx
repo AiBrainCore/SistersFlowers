@@ -40,10 +40,12 @@ export function CheckoutForm({
   };
 }) {
   const router = useRouter();
-  const { items, subtotal, clear, hydrated } = useCart();
+  const { items, subtotal, clear, hydrated, applyServerPrices } = useCart();
   const { activeCity } = useLocation();
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [error, setError] = useState("");
+  const [confirmPrices, setConfirmPrices] = useState(false);
+  const [priceNotice, setPriceNotice] = useState("");
   const [deliveryKm, setDeliveryKm] = useState(zones[0]?.km ?? 12);
   const [deliveryFee, setDeliveryFee] = useState<number | null>(
     deliveryConfig.baseFee,
@@ -152,6 +154,7 @@ export function CheckoutForm({
     }
     setStatus("sending");
     setError("");
+    setPriceNotice("");
     const form = new FormData(event.currentTarget);
 
     const result = await submitOrderAction({
@@ -173,6 +176,7 @@ export function CheckoutForm({
       fulfillment,
       paymentMethod,
       anonymousSender: form.get("anonymousSender") === "on",
+      confirmPriceAdjustments: confirmPrices,
       items: items.map((item) => ({
         slug: item.slug,
         name: item.name,
@@ -190,6 +194,16 @@ export function CheckoutForm({
     });
 
     if (!result.ok) {
+      if (result.code === "price_adjusted" && result.adjustedItems?.length) {
+        applyServerPrices(result.adjustedItems);
+        setConfirmPrices(true);
+        setPriceNotice(
+          dictionary.checkout.priceUpdated ||
+            "Prices were updated. Review the new total, then place the order again to confirm.",
+        );
+        setStatus("idle");
+        return;
+      }
       setStatus("error");
       setError(result.error);
       return;
@@ -224,7 +238,9 @@ export function CheckoutForm({
   const submitLabel =
     status === "sending"
       ? dictionary.checkout.sending
-      : dictionary.checkout.submit;
+      : confirmPrices
+        ? dictionary.checkout.confirmUpdatedPrice || dictionary.checkout.submit
+        : dictionary.checkout.submit;
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
@@ -419,6 +435,9 @@ export function CheckoutForm({
           </div>
         </fieldset>
 
+        {priceNotice ? (
+          <p className="text-sm text-citrus lg:hidden">{priceNotice}</p>
+        ) : null}
         {error ? <p className="text-sm text-rose lg:hidden">{error}</p> : null}
       </form>
 
@@ -523,6 +542,9 @@ export function CheckoutForm({
             .
           </span>
         </label>
+        {priceNotice ? (
+          <p className="mt-3 hidden text-sm text-citrus lg:block">{priceNotice}</p>
+        ) : null}
         {error ? <p className="mt-3 hidden text-sm text-rose lg:block">{error}</p> : null}
         <button
           type="submit"

@@ -22,23 +22,11 @@ import {
   upsertProductCityStock,
 } from "@/lib/product-city";
 import {
-  fillCompareAtFromSale,
-  fillCompareAtsFromSales,
   productUsesSizeLadder,
   syncListPrice,
   type SizePriceMap,
 } from "@/lib/product-sizes";
 import { isProductTypeSlug } from "@/lib/product-types";
-import {
-  bulkApplyDiscountPercent,
-  bulkApplyMarkupPercent,
-  bulkClearDiscounts,
-  bulkSetAbsoluteFixedPrice,
-  bulkSetAbsoluteSizePrices,
-  parseBulkTypeScope,
-  type BulkPriceScope,
-  type BulkTypeScope,
-} from "@/lib/bulk-pricing";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 
@@ -49,25 +37,6 @@ function readBaseSizePrices(formData: FormData): SizePriceMap {
     lg: parseOptionalVnd(formData.get("priceLg")),
     grand: null,
   };
-}
-
-function readCompareAtPrices(formData: FormData): SizePriceMap {
-  return {
-    sm: parseOptionalVnd(formData.get("compareAtSm")),
-    md: parseOptionalVnd(formData.get("compareAtMd")),
-    lg: parseOptionalVnd(formData.get("compareAtLg")),
-    grand: null,
-  };
-}
-
-function readBulkScope(formData: FormData): BulkPriceScope {
-  const raw = String(formData.get("scope") || "all");
-  if (raw === "published" || raw === "hidden") return raw;
-  return "all";
-}
-
-function readBulkTypeScope(formData: FormData): BulkTypeScope {
-  return parseBulkTypeScope(String(formData.get("productType") || "all"));
 }
 
 function bulkRedirect(formData: FormData, extra: Record<string, string> = {}) {
@@ -83,23 +52,18 @@ function bulkRedirect(formData: FormData, extra: Record<string, string> = {}) {
   redirect(`/admin/products?${params.toString()}`);
 }
 
-async function readCityStockFromForm(formData: FormData) {
+/** City assortment toggles only — legacy city price form fields are ignored. */
+async function readCityAvailabilityFromForm(formData: FormData) {
   const cities = await listCitiesForPricing();
-  return cities.map((city) => {
-    const available = formData.get(`cityAvailable_${city.slug}`) === "on";
-    const priceOverride = parseOptionalVnd(
-      formData.get(`cityPrice_${city.slug}`),
-    );
-    return {
-      cityId: city.id,
-      available,
-      priceOverride,
-      priceSm: parseOptionalVnd(formData.get(`cityPriceSm_${city.slug}`)),
-      priceMd: parseOptionalVnd(formData.get(`cityPriceMd_${city.slug}`)),
-      priceLg: parseOptionalVnd(formData.get(`cityPriceLg_${city.slug}`)),
-      priceGrand: null,
-    };
-  });
+  return cities.map((city) => ({
+    cityId: city.id,
+    available: formData.get(`cityAvailable_${city.slug}`) === "on",
+    priceOverride: null as number | null,
+    priceSm: null as number | null,
+    priceMd: null as number | null,
+    priceLg: null as number | null,
+    priceGrand: null as number | null,
+  }));
 }
 
 async function requireAdmin(minRole: StaffRole = "florist") {
@@ -161,20 +125,11 @@ export async function saveProductAction(formData: FormData) {
   const sizePrices = usesLadder
     ? readBaseSizePrices(formData)
     : { sm: null, md: null, lg: null, grand: null };
-  const compareAtsRaw = usesLadder
-    ? readCompareAtPrices(formData)
-    : { sm: null, md: null, lg: null, grand: null };
   const legacyPrice = Number(formData.get("price") || 0);
   const price = usesLadder
     ? syncListPrice(sizePrices, legacyPrice)
     : Math.round(legacyPrice);
-  const compareAts = usesLadder
-    ? fillCompareAtsFromSales(sizePrices, compareAtsRaw)
-    : compareAtsRaw;
-  const compareAtPrice = fillCompareAtFromSale(
-    usesLadder ? price : Math.round(legacyPrice),
-    parseOptionalVnd(formData.get("compareAtPrice")),
-  );
+  // Preserve legacy compareAt* in DB; admin no longer edits Regular/Sale dual.
   let slug = String(formData.get("slug") || "").trim() || slugify(nameEn || nameVi);
   const skuRaw = String(formData.get("sku") || "").trim();
   const accent = String(formData.get("accent") || "rose");
@@ -223,11 +178,6 @@ export async function saveProductAction(formData: FormData) {
     priceMd: sizePrices.md,
     priceLg: sizePrices.lg,
     priceGrand: null as number | null,
-    compareAtPrice,
-    compareAtSm: compareAts.sm,
-    compareAtMd: compareAts.md,
-    compareAtLg: compareAts.lg,
-    compareAtGrand: null as number | null,
   };
 
   let image = existingImage || "/bouquets/shown/w-01.jpg";
@@ -384,7 +334,7 @@ export async function saveProductAction(formData: FormData) {
         })),
       });
     }
-    const cityStock = await readCityStockFromForm(formData);
+    const cityStock = await readCityAvailabilityFromForm(formData);
     if (cityStock.length) {
       await upsertProductCityStock(productId, cityStock);
     }
@@ -395,7 +345,7 @@ export async function saveProductAction(formData: FormData) {
   revalidatePath("/vi");
   revalidatePath("/en/shop");
   revalidatePath("/vi/shop");
-  bumpShopCatalogCache();
+  bumpShopCatalogCache(slug);
   // Back to the list on the same product so the admin can continue to the next row.
   const focusId = productId || id;
   if (focusId) {
@@ -404,7 +354,7 @@ export async function saveProductAction(formData: FormData) {
   redirect("/admin/products?saved=1");
 }
 
-/** Quick inline save of size/sale prices + city sell flags from the list. */
+/** Quick inline save of network prices + city sell flags from the list. */
 export async function quickSaveProductCityPricesAction(formData: FormData) {
   await requireAdmin("manager");
   const id = String(formData.get("id") || "");
@@ -417,9 +367,6 @@ export async function quickSaveProductCityPricesAction(formData: FormData) {
   const sizePrices = usesLadder
     ? readBaseSizePrices(formData)
     : { sm: null, md: null, lg: null, grand: null };
-  const compareAtsRaw = usesLadder
-    ? readCompareAtPrices(formData)
-    : { sm: null, md: null, lg: null, grand: null };
   const legacyPrice = Number(formData.get("price") || current.price || 0);
   const price = usesLadder
     ? syncListPrice(sizePrices, legacyPrice)
@@ -427,13 +374,6 @@ export async function quickSaveProductCityPricesAction(formData: FormData) {
   if (!price || !Number.isFinite(price)) {
     bulkRedirect(formData, { error: "price", focus: id });
   }
-  const compareAts = usesLadder
-    ? fillCompareAtsFromSales(sizePrices, compareAtsRaw)
-    : compareAtsRaw;
-  const compareAtPrice = fillCompareAtFromSale(
-    Math.round(price),
-    parseOptionalVnd(formData.get("compareAtPrice")),
-  );
 
   await prisma.product.update({
     where: { id },
@@ -443,130 +383,47 @@ export async function quickSaveProductCityPricesAction(formData: FormData) {
       priceMd: sizePrices.md,
       priceLg: sizePrices.lg,
       priceGrand: null,
-      compareAtPrice,
-      compareAtSm: compareAts.sm,
-      compareAtMd: compareAts.md,
-      compareAtLg: compareAts.lg,
-      compareAtGrand: null,
     },
   });
 
-  const cityStock = await readCityStockFromForm(formData);
+  const cityStock = await readCityAvailabilityFromForm(formData);
   if (cityStock.length) {
-    await upsertProductCityStock(
-      id,
-      cityStock.map((row) => ({ ...row, priceGrand: null })),
-    );
+    await upsertProductCityStock(id, cityStock);
   }
 
   revalidatePath("/");
   revalidatePath("/en/shop");
   revalidatePath("/vi/shop");
-  bumpShopCatalogCache();
+  bumpShopCatalogCache(current.slug);
   // Keep filters and jump back to this product — do not dump the admin at list top.
   bulkRedirect(formData, { saved: "1", focus: id });
 }
 
+/** Legacy bulk absolute — disabled (one-price admin uses per-product edit). */
 export async function bulkSetAbsolutePricesAction(formData: FormData) {
   await requireAdmin("manager");
-  const scope = readBulkScope(formData);
-  const sm = Number(formData.get("bulkSm") || 0);
-  const md = Number(formData.get("bulkMd") || 0);
-  const lg = Number(formData.get("bulkLg") || 0);
-  if (![sm, md, lg].every((v) => v > 0 && Number.isFinite(v))) {
-    bulkRedirect(formData, { error: "bulk" });
-  }
-  // Always bouquets — S/M/L must never touch baskets/stands.
-  const count = await bulkSetAbsoluteSizePrices({
-    sm,
-    md,
-    lg,
-    scope,
-    productType: "bouquet",
-    clearWas: formData.get("clearWas") === "on",
-    clearCitySizeOverrides: formData.get("clearCityOverrides") !== "off",
-  });
-  revalidatePath("/");
-  revalidatePath("/en/shop");
-  revalidatePath("/vi/shop");
-  bumpShopCatalogCache();
-  bulkRedirect(formData, { bulk: "absolute", n: String(count) });
+  bulkRedirect(formData, { error: "bulk" });
 }
 
+/** Legacy bulk actions — disabled under one-network-price admin. */
 export async function bulkSetFixedPriceAction(formData: FormData) {
   await requireAdmin("manager");
-  const scope = readBulkScope(formData);
-  const productType = readBulkTypeScope(formData);
-  const price = Number(formData.get("bulkFixedPrice") || 0);
-  if (
-    productType === "all" ||
-    productUsesSizeLadder(productType) ||
-    !(price > 0 && Number.isFinite(price))
-  ) {
-    bulkRedirect(formData, { error: "bulk" });
-  }
-  // Narrowed: not "all" and not ladder type after the guard above.
-  const fixedType = productType as Exclude<BulkTypeScope, "all">;
-  const count = await bulkSetAbsoluteFixedPrice({
-    price,
-    scope,
-    productType: fixedType,
-    clearWas: formData.get("clearWas") === "on",
-    clearCityOverrides: formData.get("clearCityOverrides") !== "off",
-  });
-  revalidatePath("/");
-  revalidatePath("/en/shop");
-  revalidatePath("/vi/shop");
-  bumpShopCatalogCache();
-  bulkRedirect(formData, { bulk: "fixed", n: String(count) });
+  bulkRedirect(formData, { error: "bulk" });
 }
 
 export async function bulkMarkupPricesAction(formData: FormData) {
   await requireAdmin("manager");
-  const scope = readBulkScope(formData);
-  const productType = readBulkTypeScope(formData);
-  const percent = Number(formData.get("markupPercent") || 0);
-  if (!Number.isFinite(percent) || percent === 0) {
-    bulkRedirect(formData, { error: "bulk" });
-  }
-  const count = await bulkApplyMarkupPercent({ percent, scope, productType });
-  revalidatePath("/");
-  revalidatePath("/en/shop");
-  revalidatePath("/vi/shop");
-  bumpShopCatalogCache();
-  bulkRedirect(formData, { bulk: "markup", n: String(count) });
+  bulkRedirect(formData, { error: "bulk" });
 }
 
 export async function bulkDiscountPricesAction(formData: FormData) {
   await requireAdmin("manager");
-  const scope = readBulkScope(formData);
-  const productType = readBulkTypeScope(formData);
-  const percent = Number(formData.get("discountPercent") || 0);
-  if (!Number.isFinite(percent) || percent <= 0 || percent >= 100) {
-    bulkRedirect(formData, { error: "bulk" });
-  }
-  const count = await bulkApplyDiscountPercent({ percent, scope, productType });
-  revalidatePath("/");
-  revalidatePath("/en/shop");
-  revalidatePath("/vi/shop");
-  bumpShopCatalogCache();
-  bulkRedirect(formData, { bulk: "discount", n: String(count) });
+  bulkRedirect(formData, { error: "bulk" });
 }
 
 export async function bulkClearDiscountsAction(formData: FormData) {
   await requireAdmin("manager");
-  // Explicit checkbox + browser confirm — Reset ends markup and discount together.
-  if (formData.get("confirmReset") !== "1") {
-    bulkRedirect(formData, { error: "bulk" });
-  }
-  const scope = readBulkScope(formData);
-  const productType = readBulkTypeScope(formData);
-  const count = await bulkClearDiscounts({ scope, productType });
-  revalidatePath("/");
-  revalidatePath("/en/shop");
-  revalidatePath("/vi/shop");
-  bumpShopCatalogCache();
-  bulkRedirect(formData, { bulk: "clear", n: String(count) });
+  bulkRedirect(formData, { error: "bulk" });
 }
 
 export async function deleteProductAction(formData: FormData) {

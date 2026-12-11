@@ -258,29 +258,34 @@ export const en = {
     skuHint:
       "Short studio code for phone / WhatsApp / orders. One per product (size is S/M/L, not a separate SKU). Editable anytime.",
     priceWarn: "Check prices",
+    priceShort: "Price",
+    networkPricing: "Network pricing",
+    cityAvailabilityTitle: "City availability",
+    cityAvailabilityHint:
+      "Tick Sell to show this product in that city. Price is the same network-wide.",
     categories: "Categories (occasions)",
     categoriesHint: "A bouquet can belong to several occasions.",
     productType: "Product type",
     singlePrice: "Fixed price",
     singlePriceHint:
-      "Baskets and stands are one size only — set a single Sale price (and optional Regular). No S/M/L ladder. Optional city override below.",
+      "Baskets and stands are one size — set one network Price. Same in every city.",
     basePriceHint:
-      "Bouquets use the size grid below (Sale / Regular × city). List price is synced from the lowest Sale on save. Custom size → Custom bouquet page.",
+      "Bouquets: set one Price per size (S/M/L). Same in every city. Empty size = not sold. Custom size → Custom bouquet page.",
     cityPricing: "City prices & availability",
     cityPricingHint:
-      "Tick Sell to show the bouquet in that city. To charge a different amount there, fill the city column in the size grid (empty = same as Sale).",
+      "Tick Sell to show the bouquet in that city. Price is network-wide.",
     cityFixedHint:
-      "Optional city Sale override (empty = network fixed price). Tick Sell to show in that city.",
+      "Tick Sell to show in that city. Price is the network fixed price.",
     filterType: "Type",
-    sizePricing: "Sizes × sale / regular × city",
+    sizePricing: "Sizes × price",
     sizePricingHint:
-      "Sale = customer price. Regular = stable base (Sale never overwrites it). Empty Regular seeds from Sale once. Strikethrough only when Sale < Regular. Empty size = not sold.",
+      "One Price per size for the whole network. Empty size = not sold.",
     sizeCol: "Size",
     cityPriceOverride: "Legacy single city price (if no sizes)",
     cityAvailable: "Sell in this city",
     sameAsBase: "Same as base",
     listPricingHint:
-      "Sale = shop price. Regular = old / base price. Edit sizes, then Save. Strikethrough only when Sale is lower than Regular.",
+      "Edit Price per size (or one Price for fixed products), choose cities that sell it, then Save. Same price in every city.",
     baseShort: "Base",
     saleShort: "Sale",
     wasShort: "Regular",

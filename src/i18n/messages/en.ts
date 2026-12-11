@@ -325,6 +325,9 @@ export const en = {
       "Pay by VietQR (banks & MoMo) before the studio makes your bouquet. Delivery fee and final total are confirmed before you pay. Questions? Message the studio on Zalo or WhatsApp.",
     acceptTerms: "I have read and accept the",
     acceptTermsError: "Please accept the policies to place your order.",
+    priceUpdated:
+      "Prices were updated. Review the new total, then place the order again to confirm.",
+    confirmUpdatedPrice: "Confirm new price & place order",
     fulfillment: "Receive",
     fulfillmentDelivery: "Delivery",
     fulfillmentPickup: "Pickup",

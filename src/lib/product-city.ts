@@ -1,10 +1,10 @@
 import { prisma } from "@/lib/db";
 import type { Product } from "@/data/products";
 import { ensureNetworkLocations } from "@/lib/locations";
+import { getNetworkListPrice } from "@/lib/network-pricing";
 import {
   baseSizePrices,
   citySizePrices,
-  minOfferedPrice,
   type SizePriceMap,
 } from "@/lib/product-sizes";
 
@@ -17,88 +17,49 @@ export type CityStockPublic = {
   cityNameEn: string;
   cityNameVi: string;
   available: boolean;
+  /** Legacy DB fields — ignored for sell price (one network price). */
   priceOverride: number | null;
   sizePrices: SizePriceMap;
 };
 
-/** Effective shop list price for a city (min size or legacy override). */
+/**
+ * Apply network list price. City slug is retained for callers that also check
+ * availability separately — it must not change the sell amount.
+ */
 export function resolveCityPrice(
-  product: Pick<Product, "price" | "sizePrices" | "cityStock">,
-  citySlug: string | undefined | null,
+  product: Pick<Product, "price" | "sizePrices" | "productType" | "cityStock">,
+  _citySlug?: string | null,
 ): number {
-  if (!citySlug || !product.cityStock?.length) {
-    return minOfferedPrice(product.sizePrices, undefined, product.price);
-  }
-  const row = product.cityStock.find((s) => s.citySlug === citySlug);
-  if (!row) {
-    return minOfferedPrice(product.sizePrices, undefined, product.price);
-  }
-  const legacy =
-    row.priceOverride != null && Number.isFinite(row.priceOverride)
-      ? row.priceOverride
-      : product.price;
-  return minOfferedPrice(product.sizePrices, row.sizePrices, legacy);
+  return getNetworkListPrice(product);
 }
 
+/** @deprecated Name kept for call-sites — price is network-only. */
 export function withCityPrice(
   product: Product,
-  citySlug: string | undefined | null,
+  _citySlug?: string | null,
 ): Product {
   return {
     ...product,
-    price: resolveCityPrice(product, citySlug),
+    price: getNetworkListPrice(product),
   };
 }
 
-/** Map of productId → priceOverride (null = use base). Legacy helper. */
+/** @deprecated City overrides no longer affect sell price. */
 export async function getCityPriceOverrideMap(
-  cityId: string,
+  _cityId: string,
 ): Promise<Map<string, number | null>> {
-  const rows = await prisma.productCityAvailability.findMany({
-    where: { cityId },
-    select: {
-      productId: true,
-      priceOverride: true,
-      priceSm: true,
-      priceMd: true,
-      priceLg: true,
-      priceGrand: true,
-    },
-  });
-  return new Map(
-    rows.map((r) => {
-      const citySizes = citySizePrices(r);
-      const hasSize = Object.values(citySizes).some((v) => v != null && v > 0);
-      if (hasSize) {
-        // Signal "use size matrix" by keeping null — applyOverrideMap uses full product.
-        return [r.productId, r.priceOverride];
-      }
-      return [r.productId, r.priceOverride];
-    }),
-  );
+  return new Map();
 }
 
+/** Network list price only — city override maps ignored. */
 export function applyOverrideMap(
   product: Product,
-  overrides: Map<string, number | null> | null,
-  citySlug?: string | null,
+  _overrides?: Map<string, number | null> | null,
+  _citySlug?: string | null,
 ): Product {
-  if (citySlug) {
-    return withCityPrice(product, citySlug);
-  }
-  if (!overrides || !product.id) {
-    return {
-      ...product,
-      price: minOfferedPrice(product.sizePrices, undefined, product.price),
-    };
-  }
-  const override = overrides.get(product.id);
-  const legacy =
-    override != null && Number.isFinite(override) ? override : product.price;
-  const cityRow = product.cityStock?.find((s) => s.cityId);
   return {
     ...product,
-    price: minOfferedPrice(product.sizePrices, cityRow?.sizePrices, legacy),
+    price: getNetworkListPrice(product),
   };
 }
 
@@ -127,6 +88,10 @@ export type CityStockWrite = {
   priceGrand: number | null;
 };
 
+/**
+ * Upsert city assortment only. Legacy price columns are left untouched so
+ * historical DB values remain until a later cleanup — they are not sold from.
+ */
 export async function upsertProductCityStock(
   productId: string,
   entries: CityStockWrite[],
@@ -143,19 +108,14 @@ export async function upsertProductCityStock(
         productId,
         cityId: entry.cityId,
         available: entry.available,
-        priceOverride: entry.priceOverride,
-        priceSm: entry.priceSm,
-        priceMd: entry.priceMd,
-        priceLg: entry.priceLg,
-        priceGrand: entry.priceGrand,
+        priceOverride: null,
+        priceSm: null,
+        priceMd: null,
+        priceLg: null,
+        priceGrand: null,
       },
       update: {
         available: entry.available,
-        priceOverride: entry.priceOverride,
-        priceSm: entry.priceSm,
-        priceMd: entry.priceMd,
-        priceLg: entry.priceLg,
-        priceGrand: entry.priceGrand,
       },
     });
   }

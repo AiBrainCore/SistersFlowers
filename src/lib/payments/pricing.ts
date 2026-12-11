@@ -1,11 +1,5 @@
 import { prisma } from "@/lib/db";
-import {
-  baseSizePrices,
-  citySizePrices,
-  isProductSizeId,
-  resolveSizePrice,
-  type ProductSizeId,
-} from "@/lib/product-sizes";
+import { getNetworkSellPrice } from "@/lib/network-pricing";
 import type { CheckoutItem } from "@/lib/orders";
 
 export type PricedCheckoutItem = CheckoutItem & {
@@ -15,8 +9,9 @@ export type PricedCheckoutItem = CheckoutItem & {
 };
 
 /**
- * Recalculate line prices from catalog. Never trusts client amounts for charge.
- * Returns errors for unavailable / missing products.
+ * Recalculate line prices from network Product columns only.
+ * Never trusts client amounts. Never uses city price overrides.
+ * Rejects unsellable / missing sizes (no list-price fallback for a size).
  */
 export async function repriceCheckoutItems(input: {
   items: CheckoutItem[];
@@ -49,6 +44,12 @@ export async function repriceCheckoutItems(input: {
         };
       }
       const serverPrice = Math.round(addon.price);
+      if (!(serverPrice > 0)) {
+        return {
+          ok: false,
+          error: `Invalid price for extra: ${item.name || item.slug}`,
+        };
+      }
       priced.push({
         ...item,
         qty,
@@ -91,25 +92,20 @@ export async function repriceCheckoutItems(input: {
       };
     }
 
-    const base = baseSizePrices(product);
-    const cityMap = cityRow ? citySizePrices(cityRow) : undefined;
-    const fallback =
-      cityRow?.priceOverride != null && cityRow.priceOverride > 0
-        ? cityRow.priceOverride
-        : product.price;
-
-    let serverPrice = Math.round(fallback);
-    const size = item.size && isProductSizeId(item.size) ? item.size : null;
-    if (size) {
-      serverPrice = Math.round(
-        resolveSizePrice(size as ProductSizeId, base, cityMap, fallback),
-      );
+    const serverPrice = getNetworkSellPrice(product, item.size);
+    if (serverPrice == null) {
+      return {
+        ok: false,
+        error: item.size
+          ? `Size not available: ${item.name || item.slug} (${item.size})`
+          : `Invalid price for: ${item.name || item.slug}`,
+      };
     }
 
     priced.push({
       ...item,
       qty,
-      size: size || item.size,
+      size: item.size,
       name: item.name || product.nameEn,
       image: item.image || product.image || "",
       price: serverPrice,
