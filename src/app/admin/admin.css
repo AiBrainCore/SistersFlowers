@@ -2400,6 +2400,163 @@
   font-weight: 500;
 }
 
+/* Compact Edit / New product form */
+.admin-product-form {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-product-form > .admin-product-block:first-child {
+  margin-top: 0;
+}
+
+.admin-product-block {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(31, 42, 36, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.admin-product-block-title {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.admin-product-subhead {
+  margin: 8px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.admin-product-form .admin-field {
+  margin-bottom: 8px;
+}
+
+.admin-product-form .admin-field-hint {
+  margin: 0 0 8px;
+}
+
+.admin-locale-pairs {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-locale-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.admin-locale-pair-stack {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(31, 42, 36, 0.06);
+}
+
+.admin-locale-pair-stack:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.admin-price-size-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.admin-price-size-cell {
+  margin-bottom: 0 !important;
+  min-width: 0;
+}
+
+.admin-price-size-cell input,
+.admin-price-fixed input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 36px;
+}
+
+.admin-price-fixed {
+  max-width: 220px;
+  margin-bottom: 10px !important;
+}
+
+.admin-city-sell-row-inline {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(31, 42, 36, 0.08);
+}
+
+.admin-product-price-block .admin-sell-chip {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid rgba(31, 42, 36, 0.12);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.admin-pill-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.admin-pill-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid rgba(31, 42, 36, 0.14);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.admin-pill-check input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #b0542c;
+}
+
+.admin-product-publish-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 10px;
+}
+
+.admin-product-thumb-preview {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(31, 42, 36, 0.12);
+  background: #f3eee6;
+  flex-shrink: 0;
+}
+
+.admin-product-form .admin-product-actions {
+  margin-top: 4px;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
 .admin-choice-row {
   display: flex;
   flex-wrap: wrap;
@@ -3544,6 +3701,23 @@
   .admin-grid-3,
   .admin-party-grid {
     grid-template-columns: 1fr;
+  }
+
+  .admin-locale-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-price-size-row {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-product-publish-row {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .admin-price-fixed {
+    max-width: none;
   }
 
   .studio-form .admin-grid-2 {

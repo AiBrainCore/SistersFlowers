@@ -18,6 +18,8 @@ type PricingCity = {
   nameVi: string;
 };
 
+const LOCALES = ["en", "vi", "ru", "ko", "zh"] as const;
+
 export function ProductForm({
   product,
   t,
@@ -55,6 +57,70 @@ export function ProductForm({
   const label = (en: string, vi: string) => (locale === "vi" ? vi : en);
   const cityLabel = (city: PricingCity) => label(city.nameEn, city.nameVi);
 
+  const nameLabels = {
+    en: t.common.nameEn,
+    vi: t.common.nameVi,
+    ru: t.common.nameRu,
+    ko: t.common.nameKo,
+    zh: t.common.nameZh,
+  } as const;
+  const tagLabels = {
+    en: t.products.tagEn,
+    vi: t.products.tagVi,
+    ru: t.products.tagRu,
+    ko: t.products.tagKo,
+    zh: t.products.tagZh,
+  } as const;
+  const tagDefaults = {
+    en: "Wrapped bouquet",
+    vi: "Bó hoa gói giấy",
+    ru: "",
+    ko: "",
+    zh: "",
+  } as const;
+  const blurbLabels = {
+    en: t.products.blurbEn,
+    vi: t.products.blurbVi,
+    ru: t.products.blurbRu,
+    ko: t.products.blurbKo,
+    zh: t.products.blurbZh,
+  } as const;
+  const storyLabels = {
+    en: t.products.storyEn,
+    vi: t.products.storyVi,
+    ru: t.products.storyRu,
+    ko: t.products.storyKo,
+    zh: t.products.storyZh,
+  } as const;
+  const seoTitleLabels = {
+    en: t.products.seoTitleEn,
+    vi: t.products.seoTitleVi,
+    ru: t.products.seoTitleRu,
+    ko: t.products.seoTitleKo,
+    zh: t.products.seoTitleZh,
+  } as const;
+  const seoDescLabels = {
+    en: t.products.seoDescriptionEn,
+    vi: t.products.seoDescriptionVi,
+    ru: t.products.seoDescriptionRu,
+    ko: t.products.seoDescriptionKo,
+    zh: t.products.seoDescriptionZh,
+  } as const;
+  const imageAltLabels = {
+    en: t.products.imageAltEn,
+    vi: t.products.imageAltVi,
+    ru: t.products.imageAltRu,
+    ko: t.products.imageAltKo,
+    zh: t.products.imageAltZh,
+  } as const;
+  const fieldSuffix = {
+    en: "En",
+    vi: "Vi",
+    ru: "Ru",
+    ko: "Ko",
+    zh: "Zh",
+  } as const;
+
   const listParams = new URLSearchParams();
   if (returnQ.trim()) listParams.set("q", returnQ.trim());
   if (returnStatus && returnStatus !== "all") {
@@ -65,423 +131,274 @@ export function ProductForm({
   const listHref = `/admin/products${listParams.toString() ? `?${listParams}` : ""}`;
 
   return (
-    <form action={saveProductAction} className="admin-card" encType="multipart/form-data">
+    <form
+      action={saveProductAction}
+      className="admin-card admin-product-form"
+      encType="multipart/form-data"
+    >
       {product?.id ? <input type="hidden" name="id" value={product.id} /> : null}
       <input type="hidden" name="existingImage" value={product?.image || ""} />
       <input type="hidden" name="returnQ" value={returnQ} />
       <input type="hidden" name="returnStatus" value={returnStatus} />
       <input type="hidden" name="returnType" value={returnType} />
 
-      <div className="admin-grid-2">
-        <label className="admin-field">
-          <span>{t.common.nameEn}</span>
-          <input name="nameEn" required defaultValue={product?.names.en} />
-        </label>
-        <label className="admin-field">
-          <span>{t.common.nameVi}</span>
-          <input name="nameVi" required defaultValue={product?.names.vi} />
-        </label>
-        <label className="admin-field">
-          <span>{t.common.nameRu}</span>
-          <input name="nameRu" defaultValue={product?.names.ru || ""} />
-        </label>
-        <label className="admin-field">
-          <span>{t.common.nameKo}</span>
-          <input name="nameKo" defaultValue={product?.names.ko || ""} />
-        </label>
-        <label className="admin-field">
-          <span>{t.common.nameZh}</span>
-          <input name="nameZh" defaultValue={product?.names.zh || ""} />
-        </label>
-      </div>
+      {/* Name + Tag paired per locale */}
+      <section className="admin-product-block">
+        <h2 className="admin-product-block-title">{t.products.copyBlockTitle}</h2>
+        <div className="admin-locale-pairs">
+          {LOCALES.map((loc) => (
+            <div key={loc} className="admin-locale-pair">
+              <label className="admin-field">
+                <span>{nameLabels[loc]}</span>
+                <input
+                  name={`name${fieldSuffix[loc]}`}
+                  required={loc === "en" || loc === "vi"}
+                  defaultValue={product?.names[loc] || ""}
+                />
+              </label>
+              <label className="admin-field">
+                <span>{tagLabels[loc]}</span>
+                <input
+                  name={`tag${fieldSuffix[loc]}`}
+                  defaultValue={product?.tags[loc] || tagDefaults[loc]}
+                />
+              </label>
+            </div>
+          ))}
+        </div>
+      </section>
 
-      <div className="admin-grid-2">
-        <label className="admin-field">
-          <span>{t.products.sku}</span>
-          <input
-            name="sku"
-            defaultValue={product?.sku || ""}
-            placeholder={t.products.skuPlaceholder}
-            autoCapitalize="characters"
-            spellCheck={false}
-          />
-        </label>
-        <label className="admin-field">
-          <span>{t.products.productType}</span>
-          <select
-            name="productType"
-            value={productType}
-            onChange={(e) => setProductType(e.target.value)}
-          >
-            {PRODUCT_TYPES.map((row) => (
-              <option key={row.slug} value={row.slug}>
-                {locale === "vi" ? row.nameVi : row.nameEn}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <p className="admin-field-hint">{t.products.skuHint}</p>
-      <div className="admin-grid-2">
-        <label className="admin-field">
-          <span>{t.common.slug}</span>
-          <input
-            name="slug"
-            defaultValue={product?.slug}
-            placeholder={t.products.slugPlaceholder}
-          />
-        </label>
-      </div>
-      <p style={{ fontSize: 13, opacity: 0.7, marginTop: -6, marginBottom: 14 }}>
-        {usesLadder ? t.products.basePriceHint : t.products.singlePriceHint}
-      </p>
+      {/* Identity */}
+      <section className="admin-product-block">
+        <h2 className="admin-product-block-title">{t.products.identityBlockTitle}</h2>
+        <div className="admin-grid-3">
+          <label className="admin-field">
+            <span>{t.products.sku}</span>
+            <input
+              name="sku"
+              defaultValue={product?.sku || ""}
+              placeholder={t.products.skuPlaceholder}
+              autoCapitalize="characters"
+              spellCheck={false}
+            />
+          </label>
+          <label className="admin-field">
+            <span>{t.products.productType}</span>
+            <select
+              name="productType"
+              value={productType}
+              onChange={(e) => setProductType(e.target.value)}
+            >
+              {PRODUCT_TYPES.map((row) => (
+                <option key={row.slug} value={row.slug}>
+                  {locale === "vi" ? row.nameVi : row.nameEn}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="admin-field">
+            <span>{t.common.slug}</span>
+            <input
+              name="slug"
+              defaultValue={product?.slug}
+              placeholder={t.products.slugPlaceholder}
+            />
+          </label>
+        </div>
+        <p className="admin-field-hint">{t.products.skuHint}</p>
+      </section>
 
-      {usesLadder ? (
-      <fieldset className="admin-section" style={{ marginBottom: 16 }}>
-        <legend style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.7, marginBottom: 8 }}>
-          {t.products.networkPricing}
-        </legend>
-        <p style={{ fontSize: 13, opacity: 0.7, marginTop: 0, marginBottom: 12 }}>
-          {t.products.sizePricingHint}
+      {/* Price + city sell — one compact block */}
+      <section className="admin-product-block admin-product-price-block">
+        <h2 className="admin-product-block-title">{t.products.priceCitiesTitle}</h2>
+        <p className="admin-field-hint">
+          {usesLadder ? t.products.basePriceHint : t.products.singlePriceHint}
         </p>
-        <input
-          type="hidden"
-          name="price"
-          defaultValue={product?.price ?? 450000}
-        />
-        <div style={{ overflowX: "auto" }}>
-          <table className="admin-table" style={{ minWidth: 320 }}>
-            <thead>
-              <tr>
-                <th>{t.products.sizeCol}</th>
-                <th>{t.products.priceShort}</th>
-              </tr>
-            </thead>
-            <tbody>
+
+        {usesLadder ? (
+          <>
+            <input
+              type="hidden"
+              name="price"
+              defaultValue={product?.price ?? 450000}
+            />
+            <div className="admin-price-size-row">
               {PRODUCT_SIZES.map((size) => {
                 const field = sizeField(size.id);
                 const baseVal = product?.sizePrices?.[size.id] ?? "";
                 return (
-                  <tr key={size.id}>
-                    <td>
-                      <strong>
-                        {size.short} ·{" "}
-                        {locale === "vi" ? size.labelVi : size.labelEn}
-                      </strong>
-                    </td>
-                    <td>
-                      <input
-                        name={field}
-                        type="number"
-                        min={0}
-                        step={1000}
-                        placeholder="—"
-                        defaultValue={baseVal === null ? "" : baseVal}
-                        style={{ width: "100%", minWidth: 120 }}
-                      />
-                    </td>
-                  </tr>
+                  <label key={size.id} className="admin-field admin-price-size-cell">
+                    <span>
+                      {size.short} ·{" "}
+                      {locale === "vi" ? size.labelVi : size.labelEn}
+                    </span>
+                    <input
+                      name={field}
+                      type="number"
+                      min={0}
+                      step={1000}
+                      placeholder="—"
+                      defaultValue={baseVal === null ? "" : baseVal}
+                    />
+                  </label>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
-      </fieldset>
-      ) : (
-      <fieldset className="admin-section" style={{ marginBottom: 16 }}>
-        <legend style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.7, marginBottom: 8 }}>
-          {t.products.networkPricing}
-        </legend>
-        <p style={{ fontSize: 13, opacity: 0.7, marginTop: 0, marginBottom: 12 }}>
-          {t.products.singlePriceHint}
-        </p>
-        <label className="admin-field">
-          <span>{t.products.priceShort}</span>
-          <input
-            name="price"
-            type="number"
-            min={0}
-            step={1000}
-            required
-            defaultValue={product?.price ?? 600000}
-          />
-        </label>
-      </fieldset>
-      )}
+            </div>
+          </>
+        ) : (
+          <label className="admin-field admin-price-fixed">
+            <span>{t.products.priceShort}</span>
+            <input
+              name="price"
+              type="number"
+              min={0}
+              step={1000}
+              required
+              defaultValue={product?.price ?? 600000}
+            />
+          </label>
+        )}
 
-      <fieldset className="admin-section" style={{ marginBottom: 16 }}>
-        <legend style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.7, marginBottom: 8 }}>
-          {t.products.cityAvailabilityTitle}
-        </legend>
-        <p style={{ fontSize: 13, opacity: 0.7, marginTop: 0, marginBottom: 12 }}>
-          {t.products.cityAvailabilityHint}
-        </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
+        <div className="admin-city-sell-row admin-city-sell-row-inline">
           {cities.map((city) => {
             const stock = stockBySlug.get(city.slug);
             return (
-              <label
-                key={city.slug}
-                className="admin-field"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  marginBottom: 0,
-                }}
-              >
+              <label key={city.slug} className="admin-sell-chip">
                 <input
                   type="checkbox"
                   name={`cityAvailable_${city.slug}`}
                   defaultChecked={stock?.available ?? true}
-                  style={{ width: "auto" }}
                 />
-                <span style={{ margin: 0 }}>
+                <span>
                   {cityLabel(city)} · {t.products.sellShort}
                 </span>
               </label>
             );
           })}
         </div>
-      </fieldset>
+      </section>
 
-      <div className="admin-grid-2">
-        <label className="admin-field">
-          <span>{t.products.tagEn}</span>
-          <input name="tagEn" defaultValue={product?.tags.en ?? "Wrapped bouquet"} />
-        </label>
-        <label className="admin-field">
-          <span>{t.products.tagVi}</span>
-          <input name="tagVi" defaultValue={product?.tags.vi ?? "Bó hoa gói giấy"} />
-        </label>
-        <label className="admin-field">
-          <span>{t.products.tagRu}</span>
-          <input name="tagRu" defaultValue={product?.tags.ru || ""} />
-        </label>
-        <label className="admin-field">
-          <span>{t.products.tagKo}</span>
-          <input name="tagKo" defaultValue={product?.tags.ko || ""} />
-        </label>
-        <label className="admin-field">
-          <span>{t.products.tagZh}</span>
-          <input name="tagZh" defaultValue={product?.tags.zh || ""} />
-        </label>
-      </div>
+      <section className="admin-product-block">
+        <h2 className="admin-product-block-title">{t.products.shopMetaTitle}</h2>
+        <div className="admin-grid-2">
+          <label className="admin-field">
+            <span>{t.products.accent}</span>
+            <select name="accent" defaultValue={product?.accent ?? "rose"}>
+              <option value="rose">rose</option>
+              <option value="blush">blush</option>
+              <option value="ivory">ivory</option>
+              <option value="sage">sage</option>
+            </select>
+          </label>
+          <label className="admin-field">
+            <span>{t.products.sortOrder}</span>
+            <input
+              name="sortOrder"
+              type="number"
+              defaultValue={product?.sortOrder ?? 0}
+            />
+          </label>
+        </div>
 
-      <div className="admin-grid-2">
-        <label className="admin-field">
-          <span>{t.products.accent}</span>
-          <select name="accent" defaultValue={product?.accent ?? "rose"}>
-            <option value="rose">rose</option>
-            <option value="blush">blush</option>
-            <option value="ivory">ivory</option>
-            <option value="sage">sage</option>
-          </select>
-        </label>
-        <label className="admin-field">
-          <span>{t.products.sortOrder}</span>
-          <input
-            name="sortOrder"
-            type="number"
-            defaultValue={product?.sortOrder ?? 0}
-          />
-        </label>
-      </div>
-
-      <fieldset style={{ marginBottom: 16, border: "none", padding: 0 }}>
-        <legend style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.7, marginBottom: 8 }}>
-          {t.products.categories}
-        </legend>
-        <p style={{ fontSize: 13, opacity: 0.7, marginTop: 0, marginBottom: 10 }}>
-          {t.products.categoriesHint}
-        </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        <p className="admin-product-subhead">{t.products.categories}</p>
+        <p className="admin-field-hint">{t.products.categoriesHint}</p>
+        <div className="admin-pill-checks">
           {categories.map((cat) => (
-            <label
-              key={cat.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: 13,
-                border: "1px solid rgba(45,58,40,0.15)",
-                borderRadius: 999,
-                padding: "6px 12px",
-              }}
-            >
+            <label key={cat.id} className="admin-pill-check">
               <input
                 type="checkbox"
                 name="categoryIds"
                 value={cat.id}
                 defaultChecked={selected.has(cat.id)}
-                style={{ width: "auto" }}
               />
               <span>{label(cat.nameEn, cat.nameVi)}</span>
             </label>
           ))}
         </div>
-      </fieldset>
+      </section>
 
-      <label className="admin-field">
-        <span>{t.products.blurbEn}</span>
-        <textarea name="blurbEn" rows={2} defaultValue={product?.blurb.en} />
-      </label>
-      <label className="admin-field">
-        <span>{t.products.blurbVi}</span>
-        <textarea name="blurbVi" rows={2} defaultValue={product?.blurb.vi} />
-      </label>
-      <label className="admin-field">
-        <span>{t.products.blurbRu}</span>
-        <textarea name="blurbRu" rows={2} defaultValue={product?.blurb.ru || ""} />
-      </label>
-      <label className="admin-field">
-        <span>{t.products.blurbKo}</span>
-        <textarea name="blurbKo" rows={2} defaultValue={product?.blurb.ko || ""} />
-      </label>
-      <label className="admin-field">
-        <span>{t.products.blurbZh}</span>
-        <textarea name="blurbZh" rows={2} defaultValue={product?.blurb.zh || ""} />
-      </label>
-      <label className="admin-field">
-        <span>{t.products.storyEn}</span>
-        <textarea name="storyEn" rows={4} defaultValue={product?.story.en} />
-      </label>
-      <label className="admin-field">
-        <span>{t.products.storyVi}</span>
-        <textarea name="storyVi" rows={4} defaultValue={product?.story.vi} />
-      </label>
-      <label className="admin-field">
-        <span>{t.products.storyRu}</span>
-        <textarea name="storyRu" rows={4} defaultValue={product?.story.ru || ""} />
-      </label>
-      <label className="admin-field">
-        <span>{t.products.storyKo}</span>
-        <textarea name="storyKo" rows={4} defaultValue={product?.story.ko || ""} />
-      </label>
-      <label className="admin-field">
-        <span>{t.products.storyZh}</span>
-        <textarea name="storyZh" rows={4} defaultValue={product?.story.zh || ""} />
-      </label>
+      {/* Blurb + story: EN/VI pair rows, then other locales */}
+      <section className="admin-product-block">
+        <h2 className="admin-product-block-title">{t.products.copyLongTitle}</h2>
+        <div className="admin-locale-pairs">
+          {LOCALES.map((loc) => (
+            <div
+              key={loc}
+              className="admin-locale-pair admin-locale-pair-stack"
+            >
+              <label className="admin-field">
+                <span>{blurbLabels[loc]}</span>
+                <textarea
+                  name={`blurb${fieldSuffix[loc]}`}
+                  rows={2}
+                  defaultValue={product?.blurb[loc] || ""}
+                />
+              </label>
+              <label className="admin-field">
+                <span>{storyLabels[loc]}</span>
+                <textarea
+                  name={`story${fieldSuffix[loc]}`}
+                  rows={3}
+                  defaultValue={product?.story[loc] || ""}
+                />
+              </label>
+            </div>
+          ))}
+        </div>
+      </section>
 
-      <fieldset style={{ marginBottom: 16, border: "none", padding: 0 }}>
-        <legend style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.7, marginBottom: 8 }}>
-          SEO
-        </legend>
-        <div className="admin-grid-2">
-          <label className="admin-field">
-            <span>{t.products.seoTitleEn}</span>
-            <input name="seoTitleEn" defaultValue={product?.seoTitle?.en || ""} />
-          </label>
-          <label className="admin-field">
-            <span>{t.products.seoTitleVi}</span>
-            <input name="seoTitleVi" defaultValue={product?.seoTitle?.vi || ""} />
-          </label>
-          <label className="admin-field">
-            <span>{t.products.seoTitleRu}</span>
-            <input name="seoTitleRu" defaultValue={product?.seoTitle?.ru || ""} />
-          </label>
-          <label className="admin-field">
-            <span>{t.products.seoTitleKo}</span>
-            <input name="seoTitleKo" defaultValue={product?.seoTitle?.ko || ""} />
-          </label>
-          <label className="admin-field">
-            <span>{t.products.seoTitleZh}</span>
-            <input name="seoTitleZh" defaultValue={product?.seoTitle?.zh || ""} />
-          </label>
+      <section className="admin-product-block">
+        <h2 className="admin-product-block-title">SEO</h2>
+        <div className="admin-locale-pairs">
+          {LOCALES.map((loc) => (
+            <div
+              key={loc}
+              className="admin-locale-pair admin-locale-pair-stack"
+            >
+              <label className="admin-field">
+                <span>{seoTitleLabels[loc]}</span>
+                <input
+                  name={`seoTitle${fieldSuffix[loc]}`}
+                  defaultValue={product?.seoTitle?.[loc] || ""}
+                />
+              </label>
+              <label className="admin-field">
+                <span>{seoDescLabels[loc]}</span>
+                <textarea
+                  name={`seoDescription${fieldSuffix[loc]}`}
+                  rows={2}
+                  defaultValue={product?.seoDescription?.[loc] || ""}
+                />
+              </label>
+              <label className="admin-field">
+                <span>{imageAltLabels[loc]}</span>
+                <input
+                  name={`imageAlt${fieldSuffix[loc]}`}
+                  defaultValue={product?.imageAlt?.[loc] || ""}
+                />
+              </label>
+            </div>
+          ))}
         </div>
-        <label className="admin-field">
-          <span>{t.products.seoDescriptionEn}</span>
-          <textarea
-            name="seoDescriptionEn"
-            rows={2}
-            defaultValue={product?.seoDescription?.en || ""}
-          />
-        </label>
-        <label className="admin-field">
-          <span>{t.products.seoDescriptionVi}</span>
-          <textarea
-            name="seoDescriptionVi"
-            rows={2}
-            defaultValue={product?.seoDescription?.vi || ""}
-          />
-        </label>
-        <label className="admin-field">
-          <span>{t.products.seoDescriptionRu}</span>
-          <textarea
-            name="seoDescriptionRu"
-            rows={2}
-            defaultValue={product?.seoDescription?.ru || ""}
-          />
-        </label>
-        <label className="admin-field">
-          <span>{t.products.seoDescriptionKo}</span>
-          <textarea
-            name="seoDescriptionKo"
-            rows={2}
-            defaultValue={product?.seoDescription?.ko || ""}
-          />
-        </label>
-        <label className="admin-field">
-          <span>{t.products.seoDescriptionZh}</span>
-          <textarea
-            name="seoDescriptionZh"
-            rows={2}
-            defaultValue={product?.seoDescription?.zh || ""}
-          />
-        </label>
-        <div className="admin-grid-2">
-          <label className="admin-field">
-            <span>{t.products.imageAltEn}</span>
-            <input name="imageAltEn" defaultValue={product?.imageAlt?.en || ""} />
-          </label>
-          <label className="admin-field">
-            <span>{t.products.imageAltVi}</span>
-            <input name="imageAltVi" defaultValue={product?.imageAlt?.vi || ""} />
-          </label>
-          <label className="admin-field">
-            <span>{t.products.imageAltRu}</span>
-            <input name="imageAltRu" defaultValue={product?.imageAlt?.ru || ""} />
-          </label>
-          <label className="admin-field">
-            <span>{t.products.imageAltKo}</span>
-            <input name="imageAltKo" defaultValue={product?.imageAlt?.ko || ""} />
-          </label>
-          <label className="admin-field">
-            <span>{t.products.imageAltZh}</span>
-            <input name="imageAltZh" defaultValue={product?.imageAlt?.zh || ""} />
-          </label>
-        </div>
-      </fieldset>
+      </section>
 
       {attributes.length ? (
-        <fieldset style={{ marginBottom: 16, border: "none", padding: 0 }}>
-          <legend style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.7, marginBottom: 8 }}>
-            {t.products.attributes}
-          </legend>
-          <p style={{ fontSize: 13, opacity: 0.7, marginTop: 0, marginBottom: 10 }}>
+        <section className="admin-product-block">
+          <h2 className="admin-product-block-title">{t.products.attributes}</h2>
+          <p className="admin-field-hint">
             {t.products.attributesHint}
-            {product?.aiStatus ? ` · ${t.products.aiStatus}: ${product.aiStatus}` : ""}
+            {product?.aiStatus
+              ? ` · ${t.products.aiStatus}: ${product.aiStatus}`
+              : ""}
           </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <div className="admin-pill-checks">
             {attributes.map((attr) => (
-              <label
-                key={attr.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  fontSize: 13,
-                  border: "1px solid rgba(45,58,40,0.15)",
-                  borderRadius: 999,
-                  padding: "6px 12px",
-                }}
-              >
+              <label key={attr.id} className="admin-pill-check">
                 <input
                   type="checkbox"
                   name="attributeIds"
                   value={attr.id}
                   defaultChecked={selectedAttrs.has(attr.slug)}
-                  style={{ width: "auto" }}
                 />
                 <span>
                   {attr.kind}: {label(attr.nameEn, attr.nameVi)}
@@ -489,50 +406,60 @@ export function ProductForm({
               </label>
             ))}
           </div>
-        </fieldset>
+        </section>
       ) : null}
 
-      <label className="admin-field" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <input
-          type="checkbox"
-          name="contentLocked"
-          defaultChecked={product?.contentLocked}
-          style={{ width: "auto" }}
-        />
-        <span style={{ margin: 0 }}>{t.products.contentLocked}</span>
-      </label>
-
-      <label className="admin-field">
-        <span>{t.products.photo}</span>
-        <input name="image" type="file" accept="image/jpeg,image/png,image/webp" />
-      </label>
-      {product?.image ? (
-        <div style={{ position: "relative", width: 120, height: 160, marginBottom: 16 }}>
-          <Image src={product.image} alt="" fill className="object-cover" unoptimized />
+      <section className="admin-product-block admin-product-publish-block">
+        <div className="admin-product-publish-row">
+          <label className="admin-field">
+            <span>{t.products.photo}</span>
+            <input
+              name="image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+            />
+          </label>
+          {product?.image ? (
+            <div className="admin-product-thumb-preview">
+              <Image
+                src={product.image}
+                alt=""
+                fill
+                className="object-cover"
+                unoptimized
+              />
+            </div>
+          ) : null}
         </div>
-      ) : null}
+        <div className="admin-city-sell-row admin-city-sell-row-inline">
+          <label className="admin-sell-chip">
+            <input
+              type="checkbox"
+              name="contentLocked"
+              defaultChecked={product?.contentLocked}
+            />
+            <span>{t.products.contentLocked}</span>
+          </label>
+          <label className="admin-sell-chip">
+            <input
+              type="checkbox"
+              name="published"
+              defaultChecked={product?.published ?? true}
+            />
+            <span>{t.products.publishedShop}</span>
+          </label>
+          <label className="admin-sell-chip">
+            <input
+              type="checkbox"
+              name="googleShopping"
+              defaultChecked={product?.googleShopping ?? true}
+            />
+            <span>{t.products.googleShopping}</span>
+          </label>
+        </div>
+      </section>
 
-      <label className="admin-field" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <input
-          type="checkbox"
-          name="published"
-          defaultChecked={product?.published ?? true}
-          style={{ width: "auto" }}
-        />
-        <span style={{ margin: 0 }}>{t.products.publishedShop}</span>
-      </label>
-
-      <label className="admin-field" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <input
-          type="checkbox"
-          name="googleShopping"
-          defaultChecked={product?.googleShopping ?? true}
-          style={{ width: "auto" }}
-        />
-        <span style={{ margin: 0 }}>{t.products.googleShopping}</span>
-      </label>
-
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 8 }}>
+      <div className="admin-product-actions">
         <button type="submit" className="admin-btn">
           {t.products.save}
         </button>
