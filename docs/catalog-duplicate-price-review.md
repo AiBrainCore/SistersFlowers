@@ -1,18 +1,22 @@
 # Visual duplicate cleanup — price review list
 
-**Policy:** keep the “base” product (prefer slug without `-2`, else lower `img-NNNN`). Unpublish the duplicate. Review prices on the **kept** links below — especially rows marked **PRICE CHECK** (duplicate had a different / higher price).
+**Policy:** keep the “base” product (prefer slug without `-2`, else lower `img-NNNN`). First **unpublish** the duplicate (safe / reversible). After studio confirms the list, **hard-delete** drops so they no longer clutter admin “All”.
 
-Run unpublish (production secrets):
+Review prices on the **kept** links below — especially rows marked **PRICE CHECK** (duplicate had a different / higher price).
 
 ```bash
-# dry-run
-node scripts/unpublish-visual-duplicates.mjs
+cd /Users/Work/SistersFlowers
 
-# apply
+# 1) unpublish (already done in prod)
+node scripts/unpublish-visual-duplicates.mjs
 UNPUBLISH_VISUAL_DUPES_APPLY=1 node scripts/unpublish-visual-duplicates.mjs
+
+# 2) hard-delete from DB (removes Product row; keep→drop 308 redirects stay)
+node scripts/delete-visual-duplicates.mjs
+DELETE_VISUAL_DUPES_APPLY=1 node scripts/delete-visual-duplicates.mjs
 ```
 
-Dropped slugs also 308 → keep via middleware (`src/lib/product-slug-redirects.ts`).
+Dropped slugs still 308 → keep via middleware (`src/lib/product-slug-redirects.ts`) even after delete.
 
 ---
 
