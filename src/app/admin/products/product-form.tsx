@@ -19,6 +19,20 @@ type PricingCity = {
 };
 
 const LOCALES = ["en", "vi", "ru", "ko", "zh"] as const;
+const LOCALE_CODE = {
+  en: "EN",
+  vi: "VI",
+  ru: "RU",
+  ko: "KO",
+  zh: "ZH",
+} as const;
+const FIELD_SUFFIX = {
+  en: "En",
+  vi: "Vi",
+  ru: "Ru",
+  ko: "Ko",
+  zh: "Zh",
+} as const;
 
 export function ProductForm({
   product,
@@ -57,68 +71,12 @@ export function ProductForm({
   const label = (en: string, vi: string) => (locale === "vi" ? vi : en);
   const cityLabel = (city: PricingCity) => label(city.nameEn, city.nameVi);
 
-  const nameLabels = {
-    en: t.common.nameEn,
-    vi: t.common.nameVi,
-    ru: t.common.nameRu,
-    ko: t.common.nameKo,
-    zh: t.common.nameZh,
-  } as const;
-  const tagLabels = {
-    en: t.products.tagEn,
-    vi: t.products.tagVi,
-    ru: t.products.tagRu,
-    ko: t.products.tagKo,
-    zh: t.products.tagZh,
-  } as const;
   const tagDefaults = {
     en: "Wrapped bouquet",
     vi: "Bó hoa gói giấy",
     ru: "",
     ko: "",
     zh: "",
-  } as const;
-  const blurbLabels = {
-    en: t.products.blurbEn,
-    vi: t.products.blurbVi,
-    ru: t.products.blurbRu,
-    ko: t.products.blurbKo,
-    zh: t.products.blurbZh,
-  } as const;
-  const storyLabels = {
-    en: t.products.storyEn,
-    vi: t.products.storyVi,
-    ru: t.products.storyRu,
-    ko: t.products.storyKo,
-    zh: t.products.storyZh,
-  } as const;
-  const seoTitleLabels = {
-    en: t.products.seoTitleEn,
-    vi: t.products.seoTitleVi,
-    ru: t.products.seoTitleRu,
-    ko: t.products.seoTitleKo,
-    zh: t.products.seoTitleZh,
-  } as const;
-  const seoDescLabels = {
-    en: t.products.seoDescriptionEn,
-    vi: t.products.seoDescriptionVi,
-    ru: t.products.seoDescriptionRu,
-    ko: t.products.seoDescriptionKo,
-    zh: t.products.seoDescriptionZh,
-  } as const;
-  const imageAltLabels = {
-    en: t.products.imageAltEn,
-    vi: t.products.imageAltVi,
-    ru: t.products.imageAltRu,
-    ko: t.products.imageAltKo,
-    zh: t.products.imageAltZh,
-  } as const;
-  const fieldSuffix = {
-    en: "En",
-    vi: "Vi",
-    ru: "Ru",
-    ko: "Ko",
-    zh: "Zh",
   } as const;
 
   const listParams = new URLSearchParams();
@@ -142,36 +100,12 @@ export function ProductForm({
       <input type="hidden" name="returnStatus" value={returnStatus} />
       <input type="hidden" name="returnType" value={returnType} />
 
-      {/* Name + Tag paired per locale */}
+      {/* 1 — Identity + price + cities */}
       <section className="admin-product-block">
-        <h2 className="admin-product-block-title">{t.products.copyBlockTitle}</h2>
-        <div className="admin-locale-pairs">
-          {LOCALES.map((loc) => (
-            <div key={loc} className="admin-locale-pair">
-              <label className="admin-field">
-                <span>{nameLabels[loc]}</span>
-                <input
-                  name={`name${fieldSuffix[loc]}`}
-                  required={loc === "en" || loc === "vi"}
-                  defaultValue={product?.names[loc] || ""}
-                />
-              </label>
-              <label className="admin-field">
-                <span>{tagLabels[loc]}</span>
-                <input
-                  name={`tag${fieldSuffix[loc]}`}
-                  defaultValue={product?.tags[loc] || tagDefaults[loc]}
-                />
-              </label>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Identity */}
-      <section className="admin-product-block">
-        <h2 className="admin-product-block-title">{t.products.identityBlockTitle}</h2>
-        <div className="admin-grid-3">
+        <h2 className="admin-product-block-title">
+          {t.products.identityBlockTitle}
+        </h2>
+        <div className="admin-grid-3 admin-product-tight-grid">
           <label className="admin-field">
             <span>{t.products.sku}</span>
             <input
@@ -205,33 +139,24 @@ export function ProductForm({
             />
           </label>
         </div>
-        <p className="admin-field-hint">{t.products.skuHint}</p>
-      </section>
 
-      {/* Price + city sell — one compact block */}
-      <section className="admin-product-block admin-product-price-block">
-        <h2 className="admin-product-block-title">{t.products.priceCitiesTitle}</h2>
-        <p className="admin-field-hint">
-          {usesLadder ? t.products.basePriceHint : t.products.singlePriceHint}
-        </p>
-
-        {usesLadder ? (
-          <>
-            <input
-              type="hidden"
-              name="price"
-              defaultValue={product?.price ?? 450000}
-            />
-            <div className="admin-price-size-row">
+        <div className="admin-product-price-inline">
+          <span className="admin-product-inline-label">
+            {t.products.priceCitiesTitle}
+          </span>
+          {usesLadder ? (
+            <>
+              <input
+                type="hidden"
+                name="price"
+                defaultValue={product?.price ?? 450000}
+              />
               {PRODUCT_SIZES.map((size) => {
                 const field = sizeField(size.id);
                 const baseVal = product?.sizePrices?.[size.id] ?? "";
                 return (
-                  <label key={size.id} className="admin-field admin-price-size-cell">
-                    <span>
-                      {size.short} ·{" "}
-                      {locale === "vi" ? size.labelVi : size.labelEn}
-                    </span>
+                  <label key={size.id} className="admin-price-inline-cell">
+                    <span>{size.short}</span>
                     <input
                       name={field}
                       type="number"
@@ -243,44 +168,151 @@ export function ProductForm({
                   </label>
                 );
               })}
-            </div>
-          </>
-        ) : (
-          <label className="admin-field admin-price-fixed">
-            <span>{t.products.priceShort}</span>
-            <input
-              name="price"
-              type="number"
-              min={0}
-              step={1000}
-              required
-              defaultValue={product?.price ?? 600000}
-            />
-          </label>
-        )}
-
-        <div className="admin-city-sell-row admin-city-sell-row-inline">
-          {cities.map((city) => {
-            const stock = stockBySlug.get(city.slug);
-            return (
-              <label key={city.slug} className="admin-sell-chip">
-                <input
-                  type="checkbox"
-                  name={`cityAvailable_${city.slug}`}
-                  defaultChecked={stock?.available ?? true}
-                />
-                <span>
-                  {cityLabel(city)} · {t.products.sellShort}
-                </span>
-              </label>
-            );
-          })}
+            </>
+          ) : (
+            <label className="admin-price-inline-cell admin-price-inline-fixed">
+              <span>{t.products.priceShort}</span>
+              <input
+                name="price"
+                type="number"
+                min={0}
+                step={1000}
+                required
+                defaultValue={product?.price ?? 600000}
+              />
+            </label>
+          )}
+          <div className="admin-city-sell-row admin-city-sell-inline-end">
+            {cities.map((city) => {
+              const stock = stockBySlug.get(city.slug);
+              return (
+                <label key={city.slug} className="admin-sell-chip">
+                  <input
+                    type="checkbox"
+                    name={`cityAvailable_${city.slug}`}
+                    defaultChecked={stock?.available ?? true}
+                  />
+                  <span>{cityLabel(city)}</span>
+                </label>
+              );
+            })}
+          </div>
         </div>
       </section>
 
+      {/* 2 — Titles, tags, blurbs, stories (translations together) */}
       <section className="admin-product-block">
-        <h2 className="admin-product-block-title">{t.products.shopMetaTitle}</h2>
-        <div className="admin-grid-2">
+        <h2 className="admin-product-block-title">
+          {t.products.copyBlockTitle}
+        </h2>
+
+        <div className="admin-locale-pairs">
+          {LOCALES.map((loc) => (
+            <div key={loc} className="admin-locale-pair">
+              <label className="admin-field">
+                <span>
+                  {t.products.nameShort} {LOCALE_CODE[loc]}
+                </span>
+                <input
+                  name={`name${FIELD_SUFFIX[loc]}`}
+                  required={loc === "en" || loc === "vi"}
+                  defaultValue={product?.names[loc] || ""}
+                />
+              </label>
+              <label className="admin-field">
+                <span>
+                  {t.products.tagShort} {LOCALE_CODE[loc]}
+                </span>
+                <input
+                  name={`tag${FIELD_SUFFIX[loc]}`}
+                  defaultValue={product?.tags[loc] || tagDefaults[loc]}
+                />
+              </label>
+            </div>
+          ))}
+        </div>
+
+        <p className="admin-product-subhead">{t.products.blurbShort}</p>
+        <div className="admin-locale-field-grid">
+          {LOCALES.map((loc) => (
+            <label key={loc} className="admin-field">
+              <span>{LOCALE_CODE[loc]}</span>
+              <textarea
+                name={`blurb${FIELD_SUFFIX[loc]}`}
+                rows={2}
+                defaultValue={product?.blurb[loc] || ""}
+              />
+            </label>
+          ))}
+        </div>
+
+        <p className="admin-product-subhead">{t.products.storyShort}</p>
+        <div className="admin-locale-field-grid">
+          {LOCALES.map((loc) => (
+            <label key={loc} className="admin-field">
+              <span>{LOCALE_CODE[loc]}</span>
+              <textarea
+                name={`story${FIELD_SUFFIX[loc]}`}
+                rows={3}
+                defaultValue={product?.story[loc] || ""}
+              />
+            </label>
+          ))}
+        </div>
+      </section>
+
+      {/* 3 — SEO: field type rows, locales as columns */}
+      <section className="admin-product-block">
+        <h2 className="admin-product-block-title">{t.products.seoBlockTitle}</h2>
+
+        <p className="admin-product-subhead">{t.products.seoTitleShort}</p>
+        <div className="admin-locale-field-grid">
+          {LOCALES.map((loc) => (
+            <label key={loc} className="admin-field">
+              <span>{LOCALE_CODE[loc]}</span>
+              <input
+                name={`seoTitle${FIELD_SUFFIX[loc]}`}
+                defaultValue={product?.seoTitle?.[loc] || ""}
+              />
+            </label>
+          ))}
+        </div>
+
+        <p className="admin-product-subhead">{t.products.seoDescShort}</p>
+        <div className="admin-locale-field-grid">
+          {LOCALES.map((loc) => (
+            <label key={loc} className="admin-field">
+              <span>{LOCALE_CODE[loc]}</span>
+              <textarea
+                name={`seoDescription${FIELD_SUFFIX[loc]}`}
+                rows={2}
+                defaultValue={product?.seoDescription?.[loc] || ""}
+              />
+            </label>
+          ))}
+        </div>
+
+        <p className="admin-product-subhead">{t.products.imageAltShort}</p>
+        <div className="admin-locale-field-grid">
+          {LOCALES.map((loc) => (
+            <label key={loc} className="admin-field">
+              <span>{LOCALE_CODE[loc]}</span>
+              <input
+                name={`imageAlt${FIELD_SUFFIX[loc]}`}
+                defaultValue={product?.imageAlt?.[loc] || ""}
+              />
+            </label>
+          ))}
+        </div>
+      </section>
+
+      {/* 4 — Assignments + photo + publish */}
+      <section className="admin-product-block">
+        <h2 className="admin-product-block-title">
+          {t.products.assignBlockTitle}
+        </h2>
+
+        <div className="admin-grid-2 admin-product-tight-grid">
           <label className="admin-field">
             <span>{t.products.accent}</span>
             <select name="accent" defaultValue={product?.accent ?? "rose"}>
@@ -300,8 +332,7 @@ export function ProductForm({
           </label>
         </div>
 
-        <p className="admin-product-subhead">{t.products.categories}</p>
-        <p className="admin-field-hint">{t.products.categoriesHint}</p>
+        <p className="admin-product-subhead">{t.products.occasionsShort}</p>
         <div className="admin-pill-checks">
           {categories.map((cat) => (
             <label key={cat.id} className="admin-pill-check">
@@ -315,104 +346,34 @@ export function ProductForm({
             </label>
           ))}
         </div>
-      </section>
 
-      {/* Blurb + story: EN/VI pair rows, then other locales */}
-      <section className="admin-product-block">
-        <h2 className="admin-product-block-title">{t.products.copyLongTitle}</h2>
-        <div className="admin-locale-pairs">
-          {LOCALES.map((loc) => (
-            <div
-              key={loc}
-              className="admin-locale-pair admin-locale-pair-stack"
-            >
-              <label className="admin-field">
-                <span>{blurbLabels[loc]}</span>
-                <textarea
-                  name={`blurb${fieldSuffix[loc]}`}
-                  rows={2}
-                  defaultValue={product?.blurb[loc] || ""}
-                />
-              </label>
-              <label className="admin-field">
-                <span>{storyLabels[loc]}</span>
-                <textarea
-                  name={`story${fieldSuffix[loc]}`}
-                  rows={3}
-                  defaultValue={product?.story[loc] || ""}
-                />
-              </label>
+        {attributes.length ? (
+          <>
+            <p className="admin-product-subhead">
+              {t.products.attributesShort}
+              {product?.aiStatus ? ` · ${product.aiStatus}` : ""}
+            </p>
+            <div className="admin-pill-checks">
+              {attributes.map((attr) => (
+                <label key={attr.id} className="admin-pill-check">
+                  <input
+                    type="checkbox"
+                    name="attributeIds"
+                    value={attr.id}
+                    defaultChecked={selectedAttrs.has(attr.slug)}
+                  />
+                  <span>
+                    {attr.kind}: {label(attr.nameEn, attr.nameVi)}
+                  </span>
+                </label>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </>
+        ) : null}
 
-      <section className="admin-product-block">
-        <h2 className="admin-product-block-title">SEO</h2>
-        <div className="admin-locale-pairs">
-          {LOCALES.map((loc) => (
-            <div
-              key={loc}
-              className="admin-locale-pair admin-locale-pair-stack"
-            >
-              <label className="admin-field">
-                <span>{seoTitleLabels[loc]}</span>
-                <input
-                  name={`seoTitle${fieldSuffix[loc]}`}
-                  defaultValue={product?.seoTitle?.[loc] || ""}
-                />
-              </label>
-              <label className="admin-field">
-                <span>{seoDescLabels[loc]}</span>
-                <textarea
-                  name={`seoDescription${fieldSuffix[loc]}`}
-                  rows={2}
-                  defaultValue={product?.seoDescription?.[loc] || ""}
-                />
-              </label>
-              <label className="admin-field">
-                <span>{imageAltLabels[loc]}</span>
-                <input
-                  name={`imageAlt${fieldSuffix[loc]}`}
-                  defaultValue={product?.imageAlt?.[loc] || ""}
-                />
-              </label>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {attributes.length ? (
-        <section className="admin-product-block">
-          <h2 className="admin-product-block-title">{t.products.attributes}</h2>
-          <p className="admin-field-hint">
-            {t.products.attributesHint}
-            {product?.aiStatus
-              ? ` · ${t.products.aiStatus}: ${product.aiStatus}`
-              : ""}
-          </p>
-          <div className="admin-pill-checks">
-            {attributes.map((attr) => (
-              <label key={attr.id} className="admin-pill-check">
-                <input
-                  type="checkbox"
-                  name="attributeIds"
-                  value={attr.id}
-                  defaultChecked={selectedAttrs.has(attr.slug)}
-                />
-                <span>
-                  {attr.kind}: {label(attr.nameEn, attr.nameVi)}
-                </span>
-              </label>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      <section className="admin-product-block admin-product-publish-block">
         <div className="admin-product-publish-row">
           <label className="admin-field">
-            <span>{t.products.photo}</span>
+            <span>{t.products.photoShort}</span>
             <input
               name="image"
               type="file"
@@ -431,14 +392,15 @@ export function ProductForm({
             </div>
           ) : null}
         </div>
-        <div className="admin-city-sell-row admin-city-sell-row-inline">
+
+        <div className="admin-city-sell-row">
           <label className="admin-sell-chip">
             <input
               type="checkbox"
               name="contentLocked"
               defaultChecked={product?.contentLocked}
             />
-            <span>{t.products.contentLocked}</span>
+            <span>{t.products.lockShort}</span>
           </label>
           <label className="admin-sell-chip">
             <input
@@ -446,7 +408,7 @@ export function ProductForm({
               name="published"
               defaultChecked={product?.published ?? true}
             />
-            <span>{t.products.publishedShop}</span>
+            <span>{t.products.publishedShort}</span>
           </label>
           <label className="admin-sell-chip">
             <input
@@ -454,7 +416,7 @@ export function ProductForm({
               name="googleShopping"
               defaultChecked={product?.googleShopping ?? true}
             />
-            <span>{t.products.googleShopping}</span>
+            <span>{t.products.shoppingShort}</span>
           </label>
         </div>
       </section>
