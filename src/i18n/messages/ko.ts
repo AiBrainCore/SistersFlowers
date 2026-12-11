@@ -323,6 +323,9 @@ export const ko = {
       "스튜디오가 꽃다발을 만들기 전에 VietQR(은행 & MoMo)로 결제해 주세요. 배송비와 최종 합계는 결제 전에 확인됩니다. 궁금한 점이 있으시면 Zalo나 WhatsApp으로 스튜디오에 메시지 주세요.",
     acceptTerms: "다음에 동의합니다",
     acceptTermsError: "주문을 하려면 약관에 동의해 주세요.",
+    priceUpdated:
+      "가격이 업데이트되었습니다. 새 합계를 확인한 뒤 다시 주문해 확정하세요.",
+    confirmUpdatedPrice: "새 가격 확인 후 주문",
     fulfillment: "수령 방법",
     fulfillmentDelivery: "배송",
     fulfillmentPickup: "픽업",

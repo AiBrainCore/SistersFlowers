@@ -21,10 +21,23 @@ export type SubmitOrderResult =
       trackingToken?: string;
       paymentPath?: string;
     }
-  | { ok: false; error: string };
+  | {
+      ok: false;
+      error: string;
+      code?: "price_adjusted";
+      adjustedItems?: Array<{
+        slug: string;
+        size?: string | null;
+        name: string;
+        qty: number;
+        previousPrice: number;
+        price: number;
+      }>;
+      subtotal?: number;
+    };
 
 export async function submitOrderAction(
-  payload: CheckoutPayload,
+  payload: CheckoutPayload & { confirmPriceAdjustments?: boolean },
 ): Promise<SubmitOrderResult> {
   const errors = validateCheckout(payload);
   if (errors.length) {
@@ -50,6 +63,32 @@ export async function submitOrderAction(
   });
   if (!priced.ok) {
     return { ok: false, error: priced.error };
+  }
+
+  const adjusted = priced.items.filter((item) => item.priceAdjusted);
+  if (adjusted.length && !payload.confirmPriceAdjustments) {
+    return {
+      ok: false,
+      code: "price_adjusted",
+      error: "Prices were updated. Please review the new total before paying.",
+      subtotal: priced.subtotal,
+      adjustedItems: adjusted.map((item) => {
+        const prev = payload.items.find(
+          (p) =>
+            p.slug === item.slug &&
+            (p.size || null) === (item.size || null) &&
+            p.kind === item.kind,
+        );
+        return {
+          slug: item.slug,
+          size: item.size,
+          name: item.name,
+          qty: item.qty,
+          previousPrice: Math.round(prev?.price ?? item.price),
+          price: item.price,
+        };
+      }),
+    };
   }
 
   const reference = makeOrderReference();

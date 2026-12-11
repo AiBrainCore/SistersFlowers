@@ -205,7 +205,6 @@ export async function buildGoogleMerchantFeed(
     const typeMeta = getProductType(product.productType || "bouquet");
     const productTypeLabel =
       locale === "vi" ? typeMeta.nameVi : typeMeta.nameEn;
-    const cityRow = product.cityStock[0];
     const additionalImageLink = product.imageFallback
       ? absoluteImageUrl(product.imageFallback)
       : undefined;
@@ -247,30 +246,21 @@ export async function buildGoogleMerchantFeed(
       });
     };
 
+    // ONE PRICE: network Product columns only (city overrides ignored).
     if (productUsesSizeLadder(product.productType)) {
       const sizes: { id: ProductSizeId; price: number | null | undefined }[] = [
-        {
-          id: "sm",
-          price: cityRow?.priceSm ?? product.priceSm,
-        },
-        {
-          id: "md",
-          price: cityRow?.priceMd ?? product.priceMd,
-        },
-        {
-          id: "lg",
-          price: cityRow?.priceLg ?? product.priceLg,
-        },
+        { id: "sm", price: product.priceSm },
+        { id: "md", price: product.priceMd },
+        { id: "lg", price: product.priceLg },
       ];
       const offered = sizes.filter(
         (s) => s.price != null && Number(s.price) > 0,
       );
       if (!offered.length) {
-        // Fallback to list price as medium.
         pushItem({
           id: product.sku,
           title: name,
-          priceVnd: cityRow?.priceOverride ?? product.price,
+          priceVnd: product.price,
         });
       } else {
         for (const size of offered) {
@@ -287,7 +277,7 @@ export async function buildGoogleMerchantFeed(
       pushItem({
         id: product.sku,
         title: name,
-        priceVnd: cityRow?.priceOverride ?? product.price,
+        priceVnd: product.price,
       });
     }
   }

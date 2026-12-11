@@ -62,6 +62,9 @@ type CartContextValue = {
   remove: (key: string) => void;
   setQty: (key: string, qty: number) => void;
   clear: () => void;
+  applyServerPrices: (
+    lines: Array<{ slug: string; size?: string | null; price: number }>,
+  ) => void;
   count: number;
   subtotal: number;
 };
@@ -218,6 +221,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clear = useCallback(() => setItems([]), []);
 
+  /** Apply server network prices after checkout reprice confirmation. */
+  const applyServerPrices = useCallback(
+    (
+      lines: Array<{
+        slug: string;
+        size?: string | null;
+        price: number;
+      }>,
+    ) => {
+      setItems((current) =>
+        current.map((item) => {
+          const match = lines.find(
+            (line) =>
+              line.slug === item.slug &&
+              (line.size || undefined) === (item.size || undefined),
+          );
+          return match ? { ...item, price: match.price } : item;
+        }),
+      );
+    },
+    [],
+  );
+
   const value = useMemo(() => {
     const count = items.reduce((sum, item) => sum + item.qty, 0);
     const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
@@ -231,10 +257,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
       remove,
       setQty,
       clear,
+      applyServerPrices,
       count,
       subtotal,
     };
-  }, [items, open, hydrated, addProduct, addAddon, remove, setQty, clear]);
+  }, [
+    items,
+    open,
+    hydrated,
+    addProduct,
+    addAddon,
+    remove,
+    setQty,
+    clear,
+    applyServerPrices,
+  ]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

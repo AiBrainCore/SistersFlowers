@@ -15,13 +15,14 @@ import {
 import { useCart } from "@/context/cart-context";
 import { SalePrice } from "@/components/sale-price";
 import {
-  defaultSize,
-  hasAnySizePrice,
+  defaultNetworkSize,
+  getNetworkSellPrice,
+  offeredNetworkSizes,
+} from "@/lib/network-pricing";
+import {
   isOnSale,
-  offeredSizes,
   productUsesSizeLadder,
   resolveCompareAt,
-  resolveSizePrice,
   sizeLabel,
   type ProductSizeId,
 } from "@/lib/product-sizes";
@@ -31,7 +32,7 @@ export function ProductPurchase({
   locale,
   dictionary,
   addons,
-  citySlug,
+  citySlug: _citySlug,
 }: {
   product: Product;
   locale: Locale;
@@ -53,24 +54,16 @@ export function ProductPurchase({
     };
   }, []);
 
-  const citySizes = product.cityStock?.find(
-    (s) => s.citySlug === citySlug,
-  )?.sizePrices;
   const allowLadder = productUsesSizeLadder(product.productType);
-  const sizes = allowLadder
-    ? offeredSizes(product.sizePrices, citySizes)
-    : [];
-  const sized =
-    allowLadder &&
-    (hasAnySizePrice(product.sizePrices) ||
-      Boolean(citySizes && hasAnySizePrice(citySizes)));
+  const sizes = allowLadder ? offeredNetworkSizes(product) : [];
+  const sized = allowLadder && sizes.length > 0;
   const [size, setSize] = useState<ProductSizeId | null>(
-    allowLadder ? defaultSize(product.sizePrices, citySizes) : null,
+    allowLadder ? defaultNetworkSize(product) : null,
   );
 
-  const unitPrice = size
-    ? resolveSizePrice(size, product.sizePrices, citySizes, product.price)
-    : product.price;
+  const unitPrice =
+    getNetworkSellPrice(product, sized ? size : null) ?? product.price;
+  // Legacy compareAt may still exist in DB for strikethrough; admin no longer edits it.
   const unitCompareAt = resolveCompareAt(
     size,
     product.compareAtPrices,
@@ -199,12 +192,7 @@ export function ProductPurchase({
             }`}
           >
             {sizes.map((id) => {
-              const price = resolveSizePrice(
-                id,
-                product.sizePrices,
-                citySizes,
-                product.price,
-              );
+              const price = getNetworkSellPrice(product, id) ?? 0;
               const compareAt = resolveCompareAt(
                 id,
                 product.compareAtPrices,

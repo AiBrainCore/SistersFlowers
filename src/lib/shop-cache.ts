@@ -5,10 +5,15 @@ export const SHOP_CATALOG_TAG = "shop-catalog";
 export const SHOP_CATEGORIES_TAG = "shop-categories";
 export const SHOP_ATTRS_TAG = "shop-attrs";
 
-/** Call from admin product/category mutations after writes. */
-export function bumpShopCatalogCache() {
-  // Next 16: profile required — 'max' = stale-while-revalidate (fine for catalog).
-  revalidateTag(SHOP_CATALOG_TAG, "max");
-  revalidateTag(SHOP_CATEGORIES_TAG, "max");
-  revalidateTag(SHOP_ATTRS_TAG, "max");
+/**
+ * Call from admin product/category mutations after writes.
+ * Prices must not SWR — expire immediately so the next shop request is fresh.
+ */
+export function bumpShopCatalogCache(productSlug?: string) {
+  revalidateTag(SHOP_CATALOG_TAG, { expire: 0 });
+  revalidateTag(SHOP_CATEGORIES_TAG, { expire: 0 });
+  revalidateTag(SHOP_ATTRS_TAG, { expire: 0 });
+  if (productSlug) {
+    revalidateTag(`product:${productSlug}`, { expire: 0 });
+  }
 }

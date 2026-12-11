@@ -324,6 +324,9 @@ export const vi = {
       "Thanh toán VietQR (ngân hàng & MoMo) trước khi studio làm bó hoa. Phí giao và tổng cuối được xác nhận trước khi bạn trả. Cần hỏi thêm? Nhắn studio qua Zalo hoặc WhatsApp.",
     acceptTerms: "Tôi đã đọc và đồng ý với",
     acceptTermsError: "Vui lòng đồng ý với các chính sách để gửi đơn.",
+    priceUpdated:
+      "Giá đã được cập nhật. Kiểm tra tổng mới, rồi gửi đơn lần nữa để xác nhận.",
+    confirmUpdatedPrice: "Xác nhận giá mới & đặt hàng",
     fulfillment: "Nhận",
     fulfillmentDelivery: "Giao",
     fulfillmentPickup: "Tại studio",

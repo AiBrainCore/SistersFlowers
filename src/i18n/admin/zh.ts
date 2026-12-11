@@ -258,29 +258,28 @@ export const zh = {
     skuHint:
       "用于电话 / WhatsApp / 订单的短工作室编码。每个商品一个（尺码为 S/M/L，不是单独 SKU）。可随时修改。",
     priceWarn: "请核对价格",
+    priceShort: "价格",
+    networkPricing: "全网价格",
+    cityAvailabilityTitle: "城市可售",
+    cityAvailabilityHint:
+      "勾选“销售”以在该城市展示。全网价格相同。",
     categories: "分类（场合）",
     categoriesHint: "一束花可属于多个场合。",
     productType: "商品类型",
     singlePrice: "固定价格",
-    singlePriceHint:
-      "花篮与花架仅一种尺寸 — 设置一个售价（及可选原价）。无 S/M/L 阶梯。下方可选按城市覆盖。",
-    basePriceHint:
-      "花束使用下方尺码表（售价 / 原价 × 城市）。列表价在保存时与最低售价同步。定制尺寸 → 定制花束页。",
+    singlePriceHint: "花篮与花架仅一种尺寸 — 设置一个全网价格。各城市相同。",
+    basePriceHint: "花束：每个尺码（S/M/L）一个价格。各城市相同。空尺码 = 不售。定制 → 定制花束页。",
     cityPricing: "城市价格与可售",
-    cityPricingHint:
-      "勾选“销售”以在该城市展示花束。若收取不同金额，请填写尺码表的城市列（留空 = 与售价相同）。",
-    cityFixedHint:
-      "可选的城市售价覆盖（留空 = 网络固定价）。勾选“销售”以在该城市展示。",
+    cityPricingHint: "勾选“销售”以在该城市展示花束。价格为全网统一价。",
+    cityFixedHint: "勾选“销售”以在该城市展示。价格为全网固定价。",
     filterType: "类型",
-    sizePricing: "尺码 × 售价 / 原价 × 城市",
-    sizePricingHint:
-      "售价 = 顾客价。原价 = 稳定基准（售价不会覆盖它）。空原价会从售价播种一次。仅当售价 < 原价时显示划线。空尺码 = 不售。",
+    sizePricing: "尺码 × 价格",
+    sizePricingHint: "全网每个尺码一个价格。空尺码 = 不售。",
     sizeCol: "尺码",
     cityPriceOverride: "旧版单一城市价（无尺码时）",
     cityAvailable: "在此城市销售",
     sameAsBase: "与基准相同",
-    listPricingHint:
-      "售价 = 店铺价。原价 = 旧价 / 基准价。编辑尺码后保存。仅当售价低于原价时显示划线。",
+    listPricingHint: "编辑各尺码价格（或固定价），选择可售城市后保存。各城市价格相同。",
     baseShort: "基准",
     saleShort: "售价",
     wasShort: "原价",

@@ -6,9 +6,7 @@ import {
   deleteProductAction,
   quickSaveProductCityPricesAction,
 } from "@/app/admin/actions";
-import { ProductsBulkPricing } from "@/components/admin/products-bulk-pricing";
 import { AdminScrollToProduct } from "@/components/admin/admin-scroll-to-product";
-import { AdminSaleRegularPair } from "@/components/admin/admin-sale-regular-pair";
 import { listAdminProducts } from "@/lib/products";
 import { listCitiesForPricing } from "@/lib/product-city";
 import { getAdminT } from "@/lib/admin-locale";
@@ -23,17 +21,11 @@ function fold(value: string) {
     .toLowerCase();
 }
 
-/** Flag obvious ladder / sale typos so staff can spot them in the list. */
+/** Flag obvious size ladder typos so staff can spot them in the list. */
 function priceAnomaly(
   product: {
     price?: number;
     sizePrices?: { sm?: number | null; md?: number | null; lg?: number | null };
-    compareAtPrices?: {
-      sm?: number | null;
-      md?: number | null;
-      lg?: number | null;
-    };
-    compareAtPrice?: number | null;
   },
   usesLadder: boolean,
 ): string | null {
@@ -41,18 +33,11 @@ function priceAnomaly(
     const sm = product.sizePrices?.sm ?? 0;
     const md = product.sizePrices?.md ?? 0;
     const lg = product.sizePrices?.lg ?? 0;
-    const wasLg = product.compareAtPrices?.lg ?? 0;
-    const wasMd = product.compareAtPrices?.md ?? 0;
     if (lg > 0 && md > 0 && lg < md * 0.5) return "L < M";
     if (md > 0 && sm > 0 && md < sm * 0.5) return "M < S";
-    if (lg > 0 && wasLg > 0 && lg < wasLg * 0.35) return "L sale≪regular";
-    if (md > 0 && wasMd > 0 && md < wasMd * 0.35) return "M sale≪regular";
     if (md >= 5_000_000 || lg >= 5_000_000) return "price too high?";
     return null;
   }
-  const sale = product.price ?? 0;
-  const was = product.compareAtPrice ?? 0;
-  if (sale > 0 && was > 0 && sale < was * 0.35) return "sale≪regular";
   return null;
 }
 
@@ -65,8 +50,6 @@ export default async function AdminProductsPage({
     status?: string;
     type?: string;
     error?: string;
-    bulk?: string;
-    n?: string;
     focus?: string;
   }>;
 }) {
@@ -81,14 +64,6 @@ export default async function AdminProductsPage({
   const typeRaw = (sp.type || "all").trim() || "all";
   const typeFilter = isProductTypeSlug(typeRaw) ? typeRaw : "all";
   const qFold = fold(q);
-  const bulkNotice =
-    sp.bulk && sp.n
-      ? t.products.bulkDone
-          .replace("{action}", sp.bulk)
-          .replace("{n}", sp.n)
-      : sp.error === "bulk"
-        ? t.products.bulkError
-        : null;
 
   const filtered = products.filter((product) => {
     if (status === "published" && !product.published) return false;
@@ -174,15 +149,6 @@ export default async function AdminProductsPage({
         ) : null}
         <p className="admin-products-count">{countLabel}</p>
       </form>
-
-      <ProductsBulkPricing
-        t={t}
-        locale={locale}
-        returnQ={q}
-        returnStatus={status}
-        returnType={typeFilter}
-        notice={bulkNotice}
-      />
 
       <p className="admin-products-hint">{t.products.listPricingHint}</p>
 
@@ -312,25 +278,12 @@ export default async function AdminProductsPage({
                 <div className="admin-size-grid">
                   {PRODUCT_SIZES.map((size) => {
                     const sale = product.sizePrices?.[size.id] ?? "";
-                    const wasRaw = product.compareAtPrices?.[size.id];
-                    const was =
-                      wasRaw != null && wasRaw > 0
-                        ? wasRaw
-                        : sale !== "" && Number(sale) > 0
-                          ? sale
-                          : "";
                     const saleName =
                       size.id === "sm"
                         ? "priceSm"
                         : size.id === "md"
                           ? "priceMd"
                           : "priceLg";
-                    const wasName =
-                      size.id === "sm"
-                        ? "compareAtSm"
-                        : size.id === "md"
-                          ? "compareAtMd"
-                          : "compareAtLg";
                     return (
                       <div key={size.id} className="admin-size-cell">
                         <div className="admin-price-label">
@@ -343,14 +296,16 @@ export default async function AdminProductsPage({
                           </span>
                         </div>
                         <div className="admin-size-inputs">
-                          <AdminSaleRegularPair
-                            saleName={saleName}
-                            regularName={wasName}
-                            saleLabel={t.products.saleShort}
-                            regularLabel={t.products.wasShort}
-                            saleDefault={sale ?? ""}
-                            regularDefault={was === null ? "" : was}
-                          />
+                          <label className="admin-price-field">
+                            <span>{t.products.priceShort}</span>
+                            <input
+                              name={saleName}
+                              type="number"
+                              min={0}
+                              step={1000}
+                              defaultValue={sale === null ? "" : sale}
+                            />
+                          </label>
                         </div>
                       </div>
                     );
@@ -364,19 +319,17 @@ export default async function AdminProductsPage({
                       <span>{t.products.singlePrice}</span>
                     </div>
                     <div className="admin-size-inputs">
-                      <AdminSaleRegularPair
-                        saleName="price"
-                        regularName="compareAtPrice"
-                        saleLabel={t.products.saleShort}
-                        regularLabel={t.products.wasShort}
-                        saleDefault={product.price}
-                        regularDefault={
-                          product.compareAtPrice != null &&
-                          product.compareAtPrice > 0
-                            ? product.compareAtPrice
-                            : product.price
-                        }
-                      />
+                      <label className="admin-price-field">
+                        <span>{t.products.priceShort}</span>
+                        <input
+                          name="price"
+                          type="number"
+                          min={0}
+                          step={1000}
+                          defaultValue={product.price}
+                          required
+                        />
+                      </label>
                     </div>
                   </div>
                 </div>
@@ -400,24 +353,6 @@ export default async function AdminProductsPage({
                       </label>
                     );
                   })}
-                  <p className="admin-city-edit-hint">
-                    {t.products.citySizesHint}{" "}
-                    <Link
-                      href={(() => {
-                        const p = new URLSearchParams({
-                          ...(q ? { returnQ: q } : {}),
-                          ...(status !== "all" ? { returnStatus: status } : {}),
-                          ...(typeFilter !== "all"
-                            ? { returnType: typeFilter }
-                            : {}),
-                        });
-                        const qs = p.toString();
-                        return `/admin/products/${product.id}${qs ? `?${qs}` : ""}`;
-                      })()}
-                    >
-                      {t.common.edit}
-                    </Link>
-                  </p>
                 </div>
 
                 <button type="submit" className="admin-btn admin-btn-sm">

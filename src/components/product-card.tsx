@@ -5,8 +5,8 @@ import type { Product } from "@/data/products";
 import { ProductImage } from "@/components/product-image";
 import { SalePrice } from "@/components/sale-price";
 import { ProductEngagementBar } from "@/components/product-engagement";
+import { getNetworkListPrice, offeredNetworkSizes } from "@/lib/network-pricing";
 import {
-  hasAnySizePrice,
   isOnSale,
   minPriceCompareAt,
   productUsesSizeLadder,
@@ -23,7 +23,7 @@ function salePercentOff(price: number, compareAt: number) {
 export function ProductCard({
   product,
   locale,
-  citySlug,
+  citySlug: _citySlug,
   priority = false,
   dictionary,
   myVote = null,
@@ -38,15 +38,13 @@ export function ProductCard({
   myVote?: { liked: boolean; stars: number | null } | null;
 }) {
   const usesLadder = productUsesSizeLadder(product.productType);
-  const from = usesLadder && hasAnySizePrice(product.sizePrices);
-  const citySizes = citySlug
-    ? product.cityStock?.find((row) => row.citySlug === citySlug)?.sizePrices
-    : undefined;
+  const from = usesLadder && offeredNetworkSizes(product).length > 0;
+  // Network-only list price; legacy compareAt kept for display if present.
   const priced = minPriceCompareAt(
     product.sizePrices,
-    citySizes,
+    undefined,
     product.compareAtPrices,
-    product.price,
+    getNetworkListPrice(product),
     product.compareAtPrice,
   );
   const onSale = isOnSale(priced.price, priced.compareAt);

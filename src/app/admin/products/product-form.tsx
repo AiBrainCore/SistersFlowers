@@ -9,7 +9,6 @@ import type { AdminDictionary, AdminLocale } from "@/i18n/admin-dictionaries";
 import type { CategoryPublic } from "@/lib/categories";
 import type { AttributePublic } from "@/lib/catalog-attributes";
 import type { CityPriceSlug } from "@/lib/product-city";
-import { useSaleRegularPair } from "@/components/admin/admin-sale-regular-pair";
 import { PRODUCT_SIZES, productUsesSizeLadder } from "@/lib/product-sizes";
 import { PRODUCT_TYPES } from "@/lib/product-types";
 
@@ -18,96 +17,6 @@ type PricingCity = {
   nameEn: string;
   nameVi: string;
 };
-
-function LadderSizePriceCells({
-  saleName,
-  regularName,
-  saleDefault,
-  regularDefault,
-}: {
-  saleName: string;
-  regularName: string;
-  saleDefault: string | number;
-  regularDefault: string | number;
-}) {
-  const { sale, regular, onSaleChange, onRegularChange } = useSaleRegularPair(
-    saleDefault,
-    regularDefault,
-  );
-  return (
-    <>
-      <td>
-        <input
-          name={saleName}
-          type="number"
-          min={0}
-          step={1000}
-          placeholder="—"
-          value={sale}
-          onChange={(e) => onSaleChange(e.target.value)}
-          style={{ width: "100%", minWidth: 96 }}
-        />
-      </td>
-      <td>
-        <input
-          name={regularName}
-          type="number"
-          min={0}
-          step={1000}
-          placeholder="—"
-          value={regular}
-          onChange={(e) => onRegularChange(e.target.value)}
-          style={{ width: "100%", minWidth: 96 }}
-          className="admin-input-was"
-        />
-      </td>
-    </>
-  );
-}
-
-function FixedSaleRegularFields({
-  t,
-  saleDefault,
-  regularDefault,
-}: {
-  t: AdminDictionary;
-  saleDefault: number;
-  regularDefault: string | number;
-}) {
-  const { sale, regular, onSaleChange, onRegularChange } = useSaleRegularPair(
-    saleDefault,
-    regularDefault,
-  );
-  return (
-    <div className="admin-grid-2">
-      <label className="admin-field">
-        <span>{t.products.saleShort}</span>
-        <input
-          name="price"
-          type="number"
-          min={0}
-          step={1000}
-          required
-          value={sale}
-          onChange={(e) => onSaleChange(e.target.value)}
-        />
-      </label>
-      <label className="admin-field">
-        <span>{t.products.wasShort}</span>
-        <input
-          name="compareAtPrice"
-          type="number"
-          min={0}
-          step={1000}
-          placeholder="—"
-          value={regular}
-          onChange={(e) => onRegularChange(e.target.value)}
-          className="admin-input-was"
-        />
-      </label>
-    </div>
-  );
-}
 
 export function ProductForm({
   product,
@@ -230,7 +139,7 @@ export function ProductForm({
       {usesLadder ? (
       <fieldset className="admin-section" style={{ marginBottom: 16 }}>
         <legend style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.7, marginBottom: 8 }}>
-          {t.products.sizePricing}
+          {t.products.networkPricing}
         </legend>
         <p style={{ fontSize: 13, opacity: 0.7, marginTop: 0, marginBottom: 12 }}>
           {t.products.sizePricingHint}
@@ -241,36 +150,17 @@ export function ProductForm({
           defaultValue={product?.price ?? 450000}
         />
         <div style={{ overflowX: "auto" }}>
-          <table className="admin-table" style={{ minWidth: 640 }}>
+          <table className="admin-table" style={{ minWidth: 320 }}>
             <thead>
               <tr>
                 <th>{t.products.sizeCol}</th>
-                <th>{t.products.saleShort}</th>
-                <th>{t.products.wasShort}</th>
-                {cities.map((city) => (
-                  <th key={city.slug}>{cityLabel(city)}</th>
-                ))}
+                <th>{t.products.priceShort}</th>
               </tr>
             </thead>
             <tbody>
               {PRODUCT_SIZES.map((size) => {
                 const field = sizeField(size.id);
-                const compareField =
-                  size.id === "sm"
-                    ? "compareAtSm"
-                    : size.id === "md"
-                      ? "compareAtMd"
-                      : "compareAtLg";
                 const baseVal = product?.sizePrices?.[size.id] ?? "";
-                const wasRaw = product?.compareAtPrices?.[size.id];
-                const wasVal =
-                  wasRaw != null && wasRaw > 0
-                    ? wasRaw
-                    : baseVal !== "" && Number(baseVal) > 0
-                      ? baseVal
-                      : "";
-                const cityKey =
-                  size.id === "sm" ? "Sm" : size.id === "md" ? "Md" : "Lg";
                 return (
                   <tr key={size.id}>
                     <td>
@@ -279,44 +169,54 @@ export function ProductForm({
                         {locale === "vi" ? size.labelVi : size.labelEn}
                       </strong>
                     </td>
-                    <LadderSizePriceCells
-                      saleName={field}
-                      regularName={compareField}
-                      saleDefault={baseVal === null ? "" : baseVal}
-                      regularDefault={wasVal === null ? "" : wasVal}
-                    />
-                    {cities.map((city) => {
-                      const stock = stockBySlug.get(city.slug);
-                      const cityVal = stock?.sizePrices?.[size.id] ?? "";
-                      return (
-                        <td key={city.slug}>
-                          <input
-                            name={`cityPrice${cityKey}_${city.slug}`}
-                            type="number"
-                            min={0}
-                            step={1000}
-                            placeholder={t.products.sameAsBase}
-                            defaultValue={cityVal === null ? "" : cityVal}
-                            style={{ width: "100%", minWidth: 96 }}
-                          />
-                        </td>
-                      );
-                    })}
+                    <td>
+                      <input
+                        name={field}
+                        type="number"
+                        min={0}
+                        step={1000}
+                        placeholder="—"
+                        defaultValue={baseVal === null ? "" : baseVal}
+                        style={{ width: "100%", minWidth: 120 }}
+                      />
+                    </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
+      </fieldset>
+      ) : (
+      <fieldset className="admin-section" style={{ marginBottom: 16 }}>
+        <legend style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.7, marginBottom: 8 }}>
+          {t.products.networkPricing}
+        </legend>
+        <p style={{ fontSize: 13, opacity: 0.7, marginTop: 0, marginBottom: 12 }}>
+          {t.products.singlePriceHint}
+        </p>
+        <label className="admin-field">
+          <span>{t.products.priceShort}</span>
+          <input
+            name="price"
+            type="number"
+            min={0}
+            step={1000}
+            required
+            defaultValue={product?.price ?? 600000}
+          />
+        </label>
+      </fieldset>
+      )}
 
-        <div
-          style={{
-            marginTop: 14,
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 16,
-          }}
-        >
+      <fieldset className="admin-section" style={{ marginBottom: 16 }}>
+        <legend style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.7, marginBottom: 8 }}>
+          {t.products.cityAvailabilityTitle}
+        </legend>
+        <p style={{ fontSize: 13, opacity: 0.7, marginTop: 0, marginBottom: 12 }}>
+          {t.products.cityAvailabilityHint}
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
           {cities.map((city) => {
             const stock = stockBySlug.get(city.slug);
             return (
@@ -337,82 +237,13 @@ export function ProductForm({
                   style={{ width: "auto" }}
                 />
                 <span style={{ margin: 0 }}>
-                  {t.products.cityAvailable}: {cityLabel(city)}
+                  {cityLabel(city)} · {t.products.sellShort}
                 </span>
               </label>
             );
           })}
         </div>
-        <p style={{ fontSize: 12, opacity: 0.65, marginTop: 10, marginBottom: 0 }}>
-          {t.products.cityPricingHint}
-        </p>
       </fieldset>
-      ) : (
-      <fieldset className="admin-section" style={{ marginBottom: 16 }}>
-        <legend style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", opacity: 0.7, marginBottom: 8 }}>
-          {t.products.singlePrice}
-        </legend>
-        <p style={{ fontSize: 13, opacity: 0.7, marginTop: 0, marginBottom: 12 }}>
-          {t.products.singlePriceHint}
-        </p>
-        <FixedSaleRegularFields
-          t={t}
-          saleDefault={product?.price ?? 600000}
-          regularDefault={
-            product?.compareAtPrice != null && product.compareAtPrice > 0
-              ? product.compareAtPrice
-              : product?.price ?? 600000
-          }
-        />
-        <div style={{ overflowX: "auto", marginTop: 14 }}>
-          <table className="admin-table" style={{ minWidth: 420 }}>
-            <thead>
-              <tr>
-                <th>{t.products.cityPricing}</th>
-                <th>{t.products.saleShort}</th>
-                <th>{t.products.sellShort}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cities.map((city) => {
-                const stock = stockBySlug.get(city.slug);
-                return (
-                  <tr key={city.slug}>
-                    <td>
-                      <strong>{cityLabel(city)}</strong>
-                    </td>
-                    <td>
-                      <input
-                        name={`cityPrice_${city.slug}`}
-                        type="number"
-                        min={0}
-                        step={1000}
-                        placeholder={t.products.sameAsBase}
-                        defaultValue={stock?.priceOverride ?? ""}
-                        style={{ width: "100%", minWidth: 96 }}
-                      />
-                    </td>
-                    <td>
-                      <label className="admin-sell-chip">
-                        <input
-                          type="checkbox"
-                          name={`cityAvailable_${city.slug}`}
-                          defaultChecked={stock?.available ?? true}
-                        />
-                        <span>{t.products.sellShort}</span>
-                      </label>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <p style={{ fontSize: 12, opacity: 0.65, marginTop: 10, marginBottom: 0 }}>
-          {t.products.cityFixedHint}
-        </p>
-      </fieldset>
-      )}
 
       <div className="admin-grid-2">
         <label className="admin-field">

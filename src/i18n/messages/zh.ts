@@ -320,6 +320,8 @@ export const zh = {
       "在工作室制作花束前，请通过 VietQR（银行与 MoMo）付款。配送费与最终总额将在付款前确认。有问题？通过 Zalo 或 WhatsApp 联系工作室。",
     acceptTerms: "我已阅读并接受",
     acceptTermsError: "请接受相关政策后再下单。",
+    priceUpdated: "价格已更新。请核对新合计后再次下单确认。",
+    confirmUpdatedPrice: "确认新价格并下单",
     fulfillment: "收货方式",
     fulfillmentDelivery: "配送",
     fulfillmentPickup: "自取",

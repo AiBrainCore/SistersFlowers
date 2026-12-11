@@ -258,29 +258,28 @@ export const vi = {
     skuHint:
       "Mã ngắn cho studio / Zalo / đơn hàng. Một SKU / sản phẩm (size là S/M/L, không SKU riêng). Có thể sửa bất cứ lúc nào.",
     priceWarn: "Kiểm tra giá",
+    priceShort: "Giá",
+    networkPricing: "Giá mạng lưới",
+    cityAvailabilityTitle: "Bán theo thành phố",
+    cityAvailabilityHint:
+      "Tick Bán để hiện sản phẩm ở thành phố đó. Giá giống nhau toàn mạng.",
     categories: "Danh mục (dịp)",
     categoriesHint: "Một bó có thể thuộc nhiều dịp.",
     productType: "Loại sản phẩm",
     singlePrice: "Giá cố định",
-    singlePriceHint:
-      "Giỏ hoa và kệ chỉ một size — nhập một Giá bán (và Giá gốc tùy chọn). Không có S/M/L. Có thể ghi đè theo thành phố bên dưới.",
-    basePriceHint:
-      "Bó hoa dùng bảng size bên dưới (Giá bán / Giá gốc × thành phố). Giá danh sách tự lấy từ Giá bán thấp nhất khi lưu. Custom → trang bó theo ý.",
+    singlePriceHint: "Giỏ hoa và kệ chỉ một size — nhập một Giá mạng. Giống nhau mọi thành phố.",
+    basePriceHint: "Bó hoa: một Giá mỗi size (S/M/L). Giống nhau mọi thành phố. Size trống = không bán. Custom → trang bó theo ý.",
     cityPricing: "Giá & bán theo thành phố",
-    cityPricingHint:
-      "Tick Bán để hiện bó ở thành phố đó. Giá khác theo thành phố → điền cột thành phố trong bảng size (trống = như Giá bán).",
-    cityFixedHint:
-      "Giá bán riêng theo thành phố (trống = giá cố định mạng). Tick Bán để hiện ở thành phố đó.",
+    cityPricingHint: "Tick Bán để hiện bó ở thành phố đó. Giá theo mạng lưới.",
+    cityFixedHint: "Tick Bán để hiện ở thành phố đó. Giá là giá cố định mạng.",
     filterType: "Loại",
-    sizePricing: "Size × giá bán / giá gốc × thành phố",
-    sizePricingHint:
-      "Giá bán = khách trả. Giá gốc = mốc ổn định (Giá bán không ghi đè). Giá gốc trống lần đầu = Giá bán. Gạch ngang chỉ khi Giá bán < Giá gốc. Size trống = không bán.",
+    sizePricing: "Size × giá",
+    sizePricingHint: "Một Giá mỗi size cho toàn mạng. Size trống = không bán.",
     sizeCol: "Size",
     cityPriceOverride: "Giá thành phố cũ (nếu chưa có size)",
     cityAvailable: "Bán ở thành phố này",
     sameAsBase: "Như giá gốc",
-    listPricingHint:
-      "Giá bán = giá trên shop. Giá gốc = giá cũ / mốc. Sửa size rồi Save. Gạch ngang chỉ khi Giá bán thấp hơn Giá gốc.",
+    listPricingHint: "Sửa Giá theo size (hoặc một Giá cố định), chọn thành phố bán, rồi Save. Cùng giá mọi thành phố.",
     baseShort: "Gốc",
     saleShort: "Giá bán",
     wasShort: "Giá gốc",
