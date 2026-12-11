@@ -4,12 +4,7 @@ import {
   localeTextFromColumns,
   type LocaleText,
 } from "@/lib/locale-text";
-import {
-  baseCompareAtPrices,
-  baseSizePrices,
-  citySizePrices,
-  type SizePriceMap,
-} from "@/lib/product-sizes";
+import { baseSizePrices, type SizePriceMap } from "@/lib/product-sizes";
 
 export type ProductAttributePublic = {
   slug: string;
@@ -30,10 +25,6 @@ export type Product = {
   /** Display / list price (min size or legacy). */
   price: number;
   sizePrices?: SizePriceMap;
-  /** Compare-at (“was”) per size — show strikethrough when higher than sale. */
-  compareAtPrices?: SizePriceMap;
-  /** Legacy single compare-at when no size matrix. */
-  compareAtPrice?: number | null;
   image: string;
   /** JPEG (or other) fallback when WebP is unsupported. */
   imageFallback?: string;
@@ -80,12 +71,6 @@ export type ProductRecord = {
   priceSm?: number | null;
   priceMd?: number | null;
   priceLg?: number | null;
-  priceGrand?: number | null;
-  compareAtPrice?: number | null;
-  compareAtSm?: number | null;
-  compareAtMd?: number | null;
-  compareAtLg?: number | null;
-  compareAtGrand?: number | null;
   sizeNoteSmEn?: string | null;
   sizeNoteSmVi?: string | null;
   sizeNoteMdEn?: string | null;
@@ -156,11 +141,6 @@ export type ProductRecord = {
   }[];
   cityStock?: {
     available: boolean;
-    priceOverride: number | null;
-    priceSm?: number | null;
-    priceMd?: number | null;
-    priceLg?: number | null;
-    priceGrand?: number | null;
     city: {
       id: string;
       slug: string;
@@ -177,8 +157,6 @@ export function toProduct(record: ProductRecord): Product {
     sku: record.sku || undefined,
     price: record.price,
     sizePrices: baseSizePrices(record),
-    compareAtPrices: baseCompareAtPrices(record),
-    compareAtPrice: record.compareAtPrice ?? null,
     image: record.image,
     imageFallback: record.imageFallback || "",
     productType: record.productType || "bouquet",
@@ -275,8 +253,6 @@ export function toProduct(record: ProductRecord): Product {
       cityNameEn: row.city.nameEn,
       cityNameVi: row.city.nameVi,
       available: row.available,
-      priceOverride: row.priceOverride,
-      sizePrices: citySizePrices(row),
     })),
   };
 }

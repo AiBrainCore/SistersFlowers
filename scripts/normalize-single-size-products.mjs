@@ -79,11 +79,6 @@ for (const row of rows) {
         priceSm: null,
         priceMd: null,
         priceLg: null,
-        priceGrand: null,
-        compareAtSm: null,
-        compareAtMd: null,
-        compareAtLg: null,
-        compareAtGrand: null,
       },
     });
     await prisma.productCityAvailability.updateMany({
@@ -92,8 +87,6 @@ for (const row of rows) {
         priceSm: null,
         priceMd: null,
         priceLg: null,
-        priceGrand: null,
-        priceOverride: null,
       },
     });
   }

@@ -17,17 +17,10 @@ model Product {
   sku        String            @unique
   /// List/sort price (synced to min size or legacy single price).
   price      Int
-  /// Size matrix (null = size not offered at network level).
+  /// Size matrix (null = size not offered at network level). S/M/L only.
   priceSm    Int?
   priceMd    Int?
   priceLg    Int?
-  priceGrand Int?
-  /// Compare-at / “was” prices (strikethrough when higher than sale price).
-  compareAtPrice Int?
-  compareAtSm    Int?
-  compareAtMd    Int?
-  compareAtLg    Int?
-  compareAtGrand Int?
   /// Optional qualitative size notes (never invent stem counts).
   sizeNoteSmEn    String @default("")
   sizeNoteSmVi    String @default("")
@@ -692,22 +685,15 @@ model NotificationOutbox {
   @@index([status, createdAt])
 }
 
-/// City-level assortment / price override.
+/// City-level assortment only (ONE PRICE — sell from Product network columns).
 /// available=false hides the product in that city; missing row or true = shown.
-/// priceOverride null = use Product.price (legacy single-price).
-/// priceSm/Md/Lg/Grand null = use network size price for that tier.
 model ProductCityAvailability {
-  id            String  @id @default(cuid())
-  productId     String
-  product       Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  cityId        String
-  city          City    @relation(fields: [cityId], references: [id], onDelete: Cascade)
-  available     Boolean @default(true)
-  priceOverride Int?
-  priceSm       Int?
-  priceMd       Int?
-  priceLg       Int?
-  priceGrand    Int?
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cityId    String
+  city      City    @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  available Boolean @default(true)
 
   @@unique([productId, cityId])
 }

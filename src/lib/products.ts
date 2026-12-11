@@ -337,12 +337,6 @@ const shopCardSelect = (citySlug?: string) =>
     priceSm: true,
     priceMd: true,
     priceLg: true,
-    priceGrand: true,
-    compareAtPrice: true,
-    compareAtSm: true,
-    compareAtMd: true,
-    compareAtLg: true,
-    compareAtGrand: true,
     image: true,
     imageFallback: true,
     productType: true,
@@ -380,11 +374,6 @@ const shopCardSelect = (citySlug?: string) =>
       ...(citySlug ? { where: { city: { slug: citySlug } } } : {}),
       select: {
         available: true,
-        priceOverride: true,
-        priceSm: true,
-        priceMd: true,
-        priceLg: true,
-        priceGrand: true,
         city: {
           select: {
             id: true,
@@ -572,7 +561,7 @@ export async function listPublishedProducts(
     orderBy,
   });
 
-  let products = rows.map((row) => {
+  const products = rows.map((row) => {
     const product = toProduct(row);
     if (query.citySlug) return withCityPrice(product, query.citySlug);
     return {
@@ -615,12 +604,6 @@ export async function listAdminProducts(): Promise<Product[]> {
       priceSm: true,
       priceMd: true,
       priceLg: true,
-      priceGrand: true,
-      compareAtPrice: true,
-      compareAtSm: true,
-      compareAtMd: true,
-      compareAtLg: true,
-      compareAtGrand: true,
       image: true,
       imageFallback: true,
       productType: true,
@@ -635,11 +618,6 @@ export async function listAdminProducts(): Promise<Product[]> {
       cityStock: {
         select: {
           available: true,
-          priceOverride: true,
-          priceSm: true,
-          priceMd: true,
-          priceLg: true,
-          priceGrand: true,
           city: {
             select: {
               id: true,

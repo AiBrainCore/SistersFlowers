@@ -20,7 +20,6 @@ export type NetworkPricedProduct = {
   priceSm?: number | null;
   priceMd?: number | null;
   priceLg?: number | null;
-  priceGrand?: number | null;
   sizePrices?: SizePriceMap;
 };
 

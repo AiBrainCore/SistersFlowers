@@ -2,11 +2,7 @@ import { prisma } from "@/lib/db";
 import type { Product } from "@/data/products";
 import { ensureNetworkLocations } from "@/lib/locations";
 import { getNetworkListPrice } from "@/lib/network-pricing";
-import {
-  baseSizePrices,
-  citySizePrices,
-  type SizePriceMap,
-} from "@/lib/product-sizes";
+import { baseSizePrices } from "@/lib/product-sizes";
 
 export const CITY_PRICE_SLUGS = ["danang", "dalat"] as const;
 export type CityPriceSlug = (typeof CITY_PRICE_SLUGS)[number];
@@ -17,9 +13,6 @@ export type CityStockPublic = {
   cityNameEn: string;
   cityNameVi: string;
   available: boolean;
-  /** Legacy DB fields — ignored for sell price (one network price). */
-  priceOverride: number | null;
-  sizePrices: SizePriceMap;
 };
 
 /**
@@ -44,14 +37,14 @@ export function withCityPrice(
   };
 }
 
-/** @deprecated City overrides no longer affect sell price. */
+/** @deprecated City overrides removed — always empty. */
 export async function getCityPriceOverrideMap(
   _cityId: string,
 ): Promise<Map<string, number | null>> {
   return new Map();
 }
 
-/** Network list price only — city override maps ignored. */
+/** Network list price only. */
 export function applyOverrideMap(
   product: Product,
   _overrides?: Map<string, number | null> | null,
@@ -81,17 +74,9 @@ export async function listCitiesForPricing() {
 export type CityStockWrite = {
   cityId: string;
   available: boolean;
-  priceOverride: number | null;
-  priceSm: number | null;
-  priceMd: number | null;
-  priceLg: number | null;
-  priceGrand: number | null;
 };
 
-/**
- * Upsert city assortment only. Legacy price columns are left untouched so
- * historical DB values remain until a later cleanup — they are not sold from.
- */
+/** Upsert city assortment flag only. */
 export async function upsertProductCityStock(
   productId: string,
   entries: CityStockWrite[],
@@ -108,11 +93,6 @@ export async function upsertProductCityStock(
         productId,
         cityId: entry.cityId,
         available: entry.available,
-        priceOverride: null,
-        priceSm: null,
-        priceMd: null,
-        priceLg: null,
-        priceGrand: null,
       },
       update: {
         available: entry.available,
@@ -129,4 +109,4 @@ export function parseOptionalVnd(raw: FormDataEntryValue | null): number | null 
   return Math.round(n);
 }
 
-export { baseSizePrices, citySizePrices };
+export { baseSizePrices };
