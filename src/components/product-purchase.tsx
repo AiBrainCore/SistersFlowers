@@ -22,7 +22,6 @@ import {
 import {
   isOnSale,
   productUsesSizeLadder,
-  resolveCompareAt,
   sizeLabel,
   type ProductSizeId,
 } from "@/lib/product-sizes";
@@ -63,12 +62,8 @@ export function ProductPurchase({
 
   const unitPrice =
     getNetworkSellPrice(product, sized ? size : null) ?? product.price;
-  // Legacy compareAt may still exist in DB for strikethrough; admin no longer edits it.
-  const unitCompareAt = resolveCompareAt(
-    size,
-    product.compareAtPrices,
-    product.compareAtPrice,
-  );
+  // ONE PRICE: no strikethrough from legacy compareAt (Promotions come later).
+  const unitCompareAt = null;
 
   const extras = useMemo(
     () => addons.filter((a) => a.kind === "extra"),
@@ -193,13 +188,7 @@ export function ProductPurchase({
           >
             {sizes.map((id) => {
               const price = getNetworkSellPrice(product, id) ?? 0;
-              const compareAt = resolveCompareAt(
-                id,
-                product.compareAtPrices,
-                product.compareAtPrice,
-              );
               const on = size === id;
-              const sale = isOnSale(price, compareAt);
               return (
                 <button
                   key={id}
@@ -214,15 +203,6 @@ export function ProductPurchase({
                   <span className="text-[12px] font-medium leading-tight tracking-wide">
                     {sizeLabel(id, locale)}
                   </span>
-                  {sale ? (
-                    <span
-                      className={`text-[11px] leading-tight line-through ${
-                        on ? "text-ivory/75" : "text-moss/80"
-                      }`}
-                    >
-                      {formatVnd(compareAt!, locale)}
-                    </span>
-                  ) : null}
                   <span
                     className={`text-[12px] leading-tight tabular-nums ${
                       on ? "text-ivory" : "text-citrus"

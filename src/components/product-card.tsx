@@ -39,13 +39,13 @@ export function ProductCard({
 }) {
   const usesLadder = productUsesSizeLadder(product.productType);
   const from = usesLadder && offeredNetworkSizes(product).length > 0;
-  // Network-only list price; legacy compareAt kept for display if present.
+  // ONE PRICE: network list only. Legacy compareAt ignored until Promotions.
   const priced = minPriceCompareAt(
     product.sizePrices,
     undefined,
-    product.compareAtPrices,
+    undefined,
     getNetworkListPrice(product),
-    product.compareAtPrice,
+    null,
   );
   const onSale = isOnSale(priced.price, priced.compareAt);
   const percentOff =
