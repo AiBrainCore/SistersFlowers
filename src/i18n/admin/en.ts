@@ -268,9 +268,9 @@ export const en = {
       "Bouquets use the size grid below (Sale / Regular × city). List price is synced from the lowest Sale on save. Custom size → Custom bouquet page.",
     cityPricing: "City prices & availability",
     cityPricingHint:
-      "Tick Sell to show the bouquet in that city. To charge a different amount there, fill the city column in the size grid (empty = same as Sale).",
+      "Tick Sell to show the bouquet in that city. To charge a different amount there, fill the city column in the size grid (empty = same as Sale). City cells below the network Sale are cleared on save so checkout cannot keep charging the old lower price.",
     cityFixedHint:
-      "Optional city Sale override (empty = network fixed price). Tick Sell to show in that city.",
+      "Optional city Sale override (empty = network fixed price). Tick Sell to show in that city. A city Sale below the network Sale is cleared on save.",
     filterType: "Type",
     sizePricing: "Sizes × sale / regular × city",
     sizePricingHint:
@@ -342,6 +342,12 @@ export const en = {
       "I understand: Sale will equal Regular for every product in this type/scope (ends both markup and discount).",
     bulkClearConfirm:
       "Reset Sale to Regular for this type/scope? This ends temporary markup AND any active discount on those products.",
+    bulkCityScrubTitle: "Fix city prices below Sale",
+    bulkCityScrubBody:
+      "Clears city Sale cells that are still lower than the network Sale. Checkout prefers city amounts — after a price raise this stops undercharging. Higher city prices are kept.",
+    bulkCityScrubCta: "Clear underpriced city cells",
+    bulkCityScrubConfirm:
+      "Clear every city Sale that is below that product’s network Sale? Intentional higher city prices stay.",
     bulkPercent: "Percent",
   },
   journal: {

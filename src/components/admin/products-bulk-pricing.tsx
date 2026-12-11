@@ -4,6 +4,7 @@ import {
   bulkClearDiscountsAction,
   bulkDiscountPricesAction,
   bulkMarkupPricesAction,
+  bulkScrubUnderpricedCityPricesAction,
   bulkSetAbsolutePricesAction,
   bulkSetFixedPriceAction,
 } from "@/app/admin/actions";
@@ -259,6 +260,19 @@ export function ProductsBulkPricing({
           <PublishScopeSelect t={t} />
           <button type="submit" className="admin-btn admin-btn-sm">
             {t.products.bulkDiscountCta}
+          </button>
+        </BulkConfirmForm>
+
+        <BulkConfirmForm
+          action={bulkScrubUnderpricedCityPricesAction}
+          confirmMessage={t.products.bulkCityScrubConfirm}
+          className="admin-bulk-card"
+        >
+          {hidden}
+          <h3>{t.products.bulkCityScrubTitle}</h3>
+          <p>{t.products.bulkCityScrubBody}</p>
+          <button type="submit" className="admin-btn admin-btn-sm">
+            {t.products.bulkCityScrubCta}
           </button>
         </BulkConfirmForm>
 

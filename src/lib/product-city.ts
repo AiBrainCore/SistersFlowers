@@ -127,6 +127,104 @@ export type CityStockWrite = {
   priceGrand: number | null;
 };
 
+export type NetworkSalePrices = {
+  price: number;
+  priceSm?: number | null;
+  priceMd?: number | null;
+  priceLg?: number | null;
+};
+
+/**
+ * Checkout charges city override / city size when set — even if lower than the
+ * network Sale the admin just raised. Drop city amounts that are still below
+ * the matching network Sale so a raise actually applies at checkout.
+ * Keeps intentional city prices that are ≥ the network Sale.
+ */
+export function scrubUnderpricedCityWrites(
+  entries: CityStockWrite[],
+  base: NetworkSalePrices,
+  usesLadder: boolean,
+): CityStockWrite[] {
+  const scrub = (city: number | null | undefined, network: number | null | undefined) => {
+    if (city == null || !Number.isFinite(city) || city <= 0) return null;
+    if (network != null && Number.isFinite(network) && network > 0 && city < network) {
+      return null;
+    }
+    return Math.round(city);
+  };
+
+  return entries.map((entry) => {
+    if (usesLadder) {
+      return {
+        ...entry,
+        // Ladder products charge size cells; legacy override must not undercut.
+        priceOverride: scrub(entry.priceOverride, base.price),
+        priceSm: scrub(entry.priceSm, base.priceSm ?? null),
+        priceMd: scrub(entry.priceMd, base.priceMd ?? null),
+        priceLg: scrub(entry.priceLg, base.priceLg ?? null),
+        priceGrand: null,
+      };
+    }
+    return {
+      ...entry,
+      priceOverride: scrub(entry.priceOverride, base.price),
+      priceSm: null,
+      priceMd: null,
+      priceLg: null,
+      priceGrand: null,
+    };
+  });
+}
+
+/** True when any city still charges less than the matching network Sale. */
+export function cityChargesBelowNetwork(
+  cityStock:
+    | {
+        citySlug?: string;
+        priceOverride?: number | null;
+        sizePrices?: SizePriceMap;
+      }[]
+    | undefined,
+  base: NetworkSalePrices & { sizePrices?: SizePriceMap },
+  usesLadder: boolean,
+): string | null {
+  if (!cityStock?.length) return null;
+  for (const row of cityStock) {
+    if (usesLadder) {
+      for (const size of ["sm", "md", "lg"] as const) {
+        const cityP = row.sizePrices?.[size];
+        const networkP = base.sizePrices?.[size] ?? null;
+        if (
+          cityP != null &&
+          cityP > 0 &&
+          networkP != null &&
+          networkP > 0 &&
+          cityP < networkP
+        ) {
+          return `${row.citySlug || "city"} ${size}<base`;
+        }
+      }
+      const legacy = row.priceOverride;
+      if (
+        legacy != null &&
+        legacy > 0 &&
+        base.price > 0 &&
+        legacy < base.price
+      ) {
+        return `${row.citySlug || "city"}<base`;
+      }
+    } else if (
+      row.priceOverride != null &&
+      row.priceOverride > 0 &&
+      base.price > 0 &&
+      row.priceOverride < base.price
+    ) {
+      return `${row.citySlug || "city"}<base`;
+    }
+  }
+  return null;
+}
+
 export async function upsertProductCityStock(
   productId: string,
   entries: CityStockWrite[],
@@ -159,6 +257,83 @@ export async function upsertProductCityStock(
       },
     });
   }
+}
+
+/**
+ * One-shot repair: clear city amounts that still undercut each product's
+ * network Sale so checkout cannot keep charging pre-raise prices.
+ */
+export async function scrubAllUnderpricedCityPrices(): Promise<number> {
+  const { productUsesSizeLadder } = await import("@/lib/product-sizes");
+  const products = await prisma.product.findMany({
+    select: {
+      id: true,
+      price: true,
+      priceSm: true,
+      priceMd: true,
+      priceLg: true,
+      productType: true,
+      cityStock: {
+        select: {
+          id: true,
+          cityId: true,
+          available: true,
+          priceOverride: true,
+          priceSm: true,
+          priceMd: true,
+          priceLg: true,
+          priceGrand: true,
+        },
+      },
+    },
+  });
+
+  let touched = 0;
+  for (const product of products) {
+    if (!product.cityStock.length) continue;
+    const usesLadder = productUsesSizeLadder(product.productType);
+    const scrubbed = scrubUnderpricedCityWrites(
+      product.cityStock.map((row) => ({
+        cityId: row.cityId,
+        available: row.available,
+        priceOverride: row.priceOverride,
+        priceSm: row.priceSm,
+        priceMd: row.priceMd,
+        priceLg: row.priceLg,
+        priceGrand: null,
+      })),
+      {
+        price: product.price,
+        priceSm: product.priceSm,
+        priceMd: product.priceMd,
+        priceLg: product.priceLg,
+      },
+      usesLadder,
+    );
+
+    for (let i = 0; i < product.cityStock.length; i++) {
+      const before = product.cityStock[i];
+      const after = scrubbed[i];
+      const changed =
+        before.priceOverride !== after.priceOverride ||
+        before.priceSm !== after.priceSm ||
+        before.priceMd !== after.priceMd ||
+        before.priceLg !== after.priceLg;
+      if (!changed) continue;
+      await prisma.productCityAvailability.update({
+        where: { id: before.id },
+        data: {
+          priceOverride: after.priceOverride,
+          priceSm: after.priceSm,
+          priceMd: after.priceMd,
+          priceLg: after.priceLg,
+          priceGrand: null,
+        },
+      });
+      touched += 1;
+    }
+  }
+  return touched;
 }
 
 export function parseOptionalVnd(raw: FormDataEntryValue | null): number | null {

@@ -10,7 +10,10 @@ import { ProductsBulkPricing } from "@/components/admin/products-bulk-pricing";
 import { AdminScrollToProduct } from "@/components/admin/admin-scroll-to-product";
 import { AdminSaleRegularPair } from "@/components/admin/admin-sale-regular-pair";
 import { listAdminProducts } from "@/lib/products";
-import { listCitiesForPricing } from "@/lib/product-city";
+import {
+  cityChargesBelowNetwork,
+  listCitiesForPricing,
+} from "@/lib/product-city";
 import { getAdminT } from "@/lib/admin-locale";
 import { PRODUCT_SIZES, productUsesSizeLadder } from "@/lib/product-sizes";
 import { getProductType, isProductTypeSlug, PRODUCT_TYPES } from "@/lib/product-types";
@@ -34,6 +37,11 @@ function priceAnomaly(
       lg?: number | null;
     };
     compareAtPrice?: number | null;
+    cityStock?: {
+      citySlug?: string;
+      priceOverride?: number | null;
+      sizePrices?: { sm?: number | null; md?: number | null; lg?: number | null };
+    }[];
   },
   usesLadder: boolean,
 ): string | null {
@@ -48,12 +56,23 @@ function priceAnomaly(
     if (lg > 0 && wasLg > 0 && lg < wasLg * 0.35) return "L sale≪regular";
     if (md > 0 && wasMd > 0 && md < wasMd * 0.35) return "M sale≪regular";
     if (md >= 5_000_000 || lg >= 5_000_000) return "price too high?";
-    return null;
+  } else {
+    const sale = product.price ?? 0;
+    const was = product.compareAtPrice ?? 0;
+    if (sale > 0 && was > 0 && sale < was * 0.35) return "sale≪regular";
   }
-  const sale = product.price ?? 0;
-  const was = product.compareAtPrice ?? 0;
-  if (sale > 0 && was > 0 && sale < was * 0.35) return "sale≪regular";
-  return null;
+  // Checkout prefers city amounts — warn when they still undercut network Sale.
+  return cityChargesBelowNetwork(
+    product.cityStock,
+    {
+      price: product.price ?? 0,
+      sizePrices: product.sizePrices,
+      priceSm: product.sizePrices?.sm,
+      priceMd: product.sizePrices?.md,
+      priceLg: product.sizePrices?.lg,
+    },
+    usesLadder,
+  );
 }
 
 export default async function AdminProductsPage({

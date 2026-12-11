@@ -19,6 +19,8 @@ import { makeAddonSlug } from "@/lib/addons";
 import {
   listCitiesForPricing,
   parseOptionalVnd,
+  scrubAllUnderpricedCityPrices,
+  scrubUnderpricedCityWrites,
   upsertProductCityStock,
 } from "@/lib/product-city";
 import {
@@ -384,7 +386,16 @@ export async function saveProductAction(formData: FormData) {
         })),
       });
     }
-    const cityStock = await readCityStockFromForm(formData);
+    const cityStock = scrubUnderpricedCityWrites(
+      await readCityStockFromForm(formData),
+      {
+        price,
+        priceSm: sizeData.priceSm,
+        priceMd: sizeData.priceMd,
+        priceLg: sizeData.priceLg,
+      },
+      usesLadder,
+    );
     if (cityStock.length) {
       await upsertProductCityStock(productId, cityStock);
     }
@@ -395,7 +406,7 @@ export async function saveProductAction(formData: FormData) {
   revalidatePath("/vi");
   revalidatePath("/en/shop");
   revalidatePath("/vi/shop");
-  bumpShopCatalogCache();
+  bumpShopCatalogCache(slug);
   // Back to the list on the same product so the admin can continue to the next row.
   const focusId = productId || id;
   if (focusId) {
@@ -451,20 +462,56 @@ export async function quickSaveProductCityPricesAction(formData: FormData) {
     },
   });
 
-  const cityStock = await readCityStockFromForm(formData);
+  // List form only posts sell toggles — keep existing city amounts, then drop
+  // any that still undercut the new network Sale (checkout would charge those).
+  const cities = await listCitiesForPricing();
+  const existing = await prisma.productCityAvailability.findMany({
+    where: { productId: id },
+    include: { city: { select: { slug: true } } },
+  });
+  const bySlug = new Map(existing.map((row) => [row.city.slug, row]));
+  const cityStock = scrubUnderpricedCityWrites(
+    cities.map((city) => {
+      const prev = bySlug.get(city.slug);
+      return {
+        cityId: city.id,
+        available: formData.get(`cityAvailable_${city.slug}`) === "on",
+        priceOverride: prev?.priceOverride ?? null,
+        priceSm: prev?.priceSm ?? null,
+        priceMd: prev?.priceMd ?? null,
+        priceLg: prev?.priceLg ?? null,
+        priceGrand: null,
+      };
+    }),
+    {
+      price: Math.round(price),
+      priceSm: sizePrices.sm,
+      priceMd: sizePrices.md,
+      priceLg: sizePrices.lg,
+    },
+    usesLadder,
+  );
   if (cityStock.length) {
-    await upsertProductCityStock(
-      id,
-      cityStock.map((row) => ({ ...row, priceGrand: null })),
-    );
+    await upsertProductCityStock(id, cityStock);
   }
 
   revalidatePath("/");
   revalidatePath("/en/shop");
   revalidatePath("/vi/shop");
-  bumpShopCatalogCache();
+  bumpShopCatalogCache(current.slug);
   // Keep filters and jump back to this product — do not dump the admin at list top.
   bulkRedirect(formData, { saved: "1", focus: id });
+}
+
+/** Clear city Sale cells that still undercut network Sale (post price-raise repair). */
+export async function bulkScrubUnderpricedCityPricesAction(formData: FormData) {
+  await requireAdmin("manager");
+  const count = await scrubAllUnderpricedCityPrices();
+  revalidatePath("/");
+  revalidatePath("/en/shop");
+  revalidatePath("/vi/shop");
+  bumpShopCatalogCache();
+  bulkRedirect(formData, { bulk: "city-scrub", n: String(count) });
 }
 
 export async function bulkSetAbsolutePricesAction(formData: FormData) {

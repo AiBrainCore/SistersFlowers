@@ -268,9 +268,9 @@ export const vi = {
       "Bó hoa dùng bảng size bên dưới (Giá bán / Giá gốc × thành phố). Giá danh sách tự lấy từ Giá bán thấp nhất khi lưu. Custom → trang bó theo ý.",
     cityPricing: "Giá & bán theo thành phố",
     cityPricingHint:
-      "Tick Bán để hiện bó ở thành phố đó. Giá khác theo thành phố → điền cột thành phố trong bảng size (trống = như Giá bán).",
+      "Tick Bán để hiện bó ở thành phố đó. Giá khác theo thành phố → điền cột thành phố trong bảng size (trống = như Giá bán). Ô thành phố thấp hơn Giá bán mạng sẽ bị xóa khi lưu để checkout không còn tính giá cũ thấp hơn.",
     cityFixedHint:
-      "Giá bán riêng theo thành phố (trống = giá cố định mạng). Tick Bán để hiện ở thành phố đó.",
+      "Giá bán riêng theo thành phố (trống = giá cố định mạng). Tick Bán để hiện ở thành phố đó. Giá thành phố thấp hơn Giá bán mạng sẽ bị xóa khi lưu.",
     filterType: "Loại",
     sizePricing: "Size × giá bán / giá gốc × thành phố",
     sizePricingHint:
@@ -342,6 +342,12 @@ export const vi = {
       "Tôi hiểu: Giá bán sẽ = Giá gốc cho mọi SP loại/phạm vi này (hết cả tăng và giảm).",
     bulkClearConfirm:
       "Đặt lại Giá bán = Giá gốc cho loại/phạm vi này? Sẽ kết thúc tăng tạm VÀ mọi giảm giá đang có trên các SP đó.",
+    bulkCityScrubTitle: "Sửa giá thành phố thấp hơn Giá bán",
+    bulkCityScrubBody:
+      "Xóa ô Giá bán theo thành phố vẫn thấp hơn Giá bán mạng. Checkout ưu tiên giá thành phố — sau khi tăng giá, thao tác này tránh bán thấp. Giá thành phố cao hơn được giữ.",
+    bulkCityScrubCta: "Xóa giá thành phố thấp hơn",
+    bulkCityScrubConfirm:
+      "Xóa mọi Giá bán thành phố thấp hơn Giá bán mạng của sản phẩm? Giá thành phố cao hơn cố ý sẽ được giữ.",
     bulkPercent: "Phần trăm",
   },
   journal: {
