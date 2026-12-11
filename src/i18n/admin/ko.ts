@@ -257,6 +257,11 @@ export const ko = {
     skuHint: "전화 / WhatsApp / 주문용 짧은 스튜디오 코드. 상품당 하나(사이즈는 S/M/L이며 별도 SKU 아님). 언제든 수정 가능.",
     priceWarn: "가격 확인",
     priceShort: "가격",
+    copyBlockTitle: "이름 & 태그",
+    identityBlockTitle: "SKU & 유형",
+    priceCitiesTitle: "가격 & 도시",
+    shopMetaTitle: "샵 표시",
+    copyLongTitle: "소개 & 스토리",
     networkPricing: "네트워크 가격",
     cityAvailabilityTitle: "도시별 판매",
     cityAvailabilityHint:
@@ -265,8 +270,10 @@ export const ko = {
     categoriesHint: "하나의 꽃다발이 여러 기념일에 속할 수 있습니다.",
     productType: "상품 유형",
     singlePrice: "고정 가격",
-    singlePriceHint: "바구니·스탠드는 한 사이즈 — 네트워크 가격 하나. 모든 도시에서 동일.",
-    basePriceHint: "꽃다발: 사이즈(S/M/L)당 가격 하나. 모든 도시에서 동일. 빈 사이즈 = 미판매. 맞춤 → 맞춤 꽃다발.",
+    singlePriceHint:
+      "네트워크 가격 하나. 모든 도시에서 동일. 판매할 도시에 판매를 체크하세요.",
+    basePriceHint:
+      "사이즈(S/M/L)당 네트워크 가격 하나. 빈 사이즈 = 미판매. 판매할 도시에 판매를 체크하세요.",
     cityPricing: "도시별 가격 & 판매",
     cityPricingHint: "해당 도시에 보이려면 판매를 체크하세요. 가격은 네트워크 공통입니다.",
     cityFixedHint: "해당 도시에 표시하려면 판매를 체크하세요. 가격은 네트워크 고정가입니다.",

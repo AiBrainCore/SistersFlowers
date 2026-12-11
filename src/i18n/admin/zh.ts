@@ -259,6 +259,11 @@ export const zh = {
       "用于电话 / WhatsApp / 订单的短工作室编码。每个商品一个（尺码为 S/M/L，不是单独 SKU）。可随时修改。",
     priceWarn: "请核对价格",
     priceShort: "价格",
+    copyBlockTitle: "名称与标签",
+    identityBlockTitle: "SKU 与类型",
+    priceCitiesTitle: "价格与城市",
+    shopMetaTitle: "店铺展示",
+    copyLongTitle: "简介与故事",
     networkPricing: "全网价格",
     cityAvailabilityTitle: "城市可售",
     cityAvailabilityHint:
@@ -267,8 +272,10 @@ export const zh = {
     categoriesHint: "一束花可属于多个场合。",
     productType: "商品类型",
     singlePrice: "固定价格",
-    singlePriceHint: "花篮与花架仅一种尺寸 — 设置一个全网价格。各城市相同。",
-    basePriceHint: "花束：每个尺码（S/M/L）一个价格。各城市相同。空尺码 = 不售。定制 → 定制花束页。",
+    singlePriceHint:
+      "一个全网价格。各城市相同。勾选“销售”表示该城市有售。",
+    basePriceHint:
+      "每个尺码（S/M/L）一个全网价格。空尺码 = 不售。勾选“销售”表示该城市有售。",
     cityPricing: "城市价格与可售",
     cityPricingHint: "勾选“销售”以在该城市展示花束。价格为全网统一价。",
     cityFixedHint: "勾选“销售”以在该城市展示。价格为全网固定价。",

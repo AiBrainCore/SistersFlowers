@@ -259,6 +259,11 @@ export const vi = {
       "Mã ngắn cho studio / Zalo / đơn hàng. Một SKU / sản phẩm (size là S/M/L, không SKU riêng). Có thể sửa bất cứ lúc nào.",
     priceWarn: "Kiểm tra giá",
     priceShort: "Giá",
+    copyBlockTitle: "Tên & tag",
+    identityBlockTitle: "SKU & loại",
+    priceCitiesTitle: "Giá & thành phố",
+    shopMetaTitle: "Hiển thị shop",
+    copyLongTitle: "Mô tả & câu chuyện",
     networkPricing: "Giá mạng lưới",
     cityAvailabilityTitle: "Bán theo thành phố",
     cityAvailabilityHint:
@@ -267,8 +272,10 @@ export const vi = {
     categoriesHint: "Một bó có thể thuộc nhiều dịp.",
     productType: "Loại sản phẩm",
     singlePrice: "Giá cố định",
-    singlePriceHint: "Giỏ hoa và kệ chỉ một size — nhập một Giá mạng. Giống nhau mọi thành phố.",
-    basePriceHint: "Bó hoa: một Giá mỗi size (S/M/L). Giống nhau mọi thành phố. Size trống = không bán. Custom → trang bó theo ý.",
+    singlePriceHint:
+      "Một Giá mạng. Giống nhau mọi thành phố. Tick Bán cho từng thành phố bán.",
+    basePriceHint:
+      "Một Giá mỗi size (S/M/L) cho toàn mạng. Size trống = không bán. Tick Bán cho thành phố bán.",
     cityPricing: "Giá & bán theo thành phố",
     cityPricingHint: "Tick Bán để hiện bó ở thành phố đó. Giá theo mạng lưới.",
     cityFixedHint: "Tick Bán để hiện ở thành phố đó. Giá là giá cố định mạng.",

@@ -259,6 +259,11 @@ export const en = {
       "Short studio code for phone / WhatsApp / orders. One per product (size is S/M/L, not a separate SKU). Editable anytime.",
     priceWarn: "Check prices",
     priceShort: "Price",
+    copyBlockTitle: "Names & tags",
+    identityBlockTitle: "SKU & type",
+    priceCitiesTitle: "Price & cities",
+    shopMetaTitle: "Shop display",
+    copyLongTitle: "Blurb & story",
     networkPricing: "Network pricing",
     cityAvailabilityTitle: "City availability",
     cityAvailabilityHint:
@@ -268,9 +273,9 @@ export const en = {
     productType: "Product type",
     singlePrice: "Fixed price",
     singlePriceHint:
-      "Baskets and stands are one size — set one network Price. Same in every city.",
+      "One network Price. Same in every city. Tick Sell for each city that carries it.",
     basePriceHint:
-      "Bouquets: set one Price per size (S/M/L). Same in every city. Empty size = not sold. Custom size → Custom bouquet page.",
+      "One Price per size (S/M/L) for the whole network. Empty size = not sold. Tick Sell for cities that carry it.",
     cityPricing: "City prices & availability",
     cityPricingHint:
       "Tick Sell to show the bouquet in that city. Price is network-wide.",
