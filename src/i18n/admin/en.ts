@@ -259,7 +259,7 @@ export const en = {
       "Short studio code for phone / WhatsApp / orders. One per product (size is S/M/L, not a separate SKU). Editable anytime.",
     priceWarn: "Check prices",
     priceShort: "Price",
-    copyBlockTitle: "Copy",
+    copyBlockTitle: "Texts",
     identityBlockTitle: "Product",
     priceCitiesTitle: "Price",
     shopMetaTitle: "Shop display",

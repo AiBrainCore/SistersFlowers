@@ -200,108 +200,97 @@ export function ProductForm({
         </div>
       </section>
 
-      {/* 2 — Titles, tags, blurbs, stories (translations together) */}
+      {/* 2 — Texts: one language per row, top → bottom (scales to more locales) */}
       <section className="admin-product-block">
         <h2 className="admin-product-block-title">
           {t.products.copyBlockTitle}
         </h2>
 
-        <div className="admin-locale-pairs">
+        <div className="admin-locale-stack">
           {LOCALES.map((loc) => (
-            <div key={loc} className="admin-locale-pair">
-              <label className="admin-field">
-                <span>
-                  {t.products.nameShort} {LOCALE_CODE[loc]}
-                </span>
-                <input
-                  name={`name${FIELD_SUFFIX[loc]}`}
-                  required={loc === "en" || loc === "vi"}
-                  defaultValue={product?.names[loc] || ""}
-                />
-              </label>
-              <label className="admin-field">
-                <span>
-                  {t.products.tagShort} {LOCALE_CODE[loc]}
-                </span>
-                <input
-                  name={`tag${FIELD_SUFFIX[loc]}`}
-                  defaultValue={product?.tags[loc] || tagDefaults[loc]}
-                />
-              </label>
+            <div key={loc} className="admin-locale-row">
+              <div className="admin-locale-row-code" aria-hidden="true">
+                {LOCALE_CODE[loc]}
+              </div>
+              <div className="admin-locale-row-body">
+                <div className="admin-locale-pair">
+                  <label className="admin-field">
+                    <span>{t.products.nameShort}</span>
+                    <input
+                      name={`name${FIELD_SUFFIX[loc]}`}
+                      required={loc === "en" || loc === "vi"}
+                      defaultValue={product?.names[loc] || ""}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>{t.products.tagShort}</span>
+                    <input
+                      name={`tag${FIELD_SUFFIX[loc]}`}
+                      defaultValue={product?.tags[loc] || tagDefaults[loc]}
+                    />
+                  </label>
+                </div>
+                <div className="admin-locale-pair">
+                  <label className="admin-field">
+                    <span>{t.products.blurbShort}</span>
+                    <textarea
+                      name={`blurb${FIELD_SUFFIX[loc]}`}
+                      rows={2}
+                      defaultValue={product?.blurb[loc] || ""}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>{t.products.storyShort}</span>
+                    <textarea
+                      name={`story${FIELD_SUFFIX[loc]}`}
+                      rows={2}
+                      defaultValue={product?.story[loc] || ""}
+                    />
+                  </label>
+                </div>
+              </div>
             </div>
-          ))}
-        </div>
-
-        <p className="admin-product-subhead">{t.products.blurbShort}</p>
-        <div className="admin-locale-field-grid">
-          {LOCALES.map((loc) => (
-            <label key={loc} className="admin-field">
-              <span>{LOCALE_CODE[loc]}</span>
-              <textarea
-                name={`blurb${FIELD_SUFFIX[loc]}`}
-                rows={2}
-                defaultValue={product?.blurb[loc] || ""}
-              />
-            </label>
-          ))}
-        </div>
-
-        <p className="admin-product-subhead">{t.products.storyShort}</p>
-        <div className="admin-locale-field-grid">
-          {LOCALES.map((loc) => (
-            <label key={loc} className="admin-field">
-              <span>{LOCALE_CODE[loc]}</span>
-              <textarea
-                name={`story${FIELD_SUFFIX[loc]}`}
-                rows={3}
-                defaultValue={product?.story[loc] || ""}
-              />
-            </label>
           ))}
         </div>
       </section>
 
-      {/* 3 — SEO: field type rows, locales as columns */}
+      {/* 3 — SEO: same vertical locale standard */}
       <section className="admin-product-block">
         <h2 className="admin-product-block-title">{t.products.seoBlockTitle}</h2>
 
-        <p className="admin-product-subhead">{t.products.seoTitleShort}</p>
-        <div className="admin-locale-field-grid">
+        <div className="admin-locale-stack">
           {LOCALES.map((loc) => (
-            <label key={loc} className="admin-field">
-              <span>{LOCALE_CODE[loc]}</span>
-              <input
-                name={`seoTitle${FIELD_SUFFIX[loc]}`}
-                defaultValue={product?.seoTitle?.[loc] || ""}
-              />
-            </label>
-          ))}
-        </div>
-
-        <p className="admin-product-subhead">{t.products.seoDescShort}</p>
-        <div className="admin-locale-field-grid">
-          {LOCALES.map((loc) => (
-            <label key={loc} className="admin-field">
-              <span>{LOCALE_CODE[loc]}</span>
-              <textarea
-                name={`seoDescription${FIELD_SUFFIX[loc]}`}
-                rows={2}
-                defaultValue={product?.seoDescription?.[loc] || ""}
-              />
-            </label>
-          ))}
-        </div>
-
-        <p className="admin-product-subhead">{t.products.imageAltShort}</p>
-        <div className="admin-locale-field-grid">
-          {LOCALES.map((loc) => (
-            <label key={loc} className="admin-field">
-              <span>{LOCALE_CODE[loc]}</span>
-              <input
-                name={`imageAlt${FIELD_SUFFIX[loc]}`}
-                defaultValue={product?.imageAlt?.[loc] || ""}
-              />
-            </label>
+            <div key={loc} className="admin-locale-row">
+              <div className="admin-locale-row-code" aria-hidden="true">
+                {LOCALE_CODE[loc]}
+              </div>
+              <div className="admin-locale-row-body">
+                <div className="admin-locale-pair">
+                  <label className="admin-field">
+                    <span>{t.products.seoTitleShort}</span>
+                    <input
+                      name={`seoTitle${FIELD_SUFFIX[loc]}`}
+                      defaultValue={product?.seoTitle?.[loc] || ""}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>{t.products.imageAltShort}</span>
+                    <input
+                      name={`imageAlt${FIELD_SUFFIX[loc]}`}
+                      defaultValue={product?.imageAlt?.[loc] || ""}
+                    />
+                  </label>
+                </div>
+                <label className="admin-field">
+                  <span>{t.products.seoDescShort}</span>
+                  <textarea
+                    name={`seoDescription${FIELD_SUFFIX[loc]}`}
+                    rows={2}
+                    defaultValue={product?.seoDescription?.[loc] || ""}
+                  />
+                </label>
+              </div>
+            </div>
           ))}
         </div>
       </section>
