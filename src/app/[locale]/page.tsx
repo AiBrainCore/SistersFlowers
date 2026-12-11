@@ -12,6 +12,7 @@ import {
   readVisitorKey,
 } from "@/lib/product-votes";
 import { ProductCard } from "@/components/product-card";
+import { withActivePromotions } from "@/lib/attach-promotions";
 import { Reveal } from "@/components/reveal";
 import { ImmersiveHero } from "@/components/immersive-hero";
 import { ChristmasTreesBanner } from "@/components/christmas-trees-banner";
@@ -75,7 +76,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     }),
   ]);
 
-  const featured = catalog.items.slice(0, 8);
+  const featured = await withActivePromotions(
+    catalog.items.slice(0, 8),
+    activeCity.slug,
+  );
   const visitorKey = await readVisitorKey();
   const voteByProduct = await getVisitorVotesMap(
     featured.map((p) => p.id).filter(Boolean) as string[],

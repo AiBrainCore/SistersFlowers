@@ -28,6 +28,11 @@ import {
   readVisitorKey,
 } from "@/lib/product-votes";
 import { pickLocaleText } from "@/lib/locale-text";
+import {
+  withActivePromotion,
+  withActivePromotions,
+} from "@/lib/attach-promotions";
+import { applyPercentOff } from "@/lib/promotions";
 
 /** City cookie still forces dynamic; data paths below are short-cached. */
 export const dynamic = "force-dynamic";
@@ -96,7 +101,8 @@ export default async function ProductPage({
   });
   if (!product) notFound();
   const visitorKey = await readVisitorKey();
-  const [others, addons, myVote] = await Promise.all([
+  const [productWithPromo, relatedRaw, addons, myVote] = await Promise.all([
+    withActivePromotion(product, activeCity.slug),
     listRelatedProducts({
       excludeSlug: slug,
       productType: product.productType,
@@ -107,6 +113,7 @@ export default async function ProductPage({
     listActiveAddons(),
     product.id ? getVisitorVote(product.id, visitorKey) : Promise.resolve(null),
   ]);
+  const others = await withActivePromotions(relatedRaw, activeCity.slug);
   const relatedVotes = await getVisitorVotesMap(
     others.map((p) => p.id).filter(Boolean) as string[],
     visitorKey,
@@ -114,31 +121,39 @@ export default async function ProductPage({
 
   const pageUrl = seoPublicUrl(`/${locale}/shop/${slug}`);
   const ratingAverage = averageFromSums(
-    product.ratingSum ?? 0,
-    product.ratingCount ?? 0,
+    productWithPromo.ratingSum ?? 0,
+    productWithPromo.ratingCount ?? 0,
   );
-  const productName = pickLocaleText(product.names, locale);
-  const productStory = pickLocaleText(product.story, locale);
-  const productTag = pickLocaleText(product.tags, locale);
+  const productName = pickLocaleText(productWithPromo.names, locale);
+  const productStory = pickLocaleText(productWithPromo.story, locale);
+  const productTag = pickLocaleText(productWithPromo.tags, locale);
   const productAlt =
-    pickLocaleText(product.imageAlt, locale).trim() || productName;
+    pickLocaleText(productWithPromo.imageAlt, locale).trim() || productName;
   const jsonLdDescription = buildProductMetaDescription({
     name: productName,
-    seoDescription: pickLocaleText(product.seoDescription, locale),
-    blurb: pickLocaleText(product.blurb, locale),
+    seoDescription: pickLocaleText(productWithPromo.seoDescription, locale),
+    blurb: pickLocaleText(productWithPromo.blurb, locale),
     story: productStory,
     deliveryHint: `${t.footer.flowerDeliveryDanang} · ${t.footer.flowerDeliveryDalat}`,
   });
+  const displayPrice =
+    productWithPromo.promoPercentOff != null &&
+    productWithPromo.promoPercentOff > 0
+      ? applyPercentOff(
+          productWithPromo.price,
+          productWithPromo.promoPercentOff,
+        ).price
+      : productWithPromo.price;
   const jsonLd = productJsonLd({
     locale,
     name: productName,
     description: jsonLdDescription || productStory,
-    image: product.image,
-    price: product.price,
+    image: productWithPromo.image,
+    price: displayPrice,
     url: pageUrl,
-    sku: product.sku,
+    sku: productWithPromo.sku,
     ratingAverage,
-    ratingCount: product.ratingCount ?? 0,
+    ratingCount: productWithPromo.ratingCount ?? 0,
   });
   const engagementLabels = {
     rate: t.product.rate,
@@ -156,12 +171,12 @@ export default async function ProductPage({
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 lg:grid-cols-2 lg:items-start lg:gap-10 lg:px-8 lg:py-8">
           <div className="w-full lg:sticky lg:top-24">
             <ProductGallery
-              key={product.slug}
+              key={productWithPromo.slug}
               images={productGalleryImages({
-                slug: product.slug,
-                productType: product.productType,
-                image: product.image,
-                imageFallback: product.imageFallback,
+                slug: productWithPromo.slug,
+                productType: productWithPromo.productType,
+                image: productWithPromo.image,
+                imageFallback: productWithPromo.imageFallback,
                 alt: productAlt,
               })}
             />
@@ -173,11 +188,11 @@ export default async function ProductPage({
             <h1 className="serif mt-2 text-3xl text-forest sm:text-4xl">
               {productName}
             </h1>
-            {product.sku ? (
+            {productWithPromo.sku ? (
               <p className="mt-2 text-[11px] tracking-[0.12em] text-moss/80">
                 {t.product.skuLabel}{" "}
                 <span className="font-semibold tracking-[0.06em] text-forest">
-                  {product.sku}
+                  {productWithPromo.sku}
                 </span>
               </p>
             ) : null}
@@ -210,29 +225,45 @@ export default async function ProductPage({
             <p className="mt-4 max-w-md text-sm leading-6 text-moss line-clamp-4 sm:line-clamp-5">
               {product.story[locale]}
             </p>
-            {product.id ? (
+            {productWithPromo.id ? (
               <ProductEngagementBar
-                key={`engage-${product.id}`}
-                productId={product.id}
-                slug={product.slug}
+                key={`engage-${productWithPromo.id}`}
+                productId={productWithPromo.id}
+                slug={productWithPromo.slug}
                 locale={locale}
-                initial={engagementFromProduct(product, myVote)}
+                initial={engagementFromProduct(productWithPromo, myVote)}
                 labels={engagementLabels}
               />
             ) : null}
-            {!hasAnySizePrice(product.sizePrices) ? (
+            {!hasAnySizePrice(productWithPromo.sizePrices) ? (
               <div className="mt-6">
                 <SalePrice
-                  price={product.price}
-                  compareAt={product.compareAtPrice}
+                  price={
+                    productWithPromo.promoPercentOff != null &&
+                    productWithPromo.promoPercentOff > 0
+                      ? applyPercentOff(
+                          productWithPromo.price,
+                          productWithPromo.promoPercentOff,
+                        ).price
+                      : productWithPromo.price
+                  }
+                  compareAt={
+                    productWithPromo.promoPercentOff != null &&
+                    productWithPromo.promoPercentOff > 0
+                      ? applyPercentOff(
+                          productWithPromo.price,
+                          productWithPromo.promoPercentOff,
+                        ).compareAt
+                      : null
+                  }
                   locale={locale}
                   size="lg"
                 />
               </div>
             ) : null}
             <ProductPurchase
-              key={`buy-${product.slug}`}
-              product={product}
+              key={`buy-${productWithPromo.slug}`}
+              product={productWithPromo}
               locale={locale}
               dictionary={t}
               addons={addons}

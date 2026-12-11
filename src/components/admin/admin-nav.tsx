@@ -22,6 +22,7 @@ export type AdminNavLabels = {
   products: string;
   addons: string;
   vouchers: string;
+  promotions: string;
   delivery: string;
   payments: string;
   shopping: string;
@@ -77,6 +78,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/cards", key: "cards", section: "cards" },
       { href: "/admin/addons", key: "addons", section: "addons" },
       { href: "/admin/vouchers", key: "vouchers", section: "vouchers" },
+      { href: "/admin/promotions", key: "promotions", section: "promotions" },
     ],
   },
   {

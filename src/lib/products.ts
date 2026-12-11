@@ -363,6 +363,19 @@ const shopCardSelect = (citySlug?: string) =>
     ratingCount: true,
     sortOrder: true,
     createdAt: true,
+    categories: {
+      select: {
+        category: {
+          select: {
+            id: true,
+            slug: true,
+            nameEn: true,
+            nameVi: true,
+            sortOrder: true,
+          },
+        },
+      },
+    },
     cityStock: {
       ...(citySlug ? { where: { city: { slug: citySlug } } } : {}),
       select: {

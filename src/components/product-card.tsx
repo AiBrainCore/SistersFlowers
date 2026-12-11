@@ -6,9 +6,9 @@ import { ProductImage } from "@/components/product-image";
 import { SalePrice } from "@/components/sale-price";
 import { ProductEngagementBar } from "@/components/product-engagement";
 import { getNetworkListPrice, offeredNetworkSizes } from "@/lib/network-pricing";
+import { applyPercentOff } from "@/lib/promotions";
 import {
   isOnSale,
-  minPriceCompareAt,
   productUsesSizeLadder,
 } from "@/lib/product-sizes";
 import { getProductType } from "@/lib/product-types";
@@ -39,14 +39,12 @@ export function ProductCard({
 }) {
   const usesLadder = productUsesSizeLadder(product.productType);
   const from = usesLadder && offeredNetworkSizes(product).length > 0;
-  // ONE PRICE: network list only. Legacy compareAt ignored until Promotions.
-  const priced = minPriceCompareAt(
-    product.sizePrices,
-    undefined,
-    undefined,
-    getNetworkListPrice(product),
-    null,
-  );
+  // ONE PRICE network list + optional Promotion % (legacy compareAt ignored).
+  const list = getNetworkListPrice(product);
+  const priced =
+    product.promoPercentOff != null && product.promoPercentOff > 0
+      ? applyPercentOff(list, product.promoPercentOff)
+      : { price: list, compareAt: null as number | null };
   const onSale = isOnSale(priced.price, priced.compareAt);
   const percentOff =
     onSale && priced.compareAt != null
