@@ -81,14 +81,7 @@ for (const row of rows) {
         priceLg: null,
       },
     });
-    await prisma.productCityAvailability.updateMany({
-      where: { productId: row.id },
-      data: {
-        priceSm: null,
-        priceMd: null,
-        priceLg: null,
-      },
-    });
+    // City availability is sell-toggle only — no price fields after Phase 4B.
   }
   updated += 1;
 }

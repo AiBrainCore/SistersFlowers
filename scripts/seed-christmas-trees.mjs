@@ -208,6 +208,7 @@ async function main() {
     where: { slug: { in: ["danang", "dalat"] } },
     select: { id: true, slug: true },
   });
+  // City row = Sell toggle only (ONE PRICE — network S/M/L on Product above).
   for (const city of cities) {
     await prisma.productCityAvailability.upsert({
       where: {
@@ -215,17 +216,11 @@ async function main() {
       },
       update: {
         available: true,
-        priceSm: 900_000,
-        priceMd: 1_500_000,
-        priceLg: 3_000_000,
       },
       create: {
         productId: product.id,
         cityId: city.id,
         available: true,
-        priceSm: 900_000,
-        priceMd: 1_500_000,
-        priceLg: 3_000_000,
       },
     });
   }
