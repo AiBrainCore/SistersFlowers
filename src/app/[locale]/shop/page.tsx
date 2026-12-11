@@ -167,7 +167,7 @@ export default async function ShopPage({
         <h1 className="serif text-3xl text-forest sm:text-4xl">
           {t.shop.title}
         </h1>
-        <p className="mt-1.5 text-sm leading-5 text-moss whitespace-nowrap overflow-x-auto">
+        <p className="mt-1.5 max-w-2xl text-sm leading-6 text-moss">
           {t.shop.intro}
         </p>
 
