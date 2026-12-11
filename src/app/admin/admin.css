@@ -3674,3 +3674,203 @@
     padding: 14px;
   }
 }
+
+/* Payments report — compact filters, KPIs, labeled mobile rows */
+.admin-reports-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  background: #fffdf8;
+  border: 1px solid rgba(31, 42, 36, 0.08);
+  border-radius: 12px;
+}
+
+.admin-reports-field {
+  margin-bottom: 0;
+  flex: 1 1 140px;
+  min-width: 120px;
+}
+
+.admin-reports-field > span {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.admin-reports-field input,
+.admin-reports-field select {
+  min-height: 40px;
+  padding: 8px 10px;
+}
+
+.admin-reports-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin-reports-kpis {
+  margin-bottom: 8px;
+}
+
+.admin-reports-kpis .admin-dash-tile {
+  padding: 12px;
+  gap: 4px;
+}
+
+.admin-reports-kpis .admin-dash-value {
+  font-size: 28px;
+}
+
+.admin-reports-kpis .admin-dash-value-sm {
+  font-size: 18px;
+}
+
+.admin-reports-note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0.65;
+}
+
+.admin-reports-desktop {
+  padding: 0;
+  overflow: auto;
+  margin-bottom: 0;
+}
+
+.admin-reports-table th,
+.admin-reports-table td {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.admin-reports-meta {
+  font-size: 11px;
+  opacity: 0.6;
+  line-height: 1.35;
+  margin: 2px 0 0;
+}
+
+.admin-reports-empty {
+  padding: 16px;
+  opacity: 0.7;
+  margin: 0;
+}
+
+.admin-reports-mobile {
+  display: none;
+  gap: 8px;
+}
+
+.admin-reports-row {
+  background: #fffdf8;
+  border: 1px solid rgba(31, 42, 36, 0.08);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.admin-reports-row-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-reports-status {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  flex-shrink: 0;
+}
+
+.admin-reports-money {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  margin-top: 8px;
+}
+
+.admin-reports-money > div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.admin-reports-money span {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.admin-reports-money b {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-reports-money-total {
+  grid-column: 1 / -1;
+  padding-top: 4px;
+  border-top: 1px solid rgba(31, 42, 36, 0.08);
+}
+
+.admin-reports-money-total b {
+  font-size: 15px;
+}
+
+@media (min-width: 901px) {
+  .admin-reports-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-reports-desktop {
+    display: none;
+  }
+
+  .admin-reports-mobile {
+    display: grid;
+  }
+
+  .admin-reports-toolbar {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .admin-reports-field {
+    flex: 1 1 calc(50% - 8px);
+    min-width: 0;
+  }
+
+  .admin-reports-actions {
+    flex: 1 1 100%;
+  }
+
+  .admin-reports-actions .admin-btn {
+    flex: 1;
+  }
+
+  .admin-reports-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .admin-reports-kpis .admin-dash-tile {
+    padding: 10px;
+  }
+
+  .admin-reports-kpis .admin-dash-value {
+    font-size: 26px;
+  }
+
+  .admin-reports-kpis .admin-dash-value-sm {
+    font-size: 16px;
+  }
+}

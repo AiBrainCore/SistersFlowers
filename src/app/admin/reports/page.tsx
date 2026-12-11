@@ -26,6 +26,7 @@ export default async function AdminReportsPage({
     to: to && !Number.isNaN(to.getTime()) ? to : null,
   });
   const summary = summarizePaidRevenue(rows);
+  const r = t.orders;
 
   const csvParams = new URLSearchParams();
   if (q.city) csvParams.set("city", q.city);
@@ -33,130 +34,168 @@ export default async function AdminReportsPage({
   if (q.to) csvParams.set("to", q.to);
 
   return (
-    <AdminShell title={t.orders.reports} section="reports">
-      <form
-        method="get"
-        className="admin-card"
-        style={{ marginBottom: 16, display: "flex", gap: 12, flexWrap: "wrap" }}
-      >
-        <label className="admin-field">
-          <span>City</span>
+    <AdminShell title={r.reports} section="reports">
+      <form method="get" className="admin-reports-toolbar">
+        <label className="admin-field admin-reports-field">
+          <span>{r.reportCity}</span>
           <select name="city" defaultValue={q.city || ""}>
-            <option value="">All</option>
+            <option value="">{r.reportCityAll}</option>
             {cities.map((c) => (
               <option key={c.slug} value={c.slug}>
-                {c.nameEn}
+                {locale === "vi" ? c.nameVi : c.nameEn}
               </option>
             ))}
           </select>
         </label>
-        <label className="admin-field">
-          <span>From</span>
+        <label className="admin-field admin-reports-field">
+          <span>{r.reportFrom}</span>
           <input type="date" name="from" defaultValue={q.from || ""} />
         </label>
-        <label className="admin-field">
-          <span>To</span>
+        <label className="admin-field admin-reports-field">
+          <span>{r.reportTo}</span>
           <input type="date" name="to" defaultValue={q.to || ""} />
         </label>
-        <button type="submit" className="admin-btn" style={{ alignSelf: "end" }}>
-          Filter
-        </button>
-        <Link
-          href={`/api/admin/reports/payments.csv?${csvParams.toString()}`}
-          className="admin-btn secondary"
-          style={{ alignSelf: "end" }}
-        >
-          Export CSV
-        </Link>
+        <div className="admin-reports-actions">
+          <button type="submit" className="admin-btn admin-btn-sm">
+            {r.reportFilter}
+          </button>
+          <Link
+            href={`/api/admin/reports/payments.csv?${csvParams.toString()}`}
+            className="admin-btn secondary admin-btn-sm"
+          >
+            {r.reportExport}
+          </Link>
+        </div>
       </form>
 
-      <div className="admin-grid-2" style={{ marginBottom: 16 }}>
-        <div className="admin-card">
-          <p style={{ margin: 0, opacity: 0.65, fontSize: 12 }}>Paid orders</p>
-          <p style={{ fontFamily: "serif", fontSize: 36, margin: "8px 0" }}>
-            {summary.orderCount}
-          </p>
+      <div className="admin-dash-grid admin-reports-kpis">
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{r.reportPaidOrders}</p>
+          <p className="admin-dash-value">{summary.orderCount}</p>
         </div>
-        <div className="admin-card">
-          <p style={{ margin: 0, opacity: 0.65, fontSize: 12 }}>
-            Gross (paid only)
-          </p>
-          <p style={{ fontFamily: "serif", fontSize: 36, margin: "8px 0" }}>
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{r.reportGross}</p>
+          <p className="admin-dash-value admin-dash-value-sm">
             {formatVnd(summary.gross, locale)}
           </p>
         </div>
-        <div className="admin-card">
-          <p style={{ margin: 0, opacity: 0.65, fontSize: 12 }}>
-            Customer delivery fees
-          </p>
-          <p style={{ fontFamily: "serif", fontSize: 28, margin: "8px 0" }}>
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{r.reportDeliveryFees}</p>
+          <p className="admin-dash-value admin-dash-value-sm">
             {formatVnd(summary.deliveryFees, locale)}
           </p>
         </div>
-        <div className="admin-card">
-          <p style={{ margin: 0, opacity: 0.65, fontSize: 12 }}>
-            Courier actual / margin
-          </p>
-          <p style={{ fontFamily: "serif", fontSize: 28, margin: "8px 0" }}>
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{r.reportCourierMargin}</p>
+          <p className="admin-dash-value admin-dash-value-sm">
             {formatVnd(summary.courierCosts, locale)} /{" "}
             {formatVnd(summary.deliveryMargin, locale)}
           </p>
         </div>
       </div>
 
-      <p style={{ fontSize: 13, opacity: 0.7, marginBottom: 12 }}>
-        Pending / unpaid orders are listed but excluded from paid revenue
-        totals. Receipts here are not Vietnamese e-invoices.
-      </p>
+      <p className="admin-reports-note">{r.reportNote}</p>
 
-      <div className="admin-card" style={{ padding: 0, overflow: "auto" }}>
-        <table className="admin-table">
+      {/* Desktop table */}
+      <div className="admin-card admin-reports-desktop">
+        <table className="admin-table admin-reports-table">
           <thead>
             <tr>
-              <th>Ref</th>
-              <th>City</th>
-              <th>Pay</th>
-              <th>Products</th>
-              <th>Delivery fee</th>
-              <th>Courier cost</th>
-              <th>Margin</th>
-              <th>Total</th>
+              <th>{r.reportColRef}</th>
+              <th>{r.reportColCity}</th>
+              <th>{r.reportColPay}</th>
+              <th>{r.reportColProducts}</th>
+              <th>{r.reportColDelivery}</th>
+              <th>{r.reportColCourier}</th>
+              <th>{r.reportColMargin}</th>
+              <th>{r.reportColTotal}</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={8} style={{ padding: 24, opacity: 0.7 }}>
-                  No rows
+                <td colSpan={8} className="admin-reports-empty">
+                  {r.reportEmpty}
                 </td>
               </tr>
             ) : (
-              rows.map((r) => (
-                <tr key={r.reference}>
+              rows.map((row) => (
+                <tr key={row.reference}>
                   <td>
-                    <strong>{r.reference}</strong>
-                    <div style={{ fontSize: 11, opacity: 0.6 }}>
-                      {r.createdAt.slice(0, 10)} · {r.source}
+                    <strong>{row.reference}</strong>
+                    <div className="admin-reports-meta">
+                      {row.createdAt.slice(0, 10)} · {row.source}
                     </div>
                   </td>
                   <td>
-                    {r.city || "—"}
-                    <div style={{ fontSize: 11 }}>{r.branch}</div>
+                    {row.city || "—"}
+                    {row.branch ? (
+                      <div className="admin-reports-meta">{row.branch}</div>
+                    ) : null}
                   </td>
                   <td>
-                    {r.paymentStatus}
-                    <div style={{ fontSize: 11 }}>{r.paymentMethod}</div>
+                    {row.paymentStatus}
+                    {row.paymentMethod ? (
+                      <div className="admin-reports-meta">
+                        {row.paymentMethod}
+                      </div>
+                    ) : null}
                   </td>
-                  <td>{formatVnd(r.productsRevenue, locale)}</td>
-                  <td>{formatVnd(r.deliveryFeeCustomer, locale)}</td>
-                  <td>{formatVnd(r.courierActualCost, locale)}</td>
-                  <td>{formatVnd(r.deliveryMargin, locale)}</td>
-                  <td>{formatVnd(r.orderTotal, locale)}</td>
+                  <td>{formatVnd(row.productsRevenue, locale)}</td>
+                  <td>{formatVnd(row.deliveryFeeCustomer, locale)}</td>
+                  <td>{formatVnd(row.courierActualCost, locale)}</td>
+                  <td>{formatVnd(row.deliveryMargin, locale)}</td>
+                  <td>
+                    <strong>{formatVnd(row.orderTotal, locale)}</strong>
+                  </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile compact cards */}
+      <div className="admin-reports-mobile">
+        {rows.length === 0 ? (
+          <p className="admin-reports-empty">{r.reportEmpty}</p>
+        ) : (
+          rows.map((row) => (
+            <article key={row.reference} className="admin-reports-row">
+              <div className="admin-reports-row-top">
+                <strong>{row.reference}</strong>
+                <span className="admin-reports-status">{row.paymentStatus}</span>
+              </div>
+              <p className="admin-reports-meta">
+                {row.createdAt.slice(0, 10)} · {row.source}
+                {row.city ? ` · ${row.city}` : ""}
+                {row.paymentMethod ? ` · ${row.paymentMethod}` : ""}
+              </p>
+              <div className="admin-reports-money">
+                <div>
+                  <span>{r.reportColProducts}</span>
+                  <b>{formatVnd(row.productsRevenue, locale)}</b>
+                </div>
+                <div>
+                  <span>{r.reportColDelivery}</span>
+                  <b>{formatVnd(row.deliveryFeeCustomer, locale)}</b>
+                </div>
+                <div>
+                  <span>{r.reportColCourier}</span>
+                  <b>{formatVnd(row.courierActualCost, locale)}</b>
+                </div>
+                <div>
+                  <span>{r.reportColMargin}</span>
+                  <b>{formatVnd(row.deliveryMargin, locale)}</b>
+                </div>
+                <div className="admin-reports-money-total">
+                  <span>{r.reportColTotal}</span>
+                  <b>{formatVnd(row.orderTotal, locale)}</b>
+                </div>
+              </div>
+            </article>
+          ))
+        )}
       </div>
     </AdminShell>
   );
