@@ -21,6 +21,8 @@ import {
   getVisitorVotesMap,
   readVisitorKey,
 } from "@/lib/product-votes";
+import { withActivePromotions } from "@/lib/attach-promotions";
+import { applyPercentOff } from "@/lib/promotions";
 
 export const dynamic = "force-dynamic";
 
@@ -110,7 +112,11 @@ export default async function ShopPage({
       listProductTypesWithStock(activeCity.id),
     ]);
 
-  const { items: products, page, totalPages, total } = catalog;
+  const { items: catalogItems, page, totalPages, total } = catalog;
+  const products = await withActivePromotions(
+    catalogItems,
+    activeCity.slug,
+  );
   const visitorKey = await readVisitorKey();
   const voteByProduct = await getVisitorVotesMap(
     products.map((p) => p.id).filter(Boolean) as string[],
@@ -123,11 +129,16 @@ export default async function ShopPage({
     url: siteUrl(`/${locale}/shop`),
     products: products.map((product) => {
       const name = pickLocaleText(product.names, locale);
+      const list = product.price;
+      const price =
+        product.promoPercentOff != null && product.promoPercentOff > 0
+          ? applyPercentOff(list, product.promoPercentOff).price
+          : list;
       return {
         name,
         description: pickLocaleText(product.blurb, locale) || name,
         image: product.image,
-        price: product.price,
+        price,
         slug: product.slug,
         ratingAverage: averageFromSums(
           product.ratingSum ?? 0,

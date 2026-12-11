@@ -1,6 +1,11 @@
 import { prisma } from "@/lib/db";
 import { getNetworkSellPrice } from "@/lib/network-pricing";
 import type { CheckoutItem } from "@/lib/orders";
+import {
+  listActivePromotions,
+  pickPromotion,
+  promoteNetworkPrice,
+} from "@/lib/promotions";
 
 export type PricedCheckoutItem = CheckoutItem & {
   price: number;
@@ -9,7 +14,7 @@ export type PricedCheckoutItem = CheckoutItem & {
 };
 
 /**
- * Recalculate line prices from network Product columns only.
+ * Recalculate line prices from network Product columns + active Promotion %.
  * Never trusts client amounts. Never uses city price overrides.
  * Rejects unsellable / missing sizes (no list-price fallback for a size).
  */
@@ -24,9 +29,12 @@ export async function repriceCheckoutItems(input: {
     return { ok: false, error: "Cart is empty" };
   }
 
-  const city = input.citySlug
-    ? await prisma.city.findUnique({ where: { slug: input.citySlug } })
-    : null;
+  const [city, promos] = await Promise.all([
+    input.citySlug
+      ? prisma.city.findUnique({ where: { slug: input.citySlug } })
+      : Promise.resolve(null),
+    listActivePromotions(),
+  ]);
 
   const priced: PricedCheckoutItem[] = [];
 
@@ -72,6 +80,7 @@ export async function repriceCheckoutItems(input: {
       where: { slug: item.slug, published: true },
       include: {
         cityStock: city ? { where: { cityId: city.id }, take: 1 } : false,
+        categories: { select: { categoryId: true } },
       },
     });
     if (!product) {
@@ -92,8 +101,8 @@ export async function repriceCheckoutItems(input: {
       };
     }
 
-    const serverPrice = getNetworkSellPrice(product, item.size);
-    if (serverPrice == null) {
+    const networkPrice = getNetworkSellPrice(product, item.size);
+    if (networkPrice == null) {
       return {
         ok: false,
         error: item.size
@@ -101,6 +110,13 @@ export async function repriceCheckoutItems(input: {
           : `Invalid price for: ${item.name || item.slug}`,
       };
     }
+
+    const promo = pickPromotion(promos, {
+      productId: product.id,
+      categoryIds: product.categories.map((c) => c.categoryId),
+      cityId: city?.id ?? null,
+    });
+    const serverPrice = promoteNetworkPrice(networkPrice, promo).price;
 
     priced.push({
       ...item,

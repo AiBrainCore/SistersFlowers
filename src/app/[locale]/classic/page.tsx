@@ -8,6 +8,7 @@ import { listPublishedProducts } from "@/lib/products";
 import { listActiveCategories } from "@/lib/categories";
 import { FEATURED_CATEGORY_SLUGS } from "@/lib/category-constants";
 import { ProductCard } from "@/components/product-card";
+import { withActivePromotions } from "@/lib/attach-promotions";
 import { Reveal } from "@/components/reveal";
 
 const heroImage = "/bouquets/b-16.jpg";
@@ -43,12 +44,15 @@ export default async function ClassicHomePage({
 }: PageProps<"/[locale]/classic">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const { dictionary: t } = await getStorefrontDictionary(locale);
+  const { dictionary: t, activeCity } = await getStorefrontDictionary(locale);
   const [products, categories] = await Promise.all([
     listPublishedProducts(),
     listActiveCategories(),
   ]);
-  const featured = products.slice(0, 8);
+  const featured = await withActivePromotions(
+    products.slice(0, 8),
+    activeCity.slug,
+  );
   const occasions = FEATURED_CATEGORY_SLUGS.map((slug) =>
     categories.find((c) => c.slug === slug && (c.productCount ?? 0) > 0),
   ).filter(Boolean) as typeof categories;

@@ -68,6 +68,8 @@ export type Product = {
   updatedAt?: Date;
   categories?: CategoryPublic[];
   cityStock?: CityStockPublic[];
+  /** Active promotion % off (request-time overlay; not stored on Product). */
+  promoPercentOff?: number | null;
 };
 
 export type ProductRecord = {

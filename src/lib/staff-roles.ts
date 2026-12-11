@@ -36,6 +36,7 @@ export const STAFF_SECTION_MIN_ROLE: Record<string, StaffRole> = {
   cards: "manager",
   addons: "manager",
   vouchers: "manager",
+  promotions: "manager",
   delivery: "manager",
   payments: "manager",
   reports: "manager",
@@ -58,6 +59,7 @@ export function staffSectionForPath(pathname: string): string | null {
   if (pathname.startsWith("/admin/cards")) return "cards";
   if (pathname.startsWith("/admin/addons")) return "addons";
   if (pathname.startsWith("/admin/vouchers")) return "vouchers";
+  if (pathname.startsWith("/admin/promotions")) return "promotions";
   if (pathname.startsWith("/admin/delivery")) return "delivery";
   if (pathname.startsWith("/admin/payments")) return "payments";
   if (pathname.startsWith("/admin/reports")) return "reports";

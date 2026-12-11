@@ -66,6 +66,7 @@ export async function AdminShell({
           products: t.nav.products,
           addons: t.nav.addons,
           vouchers: t.nav.vouchers,
+          promotions: t.nav.promotions,
           delivery: t.nav.delivery,
           payments: t.nav.payments,
           shopping: t.nav.shopping,

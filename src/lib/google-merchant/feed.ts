@@ -9,6 +9,11 @@ import {
   type ProductSizeId,
 } from "@/lib/product-sizes";
 import type { Locale } from "@/i18n/config";
+import {
+  listActivePromotions,
+  pickPromotion,
+  promoteNetworkPrice,
+} from "@/lib/promotions";
 
 export type MerchantFeedOptions = {
   locale?: Locale;
@@ -23,7 +28,10 @@ export type MerchantFeedItem = {
   link: string;
   imageLink: string;
   additionalImageLink?: string;
+  /** Network / was price. */
   priceVnd: number;
+  /** Active Promotion sell price when discounted. */
+  salePriceVnd?: number;
   availability: "in_stock" | "out_of_stock";
   condition: "new";
   brand: string;
@@ -104,19 +112,23 @@ export async function buildGoogleMerchantFeed(
   const citySlug = (opts.citySlug || settings.defaultCitySlug || "danang").trim();
 
   const city = await prisma.city.findUnique({ where: { slug: citySlug } });
-  const products = await prisma.product.findMany({
-    where: {
-      published: true,
-      googleShopping: true,
-    },
-    include: {
-      cityStock: {
-        where: city ? { cityId: city.id } : undefined,
-        include: { city: { select: { slug: true } } },
+  const [products, promos] = await Promise.all([
+    prisma.product.findMany({
+      where: {
+        published: true,
+        googleShopping: true,
       },
-    },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-  });
+      include: {
+        cityStock: {
+          where: city ? { cityId: city.id } : undefined,
+          include: { city: { select: { slug: true } } },
+        },
+        categories: { select: { categoryId: true } },
+      },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    }),
+    listActivePromotions(),
+  ]);
 
   const items: MerchantFeedItem[] = [];
   const issues: MerchantFeedIssue[] = [];
@@ -209,6 +221,12 @@ export async function buildGoogleMerchantFeed(
       ? absoluteImageUrl(product.imageFallback)
       : undefined;
 
+    const promo = pickPromotion(promos, {
+      productId: product.id,
+      categoryIds: product.categories.map((c) => c.categoryId),
+      cityId: city?.id ?? null,
+    });
+
     const pushItem = (input: {
       id: string;
       title: string;
@@ -223,6 +241,8 @@ export async function buildGoogleMerchantFeed(
         });
         return;
       }
+      const network = Math.round(input.priceVnd);
+      const promoted = promoteNetworkPrice(network, promo);
       items.push({
         id: input.id,
         itemGroupId: product.sku,
@@ -234,7 +254,11 @@ export async function buildGoogleMerchantFeed(
           additionalImageLink && additionalImageLink !== imageLink
             ? additionalImageLink
             : undefined,
-        priceVnd: Math.round(input.priceVnd),
+        priceVnd: network,
+        salePriceVnd:
+          promoted.compareAt != null && promoted.price < network
+            ? promoted.price
+            : undefined,
         availability: "in_stock",
         condition: "new",
         brand,
@@ -246,7 +270,7 @@ export async function buildGoogleMerchantFeed(
       });
     };
 
-    // ONE PRICE: network Product columns only (city overrides ignored).
+    // ONE PRICE network + optional Promotion sale_price for feed city.
     if (productUsesSizeLadder(product.productType)) {
       const sizes: { id: ProductSizeId; price: number | null | undefined }[] = [
         { id: "sm", price: product.priceSm },
@@ -335,6 +359,9 @@ export function merchantFeedToXml(
     );
     lines.push(`<g:condition>${item.condition}</g:condition>`);
     lines.push(`<g:price>${item.priceVnd} VND</g:price>`);
+    if (item.salePriceVnd != null && item.salePriceVnd < item.priceVnd) {
+      lines.push(`<g:sale_price>${item.salePriceVnd} VND</g:sale_price>`);
+    }
     lines.push(`<g:brand>${xmlEscape(item.brand)}</g:brand>`);
     lines.push(
       `<g:identifier_exists>no</g:identifier_exists>`,

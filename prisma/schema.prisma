@@ -107,6 +107,7 @@ model Product {
   attributes ProductAttribute[]
   analysis   ProductAnalysis?
   votes      ProductVote[]
+  promotions PromotionProduct[]
 
   @@index([productType, published])
   @@index([googleShopping, published])
@@ -218,15 +219,16 @@ model CatalogEnrichmentJob {
 }
 
 model Category {
-  id        String            @id @default(cuid())
-  slug      String            @unique
-  nameEn    String
-  nameVi    String
-  sortOrder Int               @default(0)
-  active    Boolean           @default(true)
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
-  products  ProductCategory[]
+  id         String            @id @default(cuid())
+  slug       String            @unique
+  nameEn     String
+  nameVi     String
+  sortOrder  Int               @default(0)
+  active     Boolean           @default(true)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  products   ProductCategory[]
+  promotions Promotion[]
 }
 
 model ProductCategory {
@@ -236,6 +238,42 @@ model ProductCategory {
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   @@id([productId, categoryId])
+}
+
+/// Timed % off overlay on network Product prices. No stacking, no coupons.
+model Promotion {
+  id         String             @id @default(cuid())
+  /// Staff label (not customer-facing).
+  name       String
+  /// Percent off network list/sell (1–70). Applied with roundVnd.
+  percentOff Int
+  startsAt   DateTime
+  endsAt     DateTime
+  active     Boolean            @default(true)
+  /// null = all cities
+  cityId     String?
+  city       City?              @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  /// null = all categories
+  categoryId String?
+  category   Category?          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  /// Empty = all products matching city/category filters
+  products   PromotionProduct[]
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  @@index([active, startsAt, endsAt])
+  @@index([cityId])
+  @@index([categoryId])
+}
+
+model PromotionProduct {
+  promotionId String
+  productId   String
+  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([promotionId, productId])
+  @@index([productId])
 }
 
 /// Storefront customer profile (Supabase Auth and/or Zalo).
@@ -522,6 +560,7 @@ model City {
   updatedAt   DateTime               @updatedAt
   branches    Branch[]
   products    ProductCityAvailability[]
+  promotions  Promotion[]
 }
 
 /// Physical Sisters studio / point of fulfilment within a city.

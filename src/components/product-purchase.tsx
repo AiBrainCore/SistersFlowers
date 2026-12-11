@@ -19,6 +19,7 @@ import {
   getNetworkSellPrice,
   offeredNetworkSizes,
 } from "@/lib/network-pricing";
+import { applyPercentOff } from "@/lib/promotions";
 import {
   isOnSale,
   productUsesSizeLadder,
@@ -60,10 +61,17 @@ export function ProductPurchase({
     allowLadder ? defaultNetworkSize(product) : null,
   );
 
-  const unitPrice =
+  const networkUnit =
     getNetworkSellPrice(product, sized ? size : null) ?? product.price;
-  // ONE PRICE: no strikethrough from legacy compareAt (Promotions come later).
-  const unitCompareAt = null;
+  const promoted =
+    product.promoPercentOff != null && product.promoPercentOff > 0
+      ? applyPercentOff(networkUnit, product.promoPercentOff)
+      : { price: networkUnit, compareAt: null as number | null };
+  const unitPrice = promoted.price;
+  const unitCompareAt =
+    promoted.compareAt != null && promoted.compareAt > unitPrice
+      ? promoted.compareAt
+      : null;
 
   const extras = useMemo(
     () => addons.filter((a) => a.kind === "extra"),
