@@ -327,6 +327,8 @@ export const en = {
     acceptTermsError: "Please accept the policies to place your order.",
     priceUpdated:
       "Prices were updated. Review the new total, then place the order again to confirm.",
+    deliveryFeeUpdated:
+      "Delivery fee was updated. Review the new total, then place the order again to confirm.",
     confirmUpdatedPrice: "Confirm new price & place order",
     fulfillment: "Receive",
     fulfillmentDelivery: "Delivery",

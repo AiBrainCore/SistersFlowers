@@ -325,6 +325,8 @@ export const ko = {
     acceptTermsError: "주문을 하려면 약관에 동의해 주세요.",
     priceUpdated:
       "가격이 업데이트되었습니다. 새 합계를 확인한 뒤 다시 주문해 확정하세요.",
+    deliveryFeeUpdated:
+      "배송비가 업데이트되었습니다. 새 합계를 확인한 뒤 다시 주문해 확정하세요.",
     confirmUpdatedPrice: "새 가격 확인 후 주문",
     fulfillment: "수령 방법",
     fulfillmentDelivery: "배송",

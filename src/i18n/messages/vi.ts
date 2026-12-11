@@ -326,6 +326,8 @@ export const vi = {
     acceptTermsError: "Vui lòng đồng ý với các chính sách để gửi đơn.",
     priceUpdated:
       "Giá đã được cập nhật. Kiểm tra tổng mới, rồi gửi đơn lần nữa để xác nhận.",
+    deliveryFeeUpdated:
+      "Phí giao đã được cập nhật. Kiểm tra tổng mới, rồi gửi đơn lần nữa để xác nhận.",
     confirmUpdatedPrice: "Xác nhận giá mới & đặt hàng",
     fulfillment: "Nhận",
     fulfillmentDelivery: "Giao",

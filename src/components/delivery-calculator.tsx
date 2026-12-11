@@ -20,7 +20,12 @@ export function DeliveryCalculator({
   config: DeliveryConfig;
   zones: DeliveryZonePublic[];
   compact?: boolean;
-  onChange?: (value: { km: number; fee: number | null; zone: string }) => void;
+  onChange?: (value: {
+    km: number;
+    fee: number | null;
+    zone: string;
+    zoneId: string;
+  }) => void;
   namePrefix?: string;
 }) {
   const t = dictionary.delivery;
@@ -50,7 +55,12 @@ export function DeliveryCalculator({
 
   useEffect(() => {
     if (!selected) return;
-    onChange?.({ km: selected.km, fee, zone: zoneName });
+    onChange?.({
+      km: selected.km,
+      fee,
+      zone: zoneName,
+      zoneId: selected.id,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected?.id, fee, zoneName]);
 

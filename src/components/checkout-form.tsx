@@ -45,12 +45,14 @@ export function CheckoutForm({
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [error, setError] = useState("");
   const [confirmPrices, setConfirmPrices] = useState(false);
+  const [confirmDeliveryFee, setConfirmDeliveryFee] = useState(false);
   const [priceNotice, setPriceNotice] = useState("");
   const [deliveryKm, setDeliveryKm] = useState(zones[0]?.km ?? 12);
   const [deliveryFee, setDeliveryFee] = useState<number | null>(
     deliveryConfig.baseFee,
   );
   const [deliveryZone, setDeliveryZone] = useState("");
+  const [deliveryZoneId, setDeliveryZoneId] = useState(zones[0]?.id ?? "");
   const [hints, setHints] = useState<{
     hotelName?: string;
     recipientName?: string;
@@ -131,10 +133,17 @@ export function CheckoutForm({
   }, [activeCity?.slug, citySlug]);
 
   const onDeliveryChange = useCallback(
-    (value: { km: number; fee: number | null; zone: string }) => {
+    (value: {
+      km: number;
+      fee: number | null;
+      zone: string;
+      zoneId: string;
+    }) => {
       setDeliveryKm(value.km);
       setDeliveryFee(value.fee);
       setDeliveryZone(value.zone);
+      setDeliveryZoneId(value.zoneId);
+      setConfirmDeliveryFee(false);
     },
     [],
   );
@@ -166,6 +175,8 @@ export function CheckoutForm({
       zone: deliveryZone || String(form.get("deliveryZone") || ""),
       deliveryKm: fulfillment === "pickup" ? undefined : deliveryKm,
       deliveryFee: fulfillment === "pickup" ? 0 : deliveryFee ?? undefined,
+      deliveryZoneId:
+        fulfillment === "pickup" ? undefined : deliveryZoneId || undefined,
       address: String(form.get("address") || ""),
       deliveryDate: String(form.get("deliveryDate") || "") || undefined,
       deliveryTime: String(form.get("deliveryTime") || "") || undefined,
@@ -177,6 +188,7 @@ export function CheckoutForm({
       paymentMethod,
       anonymousSender: form.get("anonymousSender") === "on",
       confirmPriceAdjustments: confirmPrices,
+      confirmDeliveryFee,
       items: items.map((item) => ({
         slug: item.slug,
         name: item.name,
@@ -200,6 +212,19 @@ export function CheckoutForm({
         setPriceNotice(
           dictionary.checkout.priceUpdated ||
             "Prices were updated. Review the new total, then place the order again to confirm.",
+        );
+        setStatus("idle");
+        return;
+      }
+      if (result.code === "delivery_fee_adjusted") {
+        setDeliveryFee(
+          result.deliveryFee === undefined ? null : result.deliveryFee,
+        );
+        setConfirmDeliveryFee(true);
+        setPriceNotice(
+          dictionary.checkout.deliveryFeeUpdated ||
+            dictionary.checkout.priceUpdated ||
+            "Delivery fee was updated. Review the new total, then place the order again to confirm.",
         );
         setStatus("idle");
         return;
@@ -238,7 +263,7 @@ export function CheckoutForm({
   const submitLabel =
     status === "sending"
       ? dictionary.checkout.sending
-      : confirmPrices
+      : confirmPrices || confirmDeliveryFee
         ? dictionary.checkout.confirmUpdatedPrice || dictionary.checkout.submit
         : dictionary.checkout.submit;
 
