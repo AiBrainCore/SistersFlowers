@@ -2,16 +2,63 @@
 /**
  * Read-only ONE PRICE audit against live Postgres.
  *
- * Usage (VPS or local with real DATABASE_URL / DIRECT_URL):
+ * Usage (Mac — from /Users/Work/SistersFlowers):
  *   node scripts/audit-network-prices.mjs
+ *   node scripts/audit-network-prices.mjs > /tmp/sf-price-audit.json
  *
- * Prints JSON summary + CSV-ish mismatch rows. Never writes.
+ * Loads secrets/supabase.env, then .env.local, then .env (same as other
+ * catalog scripts). Never writes.
  */
+import { promises as fs } from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import { PrismaClient } from "@prisma/client";
 
-const prisma = new PrismaClient();
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+async function loadEnvFile(filePath) {
+  try {
+    const raw = await fs.readFile(filePath, "utf8");
+    for (const line of raw.split("\n")) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eq = trimmed.indexOf("=");
+      if (eq < 0) continue;
+      const key = trimmed.slice(0, eq).trim();
+      let val = trimmed.slice(eq + 1).trim();
+      if (
+        (val.startsWith("'") && val.endsWith("'")) ||
+        (val.startsWith('"') && val.endsWith('"'))
+      ) {
+        val = val.slice(1, -1);
+      }
+      if (!process.env[key]) process.env[key] = val;
+    }
+  } catch {
+    /* optional */
+  }
+}
 
 async function main() {
+  await loadEnvFile(path.join(ROOT, "secrets/supabase.env"));
+  await loadEnvFile(path.join(ROOT, ".env.local"));
+  await loadEnvFile(path.join(ROOT, ".env"));
+
+  if (!process.env.DATABASE_URL?.startsWith("postgres")) {
+    throw new Error(
+      "DATABASE_URL missing. Put it in secrets/supabase.env or .env.local under /Users/Work/SistersFlowers",
+    );
+  }
+
+  const prisma = new PrismaClient();
+  try {
+    await runAudit(prisma);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+async function runAudit(prisma) {
   const products = await prisma.product.count();
   const published = await prisma.product.count({ where: { published: true } });
   const cityRows = await prisma.productCityAvailability.count();
@@ -125,9 +172,7 @@ async function main() {
   );
 }
 
-main()
-  .catch((err) => {
-    console.error(err);
-    process.exitCode = 1;
-  })
-  .finally(() => prisma.$disconnect());
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
