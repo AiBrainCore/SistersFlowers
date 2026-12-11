@@ -321,6 +321,7 @@ export const zh = {
     acceptTerms: "我已阅读并接受",
     acceptTermsError: "请接受相关政策后再下单。",
     priceUpdated: "价格已更新。请核对新合计后再次下单确认。",
+    deliveryFeeUpdated: "配送费已更新。请核对新合计后再次下单确认。",
     confirmUpdatedPrice: "确认新价格并下单",
     fulfillment: "收货方式",
     fulfillmentDelivery: "配送",

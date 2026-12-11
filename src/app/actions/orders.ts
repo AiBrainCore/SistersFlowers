@@ -24,7 +24,7 @@ export type SubmitOrderResult =
   | {
       ok: false;
       error: string;
-      code?: "price_adjusted";
+      code?: "price_adjusted" | "delivery_fee_adjusted";
       adjustedItems?: Array<{
         slug: string;
         size?: string | null;
@@ -34,10 +34,15 @@ export type SubmitOrderResult =
         price: number;
       }>;
       subtotal?: number;
+      previousDeliveryFee?: number | null;
+      deliveryFee?: number | null;
     };
 
 export async function submitOrderAction(
-  payload: CheckoutPayload & { confirmPriceAdjustments?: boolean },
+  payload: CheckoutPayload & {
+    confirmPriceAdjustments?: boolean;
+    confirmDeliveryFee?: boolean;
+  },
 ): Promise<SubmitOrderResult> {
   const errors = validateCheckout(payload);
   if (errors.length) {
@@ -93,10 +98,40 @@ export async function submitOrderAction(
 
   const reference = makeOrderReference();
   const subtotal = priced.subtotal;
+
+  const {
+    resolveCheckoutDelivery,
+    deliveryFeeMismatch,
+  } = await import("@/lib/checkout-delivery");
+  const serverDelivery = await resolveCheckoutDelivery({
+    fulfillment,
+    citySlug: payload.citySlug,
+    deliveryKm: payload.deliveryKm,
+    deliveryZoneId: payload.deliveryZoneId,
+  });
+
+  if (
+    fulfillment === "delivery" &&
+    deliveryFeeMismatch(payload.deliveryFee, serverDelivery) &&
+    !payload.confirmDeliveryFee
+  ) {
+    return {
+      ok: false,
+      code: "delivery_fee_adjusted",
+      error:
+        "Delivery fee was updated. Please review the new total before paying.",
+      subtotal,
+      previousDeliveryFee:
+        payload.deliveryFee == null ? null : Math.round(payload.deliveryFee),
+      deliveryFee: serverDelivery.fee,
+    };
+  }
+
   const needsDeliveryQuote =
     fulfillment === "delivery" &&
-    (payload.deliveryFee === null || payload.deliveryFee === undefined);
-  const deliveryFee = fulfillment === "pickup" ? 0 : payload.deliveryFee ?? null;
+    (serverDelivery.quoteOnly || serverDelivery.fee == null);
+  const deliveryFee =
+    fulfillment === "pickup" ? 0 : needsDeliveryQuote ? null : serverDelivery.fee;
 
   type ItemCreate = {
     slug: string;
@@ -183,7 +218,12 @@ export async function submitOrderAction(
     });
   }
 
-  const pricedPayload = { ...payload, items: priced.items };
+  const pricedPayload = {
+    ...payload,
+    items: priced.items,
+    deliveryFee: deliveryFee ?? undefined,
+    deliveryKm: serverDelivery.km ?? payload.deliveryKm,
+  };
   const whatsappUrl = buildWhatsAppUrl(reference, pricedPayload, issuedVouchers);
   const feeForTotal = needsDeliveryQuote ? 0 : deliveryFee ?? 0;
   const payableTotal = subtotal + feeForTotal;
@@ -250,7 +290,10 @@ export async function submitOrderAction(
         fulfillment === "pickup"
           ? `pickup:${payload.citySlug || "studio"}`
           : payload.zone.trim(),
-      deliveryKm: fulfillment === "pickup" ? null : payload.deliveryKm ?? null,
+      deliveryKm:
+        fulfillment === "pickup"
+          ? null
+          : (serverDelivery.km ?? payload.deliveryKm ?? null),
       deliveryFee: fulfillment === "pickup" ? 0 : deliveryFee,
       address:
         fulfillment === "pickup"

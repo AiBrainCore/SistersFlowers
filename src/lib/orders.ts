@@ -25,7 +25,10 @@ export type CheckoutPayload = {
   citySlug?: string;
   zone: string;
   deliveryKm?: number;
+  /** Client display only — server recomputes from city + zone/km. */
   deliveryFee?: number;
+  /** Selected DeliveryZone id (preferred for server fee resolution). */
+  deliveryZoneId?: string;
   address: string;
   deliveryDate?: string;
   deliveryTime?: string;
