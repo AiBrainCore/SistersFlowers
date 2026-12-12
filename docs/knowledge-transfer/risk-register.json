@@ -1,0 +1,126 @@
+{
+  "auditDate": "2026-12-12",
+  "criticalConfirmed": 0,
+  "risks": [
+    {
+      "id": "S1",
+      "severity": "High",
+      "title": "ADMIN_SECRET fallback to dev-secret",
+      "status": "UNKNOWN production env"
+    },
+    {
+      "id": "S2",
+      "severity": "High",
+      "title": "Legacy admin password fallback",
+      "status": "UNKNOWN production env"
+    },
+    {
+      "id": "S3",
+      "severity": "High",
+      "title": "Public deploy log tail",
+      "status": "LIVE_VERIFIED endpoint public"
+    },
+    {
+      "id": "S4",
+      "severity": "High",
+      "title": "No application rate limiting found",
+      "status": "FACT in source"
+    },
+    {
+      "id": "S5",
+      "severity": "High",
+      "title": "Tracking token is bearer access",
+      "status": "FACT"
+    },
+    {
+      "id": "S6",
+      "severity": "High",
+      "title": "Price tampering residual if a path skips reprice",
+      "status": "mitigated on shop submit"
+    },
+    {
+      "id": "S7",
+      "severity": "High",
+      "title": "Service role misuse impact",
+      "status": "server-side usage"
+    },
+    {
+      "id": "S8",
+      "severity": "Medium",
+      "title": "Cron secret allowed in query string",
+      "status": "FACT"
+    },
+    {
+      "id": "S9",
+      "severity": "Medium",
+      "title": "No RLS policies in repository",
+      "status": "FACT"
+    },
+    {
+      "id": "S10",
+      "severity": "Medium",
+      "title": "City-scope enforcement not fully proven",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "S11",
+      "severity": "Medium",
+      "title": "Voucher check unthrottled in app code",
+      "status": "FACT absence"
+    },
+    {
+      "id": "S12",
+      "severity": "Medium",
+      "title": "Production deploy secret strength unknown",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "S13",
+      "severity": "Medium",
+      "title": "Journal HTML sanitizer dependency",
+      "status": "control present"
+    },
+    {
+      "id": "S14",
+      "severity": "Medium",
+      "title": "Incomplete legal registration disclosure",
+      "status": "FACT"
+    },
+    {
+      "id": "S15",
+      "severity": "Medium",
+      "title": "Bank details present in ops script",
+      "status": "restrict access"
+    },
+    {
+      "id": "S16",
+      "severity": "Medium",
+      "title": "Customer PII retention policy unknown",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "S17",
+      "severity": "Low",
+      "title": "X-Powered-By header",
+      "status": "LIVE_VERIFIED"
+    },
+    {
+      "id": "S18",
+      "severity": "Low",
+      "title": "Deprecated shared password helper remains",
+      "status": "FACT"
+    },
+    {
+      "id": "S19",
+      "severity": "Low",
+      "title": "Public feeds expose catalog prices",
+      "status": "intentional"
+    },
+    {
+      "id": "S20",
+      "severity": "Low",
+      "title": "robots.txt is not authorization",
+      "status": "FACT"
+    }
+  ]
+}

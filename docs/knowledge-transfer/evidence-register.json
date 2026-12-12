@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "id": "E1",
+      "date": "2026-12-12",
+      "source": "git origin/main",
+      "fact": "c3406242a41738f7505c818f06860e385124d12d"
+    },
+    {
+      "id": "E2",
+      "date": "2026-12-12",
+      "source": "GET https://sistersflowers.vn/api/deploy",
+      "fact": "VPS log reports same SHA; buildId ZENSvrSAlX6GPYcCQDmJF"
+    },
+    {
+      "id": "E3",
+      "date": "2026-12-12",
+      "source": "HTTP probes",
+      "fact": "home, shop, checkout, contact, workshops, journal, custom returned 200"
+    },
+    {
+      "id": "E4",
+      "date": "2026-12-12",
+      "source": "GET /api/payments/methods",
+      "fact": "vietqr selectable true for dalat and danang"
+    },
+    {
+      "id": "E5",
+      "date": "2026-12-12",
+      "source": "DNS",
+      "fact": "sistersflowers.vn A 45.117.171.54"
+    },
+    {
+      "id": "E6",
+      "date": "2026-12-12",
+      "source": "prisma/schema.prisma",
+      "fact": "47 models; city availability has no price fields"
+    },
+    {
+      "id": "E7",
+      "date": "2026-12-11",
+      "source": "deploy log during outage",
+      "fact": "seed failed on ProductCityAvailability.priceSm; later build failed on revalidateTag client import"
+    },
+    {
+      "id": "E8",
+      "date": "2026-12-12",
+      "source": "GitHub open PRs",
+      "fact": "open PRs 252, 168, 5"
+    },
+    {
+      "id": "E9",
+      "date": "2026-12-12",
+      "source": "src/lib/legal-seller.ts",
+      "fact": "HKD Sister Flower MST 044192008767; registration unset"
+    },
+    {
+      "id": "E10",
+      "date": "2026-12-12",
+      "source": "package lock",
+      "fact": "next 16.4.5, react 19.2.8, prisma 5.22.0"
+    }
+  ]
+}

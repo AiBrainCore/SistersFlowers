@@ -1,0 +1,63 @@
+# 16 — Current Work and Backlog
+
+Checked 2026-12-12.
+
+## Active development
+
+No uncommitted application changes were present on the audit branch start. This audit adds documentation only.
+
+Production SHA matched `main` at `c340624`.
+
+## Open pull requests
+
+| PR | Title | Classification | Notes |
+| --- | --- | --- | --- |
+| #252 | Fix fill-blurbs reading stale DATABASE_URL | IN_PROGRESS / optional ops fix | Not a production runtime path |
+| #168 | Enrich only new catalog products by default | IN_PROGRESS, likely conflicts | Needs rebase before merge |
+| #5 | Document local SQLite setup for Cloud Agents | DEPRECATED leftover | SQLite is no longer the app database; safe to close after founder confirmation |
+
+No non-PR GitHub issues were returned by the open issues query; open “issues” were these PRs.
+
+## Recently merged, now on main
+
+- #334 shop intro wrap
+- #333 mobile account icon and guest/member checkout
+- #332 promotions client import split
+- #331 seed/deploy outage fix
+- #330 Complete Pricing audit doc
+- #318–#329 pricing roadmap
+
+## Incomplete features
+
+- payOS activation and webhook verification
+- MoMo, ZaloPay, card, PayPal adapters
+- E-invoice provider
+- Grab API
+- Custom bouquet checkout payment
+- Legal registration fields and MOIT badge
+- Da Nang GBP restoration
+- Automatic bank reconciliation
+- Inventory and costing
+
+## Production blockers
+
+None observed for browsing or placing the site online. Shop and home returned 200. Payment completion was not tested.
+
+## Known bugs / limitations
+
+- Homepage JSON-LD may not apply promotion discounts.
+- Merchant TSV lacks sale price.
+- Some public copy still mentions city-specific prices.
+- Four unit tests are not in `npm test`.
+- `scripts/apply-storefront-payments.mjs` enables cash methods that runtime settings later disable.
+
+## Deferred
+
+- International payment rails
+- Social APIs
+- 3D hero production capture
+- Staging environment
+
+## Founder approvals needed
+
+See file 21. Do not merge #168 or change pricing without review.
