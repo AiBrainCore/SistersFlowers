@@ -1,0 +1,32 @@
+{
+  "auditDate": "2026-12-12",
+  "note": "Proposed only. Not founder commitments.",
+  "immediate": [
+    "Confirm admin secrets are not fallbacks",
+    "Reduce public deploy log exposure",
+    "Decide open PRs 252, 168, 5",
+    "Controlled VietQR confirmation check"
+  ],
+  "days30": [
+    "Rebase or close enrich-only-new",
+    "Align JSON-LD and TSV with promotion prices",
+    "Document backup restore",
+    "Fill legal registration fields when available"
+  ],
+  "days90": [
+    "payOS only after approval and signature verification",
+    "Founder decision on member coupons"
+  ],
+  "months6": [
+    "E-invoice after legal decision",
+    "Cost tracking",
+    "Staging environment"
+  ],
+  "months12": [
+    "Additional payment rails if required",
+    "Grab API only if manual booking bottlenecks"
+  ],
+  "longTerm": [
+    "Remain a two-city studio unless founder approves expansion"
+  ]
+}

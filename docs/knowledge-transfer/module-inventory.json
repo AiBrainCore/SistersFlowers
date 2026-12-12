@@ -1,0 +1,233 @@
+{
+  "auditDate": "2026-12-12",
+  "commit": "c3406242a41738f7505c818f06860e385124d12d",
+  "moduleCount": 55,
+  "modules": [
+    {
+      "id": 1,
+      "key": "storefront-homepage"
+    },
+    {
+      "id": 2,
+      "key": "classic-homepage"
+    },
+    {
+      "id": 3,
+      "key": "hero-3d"
+    },
+    {
+      "id": 4,
+      "key": "hero-preview-redirect"
+    },
+    {
+      "id": 5,
+      "key": "product-catalog"
+    },
+    {
+      "id": 6,
+      "key": "categories-attributes"
+    },
+    {
+      "id": 7,
+      "key": "product-sizes"
+    },
+    {
+      "id": 8,
+      "key": "product-availability"
+    },
+    {
+      "id": 9,
+      "key": "search-filters"
+    },
+    {
+      "id": 10,
+      "key": "cart"
+    },
+    {
+      "id": 11,
+      "key": "checkout"
+    },
+    {
+      "id": 12,
+      "key": "guest-member-checkout"
+    },
+    {
+      "id": 13,
+      "key": "custom-bouquet-builder"
+    },
+    {
+      "id": 14,
+      "key": "shop-bot"
+    },
+    {
+      "id": 15,
+      "key": "customer-accounts"
+    },
+    {
+      "id": 16,
+      "key": "guest-checkout"
+    },
+    {
+      "id": 17,
+      "key": "order-pay"
+    },
+    {
+      "id": 18,
+      "key": "order-tracking"
+    },
+    {
+      "id": 19,
+      "key": "studio-orders"
+    },
+    {
+      "id": 20,
+      "key": "admin-dashboard"
+    },
+    {
+      "id": 21,
+      "key": "order-management"
+    },
+    {
+      "id": 22,
+      "key": "payments-admin"
+    },
+    {
+      "id": 23,
+      "key": "delivery"
+    },
+    {
+      "id": 24,
+      "key": "fulfilment"
+    },
+    {
+      "id": 25,
+      "key": "addons"
+    },
+    {
+      "id": 26,
+      "key": "partner-vouchers"
+    },
+    {
+      "id": 27,
+      "key": "promotions"
+    },
+    {
+      "id": 28,
+      "key": "workshops"
+    },
+    {
+      "id": 29,
+      "key": "journal"
+    },
+    {
+      "id": 30,
+      "key": "reviews-votes"
+    },
+    {
+      "id": 31,
+      "key": "email-notifications"
+    },
+    {
+      "id": 32,
+      "key": "staff-push"
+    },
+    {
+      "id": 33,
+      "key": "google-merchant"
+    },
+    {
+      "id": 34,
+      "key": "google-local-inventory"
+    },
+    {
+      "id": 35,
+      "key": "google-business-profile"
+    },
+    {
+      "id": 36,
+      "key": "card-printing"
+    },
+    {
+      "id": 37,
+      "key": "reports-analytics"
+    },
+    {
+      "id": 38,
+      "key": "staff-management"
+    },
+    {
+      "id": 39,
+      "key": "branches-cities"
+    },
+    {
+      "id": 40,
+      "key": "seo-geo"
+    },
+    {
+      "id": 41,
+      "key": "social-links"
+    },
+    {
+      "id": 42,
+      "key": "localization"
+    },
+    {
+      "id": 43,
+      "key": "inquiries"
+    },
+    {
+      "id": 44,
+      "key": "hotels"
+    },
+    {
+      "id": 45,
+      "key": "weddings"
+    },
+    {
+      "id": 46,
+      "key": "legal-pages"
+    },
+    {
+      "id": 47,
+      "key": "seller-disclosure"
+    },
+    {
+      "id": 48,
+      "key": "catalog-import"
+    },
+    {
+      "id": 49,
+      "key": "catalog-ai"
+    },
+    {
+      "id": 50,
+      "key": "catalog-copy-fill"
+    },
+    {
+      "id": 51,
+      "key": "duplicate-hygiene"
+    },
+    {
+      "id": 52,
+      "key": "deploy-webhook"
+    },
+    {
+      "id": 53,
+      "key": "cron-endpoints"
+    },
+    {
+      "id": 54,
+      "key": "checkout-test-product"
+    },
+    {
+      "id": 55,
+      "key": "webmcp"
+    }
+  ],
+  "routes": {
+    "pages": 62,
+    "routeHandlers": 28,
+    "serverActionExports": 72
+  },
+  "models": 47
+}
