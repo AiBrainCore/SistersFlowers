@@ -1,5 +1,9 @@
 # 25 — Changelog and Handover Protocol
 
+## 2026-12-13 image alt
+
+See `docs/knowledge-transfer/updates/2026-12-13-image-alt.md`. Not deployed.
+
 ## This baseline
 
 - Date: 2026-12-12

@@ -150,7 +150,12 @@ export const en = {
       body: "Real pine, studio decorations included — Small from 900.000₫.",
       cta: "Shop Christmas trees",
       dismiss: "Dismiss",
+      imageAlt:
+        "Decorated Christmas pine with dried orange, cinnamon and red ornaments",
     },
+    studioImageAlt:
+      "Hand-tied bouquet of peach roses, white lilies and greenery in kraft paper",
+    personalImageAlt: "Large lavender bouquet with roses and calla lilies",
     personalKicker: "Bouquet builder",
     personalTitle: "Compose your bouquet.",
     personalBody:
@@ -449,6 +454,8 @@ export const en = {
     },
   },
   weddings: {
+    heroAlt:
+      "Large coral rose bouquet in light blue wrapping with a gold ribbon",
     kicker: "Weddings & events",
     title: "Tables that still feel like a field.",
     seoTitle: "Wedding Flowers Da Nang & Da Lat | Ceremony & Tables | Sisters Flowers",
@@ -458,6 +465,7 @@ export const en = {
       "Ceremony, dinner, welcome flowers. We design for {city} light — petals finished by hand, never looking imported.",
   },
   hotels: {
+    heroAlt: "Small bouquet of white and yellow flowers wrapped in kraft paper",
     kicker: "Hotel delivery",
     title: "A bouquet waiting behind the door.",
     seoTitle: "Hotel Flower Delivery Da Nang & Da Lat | Sisters Flowers",
@@ -508,6 +516,7 @@ export const en = {
     checkoutCta: "Go to checkout",
   },
   about: {
+    heroAlt: "Pastel rose bouquet with baby's breath in pink wrapping",
     kicker: "About Sisters",
     title: "From the flower city, with feeling.",
     seoTitle: "About Sisters Flowers | Flower Studio Da Nang & Da Lat",

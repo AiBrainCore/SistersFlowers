@@ -14,6 +14,7 @@ type Copy = {
   body: string;
   cta: string;
   dismiss: string;
+  imageAlt: string;
 };
 
 /** Inline seasonal promo — no overlay, no modal, dismissible. */
@@ -50,7 +51,7 @@ export function ChristmasTreesBanner({
         <Link href={href} className="christmas-trees-banner-media">
           <Image
             src="/catalog/christmas-trees/01.webp"
-            alt=""
+            alt={copy.imageAlt}
             width={280}
             height={340}
             className="christmas-trees-banner-img"

@@ -195,11 +195,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <div className="relative min-h-[380px] sm:min-h-[480px]">
             <Image
               src={studioImage}
-              alt={
-                locale === "vi"
-                  ? "Bó hoa Sisters Flowers gói tay tại Việt Nam"
-                  : "Hand-wrapped Sisters Flowers bouquet from Vietnam"
-              }
+              alt={t.home.studioImageAlt}
               fill
               className="object-cover"
               sizes="(min-width: 1024px) 50vw, 100vw"
@@ -252,11 +248,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <div className="absolute inset-0">
           <Image
             src={personalImage}
-            alt={
-              locale === "vi"
-                ? "Puokštė pagal užsakymą Sisters Flowers"
-                : "Custom Sisters Flowers bouquet"
-            }
+            alt={t.home.personalImageAlt}
             fill
             className="object-cover"
             sizes="100vw"
