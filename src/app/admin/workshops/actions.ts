@@ -415,6 +415,14 @@ export async function saveWorkshopAction(formData: FormData) {
   revalidatePath("/vi/workshops");
   revalidatePath(`/en/workshops/${slug}`);
   revalidatePath(`/vi/workshops/${slug}`);
+  if (status !== "draft" && status !== "hidden") {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { localeUrls, workshopUrls } = await import("@/lib/indexnow/urls");
+    await scheduleIndexNow(
+      [...workshopUrls(slug), ...localeUrls("/workshops")],
+      "workshop.save",
+    );
+  }
   redirect(`/admin/workshops/${workshopId}?saved=1`);
 }
 
@@ -422,6 +430,10 @@ export async function deleteWorkshopAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") || "");
   if (!id) redirect("/admin/workshops");
+  const existingWorkshop = await prisma.workshop.findUnique({
+    where: { id },
+    select: { slug: true },
+  });
   const regs = await prisma.workshopRegistration.count({
     where: { workshopId: id },
   });
@@ -432,6 +444,14 @@ export async function deleteWorkshopAction(formData: FormData) {
     });
   } else {
     await prisma.workshop.delete({ where: { id } });
+  }
+  if (existingWorkshop?.slug) {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { localeUrls, workshopUrls } = await import("@/lib/indexnow/urls");
+    await scheduleIndexNow(
+      [...workshopUrls(existingWorkshop.slug), ...localeUrls("/workshops")],
+      "workshop.delete",
+    );
   }
   revalidatePath("/admin/workshops");
   redirect("/admin/workshops");

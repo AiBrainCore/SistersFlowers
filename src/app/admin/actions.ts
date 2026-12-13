@@ -238,10 +238,12 @@ export async function saveProductAction(formData: FormData) {
   };
 
   let productId = id;
+  let previousSlug: string | null = null;
 
   if (id) {
     const current = await prisma.product.findUnique({ where: { id } });
     if (!current) redirect("/admin/products");
+    previousSlug = current.slug;
     if (slug !== current.slug) {
       const clash = await prisma.product.findUnique({ where: { slug } });
       if (clash) slug = `${slug}-${Date.now().toString(36)}`;
@@ -338,6 +340,15 @@ export async function saveProductAction(formData: FormData) {
   revalidatePath("/en/shop");
   revalidatePath("/vi/shop");
   bumpShopCatalogCache(slug);
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { productUrls, shopListingUrls } = await import("@/lib/indexnow/urls");
+    const urls = [...productUrls(slug), ...shopListingUrls()];
+    if (previousSlug && previousSlug !== slug) {
+      urls.push(...productUrls(previousSlug));
+    }
+    await scheduleIndexNow(urls, id ? "product.update" : "product.create");
+  }
   // Back to the list on the same product so the admin can continue to the next row.
   const focusId = productId || id;
   if (focusId) {
@@ -386,6 +397,14 @@ export async function quickSaveProductCityPricesAction(formData: FormData) {
   revalidatePath("/en/shop");
   revalidatePath("/vi/shop");
   bumpShopCatalogCache(current.slug);
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { productUrls, shopListingUrls } = await import("@/lib/indexnow/urls");
+    await scheduleIndexNow(
+      [...productUrls(current.slug), ...shopListingUrls()],
+      "product.price_or_availability",
+    );
+  }
   // Keep filters and jump back to this product — do not dump the admin at list top.
   bulkRedirect(formData, { saved: "1", focus: id });
 }
@@ -422,7 +441,19 @@ export async function deleteProductAction(formData: FormData) {
   const id = String(formData.get("id") || "");
   const focusAfter = String(formData.get("focusAfter") || "").trim();
   if (id) {
+    const existing = await prisma.product.findUnique({
+      where: { id },
+      select: { slug: true },
+    });
     await prisma.product.delete({ where: { id } });
+    if (existing?.slug) {
+      const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+      const { productUrls, shopListingUrls } = await import("@/lib/indexnow/urls");
+      await scheduleIndexNow(
+        [...productUrls(existing.slug), ...shopListingUrls()],
+        "product.delete",
+      );
+    }
   }
   revalidatePath("/en/shop");
   revalidatePath("/vi/shop");
@@ -513,6 +544,11 @@ export async function saveDeliverySettingsAction(formData: FormData) {
   revalidatePath("/vi/delivery");
   revalidatePath("/en/checkout");
   revalidatePath("/vi/checkout");
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { localeUrls } = await import("@/lib/indexnow/urls");
+    await scheduleIndexNow(localeUrls("/delivery"), "delivery.update");
+  }
   redirect(`/admin/delivery?city=${citySlug}&saved=1`);
 }
 
@@ -1886,6 +1922,14 @@ export async function saveJournalPostAction(formData: FormData) {
   revalidatePath("/en/journal");
   revalidatePath("/vi/journal");
   revalidatePath("/sitemap.xml");
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { journalUrls, localeUrls } = await import("@/lib/indexnow/urls");
+    await scheduleIndexNow(
+      [...journalUrls(slug), ...localeUrls("/journal")],
+      published ? "journal.publish" : "journal.update",
+    );
+  }
   redirect("/admin/journal");
 }
 
@@ -1893,7 +1937,19 @@ export async function deleteJournalPostAction(formData: FormData) {
   await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   if (id) {
+    const existing = await prisma.journalPost.findUnique({
+      where: { id },
+      select: { slug: true },
+    });
     await prisma.journalPost.delete({ where: { id } });
+    if (existing?.slug) {
+      const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+      const { journalUrls, localeUrls } = await import("@/lib/indexnow/urls");
+      await scheduleIndexNow(
+        [...journalUrls(existing.slug), ...localeUrls("/journal")],
+        "journal.delete",
+      );
+    }
   }
   revalidatePath("/en/journal");
   revalidatePath("/vi/journal");
@@ -1960,6 +2016,11 @@ export async function saveBuilderSettingsAction(formData: FormData) {
     addons: parseBuilderSection(formData, "addons"),
   });
   revalidateCustomBuilderPaths();
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { localeUrls } = await import("@/lib/indexnow/urls");
+    await scheduleIndexNow(localeUrls("/custom"), "builder.update");
+  }
   redirect("/admin/builder?saved=1");
 }
 
@@ -1969,5 +2030,10 @@ export async function resetBuilderSettingsAction() {
   const { saveBuilderCatalog } = await import("@/lib/builder-settings");
   await saveBuilderCatalog(structuredClone(DEFAULT_BUILDER_CATALOG));
   revalidateCustomBuilderPaths();
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { localeUrls } = await import("@/lib/indexnow/urls");
+    await scheduleIndexNow(localeUrls("/custom"), "builder.reset");
+  }
   redirect("/admin/builder?saved=1");
 }
