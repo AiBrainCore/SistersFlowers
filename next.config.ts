@@ -45,6 +45,17 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "20mb",
     },
   },
+  async headers() {
+    return [
+      {
+        source: "/c4ba2b85967e444a8f233eb3b3e2057b.txt",
+        headers: [
+          { key: "Content-Type", value: "text/plain; charset=utf-8" },
+          { key: "Cache-Control", value: "public, max-age=3600" },
+        ],
+      },
+    ];
+  },
   // Keep Prisma schema + SQLite assets available in the Node server bundle (Hostinger).
   outputFileTracingIncludes: {
     "/**": ["./prisma/**/*"],

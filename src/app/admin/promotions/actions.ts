@@ -106,6 +106,13 @@ export async function savePromotionAction(formData: FormData) {
   for (const loc of ["vi", "en", "ru", "ko", "zh"]) {
     revalidatePath(`/${loc}/shop`);
   }
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { productUrls, shopListingUrls } = await import("@/lib/indexnow/urls");
+    const urls = [...shopListingUrls()];
+    for (const slug of productSlugs) urls.push(...productUrls(slug));
+    await scheduleIndexNow(urls, "promotion.save");
+  }
   redirect("/admin/promotions?saved=1");
 }
 
@@ -119,6 +126,11 @@ export async function deletePromotionAction(formData: FormData) {
   revalidatePath("/admin/promotions");
   for (const loc of ["vi", "en", "ru", "ko", "zh"]) {
     revalidatePath(`/${loc}/shop`);
+  }
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { shopListingUrls } = await import("@/lib/indexnow/urls");
+    await scheduleIndexNow(shopListingUrls(), "promotion.delete");
   }
   redirect("/admin/promotions?saved=1");
 }

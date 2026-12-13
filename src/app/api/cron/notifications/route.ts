@@ -21,7 +21,9 @@ export async function POST(req: Request) {
   }
 
   const result = await processNotificationOutbox(25);
-  return NextResponse.json({ ok: true, ...result });
+  const { processIndexNowQueue } = await import("@/lib/indexnow/queue");
+  const indexNow = await processIndexNowQueue(10);
+  return NextResponse.json({ ok: true, ...result, indexNow });
 }
 
 export async function GET(req: Request) {

@@ -70,6 +70,7 @@ export async function AdminShell({
           delivery: t.nav.delivery,
           payments: t.nav.payments,
           shopping: t.nav.shopping,
+          seo: t.nav.seo,
           reports: t.nav.reports,
           builder: t.nav.builder,
           cards: t.nav.cards,
