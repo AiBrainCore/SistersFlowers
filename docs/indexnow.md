@@ -15,6 +15,10 @@ HTTP 200 or 202 means the submission was accepted. It does not mean the URL was 
 
 Content saves enqueue URLs after the database write succeeds. Enqueue errors are logged and do not fail the save. The IndexNow HTTP call is not part of checkout, payment, or order placement.
 
+Enqueue only stores the row. `/api/cron/notifications` and the owner process button claim rows with a lease. A second worker cannot claim the same row until the lease expires. Identical pending or held URL sets are coalesced. A later change after success creates a new history row.
+
+Build runs `prisma migrate deploy` before the new app starts. Cron uses the new queue only after that deploy finishes.
+
 ## Configuration
 
 | Variable | Default | Meaning |

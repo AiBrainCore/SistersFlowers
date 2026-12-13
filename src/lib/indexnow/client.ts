@@ -18,10 +18,19 @@ export type IndexNowAttempt = {
   urls: string[];
 };
 
+export type IndexNowBatchResult = {
+  urls: string[];
+  ok: boolean;
+  retryable: boolean;
+  status: number | null;
+  error?: string;
+};
+
 export type IndexNowSubmitResult = {
   submitted: boolean;
   skipped?: string;
   attempts: IndexNowAttempt[];
+  batches: IndexNowBatchResult[];
 };
 
 type FetchLike = (
@@ -55,21 +64,34 @@ export async function submitIndexNowUrls(
 ): Promise<IndexNowSubmitResult> {
   const normalized = normalizeIndexNowUrls(urls);
   if (!normalized.length) {
-    return { submitted: false, skipped: "no_valid_urls", attempts: [] };
+    return { submitted: false, skipped: "no_valid_urls", attempts: [], batches: [] };
   }
   if (!options?.force && !indexNowEnabled()) {
-    return { submitted: false, skipped: "disabled", attempts: [] };
+    return { submitted: false, skipped: "disabled", attempts: [], batches: [] };
   }
   if (!options?.force && !indexNowCanSend()) {
-    return { submitted: false, skipped: "non_production", attempts: [] };
+    return {
+      submitted: false,
+      skipped: "non_production",
+      attempts: [],
+      batches: [],
+    };
   }
 
   const fetchImpl = options?.fetchImpl || fetch;
   const sleepImpl = options?.sleepImpl || sleep;
   const attempts: IndexNowAttempt[] = [];
+  const batches: IndexNowBatchResult[] = [];
 
   for (const batch of chunkUrls(normalized)) {
     let done = false;
+    let batchResult: IndexNowBatchResult = {
+      urls: batch,
+      ok: false,
+      retryable: true,
+      status: null,
+      error: "not_attempted",
+    };
     for (let attempt = 0; attempt < INDEXNOW_MAX_ATTEMPTS; attempt += 1) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), INDEXNOW_TIMEOUT_MS);
@@ -93,6 +115,13 @@ export async function submitIndexNowUrls(
           urls: batch,
           error: verdict.ok ? undefined : `http_${response.status}`,
         });
+        batchResult = {
+          urls: batch,
+          ok: verdict.ok,
+          retryable: verdict.retryable,
+          status: response.status,
+          error: verdict.ok ? undefined : `http_${response.status}`,
+        };
         if (verdict.ok || !verdict.retryable) {
           done = true;
           break;
@@ -107,6 +136,13 @@ export async function submitIndexNowUrls(
           urls: batch,
           error: message,
         });
+        batchResult = {
+          urls: batch,
+          ok: false,
+          retryable: true,
+          status: null,
+          error: message,
+        };
       } finally {
         clearTimeout(timer);
       }
@@ -114,13 +150,15 @@ export async function submitIndexNowUrls(
         await sleepImpl(backoffMs(attempt));
       }
     }
-    if (!done) {
-      // Exhausted retries for this batch; continue remaining batches.
+    if (!done && batchResult.ok) {
+      batchResult = { ...batchResult, ok: false, retryable: true };
     }
+    batches.push(batchResult);
   }
 
   return {
-    submitted: attempts.some((item) => item.ok),
+    submitted: batches.some((item) => item.ok),
     attempts,
+    batches,
   };
 }

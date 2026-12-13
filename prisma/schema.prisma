@@ -687,21 +687,28 @@ model NotificationOutbox {
 
 /// Durable IndexNow URL submissions. HTTP 200/202 means accepted, not indexed.
 model IndexNowSubmission {
-  id            String    @id @default(cuid())
-  dedupeKey     String    @unique
-  reason        String    @default("")
-  urlsJson      String
-  /// pending | held | retry | success | failed
-  status        String    @default("pending")
-  attempts      Int       @default(0)
-  lastStatus    Int?
-  lastError     String?
-  nextAttemptAt DateTime?
-  sentAt        DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id               String    @id @default(cuid())
+  /// Content hash of the URL set. Not globally unique, so later changes keep history.
+  dedupeKey        String
+  reason           String    @default("")
+  urlsJson         String
+  /// pending | held | processing | retry | success | partial | failed
+  status           String    @default("pending")
+  attempts         Int       @default(0)
+  lastStatus       Int?
+  lastError        String?
+  nextAttemptAt    DateTime?
+  sentAt           DateTime?
+  claimToken       String?
+  claimedAt        DateTime?
+  leaseUntil       DateTime?
+  batchResultsJson String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   @@index([status, createdAt])
+  @@index([dedupeKey, status])
+  @@index([status, leaseUntil])
 }
 
 /// City-level assortment only (ONE PRICE — sell from Product network columns).

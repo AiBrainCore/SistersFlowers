@@ -1,4 +1,5 @@
 import { AdminShell } from "@/app/admin/_shell";
+import { requireStaff } from "@/lib/admin-auth";
 import {
   processIndexNowAction,
   retryIndexNowAction,
@@ -16,6 +17,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function AdminSeoPage() {
+  await requireStaff({ minRole: "owner", pathname: "/admin/seo" });
   const { t } = await getAdminT();
   const rows = await prisma.indexNowSubmission.findMany({
     orderBy: { createdAt: "desc" },
@@ -23,7 +25,7 @@ export default async function AdminSeoPage() {
   });
 
   return (
-    <AdminShell title={t.seo.title} section="shopping">
+    <AdminShell title={t.seo.title} section="shopping" minRole="owner">
       <div className="admin-card" style={{ display: "grid", gap: 10 }}>
         <p>
           {t.seo.enabled}: {indexNowEnabled() ? t.seo.yes : t.seo.no}

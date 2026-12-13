@@ -222,10 +222,14 @@ export async function saveWorkshopAction(formData: FormData) {
   };
 
   let workshopId = id;
+  let previousWorkshopSlug: string | null = null;
+  let previousWorkshopStatus: string | null = null;
 
   if (id) {
     const current = await prisma.workshop.findUnique({ where: { id } });
     if (!current) redirect("/admin/workshops");
+    previousWorkshopSlug = current.slug;
+    previousWorkshopStatus = current.status;
 
     if (slug !== current.slug) {
       const clash = await prisma.workshop.findUnique({ where: { slug } });
@@ -415,11 +419,17 @@ export async function saveWorkshopAction(formData: FormData) {
   revalidatePath("/vi/workshops");
   revalidatePath(`/en/workshops/${slug}`);
   revalidatePath(`/vi/workshops/${slug}`);
-  if (status !== "draft" && status !== "hidden") {
+  {
     const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
-    const { localeUrls, workshopUrls } = await import("@/lib/indexnow/urls");
+    const { workshopChangeUrls } = await import("@/lib/indexnow/events");
     await scheduleIndexNow(
-      [...workshopUrls(slug), ...localeUrls("/workshops")],
+      workshopChangeUrls({
+        kind: "save",
+        slug,
+        previousSlug: previousWorkshopSlug,
+        status,
+        previousStatus: previousWorkshopStatus,
+      }),
       "workshop.save",
     );
   }
@@ -432,7 +442,7 @@ export async function deleteWorkshopAction(formData: FormData) {
   if (!id) redirect("/admin/workshops");
   const existingWorkshop = await prisma.workshop.findUnique({
     where: { id },
-    select: { slug: true },
+    select: { slug: true, status: true },
   });
   const regs = await prisma.workshopRegistration.count({
     where: { workshopId: id },
@@ -447,9 +457,14 @@ export async function deleteWorkshopAction(formData: FormData) {
   }
   if (existingWorkshop?.slug) {
     const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
-    const { localeUrls, workshopUrls } = await import("@/lib/indexnow/urls");
+    const { workshopChangeUrls } = await import("@/lib/indexnow/events");
     await scheduleIndexNow(
-      [...workshopUrls(existingWorkshop.slug), ...localeUrls("/workshops")],
+      workshopChangeUrls({
+        kind: "delete",
+        slug: existingWorkshop.slug,
+        status: existingWorkshop.status,
+        previousStatus: existingWorkshop.status,
+      }),
       "workshop.delete",
     );
   }
