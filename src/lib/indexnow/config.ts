@@ -14,9 +14,15 @@ export function indexNowKeyLocation() {
   return `https://${INDEXNOW_HOST}/${indexNowKey()}.txt`;
 }
 
-/** Off until production activation is approved via INDEXNOW_ENABLED=1. */
+/**
+ * Production sending is on after owner approval.
+ * Set INDEXNOW_ENABLED=0 to turn it off. Outside production it stays off
+ * unless INDEXNOW_ENABLED=1.
+ */
 export function indexNowEnabled() {
-  return process.env.INDEXNOW_ENABLED === "1";
+  if (process.env.INDEXNOW_ENABLED === "0") return false;
+  if (process.env.INDEXNOW_ENABLED === "1") return true;
+  return process.env.NODE_ENV === "production";
 }
 
 export function indexNowCanSend() {

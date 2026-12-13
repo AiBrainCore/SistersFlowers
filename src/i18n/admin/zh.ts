@@ -677,7 +677,7 @@ export const zh = {
     yes: "是",
     no: "否",
     activationNote:
-      "在生产环境获批并设置 INDEXNOW_ENABLED=1 之前，自动发送保持关闭。200 或 202 表示已接收，并不代表已编入索引。",
+      "除非设置 INDEXNOW_ENABLED=0，否则生产环境发送保持开启。200 或 202 表示已接收，并不代表已编入索引。",
     manualUrls: "公开 URL，每行一个",
     submit: "提交 URL",
     group: "URL 组",

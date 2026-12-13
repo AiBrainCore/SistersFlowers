@@ -23,11 +23,11 @@ Build runs `prisma migrate deploy` before the new app starts. Cron uses the new 
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `INDEXNOW_ENABLED` | unset / off | Set to `1` only after production activation approval |
+| `INDEXNOW_ENABLED` | production on after approval | Set to `0` to disable. Set to `1` to force on outside production. |
 | `INDEXNOW_KEY` | public key above | Optional override |
 | `INDEXNOW_ALLOW_NON_PRODUCTION` | unset | Set to `1` only for a controlled non-production send |
 
-Automatic sending stays off until `INDEXNOW_ENABLED=1`.
+Production sending is on unless `INDEXNOW_ENABLED=0`. Outside production it stays off unless `INDEXNOW_ENABLED=1`.
 
 ## Safety
 
@@ -45,8 +45,8 @@ Do not submit the full sitemap on first activation. Bing has already read the si
 
 1. Deploy the code and additive migration.
 2. Confirm the key URL returns HTTP 200, `text/plain`, and the key text.
-3. Set `INDEXNOW_ENABLED=1` on the VPS and restart the app.
-4. Submit a small set of recently changed public URLs from `/admin/seo`.
+3. Deploy the activation change. Production sending turns on unless `INDEXNOW_ENABLED=0`.
+4. Submit a small set of public URLs. Do not submit the full sitemap on first activation.
 5. Check submission status in admin. Later, check Bing Webmaster Tools IndexNow reports when they appear.
 6. Leave automatic notifications on for later public content changes.
 

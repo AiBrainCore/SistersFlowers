@@ -652,7 +652,7 @@ export const ko = {
     yes: "예",
     no: "아니요",
     activationNote:
-      "프로덕션 승인 후 INDEXNOW_ENABLED=1을 설정하기 전까지 자동 전송은 꺼져 있습니다. 200 또는 202는 접수됐다는 뜻이며 색인 완료가 아닙니다.",
+      "INDEXNOW_ENABLED=0이 아니면 프로덕션 전송이 켜져 있습니다. 200 또는 202는 접수됐다는 뜻이며 색인 완료가 아닙니다.",
     manualUrls: "공개 URL, 한 줄에 하나",
     submit: "URL 제출",
     group: "URL 그룹",

@@ -165,7 +165,7 @@ describe("IndexNow content events", () => {
 describe("IndexNow client", () => {
   it("does not call the network when the feature flag is off", async () => {
     const previous = process.env.INDEXNOW_ENABLED;
-    delete process.env.INDEXNOW_ENABLED;
+    process.env.INDEXNOW_ENABLED = "0";
     let called = 0;
     const result = await submitIndexNowUrls(
       ["https://sistersflowers.vn/en/shop/rose-bouquet"],

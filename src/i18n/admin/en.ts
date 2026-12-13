@@ -682,7 +682,7 @@ export const en = {
     yes: "Yes",
     no: "No",
     activationNote:
-      "Automatic sending stays off until INDEXNOW_ENABLED=1 is set after production approval. A 200 or 202 response means accepted, not indexed.",
+      "Production sending is on unless INDEXNOW_ENABLED=0. A 200 or 202 response means accepted, not indexed.",
     manualUrls: "Public URLs, one per line",
     submit: "Submit URLs",
     group: "URL group",

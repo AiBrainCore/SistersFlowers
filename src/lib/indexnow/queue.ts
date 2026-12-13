@@ -45,6 +45,18 @@ export async function scheduleIndexNow(urls: string[], reason: string) {
     } catch (error) {
       if (!isUniqueConflict(error)) throw error;
     }
+    if (indexNowEnabled()) {
+      try {
+        const { after } = await import("next/server");
+        after(() => {
+          void processIndexNowQueue(5).catch((error) => {
+            console.error("[indexnow] process failed", error);
+          });
+        });
+      } catch {
+        // Cron or the owner drain still claims the row when there is no request.
+      }
+    }
   } catch (error) {
     console.error("[indexnow] enqueue failed", error);
   }

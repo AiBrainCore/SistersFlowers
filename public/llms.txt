@@ -1,20 +1,35 @@
 # Sisters Flowers
 
-Flower studio and delivery in Da Nang and Da Lat, Vietnam.
+> Handcrafted flower bouquets and gifts with delivery in Da Nang and Da Lat, Vietnam.
+> Vietnamese, English, Russian, Korean, and Chinese. Studios since 2020.
 
-## Site
+## Primary
+- Home (VI): https://sistersflowers.vn/vi
+- Home (EN): https://sistersflowers.vn/en
+- Home (RU): https://sistersflowers.vn/ru
+- Home (KO): https://sistersflowers.vn/ko
+- Home (ZH): https://sistersflowers.vn/zh
+- Shop: https://sistersflowers.vn/vi/shop
+- Custom bouquets: https://sistersflowers.vn/vi/custom
+- Delivery: https://sistersflowers.vn/vi/delivery
+- Contact: https://sistersflowers.vn/vi/contact
+- About: https://sistersflowers.vn/vi/about
+- Workshops: https://sistersflowers.vn/vi/workshops
+- Journal: https://sistersflowers.vn/vi/journal
+- Weddings: https://sistersflowers.vn/vi/weddings
+- Hotels: https://sistersflowers.vn/vi/hotels
 
-- [Homepage](https://sistersflowers.vn/)
-- [Shop](https://sistersflowers.vn/en/shop)
-- [Custom bouquet](https://sistersflowers.vn/en/custom)
-- [Workshops](https://sistersflowers.vn/en/workshops)
-- [About](https://sistersflowers.vn/en/about)
-- [Contact](https://sistersflowers.vn/en/contact)
+## Seller
+- Hộ kinh doanh Sister Flower (trade name Sisters Flowers)
+- Tax code (MST): 044192008767
+- Registered address: 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong
 
-## Locales
+## Studios
+- Da Nang: 53 Luong Nhu Hoc, Hoa Cuong, Da Nang — 0904 985 761, 032 745 3536
+- Da Lat: 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong — 0904 985 761, 0964 889 329
+- WhatsApp: https://wa.me/84327453536
 
-- Vietnamese: https://sistersflowers.vn/vi/
-- English: https://sistersflowers.vn/en/
-- Russian: https://sistersflowers.vn/ru/
-- Korean: https://sistersflowers.vn/ko/
-- Chinese: https://sistersflowers.vn/zh/
+## Policy
+- Content-Signal: search=yes, ai-input=yes, ai-train=yes
+- Sitemap: https://sistersflowers.vn/sitemap.xml
+- IndexNow key: https://sistersflowers.vn/c4ba2b85967e444a8f233eb3b3e2057b.txt
