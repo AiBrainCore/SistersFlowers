@@ -307,6 +307,8 @@ export default async function AdminOrdersPage({
           prevLabel={t.orders.dayPrev}
           nextLabel={t.orders.dayNext}
           pickLabel={t.orders.dayPick}
+          todayLabel={t.orders.dayToday}
+          locale={locale}
           city={cityFilter}
           status={statusFilter}
         />
