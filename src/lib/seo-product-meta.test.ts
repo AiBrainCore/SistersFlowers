@@ -4,6 +4,8 @@ import {
   buildProductMetaDescription,
   freshFlowerReturnPolicyJsonLd,
   homepageProductListJsonLd,
+  localeAlternates,
+  organizationJsonLd,
   productBrandJsonLd,
   productJsonLd,
   productOfferJsonLd,
@@ -189,5 +191,43 @@ describe("fresh flower return policy", () => {
       offer.hasMerchantReturnPolicy.merchantReturnLink,
       /\/zh\/return-policy$/,
     );
+  });
+});
+
+describe("locale hreflang URLs", () => {
+  it("keeps homepage alternates on the canonical URL without a trailing slash", () => {
+    const languages = localeAlternates("").languages;
+    assert.equal(languages.vi, "https://sistersflowers.vn/vi");
+    assert.equal(languages.en, "https://sistersflowers.vn/en");
+    assert.equal(languages["x-default"], "https://sistersflowers.vn/vi");
+    assert.equal(languages.vi.endsWith("/"), false);
+  });
+
+  it("keeps inner page alternates unchanged", () => {
+    const languages = localeAlternates("/shop").languages;
+    assert.equal(languages.vi, "https://sistersflowers.vn/vi/shop");
+  });
+});
+
+describe("organization contact", () => {
+  it("publishes the Da Lat number ending in 329 and serves both cities", () => {
+    const data = organizationJsonLd("vi");
+    const org = data["@graph"][0] as {
+      areaServed: Array<{ name: string }>;
+      contactPoint: Array<{ telephone: string }>;
+    };
+    assert.equal(org.contactPoint[0]?.telephone, "+84-964-889-329");
+    assert.deepEqual(
+      org.areaServed.map((city) => city.name),
+      ["Da Lat", "Da Nang"],
+    );
+    const dalat = data["@graph"].find(
+      (node) => (node as { "@id"?: string })["@id"]?.endsWith("#dalat"),
+    ) as { telephone: string[] };
+    assert.equal(dalat.telephone[0], "+84-964-889-329");
+    const danang = data["@graph"].find(
+      (node) => (node as { "@id"?: string })["@id"]?.endsWith("#danang"),
+    ) as { name: string };
+    assert.equal(danang.name, "Sisters Flowers Da Nang");
   });
 });
