@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { submitIndexNowUrls } from "@/lib/indexnow/client";
 import {
+  journalChangeUrls,
+  productChangeUrls,
+  workshopChangeUrls,
+} from "@/lib/indexnow/events";
+import { canAccessPath } from "@/lib/staff-roles";
+import {
   chunkUrls,
   journalUrls,
   localeUrls,
@@ -46,6 +52,113 @@ describe("IndexNow URLs", () => {
 
   it("splits batches", () => {
     assert.equal(chunkUrls(["a", "b", "c"], 2).length, 2);
+  });
+
+  it("rejects non-indexable public routes and unknown paths", () => {
+    const urls = normalizeIndexNowUrls([
+      "https://sistersflowers.vn/en/assistant",
+      "https://sistersflowers.vn/en/classic",
+      "https://sistersflowers.vn/en/hero-preview",
+      "https://sistersflowers.vn/en/not-a-page",
+      "https://sistersflowers.vn/en/shop/rose/extra",
+    ]);
+    assert.deepEqual(urls, []);
+  });
+});
+
+describe("IndexNow content events", () => {
+  it("notifies published product create, update, delete, and slug change", () => {
+    const created = productChangeUrls({
+      kind: "create",
+      slug: "rose",
+      published: true,
+    });
+    assert.ok(created.some((url) => url.endsWith("/en/shop/rose")));
+    const updated = productChangeUrls({
+      kind: "update",
+      slug: "rose-new",
+      previousSlug: "rose",
+      published: true,
+      previouslyPublished: true,
+    });
+    assert.ok(updated.some((url) => url.endsWith("/vi/shop/rose")));
+    assert.ok(updated.some((url) => url.endsWith("/vi/shop/rose-new")));
+    const removed = productChangeUrls({
+      kind: "delete",
+      slug: "rose",
+      published: true,
+      previouslyPublished: true,
+    });
+    assert.ok(removed.some((url) => url.endsWith("/ko/shop/rose")));
+  });
+
+  it("limits price changes to the product and shop listings", () => {
+    const urls = productChangeUrls({
+      kind: "price",
+      slug: "rose",
+      published: true,
+      previouslyPublished: true,
+    });
+    assert.ok(urls.every((url) => url.includes("/shop")));
+    assert.ok(urls.some((url) => url.endsWith("/en/shop/rose")));
+    assert.equal(
+      productChangeUrls({
+        kind: "price",
+        slug: "hidden",
+        published: false,
+      }).length,
+      0,
+    );
+  });
+
+  it("skips unpublished drafts and notifies published removals", () => {
+    assert.equal(
+      productChangeUrls({
+        kind: "create",
+        slug: "draft",
+        published: false,
+      }).length,
+      0,
+    );
+    assert.equal(
+      journalChangeUrls({
+        kind: "save",
+        slug: "draft-note",
+        published: false,
+      }).length,
+      0,
+    );
+    const unpublished = journalChangeUrls({
+      kind: "save",
+      slug: "story",
+      previousSlug: "story",
+      published: false,
+      previouslyPublished: true,
+    });
+    assert.ok(unpublished.some((url) => url.endsWith("/en/journal/story")));
+    assert.equal(
+      workshopChangeUrls({
+        kind: "save",
+        slug: "draft-class",
+        status: "draft",
+      }).length,
+      0,
+    );
+    const hidden = workshopChangeUrls({
+      kind: "save",
+      slug: "class",
+      previousSlug: "class",
+      status: "hidden",
+      previousStatus: "open",
+    });
+    assert.ok(hidden.some((url) => url.endsWith("/en/workshops/class")));
+  });
+
+  it("allows IndexNow admin only for owners", () => {
+    assert.equal(canAccessPath("owner", "/admin/seo"), true);
+    assert.equal(canAccessPath("manager", "/admin/seo"), false);
+    assert.equal(canAccessPath("florist", "/admin/seo"), false);
+    assert.equal(canAccessPath("viewer", "/admin/seo"), false);
   });
 });
 
@@ -143,11 +256,34 @@ describe("IndexNow client", () => {
     assert.equal(result.attempts[0]?.error, "timeout");
   });
 
+  it("keeps a successful batch when another batch fails", async () => {
+    process.env.INDEXNOW_ENABLED = "1";
+    process.env.INDEXNOW_ALLOW_NON_PRODUCTION = "1";
+    const urls = Array.from(
+      { length: 101 },
+      (_, index) => `https://sistersflowers.vn/en/shop/item-${index}`,
+    );
+    const result = await submitIndexNowUrls(urls, {
+      fetchImpl: async (_url, init) => {
+        const body = JSON.parse(String(init.body)) as { urlList: string[] };
+        return body.urlList.length === 100
+          ? { status: 200, ok: true }
+          : { status: 403, ok: false };
+      },
+      sleepImpl: async () => undefined,
+    });
+    assert.equal(result.batches.length, 2);
+    assert.equal(result.batches[0]?.ok, true);
+    assert.equal(result.batches[1]?.ok, false);
+    assert.equal(result.batches[1]?.retryable, false);
+  });
+
   it("blocks non-production sends unless explicitly allowed", async () => {
     process.env.INDEXNOW_ENABLED = "1";
     delete process.env.INDEXNOW_ALLOW_NON_PRODUCTION;
-    const previous = process.env.NODE_ENV;
-    process.env.NODE_ENV = "development";
+    const env = process.env as { NODE_ENV?: string };
+    const previous = env.NODE_ENV;
+    env.NODE_ENV = "development";
     let called = 0;
     const result = await submitIndexNowUrls(
       ["https://sistersflowers.vn/en"],
@@ -160,6 +296,6 @@ describe("IndexNow client", () => {
     );
     assert.equal(result.skipped, "non_production");
     assert.equal(called, 0);
-    process.env.NODE_ENV = previous;
+    env.NODE_ENV = previous;
   });
 });

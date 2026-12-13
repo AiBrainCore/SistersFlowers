@@ -2,6 +2,23 @@ import { locales } from "@/i18n/config";
 import { seoPublicUrl } from "@/lib/seo";
 import { INDEXNOW_HOST } from "@/lib/indexnow/config";
 
+const STATIC_PUBLIC_PATHS = new Set([
+  "",
+  "/shop",
+  "/custom",
+  "/weddings",
+  "/hotels",
+  "/delivery",
+  "/about",
+  "/journal",
+  "/workshops",
+  "/contact",
+  "/terms",
+  "/privacy",
+  "/payment-policy",
+  "/return-policy",
+]);
+
 const BLOCKED_PREFIXES = [
   "/admin",
   "/api",
@@ -97,7 +114,16 @@ function normalizeOne(raw: string): string | null {
   );
   if (!locale) return null;
 
+  const rest = path.slice(locale.length + 1);
+  const allowed =
+    STATIC_PUBLIC_PATHS.has(rest) ||
+    /^\/shop\/[^/]+$/.test(rest) ||
+    /^\/journal\/[^/]+$/.test(rest) ||
+    /^\/workshops\/[^/]+$/.test(rest);
+  if (!allowed) return null;
+
   // Drop query and hash so filtered catalog URLs are not submitted.
+  // /shop?type= hubs canonicalize to the locale shop path after query removal.
   return `https://${INDEXNOW_HOST}${path}`;
 }
 

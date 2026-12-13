@@ -7,6 +7,7 @@ import {
   retryFailedIndexNow,
   scheduleIndexNow,
 } from "@/lib/indexnow/queue";
+import { filterManualIndexNowUrls } from "@/lib/indexnow/manual";
 import { localeUrls, normalizeIndexNowUrls } from "@/lib/indexnow/urls";
 
 export async function submitIndexNowManualAction(formData: FormData) {
@@ -16,7 +17,7 @@ export async function submitIndexNowManualAction(formData: FormData) {
     .split(/[\s,]+/)
     .map((item) => item.trim())
     .filter(Boolean);
-  await scheduleIndexNow(urls, "manual");
+  await scheduleIndexNow(await filterManualIndexNowUrls(urls), "manual");
   revalidatePath("/admin/seo");
 }
 
