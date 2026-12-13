@@ -150,7 +150,12 @@ export const vi = {
       body: "Thông thật, đã gồm đồ trang trí — Small từ 900.000₫.",
       cta: "Mua cây thông Noel",
       dismiss: "Đóng",
+      imageAlt:
+        "Cây thông Noel trang trí cam sấy, quế và đồ treo màu đỏ",
     },
+    studioImageAlt:
+      "Bó hoa hồng đào, loa kèn trắng và lá xanh gói giấy kraft",
+    personalImageAlt: "Bó hoa tím lớn với hồng và hoa rum",
     personalKicker: "Tạo bó hoa",
     personalTitle: "Tạo bó hoa theo ý.",
     personalBody:
@@ -448,6 +453,7 @@ export const vi = {
     },
   },
   weddings: {
+    heroAlt: "Bó hồng san hô lớn gói giấy xanh nhạt với ruy băng vàng",
     kicker: "Cưới hỏi & sự kiện",
     title: "Những bàn tiệc vẫn như một thửa ruộng hoa.",
     seoTitle: "Hoa cưới Đà Nẵng & Đà Lạt | Lễ & bàn tiệc | Sisters Flowers",
@@ -457,6 +463,7 @@ export const vi = {
       "Lễ, tiệc, hoa chào. Chúng tôi làm cho ánh sáng {city} — cánh hoa hoàn thiện bằng tay, không trông như hàng nhập.",
   },
   hotels: {
+    heroAlt: "Bó hoa trắng và vàng nhỏ gói giấy kraft",
     kicker: "Giao hoa khách sạn",
     title: "Một bó hoa đợi sau cánh cửa.",
     seoTitle: "Giao hoa khách sạn Đà Nẵng & Đà Lạt | Sisters Flowers",
@@ -507,6 +514,7 @@ export const vi = {
     checkoutCta: "Tới đặt hàng",
   },
   about: {
+    heroAlt: "Bó hồng pastel và hoa baby trong giấy gói hồng",
     kicker: "Về Sisters",
     title: "Từ thành phố ngàn hoa, bằng cảm xúc.",
     seoTitle: "Về Sisters Flowers | Studio hoa Đà Nẵng & Đà Lạt",

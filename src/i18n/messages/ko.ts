@@ -148,7 +148,10 @@ export const ko = {
       body: "진짜 소나무, 장식 포함 — Small 900.000₫부터.",
       cta: "트리 보러 가기",
       dismiss: "닫기",
+      imageAlt: "말린 오렌지, 시나몬, 빨간 장식으로 꾸민 크리스마스 트리",
     },
+    studioImageAlt: "크라프트지에 싼 피치 장미, 흰 백합과 그린 꽃다발",
+    personalImageAlt: "장미와 칼라가 있는 큰 라벤더 꽃다발",
     personalKicker: "꽃다발 빌더",
     personalTitle: "나만의 꽃다발을 구성하세요.",
     personalBody:
@@ -447,6 +450,7 @@ export const ko = {
     },
   },
   weddings: {
+    heroAlt: "하늘색 포장과 금색 리본의 큰 코랄 장미 꽃다발",
     kicker: "웨딩 & 이벤트",
     title: "들판처럼 느껴지는 테이블.",
     seoTitle: "다낭·달랏 웨딩 플라워 | 세리머니 & 테이블 | Sisters Flowers",
@@ -456,6 +460,7 @@ export const ko = {
       "세레모니, 디너, 웰컴 플라워. {city}의 빛에 맞춰 디자인합니다 — 손으로 마감한 꽃잎, 수입품처럼 보이지 않게.",
   },
   hotels: {
+    heroAlt: "크라프트지에 싼 흰색과 노란색 작은 꽃다발",
     kicker: "호텔 배송",
     title: "문 뒤에서 기다리는 꽃다발.",
     seoTitle: "다낭·달랏 호텔 꽃 배송 | Sisters Flowers",
@@ -506,6 +511,7 @@ export const ko = {
     checkoutCta: "결제로 이동",
   },
   about: {
+    heroAlt: "분홍 포장의 파스텔 장미와 안개꽃 꽃다발",
     kicker: "Sisters 소개",
     title: "꽃의 도시에서, 마음으로.",
     seoTitle: "Sisters Flowers 소개 | 다낭·달랏 꽃 스튜디오",

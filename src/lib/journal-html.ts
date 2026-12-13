@@ -32,6 +32,21 @@ const ALLOWED_ATTR = [
   "loading",
 ];
 
+/**
+ * Give CMS <img> tags an alt when the attribute is absent.
+ * Existing alt values, including decorative alt="", are left unchanged.
+ */
+export function ensureImageAlt(html: string, fallback: string): string {
+  const safe = fallback.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  return html.replace(/<img\b([^>]*?)\/?>/gi, (tag, attrs: string) => {
+    if (/\balt\s*=/i.test(attrs)) return tag;
+    const selfClose = tag.endsWith("/>");
+    return selfClose
+      ? `<img alt="${safe}"${attrs}/>`
+      : `<img alt="${safe}"${attrs}>`;
+  });
+}
+
 /** Sanitize TipTap / pasted HTML before save or public render. */
 export function sanitizeJournalHtml(html: string): string {
   if (!html?.trim()) return "";

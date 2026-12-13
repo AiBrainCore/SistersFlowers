@@ -146,7 +146,10 @@ export const zh = {
       body: "真松树，含装饰 — Small 起 900.000₫。",
       cta: "选购圣诞树",
       dismiss: "关闭",
+      imageAlt: "点缀干橙片、肉桂和红色饰品的圣诞松树",
     },
+    studioImageAlt: "牛皮纸包装的蜜桃玫瑰、白百合与绿叶花束",
+    personalImageAlt: "含玫瑰与马蹄莲的大型薰衣草紫花束",
     personalKicker: "花束定制器",
     personalTitle: "组合您的花束。",
     personalBody:
@@ -440,6 +443,7 @@ export const zh = {
     },
   },
   weddings: {
+    heroAlt: "浅蓝包装、金色丝带的大型珊瑚色玫瑰花束",
     kicker: "婚礼与活动",
     title: "如田野般自然的桌花。",
     seoTitle: "岘港与大叻婚礼花艺 | 仪式与桌花 | Sisters Flowers",
@@ -449,6 +453,7 @@ export const zh = {
       "仪式、晚宴、迎宾花艺。我们按 {city} 的光线设计——花瓣亲手完成，绝不像进口货。",
   },
   hotels: {
+    heroAlt: "牛皮纸包装的白色与黄色小花束",
     kicker: "酒店配送",
     title: "一束花，等在门后。",
     seoTitle: "岘港与大叻酒店送花 | Sisters Flowers",
@@ -498,6 +503,7 @@ export const zh = {
     checkoutCta: "前往结账",
   },
   about: {
+    heroAlt: "粉色包装的粉彩玫瑰与满天星花束",
     kicker: "关于 Sisters",
     title: "来自花城，带着心意。",
     seoTitle: "关于 Sisters Flowers | 岘港与大叻花艺工作室",

@@ -47,7 +47,13 @@ export default async function HotelsPage({
           </li>
         </ul>
         <div className="relative mt-10 h-80 overflow-hidden rounded-[2.5rem]">
-          <Image src={image} alt="" fill className="object-cover" sizes="50vw" />
+          <Image
+            src={image}
+            alt={t.hotels.heroAlt}
+            fill
+            className="object-cover"
+            sizes="50vw"
+          />
         </div>
       </div>
       <InquiryForm dictionary={t} variant="hotel" />
