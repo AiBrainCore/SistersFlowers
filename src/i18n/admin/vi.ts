@@ -679,7 +679,7 @@ export const vi = {
     yes: "Có",
     no: "Không",
     activationNote:
-      "Gửi tự động tắt cho đến khi đặt INDEXNOW_ENABLED=1 sau khi duyệt production. Mã 200 hoặc 202 nghĩa là đã nhận, không phải đã lập chỉ mục.",
+      "Gửi trên production đang bật, trừ khi INDEXNOW_ENABLED=0. Mã 200 hoặc 202 nghĩa là đã nhận, không phải đã lập chỉ mục.",
     manualUrls: "URL công khai, mỗi dòng một URL",
     submit: "Gửi URL",
     group: "Nhóm URL",
