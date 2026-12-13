@@ -52,7 +52,7 @@ export function seoPublicUrl(path = "") {
 
 export function localeAlternates(pathWithoutLocale: string) {
   const path =
-    pathWithoutLocale === "/"
+    !pathWithoutLocale || pathWithoutLocale === "/"
       ? ""
       : pathWithoutLocale.startsWith("/")
         ? pathWithoutLocale
@@ -344,12 +344,16 @@ export function organizationJsonLd(locale: Locale) {
           siteUrl("/zh"),
         ],
         hasMerchantReturnPolicy: freshFlowerReturnPolicyJsonLd(locale),
+        areaServed: [
+          { "@type": "City", name: "Da Lat" },
+          { "@type": "City", name: "Da Nang" },
+        ],
         contactPoint: [
           {
             "@type": "ContactPoint",
-            telephone: "+84-327-453-536",
+            telephone: "+84-964-889-329",
             contactType: "customer service",
-            areaServed: ["VN"],
+            areaServed: ["Da Lat", "Da Nang", "VN"],
             availableLanguage: [
               "Vietnamese",
               "English",
@@ -388,7 +392,7 @@ export function organizationJsonLd(locale: Locale) {
         parentOrganization: { "@id": `${home}#organization` },
         url: home,
         image: siteUrl("/bouquets/shown/w-06.jpg"),
-        telephone: ["+84-904-985-761", "+84-964-889-329"],
+        telephone: ["+84-964-889-329", "+84-904-985-761"],
         address: {
           "@type": "PostalAddress",
           streetAddress: "27T Thi Sach Street, Cam Ly",
