@@ -9,6 +9,7 @@ import { localizedTitle } from "@/features/animation-studio/locale-text";
 import { isAnimationStudioEnabled } from "@/features/animation-studio/settings";
 import { inspectTimelineReadiness } from "@/features/animation-studio/timeline-readiness";
 import { listTimelines } from "@/features/animation-studio/timeline";
+import { ReadAloudForm } from "../../read-aloud-button";
 import {
   approveAssetAction,
   approveScriptAction,
@@ -146,6 +147,26 @@ export default async function AnimationEpisodePage({
           </label>
           <button className="admin-btn" type="submit">{copy.saveScript}</button>
         </form>
+      </section>
+
+      <section className="admin-card admin-animation-stack">
+        <h2>{copy.voicePreviewTitle}</h2>
+        <ReadAloudForm
+          labels={{
+            speak: copy.voicePreviewSpeak,
+            stop: copy.voicePreviewStop,
+            loading: copy.voicePreviewLoading,
+            disabled: copy.voicePreviewDisabled,
+            failed: copy.voicePreviewFailed,
+            fits: copy.voicePreviewFits,
+            overflows: copy.voicePreviewOverflows,
+            duration: copy.voicePreviewDuration,
+            text: copy.voicePreviewText,
+            language: copy.voicePreviewLanguage,
+            cue: copy.voicePreviewCue,
+            hint: copy.voicePreviewHint,
+          }}
+        />
       </section>
 
       <section className="admin-card admin-animation-stack">
