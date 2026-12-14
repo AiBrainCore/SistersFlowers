@@ -53,6 +53,10 @@ export default async function EpisodeStoryboardPage({
           labels={{
             sceneTitle: copy.sceneTitle,
             camera: copy.camera,
+            cameraWide: copy.cameraWide,
+            cameraMedium: copy.cameraMedium,
+            cameraClose: copy.cameraClose,
+            cameraInsert: copy.cameraInsert,
             durationMs: copy.durationMs,
             visualPrompt: copy.visualPrompt,
             referenceAsset: copy.referenceAsset,

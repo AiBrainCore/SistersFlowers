@@ -30,8 +30,30 @@ export function CreativeHistory({
     revertRevision: string;
     approveRevision: string;
     compareVersions: string;
+    revisionStatusDraft: string;
+    revisionStatusSuperseded: string;
+    revisionSourceEdit: string;
+    revisionSourceImport: string;
+    revisionSourceRevert: string;
+    revisionSourceWorkingDraft: string;
+    workingDraftSummary: string;
   };
 }) {
+  const statusLabel = (status: string) => {
+    if (status === "approved") return copy.approved;
+    if (status === "superseded") return copy.revisionStatusSuperseded;
+    if (status === "draft") return copy.revisionStatusDraft;
+    return status;
+  };
+  const sourceLabel = (source: string) => {
+    if (source === "edit") return copy.revisionSourceEdit;
+    if (source === "import") return copy.revisionSourceImport;
+    if (source === "revert") return copy.revisionSourceRevert;
+    if (source === "working_draft") return copy.revisionSourceWorkingDraft;
+    return source;
+  };
+  const summaryLabel = (summary: string) =>
+    summary === "S01E01 working draft. Dialogue and titles stay unapproved." ? copy.workingDraftSummary : summary;
   const current = revisions[0];
   const previous = revisions[1];
   const changed = current && previous ? compareCreativePayloads(previous.payload, current.payload) : [];
@@ -46,12 +68,12 @@ export function CreativeHistory({
       <ul className="admin-animation-list">
         {revisions.map((revision) => (
           <li key={revision.id}>
-            {copy.version} {revision.version} · {revision.status === "approved" ? copy.approved : revision.status}
+            {copy.version} {revision.version} · {statusLabel(revision.status)}
             {" · "}
             {revision.canonState === "canon" ? copy.canonApproved : copy.canonDraft}
             {" · "}
-            {revision.source}
-            {revision.summary ? ` · ${revision.summary}` : ""}
+            {sourceLabel(revision.source)}
+            {revision.summary ? ` · ${summaryLabel(revision.summary)}` : ""}
             <form action={revertCreativeAction} className="admin-animation-inline">
               <input type="hidden" name="revisionId" value={revision.id} />
               <input type="hidden" name="returnTo" value={returnTo} />

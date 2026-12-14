@@ -100,10 +100,10 @@ export function ScriptWorkspaceEditor({
               <label className="admin-field">
                 <span>{labels.camera}</span>
                 <select value={shot.camera} onChange={(event) => updateShot(sceneIndex, shotIndex, { camera: event.target.value })}>
-                  <option value="wide">wide</option>
-                  <option value="medium">medium</option>
-                  <option value="close">close</option>
-                  <option value="insert">insert</option>
+                  <option value="wide">{labels.cameraWide}</option>
+                  <option value="medium">{labels.cameraMedium}</option>
+                  <option value="close">{labels.cameraClose}</option>
+                  <option value="insert">{labels.cameraInsert}</option>
                 </select>
               </label>
               <label className="admin-field">
@@ -211,10 +211,10 @@ export function StoryboardEditor({
               value={frame.camera}
               onChange={(event) => setFrames((current) => current.map((row, rowIndex) => (rowIndex === index ? { ...row, camera: event.target.value } : row)))}
             >
-              <option value="wide">wide</option>
-              <option value="medium">medium</option>
-              <option value="close">close</option>
-              <option value="insert">insert</option>
+              <option value="wide">{labels.cameraWide}</option>
+              <option value="medium">{labels.cameraMedium}</option>
+              <option value="close">{labels.cameraClose}</option>
+              <option value="insert">{labels.cameraInsert}</option>
             </select>
           </label>
           <label className="admin-field">

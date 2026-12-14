@@ -100,6 +100,13 @@ async function SeasonPlanForm({
     revertRevision: string;
     approveRevision: string;
     compareVersions: string;
+    revisionStatusDraft: string;
+    revisionStatusSuperseded: string;
+    revisionSourceEdit: string;
+    revisionSourceImport: string;
+    revisionSourceRevert: string;
+    revisionSourceWorkingDraft: string;
+    workingDraftSummary: string;
   };
   canApprove: boolean;
   returnTo: string;
