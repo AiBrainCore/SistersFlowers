@@ -1015,7 +1015,9 @@ export const zh = {
     continuityNote:
       "连续性备注：Ivory 是优雅的女性仙人掌，Mochi 是戴橙色蝴蝶结、饥饿的奶油色与棕色猫，Rosie 是玫瑰名伶，Romeo 是红色心形气球，Oliver 是戴眼镜、穿背心的橄榄树。店铺只在人们离开后才会活过来。对白为越南语，字幕为英语。",
     missingMedia: "仍缺少已批准的媒体。时间线合成会停止，不会生成成片。",
-    timelineReady: "已批准的时间线媒体可以合成。",
+    timelineReady: "已批准的时间线媒体可以合成。这还不是完成的一集。",
+    timelineApprovalNote:
+      "批准时间线并不代表该集已经完成。真正成片仍需要配音、分镜和已批准的画面。",
     shotsLabel: "个镜头",
     subtitlesLabel: "条英文字幕",
     shotAssetMissing: "尚未关联素材",

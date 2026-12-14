@@ -1026,7 +1026,9 @@ export const en = {
     continuityNote:
       "Continuity notes: Ivory is a female elegant cactus, Mochi is a hungry cream and brown cat with an orange bow, Rosie is a rose diva, Romeo is a red heart balloon, and Oliver is an olive tree with glasses and a vest. The shop comes alive only after people leave. Dialogue is Vietnamese with English subtitles.",
     missingMedia: "Approved media still missing. A timeline compose will stop instead of making a finished episode.",
-    timelineReady: "Approved timeline media is ready to compose.",
+    timelineReady: "Approved timeline media is ready to compose. This is not a finished episode.",
+    timelineApprovalNote:
+      "Approving a timeline does not finish the episode. Voice, storyboard, and approved art are still required before a real episode exists.",
     shotsLabel: "shots",
     subtitlesLabel: "English subtitles",
     shotAssetMissing: "No asset attached",

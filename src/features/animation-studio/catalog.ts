@@ -297,6 +297,8 @@ export async function storeUploadedAsset(input: {
   mimeType: string;
   bytes: Buffer;
   source?: string;
+  /** Stable key so a retry reuses the same render instead of creating an orphan. */
+  storageKey?: string;
 }) {
   await requireAnimationStudioEnabled();
   const declared = input.mimeType.split(";")[0].trim().toLowerCase();
@@ -308,7 +310,12 @@ export async function storeUploadedAsset(input: {
   const mimeType = await validateAssetBytes(input.bytes, declared);
   const sha256 = createHash("sha256").update(input.bytes).digest("hex");
   const id = randomUUID();
-  const storageKey = `private/${input.seriesId || "unscoped"}/${id}`;
+  const storageKey = input.storageKey || `private/${input.seriesId || "unscoped"}/${id}`;
+  if (input.storageKey) {
+    const existing = await prisma.animAsset.findUnique({ where: { storageKey } });
+    if (existing) return existing;
+    await deletePrivateObject(storageKey).catch(() => null);
+  }
   await writePrivateObject(storageKey, input.bytes);
   try {
     return await prisma.animAsset.create({

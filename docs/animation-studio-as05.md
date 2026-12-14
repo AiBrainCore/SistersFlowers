@@ -23,7 +23,21 @@ Approval is owner-only. Compose uses the approved revision only.
 
 ## Compose
 
-`compose_timeline` assembles approved PNG, JPEG, WebP, or MP4 shot assets into a 1080×1920 H.264 MP4. The supplied approved audio file is mixed as the Vietnamese track. English subtitles are burned into the safe area and also stored as a timed `mov_text` track.
+`compose_timeline` assembles approved PNG, JPEG, WebP, or MP4 shot assets into a 1080×1920 H.264 MP4. English subtitles are burned into the safe area and also stored as a timed `mov_text` track.
+
+Vietnamese audio is complete only when every Vietnamese dialogue cue is covered. Either each cue has its own approved voice chunk whose duration fits that cue and is audible, or one approved master track matches the episode duration and is audible across every dialogue window. A language tag of `vie` records the intended track. It does not prove the spoken language. Language remains an approval decision.
+
+A compose job pins the approved timeline revision, script hash, asset ids, and SHA-256 values when the job is created, or when it is claimed if the media was not ready yet. The pinned snapshot is checked again before the render is stored and before the job is marked succeeded. A changed approval, revision, or file hash fails with `timeline_snapshot_changed`.
+
+Source objects are size-checked before they are read, one at a time, and the aggregate source size, temporary files, FFmpeg threads, per-command time, and total compose time are bounded. One timeline compose may run at a time across processes, using `AnimComposeLock`.
+
+`fade` dips through black between shots and keeps the episode duration. `dissolve` cross-dissolves the previous picture into the next one with `xfade`, also keeping the episode duration. The first shot cannot dissolve, because there is no previous picture.
+
+Subtitle order, overlap, readability, and coverage of Vietnamese dialogue are checked across the whole episode, including shot boundaries.
+
+The local compose cost recorded on the job is internal accounting. `billedCostMicros` stays 0 because this path does not call a paid provider. A finished render is stored under a key derived from the job id, so a retry reuses that asset instead of creating another one.
+
+The private Supabase adapter checks that the configured bucket is reported private before it reads or writes. Local disk remains the pilot default.
 
 If the approved script, timeline, shot media, Vietnamese audio, dialogue, or English subtitles are missing or unapproved, the job fails with `missing_approved_media` and lists the gaps. It does not fall back to the solid-color mock render.
 
@@ -63,7 +77,7 @@ No third-party model weights, fonts beyond the host `Inter` face used for burned
 `privateObjectStore()` selects the backend.
 
 - `local` is the pilot default and writes under `ANIMATION_STUDIO_STORAGE_DIR` or `.data/animation-studio`.
-- `supabase` writes to `ANIMATION_STUDIO_SUPABASE_BUCKET` with the service role. The bucket name cannot be `catalog`. Reads use authenticated download. No public URL is issued.
+- `supabase` writes to `ANIMATION_STUDIO_SUPABASE_BUCKET` with the service role. The bucket name cannot be `catalog`, and the bucket must be reported private. Reads use authenticated download. No public URL is issued. Live bucket policy and multi-instance access still need a configured private bucket before production use.
 
 Unreleased media stays private and is served only through the staff asset route.
 

@@ -1022,7 +1022,9 @@ export const vi = {
     continuityNote:
       "Ghi chú liên tục: Ivory là xương rồng nữ thanh lịch, Mochi là mèo đói màu kem và nâu với nơ cam, Rosie là hoa hồng kiêu kỳ, Romeo là bóng bay trái tim đỏ, Oliver là cây ô liu đeo kính và áo gilê. Cửa hàng chỉ sống dậy sau khi người rời đi. Thoại tiếng Việt, phụ đề tiếng Anh.",
     missingMedia: "Còn thiếu media đã duyệt. Lần dựng timeline sẽ dừng lại, không tạo tập hoàn chỉnh.",
-    timelineReady: "Media timeline đã duyệt sẵn sàng để dựng.",
+    timelineReady: "Media timeline đã duyệt sẵn sàng để dựng. Đây chưa phải tập hoàn chỉnh.",
+    timelineApprovalNote:
+      "Duyệt timeline không có nghĩa là tập đã hoàn thành. Vẫn cần giọng đọc, storyboard và hình đã duyệt trước khi có tập thật.",
     shotsLabel: "cảnh quay",
     subtitlesLabel: "phụ đề tiếng Anh",
     shotAssetMissing: "Chưa gắn tài sản",
