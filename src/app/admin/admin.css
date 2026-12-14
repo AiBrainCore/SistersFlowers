@@ -1,3 +1,57 @@
+.admin-animation-intro {
+  max-width: 720px;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.82;
+}
+
+.admin-animation-stack {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-animation-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-animation-actions,
+.admin-animation-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin-animation-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.admin-animation-error {
+  color: #8a2b12;
+  font-weight: 600;
+}
+
+.admin-animation-script pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #fff;
+  border: 1px solid rgba(31, 42, 36, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+  font: inherit;
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  .admin-animation-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+  }
+}
+
 .admin-body {
   margin: 0;
   min-height: 100vh;
