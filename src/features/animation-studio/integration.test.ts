@@ -783,7 +783,7 @@ describe("animation studio integration", { skip: !testUrl }, () => {
 
   it("reports missing approved media and does not emit a mock episode", async () => {
     const { prisma } = await import("@/lib/db");
-    const { createJob, processJob } = await import("./jobs");
+    const { createJob } = await import("./jobs");
     const { saveTimelineRevision, approveTimelineRevision } = await import("./timeline");
     await prisma.animStudioSetting.update({
       where: { id: "default" },
