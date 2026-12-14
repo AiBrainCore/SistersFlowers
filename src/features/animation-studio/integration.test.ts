@@ -2493,6 +2493,124 @@ describe("animation studio integration", { skip: !testUrl }, () => {
       assert.equal(planned.items.length, 1);
       assert.equal(planned.items.every((item) => item.status === "candidate" && item.approved === false), true);
       await assert.rejects(() => planPrivateImageImport(process.cwd()));
+
+      const images = await import("./private-image-import");
+      const { createHash } = await import("crypto");
+      const { mkdir, writeFile: writePackFile } = await import("fs/promises");
+      for (const key of ["ivory", "rosie", "mochi", "romeo"]) {
+        if (key === "mochi") continue;
+        await prisma.animCharacter.create({
+          data: {
+            seriesId: first.series.id,
+            key,
+            nameEn: key,
+            nameVi: key,
+            nameRu: key,
+            nameKo: key,
+            nameZh: key,
+          },
+        });
+      }
+      const historyBefore = await prisma.animCharacter.findMany({
+        where: { seriesId: first.series.id },
+        orderBy: { key: "asc" },
+      });
+      const imagePackDir = await mkdtemp(path.join(tmpdir(), "sf-private-images-"));
+      await mkdir(path.join(imagePackDir, "legacy_v1", "ivory"), { recursive: true });
+      await mkdir(path.join(imagePackDir, "visual_candidates"), { recursive: true });
+      const originalPng = await sharp({
+        create: { width: 28, height: 28, channels: 3, background: { r: 20, g: 40, b: 60 } },
+      }).png().toBuffer();
+      const boardPng = await sharp({
+        create: { width: 30, height: 30, channels: 3, background: { r: 80, g: 40, b: 20 } },
+      }).png().toBuffer();
+      await writePackFile(path.join(imagePackDir, "legacy_v1", "ivory", "design_sheet.png"), originalPng);
+      await writePackFile(path.join(imagePackDir, "visual_candidates", "cast_board.png"), boardPng);
+      const boardHash = createHash("sha256").update(boardPng).digest("hex");
+      await writePackFile(path.join(imagePackDir, "manifest.json"), JSON.stringify({
+        assets: [{ path: "visual_candidates/cast_board.png", sha256: boardHash }],
+      }));
+      await assert.rejects(() => images.importPrivateImageDirectory({
+        seriesId: first.series.id,
+        directory: imagePackDir,
+        staffId: "owner",
+        confirm: "nope",
+      }));
+      await assert.rejects(() => images.importPrivateImageDirectory({
+        seriesId: first.series.id,
+        directory: process.cwd(),
+        staffId: "owner",
+        confirm: images.PRIVATE_IMAGE_IMPORT_CONFIRM,
+      }));
+      const imported = await images.importPrivateImageDirectory({
+        seriesId: first.series.id,
+        directory: imagePackDir,
+        staffId: "owner",
+        staff: { cityScope: "dalat" },
+        confirm: images.PRIVATE_IMAGE_IMPORT_CONFIRM,
+      });
+      assert.equal(imported.items.length, 2);
+      assert.equal(imported.items.every((item) => item.status === "candidate"), true);
+      const ivoryItem = imported.items.find((item) => item.characterKey === "ivory");
+      const boardItem = imported.items.find((item) => item.origin === "candidate");
+      assert.ok(ivoryItem);
+      assert.equal(ivoryItem.origin, "original");
+      assert.ok(boardItem);
+      assert.equal(boardItem.characterKey, "");
+      const storedAssets = await prisma.animAsset.findMany({
+        where: { id: { in: imported.items.map((item) => item.assetId) } },
+      });
+      assert.equal(storedAssets.every((asset) => asset.approved === false && asset.visibility === "private"), true);
+      const again = await images.importPrivateImageDirectory({
+        seriesId: first.series.id,
+        directory: imagePackDir,
+        staffId: "owner",
+        confirm: images.PRIVATE_IMAGE_IMPORT_CONFIRM,
+      });
+      assert.equal(again.id, imported.id);
+      await writePackFile(path.join(imagePackDir, "visual_candidates", "cast_board.png"), originalPng);
+      await assert.rejects(() => images.importPrivateImageDirectory({
+        seriesId: first.series.id,
+        directory: imagePackDir,
+        staffId: "owner",
+        confirm: images.PRIVATE_IMAGE_IMPORT_CONFIRM,
+      }));
+      await writePackFile(path.join(imagePackDir, "visual_candidates", "cast_board.png"), boardPng);
+      await assert.rejects(() => images.assignImportedImageCharacter({
+        itemId: boardItem.id,
+        characterKey: "mochi",
+        seriesId: second.series.id,
+      }));
+      const assigned = await images.assignImportedImageCharacter({
+        itemId: boardItem.id,
+        characterKey: "rosie",
+        seriesId: first.series.id,
+      });
+      assert.equal(assigned.characterKey, "rosie");
+      assert.equal(assigned.status, "candidate");
+      const approved = await library.decideCharacterReference({
+        referenceId: assigned.referenceId,
+        staffId: "owner",
+        approve: true,
+        seriesId: first.series.id,
+      });
+      assert.equal(approved.status, "approved");
+      const approvedAsset = await prisma.animAsset.findUniqueOrThrow({ where: { id: assigned.assetId } });
+      assert.equal(approvedAsset.approved, false);
+      const historyAfter = await prisma.animCharacter.findMany({
+        where: { seriesId: first.series.id },
+        orderBy: { key: "asc" },
+      });
+      assert.deepEqual(
+        historyAfter.map((row) => [row.id, row.key, row.nameEn, row.updatedAt.toISOString()]),
+        historyBefore.map((row) => [row.id, row.key, row.nameEn, row.updatedAt.toISOString()]),
+      );
+      await assert.rejects(() => images.importPrivateCharacterImages({
+        seriesId: first.series.id,
+        staffId: "owner",
+        confirm: images.PRIVATE_IMAGE_IMPORT_CONFIRM,
+        sources: [{ relativePath: "legacy_v1/ivory/other.png", bytes: originalPng, expectedSha256: "00" }],
+      }));
     } finally {
       await prisma.animStudioSetting.update({
         where: { id: "default" },

@@ -31,6 +31,12 @@ import {
 import { isCityScope } from "@/lib/staff-roles";
 import { prisma } from "@/lib/db";
 import { requireSeriesAccess } from "@/features/animation-studio/series-access";
+import {
+  assignImportedImageCharacter,
+  importPrivateCharacterImages,
+  importPrivateImageDirectory,
+  syncImportedImageStatus,
+} from "@/features/animation-studio/private-image-import";
 
 async function requireProductionStaff() {
   const staff = await requireStaff();
@@ -345,6 +351,7 @@ export async function decideReferenceAction(formData: FormData) {
       seriesId,
       staff: { cityScope: staff.cityScope },
     });
+    await syncImportedImageStatus(decided.id, decided.status);
     await writeStaffAudit({
       staff,
       action: "animation.reference.decide",
@@ -405,6 +412,107 @@ export async function reviewVisualAction(formData: FormData) {
       entityType: "animation_review",
       entityId: review.id,
       summary: review.status === "accepted" ? "Accepted visual review" : "Rejected visual review",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function importPrivateImagesAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/images`;
+  try {
+    const confirm = String(formData.get("confirm") || "");
+    const directory = String(formData.get("directory") || "").trim();
+    if (directory) {
+      await importPrivateImageDirectory({
+        seriesId,
+        directory,
+        staffId: staff.id,
+        staff: { cityScope: staff.cityScope },
+        confirm,
+      });
+    } else {
+      const files = formData.getAll("images").filter((item): item is File => item instanceof File && item.size > 0);
+      const sources = [];
+      for (const file of files) {
+        sources.push({
+          relativePath: file.name,
+          bytes: Buffer.from(await file.arrayBuffer()),
+        });
+      }
+      await importPrivateCharacterImages({
+        seriesId,
+        sources,
+        staffId: staff.id,
+        staff: { cityScope: staff.cityScope },
+        confirm,
+      });
+    }
+    await writeStaffAudit({
+      staff,
+      action: "animation.images.import",
+      entityType: "animation_series",
+      entityId: seriesId,
+      summary: "Imported private character images as candidates",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function assignImportedImageAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/images`;
+  try {
+    await assignImportedImageCharacter({
+      itemId: String(formData.get("itemId") || ""),
+      characterKey: String(formData.get("characterKey") || ""),
+      seriesId,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.images.assign",
+      entityType: "animation_series",
+      entityId: seriesId,
+      summary: "Assigned a candidate image to a character",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function decideImportedImageAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/images`;
+  try {
+    const decided = await decideCharacterReference({
+      referenceId: String(formData.get("referenceId") || ""),
+      staffId: staff.id,
+      approve: String(formData.get("decision") || "") === "approve",
+      seriesId,
+      staff: { cityScope: staff.cityScope },
+    });
+    await syncImportedImageStatus(decided.id, decided.status);
+    await writeStaffAudit({
+      staff,
+      action: "animation.images.decide",
+      entityType: "animation_reference",
+      entityId: decided.id,
+      summary: decided.status === "approved" ? "Approved character image" : "Rejected character image",
     });
   } catch (error) {
     fail(path, error);
