@@ -1129,6 +1129,8 @@ model AnimSeries {
   visualReviews     AnimVisualReview[]
   privateImageImports AnimPrivateImageImport[]
   privateImageItems   AnimPrivateImageItem[]
+  visualCanons        AnimVisualCanon[]
+  animationClips      AnimAnimationClip[]
 
   @@index([status])
 }
@@ -1727,6 +1729,7 @@ model AnimEpisodeProduction {
   retryCount            Int         @default(0)
   retryLimit            Int         @default(3)
   leaseUntil            DateTime?
+  leaseToken            String      @default("")
   errorCode             String      @default("")
   createdByStaffId      String?
   createdAt             DateTime    @default(now())
@@ -1734,6 +1737,48 @@ model AnimEpisodeProduction {
 
   @@unique([episodeId, version])
   @@index([seriesId, episodeId, createdAt])
+}
+
+/// Owner-recorded visual canon for one series. Artwork stays in private storage.
+model AnimVisualCanon {
+  id               String     @id @default(cuid())
+  seriesId         String
+  series           AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  versionLabel     String
+  sourceAssetId    String
+  sourceSha256     String
+  sourceFileName   String
+  /// recorded
+  status           String     @default("recorded")
+  traits           String     @default("{}")
+  scaleAssetId     String     @default("")
+  createdByStaffId String?
+  createdAt        DateTime   @default(now())
+
+  @@unique([seriesId, versionLabel])
+  @@index([seriesId, createdAt])
+}
+
+/// Saved animation fragment that can be searched and reused. No paid generation.
+model AnimAnimationClip {
+  id               String     @id @default(cuid())
+  seriesId         String
+  series           AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  characterKey     String
+  emotion          String     @default("")
+  action           String     @default("")
+  costume          String     @default("")
+  durationMs       Int
+  assetId          String     @default("")
+  title            String     @default("")
+  /// draft | ready
+  status           String     @default("draft")
+  reuseCount       Int        @default(0)
+  createdByStaffId String?
+  createdAt        DateTime   @default(now())
+
+  @@index([seriesId, characterKey])
+  @@index([seriesId, emotion, action])
 }
 
 model AnimMockSubmission {

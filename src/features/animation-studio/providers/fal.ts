@@ -2,6 +2,7 @@ import { AnimationStudioError } from "../errors";
 import { mediaCapability } from "../media-capabilities";
 import { downloadProviderAsset } from "../download";
 import { getStudioSettings } from "../settings";
+import { assertFalResultUrl, falQueueUrls } from "./fal-result";
 
 export type FalMediaInput = {
   modelId: string;
@@ -77,7 +78,7 @@ export async function readFalMediaStatus(modelId: string, requestId: string): Pr
   const capability = mediaCapability(modelId);
   if (!capability) throw new AnimationStudioError("unknown_model");
   const response = await fetch(
-    `https://queue.fal.run/${capability.endpoint}/requests/${encodeURIComponent(requestId)}/status`,
+    falQueueUrls(capability.endpoint, requestId).statusUrl,
     {
       headers: { Authorization: `Key ${process.env.FAL_KEY}` },
       signal: AbortSignal.timeout(15000),
@@ -93,7 +94,7 @@ export async function cancelFalMedia(modelId: string, requestId: string): Promis
   const capability = mediaCapability(modelId);
   if (!capability) throw new AnimationStudioError("unknown_model");
   await fetch(
-    `https://queue.fal.run/${capability.endpoint}/requests/${encodeURIComponent(requestId)}/cancel`,
+    falQueueUrls(capability.endpoint, requestId).cancelUrl,
     {
       method: "PUT",
       headers: { Authorization: `Key ${process.env.FAL_KEY}` },
@@ -104,5 +105,5 @@ export async function cancelFalMedia(modelId: string, requestId: string): Promis
 
 export async function downloadFalResult(url: string) {
   if (!(await paidMediaCallsAllowed())) throw new AnimationStudioError("paid_provider_disabled");
-  return downloadProviderAsset(url);
+  return downloadProviderAsset(assertFalResultUrl(url));
 }

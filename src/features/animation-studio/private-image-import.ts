@@ -1,15 +1,23 @@
 import { createHash } from "crypto";
-import { lstat, readdir, readFile } from "fs/promises";
+import { lstat, open, readdir } from "fs/promises";
 import path from "path";
+import sharp from "sharp";
 import { prisma } from "@/lib/db";
-import { storeUploadedAsset } from "./catalog";
 import { canonicalCharacterKey } from "./creative";
 import { AnimationStudioError } from "./errors";
 import { requireSeriesAccess, requireSeriesCharacter, type StaffAccess } from "./series-access";
 import { requireAnimationStudioEnabled } from "./settings";
+import { deletePrivateObject, writePrivateObject } from "./storage";
+import { validateAssetBytes } from "./media-validate";
 
 export const PRIVATE_IMAGE_IMPORT_CONFIRM = "IMPORT_PRIVATE_IMAGES";
 export const CAST_KEYS = ["ivory", "rosie", "mochi", "romeo", "cookie"] as const;
+export const PRIVATE_IMAGE_MAX_BYTES = 8 * 1024 * 1024;
+export const PRIVATE_IMAGE_MAX_TOTAL_BYTES = 40 * 1024 * 1024;
+export const PRIVATE_IMAGE_MAX_PIXELS = 16_000_000;
+export const PRIVATE_IMAGE_MAX_EDGE = 4096;
+const PRIVATE_IMAGE_MAX_FILES = 40;
+const MANIFEST_MAX_BYTES = 200_000;
 
 const PNG_MAGIC = "89504e470d0a1a0a";
 
@@ -27,6 +35,17 @@ export type PrivateImageMapping = {
   view: "board" | "hero";
   sharedBoard: boolean;
 };
+
+let importFault: string | null = null;
+
+/** Test hook. Throws after a named phase so an interrupted import can be checked. */
+export function setPrivateImageImportFault(phase: string | null) {
+  importFault = phase;
+}
+
+function maybeFault(phase: string) {
+  if (importFault === phase) throw new AnimationStudioError("import_interrupted");
+}
 
 function assertOutsideRepo(directory: string) {
   const resolved = path.resolve(directory);
@@ -51,6 +70,36 @@ function sha256Of(bytes: Buffer) {
 
 function assertPng(bytes: Buffer) {
   if (bytes.byteLength < 8 || bytes.subarray(0, 8).toString("hex") !== PNG_MAGIC) {
+    throw new AnimationStudioError("unsupported_media");
+  }
+}
+
+export async function assertDecodablePrivatePng(bytes: Buffer) {
+  if (bytes.byteLength <= 0 || bytes.byteLength > PRIVATE_IMAGE_MAX_BYTES) {
+    throw new AnimationStudioError("invalid_asset_size");
+  }
+  assertPng(bytes);
+  try {
+    await validateAssetBytes(bytes, "image/png");
+    const image = sharp(bytes, {
+      failOn: "error",
+      limitInputPixels: PRIVATE_IMAGE_MAX_PIXELS,
+      animated: false,
+    });
+    const meta = await image.metadata();
+    if (meta.format !== "png" || !meta.width || !meta.height) {
+      throw new AnimationStudioError("unsupported_media");
+    }
+    if ((meta.pages || 1) > 1) throw new AnimationStudioError("unsupported_media");
+    if (meta.width > PRIVATE_IMAGE_MAX_EDGE || meta.height > PRIVATE_IMAGE_MAX_EDGE) {
+      throw new AnimationStudioError("invalid_asset_size");
+    }
+    if (meta.width * meta.height > PRIVATE_IMAGE_MAX_PIXELS) {
+      throw new AnimationStudioError("invalid_asset_size");
+    }
+    await image.clone().resize(8, 8, { fit: "inside" }).raw().toBuffer();
+  } catch (error) {
+    if (error instanceof AnimationStudioError) throw error;
     throw new AnimationStudioError("unsupported_media");
   }
 }
@@ -95,6 +144,22 @@ export function mapPrivateImagePath(relativePath: string, sha256: string): Priva
   };
 }
 
+async function readBoundedFile(filePath: string, maxBytes: number) {
+  const info = await lstat(filePath);
+  if (info.isSymbolicLink() || !info.isFile()) throw new AnimationStudioError("invalid_storage_key");
+  if (info.size <= 0 || info.size > maxBytes) throw new AnimationStudioError("invalid_asset_size");
+  const handle = await open(filePath, "r");
+  try {
+    const bytes = await handle.readFile();
+    if (bytes.byteLength !== info.size || bytes.byteLength > maxBytes) {
+      throw new AnimationStudioError("invalid_asset_size");
+    }
+    return bytes;
+  } finally {
+    await handle.close();
+  }
+}
+
 async function walkPrivatePngs(root: string, current = root): Promise<string[]> {
   const entries = await readdir(current, { withFileTypes: true });
   const files: string[] = [];
@@ -118,7 +183,7 @@ async function readManifestHashes(root: string): Promise<Map<string, string>> {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return new Map();
     throw error;
   }
-  const parsed = JSON.parse(await readFile(manifestPath, "utf8")) as {
+  const parsed = JSON.parse((await readBoundedFile(manifestPath, MANIFEST_MAX_BYTES)).toString("utf8")) as {
     assets?: Array<{ path?: string; sha256?: string }>;
   };
   const hashes = new Map<string, string>();
@@ -131,14 +196,22 @@ async function readManifestHashes(root: string): Promise<Map<string, string>> {
 
 export async function readPrivateImageDirectory(directory: string): Promise<PrivateImageSource[]> {
   const root = assertOutsideRepo(directory);
+  const rootInfo = await lstat(root);
+  if (rootInfo.isSymbolicLink() || !rootInfo.isDirectory()) {
+    throw new AnimationStudioError("invalid_storage_key");
+  }
   const expected = await readManifestHashes(root);
   const files = await walkPrivatePngs(root);
+  if (files.length > PRIVATE_IMAGE_MAX_FILES) throw new AnimationStudioError("invalid_asset_size");
   const sources: PrivateImageSource[] = [];
   const seen = new Set<string>();
+  let total = 0;
   for (const file of files) {
     const relativePath = normalizeRelativePath(path.relative(root, file));
-    const bytes = await readFile(file);
-    assertPng(bytes);
+    const bytes = await readBoundedFile(file, PRIVATE_IMAGE_MAX_BYTES);
+    total += bytes.byteLength;
+    if (total > PRIVATE_IMAGE_MAX_TOTAL_BYTES) throw new AnimationStudioError("invalid_asset_size");
+    await assertDecodablePrivatePng(bytes);
     const sha256 = sha256Of(bytes);
     const listed = expected.get(relativePath);
     if (listed && listed !== sha256) throw new AnimationStudioError("hash_mismatch");
@@ -168,6 +241,10 @@ async function requireCast(seriesId: string) {
   return byKey;
 }
 
+function importStorageKey(seriesId: string, sha256: string) {
+  return `private/${seriesId}/imp-${sha256}`;
+}
+
 export async function importPrivateCharacterImages(input: {
   seriesId: string;
   sources: PrivateImageSource[];
@@ -180,22 +257,36 @@ export async function importPrivateCharacterImages(input: {
   if (input.confirm !== PRIVATE_IMAGE_IMPORT_CONFIRM) {
     throw new AnimationStudioError("import_confirmation_required");
   }
-  if (!input.sources.length || input.sources.length > 40) throw new AnimationStudioError("invalid_asset_size");
+  if (!input.sources.length || input.sources.length > PRIVATE_IMAGE_MAX_FILES) {
+    throw new AnimationStudioError("invalid_asset_size");
+  }
   const cast = await requireCast(input.seriesId);
   const before = await prisma.animCharacter.findMany({
     where: { seriesId: input.seriesId },
     orderBy: { key: "asc" },
   });
 
-  const prepared = input.sources.map((source) => {
+  let total = 0;
+  const prepared: Array<PrivateImageSource & {
+    relativePath: string;
+    sha256: string;
+    mapping: ReturnType<typeof mapPrivateImagePath>;
+  }> = [];
+  for (const source of input.sources) {
     const relativePath = normalizeRelativePath(source.relativePath);
-    assertPng(source.bytes);
+    total += source.bytes.byteLength;
+    if (total > PRIVATE_IMAGE_MAX_TOTAL_BYTES) throw new AnimationStudioError("invalid_asset_size");
+    await assertDecodablePrivatePng(source.bytes);
     const sha256 = sha256Of(source.bytes);
     if (source.expectedSha256 && source.expectedSha256.toLowerCase() !== sha256) {
       throw new AnimationStudioError("hash_mismatch");
     }
-    return { ...source, relativePath, sha256, mapping: mapPrivateImagePath(relativePath, sha256) };
-  });
+    const mapping = mapPrivateImagePath(relativePath, sha256);
+    if (mapping.characterKey && !cast.get(mapping.characterKey)) {
+      throw new AnimationStudioError("unknown_character");
+    }
+    prepared.push({ ...source, relativePath, sha256, mapping });
+  }
   const packageHash = packageHashOf(prepared);
   const existing = await prisma.animPrivateImageImport.findUnique({
     where: { seriesId_packageHash: { seriesId: input.seriesId, packageHash } },
@@ -203,107 +294,155 @@ export async function importPrivateCharacterImages(input: {
   });
   if (existing) return existing;
 
-  const stored: Array<{
-    relativePath: string;
-    sha256: string;
-    origin: string;
-    characterKey: string;
-    view: string;
-    assetId: string;
-    referenceId: string;
-  }> = [];
-
-  for (const item of prepared) {
-    const character = item.mapping.characterKey ? cast.get(item.mapping.characterKey) : null;
-    if (item.mapping.characterKey && !character) throw new AnimationStudioError("unknown_character");
-    const reused = await prisma.animAsset.findFirst({
-      where: { seriesId: input.seriesId, sha256: item.sha256, kind: "reference" },
-    });
-    const asset = reused || await storeUploadedAsset({
-      seriesId: input.seriesId,
-      characterId: character?.id,
-      kind: "reference",
-      mimeType: "image/png",
-      bytes: item.bytes,
-      source: "upload",
-    });
-    if (asset.approved) {
-      // Imported files stay candidates even if an earlier upload was approved for another use.
+  const staged: string[] = [];
+  try {
+    for (const item of prepared) {
+      const reused = await prisma.animAsset.findFirst({
+        where: { seriesId: input.seriesId, sha256: item.sha256, kind: "reference" },
+      });
+      if (reused) continue;
+      const storageKey = importStorageKey(input.seriesId, item.sha256);
+      const keyed = await prisma.animAsset.findUnique({ where: { storageKey } });
+      if (keyed) continue;
+      await deletePrivateObject(storageKey).catch(() => null);
+      await writePrivateObject(storageKey, item.bytes);
+      staged.push(storageKey);
+      maybeFault("after_stage");
     }
-    const latest = await prisma.animCharacterReference.findFirst({
-      where: {
-        seriesId: input.seriesId,
-        characterKey: item.mapping.characterKey,
-        view: item.mapping.view,
-      },
-      orderBy: { version: "desc" },
-    });
-    const reference = await prisma.animCharacterReference.create({
-      data: {
-        seriesId: input.seriesId,
-        characterId: character?.id || null,
-        characterKey: item.mapping.characterKey,
-        assetId: asset.id,
-        origin: item.mapping.origin,
-        view: item.mapping.view,
-        version: (latest?.version || 0) + 1,
-        status: "candidate",
-        sha256: item.sha256,
-        notes: item.mapping.sharedBoard ? "shared_board" : "",
-        createdByStaffId: input.staffId,
-      },
-    });
-    stored.push({
-      relativePath: item.relativePath,
-      sha256: item.sha256,
-      origin: item.mapping.origin,
-      characterKey: item.mapping.characterKey,
-      view: item.mapping.view,
-      assetId: asset.id,
-      referenceId: reference.id,
-    });
-  }
+    maybeFault("before_commit");
 
-  const created = await prisma.animPrivateImageImport.create({
-    data: {
-      seriesId: input.seriesId,
-      packageHash,
-      status: "imported",
-      createdByStaffId: input.staffId,
-      report: JSON.stringify({
-        imported: stored.length,
-        approved: 0,
-        charactersUnchanged: true,
-        originals: stored.filter((item) => item.origin === "original").length,
-        candidates: stored.filter((item) => item.origin === "candidate").length,
-      }),
-      items: {
-        create: stored.map((item) => ({
-          seriesId: input.seriesId,
-          assetId: item.assetId,
-          referenceId: item.referenceId,
+    const created = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`${input.seriesId}:${packageHash}`}))`;
+      const raced = await tx.animPrivateImageImport.findUnique({
+        where: { seriesId_packageHash: { seriesId: input.seriesId, packageHash } },
+        include: { items: true },
+      });
+      if (raced) return raced;
+
+      const stored: Array<{
+        relativePath: string;
+        sha256: string;
+        origin: string;
+        characterKey: string;
+        view: string;
+        assetId: string;
+        referenceId: string;
+      }> = [];
+
+      for (const item of prepared) {
+        const character = item.mapping.characterKey ? cast.get(item.mapping.characterKey) : null;
+        const reused = await tx.animAsset.findFirst({
+          where: { seriesId: input.seriesId, sha256: item.sha256, kind: "reference" },
+        });
+        let asset = reused;
+        if (!asset) {
+          const storageKey = importStorageKey(input.seriesId, item.sha256);
+          const keyed = await tx.animAsset.findUnique({ where: { storageKey } });
+          asset = keyed || await tx.animAsset.create({
+            data: {
+              seriesId: input.seriesId,
+              characterId: character?.id || null,
+              kind: "reference",
+              storageKey,
+              mimeType: "image/png",
+              byteSize: item.bytes.byteLength,
+              sha256: item.sha256,
+              visibility: "private",
+              approved: false,
+              source: "upload",
+            },
+          });
+        }
+        const latest = await tx.animCharacterReference.findFirst({
+          where: {
+            seriesId: input.seriesId,
+            characterKey: item.mapping.characterKey,
+            view: item.mapping.view,
+          },
+          orderBy: { version: "desc" },
+        });
+        const reference = await tx.animCharacterReference.create({
+          data: {
+            seriesId: input.seriesId,
+            characterId: character?.id || null,
+            characterKey: item.mapping.characterKey,
+            assetId: asset.id,
+            origin: item.mapping.origin,
+            view: item.mapping.view,
+            version: (latest?.version || 0) + 1,
+            status: "candidate",
+            sha256: item.sha256,
+            notes: item.mapping.sharedBoard ? "shared_board" : "",
+            createdByStaffId: input.staffId,
+          },
+        });
+        stored.push({
           relativePath: item.relativePath,
           sha256: item.sha256,
-          origin: item.origin,
-          characterKey: item.characterKey,
-          view: item.view,
-          status: "candidate",
-        })),
-      },
-    },
-    include: { items: true },
-  });
+          origin: item.mapping.origin,
+          characterKey: item.mapping.characterKey,
+          view: item.mapping.view,
+          assetId: asset.id,
+          referenceId: reference.id,
+        });
+        maybeFault("during_commit");
+      }
 
-  const after = await prisma.animCharacter.findMany({
-    where: { seriesId: input.seriesId },
-    orderBy: { key: "asc" },
-  });
-  if (JSON.stringify(before.map(characterHistory)) !== JSON.stringify(after.map(characterHistory))) {
-    throw new AnimationStudioError("character_history_changed");
+      return tx.animPrivateImageImport.create({
+        data: {
+          seriesId: input.seriesId,
+          packageHash,
+          status: "imported",
+          createdByStaffId: input.staffId,
+          report: JSON.stringify({
+            imported: stored.length,
+            approved: 0,
+            charactersUnchanged: true,
+            originals: stored.filter((item) => item.origin === "original").length,
+            candidates: stored.filter((item) => item.origin === "candidate").length,
+          }),
+          items: {
+            create: stored.map((item) => ({
+              seriesId: input.seriesId,
+              assetId: item.assetId,
+              referenceId: item.referenceId,
+              relativePath: item.relativePath,
+              sha256: item.sha256,
+              origin: item.origin,
+              characterKey: item.characterKey,
+              view: item.view,
+              status: "candidate",
+            })),
+          },
+        },
+        include: { items: true },
+      });
+    });
+
+    const after = await prisma.animCharacter.findMany({
+      where: { seriesId: input.seriesId },
+      orderBy: { key: "asc" },
+    });
+    if (JSON.stringify(before.map(characterHistory)) !== JSON.stringify(after.map(characterHistory))) {
+      throw new AnimationStudioError("character_history_changed");
+    }
+    const approvedItems = created.items.filter((item) => item.status !== "candidate");
+    if (approvedItems.length) throw new AnimationStudioError("candidate_not_approved");
+    return created;
+  } catch (error) {
+    for (const storageKey of staged) {
+      const asset = await prisma.animAsset.findUnique({ where: { storageKey } });
+      if (!asset) await deletePrivateObject(storageKey).catch(() => null);
+    }
+    if (typeof error === "object" && error && "code" in error && (error as { code?: string }).code === "P2002") {
+      const raced = await prisma.animPrivateImageImport.findUnique({
+        where: { seriesId_packageHash: { seriesId: input.seriesId, packageHash } },
+        include: { items: true },
+      });
+      if (raced) return raced;
+    }
+    throw error;
   }
-  const approvedItems = created.items.filter((item) => item.status !== "candidate");
-  if (approvedItems.length) throw new AnimationStudioError("candidate_not_approved");
-  return created;
 }
 
 function characterHistory(character: {

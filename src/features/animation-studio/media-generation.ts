@@ -8,6 +8,7 @@ import { AnimationStudioError, BudgetExceededError, IdempotencyConflictError } f
 import { transitionJob } from "./jobs";
 import { assertMediaRequestSupported, mediaCapability } from "./media-capabilities";
 import { downloadFalResult, paidMediaCallsAllowed, submitFalMedia } from "./providers/fal";
+import { readFalMediaResult } from "./providers/fal-result";
 import {
   assertSameSeries,
   requireEpisodeInSeries,
@@ -155,6 +156,16 @@ export async function createMediaGeneration(input: {
   if (estimated > settings.shotLimitMicros) throw new BudgetExceededError("shot");
 
   const paid = Boolean(input.paid) && capability.family !== "mock";
+  if (paid) {
+    const blocked = await prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "AnimBudgetReservation"
+      WHERE "episodeId" = ${input.episodeId}
+        AND "status" = 'captured'
+        AND "capturedMicros" > "amountMicros"
+      LIMIT 1
+    `;
+    if (blocked.length) throw new AnimationStudioError("cost_overrun_blocked");
+  }
   const retryOfId = input.retryOfId || "";
   const inputHash = hashMediaInput({
     episodeId: input.episodeId,
@@ -578,7 +589,8 @@ export async function finalizePaidMediaGeneration(input: {
   if (!testTransport && !(await paidMediaCallsAllowed())) {
     throw new AnimationStudioError("paid_provider_disabled");
   }
-  if (!input.transport?.result) throw new AnimationStudioError("provider_result_unverified");
+  if (testTransport && !input.transport?.result) throw new AnimationStudioError("provider_result_unverified");
+  if (!testTransport && input.transport?.result) throw new AnimationStudioError("provider_result_unverified");
 
   const claimed = await prisma.animMediaRequest.updateMany({
     where: { id: request.id, status: { in: ["submitted", "running"] } },
@@ -591,7 +603,13 @@ export async function finalizePaidMediaGeneration(input: {
   }
 
   try {
-    const verified = await input.transport.result(job.providerJobId);
+    const verified = testTransport && input.transport?.result
+      ? await input.transport.result(job.providerJobId)
+      : await readFalMediaResult({
+          modelId: request.modelId,
+          requestId: job.providerJobId,
+          endpoint: request.providerEndpoint,
+        });
     if (!verified || verified.requestId !== job.providerJobId || !verified.resultUrl.startsWith("https://")) {
       throw new AnimationStudioError("provider_result_unverified");
     }
@@ -605,18 +623,36 @@ export async function finalizePaidMediaGeneration(input: {
     if (currentJob.status === "submitted") await transitionJob(job.id, "running", "paid_media_running");
     const running = await prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
     if (running.status === "running") await transitionJob(job.id, "downloading", "paid_media_download");
-    const download = input.transport.download ?? downloadFalResult;
+    const download = input.transport?.download ?? downloadFalResult;
     const file = await download(verified.resultUrl);
+    if (!testTransport && file.mimeType !== "video/mp4") {
+      throw new AnimationStudioError("unsupported_media");
+    }
+    if (file.bytes.byteLength <= 0 || file.bytes.byteLength > 25 * 1024 * 1024) {
+      throw new AnimationStudioError("invalid_asset_size");
+    }
     const asset = await storeUploadedAsset({
       seriesId: request.seriesId,
       episodeId: request.episodeId,
-      kind: "frame",
+      kind: file.mimeType === "video/mp4" ? "render" : "frame",
       mimeType: file.mimeType,
       bytes: file.bytes,
       source: "download",
     });
     const actual = verified.costMicros;
     const overrun = actual > request.estimatedCostMicros;
+    if (overrun) {
+      await prisma.animApproval.create({
+        data: {
+          kind: "cost_overrun",
+          targetType: "media_request",
+          targetId: request.id,
+          status: "pending",
+          requestedByStaffId: request.createdByStaffId,
+          note: "Provider cost exceeded the reservation. Further paid jobs for this episode stay blocked.",
+        },
+      });
+    }
     if (overrun) await captureBudgetAllowingOverrun(job.id, actual);
     else await captureBudget(job.id, actual);
     await transitionJob(job.id, "succeeded", overrun ? "paid_media_finalized_overrun" : "paid_media_finalized", {

@@ -129,6 +129,8 @@ export type StoryboardPayload = {
     visualPrompt: string;
     referenceAssetId: string;
     notes: string;
+    characterKey: string;
+    costume: string;
   }>;
 };
 
@@ -298,6 +300,8 @@ export function parseStoryboard(value: unknown): StoryboardPayload {
         visualPrompt: text(frame.visualPrompt, 1000),
         referenceAssetId: text(frame.referenceAssetId, 80),
         notes: text(frame.notes, 500),
+        characterKey: canonicalCharacterKey(text(frame.characterKey, 60)),
+        costume: text(frame.costume, 40),
       };
     }),
   };

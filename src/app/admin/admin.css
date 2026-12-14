@@ -47,6 +47,77 @@
   gap: 12px;
 }
 
+.admin-animation-hub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.admin-animation-cards a,
+.admin-animation-stack a,
+.admin-card a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.admin-animation-hub a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff4eb;
+  color: #1f2a24;
+  text-decoration: none;
+}
+
+.admin-animation-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.admin-animation-cover {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #fff4eb;
+}
+
+@media (min-width: 768px) {
+  .admin-animation-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .admin-animation-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.admin-animation-cast {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .admin-animation-cast {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .admin-animation-cast {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .admin-animation-frame {
   max-width: 180px;
   height: auto;

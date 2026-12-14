@@ -42,6 +42,10 @@ import {
   retryEpisodeProduction,
   startEpisodeProduction,
 } from "@/features/animation-studio/episode-production";
+import { prepareCharacterVisualCanon } from "@/features/animation-studio/character-canon";
+import { prepareBlackEnvelopeDraft } from "@/features/animation-studio/episode-draft";
+import { registerAnimationClip, reuseAnimationClip } from "@/features/animation-studio/animation-library";
+import { PRIVATE_IMAGE_MAX_BYTES } from "@/features/animation-studio/private-image-import";
 
 async function requireProductionStaff() {
   const staff = await requireStaff();
@@ -445,6 +449,7 @@ export async function importPrivateImagesAction(formData: FormData) {
       const files = formData.getAll("images").filter((item): item is File => item instanceof File && item.size > 0);
       const sources = [];
       for (const file of files) {
+        if (file.size > PRIVATE_IMAGE_MAX_BYTES) throw new AnimationStudioError("invalid_asset_size");
         sources.push({
           relativePath: file.name,
           bytes: Buffer.from(await file.arrayBuffer()),
@@ -518,6 +523,130 @@ export async function decideImportedImageAction(formData: FormData) {
       entityType: "animation_reference",
       entityId: decided.id,
       summary: decided.status === "approved" ? "Approved character image" : "Rejected character image",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function recordVisualCanonAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/canon`;
+  try {
+    await prepareCharacterVisualCanon({
+      seriesId,
+      sourceAssetId: String(formData.get("sourceAssetId") || ""),
+      staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
+      confirm: String(formData.get("confirm") || ""),
+      sourceFileName: String(formData.get("sourceFileName") || ""),
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.canon.record",
+      entityType: "animation_series",
+      entityId: seriesId,
+      summary: "Recorded visual canon and prepared character references",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function decideCanonReferenceAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/canon`;
+  try {
+    const decided = await decideCharacterReference({
+      referenceId: String(formData.get("referenceId") || ""),
+      staffId: staff.id,
+      approve: String(formData.get("decision") || "") === "approve",
+      seriesId,
+      staff: { cityScope: staff.cityScope },
+    });
+    await syncImportedImageStatus(decided.id, decided.status);
+    await writeStaffAudit({
+      staff,
+      action: "animation.canon.decide",
+      entityType: "animation_reference",
+      entityId: decided.id,
+      summary: decided.status === "approved" ? "Approved character reference" : "Rejected character reference",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function prepareEpisodeDraftAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  const seriesId = String(formData.get("seriesId") || "");
+  const episodeId = String(formData.get("episodeId") || "");
+  const path = `/admin/animation/episodes/${episodeId}/production`;
+  try {
+    const draft = await prepareBlackEnvelopeDraft({
+      seriesId,
+      episodeId,
+      staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
+    });
+    if (draft.status === "approved") throw new AnimationStudioError("invalid_transition");
+    await writeStaffAudit({
+      staff,
+      action: "animation.episode.draft",
+      entityType: "animation_episode",
+      entityId: episodeId,
+      summary: "Prepared S01E01 working draft without approval",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function registerClipAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/library`;
+  try {
+    await registerAnimationClip({
+      seriesId,
+      characterKey: String(formData.get("characterKey") || ""),
+      emotion: String(formData.get("emotion") || ""),
+      action: String(formData.get("action") || ""),
+      costume: String(formData.get("costume") || ""),
+      durationMs: Number(formData.get("durationMs") || 0),
+      assetId: String(formData.get("assetId") || "") || undefined,
+      title: String(formData.get("title") || ""),
+      staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function reuseClipAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/library`;
+  try {
+    await reuseAnimationClip({
+      clipId: String(formData.get("clipId") || ""),
+      seriesId,
+      staff: { cityScope: staff.cityScope },
     });
   } catch (error) {
     fail(path, error);

@@ -2992,26 +2992,6 @@ describe("animation studio integration", { skip: !testUrl }, () => {
       const again = await media.finalizePaidMediaGeneration({ requestId: ready.id, transport });
       assert.equal(again.outputAssetId, finished.outputAssetId);
 
-      const overrunRequest = await approvedPaid("overrun");
-      await media.activatePaidMediaGeneration(overrunRequest.id, { transport });
-      const overrunCost = overrunRequest.estimatedCostMicros + BigInt(25);
-      const overrun = await media.finalizePaidMediaGeneration({
-        requestId: overrunRequest.id,
-        transport: {
-          ...transport,
-          result: async (providerJobId: string) => ({
-            requestId: providerJobId,
-            resultUrl: "https://cdn.example.test/result.png",
-            costMicros: overrunCost,
-          }),
-        },
-      });
-      assert.equal(overrun.errorCode, "cost_overrun");
-      assert.equal(overrun.billedCostMicros, overrunCost);
-      const overrunJob = await prisma.animJob.findUniqueOrThrow({ where: { id: overrunRequest.jobId } });
-      const overrunHold = await prisma.animBudgetReservation.findUniqueOrThrow({ where: { jobId: overrunJob.id } });
-      assert.equal(overrunHold.capturedMicros, overrunCost);
-
       const concurrent = await approvedPaid("concurrent");
       await media.activatePaidMediaGeneration(concurrent.id, { transport });
       const settled = await Promise.allSettled([
@@ -3068,6 +3048,32 @@ describe("animation studio integration", { skip: !testUrl }, () => {
       const absentJob = await prisma.animJob.findUniqueOrThrow({ where: { id: absent.jobId } });
       const released = await prisma.animBudgetReservation.findUniqueOrThrow({ where: { jobId: absentJob.id } });
       assert.equal(released.status, "released");
+
+      const overrunRequest = await approvedPaid("overrun");
+      await media.activatePaidMediaGeneration(overrunRequest.id, { transport });
+      const overrunCost = overrunRequest.estimatedCostMicros + BigInt(25);
+      const overrun = await media.finalizePaidMediaGeneration({
+        requestId: overrunRequest.id,
+        transport: {
+          ...transport,
+          result: async (providerJobId: string) => ({
+            requestId: providerJobId,
+            resultUrl: "https://cdn.example.test/result.png",
+            costMicros: overrunCost,
+          }),
+        },
+      });
+      assert.equal(overrun.errorCode, "cost_overrun");
+      assert.equal(overrun.billedCostMicros, overrunCost);
+      const overrunJob = await prisma.animJob.findUniqueOrThrow({ where: { id: overrunRequest.jobId } });
+      const overrunHold = await prisma.animBudgetReservation.findUniqueOrThrow({ where: { jobId: overrunJob.id } });
+      assert.equal(overrunHold.capturedMicros, overrunCost);
+      await assert.rejects(() => approvedPaid("after-overrun"), (error: unknown) => (
+        error instanceof Error && "code" in error && (error as { code?: string }).code === "cost_overrun_blocked"
+      ));
+      assert.equal(await prisma.animApproval.count({
+        where: { kind: "cost_overrun", status: "pending", targetId: overrunRequest.id },
+      }), 1);
 
       const eventId = `evt-fal-${Date.now()}`;
       const firstEvent = await media.recordMediaWebhook(JSON.stringify({ eventId, request_id: "prov-recovered", status: "OK" }));

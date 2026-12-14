@@ -13,9 +13,11 @@ import { seriesVisibleToCity } from "@/features/animation-studio/series-access";
 import { prisma } from "@/lib/db";
 import {
   advanceProductionAction,
+  prepareEpisodeDraftAction,
   retryProductionAction,
   startProductionAction,
 } from "../../../production-actions";
+import { blackEnvelopeDraft } from "@/features/animation-studio/episode-draft";
 
 export default async function EpisodeProductionPage({
   params,
@@ -50,7 +52,25 @@ export default async function EpisodeProductionPage({
       {query.error ? <p className="admin-animation-error">{copy.errorGeneric}: {query.error}</p> : null}
       <p>{localizedTitle(locale, episode)}</p>
       <p>{copy.episodeProductionHint}</p>
+      <p>{copy.episodeDraftHint}</p>
+      <form action={prepareEpisodeDraftAction} className="admin-card admin-animation-stack">
+        <input type="hidden" name="seriesId" value={series.id} />
+        <input type="hidden" name="episodeId" value={episode.id} />
+        <button className="admin-btn secondary" type="submit">{copy.prepareEpisodeDraft}</button>
+      </form>
+      <section className="admin-card admin-animation-stack">
+        <h2>{copy.scriptNotApproved}</h2>
+        {blackEnvelopeDraft().scenes.map((scene) => (
+          <article key={scene.title}>
+            <p>{scene.title} · {scene.notes}</p>
+            {scene.shots.filter((shot) => shot.dialogueVi).map((shot) => (
+              <p key={`${scene.title}-${shot.dialogueVi}`}>{shot.speaker}: {shot.dialogueVi} / {shot.subtitleEn}</p>
+            ))}
+          </article>
+        ))}
+      </section>
       <form action={startProductionAction} className="admin-card admin-animation-stack">
+        <p>{copy.mockPreparation}</p>
         <input type="hidden" name="seriesId" value={series.id} />
         <input type="hidden" name="episodeId" value={episode.id} />
         <button className="admin-btn" type="submit">{copy.startProduction}</button>
