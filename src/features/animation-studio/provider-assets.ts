@@ -3,7 +3,9 @@ import { prisma } from "@/lib/db";
 import { AnimationStudioError } from "./errors";
 import { readPrivateObject } from "./storage";
 
-const GRANT_TTL_MS = 5 * 60 * 1000;
+/** Long enough for a queued provider fetch. Delivery still rejects expired or revoked grants. */
+export const PROVIDER_GRANT_TTL_MS = 45 * 60 * 1000;
+const GRANT_TTL_MS = PROVIDER_GRANT_TTL_MS;
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 function grantSecret() {

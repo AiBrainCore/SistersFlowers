@@ -1,12 +1,15 @@
+import { randomUUID } from "crypto";
 import { prisma } from "@/lib/db";
 import {
   canonicalCharacterKey,
-  listCreativeRevisions,
   parseScript,
   parseStoryboard,
   saveCreativeRevision,
   type ScriptPayload,
+  type ScriptShot,
+  type StoryboardPayload,
 } from "./creative";
+import { CAST_KEYS } from "./private-image-import";
 import { AnimationStudioError } from "./errors";
 import { createMediaGeneration, retryMediaGeneration, runMockMediaGeneration } from "./media-generation";
 import { requireEpisodeInSeries, requireSeriesAccess, type StaffAccess } from "./series-access";
@@ -16,7 +19,7 @@ import { saveTimelineRevision } from "./timeline";
 import { createVoiceTake, ensureVoiceProfiles, VOICE_EMOTIONS } from "./voices";
 
 type ProductionPayload = {
-  shots: Array<{ shotKey: string; requestId: string; status: string; assetId: string }>;
+  shots: Array<{ shotKey: string; requestId: string; status: string; assetId: string; characterKey?: string; referenceAssetId?: string }>;
   voices: Array<{ takeId: string; characterKey: string; status: string }>;
   subtitles: Array<{ shotKey: string; text: string; startMs: number; endMs: number }>;
   qa: string[];
@@ -50,6 +53,25 @@ function emotionFor(value: string) {
   return (VOICE_EMOTIONS as readonly string[]).includes(value) ? value : "neutral";
 }
 
+function flatShots(script: ScriptPayload): ScriptShot[] {
+  return script.scenes.flatMap((scene) => scene.shots);
+}
+
+function costumeFor(characterKey: string, frame: StoryboardPayload["frames"][number], shot?: ScriptShot) {
+  if (characterKey !== "mochi") return frame.costume || "";
+  const haystack = `${frame.costume} ${frame.notes} ${frame.visualPrompt} ${shot?.notes || ""} ${shot?.visualPrompt || ""}`.toLowerCase();
+  return haystack.includes("ninja") ? "ninja" : "daily";
+}
+
+function characterForFrame(
+  frame: StoryboardPayload["frames"][number],
+  shot: ScriptShot | undefined,
+) {
+  const key = canonicalCharacterKey(frame.characterKey || shot?.speaker || "");
+  if (!(CAST_KEYS as readonly string[]).includes(key)) return "";
+  return key;
+}
+
 async function loadRun(runId: string, seriesId?: string, staff?: StaffAccess) {
   const run = await prisma.animEpisodeProduction.findUnique({ where: { id: runId } });
   if (!run) throw new AnimationStudioError("not_found");
@@ -61,6 +83,7 @@ async function loadRun(runId: string, seriesId?: string, staff?: StaffAccess) {
 
 async function saveRun(
   id: string,
+  leaseToken: string,
   data: {
     status: string;
     currentStep: string;
@@ -74,8 +97,8 @@ async function saveRun(
     retryCount?: number;
   },
 ) {
-  return prisma.animEpisodeProduction.update({
-    where: { id },
+  const updated = await prisma.animEpisodeProduction.updateMany({
+    where: { id, leaseToken },
     data: {
       status: data.status,
       currentStep: data.currentStep,
@@ -88,8 +111,19 @@ async function saveRun(
       errorCode: data.errorCode ?? "",
       retryCount: data.retryCount,
       leaseUntil: null,
+      leaseToken: "",
     },
   });
+  if (updated.count !== 1) throw new AnimationStudioError("lease_lost");
+  return prisma.animEpisodeProduction.findUniqueOrThrow({ where: { id } });
+}
+
+async function touchLease(id: string, leaseToken: string) {
+  const updated = await prisma.animEpisodeProduction.updateMany({
+    where: { id, leaseToken },
+    data: { leaseUntil: new Date(Date.now() + 60_000) },
+  });
+  if (updated.count !== 1) throw new AnimationStudioError("lease_lost");
 }
 
 export async function startEpisodeProduction(input: {
@@ -101,38 +135,80 @@ export async function startEpisodeProduction(input: {
   await requireAnimationStudioEnabled();
   await requireSeriesAccess(input.seriesId, input.staff);
   await requireEpisodeInSeries(input.episodeId, input.seriesId);
-  const latest = await prisma.animEpisodeProduction.findFirst({
-    where: { episodeId: input.episodeId },
-    orderBy: { version: "desc" },
-  });
-  if (latest && !["completed", "qa_blocked", "failed"].includes(latest.status) && latest.leaseUntil && latest.leaseUntil > new Date()) {
-    return latest;
-  }
-  if (latest && ["awaiting_script", "awaiting_storyboard", "awaiting_shot_approval", "awaiting_voice_review", "awaiting_timeline_approval", "running"].includes(latest.status)) {
-    return latest;
-  }
-  return prisma.animEpisodeProduction.create({
-    data: {
-      seriesId: input.seriesId,
-      episodeId: input.episodeId,
-      version: (latest?.version || 0) + 1,
-      status: "running",
-      currentStep: "script",
-      payload: JSON.stringify(EMPTY),
-      createdByStaffId: input.staffId,
-    },
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`anim-prod:${input.episodeId}`}))`;
+    const latest = await tx.animEpisodeProduction.findFirst({
+      where: { episodeId: input.episodeId },
+      orderBy: { version: "desc" },
+    });
+    if (latest && !["completed", "qa_blocked", "failed"].includes(latest.status) && latest.leaseUntil && latest.leaseUntil > new Date()) {
+      return latest;
+    }
+    if (latest && ["awaiting_script", "awaiting_storyboard", "awaiting_shot_approval", "awaiting_voice_review", "awaiting_timeline_approval", "awaiting_reference", "awaiting_subtitles", "running"].includes(latest.status)) {
+      return latest;
+    }
+    return tx.animEpisodeProduction.create({
+      data: {
+        seriesId: input.seriesId,
+        episodeId: input.episodeId,
+        version: (latest?.version || 0) + 1,
+        status: "running",
+        currentStep: "script",
+        payload: JSON.stringify(EMPTY),
+        createdByStaffId: input.staffId,
+      },
+    });
   });
 }
 
-async function approvedReferenceAsset(seriesId: string) {
-  const reference = await prisma.animCharacterReference.findFirst({
-    where: { seriesId, status: "approved", characterKey: { not: "" } },
+async function approvedReferenceForCharacter(seriesId: string, characterKey: string, costume: string) {
+  const references = await prisma.animCharacterReference.findMany({
+    where: { seriesId, characterKey, status: "approved" },
     orderBy: { decidedAt: "desc" },
   });
-  if (!reference) return null;
-  const asset = await prisma.animAsset.findUnique({ where: { id: reference.assetId } });
+  const matching = references.filter((reference) => reference.characterKey === characterKey);
+  const preferred = costume === "ninja"
+    ? matching.find((reference) => reference.view === "costume" && /ninja/i.test(reference.notes))
+      || matching.find((reference) => /ninja/i.test(reference.notes))
+    : matching.find((reference) => reference.view === "hero")
+      || matching.find((reference) => reference.view === "costume" && !/ninja/i.test(reference.notes))
+      || matching.find((reference) => reference.view !== "scale");
+  const chosen = preferred || (costume === "ninja" ? undefined : matching[0]);
+  if (!chosen || chosen.characterKey !== characterKey) return null;
+  const asset = await prisma.animAsset.findUnique({ where: { id: chosen.assetId } });
   if (!asset || asset.seriesId !== seriesId || !asset.approved || asset.source === "mock") return null;
-  return asset;
+  return { asset, reference: chosen };
+}
+
+async function referenceForSelectedAsset(seriesId: string, characterKey: string, assetId: string) {
+  const references = await prisma.animCharacterReference.findMany({
+    where: { seriesId, assetId, status: "approved" },
+  });
+  if (!references.length) throw new AnimationStudioError("unapproved_reference");
+  if (references.some((reference) => reference.characterKey && reference.characterKey !== characterKey)) {
+    throw new AnimationStudioError("reference_character_mismatch");
+  }
+  const own = references.find((reference) => reference.characterKey === characterKey);
+  if (!own) throw new AnimationStudioError("reference_character_mismatch");
+  const asset = await prisma.animAsset.findUnique({ where: { id: assetId } });
+  if (!asset || asset.seriesId !== seriesId || !asset.approved || asset.source === "mock") {
+    throw new AnimationStudioError("reference_not_approved_for_media");
+  }
+  return { asset, reference: own };
+}
+
+async function pinnedRevision(input: {
+  seriesId: string;
+  scope: string;
+  targetId: string;
+  pinnedId: string;
+}) {
+  if (!input.pinnedId) return null;
+  const revision = await prisma.animCreativeRevision.findUnique({ where: { id: input.pinnedId } });
+  if (!revision || revision.seriesId !== input.seriesId || revision.scope !== input.scope || revision.targetId !== input.targetId) {
+    throw new AnimationStudioError("revision_changed");
+  }
+  return revision;
 }
 
 export async function advanceEpisodeProduction(input: {
@@ -144,22 +220,28 @@ export async function advanceEpisodeProduction(input: {
   await requireAnimationStudioEnabled();
   const run = await loadRun(input.runId, input.seriesId, input.staff);
   if (run.status === "completed") return run;
+  const leaseToken = randomUUID();
   const claimed = await prisma.animEpisodeProduction.updateMany({
     where: {
       id: run.id,
       OR: [{ leaseUntil: null }, { leaseUntil: { lt: new Date() } }],
     },
-    data: { leaseUntil: new Date(Date.now() + 60_000), status: run.status === "running" ? "running" : run.status },
+    data: {
+      leaseUntil: new Date(Date.now() + 60_000),
+      leaseToken,
+      status: run.status === "running" ? "running" : run.status,
+    },
   });
   if (claimed.count !== 1) throw new AnimationStudioError("production_busy");
 
   try {
-    return await continueRun(run.id, input.staffId, input.staff);
+    return await continueRun(run.id, leaseToken, input.staffId, input.staff);
   } catch (error) {
-    await prisma.animEpisodeProduction.update({
-      where: { id: run.id },
+    await prisma.animEpisodeProduction.updateMany({
+      where: { id: run.id, leaseToken },
       data: {
         leaseUntil: null,
+        leaseToken: "",
         status: "failed",
         errorCode: error instanceof AnimationStudioError ? error.code : "production_failed",
       },
@@ -168,22 +250,65 @@ export async function advanceEpisodeProduction(input: {
   }
 }
 
-async function continueRun(runId: string, staffId: string, staff?: StaffAccess) {
+async function continueRun(runId: string, leaseToken: string, staffId: string, staff?: StaffAccess) {
   let run = await prisma.animEpisodeProduction.findUniqueOrThrow({ where: { id: runId } });
   const payload = readPayload(run.payload);
 
-  const scripts = await listCreativeRevisions(run.seriesId, "episode_script", run.episodeId);
-  const approvedScript = scripts.find((revision) => revision.status === "approved");
+  let approvedScript = run.scriptRevisionId
+    ? await pinnedRevision({
+        seriesId: run.seriesId,
+        scope: "episode_script",
+        targetId: run.episodeId,
+        pinnedId: run.scriptRevisionId,
+      })
+    : null;
+  if (approvedScript && approvedScript.status !== "approved") {
+    throw new AnimationStudioError("revision_changed");
+  }
   if (!approvedScript) {
-    return saveRun(run.id, { status: "awaiting_script", currentStep: "script", payload, errorCode: "approved_script" });
+    approvedScript = await prisma.animCreativeRevision.findFirst({
+      where: { seriesId: run.seriesId, scope: "episode_script", targetId: run.episodeId, status: "approved" },
+      orderBy: { version: "desc" },
+    });
+  }
+  if (!approvedScript) {
+    return saveRun(run.id, leaseToken, { status: "awaiting_script", currentStep: "script", payload, errorCode: "approved_script" });
   }
   const script = parseScript(JSON.parse(approvedScript.payload));
+  const scriptShots = flatShots(script);
 
-  let boards = await listCreativeRevisions(run.seriesId, "storyboard", run.episodeId);
-  const approvedBoard = boards.find((revision) => revision.status === "approved");
+  const boards = await prisma.animCreativeRevision.findMany({
+    where: { seriesId: run.seriesId, scope: "storyboard", targetId: run.episodeId },
+    orderBy: { version: "desc" },
+  });
+  let approvedBoard = run.storyboardRevisionId
+    ? await pinnedRevision({
+        seriesId: run.seriesId,
+        scope: "storyboard",
+        targetId: run.episodeId,
+        pinnedId: run.storyboardRevisionId,
+      })
+    : null;
+  if (approvedBoard && approvedBoard.status === "draft") {
+    return saveRun(run.id, leaseToken, {
+      status: "awaiting_storyboard",
+      currentStep: "storyboard",
+      scriptRevisionId: approvedScript.id,
+      storyboardRevisionId: approvedBoard.id,
+      payload,
+      errorCode: "storyboard_approval_required",
+    });
+  }
+  if (approvedBoard && approvedBoard.status !== "approved") {
+    throw new AnimationStudioError("revision_changed");
+  }
   if (!approvedBoard) {
+    approvedBoard = boards.find((revision) => revision.status === "approved") || null;
+  }
+  if (!approvedBoard) {
+    let draftId = boards[0]?.id || "";
     if (!boards.length) {
-      await saveCreativeRevision({
+      const draft = await saveCreativeRevision({
         seriesId: run.seriesId,
         scope: "storyboard",
         targetId: run.episodeId,
@@ -198,31 +323,71 @@ async function continueRun(runId: string, staffId: string, staff?: StaffAccess) 
             visualPrompt: shot.visualPrompt,
             referenceAssetId: shot.referenceAssetId,
             notes: shot.notes,
+            characterKey: shot.speaker,
+            costume: costumeFor(shot.speaker, {
+              sceneTitle: scene.title,
+              camera: shot.camera,
+              durationMs: shot.durationMs,
+              visualPrompt: shot.visualPrompt,
+              referenceAssetId: shot.referenceAssetId,
+              notes: shot.notes,
+              characterKey: shot.speaker,
+              costume: "",
+            }, shot),
           }))),
         },
       });
-      boards = await listCreativeRevisions(run.seriesId, "storyboard", run.episodeId);
+      draftId = draft.id;
     }
-    return saveRun(run.id, {
+    return saveRun(run.id, leaseToken, {
       status: "awaiting_storyboard",
       currentStep: "storyboard",
       scriptRevisionId: approvedScript.id,
-      storyboardRevisionId: boards[0]?.id || "",
+      storyboardRevisionId: draftId,
       payload,
       errorCode: "storyboard_approval_required",
     });
   }
 
   const board = parseStoryboard(JSON.parse(approvedBoard.payload));
-  const reference = await approvedReferenceAsset(run.seriesId);
-  if (!reference) {
-    return saveRun(run.id, {
-      status: "awaiting_reference",
-      currentStep: "shots",
-      scriptRevisionId: approvedScript.id,
-      storyboardRevisionId: approvedBoard.id,
-      payload,
-      errorCode: "missing_approved_reference",
+  const resolved: Array<{
+    characterKey: string;
+    costume: string;
+    assetId: string;
+    referenceId: string;
+  }> = [];
+  for (const [index, frame] of board.frames.entries()) {
+    const shot = scriptShots[index];
+    const characterKey = characterForFrame(frame, shot);
+    if (!characterKey) {
+      return saveRun(run.id, leaseToken, {
+        status: "awaiting_reference",
+        currentStep: "shots",
+        scriptRevisionId: approvedScript.id,
+        storyboardRevisionId: approvedBoard.id,
+        payload,
+        errorCode: "missing_character",
+      });
+    }
+    const costume = costumeFor(characterKey, frame, shot);
+    const selected = frame.referenceAssetId
+      ? await referenceForSelectedAsset(run.seriesId, characterKey, frame.referenceAssetId)
+      : await approvedReferenceForCharacter(run.seriesId, characterKey, costume);
+    if (!selected) {
+      return saveRun(run.id, leaseToken, {
+        status: "awaiting_reference",
+        currentStep: "shots",
+        scriptRevisionId: approvedScript.id,
+        storyboardRevisionId: approvedBoard.id,
+        payload,
+        errorCode: "missing_approved_reference",
+      });
+    }
+    resolved.push({
+      characterKey,
+      costume,
+      assetId: selected.asset.id,
+      referenceId: selected.reference.id,
     });
   }
 
@@ -230,11 +395,33 @@ async function continueRun(runId: string, staffId: string, staff?: StaffAccess) 
   let estimated = BigInt(0);
   let actual = BigInt(0);
   for (const [index, frame] of board.frames.entries()) {
+    await touchLease(run.id, leaseToken);
     const shotKey = `s${index + 1}`;
+    const binding = resolved[index]!;
+    const casts = await prisma.animShotCast.findMany({
+      where: { seriesId: run.seriesId, episodeId: run.episodeId, shotKey },
+    });
+    if (!casts.length) {
+      await prisma.animShotCast.create({
+        data: {
+          seriesId: run.seriesId,
+          episodeId: run.episodeId,
+          shotKey,
+          characterKey: binding.characterKey,
+          referenceId: binding.referenceId,
+          costume: binding.costume,
+        },
+      });
+    } else if (casts.some((cast) => cast.characterKey !== binding.characterKey && casts.length === 1)) {
+      throw new AnimationStudioError("reference_character_mismatch");
+    }
     const existing = payload.shots.find((shot) => shot.shotKey === shotKey);
     let request = existing
       ? await prisma.animMediaRequest.findUnique({ where: { id: existing.requestId } })
       : null;
+    if (request && request.referenceAssetId && request.referenceAssetId !== binding.assetId) {
+      throw new AnimationStudioError("reference_changed");
+    }
     if (!request) {
       request = await createMediaGeneration({
         seriesId: run.seriesId,
@@ -242,7 +429,7 @@ async function continueRun(runId: string, staffId: string, staff?: StaffAccess) 
         shotKey,
         modelId: "mock-video",
         prompt: frame.visualPrompt || frame.sceneTitle || shotKey,
-        referenceAssetId: frame.referenceAssetId && frame.referenceAssetId === reference.id ? frame.referenceAssetId : reference.id,
+        referenceAssetId: binding.assetId,
         durationSec: durationSecFor(frame.durationMs),
         aspectRatio: "9:16",
         resolution: "720p",
@@ -261,13 +448,17 @@ async function continueRun(runId: string, staffId: string, staff?: StaffAccess) 
       requestId: request.id,
       status: request.status,
       assetId: request.outputAssetId || "",
+      characterKey: binding.characterKey,
+      referenceAssetId: binding.assetId,
     });
   }
   payload.shots = shots;
   if (shots.some((shot) => shot.status === "failed")) {
-    return saveRun(run.id, {
+    return saveRun(run.id, leaseToken, {
       status: "failed",
       currentStep: "shots",
+      scriptRevisionId: approvedScript.id,
+      storyboardRevisionId: approvedBoard.id,
       payload,
       estimatedCostMicros: estimated,
       actualCostMicros: actual,
@@ -275,7 +466,7 @@ async function continueRun(runId: string, staffId: string, staff?: StaffAccess) 
     });
   }
   if (shots.some((shot) => shot.status !== "succeeded")) {
-    return saveRun(run.id, {
+    return saveRun(run.id, leaseToken, {
       status: "awaiting_shot_approval",
       currentStep: "shots",
       scriptRevisionId: approvedScript.id,
@@ -289,20 +480,22 @@ async function continueRun(runId: string, staffId: string, staff?: StaffAccess) 
 
   await ensureVoiceProfiles(run.seriesId, staff);
   const voices: ProductionPayload["voices"] = [];
-  const dialogue = script.scenes.flatMap((scene) => scene.shots).filter((shot) => shot.dialogueVi.trim());
-  for (const [index, shot] of dialogue.entries()) {
-    const existing = payload.voices[index];
+  const dialogueIndexes = scriptShots
+    .map((shot, index) => ({ shot, index }))
+    .filter((item) => item.shot.dialogueVi.trim());
+  for (const [voiceIndex, item] of dialogueIndexes.entries()) {
+    const existing = payload.voices[voiceIndex];
     const take = existing
       ? await prisma.animVoiceTake.findUnique({ where: { id: existing.takeId } })
       : await createVoiceTake({
           seriesId: run.seriesId,
           episodeId: run.episodeId,
-          characterKey: canonicalCharacterKey(shot.speaker || "ivory"),
-          emotion: emotionFor(shot.emotion),
-          dialogueVi: shot.dialogueVi,
-          subtitleEn: shot.subtitleEn,
-          startMs: Math.max(0, shot.cueStartMs),
-          endMs: Math.max(shot.cueStartMs + 700, shot.cueEndMs || shot.cueStartMs + 1200),
+          characterKey: canonicalCharacterKey(item.shot.speaker || resolved[item.index]?.characterKey || ""),
+          emotion: emotionFor(item.shot.emotion),
+          dialogueVi: item.shot.dialogueVi,
+          subtitleEn: item.shot.subtitleEn,
+          startMs: Math.max(0, item.shot.cueStartMs),
+          endMs: Math.max(item.shot.cueStartMs + 700, item.shot.cueEndMs || item.shot.cueStartMs + 1200),
           staffId,
           staff,
         });
@@ -314,9 +507,11 @@ async function continueRun(runId: string, staffId: string, staff?: StaffAccess) 
     where: { id: { in: voices.map((voice) => voice.takeId) }, languageReview: "pending" },
   });
   if (pendingVoice.length) {
-    return saveRun(run.id, {
+    return saveRun(run.id, leaseToken, {
       status: "awaiting_voice_review",
       currentStep: "voices",
+      scriptRevisionId: approvedScript.id,
+      storyboardRevisionId: approvedBoard.id,
       payload,
       estimatedCostMicros: estimated,
       actualCostMicros: actual,
@@ -324,16 +519,18 @@ async function continueRun(runId: string, staffId: string, staff?: StaffAccess) 
     });
   }
 
-  payload.subtitles = dialogue.map((shot, index) => ({
-    shotKey: `s${index + 1}`,
-    text: shot.subtitleEn,
-    startMs: Math.max(0, shot.cueStartMs),
-    endMs: Math.max(shot.cueStartMs + 700, shot.cueEndMs || shot.cueStartMs + 1200),
+  payload.subtitles = dialogueIndexes.map((item) => ({
+    shotKey: `s${item.index + 1}`,
+    text: item.shot.subtitleEn,
+    startMs: Math.max(0, item.shot.cueStartMs),
+    endMs: Math.max(item.shot.cueStartMs + 700, item.shot.cueEndMs || item.shot.cueStartMs + 1200),
   }));
   if (payload.subtitles.some((cue) => !cue.text.trim())) {
-    return saveRun(run.id, {
+    return saveRun(run.id, leaseToken, {
       status: "awaiting_subtitles",
       currentStep: "subtitles",
+      scriptRevisionId: approvedScript.id,
+      storyboardRevisionId: approvedBoard.id,
       payload,
       errorCode: "missing_subtitle",
     });
@@ -342,10 +539,12 @@ async function continueRun(runId: string, staffId: string, staff?: StaffAccess) 
   if (!run.timelineId) {
     const timelineId = await draftTimeline(run.episodeId, script, shots, staffId);
     if (timelineId) {
-      run = await prisma.animEpisodeProduction.update({
-        where: { id: run.id },
+      const pinned = await prisma.animEpisodeProduction.updateMany({
+        where: { id: run.id, leaseToken },
         data: { timelineId },
       });
+      if (pinned.count !== 1) throw new AnimationStudioError("lease_lost");
+      run = await prisma.animEpisodeProduction.findUniqueOrThrow({ where: { id: run.id } });
     } else {
       payload.qa = ["timeline_unavailable"];
     }
@@ -353,9 +552,11 @@ async function continueRun(runId: string, staffId: string, staff?: StaffAccess) 
   if (run.timelineId) {
     const timeline = await prisma.animTimeline.findUnique({ where: { id: run.timelineId } });
     if (!timeline || timeline.status !== "approved") {
-      return saveRun(run.id, {
+      return saveRun(run.id, leaseToken, {
         status: "awaiting_timeline_approval",
         currentStep: "compose",
+        scriptRevisionId: approvedScript.id,
+        storyboardRevisionId: approvedBoard.id,
         timelineId: run.timelineId,
         payload,
         estimatedCostMicros: estimated,
@@ -370,9 +571,11 @@ async function continueRun(runId: string, staffId: string, staff?: StaffAccess) 
   if (payload.voices.length) qa.push("mock_voice_not_production");
   if (shots.some((shot) => shot.assetId)) qa.push("simulation_not_video");
   payload.qa = [...new Set(qa)];
-  return saveRun(run.id, {
+  return saveRun(run.id, leaseToken, {
     status: payload.qa.length ? "qa_blocked" : "completed",
     currentStep: "qa",
+    scriptRevisionId: approvedScript.id,
+    storyboardRevisionId: approvedBoard.id,
     timelineId: run.timelineId,
     payload,
     estimatedCostMicros: estimated,
@@ -434,6 +637,7 @@ export async function retryEpisodeProduction(input: {
 }) {
   const run = await loadRun(input.runId, input.seriesId, input.staff);
   if (run.retryCount >= run.retryLimit) throw new AnimationStudioError("retry_limit");
+  if (run.leaseUntil && run.leaseUntil > new Date()) throw new AnimationStudioError("production_busy");
   const payload = readPayload(run.payload);
   for (const shot of payload.shots) {
     if (shot.status !== "failed") continue;
@@ -450,8 +654,11 @@ export async function retryEpisodeProduction(input: {
       shot.assetId = retried.outputAssetId || "";
     }
   }
-  await prisma.animEpisodeProduction.update({
-    where: { id: run.id },
+  const updated = await prisma.animEpisodeProduction.updateMany({
+    where: {
+      id: run.id,
+      OR: [{ leaseUntil: null }, { leaseUntil: { lt: new Date() } }],
+    },
     data: {
       payload: JSON.stringify(payload),
       retryCount: run.retryCount + 1,
@@ -459,8 +666,10 @@ export async function retryEpisodeProduction(input: {
       currentStep: "shots",
       errorCode: "",
       leaseUntil: null,
+      leaseToken: "",
     },
   });
+  if (updated.count !== 1) throw new AnimationStudioError("production_busy");
   return advanceEpisodeProduction(input);
 }
 

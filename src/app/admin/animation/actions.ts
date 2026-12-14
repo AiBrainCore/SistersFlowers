@@ -91,10 +91,11 @@ export async function updateBudgetAction(formData: FormData) {
       staff.id,
     );
   } catch (error) {
-    fail("/admin/animation", error);
+    fail("/admin/animation/budget", error);
   }
   revalidatePath("/admin/animation");
-  redirect("/admin/animation");
+  revalidatePath("/admin/animation/budget");
+  redirect("/admin/animation/budget");
 }
 
 export async function createSeriesAction(formData: FormData) {
@@ -116,7 +117,7 @@ export async function createSeriesAction(formData: FormData) {
     revalidatePath("/admin/animation");
     redirect(`/admin/animation/series/${series.id}`);
   } catch (error) {
-    fail("/admin/animation", error);
+    fail("/admin/animation/series/new", error);
   }
 }
 

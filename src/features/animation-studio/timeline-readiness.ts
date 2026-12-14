@@ -72,7 +72,7 @@ export async function inspectTimelineReadiness(episodeId: string): Promise<Missi
       if (checked.reason) missing.push(checked.reason);
       else if (checked.asset && !IMAGE_TYPES.has(checked.asset.mimeType) && !VIDEO_TYPES.has(checked.asset.mimeType)) {
         missing.push(`shot_media_type:${shot.assetId}`);
-      } else if (checked.asset?.source === "mock" && VIDEO_TYPES.has(checked.asset.mimeType)) {
+      } else if (checked.asset?.source === "mock") {
         missing.push(`simulation_not_video:${shot.assetId}`);
       }
     }

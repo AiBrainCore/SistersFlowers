@@ -17,6 +17,8 @@ import {
 } from "../../actions";
 import { previewIvoryReconciliation } from "@/features/animation-studio/ivory-reconcile";
 import { canConfigureAnimationStudio } from "@/features/animation-studio/authz";
+import { StudioNav } from "../../studio-nav";
+import { LocaleSuggestFields } from "../../locale-suggest-fields";
 
 export default async function AnimationSeriesPage({
   params,
@@ -40,12 +42,9 @@ export default async function AnimationSeriesPage({
 
   return (
     <AdminShell title={localizedTitle(locale, series)} section="animation">
-      <p><Link href="/admin/animation">{copy.back}</Link></p>
+      <StudioNav seriesId={series.id} copy={copy} />
       {query.error ? <p className="admin-animation-error">{copy.errorGeneric}: {query.error}</p> : null}
       <p>{series.slug} · {series.status}</p>
-      <p>
-        <Link href={`/admin/animation/series/${series.id}/studio`}>{copy.creativeStudio}</Link>
-      </p>
       {reconciliation && (reconciliation.oliverPresent || reconciliation.genericEpisodeTitles.length > 0) ? (
         <section className="admin-card admin-animation-stack">
           <h2>{copy.reconcileTitle}</h2>
@@ -97,12 +96,19 @@ export default async function AnimationSeriesPage({
                 <span>{copy.duration}</span>
                 <input name="durationTargetSec" type="number" min={30} max={45} defaultValue={40} required />
               </label>
-              {(["En", "Vi", "Ru", "Ko", "Zh"] as const).map((suffix) => (
-                <label className="admin-field" key={suffix}>
-                  <span>{copy.titleLabel} {suffix.toUpperCase()}</span>
-                  <input name={`title${suffix}`} required />
-                </label>
-              ))}
+              <LocaleSuggestFields
+                labels={{
+                  sourceLanguage: copy.sourceLanguage,
+                  suggestTranslations: copy.suggestTranslations,
+                  translationReview: copy.translationReview,
+                  translationNeedsReview: copy.translationNeedsReview,
+                  confirmTranslations: copy.confirmTranslations,
+                  paidTranslationOff: copy.paidTranslationOff,
+                  allowPaidTranslation: copy.allowPaidTranslation,
+                  titleLabel: copy.titleLabel,
+                  synopsis: copy.synopsis,
+                }}
+              />
               <button className="admin-btn" type="submit">{copy.createEpisode}</button>
             </form>
           </div>
@@ -113,12 +119,19 @@ export default async function AnimationSeriesPage({
             <span>{copy.seasonNumber}</span>
             <input name="number" type="number" min={1} required />
           </label>
-          {(["En", "Vi", "Ru", "Ko", "Zh"] as const).map((suffix) => (
-            <label className="admin-field" key={suffix}>
-              <span>{copy.titleLabel} {suffix.toUpperCase()}</span>
-              <input name={`title${suffix}`} required />
-            </label>
-          ))}
+          <LocaleSuggestFields
+            labels={{
+              sourceLanguage: copy.sourceLanguage,
+              suggestTranslations: copy.suggestTranslations,
+              translationReview: copy.translationReview,
+              translationNeedsReview: copy.translationNeedsReview,
+              confirmTranslations: copy.confirmTranslations,
+              paidTranslationOff: copy.paidTranslationOff,
+              allowPaidTranslation: copy.allowPaidTranslation,
+              titleLabel: copy.titleLabel,
+              synopsis: copy.synopsis,
+            }}
+          />
           <button className="admin-btn" type="submit">{copy.createSeason}</button>
         </form>
       </section>
