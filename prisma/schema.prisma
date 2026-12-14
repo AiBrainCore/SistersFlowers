@@ -1112,6 +1112,8 @@ model AnimSeries {
   /// Private production notes. Never published to the storefront or Git.
   bibleNotes String          @default("")
   status     String          @default("draft")
+  /// danang | dalat | both. City-scoped staff may open both, or a matching city.
+  cityScope  String          @default("both")
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
   seasons    AnimSeason[]
@@ -1526,6 +1528,13 @@ model AnimMediaRequest {
   status               String     @default("draft")
   outputAssetId        String?
   errorCode            String     @default("")
+  /// Mock stills are simulations and do not qualify as generated video.
+  simulation           Boolean    @default(false)
+  providerEndpoint     String     @default("")
+  /// Immutable pinned reference identity: asset id, sha256, model version, endpoint, paid flag.
+  referenceSnapshot    String     @default("")
+  billedCostMicros     BigInt     @default(0)
+  retryOfId            String     @default("")
   createdByStaffId     String?
   createdAt            DateTime   @default(now())
   updatedAt            DateTime   @updatedAt
@@ -1570,6 +1579,9 @@ model AnimVoiceTake {
   endMs                Int
   status               String     @default("draft")
   languageReview       String     @default("pending")
+  /// mock_silent | production
+  audioKind            String     @default("mock_silent")
+  productionApproved   Boolean    @default(false)
   audioAssetId         String?
   lipSyncStatus        String     @default("not_requested")
   estimatedCostMicros  BigInt     @default(0)

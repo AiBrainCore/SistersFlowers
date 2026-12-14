@@ -12,6 +12,7 @@ export type FalMediaInput = {
   durationSec: number;
   aspectRatio: string;
   resolution: string;
+  idempotencyKey?: string;
 };
 
 export function buildFalInput(input: FalMediaInput): { endpoint: string; body: Record<string, unknown> } {
@@ -52,11 +53,15 @@ export async function paidMediaCallsAllowed(): Promise<boolean> {
 export async function submitFalMedia(input: FalMediaInput): Promise<{ requestId: string }> {
   if (!(await paidMediaCallsAllowed())) throw new AnimationStudioError("paid_provider_disabled");
   const built = buildFalInput(input);
+  if (input.imageUrl?.startsWith("private-asset:")) {
+    throw new AnimationStudioError("reference_url_unavailable");
+  }
   const response = await fetch(`https://queue.fal.run/${built.endpoint}`, {
     method: "POST",
     headers: {
       Authorization: `Key ${process.env.FAL_KEY}`,
       "Content-Type": "application/json",
+      ...(input.idempotencyKey ? { "Idempotency-Key": input.idempotencyKey } : {}),
     },
     body: JSON.stringify(built.body),
     signal: AbortSignal.timeout(15000),

@@ -7,7 +7,9 @@ import { getSeries } from "@/features/animation-studio/catalog";
 import { listReferenceLibrary } from "@/features/animation-studio/continuity-library";
 import { isAnimationStudioEnabled } from "@/features/animation-studio/settings";
 import { isCityScope } from "@/lib/staff-roles";
+import { seriesVisibleToCity } from "@/features/animation-studio/series-access";
 import {
+  approveAssetMediaAction,
   assignCastAction,
   decideReferenceAction,
   registerReferenceAction,
@@ -28,10 +30,11 @@ export default async function ReferenceLibraryPage({
   const { id } = await params;
   const series = await getSeries(id);
   if (!series) notFound();
+  if (!seriesVisibleToCity(series.cityScope, staff.cityScope)) notFound();
   const { t } = await getAdminT();
   const copy = t.animation;
   const query = await searchParams;
-  const library = await listReferenceLibrary(series.id);
+  const library = await listReferenceLibrary(series.id, { cityScope: staff.cityScope });
   const episodes = series.seasons.flatMap((season) => season.episodes);
   const owner = canApproveAnimationStudio(staff.role);
 
@@ -87,6 +90,21 @@ export default async function ReferenceLibraryPage({
         </label>
         <button className="admin-btn" type="submit">{copy.registerCandidate}</button>
       </form>
+      {owner ? (
+        <form action={approveAssetMediaAction} className="admin-card admin-animation-stack">
+          <input type="hidden" name="seriesId" value={series.id} />
+          <p>{copy.approveAssetMediaHint}</p>
+          <label className="admin-field">
+            <span>{copy.referenceAsset}</span>
+            <select name="assetId" required>
+              {series.assets.map((asset) => (
+                <option key={asset.id} value={asset.id}>{asset.kind} · {asset.sha256.slice(0, 12)}</option>
+              ))}
+            </select>
+          </label>
+          <button className="admin-btn" type="submit">{copy.approveAssetMedia}</button>
+        </form>
+      ) : null}
       <section className="admin-card admin-animation-stack">
         <h2>{copy.referenceLibrary}</h2>
         <div className="admin-animation-compare">

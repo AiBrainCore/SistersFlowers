@@ -7,6 +7,7 @@ import { writeStaffAudit } from "@/lib/staff-audit";
 import { canApproveAnimationStudio, canUseAnimationStudio } from "@/features/animation-studio/authz";
 import { AnimationStudioError } from "@/features/animation-studio/errors";
 import {
+  approveAssetForMedia,
   approveMediaGeneration,
   cancelMediaGeneration,
   createMediaGeneration,
@@ -14,6 +15,7 @@ import {
   runMockMediaGeneration,
 } from "@/features/animation-studio/media-generation";
 import {
+  approveProductionVoice,
   approveVoiceLanguage,
   createVoiceTake,
   ensureVoiceProfiles,
@@ -28,6 +30,7 @@ import {
 } from "@/features/animation-studio/continuity-library";
 import { isCityScope } from "@/lib/staff-roles";
 import { prisma } from "@/lib/db";
+import { requireSeriesAccess } from "@/features/animation-studio/series-access";
 
 async function requireProductionStaff() {
   const staff = await requireStaff();
@@ -57,6 +60,7 @@ export async function createMediaAction(formData: FormData) {
       resolution: String(formData.get("resolution") || "720p"),
       idempotencyKey: String(formData.get("idempotencyKey") || ""),
       staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
       paid: String(formData.get("paid") || "") === "yes",
     });
     await writeStaffAudit({
@@ -82,8 +86,17 @@ export async function approveMediaAction(formData: FormData) {
     const approved = await approveMediaGeneration({
       requestId: String(formData.get("requestId") || ""),
       staffId: staff.id,
+      seriesId,
+      staff: { cityScope: staff.cityScope },
     });
     if (approved.status === "queued") await runMockMediaGeneration(approved.id);
+    await writeStaffAudit({
+      staff,
+      action: "animation.media.approve",
+      entityType: "animation_media",
+      entityId: approved.id,
+      summary: "Approved media generation",
+    });
   } catch (error) {
     fail(path, error);
   }
@@ -92,11 +105,21 @@ export async function approveMediaAction(formData: FormData) {
 }
 
 export async function cancelMediaAction(formData: FormData) {
-  await requireProductionStaff();
+  const staff = await requireProductionStaff();
   const seriesId = String(formData.get("seriesId") || "");
   const path = `/admin/animation/series/${seriesId}/media`;
   try {
-    await cancelMediaGeneration(String(formData.get("requestId") || ""));
+    const cancelled = await cancelMediaGeneration(String(formData.get("requestId") || ""), {
+      seriesId,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.media.cancel",
+      entityType: "animation_media",
+      entityId: cancelled.id,
+      summary: "Cancelled media generation",
+    });
   } catch (error) {
     fail(path, error);
   }
@@ -109,10 +132,45 @@ export async function retryMediaAction(formData: FormData) {
   const seriesId = String(formData.get("seriesId") || "");
   const path = `/admin/animation/series/${seriesId}/media`;
   try {
-    await retryMediaGeneration({
+    const retried = await retryMediaGeneration({
       requestId: String(formData.get("requestId") || ""),
       staffId: staff.id,
       idempotencyKey: String(formData.get("idempotencyKey") || ""),
+      seriesId,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.media.retry",
+      entityType: "animation_media",
+      entityId: retried?.id || seriesId,
+      summary: "Retried media generation",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function approveAssetMediaAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/references`;
+  try {
+    const asset = await approveAssetForMedia({
+      seriesId,
+      assetId: String(formData.get("assetId") || ""),
+      staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.asset.approve_media",
+      entityType: "animation_asset",
+      entityId: asset.id,
+      summary: "Approved asset for media use",
     });
   } catch (error) {
     fail(path, error);
@@ -122,11 +180,11 @@ export async function retryMediaAction(formData: FormData) {
 }
 
 export async function ensureVoicesAction(formData: FormData) {
-  await requireProductionStaff();
+  const staff = await requireProductionStaff();
   const seriesId = String(formData.get("seriesId") || "");
   const path = `/admin/animation/series/${seriesId}/voices`;
   try {
-    await ensureVoiceProfiles(seriesId);
+    await ensureVoiceProfiles(seriesId, { cityScope: staff.cityScope });
   } catch (error) {
     fail(path, error);
   }
@@ -135,7 +193,7 @@ export async function ensureVoicesAction(formData: FormData) {
 }
 
 export async function saveVoiceAction(formData: FormData) {
-  await requireProductionStaff();
+  const staff = await requireProductionStaff();
   const seriesId = String(formData.get("seriesId") || "");
   const path = `/admin/animation/series/${seriesId}/voices`;
   try {
@@ -144,6 +202,7 @@ export async function saveVoiceAction(formData: FormData) {
       characterKey: String(formData.get("characterKey") || ""),
       direction: String(formData.get("direction") || ""),
       gender: String(formData.get("gender") || ""),
+      staff: { cityScope: staff.cityScope },
     });
   } catch (error) {
     fail(path, error);
@@ -167,6 +226,7 @@ export async function createVoiceTakeAction(formData: FormData) {
       startMs: Number(formData.get("startMs") || 0),
       endMs: Number(formData.get("endMs") || 0),
       staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
       cloneVoice: String(formData.get("cloneVoice") || "") === "yes",
     });
   } catch (error) {
@@ -182,7 +242,45 @@ export async function approveVoiceAction(formData: FormData) {
   const seriesId = String(formData.get("seriesId") || "");
   const path = `/admin/animation/series/${seriesId}/voices`;
   try {
-    await approveVoiceLanguage({ takeId: String(formData.get("takeId") || ""), staffId: staff.id });
+    const take = await approveVoiceLanguage({
+      takeId: String(formData.get("takeId") || ""),
+      staffId: staff.id,
+      seriesId,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.voice.language",
+      entityType: "animation_voice",
+      entityId: take.id,
+      summary: "Recorded language review",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function approveProductionVoiceAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/voices`;
+  try {
+    const take = await approveProductionVoice({
+      takeId: String(formData.get("takeId") || ""),
+      staffId: staff.id,
+      seriesId,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.voice.production",
+      entityType: "animation_voice",
+      entityId: take.id,
+      summary: "Approved production voice take",
+    });
   } catch (error) {
     fail(path, error);
   }
@@ -191,11 +289,14 @@ export async function approveVoiceAction(formData: FormData) {
 }
 
 export async function lipSyncAction(formData: FormData) {
-  await requireProductionStaff();
+  const staff = await requireProductionStaff();
   const seriesId = String(formData.get("seriesId") || "");
   const path = `/admin/animation/series/${seriesId}/voices`;
   try {
-    await requestLipSync(String(formData.get("takeId") || ""));
+    await requestLipSync(String(formData.get("takeId") || ""), {
+      seriesId,
+      staff: { cityScope: staff.cityScope },
+    });
   } catch (error) {
     fail(path, error);
   }
@@ -208,18 +309,21 @@ export async function registerReferenceAction(formData: FormData) {
   const seriesId = String(formData.get("seriesId") || "");
   const path = `/admin/animation/series/${seriesId}/references`;
   try {
+    await requireSeriesAccess(seriesId, { cityScope: staff.cityScope });
     const assetId = String(formData.get("assetId") || "");
     const asset = await prisma.animAsset.findUnique({ where: { id: assetId } });
+    if (!asset || asset.seriesId !== seriesId) throw new AnimationStudioError("missing_asset");
     await registerCharacterReference({
       seriesId,
       assetId,
       characterKey: String(formData.get("characterKey") || ""),
-      characterId: asset?.characterId || undefined,
+      characterId: asset.characterId || undefined,
       origin: String(formData.get("origin") || "") === "original" ? "original" : "candidate",
       view: String(formData.get("view") || "board"),
       notes: String(formData.get("notes") || ""),
       relativeScale: String(formData.get("relativeScale") || ""),
       staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
     });
   } catch (error) {
     fail(path, error);
@@ -234,10 +338,19 @@ export async function decideReferenceAction(formData: FormData) {
   const seriesId = String(formData.get("seriesId") || "");
   const path = `/admin/animation/series/${seriesId}/references`;
   try {
-    await decideCharacterReference({
+    const decided = await decideCharacterReference({
       referenceId: String(formData.get("referenceId") || ""),
       staffId: staff.id,
       approve: String(formData.get("decision") || "") === "approve",
+      seriesId,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.reference.decide",
+      entityType: "animation_reference",
+      entityId: decided.id,
+      summary: decided.status === "approved" ? "Approved character reference" : "Rejected character reference",
     });
   } catch (error) {
     fail(path, error);
@@ -247,7 +360,7 @@ export async function decideReferenceAction(formData: FormData) {
 }
 
 export async function assignCastAction(formData: FormData) {
-  await requireProductionStaff();
+  const staff = await requireProductionStaff();
   const seriesId = String(formData.get("seriesId") || "");
   const path = `/admin/animation/series/${seriesId}/references`;
   try {
@@ -260,6 +373,7 @@ export async function assignCastAction(formData: FormData) {
       costume: String(formData.get("costume") || ""),
       expression: String(formData.get("expression") || ""),
       pose: String(formData.get("pose") || ""),
+      staff: { cityScope: staff.cityScope },
     });
   } catch (error) {
     fail(path, error);
@@ -274,7 +388,7 @@ export async function reviewVisualAction(formData: FormData) {
   const seriesId = String(formData.get("seriesId") || "");
   const path = `/admin/animation/series/${seriesId}/references`;
   try {
-    await recordVisualReview({
+    const review = await recordVisualReview({
       seriesId,
       episodeId: String(formData.get("episodeId") || ""),
       shotKey: String(formData.get("shotKey") || ""),
@@ -283,6 +397,14 @@ export async function reviewVisualAction(formData: FormData) {
       accept: String(formData.get("decision") || "") === "accept",
       reason: String(formData.get("reason") || ""),
       staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.visual.review",
+      entityType: "animation_review",
+      entityId: review.id,
+      summary: review.status === "accepted" ? "Accepted visual review" : "Rejected visual review",
     });
   } catch (error) {
     fail(path, error);

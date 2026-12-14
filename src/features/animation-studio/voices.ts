@@ -1,7 +1,16 @@
 import { prisma } from "@/lib/db";
 import { storeUploadedAsset } from "./catalog";
 import { AnimationStudioError } from "./errors";
+import {
+  requireEpisodeInSeries,
+  requireSeriesAccess,
+  requireSeriesCharacter,
+  assertSameSeries,
+  type StaffAccess,
+} from "./series-access";
 import { requireAnimationStudioEnabled } from "./settings";
+import { readPrivateObject } from "./storage";
+import { probeAudioDurationMs, windowMeanVolumeDb } from "./timeline-audio";
 
 export const VOICE_EMOTIONS = ["neutral", "warm", "playful", "serious", "surprised", "whisper"] as const;
 
@@ -46,8 +55,9 @@ export function voiceLineIssues(input: {
   return issues;
 }
 
-export async function ensureVoiceProfiles(seriesId: string) {
+export async function ensureVoiceProfiles(seriesId: string, staff?: StaffAccess) {
   await requireAnimationStudioEnabled();
+  await requireSeriesAccess(seriesId, staff);
   const characters = await prisma.animCharacter.findMany({ where: { seriesId } });
   const created = [];
   for (const character of characters) {
@@ -83,8 +93,11 @@ export async function saveVoiceDirection(input: {
   characterKey: string;
   direction: string;
   gender: string;
+  staff?: StaffAccess;
 }) {
   await requireAnimationStudioEnabled();
+  await requireSeriesAccess(input.seriesId, input.staff);
+  await requireSeriesCharacter(input.seriesId, input.characterKey);
   if (input.gender !== "female" && input.gender !== "male") {
     throw new AnimationStudioError("invalid_voice");
   }
@@ -138,9 +151,12 @@ export async function createVoiceTake(input: {
   startMs: number;
   endMs: number;
   staffId: string;
+  staff?: StaffAccess;
   cloneVoice?: boolean;
 }) {
   const settings = await requireAnimationStudioEnabled();
+  await requireSeriesAccess(input.seriesId, input.staff);
+  await requireSeriesCharacter(input.seriesId, input.characterKey);
   if (input.cloneVoice) throw new AnimationStudioError("voice_clone_requires_consent");
   if (settings.paidVoiceEnabled) {
     // Paid voice stays unused. The flag alone does not call a provider.
@@ -155,11 +171,7 @@ export async function createVoiceTake(input: {
   }
   const issues = voiceLineIssues(input);
   if (issues.length) throw new AnimationStudioError(issues[0] || "invalid_voice");
-  const episode = await prisma.animEpisode.findUnique({
-    where: { id: input.episodeId },
-    include: { season: true },
-  });
-  if (!episode || episode.season.seriesId !== input.seriesId) throw new AnimationStudioError("not_found");
+  await requireEpisodeInSeries(input.episodeId, input.seriesId);
 
   const take = await prisma.animVoiceTake.create({
     data: {
@@ -174,6 +186,8 @@ export async function createVoiceTake(input: {
       endMs: input.endMs,
       status: "draft",
       languageReview: "pending",
+      audioKind: "mock_silent",
+      productionApproved: false,
       estimatedCostMicros: BigInt(0),
       createdByStaffId: input.staffId,
     },
@@ -192,14 +206,71 @@ export async function createVoiceTake(input: {
   });
 }
 
-export async function approveVoiceLanguage(input: { takeId: string; staffId: string }) {
+export async function approveVoiceLanguage(input: {
+  takeId: string;
+  staffId: string;
+  seriesId?: string;
+  staff?: StaffAccess;
+}) {
   await requireAnimationStudioEnabled();
   const take = await prisma.animVoiceTake.findUnique({ where: { id: input.takeId } });
   if (!take) throw new AnimationStudioError("not_found");
-  return prisma.animVoiceTake.update({
-    where: { id: take.id },
-    data: { languageReview: "approved", status: "approved" },
+  assertSameSeries(input.seriesId, take.seriesId);
+  await requireSeriesAccess(take.seriesId, input.staff);
+  if (!take.dialogueVi.trim() || !take.subtitleEn.trim()) {
+    throw new AnimationStudioError("missing_subtitle");
+  }
+  const mock = take.audioKind === "mock_silent";
+  const updated = await prisma.animVoiceTake.updateMany({
+    where: { id: take.id, languageReview: "pending" },
+    data: {
+      languageReview: "approved",
+      status: mock ? "language_reviewed" : "language_reviewed",
+      productionApproved: false,
+    },
   });
+  if (updated.count !== 1) throw new AnimationStudioError("invalid_transition");
+  return prisma.animVoiceTake.findUniqueOrThrow({ where: { id: take.id } });
+}
+
+export async function approveProductionVoice(input: {
+  takeId: string;
+  staffId: string;
+  seriesId?: string;
+  staff?: StaffAccess;
+}) {
+  await requireAnimationStudioEnabled();
+  const take = await prisma.animVoiceTake.findUnique({ where: { id: input.takeId } });
+  if (!take?.audioAssetId) throw new AnimationStudioError("not_found");
+  assertSameSeries(input.seriesId, take.seriesId);
+  await requireSeriesAccess(take.seriesId, input.staff);
+  if (take.languageReview !== "approved") throw new AnimationStudioError("language_review_required");
+  if (take.audioKind !== "production") throw new AnimationStudioError("mock_voice_not_production");
+  const asset = await prisma.animAsset.findUnique({ where: { id: take.audioAssetId } });
+  if (!asset || asset.seriesId !== take.seriesId || asset.source === "mock") {
+    throw new AnimationStudioError("mock_voice_not_production");
+  }
+  const bytes = await readPrivateObject(asset.storageKey);
+  const durationMs = await probeAudioDurationMs(bytes, asset.mimeType);
+  const mean = await windowMeanVolumeDb(bytes, asset.mimeType, 0, durationMs);
+  if (mean < -45) throw new AnimationStudioError("voice_silent");
+  const updated = await prisma.animVoiceTake.updateMany({
+    where: { id: take.id, productionApproved: false, languageReview: "approved" },
+    data: { productionApproved: true, status: "approved" },
+  });
+  if (updated.count !== 1) throw new AnimationStudioError("invalid_transition");
+  await prisma.animAsset.update({ where: { id: asset.id }, data: { approved: true } });
+  return prisma.animVoiceTake.findUniqueOrThrow({ where: { id: take.id } });
+}
+
+export async function assertProductionVoiceAsset(assetId: string) {
+  const take = await prisma.animVoiceTake.findFirst({ where: { audioAssetId: assetId } });
+  if (!take) return;
+  if (take.audioKind === "mock_silent" || !take.productionApproved || take.status !== "approved") {
+    throw new AnimationStudioError("mock_voice_not_production");
+  }
+  const asset = await prisma.animAsset.findUnique({ where: { id: assetId } });
+  if (!asset || asset.source === "mock") throw new AnimationStudioError("mock_voice_not_production");
 }
 
 export interface LipSyncProvider {
@@ -216,10 +287,18 @@ export const mockLipSync: LipSyncProvider = {
   },
 };
 
-export async function requestLipSync(takeId: string) {
+export async function requestLipSync(
+  takeId: string,
+  options: { seriesId?: string; staff?: StaffAccess } = {},
+) {
   const settings = await requireAnimationStudioEnabled();
   const take = await prisma.animVoiceTake.findUnique({ where: { id: takeId } });
   if (!take?.audioAssetId) throw new AnimationStudioError("not_found");
+  assertSameSeries(options.seriesId, take.seriesId);
+  await requireSeriesAccess(take.seriesId, options.staff);
+  if (take.audioKind === "mock_silent" && take.productionApproved) {
+    throw new AnimationStudioError("mock_voice_not_production");
+  }
   if (settings.paidLipSyncEnabled) {
     throw new AnimationStudioError("paid_provider_disabled");
   }
@@ -230,8 +309,9 @@ export async function requestLipSync(takeId: string) {
   });
 }
 
-export async function listVoiceStudio(seriesId: string) {
+export async function listVoiceStudio(seriesId: string, staff?: StaffAccess) {
   await requireAnimationStudioEnabled();
+  await requireSeriesAccess(seriesId, staff);
   const [profiles, takes] = await Promise.all([
     prisma.animVoiceProfile.findMany({ where: { seriesId }, orderBy: [{ characterKey: "asc" }, { version: "desc" }] }),
     prisma.animVoiceTake.findMany({ where: { seriesId }, orderBy: { createdAt: "desc" }, take: 40 }),

@@ -2100,6 +2100,7 @@ describe("animation studio integration", { skip: !testUrl }, () => {
         bytes: png,
         source: "upload",
       });
+      await prisma.animAsset.update({ where: { id: reference.id }, data: { approved: true } });
       const created = await media.createMediaGeneration({
         seriesId: series.id,
         episodeId: episode.id,
@@ -2206,6 +2207,9 @@ describe("animation studio integration", { skip: !testUrl }, () => {
       assert.equal(synced.lipSyncStatus, "mocked");
       const approvedTake = await voices.approveVoiceLanguage({ takeId: take.id, staffId: "owner" });
       assert.equal(approvedTake.languageReview, "approved");
+      assert.equal(approvedTake.status, "language_reviewed");
+      assert.equal(approvedTake.productionApproved, false);
+      await assert.rejects(() => voices.approveProductionVoice({ takeId: take.id, staffId: "owner" }));
 
       const candidate = await library.registerCharacterReference({
         seriesId: series.id,
@@ -2233,6 +2237,8 @@ describe("animation studio integration", { skip: !testUrl }, () => {
         approve: true,
       });
       assert.equal(selected.status, "approved");
+      const selectedAsset = await prisma.animAsset.findUniqueOrThrow({ where: { id: reference.id } });
+      assert.equal(selectedAsset.approved, true);
       const after = await library.checkShotContinuity(episode.id, "s1");
       assert.equal(after.findings.some((item) => item.code === "unapproved_reference"), false);
       const review = await library.recordVisualReview({
@@ -2247,6 +2253,246 @@ describe("animation studio integration", { skip: !testUrl }, () => {
       });
       assert.equal(review.status, "rejected");
       assert.equal(review.retryCount, 1);
+    } finally {
+      await prisma.animStudioSetting.update({
+        where: { id: "default" },
+        data: {
+          episodeLimitMicros: previous.episodeLimitMicros,
+          dayLimitMicros: previous.dayLimitMicros,
+          monthLimitMicros: previous.monthLimitMicros,
+        },
+      });
+    }
+  });
+
+  it("rejects cross-series access, mock production voice, and shared reference approval races", async () => {
+    const { prisma } = await import("@/lib/db");
+    const sharp = (await import("sharp")).default;
+    const { storeUploadedAsset } = await import("./catalog");
+    const media = await import("./media-generation");
+    const voices = await import("./voices");
+    const library = await import("./continuity-library");
+    const { planPrivateImageImport } = await import("./private-import");
+    const previous = await prisma.animStudioSetting.findUniqueOrThrow({ where: { id: "default" } });
+    await prisma.animStudioSetting.update({
+      where: { id: "default" },
+      data: {
+        enabled: true,
+        episodeLimitMicros: BigInt(5000000),
+        dayLimitMicros: BigInt(20000000),
+        monthLimitMicros: BigInt(100000000),
+        shotLimitMicros: BigInt(2000000),
+        paidMediaEnabled: false,
+      },
+    });
+    try {
+      const first = await creativeFixture(`safe-a-${Date.now()}`);
+      const second = await creativeFixture(`safe-b-${Date.now()}`);
+      await prisma.animSeries.update({ where: { id: first.series.id }, data: { cityScope: "dalat" } });
+      await prisma.animCharacter.create({
+        data: {
+          seriesId: first.series.id,
+          key: "mochi",
+          nameEn: "Mochi",
+          nameVi: "Mochi",
+          nameRu: "Mochi",
+          nameKo: "Mochi",
+          nameZh: "Mochi",
+        },
+      });
+      const png = await sharp({
+        create: { width: 24, height: 24, channels: 3, background: { r: 194, g: 71, b: 18 } },
+      }).png().toBuffer();
+      const foreign = await storeUploadedAsset({
+        seriesId: second.series.id,
+        kind: "reference",
+        mimeType: "image/png",
+        bytes: png,
+        source: "upload",
+      });
+      await prisma.animAsset.update({ where: { id: foreign.id }, data: { approved: true } });
+      await assert.rejects(() => media.createMediaGeneration({
+        seriesId: first.series.id,
+        episodeId: first.episode.id,
+        shotKey: "s1",
+        modelId: "mock-video",
+        prompt: "Synthetic turn",
+        referenceAssetId: foreign.id,
+        durationSec: 5,
+        aspectRatio: "9:16",
+        resolution: "720p",
+        idempotencyKey: `safe-${Date.now()}-foreign`,
+        staffId: "staff-a",
+        staff: { cityScope: "dalat" },
+      }));
+      await assert.rejects(() => media.createMediaGeneration({
+        seriesId: first.series.id,
+        episodeId: second.episode.id,
+        shotKey: "s1",
+        modelId: "mock-image",
+        prompt: "Synthetic still",
+        durationSec: 0,
+        aspectRatio: "9:16",
+        resolution: "720p",
+        idempotencyKey: `safe-${Date.now()}-episode`,
+        staffId: "staff-a",
+      }));
+      await assert.rejects(() => voices.ensureVoiceProfiles(first.series.id, { cityScope: "danang" }));
+
+      const local = await storeUploadedAsset({
+        seriesId: first.series.id,
+        kind: "reference",
+        mimeType: "image/png",
+        bytes: png,
+        source: "upload",
+      });
+      const created = await media.createMediaGeneration({
+        seriesId: first.series.id,
+        episodeId: first.episode.id,
+        shotKey: "draft",
+        modelId: "mock-image",
+        prompt: "Synthetic still",
+        durationSec: 0,
+        aspectRatio: "9:16",
+        resolution: "720p",
+        idempotencyKey: `safe-${Date.now()}-draft`,
+        staffId: "staff-a",
+        staff: { cityScope: "dalat" },
+      });
+      assert.ok(created);
+      await assert.rejects(() => media.approveMediaGeneration({
+        requestId: created.id,
+        staffId: "owner",
+        seriesId: second.series.id,
+        staff: { cityScope: "both" },
+      }));
+
+      await voices.ensureVoiceProfiles(first.series.id, { cityScope: "dalat" });
+      const take = await voices.createVoiceTake({
+        seriesId: first.series.id,
+        episodeId: first.episode.id,
+        characterKey: "mochi",
+        emotion: "playful",
+        dialogueVi: "Xin chao",
+        subtitleEn: "Hello",
+        startMs: 0,
+        endMs: 1200,
+        staffId: "staff-a",
+      });
+      assert.equal(take.audioKind, "mock_silent");
+      const reviewed = await voices.approveVoiceLanguage({ takeId: take.id, staffId: "owner", seriesId: first.series.id });
+      assert.equal(reviewed.status, "language_reviewed");
+      assert.equal(reviewed.productionApproved, false);
+      await assert.rejects(() => voices.approveProductionVoice({ takeId: take.id, staffId: "owner" }));
+      const voiceAsset = await prisma.animAsset.findUniqueOrThrow({ where: { id: take.audioAssetId || "" } });
+      assert.equal(voiceAsset.approved, false);
+      await assert.rejects(() => voices.assertProductionVoiceAsset(voiceAsset.id));
+
+      const board = await storeUploadedAsset({
+        seriesId: first.series.id,
+        kind: "reference",
+        mimeType: "image/png",
+        bytes: png,
+        source: "upload",
+      });
+      const left = await library.registerCharacterReference({
+        seriesId: first.series.id,
+        assetId: board.id,
+        characterKey: "mochi",
+        origin: "candidate",
+        view: "hero",
+        staffId: "staff-a",
+      });
+      const right = await library.registerCharacterReference({
+        seriesId: first.series.id,
+        assetId: board.id,
+        characterKey: "mochi",
+        origin: "candidate",
+        view: "hero",
+        staffId: "staff-a",
+      });
+      const raced = await Promise.allSettled([
+        library.decideCharacterReference({ referenceId: left.id, staffId: "owner", approve: true, seriesId: first.series.id }),
+        library.decideCharacterReference({ referenceId: right.id, staffId: "owner", approve: true, seriesId: first.series.id }),
+      ]);
+      assert.equal(raced.filter((row) => row.status === "fulfilled").length >= 1, true);
+      const approvedRefs = await prisma.animCharacterReference.findMany({
+        where: { seriesId: first.series.id, characterKey: "mochi", view: "hero", status: "approved" },
+      });
+      assert.equal(approvedRefs.length, 1);
+      const boardAsset = await prisma.animAsset.findUniqueOrThrow({ where: { id: board.id } });
+      assert.equal(boardAsset.approved, false);
+      await library.registerCharacterReference({
+        seriesId: first.series.id,
+        assetId: board.id,
+        characterKey: "cookie",
+        origin: "candidate",
+        view: "board",
+        staffId: "staff-a",
+      });
+      await assert.rejects(() => media.approveAssetForMedia({
+        seriesId: first.series.id,
+        assetId: board.id,
+        staffId: "owner",
+      }));
+      await assert.rejects(() => library.assignShotCast({
+        seriesId: first.series.id,
+        episodeId: second.episode.id,
+        shotKey: "s1",
+        characterKey: "mochi",
+      }));
+      await assert.rejects(() => library.recordVisualReview({
+        seriesId: first.series.id,
+        episodeId: first.episode.id,
+        shotKey: "s1",
+        generatedAssetId: foreign.id,
+        accept: false,
+        staffId: "owner",
+      }));
+
+      await prisma.animAsset.update({ where: { id: local.id }, data: { approved: true } });
+      const paid = await media.createMediaGeneration({
+        seriesId: first.series.id,
+        episodeId: first.episode.id,
+        shotKey: "paid",
+        modelId: "wan-3.0-image-to-video",
+        prompt: "Synthetic paid",
+        referenceAssetId: local.id,
+        durationSec: 5,
+        aspectRatio: "9:16",
+        resolution: "720p",
+        idempotencyKey: `safe-${Date.now()}-paid`,
+        staffId: "staff-a",
+        paid: true,
+      });
+      assert.ok(paid);
+      const pending = await media.approveMediaGeneration({ requestId: paid.id, staffId: "owner" });
+      assert.equal(pending.status, "approved_pending_activation");
+      await assert.rejects(() => media.activatePaidMediaGeneration(paid.id));
+      const still = await prisma.animMediaRequest.findUniqueOrThrow({ where: { id: paid.id } });
+      assert.equal(still.status, "approved_pending_activation");
+      const job = await prisma.animJob.findUniqueOrThrow({ where: { id: paid.jobId } });
+      assert.equal(job.providerJobId, null);
+
+      const recorded = await media.recordMediaWebhook(JSON.stringify({
+        eventId: `evt-${Date.now()}`,
+        request_id: "missing-provider-job",
+        status: "OK",
+      }));
+      assert.equal(recorded.correlated, false);
+      assert.equal(recorded.paid, false);
+
+      const { mkdtemp, writeFile } = await import("fs/promises");
+      const { tmpdir } = await import("os");
+      const path = await import("path");
+      const packDir = await mkdtemp(path.join(tmpdir(), "sf-private-pack-"));
+      await writeFile(path.join(packDir, "candidate.png"), png);
+      const planned = await planPrivateImageImport(packDir);
+      assert.equal(planned.imported, false);
+      assert.equal(planned.approved, false);
+      assert.equal(planned.items.length, 1);
+      assert.equal(planned.items.every((item) => item.status === "candidate" && item.approved === false), true);
+      await assert.rejects(() => planPrivateImageImport(process.cwd()));
     } finally {
       await prisma.animStudioSetting.update({
         where: { id: "default" },

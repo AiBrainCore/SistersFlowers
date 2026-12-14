@@ -7,7 +7,9 @@ import { getSeries } from "@/features/animation-studio/catalog";
 import { isAnimationStudioEnabled } from "@/features/animation-studio/settings";
 import { listVoiceStudio, VOICE_EMOTIONS } from "@/features/animation-studio/voices";
 import { isCityScope } from "@/lib/staff-roles";
+import { seriesVisibleToCity } from "@/features/animation-studio/series-access";
 import {
+  approveProductionVoiceAction,
   approveVoiceAction,
   createVoiceTakeAction,
   ensureVoicesAction,
@@ -29,10 +31,11 @@ export default async function VoiceStudioPage({
   const { id } = await params;
   const series = await getSeries(id);
   if (!series) notFound();
+  if (!seriesVisibleToCity(series.cityScope, staff.cityScope)) notFound();
   const { t } = await getAdminT();
   const copy = t.animation;
   const query = await searchParams;
-  const studio = await listVoiceStudio(series.id);
+  const studio = await listVoiceStudio(series.id, { cityScope: staff.cityScope });
   const episodes = series.seasons.flatMap((season) => season.episodes);
   const owner = canApproveAnimationStudio(staff.role);
 
@@ -127,7 +130,7 @@ export default async function VoiceStudioPage({
         <ul className="admin-animation-list">
           {studio.takes.map((take) => (
             <li key={take.id}>
-              {take.characterKey} · {take.emotion} · {take.languageReview} · {take.lipSyncStatus}
+              {take.characterKey} · {take.emotion} · {take.languageReview} · {take.status} · {take.audioKind} · {take.lipSyncStatus}
               {take.audioAssetId ? (
                 <>
                   {" · "}
@@ -139,6 +142,13 @@ export default async function VoiceStudioPage({
                   <input type="hidden" name="seriesId" value={series.id} />
                   <input type="hidden" name="takeId" value={take.id} />
                   <button className="admin-btn secondary" type="submit">{copy.approveLanguage}</button>
+                </form>
+              ) : null}
+              {owner && take.languageReview === "approved" && !take.productionApproved ? (
+                <form action={approveProductionVoiceAction} className="admin-animation-inline">
+                  <input type="hidden" name="seriesId" value={series.id} />
+                  <input type="hidden" name="takeId" value={take.id} />
+                  <button className="admin-btn secondary" type="submit">{copy.approveProductionVoice}</button>
                 </form>
               ) : null}
               <form action={lipSyncAction} className="admin-animation-inline">

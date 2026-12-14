@@ -8,6 +8,7 @@ import { MEDIA_CAPABILITIES } from "@/features/animation-studio/media-capabiliti
 import { listMediaRequests } from "@/features/animation-studio/media-generation";
 import { isAnimationStudioEnabled } from "@/features/animation-studio/settings";
 import { isCityScope } from "@/lib/staff-roles";
+import { seriesVisibleToCity } from "@/features/animation-studio/series-access";
 import { approveMediaAction, cancelMediaAction, createMediaAction, retryMediaAction } from "../../../production-actions";
 import { StudioNav } from "../../../studio-nav";
 
@@ -24,10 +25,11 @@ export default async function MediaGenerationPage({
   const { id } = await params;
   const series = await getSeries(id);
   if (!series) notFound();
+  if (!seriesVisibleToCity(series.cityScope, staff.cityScope)) notFound();
   const { t } = await getAdminT();
   const copy = t.animation;
   const query = await searchParams;
-  const requests = await listMediaRequests(series.id);
+  const requests = await listMediaRequests(series.id, { cityScope: staff.cityScope });
   const episodes = series.seasons.flatMap((season) => season.episodes);
   const owner = canApproveAnimationStudio(staff.role);
 
@@ -108,6 +110,7 @@ export default async function MediaGenerationPage({
           {requests.map((request) => (
             <li key={request.id}>
               {request.shotKey} · {request.modelId} · {request.status} · {request.estimatedCostMicros.toString()}
+              {request.simulation ? ` · ${copy.simulationOnly}` : ""}
               {request.outputAssetId ? (
                 <>
                   {" · "}

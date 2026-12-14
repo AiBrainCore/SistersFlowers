@@ -4,6 +4,7 @@ import { MAX_SOURCE_BYTES, readPrivateObject, statPrivateObject } from "./storag
 import { probeAudioDurationMs, windowMeanVolumeDb } from "./timeline-audio";
 import { inspectEpisodeCues, vietnameseCues, voiceChunkFitsCue } from "./timeline-cues";
 import { loadApprovedTimeline } from "./timeline";
+import { assertProductionVoiceAsset } from "./voices";
 
 export type MissingMedia = {
   code: "missing_approved_media";
@@ -71,6 +72,8 @@ export async function inspectTimelineReadiness(episodeId: string): Promise<Missi
       if (checked.reason) missing.push(checked.reason);
       else if (checked.asset && !IMAGE_TYPES.has(checked.asset.mimeType) && !VIDEO_TYPES.has(checked.asset.mimeType)) {
         missing.push(`shot_media_type:${shot.assetId}`);
+      } else if (checked.asset?.source === "mock" && VIDEO_TYPES.has(checked.asset.mimeType)) {
+        missing.push(`simulation_not_video:${shot.assetId}`);
       }
     }
   }
@@ -92,6 +95,16 @@ export async function inspectTimelineReadiness(episodeId: string): Promise<Missi
       }
       if (!audio.asset || !AUDIO_TYPES.has(audio.asset.mimeType)) {
         missing.push(`audio_type:${cue.audioAssetId}`);
+        continue;
+      }
+      try {
+        await assertProductionVoiceAsset(cue.audioAssetId!);
+      } catch {
+        missing.push(`mock_voice:${cue.audioAssetId}`);
+        continue;
+      }
+      if (audio.asset.source === "mock") {
+        missing.push(`mock_voice:${cue.audioAssetId}`);
         continue;
       }
       try {
