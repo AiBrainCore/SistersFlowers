@@ -38,13 +38,17 @@ export type ComposeInput = {
   workDir: string;
   outputPath: string;
   durationSec: number;
-  /** Vietnamese audio track. Mock jobs generate a tagged placeholder tone. */
+  /**
+   * Optional real audio file. When omitted, the mock pipeline writes a generated
+   * tone and tags that placeholder track as Vietnamese. This is not a spoken voice.
+   */
   audioPath?: string;
   captionsSrt?: string;
 };
 
 /**
- * Bounded vertical render: 1080x1920 MP4, Vietnamese audio, English captions.
+ * Pipeline smoke-test render: 1080x1920 MP4, placeholder tone tagged `vie`,
+ * and English `mov_text` captions. This is not scene animation and not a spoken Vietnamese performance.
  * One compose may run at a time in this process.
  */
 export async function composeVerticalMp4(input: ComposeInput): Promise<{

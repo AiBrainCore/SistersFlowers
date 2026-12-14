@@ -980,7 +980,21 @@ export const vi = {
     mockOnly: "Nhà cung cấp mặc định là bộ mô phỏng. Không gọi API trả phí.",
     errorGeneric: "Không thể hoàn tất thao tác",
     download: "Tải bản dựng riêng tư",
-    outputSpec: "Bản dựng là MP4 1080×1920 với âm thanh tiếng Việt và phụ đề tiếng Anh.",
+    outputSpec:
+      "Đích giao là MP4 1080×1920 với lời thoại tiếng Việt và phụ đề tiếng Anh. Bản dựng mô phỏng hiện tại chỉ kiểm tra quy trình: nền một màu, âm thử được gắn nhãn tiếng Việt, và phụ đề tiếng Anh tĩnh. Đây chưa phải tập hoàn chỉnh.",
+    pendingActivation:
+      "Yêu cầu trả phí đã được duyệt và đang chờ kích hoạt sau. Lệnh này không nằm trong hàng chờ.",
+    reconcileTitle: "Rà soát liên tục IVORY",
+    reconcileHint: "Bản ghi đã tạo vẫn giữ nguyên cho đến khi chủ sở hữu xác nhận thay đổi đã xem.",
+    reconcileCookie: "Một nhân vật vẫn lưu là Cookie. Tên đã duyệt là Oliver.",
+    reconcileTitles:
+      "Tiêu đề tập vẫn là chỗ giữ chỗ chung. Tiêu đề đã duyệt chưa được lưu trong kho mã này.",
+    reconcileConfirm: "Nhập RENAME_COOKIE_TO_OLIVER để xác nhận",
+    reconcileApply: "Áp dụng đổi tên Oliver đã xác nhận",
+    reconcileConflict:
+      "Cookie và Oliver cùng tồn tại. Việc đổi tên bị chặn cho đến khi chủ sở hữu xử lý xung đột này.",
+    reconcileTitlesNote:
+      "Tiêu đề tập đã duyệt và bible của series chưa được lưu ở đây. Tiêu đề giữ nguyên cho đến khi chủ sở hữu cung cấp danh sách đó.",
     roleNote: "Ghi chú vai trò",
     consistency: "Ghi chú nhất quán",
     currentVersion: "Phiên bản hiện tại",

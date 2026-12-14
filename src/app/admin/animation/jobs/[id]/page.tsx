@@ -62,7 +62,13 @@ export default async function AnimationJobPage({
             </form>
           </div>
         ) : null}
-        {job.status === "queued" || job.status === "awaiting_approval" || job.status === "draft" ? (
+        {job.status === "approved_pending_activation" ? <p>{copy.pendingActivation}</p> : null}
+        {![
+          "succeeded",
+          "failed",
+          "cancelled",
+          "rejected",
+        ].includes(job.status) ? (
           <form action={cancelJobAction}>
             <input type="hidden" name="jobId" value={job.id} />
             <button className="admin-btn secondary" type="submit">{copy.cancel}</button>

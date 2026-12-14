@@ -12,8 +12,11 @@ import {
   createCharacterAction,
   createEpisodeAction,
   createSeasonAction,
+  reconcileIvoryCharacterAction,
   uploadAssetAction,
 } from "../../actions";
+import { previewIvoryReconciliation } from "@/features/animation-studio/ivory-reconcile";
+import { canConfigureAnimationStudio } from "@/features/animation-studio/authz";
 
 export default async function AnimationSeriesPage({
   params,
@@ -32,12 +35,34 @@ export default async function AnimationSeriesPage({
   const copy = t.animation;
   const query = await searchParams;
   const canApprove = canApproveAnimationStudio(staff.role);
+  const canConfigure = canConfigureAnimationStudio(staff.role);
+  const reconciliation = series.slug === "ivory" ? await previewIvoryReconciliation() : null;
 
   return (
     <AdminShell title={localizedTitle(locale, series)} section="animation">
       <p><Link href="/admin/animation">{copy.back}</Link></p>
       {query.error ? <p className="admin-animation-error">{copy.errorGeneric}: {query.error}</p> : null}
       <p>{series.slug} · {series.status}</p>
+      {reconciliation && (reconciliation.cookiePresent || reconciliation.genericEpisodeTitles.length > 0) ? (
+        <section className="admin-card admin-animation-stack">
+          <h2>{copy.reconcileTitle}</h2>
+          <p>{copy.reconcileHint}</p>
+          {reconciliation.cookiePresent ? <p>{copy.reconcileCookie}</p> : null}
+          {reconciliation.genericEpisodeTitles.length > 0 ? <p>{copy.reconcileTitles}</p> : null}
+          <p>{copy.reconcileTitlesNote}</p>
+          {reconciliation.renameBlocked ? <p>{copy.reconcileConflict}</p> : null}
+          {canConfigure && reconciliation.cookiePresent && !reconciliation.renameBlocked ? (
+            <form action={reconcileIvoryCharacterAction} className="admin-animation-stack">
+              <input type="hidden" name="seriesId" value={series.id} />
+              <label className="admin-field">
+                <span>{copy.reconcileConfirm}</span>
+                <input name="confirmation" required autoComplete="off" />
+              </label>
+              <button className="admin-btn secondary" type="submit">{copy.reconcileApply}</button>
+            </form>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className="admin-card admin-animation-stack">
         <h2>{copy.seasons}</h2>

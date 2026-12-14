@@ -3,7 +3,8 @@ import { prisma } from "@/lib/db";
 import { AnimationStudioError } from "./errors";
 import { KEY_RE, SLUG_RE } from "./locale-text";
 import { requireAnimationStudioEnabled } from "./settings";
-import { writePrivateObject } from "./storage";
+import { deletePrivateObject, writePrivateObject } from "./storage";
+import { validateAssetBytes } from "./media-validate";
 
 export type LocaleFields = {
   en: string;
@@ -216,28 +217,41 @@ export async function saveScriptVersion(input: {
   if (body.length < 1 || body.length > 20000) {
     throw new AnimationStudioError("invalid_script");
   }
-  return prisma.$transaction(async (tx) => {
-    const latest = await tx.animScriptVersion.findFirst({
-      where: { episodeId: input.episodeId },
-      orderBy: { version: "desc" },
-    });
-    const version = (latest?.version || 0) + 1;
-    const created = await tx.animScriptVersion.create({
-      data: {
-        episodeId: input.episodeId,
-        version,
-        body,
-        notes: (input.notes || "").slice(0, 2000),
-        createdByStaffId: input.staffId,
-        status: "draft",
-      },
-    });
-    await tx.animEpisode.update({
-      where: { id: input.episodeId },
-      data: { currentScriptVersion: version },
-    });
-    return created;
-  });
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      return await prisma.$transaction(async (tx) => {
+        const locked = await tx.$queryRaw<Array<{ id: string }>>`
+          SELECT "id" FROM "AnimEpisode" WHERE "id" = ${input.episodeId} FOR UPDATE
+        `;
+        if (!locked[0]) throw new AnimationStudioError("not_found");
+        const latest = await tx.animScriptVersion.findFirst({
+          where: { episodeId: input.episodeId },
+          orderBy: { version: "desc" },
+        });
+        const version = (latest?.version || 0) + 1;
+        const created = await tx.animScriptVersion.create({
+          data: {
+            episodeId: input.episodeId,
+            version,
+            body,
+            notes: (input.notes || "").slice(0, 2000),
+            createdByStaffId: input.staffId,
+            status: "draft",
+          },
+        });
+        await tx.animEpisode.update({
+          where: { id: input.episodeId },
+          data: { currentScriptVersion: version },
+        });
+        return created;
+      });
+    } catch (error) {
+      const conflict =
+        typeof error === "object" && error && "code" in error && (error as { code?: string }).code === "P2002";
+      if (!conflict || attempt === 4) throw error;
+    }
+  }
+  throw new AnimationStudioError("script_version_conflict");
 }
 
 export async function approveScriptVersion(input: {
@@ -285,30 +299,37 @@ export async function storeUploadedAsset(input: {
   source?: string;
 }) {
   await requireAnimationStudioEnabled();
-  if (!ALLOWED_MIME.has(input.mimeType)) throw new AnimationStudioError("unsupported_media");
+  const declared = input.mimeType.split(";")[0].trim().toLowerCase();
+  if (!ALLOWED_MIME.has(declared)) throw new AnimationStudioError("unsupported_media");
   const maxBytes = input.source === "compose" ? 80 * 1024 * 1024 : 15 * 1024 * 1024;
   if (input.bytes.byteLength <= 0 || input.bytes.byteLength > maxBytes) {
     throw new AnimationStudioError("invalid_asset_size");
   }
+  const mimeType = await validateAssetBytes(input.bytes, declared);
   const sha256 = createHash("sha256").update(input.bytes).digest("hex");
   const id = randomUUID();
   const storageKey = `private/${input.seriesId || "unscoped"}/${id}`;
   await writePrivateObject(storageKey, input.bytes);
-  return prisma.animAsset.create({
-    data: {
-      seriesId: input.seriesId || null,
-      characterId: input.characterId || null,
-      episodeId: input.episodeId || null,
-      kind: input.kind.slice(0, 40) || "reference",
-      storageKey,
-      mimeType: input.mimeType,
-      byteSize: input.bytes.byteLength,
-      sha256,
-      visibility: "private",
-      approved: false,
-      source: input.source || "upload",
-    },
-  });
+  try {
+    return await prisma.animAsset.create({
+      data: {
+        seriesId: input.seriesId || null,
+        characterId: input.characterId || null,
+        episodeId: input.episodeId || null,
+        kind: input.kind.slice(0, 40) || "reference",
+        storageKey,
+        mimeType,
+        byteSize: input.bytes.byteLength,
+        sha256,
+        visibility: "private",
+        approved: false,
+        source: input.source || "upload",
+      },
+    });
+  } catch (error) {
+    await deletePrivateObject(storageKey).catch(() => null);
+    throw error;
+  }
 }
 
 export async function approveAsset(assetId: string) {

@@ -22,6 +22,13 @@ export class IdempotencyConflictError extends AnimationStudioError {
   }
 }
 
+export class LeaseLostError extends AnimationStudioError {
+  constructor() {
+    super("lease_lost", "Job lease is no longer held");
+    this.name = "LeaseLostError";
+  }
+}
+
 export class InvalidTransitionError extends AnimationStudioError {
   constructor(from: string, to: string) {
     super("invalid_transition", `Cannot move job from ${from} to ${to}`);

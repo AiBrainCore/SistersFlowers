@@ -22,6 +22,7 @@ describe("animation studio state machine", () => {
   it("allows the mock happy path and rejects illegal jumps", () => {
     assert.equal(canTransition("queued", "reserved"), true);
     assert.equal(canTransition("queued", "succeeded"), false);
+    assert.equal(canTransition("awaiting_approval", "queued"), false);
     assert.throws(() => assertTransition("ambiguous", "submitting"));
     assert.throws(() => assertReconciliationTransition("ambiguous", "queued"));
     assert.doesNotThrow(() => assertReconciliationTransition("ambiguous", "submitted"));
