@@ -42,6 +42,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Apply migrations to the ephemeral database
         run: npx prisma migrate deploy
+      - name: Generate Next.js route types
+        run: npx next typegen
       - name: Typecheck
         run: npx tsc --noEmit
       - name: Lint Animation Studio
