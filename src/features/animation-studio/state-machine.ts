@@ -3,6 +3,7 @@ import { InvalidTransitionError } from "./errors";
 export const JOB_STATUSES = [
   "draft",
   "awaiting_approval",
+  "approved_pending_activation",
   "queued",
   "reserved",
   "submitting",
@@ -21,14 +22,15 @@ export type JobStatus = (typeof JOB_STATUSES)[number];
 
 const TRANSITIONS: Record<JobStatus, readonly JobStatus[]> = {
   draft: ["awaiting_approval", "queued", "cancelled"],
-  awaiting_approval: ["queued", "rejected", "cancelled"],
+  awaiting_approval: ["approved_pending_activation", "rejected", "cancelled"],
+  approved_pending_activation: ["cancelled", "rejected"],
   queued: ["reserved", "cancelled", "failed"],
   reserved: ["submitting", "cancelled", "failed"],
-  submitting: ["submitted", "ambiguous", "failed"],
-  submitted: ["running", "downloading", "ambiguous", "failed"],
-  running: ["downloading", "composing", "succeeded", "failed", "ambiguous"],
-  downloading: ["composing", "succeeded", "failed", "ambiguous"],
-  composing: ["succeeded", "failed"],
+  submitting: ["submitted", "ambiguous", "failed", "cancelled"],
+  submitted: ["running", "downloading", "ambiguous", "failed", "cancelled"],
+  running: ["downloading", "composing", "succeeded", "failed", "ambiguous", "cancelled"],
+  downloading: ["composing", "succeeded", "failed", "ambiguous", "cancelled"],
+  composing: ["succeeded", "failed", "cancelled"],
   ambiguous: ["submitted", "running", "downloading", "failed", "cancelled"],
   succeeded: [],
   failed: [],
@@ -59,4 +61,8 @@ export function assertReconciliationTransition(from: JobStatus, to: JobStatus): 
 
 export function isTerminal(status: JobStatus): boolean {
   return TRANSITIONS[status].length === 0;
+}
+
+export function isExecutableQueueStatus(status: string): boolean {
+  return status === "queued";
 }

@@ -1,11 +1,17 @@
 import { createHash, randomUUID } from "crypto";
-import { mkdtemp, readFile } from "fs/promises";
+import { mkdtemp, readFile, rm } from "fs/promises";
 import { tmpdir } from "os";
 import path from "path";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { captureBudget, releaseBudget, reserveBudget } from "./budget";
 import { storeUploadedAsset } from "./catalog";
-import { AnimationStudioError, BudgetExceededError, IdempotencyConflictError } from "./errors";
+import {
+  AnimationStudioError,
+  BudgetExceededError,
+  IdempotencyConflictError,
+  LeaseLostError,
+} from "./errors";
 import { composeVerticalMp4 } from "./ffmpeg";
 import { markMockSucceeded } from "./providers/mock";
 import { resolveProvider } from "./providers/registry";
@@ -16,11 +22,28 @@ import {
   assertReconciliationTransition,
   assertTransition,
   isJobStatus,
+  isTerminal,
   type JobStatus,
 } from "./state-machine";
 
 const KINDS = new Set<ProviderKind>(["compose_episode", "generate_still", "generate_audio"]);
 const LEASE_MS = 2 * 60 * 1000;
+const RECOVERABLE = ["queued", "reserved", "submitting", "submitted", "running", "downloading", "composing"];
+
+type JobPatch = {
+  reservedCostMicros?: bigint;
+  providerJobId?: string | null;
+  submittedAt?: Date;
+  errorCode?: string | null;
+  errorMessage?: string | null;
+  finishedAt?: Date | null;
+  outputAssetId?: string | null;
+  actualCostMicros?: bigint;
+  claimToken?: string | null;
+  leaseUntil?: Date | null;
+  heartbeatAt?: Date | null;
+  consentScope?: string;
+};
 
 export function hashJobRequest(input: {
   episodeId: string;
@@ -33,27 +56,79 @@ export function hashJobRequest(input: {
     .digest("hex");
 }
 
-async function transition(
+export function paidConsentScope(input: { provider: string; kind: string; episodeId: string }) {
+  return `paid_generation:${input.provider}:${input.kind}:${input.episodeId}`.slice(0, 200);
+}
+
+/**
+ * Compare-and-swap a job status.
+ * Worker transitions must present the lease fencing token.
+ * Staff transitions omit the token and rotate it on cancellation.
+ */
+export async function transitionJob(
   jobId: string,
   to: JobStatus,
   reason: string,
-  extra: Record<string, unknown> = {},
-  reconcile = false,
+  extra: JobPatch = {},
+  options: { reconcile?: boolean; claimToken?: string } = {},
 ) {
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "AnimJob" WHERE "id" = ${jobId} FOR UPDATE`;
     const job = await tx.animJob.findUnique({ where: { id: jobId } });
     if (!job || !isJobStatus(job.status)) throw new AnimationStudioError("not_found");
-    if (reconcile) assertReconciliationTransition(job.status, to);
+    if (options.claimToken && job.claimToken !== options.claimToken) {
+      throw new LeaseLostError();
+    }
+    if (job.status === "cancelled" && to !== "cancelled") throw new LeaseLostError();
+    if (options.reconcile) assertReconciliationTransition(job.status, to);
     else assertTransition(job.status, to);
-    const updated = await tx.animJob.update({
-      where: { id: jobId },
-      data: { status: to, ...extra },
+
+    const data: Prisma.AnimJobUpdateManyMutationInput = {
+      status: to,
+      ...extra,
+    };
+    if (options.claimToken) {
+      data.heartbeatAt = new Date();
+      data.leaseUntil = new Date(Date.now() + LEASE_MS);
+    }
+
+    const updated = await tx.animJob.updateMany({
+      where: {
+        id: jobId,
+        status: job.status,
+        ...(options.claimToken ? { claimToken: options.claimToken } : {}),
+      },
+      data,
     });
+    if (updated.count !== 1) throw new LeaseLostError();
     await tx.animJobEvent.create({
       data: { jobId, fromStatus: job.status, toStatus: to, reason: reason.slice(0, 200) },
     });
-    return updated;
+    return tx.animJob.findUniqueOrThrow({ where: { id: jobId } });
   });
+}
+
+export async function heartbeatJob(jobId: string, claimToken: string) {
+  const updated = await prisma.animJob.updateMany({
+    where: {
+      id: jobId,
+      claimToken,
+      status: { notIn: ["succeeded", "failed", "cancelled", "rejected"] },
+    },
+    data: {
+      heartbeatAt: new Date(),
+      leaseUntil: new Date(Date.now() + LEASE_MS),
+    },
+  });
+  return updated.count === 1;
+}
+
+async function assertLease(jobId: string, claimToken: string) {
+  const job = await prisma.animJob.findUnique({ where: { id: jobId } });
+  if (!job || job.claimToken !== claimToken || job.status === "cancelled" || isTerminal(job.status as JobStatus)) {
+    throw new LeaseLostError();
+  }
+  return job;
 }
 
 export async function createJob(input: {
@@ -87,11 +162,11 @@ export async function createJob(input: {
   if (!episode) throw new AnimationStudioError("not_found");
 
   if (paid) {
-    const provider = await resolveProvider(providerName).catch((error) => {
-      if (error instanceof AnimationStudioError) return null;
-      throw error;
+    const consentScope = paidConsentScope({
+      provider: providerName,
+      kind: input.kind,
+      episodeId: input.episodeId,
     });
-    void provider;
     const created = await prisma.animJob.create({
       data: {
         episodeId: input.episodeId,
@@ -102,6 +177,7 @@ export async function createJob(input: {
         provider: providerName,
         paid: true,
         estimatedCostMicros: BigInt(0),
+        consentScope,
         createdByStaffId: input.staffId,
       },
     });
@@ -120,6 +196,7 @@ export async function createJob(input: {
         targetId: created.id,
         status: "pending",
         requestedByStaffId: input.staffId,
+        note: consentScope,
       },
     });
     return created;
@@ -162,21 +239,29 @@ export async function decidePaidGeneration(input: {
   await requireAnimationStudioEnabled();
   const job = await prisma.animJob.findUnique({ where: { id: input.jobId } });
   if (!job || job.status !== "awaiting_approval") throw new AnimationStudioError("not_awaiting_approval");
+  const consentScope =
+    job.consentScope ||
+    paidConsentScope({ provider: job.provider, kind: job.kind, episodeId: job.episodeId });
   await prisma.animApproval.updateMany({
     where: { targetType: "job", targetId: job.id, kind: "paid_generation", status: "pending" },
     data: {
       status: input.approve ? "approved" : "rejected",
       decidedByStaffId: input.staffId,
       decidedAt: new Date(),
+      note: consentScope,
     },
   });
   if (!input.approve) {
-    return transition(job.id, "rejected", "owner_rejected");
+    return transitionJob(job.id, "rejected", "owner_rejected", { finishedAt: new Date() });
   }
-  // Approval is recorded. Paid submission stays blocked, so the job is not queued for a provider call.
-  return transition(job.id, "queued", "owner_approved_paid_still_disabled", {
+  // Approval is recorded with the original consent scope. The job stays non-executable
+  // until a later activation supplies a provider estimate and a budget reservation.
+  return transitionJob(job.id, "approved_pending_activation", "owner_approved_paid_still_disabled", {
     errorCode: "paid_provider_disabled",
     errorMessage: "Paid generation stays disabled until a later approved activation",
+    consentScope,
+    claimToken: null,
+    leaseUntil: null,
   });
 }
 
@@ -204,9 +289,34 @@ async function claimJob(jobId: string) {
     where: {
       id: jobId,
       status: "queued",
+      paid: false,
       OR: [{ leaseUntil: null }, { leaseUntil: { lt: now } }],
     },
-    data: { claimToken: token, leaseUntil: new Date(Date.now() + LEASE_MS), attempt: { increment: 1 } },
+    data: {
+      claimToken: token,
+      leaseUntil: new Date(Date.now() + LEASE_MS),
+      heartbeatAt: now,
+      attempt: { increment: 1 },
+    },
+  });
+  return claimed.count === 1 ? token : null;
+}
+
+async function claimExpiredJob(jobId: string) {
+  const token = randomUUID();
+  const now = new Date();
+  const claimed = await prisma.animJob.updateMany({
+    where: {
+      id: jobId,
+      paid: false,
+      status: { in: RECOVERABLE },
+      leaseUntil: { lt: now },
+    },
+    data: {
+      claimToken: token,
+      leaseUntil: new Date(Date.now() + LEASE_MS),
+      heartbeatAt: now,
+    },
   });
   return claimed.count === 1 ? token : null;
 }
@@ -215,8 +325,8 @@ export async function processJob(jobId: string, options?: { simulateTimeout?: bo
   const job = await prisma.animJob.findUnique({ where: { id: jobId } });
   if (!job) throw new AnimationStudioError("not_found");
   if (job.paid) {
-    await prisma.animJob.update({
-      where: { id: job.id },
+    await prisma.animJob.updateMany({
+      where: { id: job.id, paid: true },
       data: { errorCode: "paid_provider_disabled", errorMessage: "Paid generation is disabled" },
     });
     throw new AnimationStudioError("paid_provider_disabled");
@@ -224,130 +334,209 @@ export async function processJob(jobId: string, options?: { simulateTimeout?: bo
   if (job.status === "ambiguous") {
     throw new AnimationStudioError("reconcile_required");
   }
+  if (job.status === "approved_pending_activation") {
+    throw new AnimationStudioError("paid_provider_disabled");
+  }
   if (job.status !== "queued") return job;
 
   const claimed = await claimJob(job.id);
   if (!claimed) return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+  return runClaimedJob(job.id, claimed, options);
+}
 
+async function runClaimedJob(
+  jobId: string,
+  claimToken: string,
+  options?: { simulateTimeout?: boolean; resume?: boolean },
+) {
+  const job = await prisma.animJob.findUniqueOrThrow({ where: { id: jobId } });
   try {
-    await reserveBudget({
-      jobId: job.id,
-      episodeId: job.episodeId,
-      amountMicros: job.estimatedCostMicros,
-    });
-    await transition(job.id, "reserved", "budget_reserved", {
-      reservedCostMicros: job.estimatedCostMicros,
-    });
-    await transition(job.id, "submitting", "provider_submit");
-
-    const provider = await resolveProvider(job.provider);
-    let submitted;
-    try {
-      submitted = await provider.submit({
-        idempotencyKey: job.idempotencyKey,
-        kind: job.kind as ProviderKind,
+    await assertLease(jobId, claimToken);
+    if (job.status === "queued") {
+      await reserveBudget({
+        jobId: job.id,
         episodeId: job.episodeId,
-        simulateTimeout: options?.simulateTimeout,
+        amountMicros: job.estimatedCostMicros,
       });
-    } catch (error) {
-      await transition(job.id, "ambiguous", "submit_threw", {
-        errorCode: "submit_ambiguous",
-        errorMessage: safeErrorMessage(error),
-      });
-      return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+      await transitionJob(
+        job.id,
+        "reserved",
+        "budget_reserved",
+        { reservedCostMicros: job.estimatedCostMicros },
+        { claimToken },
+      );
     }
 
-    if (submitted.outcome === "ambiguous") {
-      await transition(job.id, "ambiguous", "submit_timeout", {
-        providerJobId: submitted.providerJobId || null,
-        submittedAt: new Date(),
-        errorCode: "ambiguous_submission",
-        errorMessage: "Provider submission timed out; reconciliation required",
-      });
-      return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+    const current = await prisma.animJob.findUniqueOrThrow({ where: { id: jobId } });
+    if (current.status === "reserved") {
+      await submitClaimedJob(jobId, claimToken, options);
     }
 
-    await transition(job.id, "submitted", "provider_accepted", {
-      providerJobId: submitted.providerJobId,
-      submittedAt: new Date(),
-    });
-    await transition(job.id, "running", "provider_running");
-    await finishMockJob(job.id);
-    return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+    const afterSubmit = await prisma.animJob.findUniqueOrThrow({ where: { id: jobId } });
+    if (afterSubmit.status === "ambiguous" || isTerminal(afterSubmit.status as JobStatus)) {
+      return afterSubmit;
+    }
+    if (
+      afterSubmit.status === "submitted" ||
+      afterSubmit.status === "running" ||
+      afterSubmit.status === "downloading" ||
+      afterSubmit.status === "composing"
+    ) {
+      await finishMockJob(jobId, claimToken);
+    }
+    return prisma.animJob.findUniqueOrThrow({ where: { id: jobId } });
   } catch (error) {
+    if (error instanceof LeaseLostError) throw error;
     if (error instanceof BudgetExceededError) {
       const current = await prisma.animJob.findUnique({ where: { id: job.id } });
-      if (current?.status === "queued") {
-        await transition(job.id, "failed", "budget_exceeded", {
-          errorCode: "budget_exceeded",
-          errorMessage: "Budget limit reached",
-          finishedAt: new Date(),
-        });
+      if (current?.status === "queued" && current.claimToken === claimToken) {
+        await transitionJob(
+          job.id,
+          "failed",
+          "budget_exceeded",
+          {
+            errorCode: "budget_exceeded",
+            errorMessage: "Budget limit reached",
+            finishedAt: new Date(),
+            leaseUntil: null,
+          },
+          { claimToken },
+        );
       }
       return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
     }
     const current = await prisma.animJob.findUnique({ where: { id: job.id } });
-    if (current && isJobStatus(current.status) && current.status !== "ambiguous") {
+    if (current && current.claimToken === claimToken && isJobStatus(current.status) && current.status !== "ambiguous") {
       try {
-        if (current.status === "queued") {
-          await transition(job.id, "failed", "worker_failed", {
-            errorCode: "worker_failed",
-            errorMessage: safeErrorMessage(error),
-            finishedAt: new Date(),
-          });
-        } else if (current.status !== "failed" && current.status !== "succeeded") {
-          await prisma.animJob.update({
-            where: { id: job.id },
-            data: {
-              status: current.status === "composing" || current.status === "reserved" || current.status === "submitting" || current.status === "submitted" || current.status === "running" || current.status === "downloading"
-                ? "failed"
-                : current.status,
+        if (!isTerminal(current.status) && current.status !== "cancelled") {
+          await transitionJob(
+            job.id,
+            "failed",
+            "worker_failed",
+            {
               errorCode: "worker_failed",
               errorMessage: safeErrorMessage(error),
               finishedAt: new Date(),
+              leaseUntil: null,
             },
-          });
+            { claimToken },
+          );
         }
       } catch {
-        // Keep the original failure visible to the caller.
+        // A concurrent cancel or lease loss keeps the newer state.
       }
-      await releaseBudget(job.id).catch(() => null);
+      await releaseBudget(job.id, prisma, { claimToken }).catch(() => null);
     }
     throw error;
   }
 }
 
-async function finishMockJob(jobId: string) {
+async function submitClaimedJob(
+  jobId: string,
+  claimToken: string,
+  options?: { simulateTimeout?: boolean },
+) {
   const job = await prisma.animJob.findUniqueOrThrow({ where: { id: jobId } });
-  await transition(jobId, "downloading", "collect_result");
+  await transitionJob(job.id, "submitting", "provider_submit", {}, { claimToken });
+  const provider = await resolveProvider(job.provider);
+  let submitted;
+  try {
+    submitted = await provider.submit({
+      idempotencyKey: job.idempotencyKey,
+      kind: job.kind as ProviderKind,
+      episodeId: job.episodeId,
+      simulateTimeout: options?.simulateTimeout,
+    });
+  } catch (error) {
+    await transitionJob(
+      job.id,
+      "ambiguous",
+      "submit_threw",
+      {
+        errorCode: "submit_ambiguous",
+        errorMessage: safeErrorMessage(error),
+        leaseUntil: null,
+      },
+      { claimToken },
+    );
+    return;
+  }
+
+  if (submitted.outcome === "ambiguous") {
+    await transitionJob(
+      job.id,
+      "ambiguous",
+      "submit_timeout",
+      {
+        providerJobId: submitted.providerJobId || null,
+        submittedAt: new Date(),
+        errorCode: "ambiguous_submission",
+        errorMessage: "Provider submission timed out; reconciliation required",
+        leaseUntil: null,
+      },
+      { claimToken },
+    );
+    return;
+  }
+
+  await transitionJob(
+    job.id,
+    "submitted",
+    "provider_accepted",
+    { providerJobId: submitted.providerJobId, submittedAt: new Date() },
+    { claimToken },
+  );
+  await transitionJob(job.id, "running", "provider_running", {}, { claimToken });
+}
+
+async function finishMockJob(jobId: string, claimToken: string) {
+  let job = await assertLease(jobId, claimToken);
   const episode = await prisma.animEpisode.findUniqueOrThrow({
     where: { id: job.episodeId },
     include: { season: true },
   });
 
-  let assetId: string | null = null;
-  if (job.kind === "compose_episode") {
-    await transition(jobId, "composing", "ffmpeg_compose");
+  if (job.status === "submitted") {
+    await transitionJob(jobId, "running", "reconcile_running", {}, { claimToken });
+    job = await prisma.animJob.findUniqueOrThrow({ where: { id: jobId } });
+  }
+  if (job.status === "running") {
+    await transitionJob(jobId, "downloading", "collect_result", {}, { claimToken });
+    job = await prisma.animJob.findUniqueOrThrow({ where: { id: jobId } });
+  }
+
+  let assetId: string | null = job.outputAssetId;
+  if (!assetId && job.kind === "compose_episode") {
+    if (job.status === "downloading") {
+      await transitionJob(jobId, "composing", "ffmpeg_compose", {}, { claimToken });
+    }
+    await heartbeatJob(jobId, claimToken);
     const workDir = await mkdtemp(path.join(tmpdir(), "sf-anim-"));
-    const outputPath = path.join(workDir, "episode.mp4");
-    const composed = await composeVerticalMp4({
-      workDir,
-      outputPath,
-      durationSec: Math.min(45, Math.max(30, episode.durationTargetSec || 40)),
-      captionsSrt: "1\n00:00:00,000 --> 00:00:02,500\nSisters Flowers\n",
-    });
-    const bytes = await readFile(composed.outputPath);
-    const asset = await storeUploadedAsset({
-      seriesId: episode.season.seriesId,
-      episodeId: episode.id,
-      kind: "render",
-      mimeType: "video/mp4",
-      bytes,
-      source: "compose",
-    });
-    assetId = asset.id;
-  } else {
+    try {
+      const outputPath = path.join(workDir, "episode.mp4");
+      const composed = await composeVerticalMp4({
+        workDir,
+        outputPath,
+        durationSec: Math.min(45, Math.max(30, episode.durationTargetSec || 40)),
+        captionsSrt: "1\n00:00:00,000 --> 00:00:02,500\nSisters Flowers\n",
+      });
+      const bytes = await readFile(composed.outputPath);
+      await assertLease(jobId, claimToken);
+      const asset = await storeUploadedAsset({
+        seriesId: episode.season.seriesId,
+        episodeId: episode.id,
+        kind: "render",
+        mimeType: "video/mp4",
+        bytes,
+        source: "compose",
+      });
+      assetId = asset.id;
+    } finally {
+      await rm(workDir, { recursive: true, force: true });
+    }
+  } else if (!assetId) {
     const bytes = Buffer.from(`mock:${job.kind}:${job.episodeId}`);
+    await assertLease(jobId, claimToken);
     const asset = await storeUploadedAsset({
       seriesId: episode.season.seriesId,
       episodeId: episode.id,
@@ -359,16 +548,24 @@ async function finishMockJob(jobId: string) {
     assetId = asset.id;
   }
 
+  await assertLease(jobId, claimToken);
   await markMockSucceeded(job.idempotencyKey);
   const actual = job.estimatedCostMicros;
-  await captureBudget(job.id, actual);
-  await transition(jobId, "succeeded", "mock_complete", {
-    outputAssetId: assetId,
-    actualCostMicros: actual,
-    finishedAt: new Date(),
-    errorCode: null,
-    errorMessage: null,
-  });
+  await captureBudget(job.id, actual, prisma, { claimToken });
+  await transitionJob(
+    jobId,
+    "succeeded",
+    "mock_complete",
+    {
+      outputAssetId: assetId,
+      actualCostMicros: actual,
+      finishedAt: new Date(),
+      errorCode: null,
+      errorMessage: null,
+      leaseUntil: null,
+    },
+    { claimToken },
+  );
 }
 
 /**
@@ -382,44 +579,164 @@ export async function reconcileJob(jobId: string) {
   if (job.status !== "ambiguous") throw new AnimationStudioError("not_ambiguous");
   if (job.paid) throw new AnimationStudioError("paid_provider_disabled");
 
+  const token = randomUUID();
+  const claimed = await prisma.animJob.updateMany({
+    where: { id: job.id, status: "ambiguous" },
+    data: {
+      claimToken: token,
+      leaseUntil: new Date(Date.now() + LEASE_MS),
+      heartbeatAt: new Date(),
+    },
+  });
+  if (claimed.count !== 1) throw new AnimationStudioError("not_ambiguous");
+
   const provider = await resolveProvider(job.provider);
   const lookup = await provider.lookup(job.idempotencyKey);
-  if (lookup.found === "unknown") return job;
+  if (lookup.found === "unknown") {
+    await prisma.animJob.updateMany({
+      where: { id: job.id, claimToken: token, status: "ambiguous" },
+      data: { leaseUntil: null },
+    });
+    return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+  }
   if (lookup.found === false) {
-    await transition(job.id, "failed", "reconcile_absent", {
-      errorCode: "provider_absent",
-      errorMessage: "Provider has no record of this submission",
-      finishedAt: new Date(),
-    }, true);
+    await transitionJob(
+      job.id,
+      "failed",
+      "reconcile_absent",
+      {
+        errorCode: "provider_absent",
+        errorMessage: "Provider has no record of this submission",
+        finishedAt: new Date(),
+        leaseUntil: null,
+      },
+      { reconcile: true, claimToken: token },
+    );
     await releaseBudget(job.id);
     return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
   }
 
-  await transition(job.id, "submitted", "reconcile_found", {
-    providerJobId: lookup.providerJobId,
-    errorCode: null,
-    errorMessage: null,
-  }, true);
+  await transitionJob(
+    job.id,
+    "submitted",
+    "reconcile_found",
+    {
+      providerJobId: lookup.providerJobId,
+      errorCode: null,
+      errorMessage: null,
+    },
+    { reconcile: true, claimToken: token },
+  );
   if (lookup.status === "failed") {
-    await transition(job.id, "running", "reconcile_running", {}, false).catch(() => null);
-    const current = await prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
-    if (current.status === "submitted") {
-      await transition(job.id, "failed", "reconcile_provider_failed", {
-        errorCode: "provider_failed",
-        finishedAt: new Date(),
-      });
-    }
+    await transitionJob(
+      job.id,
+      "failed",
+      "reconcile_provider_failed",
+      { errorCode: "provider_failed", finishedAt: new Date(), leaseUntil: null },
+      { claimToken: token },
+    );
     await releaseBudget(job.id);
     return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
   }
-  await transition(job.id, "running", "reconcile_continue");
-  await finishMockJob(job.id);
+  await finishMockJob(job.id, token);
   return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+}
+
+/**
+ * Recover jobs whose worker lease expired.
+ * Submitting jobs become ambiguous and are never submitted again.
+ * Later in-flight states resume from provider lookup, without a new submit.
+ */
+export async function recoverJob(jobId: string) {
+  const token = await claimExpiredJob(jobId);
+  if (!token) return prisma.animJob.findUnique({ where: { id: jobId } });
+  const job = await prisma.animJob.findUniqueOrThrow({ where: { id: jobId } });
+  if (job.claimToken !== token) return job;
+
+  if (job.status === "queued" || job.status === "reserved") {
+    return runClaimedJob(job.id, token, { resume: true });
+  }
+  if (job.status === "submitting") {
+    await transitionJob(
+      job.id,
+      "ambiguous",
+      "lease_expired_during_submit",
+      {
+        errorCode: "ambiguous_submission",
+        errorMessage: "Worker stopped during submission; reconciliation required",
+        leaseUntil: null,
+      },
+      { claimToken: token },
+    );
+    return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+  }
+
+  const provider = await resolveProvider(job.provider);
+  const lookup = await provider.lookup(job.idempotencyKey);
+  if (lookup.found === "unknown") {
+    await prisma.animJob.updateMany({
+      where: { id: job.id, claimToken: token },
+      data: {
+        errorCode: "lookup_unknown",
+        errorMessage: "Provider lookup is unknown; submission was not retried",
+        leaseUntil: null,
+      },
+    });
+    return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+  }
+  if (lookup.found === false) {
+    await transitionJob(
+      job.id,
+      "failed",
+      "recover_absent",
+      {
+        errorCode: "provider_absent",
+        errorMessage: "Provider has no record of this submission",
+        finishedAt: new Date(),
+        leaseUntil: null,
+      },
+      { claimToken: token },
+    );
+    await releaseBudget(job.id);
+    return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+  }
+  if (lookup.status === "failed") {
+    await transitionJob(
+      job.id,
+      "failed",
+      "recover_provider_failed",
+      { errorCode: "provider_failed", finishedAt: new Date(), leaseUntil: null },
+      { claimToken: token },
+    );
+    await releaseBudget(job.id);
+    return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+  }
+  await finishMockJob(job.id, token);
+  return prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+}
+
+export async function reapStaleJobs(limit = 5) {
+  const bounded = Math.min(5, Math.max(1, limit));
+  const stale = await prisma.animJob.findMany({
+    where: {
+      paid: false,
+      status: { in: RECOVERABLE },
+      leaseUntil: { lt: new Date() },
+    },
+    orderBy: { leaseUntil: "asc" },
+    take: bounded,
+  });
+  const results = [];
+  for (const job of stale) {
+    results.push(await recoverJob(job.id));
+  }
+  return results;
 }
 
 export async function processQueuedJobs(limit = 3) {
   await requireAnimationStudioEnabled();
   const bounded = Math.min(5, Math.max(1, limit));
+  await reapStaleJobs(bounded);
   const jobs = await prisma.animJob.findMany({
     where: { status: "queued", paid: false },
     orderBy: { createdAt: "asc" },
@@ -435,7 +752,12 @@ export async function processQueuedJobs(limit = 3) {
 export async function cancelJob(jobId: string) {
   const job = await prisma.animJob.findUnique({ where: { id: jobId } });
   if (!job || !isJobStatus(job.status)) throw new AnimationStudioError("not_found");
-  const updated = await transition(jobId, "cancelled", "cancelled_by_staff", { finishedAt: new Date() });
+  const updated = await transitionJob(jobId, "cancelled", "cancelled_by_staff", {
+    finishedAt: new Date(),
+    claimToken: `cancelled:${randomUUID()}`,
+    leaseUntil: null,
+    heartbeatAt: new Date(),
+  });
   await releaseBudget(jobId).catch(() => null);
   return updated;
 }

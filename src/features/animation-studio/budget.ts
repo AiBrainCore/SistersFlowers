@@ -1,8 +1,7 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { BudgetExceededError, AnimationStudioError } from "./errors";
+import { BudgetExceededError, AnimationStudioError, LeaseLostError } from "./errors";
 import { budgetKeys } from "./money";
-import { getStudioSettings } from "./settings";
 
 type Tx = Prisma.TransactionClient;
 
@@ -34,6 +33,43 @@ async function lockWindow(tx: Tx, id: string) {
   };
 }
 
+async function lockReservation(tx: Tx, jobId: string) {
+  const rows = await tx.$queryRaw<
+    Array<{
+      id: string;
+      jobId: string;
+      episodeId: string;
+      amountMicros: bigint;
+      capturedMicros: bigint;
+      status: string;
+      dayKey: string;
+      monthKey: string;
+    }>
+  >`
+    SELECT "id", "jobId", "episodeId", "amountMicros", "capturedMicros", "status", "dayKey", "monthKey"
+    FROM "AnimBudgetReservation"
+    WHERE "jobId" = ${jobId}
+    FOR UPDATE
+  `;
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    ...row,
+    amountMicros: BigInt(row.amountMicros),
+    capturedMicros: BigInt(row.capturedMicros),
+  };
+}
+
+async function lockJob(tx: Tx, jobId: string) {
+  const rows = await tx.$queryRaw<Array<{ id: string; status: string; claimToken: string | null }>>`
+    SELECT "id", "status", "claimToken"
+    FROM "AnimJob"
+    WHERE "id" = ${jobId}
+    FOR UPDATE
+  `;
+  return rows[0] ?? null;
+}
+
 function assertFits(
   scope: string,
   reserved: bigint,
@@ -42,6 +78,14 @@ function assertFits(
   limit: bigint,
 ) {
   if (reserved + spent + amount > limit) throw new BudgetExceededError(scope);
+}
+
+async function loadSettings(db: PrismaClient | Tx) {
+  return db.animStudioSetting.upsert({
+    where: { id: "default" },
+    update: {},
+    create: { id: "default" },
+  });
 }
 
 /**
@@ -58,7 +102,7 @@ export async function reserveBudget(input: {
 }) {
   if (input.amountMicros < BigInt(0)) throw new AnimationStudioError("invalid_amount");
   const db = input.db ?? prisma;
-  const settings = await getStudioSettings();
+  const settings = await loadSettings(db);
   const { dayKey, monthKey } = budgetKeys(input.now);
 
   return db.$transaction(async (tx) => {
@@ -125,30 +169,44 @@ async function adjustWindows(
   ];
   for (const id of ids) {
     const window = await lockWindow(tx, id);
+    if (window.reservedMicros < reservation.amountMicros) {
+      throw new AnimationStudioError("budget_accounting_corrupt");
+    }
     const nextReserved = window.reservedMicros - reservation.amountMicros;
     const nextSpent = mode === "capture" ? window.spentMicros + captured : window.spentMicros;
     await tx.animBudgetWindow.update({
       where: { id },
       data: {
-        reservedMicros: nextReserved < BigInt(0) ? BigInt(0) : nextReserved,
+        reservedMicros: nextReserved,
         spentMicros: nextSpent,
       },
     });
   }
 }
 
-export async function captureBudget(jobId: string, actualMicros: bigint, db: PrismaClient = prisma) {
+export async function captureBudget(
+  jobId: string,
+  actualMicros: bigint,
+  db: PrismaClient = prisma,
+  guard?: { claimToken: string },
+) {
   if (actualMicros < BigInt(0)) throw new AnimationStudioError("invalid_amount");
   return db.$transaction(async (tx) => {
-    const reservation = await tx.animBudgetReservation.findUnique({ where: { jobId } });
+    const job = await lockJob(tx, jobId);
+    if (!job) throw new AnimationStudioError("not_found");
+    if (guard && (job.claimToken !== guard.claimToken || job.status === "cancelled")) {
+      throw new LeaseLostError();
+    }
+    if (job.status === "cancelled") {
+      const current = await tx.animBudgetReservation.findUnique({ where: { jobId } });
+      return current;
+    }
+    const reservation = await lockReservation(tx, jobId);
     if (!reservation) throw new AnimationStudioError("reservation_missing");
     if (reservation.status !== "held") return reservation;
     if (actualMicros > reservation.amountMicros) {
       throw new AnimationStudioError("actual_exceeds_reservation");
     }
-    await lockWindow(tx, `month:${reservation.monthKey}`);
-    await lockWindow(tx, `day:${reservation.dayKey}`);
-    await lockWindow(tx, `episode:${reservation.episodeId}`);
     await adjustWindows(tx, reservation, "capture", actualMicros);
     return tx.animBudgetReservation.update({
       where: { id: reservation.id },
@@ -157,13 +215,18 @@ export async function captureBudget(jobId: string, actualMicros: bigint, db: Pri
   });
 }
 
-export async function releaseBudget(jobId: string, db: PrismaClient = prisma) {
+export async function releaseBudget(
+  jobId: string,
+  db: PrismaClient = prisma,
+  guard?: { claimToken: string },
+) {
   return db.$transaction(async (tx) => {
-    const reservation = await tx.animBudgetReservation.findUnique({ where: { jobId } });
+    if (guard) {
+      const job = await lockJob(tx, jobId);
+      if (!job || job.claimToken !== guard.claimToken) throw new LeaseLostError();
+    }
+    const reservation = await lockReservation(tx, jobId);
     if (!reservation || reservation.status !== "held") return reservation;
-    await lockWindow(tx, `month:${reservation.monthKey}`);
-    await lockWindow(tx, `day:${reservation.dayKey}`);
-    await lockWindow(tx, `episode:${reservation.episodeId}`);
     await adjustWindows(tx, reservation, "release", BigInt(0));
     return tx.animBudgetReservation.update({
       where: { id: reservation.id },

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 /**
  * Explicit IVORY seed. Never called from prisma seed or production build.
  * Creates series structure and character names only. No scripts, images, or approved assets.
+ * New seeds use Oliver, the approved olive-tree name. Existing rows are not rewritten here.
  */
 export async function seedIvorySeries() {
   const existing = await prisma.animSeries.findUnique({ where: { slug: "ivory" } });
@@ -31,7 +32,7 @@ export async function seedIvorySeries() {
     ["mochi", "Mochi", "Mochi", "Mochi", "Mochi", "Mochi", "Cat"],
     ["rosie", "Rosie", "Rosie", "Rosie", "Rosie", "Rosie", "Rose"],
     ["romeo", "Romeo", "Romeo", "Romeo", "Romeo", "Romeo", "Heart balloon"],
-    ["cookie", "Cookie", "Cookie", "Cookie", "Cookie", "Cookie", "Olive tree"],
+    ["oliver", "Oliver", "Oliver", "Oliver", "Oliver", "Oliver", "Olive tree"],
   ] as const;
 
   for (const [key, nameEn, nameVi, nameRu, nameKo, nameZh, roleNote] of characters) {

@@ -32,6 +32,7 @@ import { parseUsdToMicros } from "@/features/animation-studio/money";
 import { requestPublish, type PublishTarget } from "@/features/animation-studio/publishing";
 import { setAnimationStudioEnabled, updateBudgetLimits } from "@/features/animation-studio/settings";
 import { seedIvorySeries } from "@/features/animation-studio/seed-ivory";
+import { applyIvoryCharacterReconciliation } from "@/features/animation-studio/ivory-reconcile";
 import { requireAnimationStudioEnabled } from "@/features/animation-studio/settings";
 
 function locales(formData: FormData, prefix: string): LocaleFields {
@@ -131,6 +132,29 @@ export async function seedIvoryAction() {
   } catch (error) {
     fail("/admin/animation", error);
   }
+}
+
+export async function reconcileIvoryCharacterAction(formData: FormData) {
+  const staff = await requireUser();
+  if (!canConfigureAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  try {
+    const character = await applyIvoryCharacterReconciliation({
+      confirmation: String(formData.get("confirmation") || ""),
+      staffId: staff.id,
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.ivory.reconcile_oliver",
+      entityType: "animation_character",
+      entityId: character.id,
+      summary: "Owner confirmed Cookie to Oliver rename",
+    });
+  } catch (error) {
+    fail(`/admin/animation/series/${seriesId}`, error);
+  }
+  revalidatePath(`/admin/animation/series/${seriesId}`);
+  redirect(`/admin/animation/series/${seriesId}`);
 }
 
 export async function createSeasonAction(formData: FormData) {

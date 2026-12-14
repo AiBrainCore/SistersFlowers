@@ -1261,9 +1261,12 @@ model AnimJob {
   reservedCostMicros  BigInt                 @default(0)
   actualCostMicros    BigInt?
   approvalId          String?
+  /// Owner consent scope recorded when a paid request is created, and kept on approval.
+  consentScope        String                 @default("")
   attempt             Int                    @default(0)
   claimToken          String?
   leaseUntil          DateTime?
+  heartbeatAt         DateTime?
   errorCode           String?
   errorMessage        String?
   outputAssetId       String?

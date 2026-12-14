@@ -983,7 +983,22 @@ export const en = {
     mockOnly: "Default provider is the mock adapter. No paid API is called.",
     errorGeneric: "Could not complete that action",
     download: "Download private render",
-    outputSpec: "Renders are 1080×1920 MP4 with Vietnamese audio and English captions.",
+    outputSpec:
+      "Target delivery is 1080×1920 MP4 with Vietnamese speech and English captions. The current mock compose is a pipeline check: a solid background, a generated tone tagged as Vietnamese, and static English captions. It is not a finished episode.",
+    pendingActivation:
+      "Paid generation was approved and is waiting for a later activation. It is not queued.",
+    reconcileTitle: "IVORY continuity review",
+    reconcileHint:
+      "Existing seeded records stay unchanged until an owner confirms a reviewed change.",
+    reconcileCookie: "A character is still stored as Cookie. The approved name is Oliver.",
+    reconcileTitles:
+      "Episode titles are still generic placeholders. Approved titles are not stored in this repository.",
+    reconcileConfirm: "Type RENAME_COOKIE_TO_OLIVER to confirm",
+    reconcileApply: "Apply confirmed Oliver rename",
+    reconcileConflict:
+      "Cookie and Oliver both exist. The rename stays blocked until an owner resolves that conflict.",
+    reconcileTitlesNote:
+      "Approved episode titles and the series bible are not stored here. Titles stay unchanged until an owner supplies that list.",
     roleNote: "Role note",
     consistency: "Consistency notes",
     currentVersion: "Current version",
