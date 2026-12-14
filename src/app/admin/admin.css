@@ -34,6 +34,12 @@
   font-weight: 600;
 }
 
+.admin-animation-frame {
+  max-width: 180px;
+  height: auto;
+  border-radius: 12px;
+}
+
 .admin-animation-speak {
   min-width: 44px;
   min-height: 44px;

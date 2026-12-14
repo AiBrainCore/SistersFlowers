@@ -24,9 +24,9 @@ Managers and owners can use the studio. Florists and viewers cannot open `/admin
 - Script saves always insert a new `AnimScriptVersion`. Approval marks one version approved and supersedes the previous approved version.
 - Characters are roster records. Uploaded assets start unapproved.
 - IVORY is seeded only by `npm run animation:seed-ivory` with `ANIMATION_STUDIO_SEED_IVORY=1`, or by the explicit owner action in admin. `prisma/seed.ts` and `npm run build` do not create IVORY rows.
-- The seed writes series, season 1, twenty draft episode shells, and character names. New seeds name the olive tree Oliver. If an IVORY series already exists, the seed returns it unchanged.
+- The seed writes series, season 1, twenty draft episode shells, and character names. New seeds name the olive tree Cookie. If an IVORY series already exists, the seed returns it unchanged.
 
-A previously seeded `cookie` character is not renamed automatically. `/admin/animation/series/[id]` shows an owner review. The rename runs only when an owner submits `RENAME_COOKIE_TO_OLIVER`. Approved episode titles and the series bible are not in this repository, so generic titles stay until that list is supplied.
+An existing `oliver` character is not renamed automatically. `/admin/animation/series/[id]` shows an owner preview, including the linked asset count. The restore runs only when an owner submits `RENAME_OLIVER_TO_COOKIE`. The character id stays the same, so assets and history remain attached. If Cookie and Oliver both exist, the restore stays blocked so a duplicate is not created. Approved episode titles and the series bible are not in this repository, so generic titles stay until that list is supplied.
 
 ## Jobs
 

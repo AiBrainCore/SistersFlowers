@@ -43,15 +43,19 @@ export default async function AnimationSeriesPage({
       <p><Link href="/admin/animation">{copy.back}</Link></p>
       {query.error ? <p className="admin-animation-error">{copy.errorGeneric}: {query.error}</p> : null}
       <p>{series.slug} · {series.status}</p>
-      {reconciliation && (reconciliation.cookiePresent || reconciliation.genericEpisodeTitles.length > 0) ? (
+      <p>
+        <Link href={`/admin/animation/series/${series.id}/studio`}>{copy.creativeStudio}</Link>
+      </p>
+      {reconciliation && (reconciliation.oliverPresent || reconciliation.genericEpisodeTitles.length > 0) ? (
         <section className="admin-card admin-animation-stack">
           <h2>{copy.reconcileTitle}</h2>
           <p>{copy.reconcileHint}</p>
-          {reconciliation.cookiePresent ? <p>{copy.reconcileCookie}</p> : null}
+          {reconciliation.oliverPresent ? <p>{copy.reconcileCookie}</p> : null}
+          {reconciliation.oliverPresent ? <p>{copy.reconcileAssets}: {reconciliation.linkedAssetCount}</p> : null}
           {reconciliation.genericEpisodeTitles.length > 0 ? <p>{copy.reconcileTitles}</p> : null}
           <p>{copy.reconcileTitlesNote}</p>
           {reconciliation.renameBlocked ? <p>{copy.reconcileConflict}</p> : null}
-          {canConfigure && reconciliation.cookiePresent && !reconciliation.renameBlocked ? (
+          {canConfigure && reconciliation.oliverPresent && !reconciliation.renameBlocked ? (
             <form action={reconcileIvoryCharacterAction} className="admin-animation-stack">
               <input type="hidden" name="seriesId" value={series.id} />
               <label className="admin-field">

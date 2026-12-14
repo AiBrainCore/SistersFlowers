@@ -50,6 +50,13 @@ export default async function AnimationEpisodePage({
       </p>
       {query.error ? <p className="admin-animation-error">{copy.errorGeneric}: {query.error}</p> : null}
       <p>{episode.status} · {episode.durationTargetSec}s · {copy.currentVersion} {episode.currentScriptVersion}</p>
+      <p>
+        <Link href={`/admin/animation/episodes/${episode.id}/script`}>{copy.scriptWorkspace}</Link>
+        {" · "}
+        <Link href={`/admin/animation/episodes/${episode.id}/storyboard`}>{copy.storyboard}</Link>
+        {" · "}
+        <Link href={`/admin/animation/series/${episode.season.seriesId}/studio`}>{copy.creativeStudio}</Link>
+      </p>
       <p>{copy.outputSpec}</p>
       <p>{copy.mockOutputSpec}</p>
 

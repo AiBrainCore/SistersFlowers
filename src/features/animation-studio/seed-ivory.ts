@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 /**
  * Explicit IVORY seed. Never called from prisma seed or production build.
  * Creates series structure and character names only. No scripts, images, or approved assets.
- * New seeds use Oliver, the approved olive-tree name. Existing rows are not rewritten here.
+ * New seeds use Cookie, the canonical olive-tree name. Existing rows are not rewritten here.
  */
 export async function seedIvorySeries() {
   const existing = await prisma.animSeries.findUnique({ where: { slug: "ivory" } });
@@ -29,10 +29,10 @@ export async function seedIvorySeries() {
 
   const characters = [
     ["ivory", "Ivory", "Ivory", "Ivory", "Ivory", "Ivory", "Female elegant cactus"],
-    ["mochi", "Mochi", "Mochi", "Mochi", "Mochi", "Mochi", "Hungry cream and brown cat with an orange bow"],
-    ["rosie", "Rosie", "Rosie", "Rosie", "Rosie", "Rosie", "Rose diva"],
-    ["romeo", "Romeo", "Romeo", "Romeo", "Romeo", "Romeo", "Red heart balloon"],
-    ["oliver", "Oliver", "Oliver", "Oliver", "Oliver", "Oliver", "Olive tree with glasses and a vest"],
+    ["mochi", "Mochi", "Mochi", "Mochi", "Mochi", "Mochi", "Female cat with an orange bow and a secret ninja personality"],
+    ["rosie", "Rosie", "Rosie", "Rosie", "Rosie", "Rosie", "Female rose"],
+    ["romeo", "Romeo", "Romeo", "Romeo", "Romeo", "Romeo", "Male red heart balloon"],
+    ["cookie", "Cookie", "Cookie", "Cookie", "Cookie", "Cookie", "Male olive tree with glasses and a vest"],
   ] as const;
 
   for (const [key, nameEn, nameVi, nameRu, nameKo, nameZh, roleNote] of characters) {
