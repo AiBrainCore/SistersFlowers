@@ -12,6 +12,9 @@ export function StudioNav({
     characterBible: string;
     continuityEngine: string;
     importExport: string;
+    mediaGeneration: string;
+    voiceStudio: string;
+    referenceLibrary: string;
     back: string;
   };
 }) {
@@ -24,6 +27,9 @@ export function StudioNav({
       <Link href={`/admin/animation/series/${seriesId}/seasons`}>{copy.seasonPlanner}</Link>
       <Link href={`/admin/animation/series/${seriesId}/continuity`}>{copy.continuityEngine}</Link>
       <Link href={`/admin/animation/series/${seriesId}/import`}>{copy.importExport}</Link>
+      <Link href={`/admin/animation/series/${seriesId}/media`}>{copy.mediaGeneration}</Link>
+      <Link href={`/admin/animation/series/${seriesId}/voices`}>{copy.voiceStudio}</Link>
+      <Link href={`/admin/animation/series/${seriesId}/references`}>{copy.referenceLibrary}</Link>
     </nav>
   );
 }

@@ -1087,6 +1087,11 @@ model AnimStudioSetting {
   episodeLimitMicros    BigInt   @default(5000000)
   dayLimitMicros        BigInt   @default(20000000)
   monthLimitMicros      BigInt   @default(100000000)
+  /// Per-shot ceiling for one media generation estimate.
+  shotLimitMicros       BigInt   @default(2000000)
+  paidMediaEnabled      Boolean  @default(false)
+  paidVoiceEnabled      Boolean  @default(false)
+  paidLipSyncEnabled    Boolean  @default(false)
   updatedByStaffId      String?
   updatedAt             DateTime @updatedAt
 }
@@ -1114,6 +1119,12 @@ model AnimSeries {
   assets     AnimAsset[]
   creativeRevisions AnimCreativeRevision[]
   creativeImports   AnimCreativeImport[]
+  mediaRequests     AnimMediaRequest[]
+  voiceProfiles     AnimVoiceProfile[]
+  voiceTakes        AnimVoiceTake[]
+  characterRefs     AnimCharacterReference[]
+  shotCasts         AnimShotCast[]
+  visualReviews     AnimVisualReview[]
 
   @@index([status])
 }
@@ -1490,6 +1501,146 @@ model AnimCreativeImport {
 }
 
 /// Durable mock-provider submissions so ambiguous timeouts can be reconciled.
+/// Shot-level image or image-to-video request. Output stays unapproved.
+model AnimMediaRequest {
+  id                   String     @id @default(cuid())
+  seriesId             String
+  series               AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episodeId            String
+  jobId                String     @unique
+  shotKey              String
+  kind                 String
+  modelId              String
+  modelVersion         String
+  prompt               String
+  referenceAssetId     String     @default("")
+  referenceSha256      String     @default("")
+  inputHash            String
+  durationSec          Int        @default(5)
+  aspectRatio          String     @default("9:16")
+  resolution           String     @default("720p")
+  estimatedCostMicros  BigInt
+  actualCostMicros     BigInt?
+  retryLimit           Int        @default(3)
+  retryCount           Int        @default(0)
+  status               String     @default("draft")
+  outputAssetId        String?
+  errorCode            String     @default("")
+  createdByStaffId     String?
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  @@index([seriesId, createdAt])
+  @@index([episodeId, shotKey])
+  @@index([inputHash])
+}
+
+/// Stable character voice. Cloning stays off unless a later consent record exists.
+model AnimVoiceProfile {
+  id               String     @id @default(cuid())
+  seriesId         String
+  series           AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  characterKey     String
+  gender           String
+  language         String     @default("vi")
+  direction        String     @default("")
+  version          Int        @default(1)
+  status           String     @default("draft")
+  cloningAllowed   Boolean    @default(false)
+  consentRecorded  Boolean    @default(false)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  @@unique([seriesId, characterKey, version])
+  @@index([seriesId, characterKey])
+}
+
+/// One spoken line pinned to a voice profile version. Preview audio is not stored here.
+model AnimVoiceTake {
+  id                   String     @id @default(cuid())
+  seriesId             String
+  series               AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episodeId            String
+  characterKey         String
+  profileVersion       Int
+  emotion              String
+  dialogueVi           String
+  subtitleEn           String
+  startMs              Int
+  endMs                Int
+  status               String     @default("draft")
+  languageReview       String     @default("pending")
+  audioAssetId         String?
+  lipSyncStatus        String     @default("not_requested")
+  estimatedCostMicros  BigInt     @default(0)
+  createdByStaffId     String?
+  createdAt            DateTime   @default(now())
+
+  @@index([episodeId, characterKey])
+  @@index([seriesId, createdAt])
+}
+
+/// Private character reference. Candidates stay unapproved until an owner selects them.
+model AnimCharacterReference {
+  id               String     @id @default(cuid())
+  seriesId         String
+  series           AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  characterId      String?
+  characterKey     String     @default("")
+  assetId          String
+  /// original | candidate
+  origin           String     @default("candidate")
+  /// board | hero | angle | expression | costume | scale
+  view             String     @default("board")
+  version          Int        @default(1)
+  /// candidate | approved | rejected | superseded
+  status           String     @default("candidate")
+  sha256           String
+  notes            String     @default("")
+  relativeScale    String     @default("")
+  createdByStaffId String?
+  decidedByStaffId String?
+  decidedAt        DateTime?
+  createdAt        DateTime   @default(now())
+
+  @@index([seriesId, characterKey, status])
+  @@index([assetId])
+}
+
+model AnimShotCast {
+  id            String     @id @default(cuid())
+  seriesId      String
+  series        AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episodeId     String
+  shotKey       String
+  characterKey  String
+  referenceId   String     @default("")
+  costume       String     @default("")
+  expression    String     @default("")
+  pose          String     @default("")
+  createdAt     DateTime   @default(now())
+
+  @@index([episodeId, shotKey])
+}
+
+model AnimVisualReview {
+  id               String     @id @default(cuid())
+  seriesId         String
+  series           AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episodeId        String
+  shotKey          String
+  generatedAssetId String     @default("")
+  referenceId      String     @default("")
+  /// pending | accepted | rejected
+  status           String     @default("pending")
+  reason           String     @default("")
+  retryCount       Int        @default(0)
+  reviewedByStaffId String?
+  createdAt        DateTime   @default(now())
+
+  @@index([episodeId, shotKey, createdAt])
+}
+
 model AnimMockSubmission {
   id             String   @id @default(cuid())
   idempotencyKey String   @unique

@@ -4,6 +4,7 @@ import { approveScriptVersion, saveScriptVersion } from "./catalog";
 import { AnimationStudioError } from "./errors";
 import { requireAnimationStudioEnabled } from "./settings";
 import { saveTimelineRevision, type TimelineInput } from "./timeline";
+import { normalizeCreativeImportText } from "./handoff";
 
 export const CREATIVE_SCOPES = [
   "bible",
@@ -780,7 +781,6 @@ async function targetState(seriesId: string, scope: CreativeScope, targetId: str
 
 export async function previewCreativeImport(seriesId: string, raw: string) {
   await requireAnimationStudioEnabled();
-  const pack = parseCreativePackage(raw);
   const series = await prisma.animSeries.findUnique({
     where: { id: seriesId },
     include: {
@@ -790,7 +790,28 @@ export async function previewCreativeImport(seriesId: string, raw: string) {
     },
   });
   if (!series) throw new AnimationStudioError("not_found");
-  const conflicts: CreativeConflict[] = [];
+  const normalized = normalizeCreativeImportText(raw, series.slug);
+  const pack = parseCreativePackage(normalized.raw);
+  const conflicts: CreativeConflict[] = [...normalized.notes];
+  if (normalized.handoff) {
+    for (const character of series.characters) {
+      const incoming = pack.characterNames && Array.isArray(pack.characterNames)
+        ? (pack.characterNames as Array<{ key?: string; name?: string }>).find((row) => row.key === character.key)
+        : undefined;
+      if (incoming?.name && incoming.name !== character.nameEn) {
+        conflicts.push({
+          code: "name_differs",
+          detail: `${character.key} stays ${character.nameEn}. The handoff name is not applied.`,
+        });
+      }
+      if (character.key === "oliver") {
+        conflicts.push({
+          code: "cookie_oliver_review",
+          detail: "An Oliver character row still exists. Reconcile it to Cookie with owner confirmation.",
+        });
+      }
+    }
+  }
   if (pack.seriesSlug !== series.slug) {
     conflicts.push({ code: "series_mismatch", detail: pack.seriesSlug });
   }

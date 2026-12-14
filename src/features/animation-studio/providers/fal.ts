@@ -1,0 +1,103 @@
+import { AnimationStudioError } from "../errors";
+import { mediaCapability } from "../media-capabilities";
+import { downloadProviderAsset } from "../download";
+import { getStudioSettings } from "../settings";
+
+export type FalMediaInput = {
+  modelId: string;
+  prompt: string;
+  imageUrl?: string;
+  endImageUrl?: string;
+  referenceImageUrls?: string[];
+  durationSec: number;
+  aspectRatio: string;
+  resolution: string;
+};
+
+export function buildFalInput(input: FalMediaInput): { endpoint: string; body: Record<string, unknown> } {
+  const capability = mediaCapability(input.modelId);
+  if (!capability || capability.family === "mock") throw new AnimationStudioError("unknown_model");
+  const body: Record<string, unknown> = { prompt: input.prompt };
+  if (capability.family === "wan") {
+    body.start_image_url = input.imageUrl || "";
+    if (input.endImageUrl) body.end_image_url = input.endImageUrl;
+    if (capability.referenceMode === "reference_images") {
+      body.reference_image_urls = input.referenceImageUrls || (input.imageUrl ? [input.imageUrl] : []);
+    }
+    body.duration = input.durationSec;
+    body.aspect_ratio = input.aspectRatio;
+    body.resolution = input.resolution;
+  } else if (capability.family === "hailuo") {
+    body.image_url = input.imageUrl || "";
+    if (capability.id.includes("standard")) body.duration = String(input.durationSec);
+  } else {
+    body.image_url = input.imageUrl || "";
+    body.duration = String(input.durationSec);
+    if (input.endImageUrl) body.tail_image_url = input.endImageUrl;
+  }
+  return { endpoint: capability.endpoint, body };
+}
+
+export async function paidMediaCallsAllowed(): Promise<boolean> {
+  const settings = await getStudioSettings();
+  return (
+    settings.paidGenerationEnabled &&
+    settings.paidMediaEnabled &&
+    process.env.ANIMATION_PAID_MEDIA_AUTHORIZED === "yes" &&
+    Boolean(process.env.FAL_KEY?.trim())
+  );
+}
+
+/** fal.ai queue adapter. Paid calls stay blocked unless a later owner authorization is present. */
+export async function submitFalMedia(input: FalMediaInput): Promise<{ requestId: string }> {
+  if (!(await paidMediaCallsAllowed())) throw new AnimationStudioError("paid_provider_disabled");
+  const built = buildFalInput(input);
+  const response = await fetch(`https://queue.fal.run/${built.endpoint}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Key ${process.env.FAL_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(built.body),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new AnimationStudioError("provider_submit_failed");
+  const payload = (await response.json()) as { request_id?: string };
+  if (!payload.request_id) throw new AnimationStudioError("provider_submit_failed");
+  return { requestId: payload.request_id };
+}
+
+export async function readFalMediaStatus(modelId: string, requestId: string): Promise<{ status: string }> {
+  if (!(await paidMediaCallsAllowed())) throw new AnimationStudioError("paid_provider_disabled");
+  const capability = mediaCapability(modelId);
+  if (!capability) throw new AnimationStudioError("unknown_model");
+  const response = await fetch(
+    `https://queue.fal.run/${capability.endpoint}/requests/${encodeURIComponent(requestId)}/status`,
+    {
+      headers: { Authorization: `Key ${process.env.FAL_KEY}` },
+      signal: AbortSignal.timeout(15000),
+    },
+  );
+  if (!response.ok) throw new AnimationStudioError("provider_status_failed");
+  const payload = (await response.json()) as { status?: string };
+  return { status: payload.status || "unknown" };
+}
+
+export async function cancelFalMedia(modelId: string, requestId: string): Promise<void> {
+  if (!(await paidMediaCallsAllowed())) throw new AnimationStudioError("paid_provider_disabled");
+  const capability = mediaCapability(modelId);
+  if (!capability) throw new AnimationStudioError("unknown_model");
+  await fetch(
+    `https://queue.fal.run/${capability.endpoint}/requests/${encodeURIComponent(requestId)}/cancel`,
+    {
+      method: "PUT",
+      headers: { Authorization: `Key ${process.env.FAL_KEY}` },
+      signal: AbortSignal.timeout(15000),
+    },
+  );
+}
+
+export async function downloadFalResult(url: string) {
+  if (!(await paidMediaCallsAllowed())) throw new AnimationStudioError("paid_provider_disabled");
+  return downloadProviderAsset(url);
+}

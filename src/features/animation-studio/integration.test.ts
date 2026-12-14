@@ -2026,4 +2026,236 @@ describe("animation studio integration", { skip: !testUrl }, () => {
     assert.equal(series.characters.find((row) => row.key === "cookie")?.nameEn, "Cookie");
     await assert.rejects(() => creative.createTimelineDraftFromApprovedScript({ episodeId: episode.id, staffId: "staff-a" }));
   });
+
+  it("maps a synthetic handoff without applying candidate approval", async () => {
+    const creative = await import("./creative");
+    const { series } = await creativeFixture(`handoff-${Date.now()}`);
+    const preview = await creative.previewCreativeImport(series.id, JSON.stringify({
+      schema: "ivory-handoff-v2",
+      characters: [{
+        id_hint: "oliver",
+        name: "Cookie",
+        gender: "male",
+        private_inspiration: "staff-note-a",
+        species: "olive tree",
+        voice_direction: "calm",
+        aliases: ["Oliver"],
+      }],
+      assets: [{ path: "visual_candidates/board.png", sha256: "b".repeat(64), status: "candidate", type: "multi_character_reference_board" }],
+      fictional_relationship_status: "proposed",
+      voice_status: "direction_only",
+      legacy_status: "superseded_reference",
+    }));
+    assert.equal(preview.plannedCount, 1);
+    assert.equal(preview.conflicts.some((item) => item.code === "candidate_unapproved"), true);
+    assert.equal(preview.conflicts.some((item) => item.code === "relationships_proposed"), true);
+    assert.equal(preview.conflicts.some((item) => item.code === "oliver_mapped_to_cookie"), true);
+    const bible = preview.planned[0]?.payload as { characters: Array<{ key: string }>; relationships: unknown[] };
+    assert.equal(bible.characters[0]?.key, "cookie");
+    assert.equal(bible.relationships.length, 0);
+  });
+
+  it("runs mock media, voice takes, and candidate references without paid calls", async () => {
+    const { prisma } = await import("@/lib/db");
+    const sharp = (await import("sharp")).default;
+    const { storeUploadedAsset } = await import("./catalog");
+    const media = await import("./media-generation");
+    const voices = await import("./voices");
+    const library = await import("./continuity-library");
+    const fal = await import("./providers/fal");
+    const previous = await prisma.animStudioSetting.findUniqueOrThrow({ where: { id: "default" } });
+    await prisma.animStudioSetting.update({
+      where: { id: "default" },
+      data: {
+        enabled: true,
+        episodeLimitMicros: BigInt(5000000),
+        dayLimitMicros: BigInt(20000000),
+        monthLimitMicros: BigInt(100000000),
+        shotLimitMicros: BigInt(2000000),
+        paidMediaEnabled: false,
+        paidVoiceEnabled: false,
+        paidLipSyncEnabled: false,
+      },
+    });
+    try {
+      const { series, episode } = await creativeFixture(`media-${Date.now()}`);
+      await prisma.animCharacter.createMany({
+        data: ["ivory", "rosie", "mochi", "romeo"].map((key) => ({
+          seriesId: series.id,
+          key,
+          nameEn: key,
+          nameVi: key,
+          nameRu: key,
+          nameKo: key,
+          nameZh: key,
+        })),
+      });
+      const png = await sharp({
+        create: { width: 32, height: 32, channels: 3, background: { r: 194, g: 71, b: 18 } },
+      }).png().toBuffer();
+      const reference = await storeUploadedAsset({
+        seriesId: series.id,
+        kind: "reference",
+        mimeType: "image/png",
+        bytes: png,
+        source: "upload",
+      });
+      const created = await media.createMediaGeneration({
+        seriesId: series.id,
+        episodeId: episode.id,
+        shotKey: "s1",
+        modelId: "mock-video",
+        prompt: "Synthetic turn",
+        referenceAssetId: reference.id,
+        durationSec: 5,
+        aspectRatio: "9:16",
+        resolution: "720p",
+        idempotencyKey: `media-${Date.now()}-one`,
+        staffId: "staff-a",
+      });
+      assert.ok(created);
+      assert.equal(created.status, "draft");
+      const approved = await media.approveMediaGeneration({ requestId: created.id, staffId: "owner" });
+      assert.equal(approved.status, "queued");
+      const done = await media.runMockMediaGeneration(created.id);
+      assert.equal(done.status, "succeeded");
+      const output = await prisma.animAsset.findUniqueOrThrow({ where: { id: done.outputAssetId || "" } });
+      assert.equal(output.approved, false);
+      assert.equal(output.visibility, "private");
+      assert.equal(done.actualCostMicros, created.estimatedCostMicros);
+
+      const failing = await media.createMediaGeneration({
+        seriesId: series.id,
+        episodeId: episode.id,
+        shotKey: "s2",
+        modelId: "mock-image",
+        prompt: "Synthetic still",
+        durationSec: 0,
+        aspectRatio: "9:16",
+        resolution: "720p",
+        idempotencyKey: `media-${Date.now()}-fail`,
+        staffId: "staff-a",
+      });
+      assert.ok(failing);
+      await media.approveMediaGeneration({ requestId: failing.id, staffId: "owner" });
+      const failed = await media.runMockMediaGeneration(failing.id, { fail: true });
+      assert.equal(failed.status, "failed");
+      const retried = await media.retryMediaGeneration({
+        requestId: failing.id,
+        staffId: "staff-a",
+        idempotencyKey: `media-${Date.now()}-retry`,
+      });
+      assert.equal(retried?.retryCount, 1);
+
+      const paid = await media.createMediaGeneration({
+        seriesId: series.id,
+        episodeId: episode.id,
+        shotKey: "s3",
+        modelId: "wan-3.0-image-to-video",
+        prompt: "Synthetic paid",
+        referenceAssetId: reference.id,
+        durationSec: 5,
+        aspectRatio: "9:16",
+        resolution: "720p",
+        idempotencyKey: `media-${Date.now()}-paid`,
+        staffId: "staff-a",
+        paid: true,
+      });
+      assert.ok(paid);
+      const pending = await media.approveMediaGeneration({ requestId: paid.id, staffId: "owner" });
+      assert.equal(pending.status, "approved_pending_activation");
+      await assert.rejects(() => fal.submitFalMedia({
+        modelId: "wan-3.0-image-to-video",
+        prompt: "Synthetic paid",
+        durationSec: 5,
+        aspectRatio: "9:16",
+        resolution: "720p",
+      }));
+
+      const profiles = await voices.ensureVoiceProfiles(series.id);
+      assert.equal(profiles.length, 5);
+      assert.equal(profiles.filter((row) => row.gender === "female").length, 3);
+      assert.equal(profiles.filter((row) => row.gender === "male").length, 2);
+      assert.equal(profiles.every((row) => row.cloningAllowed === false), true);
+      await assert.rejects(() => voices.createVoiceTake({
+        seriesId: series.id,
+        episodeId: episode.id,
+        characterKey: "mochi",
+        emotion: "playful",
+        dialogueVi: "Xin chao",
+        subtitleEn: "Hello",
+        startMs: 0,
+        endMs: 1500,
+        staffId: "staff-a",
+        cloneVoice: true,
+      }));
+      const take = await voices.createVoiceTake({
+        seriesId: series.id,
+        episodeId: episode.id,
+        characterKey: "mochi",
+        emotion: "playful",
+        dialogueVi: "Xin chao",
+        subtitleEn: "Hello",
+        startMs: 0,
+        endMs: 1500,
+        staffId: "staff-a",
+      });
+      assert.equal(take.languageReview, "pending");
+      assert.equal(take.profileVersion, 1);
+      const synced = await voices.requestLipSync(take.id);
+      assert.equal(synced.lipSyncStatus, "mocked");
+      const approvedTake = await voices.approveVoiceLanguage({ takeId: take.id, staffId: "owner" });
+      assert.equal(approvedTake.languageReview, "approved");
+
+      const candidate = await library.registerCharacterReference({
+        seriesId: series.id,
+        assetId: reference.id,
+        characterKey: "mochi",
+        origin: "candidate",
+        view: "hero",
+        staffId: "staff-a",
+      });
+      assert.equal(candidate.status, "candidate");
+      await library.assignShotCast({
+        seriesId: series.id,
+        episodeId: episode.id,
+        shotKey: "s1",
+        characterKey: "mochi",
+        referenceId: candidate.id,
+        costume: "orange bow",
+      });
+      const before = await library.checkShotContinuity(episode.id, "s1");
+      assert.equal(before.findings.some((item) => item.code === "missing_approved_reference"), true);
+      assert.equal(before.findings.some((item) => item.code === "unapproved_reference"), true);
+      const selected = await library.decideCharacterReference({
+        referenceId: candidate.id,
+        staffId: "owner",
+        approve: true,
+      });
+      assert.equal(selected.status, "approved");
+      const after = await library.checkShotContinuity(episode.id, "s1");
+      assert.equal(after.findings.some((item) => item.code === "unapproved_reference"), false);
+      const review = await library.recordVisualReview({
+        seriesId: series.id,
+        episodeId: episode.id,
+        shotKey: "s1",
+        generatedAssetId: done.outputAssetId || "",
+        referenceId: candidate.id,
+        accept: false,
+        reason: "Needs another pass",
+        staffId: "owner",
+      });
+      assert.equal(review.status, "rejected");
+      assert.equal(review.retryCount, 1);
+    } finally {
+      await prisma.animStudioSetting.update({
+        where: { id: "default" },
+        data: {
+          episodeLimitMicros: previous.episodeLimitMicros,
+          dayLimitMicros: previous.dayLimitMicros,
+          monthLimitMicros: previous.monthLimitMicros,
+        },
+      });
+    }
+  });
 });

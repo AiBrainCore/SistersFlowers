@@ -31,6 +31,9 @@ export async function setAnimationStudioEnabled(enabled: boolean, staffId: strin
       updatedByStaffId: staffId,
       // Paid generation and publishing cannot be switched on from this path.
       paidGenerationEnabled: false,
+      paidMediaEnabled: false,
+      paidVoiceEnabled: false,
+      paidLipSyncEnabled: false,
       publishingEnabled: false,
     },
   });
