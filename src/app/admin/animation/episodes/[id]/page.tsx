@@ -55,6 +55,8 @@ export default async function AnimationEpisodePage({
         {" · "}
         <Link href={`/admin/animation/episodes/${episode.id}/storyboard`}>{copy.storyboard}</Link>
         {" · "}
+        <Link href={`/admin/animation/episodes/${episode.id}/production`}>{copy.episodeProduction}</Link>
+        {" · "}
         <Link href={`/admin/animation/series/${episode.season.seriesId}/studio`}>{copy.creativeStudio}</Link>
       </p>
       <p>{copy.outputSpec}</p>

@@ -1175,5 +1175,11 @@ export const ru = {
     unassignedCharacter: "Пока не назначен",
     imageReview: "Проверка изображений",
     packageHash: "Хеш пакета",
+    episodeProduction: "Производство эпизода",
+    episodeProductionHint: "Пробное производство следует утверждённому сценарию, раскадровке, кадрам, голосам, субтитрам и проверке. Платная генерация остаётся выключенной.",
+    startProduction: "Начать версию производства",
+    advanceProduction: "Продолжить производство",
+    retryProduction: "Повторить неудачные кадры",
+    productionVersions: "Версии производства",
   },
 };

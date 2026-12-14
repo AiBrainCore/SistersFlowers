@@ -37,6 +37,11 @@ import {
   importPrivateImageDirectory,
   syncImportedImageStatus,
 } from "@/features/animation-studio/private-image-import";
+import {
+  advanceEpisodeProduction,
+  retryEpisodeProduction,
+  startEpisodeProduction,
+} from "@/features/animation-studio/episode-production";
 
 async function requireProductionStaff() {
   const staff = await requireStaff();
@@ -513,6 +518,76 @@ export async function decideImportedImageAction(formData: FormData) {
       entityType: "animation_reference",
       entityId: decided.id,
       summary: decided.status === "approved" ? "Approved character image" : "Rejected character image",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function startProductionAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  const seriesId = String(formData.get("seriesId") || "");
+  const episodeId = String(formData.get("episodeId") || "");
+  const path = `/admin/animation/episodes/${episodeId}/production`;
+  try {
+    const run = await startEpisodeProduction({
+      seriesId,
+      episodeId,
+      staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
+    });
+    await advanceEpisodeProduction({
+      runId: run.id,
+      staffId: staff.id,
+      seriesId,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.production.start",
+      entityType: "animation_episode",
+      entityId: episodeId,
+      summary: "Started mock episode production",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function advanceProductionAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  const seriesId = String(formData.get("seriesId") || "");
+  const episodeId = String(formData.get("episodeId") || "");
+  const path = `/admin/animation/episodes/${episodeId}/production`;
+  try {
+    await advanceEpisodeProduction({
+      runId: String(formData.get("runId") || ""),
+      staffId: staff.id,
+      seriesId,
+      staff: { cityScope: staff.cityScope },
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function retryProductionAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  const seriesId = String(formData.get("seriesId") || "");
+  const episodeId = String(formData.get("episodeId") || "");
+  const path = `/admin/animation/episodes/${episodeId}/production`;
+  try {
+    await retryEpisodeProduction({
+      runId: String(formData.get("runId") || ""),
+      staffId: staff.id,
+      seriesId,
+      staff: { cityScope: staff.cityScope },
     });
   } catch (error) {
     fail(path, error);
