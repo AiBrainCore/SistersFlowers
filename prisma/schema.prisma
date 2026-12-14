@@ -1439,6 +1439,7 @@ model AnimSubtitleCue {
 model AnimComposeLock {
   id         String   @id
   holder     String
+  fence      Int      @default(0)
   leaseUntil DateTime
 }
 

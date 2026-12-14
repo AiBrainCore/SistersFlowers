@@ -783,7 +783,7 @@ describe("animation studio integration", { skip: !testUrl }, () => {
 
   it("reports missing approved media and does not emit a mock episode", async () => {
     const { prisma } = await import("@/lib/db");
-    const { createJob, processJob } = await import("./jobs");
+    const { createJob } = await import("./jobs");
     const { saveTimelineRevision, approveTimelineRevision } = await import("./timeline");
     await prisma.animStudioSetting.update({
       where: { id: "default" },
@@ -840,18 +840,24 @@ describe("animation studio integration", { skip: !testUrl }, () => {
       },
     });
     await approveTimelineRevision({ timelineId: timeline.id, staffId: "owner-test" });
-    const job = await createJob({
-      episodeId: episode.id,
-      kind: "compose_timeline",
-      idempotencyKey: `timeline-missing-${episode.id}`,
-      staffId: "staff-test",
+    await assert.rejects(
+      () =>
+        createJob({
+          episodeId: episode.id,
+          kind: "compose_timeline",
+          idempotencyKey: `timeline-missing-${episode.id}`,
+          staffId: "staff-test",
+        }),
+      (error: unknown) =>
+        error instanceof Error &&
+        "code" in error &&
+        (error as { code?: string }).code === "missing_approved_media" &&
+        /approved_script/.test(error.message),
+    );
+    const created = await prisma.animJob.count({
+      where: { episodeId: episode.id, kind: "compose_timeline" },
     });
-    await assert.rejects(() => processJob(job.id));
-    const failed = await prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
-    assert.equal(failed.status, "failed");
-    assert.equal(failed.errorCode, "missing_approved_media");
-    assert.match(failed.errorMessage || "", /approved_script/);
-    assert.equal(failed.outputAssetId, null);
+    assert.equal(created, 0);
     const renders = await prisma.animAsset.count({ where: { episodeId: episode.id, kind: "render" } });
     assert.equal(renders, 0);
   });
@@ -1241,17 +1247,24 @@ describe("animation studio integration", { skip: !testUrl }, () => {
     const partialReady = await inspectTimelineReadiness(voiceCase.episode.id);
     assert.equal("missing" in partialReady, true);
     if ("missing" in partialReady) assert.equal(partialReady.missing.some((item) => item.startsWith("missing_voice")), true);
-    const partialJob = await createJob({
-      episodeId: voiceCase.episode.id,
-      kind: "compose_timeline",
-      idempotencyKey: `audit-voice-${voiceCase.episode.id}`,
-      staffId: "staff-test",
+    await assert.rejects(
+      () =>
+        createJob({
+          episodeId: voiceCase.episode.id,
+          kind: "compose_timeline",
+          idempotencyKey: `audit-voice-${voiceCase.episode.id}`,
+          staffId: "staff-test",
+        }),
+      (error: unknown) =>
+        error instanceof Error &&
+        "code" in error &&
+        (error as { code?: string }).code === "missing_approved_media" &&
+        /missing_voice/.test(error.message),
+    );
+    const partialCreated = await prisma.animJob.count({
+      where: { episodeId: voiceCase.episode.id, kind: "compose_timeline" },
     });
-    await assert.rejects(() => processJob(partialJob.id));
-    const partialFailed = await prisma.animJob.findUniqueOrThrow({ where: { id: partialJob.id } });
-    assert.equal(partialFailed.errorCode, "missing_approved_media");
-    assert.match(partialFailed.errorMessage || "", /missing_voice/);
-    assert.equal(partialFailed.outputAssetId, null);
+    assert.equal(partialCreated, 0);
 
     const masterCase = await episodeWithMedia("master");
     const silentTail = path.join(process.env.ANIMATION_STUDIO_STORAGE_DIR!, `silent-${masterCase.episode.id}.wav`);
@@ -1642,6 +1655,89 @@ describe("animation studio integration", { skip: !testUrl }, () => {
     assert.equal(reused.id, first.id);
     const copies = await prisma.animAsset.count({ where: { storageKey: dissolved.storageKey } });
     assert.equal(copies, 1);
+  });
+
+  it("keeps a fenced compose lock from being renewed by a stale holder", async () => {
+    const { prisma } = await import("@/lib/db");
+    const { acquireComposeSlot, renewComposeSlot, releaseComposeSlot, assertComposeSlot } = await import(
+      "./timeline-compose"
+    );
+    await prisma.$executeRaw`DELETE FROM "AnimComposeLock" WHERE "id" = 'timeline'`;
+    const first = "holder-a";
+    const fence = await acquireComposeSlot(first);
+    await renewComposeSlot(first, fence);
+    await assertComposeSlot(first, fence);
+    await assert.rejects(() => acquireComposeSlot("holder-b"), (error: unknown) => {
+      return error instanceof Error && "code" in error && (error as { code?: string }).code === "ffmpeg_busy";
+    });
+    await prisma.$executeRaw`
+      UPDATE "AnimComposeLock" SET "leaseUntil" = NOW() - INTERVAL '1 second' WHERE "id" = 'timeline'
+    `;
+    const nextFence = await acquireComposeSlot("holder-b");
+    assert.notEqual(nextFence, fence);
+    await assert.rejects(() => renewComposeSlot(first, fence), (error: unknown) => {
+      return error instanceof Error && "code" in error && (error as { code?: string }).code === "ffmpeg_lock_lost";
+    });
+    await renewComposeSlot("holder-b", nextFence);
+    await releaseComposeSlot("holder-b", nextFence);
+    await releaseComposeSlot(first, fence);
+    const held = await prisma.$queryRaw<Array<{ holder: string }>>`
+      SELECT "holder" FROM "AnimComposeLock" WHERE "id" = 'timeline'
+    `;
+    assert.equal(held[0]?.holder, "");
+  });
+
+  it("rejects an unpinned timeline job and a changed cue on a pinned job", async () => {
+    const { prisma } = await import("@/lib/db");
+    const { processJob } = await import("./jobs");
+    const unpinned = await prisma.animJob.create({
+      data: {
+        episodeId: (await prisma.animEpisode.findFirstOrThrow({ orderBy: { createdAt: "desc" } })).id,
+        kind: "compose_timeline",
+        status: "queued",
+        idempotencyKey: `unpinned-${Date.now()}`,
+        requestHash: "unpinned",
+        estimatedCostMicros: BigInt(250000),
+        composeManifest: "",
+        composeManifestHash: "",
+      },
+    });
+    await prisma.animStudioSetting.update({
+      where: { id: "default" },
+      data: { episodeLimitMicros: BigInt(8000000) },
+    });
+    await assert.rejects(() => processJob(unpinned.id));
+    const failed = await prisma.animJob.findUniqueOrThrow({ where: { id: unpinned.id } });
+    assert.equal(failed.status, "failed");
+    assert.equal(failed.errorCode, "compose_manifest_required");
+    assert.equal(failed.outputAssetId, null);
+    assert.equal(failed.composeManifest, "");
+
+    const { createJob } = await import("./jobs");
+    const ready = await prisma.animEpisode.findFirstOrThrow({
+      where: { slug: "episode-busy" },
+      orderBy: { createdAt: "desc" },
+    });
+    const pinned = await createJob({
+      episodeId: ready.id,
+      kind: "compose_timeline",
+      idempotencyKey: `cue-change-${ready.id}`,
+      staffId: "staff-test",
+    });
+    const manifest = JSON.parse(pinned.composeManifest) as { timelineContentSha256?: string };
+    assert.equal(manifest.timelineContentSha256?.length, 64);
+    const cue = await prisma.animSubtitleCue.findFirstOrThrow({
+      where: { shot: { scene: { timeline: { episodeId: ready.id, status: "approved" } } } },
+    });
+    await prisma.animSubtitleCue.update({
+      where: { id: cue.id },
+      data: { text: `${cue.text} later` },
+    });
+    await assert.rejects(() => processJob(pinned.id));
+    const changed = await prisma.animJob.findUniqueOrThrow({ where: { id: pinned.id } });
+    assert.equal(changed.status, "failed");
+    assert.equal(changed.errorCode, "timeline_snapshot_changed");
+    assert.equal(changed.outputAssetId, null);
   });
 
   it("fails a timeline render when approved media cannot be decoded by ffmpeg", async () => {

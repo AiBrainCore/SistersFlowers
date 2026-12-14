@@ -52,3 +52,5 @@ jobs:
         run: npx tsx --test src/features/animation-studio/*.test.ts
       - name: Reject a public Supabase bucket descriptor
         run: npx tsx --test src/features/animation-studio/timeline-audit.test.ts
+      - name: Check timeline cue coverage regressions
+        run: npx tsx --test --test-name-pattern "subtitle|content hash|voice chunk" src/features/animation-studio/timeline-audit.test.ts

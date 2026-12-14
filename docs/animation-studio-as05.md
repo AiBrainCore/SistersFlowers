@@ -27,7 +27,11 @@ Approval is owner-only. Compose uses the approved revision only.
 
 Vietnamese audio is complete only when every Vietnamese dialogue cue is covered. Either each cue has its own approved voice chunk whose duration fits that cue and is audible, or one approved master track matches the episode duration and is audible across every dialogue window. A language tag of `vie` records the intended track. It does not prove the spoken language. Language remains an approval decision.
 
-A compose job pins the approved timeline revision, script hash, asset ids, and SHA-256 values when the job is created, or when it is claimed if the media was not ready yet. The pinned snapshot is checked again before the render is stored and before the job is marked succeeded. A changed approval, revision, or file hash fails with `timeline_snapshot_changed`.
+A `compose_timeline` job is created only when an approved manifest can be pinned. The manifest stores the timeline revision, script hash, asset ids, SHA-256 values, approval timestamps, and a SHA-256 of the scene, shot, dialogue, and subtitle content. A job without that manifest fails with `compose_manifest_required` and is not pinned later to a newer approval. The pinned snapshot is checked again before the render is stored and before the job is marked succeeded. A changed approval, revision, cue text, or file hash fails with `timeline_snapshot_changed`.
+
+English subtitles must cover each Vietnamese dialogue interval, with a 150 ms tolerance at the edges. Partial overlap is rejected. Translation accuracy stays an editorial review.
+
+The compose lock uses a fence token and a two-minute lease that is renewed during preflight and rendering. A stale holder cannot renew the lock after another worker has taken it.
 
 Source objects are size-checked before they are read, one at a time, and the aggregate source size, temporary files, FFmpeg threads, per-command time, and total compose time are bounded. One timeline compose may run at a time across processes, using `AnimComposeLock`.
 
