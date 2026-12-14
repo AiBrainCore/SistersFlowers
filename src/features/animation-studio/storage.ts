@@ -61,7 +61,15 @@ async function assertInsideRoot(full: string) {
   }
 }
 
-export async function writePrivateObject(storageKey: string, bytes: Buffer): Promise<void> {
+export type PrivateObjectStore = {
+  backend: "local" | "supabase";
+  write(storageKey: string, bytes: Buffer): Promise<void>;
+  read(storageKey: string): Promise<Buffer>;
+  delete(storageKey: string): Promise<void>;
+  publicUrl(): null;
+};
+
+async function writeLocalObject(storageKey: string, bytes: Buffer): Promise<void> {
   const full = resolveKey(storageKey);
   await mkdir(path.dirname(full), { recursive: true, mode: 0o700 });
   await assertInsideRoot(full);
@@ -78,7 +86,7 @@ export async function writePrivateObject(storageKey: string, bytes: Buffer): Pro
   await assertInsideRoot(full);
 }
 
-export async function readPrivateObject(storageKey: string): Promise<Buffer> {
+async function readLocalObject(storageKey: string): Promise<Buffer> {
   const full = resolveKey(storageKey);
   await assertInsideRoot(full);
   const stat = await lstat(full);
@@ -98,7 +106,7 @@ export async function readPrivateObject(storageKey: string): Promise<Buffer> {
   }
 }
 
-export async function deletePrivateObject(storageKey: string): Promise<void> {
+async function deleteLocalObject(storageKey: string): Promise<void> {
   const full = resolveKey(storageKey);
   try {
     const stat = await lstat(full);
@@ -109,7 +117,82 @@ export async function deletePrivateObject(storageKey: string): Promise<void> {
   }
 }
 
+const localStore: PrivateObjectStore = {
+  backend: "local",
+  write: writeLocalObject,
+  read: readLocalObject,
+  delete: deleteLocalObject,
+  publicUrl: () => null,
+};
+
+function assertStorageKey(storageKey: string) {
+  if (!KEY_RE.test(storageKey) || storageKey.includes("..") || storageKey.startsWith("/")) {
+    throw new AnimationStudioError("invalid_storage_key");
+  }
+}
+
+/**
+ * Private Supabase bucket adapter. Objects stay private and are read with the service role.
+ * The catalog bucket is not used.
+ */
+function supabaseStore(): PrivateObjectStore {
+  const bucket = process.env.ANIMATION_STUDIO_SUPABASE_BUCKET?.trim() || "";
+  if (!bucket || bucket === "catalog") {
+    throw new AnimationStudioError("storage_unconfigured");
+  }
+  return {
+    backend: "supabase",
+    publicUrl: () => null,
+    async write(storageKey, bytes) {
+      assertStorageKey(storageKey);
+      const { createSupabaseAdminClient } = await import("@/lib/supabase/admin");
+      const client = createSupabaseAdminClient();
+      if (!client) throw new AnimationStudioError("storage_unconfigured");
+      const { error } = await client.storage.from(bucket).upload(storageKey, bytes, {
+        upsert: false,
+        contentType: "application/octet-stream",
+      });
+      if (error) throw new AnimationStudioError("storage_write_failed");
+    },
+    async read(storageKey) {
+      assertStorageKey(storageKey);
+      const { createSupabaseAdminClient } = await import("@/lib/supabase/admin");
+      const client = createSupabaseAdminClient();
+      if (!client) throw new AnimationStudioError("storage_unconfigured");
+      const { data, error } = await client.storage.from(bucket).download(storageKey);
+      if (error || !data) throw new AnimationStudioError("not_found");
+      return Buffer.from(await data.arrayBuffer());
+    },
+    async delete(storageKey) {
+      assertStorageKey(storageKey);
+      const { createSupabaseAdminClient } = await import("@/lib/supabase/admin");
+      const client = createSupabaseAdminClient();
+      if (!client) throw new AnimationStudioError("storage_unconfigured");
+      await client.storage.from(bucket).remove([storageKey]);
+    },
+  };
+}
+
+export function privateObjectStore(): PrivateObjectStore {
+  const backend = process.env.ANIMATION_STUDIO_STORAGE_BACKEND?.trim() || "local";
+  if (backend === "local") return localStore;
+  if (backend === "supabase") return supabaseStore();
+  throw new AnimationStudioError("storage_unconfigured");
+}
+
+export async function writePrivateObject(storageKey: string, bytes: Buffer): Promise<void> {
+  await privateObjectStore().write(storageKey, bytes);
+}
+
+export async function readPrivateObject(storageKey: string): Promise<Buffer> {
+  return privateObjectStore().read(storageKey);
+}
+
+export async function deletePrivateObject(storageKey: string): Promise<void> {
+  await privateObjectStore().delete(storageKey);
+}
+
 /** Private assets are never given a public URL. */
 export function publicUrlForAsset(): null {
-  return null;
+  return privateObjectStore().publicUrl();
 }

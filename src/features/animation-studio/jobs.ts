@@ -13,6 +13,7 @@ import {
   LeaseLostError,
 } from "./errors";
 import { composeVerticalMp4 } from "./ffmpeg";
+import { composeApprovedTimeline } from "./timeline-compose";
 import { markMockSucceeded } from "./providers/mock";
 import { resolveProvider } from "./providers/registry";
 import type { ProviderKind } from "./providers/types";
@@ -26,7 +27,7 @@ import {
   type JobStatus,
 } from "./state-machine";
 
-const KINDS = new Set<ProviderKind>(["compose_episode", "generate_still", "generate_audio"]);
+const KINDS = new Set<ProviderKind>(["compose_episode", "compose_timeline", "generate_still", "generate_audio"]);
 const LEASE_MS = 2 * 60 * 1000;
 const RECOVERABLE = ["queued", "reserved", "submitting", "submitted", "running", "downloading", "composing"];
 
@@ -414,7 +415,7 @@ async function runClaimedJob(
             "failed",
             "worker_failed",
             {
-              errorCode: "worker_failed",
+              errorCode: error instanceof AnimationStudioError ? error.code : "worker_failed",
               errorMessage: safeErrorMessage(error),
               finishedAt: new Date(),
               leaseUntil: null,
@@ -506,7 +507,34 @@ async function finishMockJob(jobId: string, claimToken: string) {
   }
 
   let assetId: string | null = job.outputAssetId;
-  if (!assetId && job.kind === "compose_episode") {
+  if (!assetId && job.kind === "compose_timeline") {
+    if (job.status === "downloading") {
+      await transitionJob(jobId, "composing", "timeline_compose", {}, { claimToken });
+    }
+    await heartbeatJob(jobId, claimToken);
+    const workDir = await mkdtemp(path.join(tmpdir(), "sf-anim-"));
+    try {
+      const outputPath = path.join(workDir, "episode.mp4");
+      const composed = await composeApprovedTimeline({
+        episodeId: episode.id,
+        workDir,
+        outputPath,
+      });
+      const bytes = await readFile(composed.outputPath);
+      await assertLease(jobId, claimToken);
+      const asset = await storeUploadedAsset({
+        seriesId: episode.season.seriesId,
+        episodeId: episode.id,
+        kind: "render",
+        mimeType: "video/mp4",
+        bytes,
+        source: "compose",
+      });
+      assetId = asset.id;
+    } finally {
+      await rm(workDir, { recursive: true, force: true });
+    }
+  } else if (!assetId && job.kind === "compose_episode") {
     if (job.status === "downloading") {
       await transitionJob(jobId, "composing", "ffmpeg_compose", {}, { claimToken });
     }

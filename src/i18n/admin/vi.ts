@@ -1004,8 +1004,27 @@ export const vi = {
     nameLabel: "Tên",
     notes: "Ghi chú",
     cancel: "Hủy lệnh",
-    kindCompose: "Dựng tập",
+    kindCompose: "Kiểm tra dựng mock",
     kindStill: "Tạo ảnh tĩnh",
     kindAudio: "Tạo âm thanh",
+    kindTimeline: "Dựng timeline đã duyệt",
+    mockOutputSpec: "Bản dựng mock vẫn là kiểm tra quy trình có nhãn riêng. Nó không ghép các cảnh đã duyệt.",
+    timelineTitle: "Timeline cảnh",
+    timelineHint:
+      "Mỗi bản lưu thời lượng cảnh chính xác, khung máy, tham chiếu tài sản, ngôn ngữ thoại, phụ đề tiếng Anh và chuyển cảnh. Chỉ bản đã duyệt mới được dựng.",
+    timelineRevision: "Bản",
+    timelineJson: "JSON timeline",
+    saveTimeline: "Lưu bản timeline",
+    approveTimeline: "Duyệt bản timeline",
+    createPilotOutline: "Tạo bản nháp dàn ý S01E01",
+    pilotOutlineNote:
+      "Dàn ý là bản làm việc cho The Black Envelope. Nó không duyệt tài sản, giọng đọc hay tiêu đề tập.",
+    continuityNote:
+      "Ghi chú liên tục: Ivory là xương rồng nữ thanh lịch, Mochi là mèo đói màu kem và nâu với nơ cam, Rosie là hoa hồng kiêu kỳ, Romeo là bóng bay trái tim đỏ, Oliver là cây ô liu đeo kính và áo gilê. Cửa hàng chỉ sống dậy sau khi người rời đi. Thoại tiếng Việt, phụ đề tiếng Anh.",
+    missingMedia: "Còn thiếu media đã duyệt. Lần dựng timeline sẽ dừng lại, không tạo tập hoàn chỉnh.",
+    timelineReady: "Media timeline đã duyệt sẵn sàng để dựng.",
+    shotsLabel: "cảnh quay",
+    subtitlesLabel: "phụ đề tiếng Anh",
+    shotAssetMissing: "Chưa gắn tài sản",
   },
 };

@@ -1156,6 +1156,7 @@ model AnimEpisode {
   jobs                 AnimJob[]
   assets               AnimAsset[]
   reservations         AnimBudgetReservation[]
+  timelines            AnimTimeline[]
 
   @@unique([seasonId, number])
   @@unique([seasonId, slug])
@@ -1335,6 +1336,96 @@ model AnimWebhookEvent {
   processedAt DateTime @default(now())
 
   @@unique([provider, eventId])
+}
+
+/// Revisioned scene timeline for an episode. Compose uses the approved revision only.
+model AnimTimeline {
+  id                String       @id @default(cuid())
+  episodeId         String
+  episode           AnimEpisode  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  revision          Int
+  /// draft | approved | superseded
+  status            String       @default("draft")
+  durationMs        Int
+  notes             String       @default("")
+  /// Approved Vietnamese dialogue track used for the episode mix.
+  audioAssetId      String?
+  /// Optional approved logo placed inside the title-safe area.
+  logoAssetId       String?
+  createdByStaffId  String?
+  approvedByStaffId String?
+  approvedAt        DateTime?
+  createdAt         DateTime     @default(now())
+  scenes            AnimScene[]
+
+  @@unique([episodeId, revision])
+  @@index([episodeId, status])
+}
+
+model AnimScene {
+  id         String        @id @default(cuid())
+  timelineId String
+  timeline   AnimTimeline  @relation(fields: [timelineId], references: [id], onDelete: Cascade)
+  sortOrder  Int
+  title      String
+  durationMs Int
+  shots      AnimShot[]
+
+  @@unique([timelineId, sortOrder])
+  @@index([timelineId])
+}
+
+model AnimShot {
+  id            String              @id @default(cuid())
+  sceneId       String
+  scene         AnimScene           @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  sortOrder     Int
+  durationMs    Int
+  /// wide | medium | close | insert
+  cameraFraming String
+  assetId       String?
+  /// cover | contain
+  cropMode      String              @default("cover")
+  cropX         Int                 @default(50)
+  cropY         Int                 @default(50)
+  /// cut | fade | dissolve
+  transition    String              @default("cut")
+  transitionMs  Int                 @default(0)
+  logoSafe      Boolean             @default(true)
+  dialogue      AnimDialogueCue[]
+  subtitles     AnimSubtitleCue[]
+
+  @@unique([sceneId, sortOrder])
+  @@index([sceneId])
+  @@index([assetId])
+}
+
+model AnimDialogueCue {
+  id           String   @id @default(cuid())
+  shotId       String
+  shot         AnimShot @relation(fields: [shotId], references: [id], onDelete: Cascade)
+  /// vi | en | ru | ko | zh
+  language     String
+  startMs      Int
+  endMs        Int
+  text         String
+  audioAssetId String?
+
+  @@index([shotId, language])
+}
+
+model AnimSubtitleCue {
+  id           String   @id @default(cuid())
+  shotId       String
+  shot         AnimShot @relation(fields: [shotId], references: [id], onDelete: Cascade)
+  language     String   @default("en")
+  startMs      Int
+  endMs        Int
+  text         String
+  safeBottomPx Int      @default(180)
+  safeMarginPx Int      @default(72)
+
+  @@index([shotId, language])
 }
 
 /// Durable mock-provider submissions so ambiguous timeouts can be reconciled.

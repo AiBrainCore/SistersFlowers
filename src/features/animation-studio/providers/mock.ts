@@ -10,6 +10,7 @@ import type {
 
 const ESTIMATES: Record<ProviderKind, bigint> = {
   compose_episode: BigInt(250000),
+  compose_timeline: BigInt(250000),
   generate_still: BigInt(80000),
   generate_audio: BigInt(40000),
 };

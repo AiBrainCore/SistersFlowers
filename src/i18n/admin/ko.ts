@@ -958,8 +958,27 @@ export const ko = {
     nameLabel: "이름",
     notes: "메모",
     cancel: "작업 취소",
-    kindCompose: "에피소드 합성",
+    kindCompose: "목업 합성 점검",
     kindStill: "스틸 생성",
     kindAudio: "오디오 생성",
+    kindTimeline: "승인된 타임라인 합성",
+    mockOutputSpec: "목업 합성은 별도로 표시된 파이프라인 점검입니다. 승인된 숏을 조립하지 않습니다.",
+    timelineTitle: "장면 타임라인",
+    timelineHint:
+      "각 개정은 정확한 숏 길이, 카메라 프레이밍, 자산 참조, 대사 언어, 영어 자막, 전환을 저장합니다. 합성은 승인된 개정만 사용합니다.",
+    timelineRevision: "개정",
+    timelineJson: "타임라인 JSON",
+    saveTimeline: "타임라인 개정 저장",
+    approveTimeline: "타임라인 개정 승인",
+    createPilotOutline: "S01E01 개요 초안 만들기",
+    pilotOutlineNote:
+      "개요는 The Black Envelope의 작업 초안입니다. 자산, 음성, 에피소드 제목을 승인하지 않습니다.",
+    continuityNote:
+      "연속성 메모: Ivory는 우아한 여성 선인장, Mochi는 주황 리본을 단 배고픈 크림색과 갈색 고양이, Rosie는 장미 디바, Romeo는 빨간 하트 풍선, Oliver는 안경과 조끼를 한 올리브 나무입니다. 가게는 사람이 떠난 뒤에만 살아납니다. 대사는 베트남어, 자막은 영어입니다.",
+    missingMedia: "승인된 미디어가 아직 없습니다. 타임라인 합성은 완성 에피소드를 만들지 않고 멈춥니다.",
+    timelineReady: "승인된 타임라인 미디어를 합성할 수 있습니다.",
+    shotsLabel: "숏",
+    subtitlesLabel: "영어 자막",
+    shotAssetMissing: "자산이 연결되지 않음",
   },
 };

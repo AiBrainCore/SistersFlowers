@@ -779,4 +779,340 @@ describe("animation studio integration", { skip: !testUrl }, () => {
     );
     void processJob;
   });
+
+  it("reports missing approved media and does not emit a mock episode", async () => {
+    const { prisma } = await import("@/lib/db");
+    const { createJob, processJob } = await import("./jobs");
+    const { saveTimelineRevision, approveTimelineRevision } = await import("./timeline");
+    await prisma.animStudioSetting.update({
+      where: { id: "default" },
+      data: { episodeLimitMicros: BigInt(5000000) },
+    });
+    const series = await prisma.animSeries.create({
+      data: {
+        slug: `missing-${Date.now()}`,
+        titleEn: "Missing",
+        titleVi: "Missing",
+        titleRu: "Missing",
+        titleKo: "Missing",
+        titleZh: "Missing",
+      },
+    });
+    const season = await prisma.animSeason.create({
+      data: {
+        seriesId: series.id,
+        number: 1,
+        titleEn: "S",
+        titleVi: "S",
+        titleRu: "S",
+        titleKo: "S",
+        titleZh: "S",
+      },
+    });
+    const episode = await prisma.animEpisode.create({
+      data: {
+        seasonId: season.id,
+        number: 1,
+        slug: "episode-01",
+        titleEn: "E",
+        titleVi: "E",
+        titleRu: "E",
+        titleKo: "E",
+        titleZh: "E",
+      },
+    });
+    const timeline = await saveTimelineRevision({
+      episodeId: episode.id,
+      staffId: "staff-test",
+      timeline: {
+        durationMs: 30_000,
+        scenes: [
+          {
+            title: "Shop closes",
+            durationMs: 30_000,
+            shots: [
+              { durationMs: 15_000, cameraFraming: "wide", transition: "cut", transitionMs: 0 },
+              { durationMs: 15_000, cameraFraming: "medium", transition: "cut", transitionMs: 0 },
+            ],
+          },
+        ],
+      },
+    });
+    await approveTimelineRevision({ timelineId: timeline.id, staffId: "owner-test" });
+    const job = await createJob({
+      episodeId: episode.id,
+      kind: "compose_timeline",
+      idempotencyKey: `timeline-missing-${episode.id}`,
+      staffId: "staff-test",
+    });
+    await assert.rejects(() => processJob(job.id));
+    const failed = await prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+    assert.equal(failed.status, "failed");
+    assert.equal(failed.errorCode, "missing_approved_media");
+    assert.match(failed.errorMessage || "", /approved_script/);
+    assert.equal(failed.outputAssetId, null);
+    const renders = await prisma.animAsset.count({ where: { episodeId: episode.id, kind: "render" } });
+    assert.equal(renders, 0);
+  });
+
+  it("composes approved shots with Vietnamese audio and English subtitles", async () => {
+    const { prisma } = await import("@/lib/db");
+    const { createJob, processJob, cancelJob } = await import("./jobs");
+    const { storeUploadedAsset, approveAsset, saveScriptVersion, approveScriptVersion } = await import("./catalog");
+    const { saveTimelineRevision, approveTimelineRevision } = await import("./timeline");
+    const { sampleFrameRgb, probeTimelineOutput } = await import("./timeline-compose");
+    const { readPrivateObject } = await import("./storage");
+    const sharp = (await import("sharp")).default;
+    const { mkdtemp, readFile, rm } = await import("fs/promises");
+    const { tmpdir } = await import("os");
+    const path = await import("path");
+    const { spawn } = await import("child_process");
+
+    await prisma.animStudioSetting.update({
+      where: { id: "default" },
+      data: {
+        episodeLimitMicros: BigInt(5000000),
+        dayLimitMicros: BigInt(20000000),
+        monthLimitMicros: BigInt(100000000),
+      },
+    });
+
+    const series = await prisma.animSeries.create({
+      data: {
+        slug: `timeline-${Date.now()}`,
+        titleEn: "Timeline",
+        titleVi: "Timeline",
+        titleRu: "Timeline",
+        titleKo: "Timeline",
+        titleZh: "Timeline",
+      },
+    });
+    const season = await prisma.animSeason.create({
+      data: {
+        seriesId: series.id,
+        number: 1,
+        titleEn: "S",
+        titleVi: "S",
+        titleRu: "S",
+        titleKo: "S",
+        titleZh: "S",
+      },
+    });
+    const episode = await prisma.animEpisode.create({
+      data: {
+        seasonId: season.id,
+        number: 1,
+        slug: "episode-01",
+        titleEn: "E",
+        titleVi: "E",
+        titleRu: "E",
+        titleKo: "E",
+        titleZh: "E",
+      },
+    });
+
+    const frameA = await sharp({
+      create: { width: 720, height: 1280, channels: 3, background: { r: 31, g: 122, b: 77 } },
+    })
+      .composite([
+        {
+          input: await sharp({
+            create: { width: 180, height: 180, channels: 3, background: { r: 240, g: 210, b: 40 } },
+          })
+            .png()
+            .toBuffer(),
+          left: 40,
+          top: 40,
+        },
+      ])
+      .png()
+      .toBuffer();
+    const frameB = await sharp({
+      create: { width: 720, height: 1280, channels: 3, background: { r: 28, g: 64, b: 140 } },
+    })
+      .png()
+      .toBuffer();
+
+    const work = await mkdtemp(path.join(tmpdir(), "sf-anim-audio-"));
+    const wavPath = path.join(work, "vi.wav");
+    await new Promise<void>((resolve, reject) => {
+      const child = spawn("ffmpeg", [
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        "sine=frequency=520:sample_rate=44100:duration=30",
+        "-ac",
+        "1",
+        wavPath,
+      ]);
+      child.on("error", reject);
+      child.on("close", (code) => (code === 0 ? resolve() : reject(new Error("wav"))));
+    });
+    const wav = await readFile(wavPath);
+    await rm(work, { recursive: true, force: true });
+
+    const assetA = await storeUploadedAsset({
+      seriesId: series.id,
+      episodeId: episode.id,
+      kind: "frame",
+      mimeType: "image/png",
+      bytes: frameA,
+    });
+    const assetB = await storeUploadedAsset({
+      seriesId: series.id,
+      episodeId: episode.id,
+      kind: "frame",
+      mimeType: "image/png",
+      bytes: frameB,
+    });
+    const audio = await storeUploadedAsset({
+      seriesId: series.id,
+      episodeId: episode.id,
+      kind: "audio",
+      mimeType: "audio/wav",
+      bytes: wav,
+    });
+    assert.equal(assetA.approved, false);
+    await approveAsset(assetA.id);
+    await approveAsset(assetB.id);
+    await approveAsset(audio.id);
+
+    const script = await saveScriptVersion({
+      episodeId: episode.id,
+      body: "Working beat notes for the compositor test.",
+      staffId: "staff-test",
+    });
+    await approveScriptVersion({ scriptId: script.id, staffId: "owner-test" });
+
+    const timeline = await saveTimelineRevision({
+      episodeId: episode.id,
+      staffId: "staff-test",
+      timeline: {
+        durationMs: 30_000,
+        audioAssetId: audio.id,
+        scenes: [
+          {
+            title: "Shop closes",
+            durationMs: 30_000,
+            shots: [
+              {
+                durationMs: 15_000,
+                cameraFraming: "wide",
+                assetId: assetA.id,
+                transition: "cut",
+                transitionMs: 0,
+                dialogue: [{ language: "vi", startMs: 0, endMs: 2500, text: "Cửa hàng đã đóng." }],
+                subtitles: [{ language: "en", startMs: 0, endMs: 2500, text: "The shop is closed." }],
+              },
+              {
+                durationMs: 15_000,
+                cameraFraming: "medium",
+                assetId: assetB.id,
+                transition: "fade",
+                transitionMs: 300,
+                dialogue: [{ language: "vi", startMs: 0, endMs: 2500, text: "Có tiếng gõ cửa." }],
+                subtitles: [{ language: "en", startMs: 0, endMs: 2500, text: "Someone knocks." }],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    await approveTimelineRevision({ timelineId: timeline.id, staffId: "owner-test" });
+
+    const cancelled = await createJob({
+      episodeId: episode.id,
+      kind: "compose_timeline",
+      idempotencyKey: `timeline-cancel-${episode.id}`,
+      staffId: "staff-test",
+    });
+    await cancelJob(cancelled.id);
+    const afterCancel = await processJob(cancelled.id);
+    assert.equal(afterCancel.status, "cancelled");
+    assert.equal(afterCancel.outputAssetId, null);
+
+    const job = await createJob({
+      episodeId: episode.id,
+      kind: "compose_timeline",
+      idempotencyKey: `timeline-ok-${episode.id}`,
+      staffId: "staff-test",
+    });
+    const finished = await processJob(job.id);
+    assert.equal(finished.status, "succeeded");
+    assert.ok(finished.outputAssetId);
+    const render = await prisma.animAsset.findUniqueOrThrow({ where: { id: finished.outputAssetId! } });
+    assert.equal(render.visibility, "private");
+    assert.equal(render.approved, false);
+    const bytes = await readPrivateObject(render.storageKey);
+    const outDir = await mkdtemp(path.join(tmpdir(), "sf-anim-out-"));
+    const outPath = path.join(outDir, "episode.mp4");
+    const { writeFile } = await import("fs/promises");
+    await writeFile(outPath, bytes);
+    const probe = await probeTimelineOutput(outPath, 30);
+    assert.equal(probe.width, 1080);
+    assert.equal(probe.height, 1920);
+    assert.equal(probe.videoCodec, "h264");
+    assert.equal(probe.hasAudio, true);
+    assert.equal(probe.hasSubtitles, true);
+    const frame = await sampleFrameRgb(outPath, 2);
+    const offset = (120 * 1080 + 540) * 3;
+    const red = frame[offset];
+    const green = frame[offset + 1];
+    const blue = frame[offset + 2];
+    assert.ok(green > red + 20, `expected shot color, got ${red},${green},${blue}`);
+    assert.ok(green > blue);
+    await rm(outDir, { recursive: true, force: true });
+
+    const { animationStorageRoot } = await import("./storage");
+    await writeFile(path.join(animationStorageRoot(), assetA.storageKey), Buffer.from("not-an-image"));
+    const broken = await createJob({
+      episodeId: episode.id,
+      kind: "compose_timeline",
+      idempotencyKey: `timeline-broken-${episode.id}`,
+      staffId: "staff-test",
+    });
+    await assert.rejects(() => processJob(broken.id));
+    const failedRender = await prisma.animJob.findUniqueOrThrow({ where: { id: broken.id } });
+    assert.equal(failedRender.status, "failed");
+    assert.equal(failedRender.errorCode, "ffmpeg_failed");
+    assert.equal(failedRender.outputAssetId, null);
+
+    await prisma.animStudioSetting.update({
+      where: { id: "default" },
+      data: { episodeLimitMicros: BigInt(1000) },
+    });
+    const limited = await createJob({
+      episodeId: episode.id,
+      kind: "compose_timeline",
+      idempotencyKey: `timeline-budget-${episode.id}`,
+      staffId: "staff-test",
+    });
+    const budgeted = await processJob(limited.id);
+    assert.equal(budgeted.status, "failed");
+    assert.equal(budgeted.errorCode, "budget_exceeded");
+    await prisma.animStudioSetting.update({
+      where: { id: "default" },
+      data: { episodeLimitMicros: BigInt(5000000) },
+    });
+  });
+
+  it("fails a timeline render when approved media cannot be decoded by ffmpeg", async () => {
+    const { composeApprovedTimeline } = await import("./timeline-compose");
+    const { mkdtemp, rm } = await import("fs/promises");
+    const { tmpdir } = await import("os");
+    const path = await import("path");
+    const workDir = await mkdtemp(path.join(tmpdir(), "sf-anim-bad-"));
+    try {
+      await assert.rejects(() =>
+        composeApprovedTimeline({
+          episodeId: "missing-episode",
+          workDir,
+          outputPath: path.join(workDir, "out.mp4"),
+        }),
+      );
+    } finally {
+      await rm(workDir, { recursive: true, force: true });
+    }
+  });
 });
