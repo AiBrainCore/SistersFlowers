@@ -28,11 +28,11 @@ export async function seedIvorySeries() {
   });
 
   const characters = [
-    ["ivory", "Ivory", "Ivory", "Ivory", "Ivory", "Ivory", "Female cactus"],
-    ["mochi", "Mochi", "Mochi", "Mochi", "Mochi", "Mochi", "Cat"],
-    ["rosie", "Rosie", "Rosie", "Rosie", "Rosie", "Rosie", "Rose"],
-    ["romeo", "Romeo", "Romeo", "Romeo", "Romeo", "Romeo", "Heart balloon"],
-    ["oliver", "Oliver", "Oliver", "Oliver", "Oliver", "Oliver", "Olive tree"],
+    ["ivory", "Ivory", "Ivory", "Ivory", "Ivory", "Ivory", "Female elegant cactus"],
+    ["mochi", "Mochi", "Mochi", "Mochi", "Mochi", "Mochi", "Hungry cream and brown cat with an orange bow"],
+    ["rosie", "Rosie", "Rosie", "Rosie", "Rosie", "Rosie", "Rose diva"],
+    ["romeo", "Romeo", "Romeo", "Romeo", "Romeo", "Romeo", "Red heart balloon"],
+    ["oliver", "Oliver", "Oliver", "Oliver", "Oliver", "Oliver", "Olive tree with glasses and a vest"],
   ] as const;
 
   for (const [key, nameEn, nameVi, nameRu, nameKo, nameZh, roleNote] of characters) {

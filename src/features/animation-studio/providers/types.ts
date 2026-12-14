@@ -1,4 +1,4 @@
-export type ProviderKind = "compose_episode" | "generate_still" | "generate_audio";
+export type ProviderKind = "compose_episode" | "compose_timeline" | "generate_still" | "generate_audio";
 
 export type SubmitRequest = {
   idempotencyKey: string;

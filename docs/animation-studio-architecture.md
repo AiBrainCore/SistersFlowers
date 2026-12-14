@@ -2,7 +2,7 @@
 
 Issue: [#344](https://github.com/AiBrainCore/SistersFlowers/issues/344)  
 Branch: follow-up audit fixes on a branch from `main`
-Scope of this increment: AS-01 through AS-04 reliability and security corrections. AS-05 pilot production, AS-06 publishing activation, and AS-07 analytics stay out of scope.
+Scope of the earlier increment: AS-01 through AS-04 reliability and security corrections. AS-05 timeline compose is documented in `docs/animation-studio-as05.md`. AS-06 publishing activation and AS-07 analytics stay out of scope.
 
 ## Isolation
 

@@ -1008,8 +1008,27 @@ export const en = {
     nameLabel: "Name",
     notes: "Notes",
     cancel: "Cancel job",
-    kindCompose: "Compose episode",
+    kindCompose: "Mock compose check",
     kindStill: "Generate still",
     kindAudio: "Generate audio",
+    kindTimeline: "Compose approved timeline",
+    mockOutputSpec: "Mock compose stays a labelled pipeline check. It does not assemble approved shots.",
+    timelineTitle: "Scene timeline",
+    timelineHint:
+      "Each revision stores exact shot duration, camera framing, asset references, dialogue language, English subtitles, and transitions. Compose uses the approved revision only.",
+    timelineRevision: "Revision",
+    timelineJson: "Timeline JSON",
+    saveTimeline: "Save timeline revision",
+    approveTimeline: "Approve timeline revision",
+    createPilotOutline: "Create S01E01 outline draft",
+    pilotOutlineNote:
+      "The outline is a working draft for The Black Envelope. It does not approve assets, voice, or episode titles.",
+    continuityNote:
+      "Continuity notes: Ivory is a female elegant cactus, Mochi is a hungry cream and brown cat with an orange bow, Rosie is a rose diva, Romeo is a red heart balloon, and Oliver is an olive tree with glasses and a vest. The shop comes alive only after people leave. Dialogue is Vietnamese with English subtitles.",
+    missingMedia: "Approved media still missing. A timeline compose will stop instead of making a finished episode.",
+    timelineReady: "Approved timeline media is ready to compose.",
+    shotsLabel: "shots",
+    subtitlesLabel: "English subtitles",
+    shotAssetMissing: "No asset attached",
   },
 };

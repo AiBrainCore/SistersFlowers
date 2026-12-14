@@ -34,6 +34,12 @@ import { setAnimationStudioEnabled, updateBudgetLimits } from "@/features/animat
 import { seedIvorySeries } from "@/features/animation-studio/seed-ivory";
 import { applyIvoryCharacterReconciliation } from "@/features/animation-studio/ivory-reconcile";
 import { requireAnimationStudioEnabled } from "@/features/animation-studio/settings";
+import {
+  approveTimelineRevision,
+  createPilotOutline,
+  saveTimelineRevision,
+  type TimelineInput,
+} from "@/features/animation-studio/timeline";
 
 function locales(formData: FormData, prefix: string): LocaleFields {
   return {
@@ -218,13 +224,20 @@ export async function uploadAssetAction(formData: FormData) {
     if (!(file instanceof File) || file.size <= 0) throw new AnimationStudioError("invalid_asset_size");
     await storeUploadedAsset({
       seriesId,
+      episodeId: String(formData.get("episodeId") || "") || undefined,
       characterId: String(formData.get("characterId") || "") || undefined,
       kind: String(formData.get("kind") || "reference"),
       mimeType: file.type || "application/octet-stream",
       bytes: Buffer.from(await file.arrayBuffer()),
     });
   } catch (error) {
-    fail(`/admin/animation/series/${seriesId}`, error);
+    const failedEpisodeId = String(formData.get("episodeId") || "");
+    fail(failedEpisodeId ? `/admin/animation/episodes/${failedEpisodeId}` : `/admin/animation/series/${seriesId}`, error);
+  }
+  const uploadedEpisodeId = String(formData.get("episodeId") || "");
+  if (uploadedEpisodeId) {
+    revalidatePath(`/admin/animation/episodes/${uploadedEpisodeId}`);
+    redirect(`/admin/animation/episodes/${uploadedEpisodeId}`);
   }
   revalidatePath(`/admin/animation/series/${seriesId}`);
   redirect(`/admin/animation/series/${seriesId}`);
@@ -234,13 +247,80 @@ export async function approveAssetAction(formData: FormData) {
   const staff = await requireUser();
   if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
   const seriesId = String(formData.get("seriesId") || "");
+  const episodeId = String(formData.get("episodeId") || "");
   try {
     await approveAsset(String(formData.get("assetId") || ""));
   } catch (error) {
-    fail(`/admin/animation/series/${seriesId}`, error);
+    fail(episodeId ? `/admin/animation/episodes/${episodeId}` : `/admin/animation/series/${seriesId}`, error);
+  }
+  if (episodeId) {
+    revalidatePath(`/admin/animation/episodes/${episodeId}`);
+    redirect(`/admin/animation/episodes/${episodeId}`);
   }
   revalidatePath(`/admin/animation/series/${seriesId}`);
   redirect(`/admin/animation/series/${seriesId}`);
+}
+
+export async function saveTimelineAction(formData: FormData) {
+  const staff = await requireUser();
+  const episodeId = String(formData.get("episodeId") || "");
+  try {
+    const parsed = JSON.parse(String(formData.get("timelineJson") || "")) as TimelineInput;
+    await saveTimelineRevision({ episodeId, timeline: parsed, staffId: staff.id });
+  } catch (error) {
+    fail(`/admin/animation/episodes/${episodeId}`, error);
+  }
+  revalidatePath(`/admin/animation/episodes/${episodeId}`);
+  redirect(`/admin/animation/episodes/${episodeId}`);
+}
+
+export async function approveTimelineAction(formData: FormData) {
+  const staff = await requireUser();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const episodeId = String(formData.get("episodeId") || "");
+  try {
+    await approveTimelineRevision({
+      timelineId: String(formData.get("timelineId") || ""),
+      staffId: staff.id,
+    });
+  } catch (error) {
+    fail(`/admin/animation/episodes/${episodeId}`, error);
+  }
+  revalidatePath(`/admin/animation/episodes/${episodeId}`);
+  redirect(`/admin/animation/episodes/${episodeId}`);
+}
+
+export async function createPilotOutlineAction(formData: FormData) {
+  const staff = await requireUser();
+  const episodeId = String(formData.get("episodeId") || "");
+  try {
+    await createPilotOutline({ episodeId, staffId: staff.id });
+  } catch (error) {
+    fail(`/admin/animation/episodes/${episodeId}`, error);
+  }
+  revalidatePath(`/admin/animation/episodes/${episodeId}`);
+  redirect(`/admin/animation/episodes/${episodeId}`);
+}
+
+export async function uploadEpisodeAssetAction(formData: FormData) {
+  await requireUser();
+  const episodeId = String(formData.get("episodeId") || "");
+  const seriesId = String(formData.get("seriesId") || "");
+  const file = formData.get("file");
+  try {
+    if (!(file instanceof File) || file.size <= 0) throw new AnimationStudioError("invalid_asset_size");
+    await storeUploadedAsset({
+      seriesId,
+      episodeId,
+      kind: String(formData.get("kind") || "frame"),
+      mimeType: file.type || "application/octet-stream",
+      bytes: Buffer.from(await file.arrayBuffer()),
+    });
+  } catch (error) {
+    fail(`/admin/animation/episodes/${episodeId}`, error);
+  }
+  revalidatePath(`/admin/animation/episodes/${episodeId}`);
+  redirect(`/admin/animation/episodes/${episodeId}`);
 }
 
 export async function saveScriptAction(formData: FormData) {
