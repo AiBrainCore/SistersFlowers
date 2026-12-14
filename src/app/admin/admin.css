@@ -34,6 +34,12 @@
   font-weight: 600;
 }
 
+.admin-animation-speak {
+  min-width: 44px;
+  min-height: 44px;
+  gap: 8px;
+}
+
 .admin-animation-script pre {
   white-space: pre-wrap;
   word-break: break-word;
