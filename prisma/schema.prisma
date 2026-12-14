@@ -1127,6 +1127,8 @@ model AnimSeries {
   characterRefs     AnimCharacterReference[]
   shotCasts         AnimShotCast[]
   visualReviews     AnimVisualReview[]
+  privateImageImports AnimPrivateImageImport[]
+  privateImageItems   AnimPrivateImageItem[]
 
   @@index([status])
 }
@@ -1651,6 +1653,45 @@ model AnimVisualReview {
   createdAt        DateTime   @default(now())
 
   @@index([episodeId, shotKey, createdAt])
+}
+
+/// Private character image import. Files stay in private storage and remain candidates.
+model AnimPrivateImageImport {
+  id               String                 @id @default(cuid())
+  seriesId         String
+  series           AnimSeries             @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  packageHash      String
+  /// imported
+  status           String                 @default("imported")
+  report           String                 @default("{}")
+  createdByStaffId String?
+  createdAt        DateTime               @default(now())
+  items            AnimPrivateImageItem[]
+
+  @@unique([seriesId, packageHash])
+  @@index([seriesId, createdAt])
+}
+
+model AnimPrivateImageItem {
+  id           String                 @id @default(cuid())
+  importId     String
+  import       AnimPrivateImageImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+  seriesId     String
+  series       AnimSeries             @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  assetId      String
+  referenceId  String                 @default("")
+  relativePath String
+  sha256       String
+  /// original | candidate
+  origin       String
+  characterKey String                 @default("")
+  view         String                 @default("board")
+  /// candidate | approved | rejected
+  status       String                 @default("candidate")
+  createdAt    DateTime               @default(now())
+
+  @@unique([importId, relativePath])
+  @@index([seriesId, characterKey, status])
 }
 
 model AnimMockSubmission {

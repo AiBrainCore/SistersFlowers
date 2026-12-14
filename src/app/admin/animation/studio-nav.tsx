@@ -15,6 +15,7 @@ export function StudioNav({
     mediaGeneration: string;
     voiceStudio: string;
     referenceLibrary: string;
+    imageImport: string;
     back: string;
   };
 }) {
@@ -30,6 +31,7 @@ export function StudioNav({
       <Link href={`/admin/animation/series/${seriesId}/media`}>{copy.mediaGeneration}</Link>
       <Link href={`/admin/animation/series/${seriesId}/voices`}>{copy.voiceStudio}</Link>
       <Link href={`/admin/animation/series/${seriesId}/references`}>{copy.referenceLibrary}</Link>
+      <Link href={`/admin/animation/series/${seriesId}/images`}>{copy.imageImport}</Link>
     </nav>
   );
 }

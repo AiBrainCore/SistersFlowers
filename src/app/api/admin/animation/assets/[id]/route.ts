@@ -32,7 +32,7 @@ export async function GET(
         "Content-Length": String(bytes.byteLength),
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
-        "Content-Disposition": "attachment",
+        "Content-Disposition": asset.mimeType.startsWith("image/") ? "inline" : "attachment",
       },
     });
   } catch {
