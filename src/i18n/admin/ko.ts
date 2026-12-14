@@ -976,7 +976,9 @@ export const ko = {
     continuityNote:
       "연속성 메모: Ivory는 우아한 여성 선인장, Mochi는 주황 리본을 단 배고픈 크림색과 갈색 고양이, Rosie는 장미 디바, Romeo는 빨간 하트 풍선, Oliver는 안경과 조끼를 한 올리브 나무입니다. 가게는 사람이 떠난 뒤에만 살아납니다. 대사는 베트남어, 자막은 영어입니다.",
     missingMedia: "승인된 미디어가 아직 없습니다. 타임라인 합성은 완성 에피소드를 만들지 않고 멈춥니다.",
-    timelineReady: "승인된 타임라인 미디어를 합성할 수 있습니다.",
+    timelineReady: "승인된 타임라인 미디어를 합성할 수 있습니다. 아직 완성된 에피소드가 아닙니다.",
+    timelineApprovalNote:
+      "타임라인을 승인해도 에피소드가 완성되지는 않습니다. 실제 에피소드에는 음성, 스토리보드, 승인된 그림이 아직 필요합니다.",
     shotsLabel: "숏",
     subtitlesLabel: "영어 자막",
     shotAssetMissing: "자산이 연결되지 않음",

@@ -14,6 +14,13 @@ import {
 } from "./errors";
 import { composeVerticalMp4 } from "./ffmpeg";
 import { composeApprovedTimeline } from "./timeline-compose";
+import { assertTimelineReady } from "./timeline-readiness";
+import {
+  assertManifestCurrent,
+  buildComposeManifest,
+  hashManifest,
+  parseManifest,
+} from "./timeline-manifest";
 import { markMockSucceeded } from "./providers/mock";
 import { resolveProvider } from "./providers/registry";
 import type { ProviderKind } from "./providers/types";
@@ -40,6 +47,8 @@ type JobPatch = {
   finishedAt?: Date | null;
   outputAssetId?: string | null;
   actualCostMicros?: bigint;
+  billedCostMicros?: bigint;
+  costKind?: string;
   claimToken?: string | null;
   leaseUntil?: Date | null;
   heartbeatAt?: Date | null;
@@ -51,10 +60,17 @@ export function hashJobRequest(input: {
   kind: string;
   provider: string;
   paid: boolean;
+  manifestHash?: string;
 }) {
   return createHash("sha256")
     .update(JSON.stringify(input))
     .digest("hex");
+}
+
+async function pinTimelineManifest(episodeId: string) {
+  const manifest = await buildComposeManifest(episodeId);
+  if (!manifest) return { json: "", hash: "" };
+  return { json: JSON.stringify(manifest), hash: hashManifest(manifest) };
 }
 
 export function paidConsentScope(input: { provider: string; kind: string; episodeId: string }) {
@@ -146,11 +162,14 @@ export async function createJob(input: {
   if (!KINDS.has(input.kind as ProviderKind)) throw new AnimationStudioError("invalid_job_kind");
   const paid = Boolean(input.paid);
   const providerName = paid ? input.provider || "openai_video" : "mock";
+  const pinned =
+    input.kind === "compose_timeline" ? await pinTimelineManifest(input.episodeId) : { json: "", hash: "" };
   const requestHash = hashJobRequest({
     episodeId: input.episodeId,
     kind: input.kind,
     provider: providerName,
     paid,
+    ...(input.kind === "compose_timeline" ? { manifestHash: pinned.hash || "unpinned" } : {}),
   });
 
   const existing = await prisma.animJob.findUnique({ where: { idempotencyKey: key } });
@@ -180,6 +199,10 @@ export async function createJob(input: {
         estimatedCostMicros: BigInt(0),
         consentScope,
         createdByStaffId: input.staffId,
+        composeManifest: pinned.json,
+        composeManifestHash: pinned.hash,
+        billedCostMicros: BigInt(0),
+        costKind: "internal",
       },
     });
     await prisma.animJobEvent.create({
@@ -216,6 +239,10 @@ export async function createJob(input: {
         paid: false,
         estimatedCostMicros: provider.estimateMicros(input.kind as ProviderKind),
         createdByStaffId: input.staffId,
+        composeManifest: pinned.json,
+        composeManifestHash: pinned.hash,
+        billedCostMicros: BigInt(0),
+        costKind: "internal",
       },
     });
     await prisma.animJobEvent.create({
@@ -515,22 +542,50 @@ async function finishMockJob(jobId: string, claimToken: string) {
     const workDir = await mkdtemp(path.join(tmpdir(), "sf-anim-"));
     try {
       const outputPath = path.join(workDir, "episode.mp4");
-      const composed = await composeApprovedTimeline({
-        episodeId: episode.id,
-        workDir,
-        outputPath,
+      let manifest = parseManifest(job.composeManifest);
+      if (!manifest) {
+        const built = await buildComposeManifest(episode.id);
+        if (!built) {
+          await assertTimelineReady(episode.id);
+          throw new AnimationStudioError("missing_approved_media", "approved_timeline");
+        }
+        manifest = built;
+        await prisma.animJob.updateMany({
+          where: { id: jobId, claimToken },
+          data: { composeManifest: JSON.stringify(built), composeManifestHash: hashManifest(built) },
+        });
+      }
+      await assertManifestCurrent(episode.id, manifest);
+      const stableKey = `private/${episode.season.seriesId}/job-${job.id}`;
+      const existingOutput = await prisma.animAsset.findUnique({ where: { storageKey: stableKey } });
+      if (existingOutput) {
+        assetId = existingOutput.id;
+      } else {
+        const composed = await composeApprovedTimeline({
+          episodeId: episode.id,
+          workDir,
+          outputPath,
+          manifest,
+          heartbeat: () => heartbeatJob(jobId, claimToken),
+        });
+        const bytes = await readFile(composed.outputPath);
+        await assertLease(jobId, claimToken);
+        await assertManifestCurrent(episode.id, manifest);
+        const asset = await storeUploadedAsset({
+          seriesId: episode.season.seriesId,
+          episodeId: episode.id,
+          kind: "render",
+          mimeType: "video/mp4",
+          bytes,
+          source: "compose",
+          storageKey: stableKey,
+        });
+        assetId = asset.id;
+      }
+      await prisma.animJob.updateMany({
+        where: { id: jobId, claimToken },
+        data: { outputAssetId: assetId },
       });
-      const bytes = await readFile(composed.outputPath);
-      await assertLease(jobId, claimToken);
-      const asset = await storeUploadedAsset({
-        seriesId: episode.season.seriesId,
-        episodeId: episode.id,
-        kind: "render",
-        mimeType: "video/mp4",
-        bytes,
-        source: "compose",
-      });
-      assetId = asset.id;
     } finally {
       await rm(workDir, { recursive: true, force: true });
     }
@@ -580,13 +635,21 @@ async function finishMockJob(jobId: string, claimToken: string) {
   await markMockSucceeded(job.idempotencyKey);
   const actual = job.estimatedCostMicros;
   await captureBudget(job.id, actual, prisma, { claimToken });
+  if (job.kind === "compose_timeline") {
+    const pinned = parseManifest(
+      (await prisma.animJob.findUniqueOrThrow({ where: { id: jobId } })).composeManifest,
+    );
+    if (pinned) await assertManifestCurrent(job.episodeId, pinned);
+  }
   await transitionJob(
     jobId,
     "succeeded",
-    "mock_complete",
+    job.kind === "compose_timeline" ? "timeline_complete_internal_cost" : "mock_complete",
     {
       outputAssetId: assetId,
       actualCostMicros: actual,
+      billedCostMicros: BigInt(0),
+      costKind: "internal",
       finishedAt: new Date(),
       errorCode: null,
       errorMessage: null,

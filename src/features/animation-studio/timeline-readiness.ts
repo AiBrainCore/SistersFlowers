@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/db";
 import { AnimationStudioError } from "./errors";
-import { readPrivateObject } from "./storage";
+import { MAX_SOURCE_BYTES, readPrivateObject, statPrivateObject } from "./storage";
+import { probeAudioDurationMs, windowMeanVolumeDb } from "./timeline-audio";
+import { inspectEpisodeCues, vietnameseCues, voiceChunkFitsCue } from "./timeline-cues";
 import { loadApprovedTimeline } from "./timeline";
 
 export type MissingMedia = {
@@ -19,8 +21,12 @@ async function assetReady(assetId: string, episodeId: string, seriesId: string) 
   if (asset.visibility !== "private") return { asset, reason: `asset_not_private:${assetId}` };
   if (asset.episodeId && asset.episodeId !== episodeId) return { asset, reason: `asset_scope:${assetId}` };
   if (asset.seriesId && asset.seriesId !== seriesId) return { asset, reason: `asset_scope:${assetId}` };
+  if (asset.byteSize <= 0 || asset.byteSize > MAX_SOURCE_BYTES) {
+    return { asset, reason: `asset_too_large:${assetId}` };
+  }
   try {
-    await readPrivateObject(asset.storageKey);
+    const info = await statPrivateObject(asset.storageKey);
+    if (info.byteSize !== asset.byteSize) return { asset, reason: `missing_file:${assetId}` };
   } catch {
     return { asset, reason: `missing_file:${assetId}` };
   }
@@ -43,6 +49,14 @@ export async function inspectTimelineReadiness(episodeId: string): Promise<Missi
     return { code: "missing_approved_media", missing };
   }
 
+  const shots = timeline.scenes.flatMap((scene) => scene.shots);
+  try {
+    inspectEpisodeCues(shots);
+  } catch (error) {
+    if (error instanceof AnimationStudioError) missing.push(error.code);
+    else throw error;
+  }
+
   let subtitleCount = 0;
   let vietnameseDialogue = 0;
   for (const scene of timeline.scenes) {
@@ -58,20 +72,65 @@ export async function inspectTimelineReadiness(episodeId: string): Promise<Missi
       else if (checked.asset && !IMAGE_TYPES.has(checked.asset.mimeType) && !VIDEO_TYPES.has(checked.asset.mimeType)) {
         missing.push(`shot_media_type:${shot.assetId}`);
       }
-      for (const cue of shot.dialogue) {
-        if (!cue.audioAssetId) continue;
-        const audio = await assetReady(cue.audioAssetId, episode.id, episode.season.seriesId);
-        if (audio.reason) missing.push(audio.reason);
-        else if (audio.asset && !AUDIO_TYPES.has(audio.asset.mimeType)) missing.push(`audio_type:${cue.audioAssetId}`);
-      }
     }
   }
 
-  if (!timeline.audioAssetId) missing.push("vietnamese_audio");
-  else {
-    const audio = await assetReady(timeline.audioAssetId, episode.id, episode.season.seriesId);
-    if (audio.reason) missing.push(audio.reason);
-    else if (audio.asset && !AUDIO_TYPES.has(audio.asset.mimeType)) missing.push("vietnamese_audio_type");
+  const cues = vietnameseCues(shots);
+  const voiced = cues.filter((cue) => cue.audioAssetId);
+  if (voiced.length > 0 && voiced.length !== cues.length) {
+    for (const cue of cues) {
+      if (!cue.audioAssetId) missing.push(`missing_voice:shot${cue.shotIndex + 1}:cue${cue.cueIndex + 1}`);
+    }
+  }
+
+  if (voiced.length === cues.length && cues.length > 0) {
+    for (const cue of cues) {
+      const audio = await assetReady(cue.audioAssetId!, episode.id, episode.season.seriesId);
+      if (audio.reason) {
+        missing.push(audio.reason);
+        continue;
+      }
+      if (!audio.asset || !AUDIO_TYPES.has(audio.asset.mimeType)) {
+        missing.push(`audio_type:${cue.audioAssetId}`);
+        continue;
+      }
+      try {
+        const bytes = await readPrivateObject(audio.asset.storageKey, MAX_SOURCE_BYTES);
+        const durationMs = await probeAudioDurationMs(bytes, audio.asset.mimeType);
+        if (!voiceChunkFitsCue(durationMs, cue.endMs - cue.startMs)) {
+          missing.push(`voice_window:${cue.audioAssetId}`);
+        }
+        const mean = await windowMeanVolumeDb(bytes, audio.asset.mimeType, 0, Math.min(durationMs, cue.endMs - cue.startMs));
+        if (mean < -45) missing.push(`voice_silent:${cue.audioAssetId}`);
+      } catch {
+        missing.push(`voice_unreadable:${cue.audioAssetId}`);
+      }
+    }
+  } else if (cues.length > 0) {
+    if (!timeline.audioAssetId) missing.push("vietnamese_audio");
+    else {
+      const audio = await assetReady(timeline.audioAssetId, episode.id, episode.season.seriesId);
+      if (audio.reason) missing.push(audio.reason);
+      else if (!audio.asset || !AUDIO_TYPES.has(audio.asset.mimeType)) missing.push("vietnamese_audio_type");
+      else {
+        try {
+          const bytes = await readPrivateObject(audio.asset.storageKey, MAX_SOURCE_BYTES);
+          const durationMs = await probeAudioDurationMs(bytes, audio.asset.mimeType);
+          if (Math.abs(durationMs - timeline.durationMs) > 750) missing.push("master_duration");
+          for (const cue of cues) {
+            const mean = await windowMeanVolumeDb(
+              bytes,
+              audio.asset.mimeType,
+              cue.absoluteStartMs,
+              cue.absoluteEndMs - cue.absoluteStartMs,
+            );
+            if (mean < -45) missing.push(`master_unvoiced:shot${cue.shotIndex + 1}:cue${cue.cueIndex + 1}`);
+          }
+        } catch {
+          missing.push("master_unreadable");
+        }
+      }
+    }
   }
 
   if (timeline.logoAssetId) {

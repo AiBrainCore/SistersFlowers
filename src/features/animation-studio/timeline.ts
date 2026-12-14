@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { AnimationStudioError } from "./errors";
 import { requireAnimationStudioEnabled } from "./settings";
+import { inspectEpisodeCues } from "./timeline-cues";
 
 export const TIMELINE_MIN_MS = 30_000;
 export const TIMELINE_MAX_MS = 45_000;
@@ -179,6 +180,7 @@ export function validateTimelineInput(input: TimelineInput): TimelineInput {
 
   if (shotCount > 48) throw new AnimationStudioError("invalid_timeline");
   if (sceneSum !== durationMs) throw new AnimationStudioError("timeline_bounds");
+  inspectEpisodeCues(scenes.flatMap((scene) => scene.shots));
 
   return {
     durationMs,

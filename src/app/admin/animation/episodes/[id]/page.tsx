@@ -55,6 +55,7 @@ export default async function AnimationEpisodePage({
       <section className="admin-card admin-animation-stack">
         <h2>{copy.timelineTitle}</h2>
         <p>{copy.timelineHint}</p>
+        <p>{copy.timelineApprovalNote}</p>
         <p>{copy.continuityNote}</p>
         <p>{copy.pilotOutlineNote}</p>
         {missing.length ? (

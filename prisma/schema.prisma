@@ -1264,6 +1264,13 @@ model AnimJob {
   approvalId          String?
   /// Owner consent scope recorded when a paid request is created, and kept on approval.
   consentScope        String                 @default("")
+  /// Immutable compose inputs pinned when a timeline job is created or claimed.
+  composeManifest     String                 @default("")
+  composeManifestHash String                 @default("")
+  /// External billed spend in USD micros. Local compose records 0 here.
+  billedCostMicros    BigInt                 @default(0)
+  /// internal = local accounting hold. billed = external provider spend.
+  costKind            String                 @default("internal")
   attempt             Int                    @default(0)
   claimToken          String?
   leaseUntil          DateTime?
@@ -1426,6 +1433,13 @@ model AnimSubtitleCue {
   safeMarginPx Int      @default(72)
 
   @@index([shotId, language])
+}
+
+/// Cross-process slot for timeline compose. One live holder at a time.
+model AnimComposeLock {
+  id         String   @id
+  holder     String
+  leaseUntil DateTime
 }
 
 /// Durable mock-provider submissions so ambiguous timeouts can be reconciled.
