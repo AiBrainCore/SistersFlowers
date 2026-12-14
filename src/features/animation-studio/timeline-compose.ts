@@ -7,11 +7,7 @@ import { prisma } from "@/lib/db";
 import { AnimationStudioError, LeaseLostError } from "./errors";
 import { MAX_SOURCE_BYTES, readPrivateObject } from "./storage";
 import { vietnameseCues } from "./timeline-cues";
-import {
-  assertManifestCurrent,
-  buildComposeManifest,
-  type ComposeManifest,
-} from "./timeline-manifest";
+import { assertManifestCurrent, type ComposeManifest } from "./timeline-manifest";
 import { loadApprovedTimeline } from "./timeline";
 import { assertTimelineReady } from "./timeline-readiness";
 
@@ -30,6 +26,8 @@ let busy = false;
 type ComposeControl = {
   startedAt: number;
   workDir: string;
+  holder: string;
+  fence: number;
   heartbeat?: () => Promise<boolean | void>;
 };
 
@@ -126,31 +124,63 @@ async function assertTempBudget(workDir: string) {
 }
 
 async function pulse(control: ComposeControl) {
+  if (Date.now() - control.startedAt > COMPOSE_DEADLINE_MS) {
+    throw new AnimationStudioError("ffmpeg_timeout");
+  }
+  await renewComposeSlot(control.holder, control.fence);
   if (!control.heartbeat) return;
   const alive = await control.heartbeat();
   if (alive === false) throw new LeaseLostError();
 }
 
-export async function acquireComposeSlot(holder: string) {
+export async function acquireComposeSlot(holder: string): Promise<number> {
   await prisma.$executeRaw`
-    INSERT INTO "AnimComposeLock" ("id", "holder", "leaseUntil")
-    VALUES (${LOCK_ID}, '', NOW())
+    INSERT INTO "AnimComposeLock" ("id", "holder", "fence", "leaseUntil")
+    VALUES (${LOCK_ID}, '', 0, NOW())
     ON CONFLICT ("id") DO NOTHING
   `;
-  const updated = await prisma.$executeRaw`
+  const rows = await prisma.$queryRaw<Array<{ fence: number }>>`
     UPDATE "AnimComposeLock"
-    SET "holder" = ${holder}, "leaseUntil" = NOW() + INTERVAL '10 minutes'
+    SET "holder" = ${holder}, "fence" = "fence" + 1, "leaseUntil" = NOW() + INTERVAL '2 minutes'
     WHERE "id" = ${LOCK_ID}
-      AND ("leaseUntil" < NOW() OR "holder" = '' OR "holder" = ${holder})
+      AND ("leaseUntil" < NOW() OR "holder" = '')
+    RETURNING "fence"
   `;
-  if (updated !== 1) throw new AnimationStudioError("ffmpeg_busy");
+  if (!rows[0]) throw new AnimationStudioError("ffmpeg_busy");
+  return Number(rows[0].fence);
 }
 
-export async function releaseComposeSlot(holder: string) {
+export async function renewComposeSlot(holder: string, fence: number) {
+  const updated = await prisma.$executeRaw`
+    UPDATE "AnimComposeLock"
+    SET "leaseUntil" = NOW() + INTERVAL '2 minutes'
+    WHERE "id" = ${LOCK_ID}
+      AND "holder" = ${holder}
+      AND "fence" = ${fence}
+      AND "leaseUntil" >= NOW()
+  `;
+  if (updated !== 1) throw new AnimationStudioError("ffmpeg_lock_lost");
+}
+
+export async function assertComposeSlot(holder: string, fence: number) {
+  const rows = await prisma.$queryRaw<Array<{ holder: string; fence: number }>>`
+    SELECT "holder", "fence"
+    FROM "AnimComposeLock"
+    WHERE "id" = ${LOCK_ID}
+      AND "holder" = ${holder}
+      AND "fence" = ${fence}
+      AND "leaseUntil" >= NOW()
+  `;
+  if (!rows[0]) throw new AnimationStudioError("ffmpeg_lock_lost");
+}
+
+export async function releaseComposeSlot(holder: string, fence?: number) {
   await prisma.$executeRaw`
     UPDATE "AnimComposeLock"
     SET "holder" = '', "leaseUntil" = NOW()
-    WHERE "id" = ${LOCK_ID} AND "holder" = ${holder}
+    WHERE "id" = ${LOCK_ID}
+      AND "holder" = ${holder}
+      AND (${fence ?? null}::int IS NULL OR "fence" = ${fence ?? 0})
   `;
 }
 
@@ -193,13 +223,26 @@ export async function composeApprovedTimeline(input: {
   busy = true;
   const holder = randomUUID();
   let locked = false;
+  let fence = 0;
+  let lockLost = false;
+  let beat: ReturnType<typeof setInterval> | undefined;
+  const startedAt = Date.now();
   try {
-    await acquireComposeSlot(holder);
+    fence = await acquireComposeSlot(holder);
     locked = true;
+    beat = setInterval(() => {
+      void renewComposeSlot(holder, fence).catch(() => {
+        lockLost = true;
+      });
+    }, 20_000);
+    if (typeof beat.unref === "function") beat.unref();
     await assertTimelineReady(input.episodeId);
-    const manifest = input.manifest || (await buildComposeManifest(input.episodeId));
-    if (!manifest) throw new AnimationStudioError("missing_approved_media", "approved_timeline");
+    await renewComposeSlot(holder, fence);
+    if (!input.manifest) throw new AnimationStudioError("compose_manifest_required");
+    const manifest = input.manifest;
     await assertManifestCurrent(input.episodeId, manifest);
+    await assertComposeSlot(holder, fence);
+    if (lockLost) throw new AnimationStudioError("ffmpeg_lock_lost");
 
     const timeline = await loadApprovedTimeline(input.episodeId);
     if (!timeline || timeline.id !== manifest.timelineId) {
@@ -207,10 +250,13 @@ export async function composeApprovedTimeline(input: {
     }
     await mkdir(input.workDir, { recursive: true, mode: 0o700 });
     const control: ComposeControl = {
-      startedAt: Date.now(),
+      startedAt,
       workDir: input.workDir,
+      holder,
+      fence,
       heartbeat: input.heartbeat,
     };
+    await pulse(control);
 
     const shots = timeline.scenes.flatMap((scene) => scene.shots);
     const sourceIds = [
@@ -509,6 +555,7 @@ export async function composeApprovedTimeline(input: {
       control,
     );
 
+    await assertComposeSlot(holder, fence);
     await assertManifestCurrent(input.episodeId, manifest);
     const info = await stat(input.outputPath);
     if (info.size > MAX_OUTPUT_BYTES) throw new AnimationStudioError("output_too_large");
@@ -516,7 +563,8 @@ export async function composeApprovedTimeline(input: {
     await assertAudible(input.outputPath);
     return { outputPath: input.outputPath, byteSize: info.size, ...probe };
   } finally {
-    if (locked) await releaseComposeSlot(holder).catch(() => null);
+    if (beat) clearInterval(beat);
+    if (locked) await releaseComposeSlot(holder, fence).catch(() => null);
     busy = false;
   }
 }

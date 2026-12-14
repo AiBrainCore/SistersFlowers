@@ -14,7 +14,7 @@ import {
 } from "./errors";
 import { composeVerticalMp4 } from "./ffmpeg";
 import { composeApprovedTimeline } from "./timeline-compose";
-import { assertTimelineReady } from "./timeline-readiness";
+import { inspectTimelineReadiness } from "./timeline-readiness";
 import {
   assertManifestCurrent,
   buildComposeManifest,
@@ -69,7 +69,11 @@ export function hashJobRequest(input: {
 
 async function pinTimelineManifest(episodeId: string) {
   const manifest = await buildComposeManifest(episodeId);
-  if (!manifest) return { json: "", hash: "" };
+  if (!manifest) {
+    const readiness = await inspectTimelineReadiness(episodeId);
+    const missing = "missing" in readiness ? readiness.missing.join(",").slice(0, 240) : "approved_timeline";
+    throw new AnimationStudioError("missing_approved_media", missing);
+  }
   return { json: JSON.stringify(manifest), hash: hashManifest(manifest) };
 }
 
@@ -162,8 +166,15 @@ export async function createJob(input: {
   if (!KINDS.has(input.kind as ProviderKind)) throw new AnimationStudioError("invalid_job_kind");
   const paid = Boolean(input.paid);
   const providerName = paid ? input.provider || "openai_video" : "mock";
+  if (input.kind === "compose_timeline") {
+    const episode = await prisma.animEpisode.findUnique({ where: { id: input.episodeId } });
+    if (!episode) throw new AnimationStudioError("not_found");
+  }
   const pinned =
     input.kind === "compose_timeline" ? await pinTimelineManifest(input.episodeId) : { json: "", hash: "" };
+  if (input.kind === "compose_timeline" && !pinned.hash) {
+    throw new AnimationStudioError("compose_manifest_required");
+  }
   const requestHash = hashJobRequest({
     episodeId: input.episodeId,
     kind: input.kind,
@@ -542,18 +553,9 @@ async function finishMockJob(jobId: string, claimToken: string) {
     const workDir = await mkdtemp(path.join(tmpdir(), "sf-anim-"));
     try {
       const outputPath = path.join(workDir, "episode.mp4");
-      let manifest = parseManifest(job.composeManifest);
-      if (!manifest) {
-        const built = await buildComposeManifest(episode.id);
-        if (!built) {
-          await assertTimelineReady(episode.id);
-          throw new AnimationStudioError("missing_approved_media", "approved_timeline");
-        }
-        manifest = built;
-        await prisma.animJob.updateMany({
-          where: { id: jobId, claimToken },
-          data: { composeManifest: JSON.stringify(built), composeManifestHash: hashManifest(built) },
-        });
+      const manifest = parseManifest(job.composeManifest);
+      if (!manifest || !job.composeManifestHash || hashManifest(manifest) !== job.composeManifestHash) {
+        throw new AnimationStudioError("compose_manifest_required");
       }
       await assertManifestCurrent(episode.id, manifest);
       const stableKey = `private/${episode.season.seriesId}/job-${job.id}`;
@@ -639,7 +641,15 @@ async function finishMockJob(jobId: string, claimToken: string) {
     const pinned = parseManifest(
       (await prisma.animJob.findUniqueOrThrow({ where: { id: jobId } })).composeManifest,
     );
-    if (pinned) await assertManifestCurrent(job.episodeId, pinned);
+    if (!pinned || hashManifest(pinned) !== job.composeManifestHash) {
+      throw new AnimationStudioError("compose_manifest_required");
+    }
+    await assertManifestCurrent(job.episodeId, pinned);
+    const kept = await prisma.animJob.updateMany({
+      where: { id: jobId, claimToken, composeManifestHash: job.composeManifestHash },
+      data: { heartbeatAt: new Date() },
+    });
+    if (kept.count !== 1) throw new AnimationStudioError("timeline_snapshot_changed");
   }
   await transitionJob(
     jobId,

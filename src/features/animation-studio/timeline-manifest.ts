@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { prisma } from "@/lib/db";
 import { AnimationStudioError } from "./errors";
+import { readPrivateObject } from "./storage";
 import { loadApprovedTimeline } from "./timeline";
 import { inspectTimelineReadiness } from "./timeline-readiness";
 
@@ -19,8 +20,86 @@ export type ComposeManifest = {
   scriptVersion: number;
   scriptApprovedAt: string | null;
   scriptSha256: string;
+  timelineContentSha256: string;
   assets: ManifestAsset[];
 };
+
+type TimelineContent = {
+  durationMs: number;
+  notes: string;
+  audioAssetId: string | null;
+  logoAssetId: string | null;
+  scenes: Array<{
+    sortOrder: number;
+    title: string;
+    durationMs: number;
+    shots: Array<{
+      sortOrder: number;
+      durationMs: number;
+      cameraFraming: string;
+      assetId: string | null;
+      cropMode: string;
+      cropX: number;
+      cropY: number;
+      transition: string;
+      transitionMs: number;
+      logoSafe: boolean;
+      dialogue: Array<{
+        language: string;
+        startMs: number;
+        endMs: number;
+        text: string;
+        audioAssetId: string | null;
+      }>;
+      subtitles: Array<{
+        language: string;
+        startMs: number;
+        endMs: number;
+        text: string;
+      }>;
+    }>;
+  }>;
+};
+
+export function timelineContentSha256(timeline: TimelineContent) {
+  const payload = {
+    durationMs: timeline.durationMs,
+    notes: timeline.notes,
+    audioAssetId: timeline.audioAssetId,
+    logoAssetId: timeline.logoAssetId,
+    scenes: timeline.scenes.map((scene) => ({
+      sortOrder: scene.sortOrder,
+      title: scene.title,
+      durationMs: scene.durationMs,
+      shots: scene.shots.map((shot) => ({
+        sortOrder: shot.sortOrder,
+        durationMs: shot.durationMs,
+        cameraFraming: shot.cameraFraming,
+        assetId: shot.assetId,
+        cropMode: shot.cropMode,
+        cropX: shot.cropX,
+        cropY: shot.cropY,
+        transition: shot.transition,
+        transitionMs: shot.transitionMs,
+        logoSafe: shot.logoSafe,
+        dialogue: shot.dialogue.map((cue) => ({
+          language: cue.language,
+          startMs: cue.startMs,
+          endMs: cue.endMs,
+          text: cue.text,
+          audioAssetId: cue.audioAssetId,
+        })),
+        subtitles: shot.subtitles.map((cue) => ({
+          language: cue.language,
+          startMs: cue.startMs,
+          endMs: cue.endMs,
+          text: cue.text,
+        })),
+      })),
+    })),
+  };
+  return createHash("sha256").update(JSON.stringify(payload)).digest("hex");
+}
 
 export function hashManifest(manifest: ComposeManifest) {
   return createHash("sha256").update(JSON.stringify(manifest)).digest("hex");
@@ -70,6 +149,7 @@ export async function buildComposeManifest(episodeId: string): Promise<ComposeMa
     scriptVersion: script.version,
     scriptApprovedAt: approvalStamp(script.approvedAt),
     scriptSha256: createHash("sha256").update(script.body).digest("hex"),
+    timelineContentSha256: timelineContentSha256(timeline),
     assets,
   };
 }
@@ -84,6 +164,9 @@ export async function assertManifestCurrent(episodeId: string, pinned: ComposeMa
   }
   const approved = await loadApprovedTimeline(episodeId);
   if (!approved || approved.id !== pinned.timelineId) {
+    throw new AnimationStudioError("timeline_snapshot_changed");
+  }
+  if (!pinned.timelineContentSha256 || timelineContentSha256(approved) !== pinned.timelineContentSha256) {
     throw new AnimationStudioError("timeline_snapshot_changed");
   }
 
@@ -108,6 +191,14 @@ export async function assertManifestCurrent(episodeId: string, pinned: ComposeMa
     if (!asset || !asset.approved || asset.sha256 !== pinnedAsset.sha256 || asset.visibility !== "private") {
       throw new AnimationStudioError("timeline_snapshot_changed");
     }
+    try {
+      const bytes = await readPrivateObject(asset.storageKey);
+      const digest = createHash("sha256").update(bytes).digest("hex");
+      if (digest !== pinnedAsset.sha256) throw new AnimationStudioError("asset_checksum_mismatch");
+    } catch (error) {
+      if (error instanceof AnimationStudioError && error.code === "asset_checksum_mismatch") throw error;
+      throw new AnimationStudioError("timeline_snapshot_changed");
+    }
   }
 }
 
@@ -115,7 +206,7 @@ export function parseManifest(raw: string): ComposeManifest | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as ComposeManifest;
-    if (!parsed?.timelineId || !Array.isArray(parsed.assets)) return null;
+    if (!parsed?.timelineId || !Array.isArray(parsed.assets) || !parsed.timelineContentSha256) return null;
     return parsed;
   } catch {
     return null;

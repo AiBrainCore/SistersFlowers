@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { AnimationStudioError } from "./errors";
 import { assertSupabaseBucketPrivate } from "./storage";
-import { inspectEpisodeCues, voiceChunkFitsCue } from "./timeline-cues";
+import { inspectEpisodeCues, subtitlesCoverDialogue, voiceChunkFitsCue } from "./timeline-cues";
+import { timelineContentSha256 } from "./timeline-manifest";
 import { validateTimelineInput, type TimelineInput } from "./timeline";
 
 function timeline(): TimelineInput {
@@ -45,6 +46,58 @@ describe("animation timeline audit regressions", () => {
     const cues = inspectEpisodeCues(saved.scenes[0].shots);
     assert.equal(cues.length, 2);
     assert.equal(cues[1].startMs, 15_200);
+  });
+
+  it("rejects a subtitle that overlaps only part of a Vietnamese line", () => {
+    assert.equal(
+      subtitlesCoverDialogue({ startMs: 0, endMs: 2000 }, [{ startMs: 0, endMs: 2000 }]),
+      true,
+    );
+    assert.equal(
+      subtitlesCoverDialogue({ startMs: 0, endMs: 2000 }, [{ startMs: 0, endMs: 800 }]),
+      false,
+    );
+    const input = timeline();
+    input.scenes[0].shots[0].subtitles = [{ startMs: 0, endMs: 900, text: "Quiet at last." }];
+    assert.throws(() => validateTimelineInput(input), (error: unknown) => {
+      return error instanceof AnimationStudioError && error.code === "subtitle_gap";
+    });
+  });
+
+  it("changes the timeline content hash when dialogue or subtitle text changes", () => {
+    const base = {
+      durationMs: 30_000,
+      notes: "",
+      audioAssetId: "audio-1",
+      logoAssetId: null,
+      scenes: [
+        {
+          sortOrder: 1,
+          title: "Shop closes",
+          durationMs: 30_000,
+          shots: [
+            {
+              sortOrder: 1,
+              durationMs: 30_000,
+              cameraFraming: "wide",
+              assetId: "frame-1",
+              cropMode: "cover",
+              cropX: 50,
+              cropY: 50,
+              transition: "cut",
+              transitionMs: 0,
+              logoSafe: true,
+              dialogue: [{ language: "vi", startMs: 0, endMs: 2000, text: "Yên.", audioAssetId: null }],
+              subtitles: [{ language: "en", startMs: 0, endMs: 2000, text: "Quiet." }],
+            },
+          ],
+        },
+      ],
+    };
+    const changed = structuredClone(base);
+    changed.scenes[0].shots[0].subtitles[0].text = "Still quiet.";
+    assert.notEqual(timelineContentSha256(base), timelineContentSha256(changed));
+    assert.equal(timelineContentSha256(base), timelineContentSha256(structuredClone(base)));
   });
 
   it("rejects a Vietnamese line that has no English subtitle", () => {

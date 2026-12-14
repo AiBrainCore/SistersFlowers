@@ -27,6 +27,30 @@ export function voiceChunkFitsCue(chunkMs: number, cueDurationMs: number) {
   return chunkMs >= 200 && chunkMs <= cueDurationMs + 200;
 }
 
+const COVERAGE_TOLERANCE_MS = 150;
+
+/**
+ * English subtitles must cover the whole Vietnamese dialogue interval.
+ * A partial overlap is not enough. Translation quality stays an editorial review.
+ */
+export function subtitlesCoverDialogue(
+  line: { startMs: number; endMs: number },
+  subtitles: Array<{ startMs: number; endMs: number }>,
+) {
+  const overlapping = subtitles
+    .filter((cue) => cue.startMs < line.endMs && line.startMs < cue.endMs)
+    .slice()
+    .sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs);
+  if (!overlapping.length) return false;
+  let coveredUntil = line.startMs;
+  for (const cue of overlapping) {
+    if (cue.startMs > coveredUntil + COVERAGE_TOLERANCE_MS) return false;
+    coveredUntil = Math.max(coveredUntil, cue.endMs);
+    if (coveredUntil >= line.endMs - COVERAGE_TOLERANCE_MS) return true;
+  }
+  return coveredUntil >= line.endMs - COVERAGE_TOLERANCE_MS;
+}
+
 /**
  * Whole-episode subtitle order, overlap, readability, and coverage of Vietnamese dialogue.
  * Draft shots with no dialogue may omit subtitles.
@@ -58,10 +82,9 @@ export function inspectEpisodeCues(shots: CueShot[]) {
       absolute.push({ startMs: cursor + cue.startMs, endMs: cursor + cue.endMs });
     }
     for (const line of spoken) {
-      const covered = (shot.subtitles || []).some(
-        (cue) => cue.startMs < line.endMs && line.startMs < cue.endMs,
-      );
-      if (!covered) throw new AnimationStudioError("subtitle_gap");
+      if (!subtitlesCoverDialogue(line, shot.subtitles || [])) {
+        throw new AnimationStudioError("subtitle_gap");
+      }
     }
     cursor += shot.durationMs;
   }
