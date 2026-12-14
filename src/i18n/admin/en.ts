@@ -1222,5 +1222,11 @@ export const en = {
     unassignedCharacter: "Not assigned yet",
     imageReview: "Image review",
     packageHash: "Package hash",
+    episodeProduction: "Episode production",
+    episodeProductionHint: "Mock production follows the approved script, storyboard, shots, voices, subtitles, and QA. Paid generation stays off.",
+    startProduction: "Start production version",
+    advanceProduction: "Continue production",
+    retryProduction: "Retry failed shots",
+    productionVersions: "Production versions",
   },
 };

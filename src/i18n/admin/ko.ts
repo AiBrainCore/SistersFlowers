@@ -1172,5 +1172,11 @@ export const ko = {
     unassignedCharacter: "아직 지정되지 않음",
     imageReview: "이미지 검토",
     packageHash: "패키지 해시",
+    episodeProduction: "에피소드 제작",
+    episodeProductionHint: "모의 제작은 승인된 대본, 스토리보드, 샷, 음성, 자막, 검수를 따릅니다. 유료 생성은 꺼져 있습니다.",
+    startProduction: "제작 버전 시작",
+    advanceProduction: "제작 계속",
+    retryProduction: "실패한 샷 다시 시도",
+    productionVersions: "제작 버전",
   },
 };

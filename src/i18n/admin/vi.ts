@@ -1218,5 +1218,11 @@ export const vi = {
     unassignedCharacter: "Chưa gán",
     imageReview: "Duyệt ảnh",
     packageHash: "Mã băm gói",
+    episodeProduction: "Sản xuất tập",
+    episodeProductionHint: "Sản xuất mô phỏng đi theo kịch bản đã duyệt, storyboard, cảnh, giọng, phụ đề và kiểm tra. Tạo nội dung trả phí vẫn tắt.",
+    startProduction: "Bắt đầu phiên bản sản xuất",
+    advanceProduction: "Tiếp tục sản xuất",
+    retryProduction: "Thử lại cảnh lỗi",
+    productionVersions: "Phiên bản sản xuất",
   },
 };

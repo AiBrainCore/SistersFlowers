@@ -1211,5 +1211,11 @@ export const zh = {
     unassignedCharacter: "尚未指定",
     imageReview: "图片审核",
     packageHash: "资料包哈希",
+    episodeProduction: "剧集制作",
+    episodeProductionHint: "模拟制作按已批准剧本、分镜、镜头、配音、字幕和检查推进。付费生成保持关闭。",
+    startProduction: "开始制作版本",
+    advanceProduction: "继续制作",
+    retryProduction: "重试失败镜头",
+    productionVersions: "制作版本",
   },
 };

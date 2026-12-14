@@ -32,7 +32,8 @@ describe("animation studio integration", { skip: !testUrl }, () => {
         "AnimWebhookEvent",
         "AnimMockSubmission",
         "AnimStudioSetting",
-        "AnimComposeLock"
+        "AnimComposeLock",
+        "AnimEpisodeProduction"
       CASCADE
     `);
     await prisma.animStudioSetting.upsert({
@@ -2611,6 +2612,261 @@ describe("animation studio integration", { skip: !testUrl }, () => {
         confirm: images.PRIVATE_IMAGE_IMPORT_CONFIRM,
         sources: [{ relativePath: "legacy_v1/ivory/other.png", bytes: originalPng, expectedSha256: "00" }],
       }));
+    } finally {
+      await prisma.animStudioSetting.update({
+        where: { id: "default" },
+        data: {
+          episodeLimitMicros: previous.episodeLimitMicros,
+          dayLimitMicros: previous.dayLimitMicros,
+          monthLimitMicros: previous.monthLimitMicros,
+        },
+      });
+    }
+  });
+
+  it("runs mock episode production through approval gates without paid calls", async () => {
+    const { prisma } = await import("@/lib/db");
+    const sharp = (await import("sharp")).default;
+    const { storeUploadedAsset } = await import("./catalog");
+    const creative = await import("./creative");
+    const media = await import("./media-generation");
+    const voices = await import("./voices");
+    const timeline = await import("./timeline");
+    const production = await import("./episode-production");
+    const previous = await prisma.animStudioSetting.findUniqueOrThrow({ where: { id: "default" } });
+    await prisma.animStudioSetting.update({
+      where: { id: "default" },
+      data: {
+        enabled: true,
+        episodeLimitMicros: BigInt(5000000),
+        dayLimitMicros: BigInt(20000000),
+        monthLimitMicros: BigInt(100000000),
+        shotLimitMicros: BigInt(2000000),
+        paidGenerationEnabled: false,
+        paidMediaEnabled: false,
+      },
+    });
+    try {
+      const { series, episode } = await creativeFixture(`prod-${Date.now()}`);
+      const other = await creativeFixture(`prod-other-${Date.now()}`);
+      await prisma.animCharacter.create({
+        data: {
+          seriesId: series.id,
+          key: "ivory",
+          nameEn: "Ivory",
+          nameVi: "Ivory",
+          nameRu: "Ivory",
+          nameKo: "Ivory",
+          nameZh: "Ivory",
+        },
+      });
+      const started = await production.startEpisodeProduction({
+        seriesId: series.id,
+        episodeId: episode.id,
+        staffId: "staff-a",
+      });
+      assert.equal(started.version, 1);
+      const waitingScript = await production.advanceEpisodeProduction({
+        runId: started.id,
+        staffId: "staff-a",
+        seriesId: series.id,
+      });
+      assert.equal(waitingScript.status, "awaiting_script");
+
+      const script = await creative.saveCreativeRevision({
+        seriesId: series.id,
+        scope: "episode_script",
+        targetId: episode.id,
+        staffId: "staff-a",
+        summary: "Synthetic episode script",
+        payload: {
+          notes: "Synthetic",
+          scenes: [{
+            title: "Garden",
+            dramaticPurpose: "Meet",
+            action: "Ivory walks",
+            notes: "",
+            shots: Array.from({ length: 8 }, (_, index) => ({
+              camera: "medium",
+              durationMs: 5000,
+              emotion: "warm",
+              speaker: "ivory",
+              dialogueVi: index === 0 ? "Xin chao" : "",
+              subtitleEn: index === 0 ? "Hello Ivory" : "",
+              cueStartMs: 0,
+              cueEndMs: index === 0 ? 1500 : 0,
+              visualPrompt: `Garden shot ${index + 1}`,
+              referenceAssetId: "",
+              notes: "",
+            })),
+          }],
+        },
+      });
+      await creative.approveCreativeRevision({ revisionId: script.id, staffId: "owner" });
+      const waitingBoard = await production.advanceEpisodeProduction({
+        runId: started.id,
+        staffId: "staff-a",
+        seriesId: series.id,
+      });
+      assert.equal(waitingBoard.status, "awaiting_storyboard");
+      assert.equal(waitingBoard.version, 1);
+      const boards = await creative.listCreativeRevisions(series.id, "storyboard", episode.id);
+      assert.equal(boards.length, 1);
+      assert.equal(boards[0]?.status, "draft");
+      await creative.approveCreativeRevision({ revisionId: boards[0]!.id, staffId: "owner" });
+
+      const waitingReference = await production.advanceEpisodeProduction({
+        runId: started.id,
+        staffId: "staff-a",
+        seriesId: series.id,
+      });
+      assert.equal(waitingReference.status, "awaiting_reference");
+      assert.equal(waitingReference.errorCode, "missing_approved_reference");
+
+      const png = await sharp({
+        create: { width: 32, height: 32, channels: 3, background: { r: 194, g: 71, b: 18 } },
+      }).png().toBuffer();
+      const reference = await storeUploadedAsset({
+        seriesId: series.id,
+        kind: "reference",
+        mimeType: "image/png",
+        bytes: png,
+        source: "upload",
+      });
+      await prisma.animAsset.update({ where: { id: reference.id }, data: { approved: true } });
+      const library = await import("./continuity-library");
+      const candidate = await library.registerCharacterReference({
+        seriesId: series.id,
+        assetId: reference.id,
+        characterKey: "ivory",
+        origin: "candidate",
+        view: "hero",
+        staffId: "staff-a",
+      });
+      await library.decideCharacterReference({
+        referenceId: candidate.id,
+        staffId: "owner",
+        approve: true,
+        seriesId: series.id,
+      });
+
+      const waitingShots = await production.advanceEpisodeProduction({
+        runId: started.id,
+        staffId: "staff-a",
+        seriesId: series.id,
+      });
+      assert.equal(waitingShots.status, "awaiting_shot_approval");
+      const shotPayload = JSON.parse(waitingShots.payload) as { shots: Array<{ requestId: string; status: string }>; simulation: boolean };
+      assert.equal(shotPayload.simulation, true);
+      assert.equal(shotPayload.shots.length, 8);
+      assert.equal(shotPayload.shots.every((shot) => shot.status === "draft"), true);
+      assert.equal(waitingShots.estimatedCostMicros > BigInt(0), true);
+      await prisma.animMediaRequest.update({
+        where: { id: shotPayload.shots[0]!.requestId },
+        data: { status: "failed" },
+      });
+      await prisma.animEpisodeProduction.update({
+        where: { id: started.id },
+        data: {
+          status: "failed",
+          payload: JSON.stringify({
+            ...shotPayload,
+            shots: shotPayload.shots.map((shot, index) => index === 0 ? { ...shot, status: "failed" } : shot),
+          }),
+        },
+      });
+      const retried = await production.retryEpisodeProduction({
+        runId: started.id,
+        staffId: "staff-a",
+        seriesId: series.id,
+      });
+      assert.equal(retried.retryCount, 1);
+      assert.equal(retried.status, "awaiting_shot_approval");
+      const retriedPayload = JSON.parse(retried.payload) as { shots: Array<{ requestId: string; status: string }> };
+      assert.notEqual(retriedPayload.shots[0]?.requestId, shotPayload.shots[0]?.requestId);
+      shotPayload.shots = retriedPayload.shots;
+
+      await prisma.animEpisodeProduction.update({
+        where: { id: started.id },
+        data: { leaseUntil: new Date(Date.now() + 60_000) },
+      });
+      await assert.rejects(() => production.advanceEpisodeProduction({
+        runId: started.id,
+        staffId: "staff-a",
+        seriesId: series.id,
+      }));
+      await prisma.animEpisodeProduction.update({
+        where: { id: started.id },
+        data: { leaseUntil: new Date(Date.now() - 1000) },
+      });
+      await assert.rejects(() => production.advanceEpisodeProduction({
+        runId: started.id,
+        staffId: "staff-a",
+        seriesId: other.series.id,
+      }));
+
+      for (const shot of shotPayload.shots) {
+        await media.approveMediaGeneration({ requestId: shot.requestId, staffId: "owner", seriesId: series.id });
+      }
+      const waitingVoices = await production.advanceEpisodeProduction({
+        runId: started.id,
+        staffId: "staff-a",
+        seriesId: series.id,
+      });
+      assert.equal(waitingVoices.status, "awaiting_voice_review");
+      const voicePayload = JSON.parse(waitingVoices.payload) as { voices: Array<{ takeId: string }>; shots: Array<{ status: string }> };
+      assert.equal(voicePayload.shots.every((shot) => shot.status === "succeeded"), true);
+      assert.equal(voicePayload.voices.length, 1);
+      assert.equal(waitingVoices.actualCostMicros > BigInt(0), true);
+      const paidJobs = await prisma.animJob.count({ where: { episodeId: episode.id, paid: true } });
+      assert.equal(paidJobs, 0);
+
+      await voices.approveVoiceLanguage({ takeId: voicePayload.voices[0]!.takeId, staffId: "owner" });
+      const waitingTimeline = await production.advanceEpisodeProduction({
+        runId: started.id,
+        staffId: "staff-a",
+        seriesId: series.id,
+      });
+      assert.equal(waitingTimeline.status, "awaiting_timeline_approval");
+      assert.ok(waitingTimeline.timelineId);
+      const subtitlePayload = JSON.parse(waitingTimeline.payload) as { subtitles: Array<{ text: string }> };
+      assert.equal(subtitlePayload.subtitles[0]?.text, "Hello Ivory");
+      await timeline.approveTimelineRevision({ timelineId: waitingTimeline.timelineId, staffId: "owner" });
+
+      const reviewed = await production.advanceEpisodeProduction({
+        runId: started.id,
+        staffId: "staff-a",
+        seriesId: series.id,
+      });
+      assert.equal(reviewed.status, "qa_blocked");
+      const qaPayload = JSON.parse(reviewed.payload) as { qa: string[] };
+      assert.equal(qaPayload.qa.includes("mock_voice_not_production"), true);
+      assert.equal(qaPayload.qa.includes("simulation_not_video"), true);
+      const composed = await prisma.animAsset.count({
+        where: { episodeId: episode.id, kind: "video", approved: true },
+      });
+      assert.equal(composed, 0);
+
+      const resumed = await production.advanceEpisodeProduction({
+        runId: started.id,
+        staffId: "staff-a",
+        seriesId: series.id,
+      });
+      assert.equal(resumed.id, started.id);
+      assert.equal(resumed.version, 1);
+
+      const next = await production.startEpisodeProduction({
+        seriesId: series.id,
+        episodeId: episode.id,
+        staffId: "staff-a",
+      });
+      assert.equal(next.version, 2);
+      const listed = await production.listEpisodeProductions(episode.id, series.id);
+      assert.equal(listed[0]?.version, 2);
+
+      const settings = await prisma.animStudioSetting.findUniqueOrThrow({ where: { id: "default" } });
+      assert.equal(settings.paidGenerationEnabled, false);
+      assert.equal(settings.paidMediaEnabled, false);
     } finally {
       await prisma.animStudioSetting.update({
         where: { id: "default" },

@@ -1174,6 +1174,7 @@ model AnimEpisode {
   assets               AnimAsset[]
   reservations         AnimBudgetReservation[]
   timelines            AnimTimeline[]
+  productions          AnimEpisodeProduction[]
 
   @@unique([seasonId, number])
   @@unique([seasonId, slug])
@@ -1692,6 +1693,33 @@ model AnimPrivateImageItem {
 
   @@unique([importId, relativePath])
   @@index([seriesId, characterKey, status])
+}
+
+/// Versioned mock production run for one episode. Paid providers stay unused.
+model AnimEpisodeProduction {
+  id                    String      @id @default(cuid())
+  seriesId              String
+  episodeId             String
+  episode               AnimEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  version               Int
+  status                String      @default("awaiting_script")
+  currentStep           String      @default("script")
+  scriptRevisionId      String      @default("")
+  storyboardRevisionId  String      @default("")
+  timelineId            String      @default("")
+  payload               String      @default("{}")
+  estimatedCostMicros   BigInt      @default(0)
+  actualCostMicros      BigInt      @default(0)
+  retryCount            Int         @default(0)
+  retryLimit            Int         @default(3)
+  leaseUntil            DateTime?
+  errorCode             String      @default("")
+  createdByStaffId      String?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  @@unique([episodeId, version])
+  @@index([seriesId, episodeId, createdAt])
 }
 
 model AnimMockSubmission {
