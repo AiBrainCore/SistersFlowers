@@ -1075,3 +1075,272 @@ model StaffPushSubscription {
 
   @@index([staffId])
 }
+
+/// Animation Studio singleton. Isolated from catalog, orders, and payments.
+/// Feature flag defaults off. Paid generation and publishing stay off.
+model AnimStudioSetting {
+  id                    String   @id @default("default")
+  enabled               Boolean  @default(false)
+  paidGenerationEnabled Boolean  @default(false)
+  publishingEnabled     Boolean  @default(false)
+  /// USD micro-units. 1 USD = 1_000_000 micros. Integers only.
+  episodeLimitMicros    BigInt   @default(5000000)
+  dayLimitMicros        BigInt   @default(20000000)
+  monthLimitMicros      BigInt   @default(100000000)
+  updatedByStaffId      String?
+  updatedAt             DateTime @updatedAt
+}
+
+model AnimSeries {
+  id         String          @id @default(cuid())
+  slug       String          @unique
+  titleEn    String
+  titleVi    String
+  titleRu    String          @default("")
+  titleKo    String          @default("")
+  titleZh    String          @default("")
+  synopsisEn String          @default("")
+  synopsisVi String          @default("")
+  synopsisRu String          @default("")
+  synopsisKo String          @default("")
+  synopsisZh String          @default("")
+  /// Private production notes. Never published to the storefront or Git.
+  bibleNotes String          @default("")
+  status     String          @default("draft")
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  seasons    AnimSeason[]
+  characters AnimCharacter[]
+  assets     AnimAsset[]
+
+  @@index([status])
+}
+
+model AnimSeason {
+  id            String        @id @default(cuid())
+  seriesId      String
+  series        AnimSeries    @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  number        Int
+  titleEn       String        @default("")
+  titleVi       String        @default("")
+  titleRu       String        @default("")
+  titleKo       String        @default("")
+  titleZh       String        @default("")
+  episodeTarget Int           @default(20)
+  status        String        @default("draft")
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  episodes      AnimEpisode[]
+
+  @@unique([seriesId, number])
+  @@index([seriesId])
+}
+
+model AnimEpisode {
+  id                   String                   @id @default(cuid())
+  seasonId             String
+  season               AnimSeason               @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  number               Int
+  slug                 String
+  titleEn              String
+  titleVi              String
+  titleRu              String                   @default("")
+  titleKo              String                   @default("")
+  titleZh              String                   @default("")
+  status               String                   @default("draft")
+  durationTargetSec    Int                      @default(40)
+  currentScriptVersion Int                      @default(0)
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+  scripts              AnimScriptVersion[]
+  jobs                 AnimJob[]
+  assets               AnimAsset[]
+  reservations         AnimBudgetReservation[]
+
+  @@unique([seasonId, number])
+  @@unique([seasonId, slug])
+  @@index([seasonId, status])
+}
+
+model AnimScriptVersion {
+  id                String      @id @default(cuid())
+  episodeId         String
+  episode           AnimEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  version           Int
+  /// Private script body. Unreleased scripts stay in the database, not Git.
+  body              String
+  notes             String      @default("")
+  /// draft | approved | superseded
+  status            String      @default("draft")
+  createdByStaffId  String?
+  approvedByStaffId String?
+  approvedAt        DateTime?
+  createdAt         DateTime    @default(now())
+
+  @@unique([episodeId, version])
+  @@index([episodeId, status])
+}
+
+model AnimCharacter {
+  id               String      @id @default(cuid())
+  seriesId         String
+  series           AnimSeries  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  key              String
+  nameEn           String
+  nameVi           String
+  nameRu           String      @default("")
+  nameKo           String      @default("")
+  nameZh           String      @default("")
+  roleNote         String      @default("")
+  consistencyNotes String      @default("")
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  assets           AnimAsset[]
+
+  @@unique([seriesId, key])
+  @@index([seriesId])
+}
+
+model AnimAsset {
+  id          String         @id @default(cuid())
+  seriesId    String?
+  series      AnimSeries?    @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  characterId String?
+  character   AnimCharacter? @relation(fields: [characterId], references: [id], onDelete: SetNull)
+  episodeId   String?
+  episode     AnimEpisode?   @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+  /// reference | frame | audio | captions | render | other
+  kind        String
+  storageKey  String         @unique
+  mimeType    String
+  byteSize    Int
+  sha256      String
+  visibility  String         @default("private")
+  approved    Boolean        @default(false)
+  /// upload | mock | compose | download
+  source      String         @default("upload")
+  createdAt   DateTime       @default(now())
+
+  @@index([seriesId])
+  @@index([characterId])
+  @@index([episodeId])
+  @@index([sha256])
+}
+
+model AnimApproval {
+  id                 String    @id @default(cuid())
+  /// paid_generation | publish | script
+  kind               String
+  targetType         String
+  targetId           String
+  /// pending | approved | rejected
+  status             String    @default("pending")
+  requestedByStaffId String?
+  decidedByStaffId   String?
+  decidedAt          DateTime?
+  note               String    @default("")
+  createdAt          DateTime  @default(now())
+
+  @@index([targetType, targetId, kind])
+  @@index([status, createdAt])
+}
+
+model AnimJob {
+  id                  String                 @id @default(cuid())
+  episodeId           String
+  episode             AnimEpisode            @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  /// compose_episode | generate_still | generate_audio
+  kind                String
+  status              String                 @default("draft")
+  idempotencyKey      String                 @unique
+  requestHash         String
+  provider            String                 @default("mock")
+  providerJobId       String?
+  paid                Boolean                @default(false)
+  estimatedCostMicros BigInt
+  reservedCostMicros  BigInt                 @default(0)
+  actualCostMicros    BigInt?
+  approvalId          String?
+  attempt             Int                    @default(0)
+  claimToken          String?
+  leaseUntil          DateTime?
+  errorCode           String?
+  errorMessage        String?
+  outputAssetId       String?
+  submittedAt         DateTime?
+  finishedAt          DateTime?
+  createdByStaffId    String?
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  reservation         AnimBudgetReservation?
+  events              AnimJobEvent[]
+
+  @@index([status, leaseUntil])
+  @@index([episodeId, createdAt])
+  @@index([provider, providerJobId])
+}
+
+model AnimJobEvent {
+  id         String   @id @default(cuid())
+  jobId      String
+  job        AnimJob  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  fromStatus String
+  toStatus   String
+  reason     String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([jobId, createdAt])
+}
+
+model AnimBudgetReservation {
+  id             String      @id @default(cuid())
+  jobId          String      @unique
+  job            AnimJob     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  episodeId      String
+  episode        AnimEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  amountMicros   BigInt
+  capturedMicros BigInt      @default(0)
+  /// held | captured | released
+  status         String      @default("held")
+  dayKey         String
+  monthKey       String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([episodeId, status])
+  @@index([dayKey, status])
+  @@index([monthKey, status])
+}
+
+/// Locked budget counters. scope = episode | day | month.
+model AnimBudgetWindow {
+  id             String   @id
+  scope          String
+  scopeKey       String
+  reservedMicros BigInt   @default(0)
+  spentMicros    BigInt   @default(0)
+  updatedAt      DateTime @updatedAt
+
+  @@unique([scope, scopeKey])
+}
+
+model AnimWebhookEvent {
+  id          String   @id @default(cuid())
+  provider    String
+  eventId     String
+  payloadHash String
+  processedAt DateTime @default(now())
+
+  @@unique([provider, eventId])
+}
+
+/// Durable mock-provider submissions so ambiguous timeouts can be reconciled.
+model AnimMockSubmission {
+  id             String   @id @default(cuid())
+  idempotencyKey String   @unique
+  providerJobId  String   @unique
+  status         String
+  resultJson     String   @default("{}")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
