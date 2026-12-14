@@ -53,7 +53,7 @@ export async function paidMediaCallsAllowed(): Promise<boolean> {
 export async function submitFalMedia(input: FalMediaInput): Promise<{ requestId: string }> {
   if (!(await paidMediaCallsAllowed())) throw new AnimationStudioError("paid_provider_disabled");
   const built = buildFalInput(input);
-  if (input.imageUrl?.startsWith("private-asset:")) {
+  if (!input.imageUrl?.startsWith("https://") || input.imageUrl.startsWith("private-asset:")) {
     throw new AnimationStudioError("reference_url_unavailable");
   }
   const response = await fetch(`https://queue.fal.run/${built.endpoint}`, {

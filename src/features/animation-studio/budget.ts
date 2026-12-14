@@ -215,6 +215,42 @@ export async function captureBudget(
   });
 }
 
+/** Record the verified provider amount, including an overrun above the reservation. */
+export async function captureBudgetAllowingOverrun(jobId: string, actualMicros: bigint) {
+  if (actualMicros < BigInt(0)) throw new AnimationStudioError("invalid_amount");
+  return prisma.$transaction(async (tx) => {
+    const reservation = await lockReservation(tx, jobId);
+    if (!reservation) throw new AnimationStudioError("reservation_missing");
+    if (reservation.status !== "held") return reservation;
+    if (actualMicros <= reservation.amountMicros) {
+      await adjustWindows(tx, reservation, "capture", actualMicros);
+    } else {
+      const ids = [
+        `month:${reservation.monthKey}`,
+        `day:${reservation.dayKey}`,
+        `episode:${reservation.episodeId}`,
+      ];
+      for (const id of ids) {
+        const window = await lockWindow(tx, id);
+        if (window.reservedMicros < reservation.amountMicros) {
+          throw new AnimationStudioError("budget_accounting_corrupt");
+        }
+        await tx.animBudgetWindow.update({
+          where: { id },
+          data: {
+            reservedMicros: window.reservedMicros - reservation.amountMicros,
+            spentMicros: window.spentMicros + actualMicros,
+          },
+        });
+      }
+    }
+    return tx.animBudgetReservation.update({
+      where: { id: reservation.id },
+      data: { status: "captured", capturedMicros: actualMicros },
+    });
+  });
+}
+
 export async function releaseBudget(
   jobId: string,
   db: PrismaClient = prisma,

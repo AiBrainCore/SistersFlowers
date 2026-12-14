@@ -1505,6 +1505,20 @@ model AnimCreativeImport {
   @@index([seriesId, createdAt])
 }
 
+/// Short-lived provider delivery grants for private reference images.
+model AnimProviderAssetGrant {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  assetId    String
+  requestId  String
+  sha256     String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([requestId, expiresAt])
+}
+
 /// Durable mock-provider submissions so ambiguous timeouts can be reconciled.
 /// Shot-level image or image-to-video request. Output stays unapproved.
 model AnimMediaRequest {

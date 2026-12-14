@@ -1,7 +1,8 @@
 import { createHash, randomUUID, timingSafeEqual } from "crypto";
 import sharp from "sharp";
 import { prisma } from "@/lib/db";
-import { captureBudget, releaseBudget, reserveBudget } from "./budget";
+import { captureBudget, captureBudgetAllowingOverrun, releaseBudget, reserveBudget } from "./budget";
+import { issueProviderAssetUrl, revokeProviderAssetGrants } from "./provider-assets";
 import { storeUploadedAsset } from "./catalog";
 import { AnimationStudioError, BudgetExceededError, IdempotencyConflictError } from "./errors";
 import { transitionJob } from "./jobs";
@@ -18,9 +19,31 @@ import { requireAnimationStudioEnabled } from "./settings";
 
 const MAX_PROMPT = 2000;
 
+export type PaidMediaResult = {
+  requestId: string;
+  resultUrl: string;
+  costMicros: bigint;
+};
+
+export type PaidMediaLookup =
+  | { outcome: "found"; requestId: string }
+  | { outcome: "absent" }
+  | { outcome: "unknown" };
+
 export type PaidMediaTransport = {
-  submit: typeof submitFalMedia;
+  submit: (input: {
+    modelId: string;
+    prompt: string;
+    imageUrl?: string;
+    durationSec: number;
+    aspectRatio: string;
+    resolution: string;
+    idempotencyKey?: string;
+  }) => Promise<{ requestId: string }>;
   download: typeof downloadFalResult;
+  result?: (providerJobId: string) => Promise<PaidMediaResult>;
+  lookup?: (idempotencyKey: string) => Promise<PaidMediaLookup>;
+  upload?: (input: { bytes: Buffer; mimeType: string; sha256: string }) => Promise<{ url: string }>;
 };
 
 export function hashMediaInput(input: {
@@ -415,6 +438,13 @@ export async function activatePaidMediaGeneration(
   }
   if (job.providerJobId) return request;
 
+  const preparedUrl = await issueProviderAssetUrl({
+    assetId: request.referenceAssetId,
+    requestId: request.id,
+    seriesId: request.seriesId,
+    expectedSha256: request.referenceSha256,
+  });
+
   const claimed = await prisma.animMediaRequest.updateMany({
     where: { id: request.id, status: "approved_pending_activation" },
     data: { status: "queued" },
@@ -442,11 +472,23 @@ export async function activatePaidMediaGeneration(
   await transitionJob(job.id, "submitting", "paid_media_submit");
 
   const submit = options.transport?.submit ?? submitFalMedia;
+  let imageUrl = preparedUrl;
   try {
+    if (options.transport?.upload) {
+      const asset = await assertPinnedReference(request);
+      const { readPrivateObject } = await import("./storage");
+      const bytes = await readPrivateObject(asset.storageKey);
+      const uploaded = await options.transport.upload({ bytes, mimeType: asset.mimeType, sha256: asset.sha256 });
+      if (!uploaded.url.startsWith("https://")) throw new AnimationStudioError("reference_url_unavailable");
+      imageUrl = uploaded.url;
+    }
+    if (!imageUrl.startsWith("https://") || imageUrl.includes("private-asset:")) {
+      throw new AnimationStudioError("reference_url_unavailable");
+    }
     const submitted = await submit({
       modelId: request.modelId,
       prompt: request.prompt,
-      imageUrl: `private-asset:${request.referenceAssetId}:${request.referenceSha256}`,
+      imageUrl,
       durationSec: request.durationSec,
       aspectRatio: request.aspectRatio,
       resolution: request.resolution,
@@ -465,6 +507,9 @@ export async function activatePaidMediaGeneration(
       data: { status: "submitted" },
     });
   } catch (error) {
+    if (error instanceof AnimationStudioError && error.code === "reference_url_unavailable") {
+      await revokeProviderAssetGrants(request.id);
+    }
     await transitionJob(job.id, "ambiguous", "paid_media_submit_ambiguous", {
       errorCode: "ambiguous_submission",
       errorMessage: "Provider submission did not finish; reconciliation required",
@@ -495,6 +540,12 @@ export async function recordMediaWebhook(raw: string) {
     });
   } catch (error) {
     if (typeof error === "object" && error && "code" in error && (error as { code?: string }).code === "P2002") {
+      const existing = await prisma.animWebhookEvent.findUnique({
+        where: { provider_eventId: { provider: "fal", eventId: eventId.slice(0, 120) } },
+      });
+      if (!existing || existing.payloadHash !== payloadHash) {
+        throw new AnimationStudioError("webhook_payload_mismatch");
+      }
       return { duplicate: true, correlated: true, paid: false };
     }
     throw error;
@@ -514,7 +565,7 @@ export async function recordMediaWebhook(raw: string) {
 
 export async function finalizePaidMediaGeneration(input: {
   requestId: string;
-  resultUrl: string;
+  resultUrl?: string;
   actualCostMicros?: bigint;
   transport?: PaidMediaTransport;
 }) {
@@ -527,42 +578,80 @@ export async function finalizePaidMediaGeneration(input: {
   if (!testTransport && !(await paidMediaCallsAllowed())) {
     throw new AnimationStudioError("paid_provider_disabled");
   }
-  if (job.status === "submitted") await transitionJob(job.id, "running", "paid_media_running");
-  const running = await prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
-  if (running.status === "running") await transitionJob(job.id, "downloading", "paid_media_download");
-  const download = input.transport?.download ?? downloadFalResult;
-  const file = await download(input.resultUrl);
-  const asset = await storeUploadedAsset({
-    seriesId: request.seriesId,
-    episodeId: request.episodeId,
-    kind: file.mimeType === "video/mp4" ? "frame" : "frame",
-    mimeType: file.mimeType,
-    bytes: file.bytes,
-    source: "download",
+  if (!input.transport?.result) throw new AnimationStudioError("provider_result_unverified");
+
+  const claimed = await prisma.animMediaRequest.updateMany({
+    where: { id: request.id, status: { in: ["submitted", "running"] } },
+    data: { status: "finalizing" },
   });
-  const actual = input.actualCostMicros ?? request.estimatedCostMicros;
-  await captureBudget(job.id, actual > request.estimatedCostMicros ? request.estimatedCostMicros : actual);
-  const billed = actual;
-  await transitionJob(job.id, "succeeded", "paid_media_finalized", {
-    outputAssetId: asset.id,
-    actualCostMicros: actual,
-    billedCostMicros: billed,
-    costKind: "billed",
-    finishedAt: new Date(),
-  });
-  return prisma.animMediaRequest.update({
-    where: { id: request.id },
-    data: {
-      status: "succeeded",
-      simulation: false,
+  if (claimed.count !== 1) {
+    const current = await prisma.animMediaRequest.findUniqueOrThrow({ where: { id: request.id } });
+    if (current.status === "succeeded" && current.outputAssetId) return current;
+    throw new AnimationStudioError("already_finalized");
+  }
+
+  try {
+    const verified = await input.transport.result(job.providerJobId);
+    if (!verified || verified.requestId !== job.providerJobId || !verified.resultUrl.startsWith("https://")) {
+      throw new AnimationStudioError("provider_result_unverified");
+    }
+    if (typeof verified.costMicros !== "bigint" || verified.costMicros < BigInt(0)) {
+      throw new AnimationStudioError("provider_cost_unverified");
+    }
+    if (verified.costMicros > request.estimatedCostMicros * BigInt(4)) {
+      throw new AnimationStudioError("provider_cost_unverified");
+    }
+    const currentJob = await prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+    if (currentJob.status === "submitted") await transitionJob(job.id, "running", "paid_media_running");
+    const running = await prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
+    if (running.status === "running") await transitionJob(job.id, "downloading", "paid_media_download");
+    const download = input.transport.download ?? downloadFalResult;
+    const file = await download(verified.resultUrl);
+    const asset = await storeUploadedAsset({
+      seriesId: request.seriesId,
+      episodeId: request.episodeId,
+      kind: "frame",
+      mimeType: file.mimeType,
+      bytes: file.bytes,
+      source: "download",
+    });
+    const actual = verified.costMicros;
+    const overrun = actual > request.estimatedCostMicros;
+    if (overrun) await captureBudgetAllowingOverrun(job.id, actual);
+    else await captureBudget(job.id, actual);
+    await transitionJob(job.id, "succeeded", overrun ? "paid_media_finalized_overrun" : "paid_media_finalized", {
       outputAssetId: asset.id,
       actualCostMicros: actual,
-      billedCostMicros: billed,
-    },
-  });
+      billedCostMicros: actual,
+      costKind: "billed",
+      finishedAt: new Date(),
+      errorCode: overrun ? "cost_overrun" : null,
+    });
+    await revokeProviderAssetGrants(request.id);
+    return prisma.animMediaRequest.update({
+      where: { id: request.id },
+      data: {
+        status: "succeeded",
+        simulation: false,
+        outputAssetId: asset.id,
+        actualCostMicros: actual,
+        billedCostMicros: actual,
+        errorCode: overrun ? "cost_overrun" : "",
+      },
+    });
+  } catch (error) {
+    await prisma.animMediaRequest.updateMany({
+      where: { id: request.id, status: "finalizing" },
+      data: { status: "submitted" },
+    });
+    throw error;
+  }
 }
 
-export async function reconcilePaidMediaGeneration(requestId: string) {
+export async function reconcilePaidMediaGeneration(
+  requestId: string,
+  options: { transport?: PaidMediaTransport } = {},
+) {
   const request = await prisma.animMediaRequest.findUnique({ where: { id: requestId } });
   if (!request || request.status !== "ambiguous") throw new AnimationStudioError("not_ambiguous");
   const job = await prisma.animJob.findUnique({ where: { id: request.jobId } });
@@ -570,6 +659,23 @@ export async function reconcilePaidMediaGeneration(requestId: string) {
   if (job.providerJobId) {
     await transitionJob(job.id, "submitted", "reconcile_found", { providerJobId: job.providerJobId }, { reconcile: true });
     return prisma.animMediaRequest.update({ where: { id: request.id }, data: { status: "submitted", errorCode: "" } });
+  }
+
+  const lookup = options.transport?.lookup;
+  const found = lookup ? await lookup(job.idempotencyKey) : { outcome: "unknown" as const };
+  if (found.outcome === "found" && found.requestId) {
+    await prisma.animJob.update({
+      where: { id: job.id },
+      data: { providerJobId: found.requestId, submittedAt: job.submittedAt || new Date() },
+    });
+    await transitionJob(job.id, "submitted", "reconcile_found", { providerJobId: found.requestId }, { reconcile: true });
+    return prisma.animMediaRequest.update({ where: { id: request.id }, data: { status: "submitted", errorCode: "" } });
+  }
+  if (found.outcome !== "absent") {
+    return prisma.animMediaRequest.update({
+      where: { id: request.id },
+      data: { status: "ambiguous", errorCode: "reconcile_pending" },
+    });
   }
   await transitionJob(
     job.id,
@@ -579,6 +685,7 @@ export async function reconcilePaidMediaGeneration(requestId: string) {
     { reconcile: true },
   );
   await releaseBudget(job.id);
+  await revokeProviderAssetGrants(request.id);
   return prisma.animMediaRequest.update({
     where: { id: request.id },
     data: { status: "failed", errorCode: "provider_absent" },
