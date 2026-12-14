@@ -313,8 +313,8 @@ describe("animation studio integration", { skip: !testUrl }, () => {
     const cookie = await prisma.animCharacter.findFirst({
       where: { seriesId: series.id, key: "cookie" },
     });
-    assert.equal(oliver?.nameEn, "Oliver");
-    assert.equal(cookie, null);
+    assert.equal(cookie?.nameEn, "Cookie");
+    assert.equal(oliver, null);
     const characters = await prisma.animCharacter.count({ where: { seriesId: series.id } });
     const episodes = await prisma.animEpisode.count({
       where: { season: { seriesId: series.id } },
@@ -329,12 +329,33 @@ describe("animation studio integration", { skip: !testUrl }, () => {
     assert.equal(scripts, 0);
   });
 
-  it("does not rename an existing Cookie character until an owner confirms", async () => {
+  it("does not restore Cookie on an existing Oliver character until an owner confirms", async () => {
     const { prisma } = await import("@/lib/db");
     const { previewIvoryReconciliation, applyIvoryCharacterReconciliation } = await import(
       "./ivory-reconcile"
     );
+    const { seedIvorySeries } = await import("./seed-ivory");
     const series = await prisma.animSeries.findUniqueOrThrow({ where: { slug: "ivory" } });
+    const cookie = await prisma.animCharacter.findFirstOrThrow({
+      where: { seriesId: series.id, key: "cookie" },
+    });
+    await prisma.animCharacter.update({
+      where: { id: cookie.id },
+      data: { key: "oliver", nameEn: "Oliver", nameVi: "Oliver", nameRu: "Oliver", nameKo: "Oliver", nameZh: "Oliver" },
+    });
+    const unchanged = await seedIvorySeries();
+    assert.equal(unchanged.id, series.id);
+    const stillOliver = await prisma.animCharacter.findUniqueOrThrow({ where: { id: cookie.id } });
+    assert.equal(stillOliver.key, "oliver");
+    const preview = await previewIvoryReconciliation();
+    assert.equal(preview.oliverPresent, true);
+    assert.equal(preview.renameBlocked, false);
+    assert.equal(preview.oliverCharacterId, cookie.id);
+    await assert.rejects(() =>
+      applyIvoryCharacterReconciliation({ confirmation: "nope", staffId: "owner" }),
+    );
+    const afterReject = await prisma.animCharacter.findUniqueOrThrow({ where: { id: cookie.id } });
+    assert.equal(afterReject.key, "oliver");
     await prisma.animCharacter.create({
       data: {
         seriesId: series.id,
@@ -347,27 +368,24 @@ describe("animation studio integration", { skip: !testUrl }, () => {
         roleNote: "Olive tree",
       },
     });
-    const preview = await previewIvoryReconciliation();
-    assert.equal(preview.cookiePresent, true);
-    assert.equal(preview.renameBlocked, true);
-    const stillCookie = await prisma.animCharacter.findFirst({
-      where: { seriesId: series.id, key: "cookie" },
-    });
-    assert.equal(stillCookie?.nameEn, "Cookie");
+    const blocked = await previewIvoryReconciliation();
+    assert.equal(blocked.renameBlocked, true);
     await assert.rejects(() =>
-      applyIvoryCharacterReconciliation({ confirmation: "nope", staffId: "owner" }),
+      applyIvoryCharacterReconciliation({ confirmation: "RENAME_OLIVER_TO_COOKIE", staffId: "owner" }),
     );
-    await prisma.animCharacter.delete({ where: { id: stillCookie!.id } });
-    await prisma.animCharacter.updateMany({
-      where: { seriesId: series.id, key: "oliver" },
-      data: { key: "cookie", nameEn: "Cookie", nameVi: "Cookie", nameRu: "Cookie", nameKo: "Cookie", nameZh: "Cookie" },
+    const duplicate = await prisma.animCharacter.findFirstOrThrow({
+      where: { seriesId: series.id, key: "cookie", id: { not: cookie.id } },
     });
+    await prisma.animCharacter.delete({ where: { id: duplicate.id } });
     const renamed = await applyIvoryCharacterReconciliation({
-      confirmation: "RENAME_COOKIE_TO_OLIVER",
+      confirmation: "RENAME_OLIVER_TO_COOKIE",
       staffId: "owner",
     });
-    assert.equal(renamed.key, "oliver");
-    assert.equal(renamed.nameEn, "Oliver");
+    assert.equal(renamed.id, cookie.id);
+    assert.equal(renamed.key, "cookie");
+    assert.equal(renamed.nameEn, "Cookie");
+    const count = await prisma.animCharacter.count({ where: { seriesId: series.id } });
+    assert.equal(count, 5);
   });
 
   it("captures and releases a reservation once under parallel calls", async () => {
@@ -1757,5 +1775,255 @@ describe("animation studio integration", { skip: !testUrl }, () => {
     } finally {
       await rm(workDir, { recursive: true, force: true });
     }
+  });
+
+  async function creativeFixture(slug: string) {
+    const { prisma } = await import("@/lib/db");
+    const series = await prisma.animSeries.create({
+      data: {
+        slug,
+        titleEn: "Synthetic",
+        titleVi: "Synthetic",
+        titleRu: "Synthetic",
+        titleKo: "Synthetic",
+        titleZh: "Synthetic",
+      },
+    });
+    await prisma.animCharacter.create({
+      data: {
+        seriesId: series.id,
+        key: "cookie",
+        nameEn: "Cookie",
+        nameVi: "Cookie",
+        nameRu: "Cookie",
+        nameKo: "Cookie",
+        nameZh: "Cookie",
+      },
+    });
+    const season = await prisma.animSeason.create({
+      data: {
+        seriesId: series.id,
+        number: 1,
+        titleEn: "Season 1",
+        titleVi: "Mùa 1",
+        titleRu: "Сезон 1",
+        titleKo: "시즌 1",
+        titleZh: "第1季",
+      },
+    });
+    const episode = await prisma.animEpisode.create({
+      data: {
+        seasonId: season.id,
+        number: 1,
+        slug: "episode-01",
+        titleEn: "Episode 1",
+        titleVi: "Tập 1",
+        titleRu: "Серия 1",
+        titleKo: "1화",
+        titleZh: "第1集",
+      },
+    });
+    return { series, season, episode };
+  }
+
+  it("versions creative drafts, approves canon, and reverts without deleting history", async () => {
+    const { prisma } = await import("@/lib/db");
+    const creative = await import("./creative");
+    const { series } = await creativeFixture(`creative-${Date.now()}`);
+    const first = await creative.saveCreativeRevision({
+      seriesId: series.id,
+      scope: "bible",
+      targetId: series.id,
+      staffId: "staff-a",
+      payload: { premise: "First draft" },
+    });
+    const second = await creative.saveCreativeRevision({
+      seriesId: series.id,
+      scope: "bible",
+      targetId: series.id,
+      staffId: "staff-a",
+      payload: { premise: "Second draft" },
+    });
+    assert.equal(first.version, 1);
+    assert.equal(second.version, 2);
+    assert.equal(second.status, "draft");
+    assert.equal(second.canonState, "draft");
+    const approved = await creative.approveCreativeRevision({ revisionId: second.id, staffId: "owner" });
+    assert.equal(approved.status, "approved");
+    assert.equal(approved.canonState, "canon");
+    const reverted = await creative.revertCreativeRevision({ revisionId: first.id, staffId: "staff-a" });
+    assert.equal(reverted.version, 3);
+    assert.equal(reverted.status, "draft");
+    assert.equal(reverted.source, "revert");
+    const history = await prisma.animCreativeRevision.count({ where: { seriesId: series.id, scope: "bible" } });
+    assert.equal(history, 3);
+    const stillApproved = await prisma.animCreativeRevision.findUnique({ where: { id: second.id } });
+    assert.equal(stillApproved?.status, "approved");
+  });
+
+  it("assigns distinct creative versions when drafts are saved together", async () => {
+    const creative = await import("./creative");
+    const { series } = await creativeFixture(`creative-race-${Date.now()}`);
+    const saved = await Promise.all([
+      creative.saveCreativeRevision({
+        seriesId: series.id,
+        scope: "bible",
+        targetId: series.id,
+        staffId: "staff-a",
+        payload: { premise: "A" },
+      }),
+      creative.saveCreativeRevision({
+        seriesId: series.id,
+        scope: "bible",
+        targetId: series.id,
+        staffId: "staff-b",
+        payload: { premise: "B" },
+      }),
+    ]);
+    assert.deepEqual(saved.map((row) => row.version).sort(), [1, 2]);
+  });
+
+  it("imports creative drafts without renaming characters or titles", async () => {
+    const { prisma } = await import("@/lib/db");
+    const creative = await import("./creative");
+    const { series, episode } = await creativeFixture(`creative-import-${Date.now()}`);
+    const pack = JSON.stringify({
+      schemaVersion: 1,
+      seriesSlug: series.slug,
+      bible: { premise: "Synthetic premise", canonNotes: "Oliver is mentioned for mapping review" },
+      episodeTitles: [{ number: 1, titleEn: "Should not apply" }],
+      characterNames: [{ key: "oliver", nameEn: "Oliver" }],
+      episodes: [{
+        seasonNumber: 1,
+        episodeNumber: 1,
+        script: {
+          notes: "Synthetic script",
+          scenes: [{ title: "Opening", action: "Lights dim", shots: [{ speaker: "oliver", dialogueVi: "Xin chào", subtitleEn: "Hello", cueStartMs: 0, cueEndMs: 800 }] }],
+        },
+      }],
+    });
+    const preview = await creative.previewCreativeImport(series.id, pack);
+    assert.equal(preview.alreadyApplied, false);
+    assert.ok(preview.conflicts.some((item) => item.code === "titles_preserved"));
+    assert.ok(preview.conflicts.some((item) => item.code === "names_preserved"));
+    assert.ok(preview.conflicts.some((item) => item.code === "oliver_mapped_to_cookie"));
+    const plannedScript = preview.planned.find((item) => item.scope === "episode_script");
+    const mapped = plannedScript?.payload as { scenes: Array<{ shots: Array<{ speaker: string }> }> };
+    assert.equal(mapped.scenes[0]?.shots[0]?.speaker, "cookie");
+    assert.equal(await prisma.animCreativeRevision.count({ where: { seriesId: series.id } }), 0);
+
+    await assert.rejects(() => creative.applyCreativeImport({
+      seriesId: series.id,
+      raw: pack,
+      confirmation: "no",
+      staffId: "owner",
+    }));
+
+    const applied = await creative.applyCreativeImport({
+      seriesId: series.id,
+      raw: pack,
+      confirmation: creative.CREATIVE_IMPORT_CONFIRMATION,
+      staffId: "owner",
+    });
+    const again = await creative.applyCreativeImport({
+      seriesId: series.id,
+      raw: pack,
+      confirmation: creative.CREATIVE_IMPORT_CONFIRMATION,
+      staffId: "owner",
+    });
+    assert.equal(again.id, applied.id);
+    const character = await prisma.animCharacter.findFirst({ where: { seriesId: series.id, key: "cookie" } });
+    assert.equal(character?.nameEn, "Cookie");
+    const oliverRow = await prisma.animCharacter.findFirst({ where: { seriesId: series.id, key: "oliver" } });
+    assert.equal(oliverRow, null);
+    const unchanged = await prisma.animEpisode.findUnique({ where: { id: episode.id } });
+    assert.equal(unchanged?.titleEn, "Episode 1");
+    const drafts = await prisma.animCreativeRevision.findMany({ where: { importId: applied.id } });
+    assert.ok(drafts.length >= 2);
+    assert.ok(drafts.every((row) => row.status === "draft" && row.canonState === "draft"));
+    await creative.approveCreativeRevision({ revisionId: drafts[0].id, staffId: "owner" });
+    await assert.rejects(() => creative.rollbackCreativeImport({ importId: applied.id, staffId: "owner" }));
+  });
+
+  it("rolls back an unapproved creative import and can apply the same package again", async () => {
+    const { prisma } = await import("@/lib/db");
+    const creative = await import("./creative");
+    const { series } = await creativeFixture(`creative-rollback-${Date.now()}`);
+    const pack = JSON.stringify({
+      schemaVersion: 1,
+      seriesSlug: series.slug,
+      bible: { premise: "Rollback draft" },
+    });
+    const applied = await creative.applyCreativeImport({
+      seriesId: series.id,
+      raw: pack,
+      confirmation: creative.CREATIVE_IMPORT_CONFIRMATION,
+      staffId: "owner",
+    });
+    await creative.rollbackCreativeImport({ importId: applied.id, staffId: "owner" });
+    const superseded = await prisma.animCreativeRevision.findMany({ where: { importId: applied.id } });
+    assert.ok(superseded.every((row) => row.status === "superseded"));
+    const again = await creative.applyCreativeImport({
+      seriesId: series.id,
+      raw: pack,
+      confirmation: creative.CREATIVE_IMPORT_CONFIRMATION,
+      staffId: "owner",
+    });
+    assert.equal(again.id, applied.id);
+    assert.equal(again.status, "applied");
+    const latest = await prisma.animCreativeRevision.findFirst({
+      where: { seriesId: series.id, scope: "bible" },
+      orderBy: { version: "desc" },
+    });
+    assert.equal(latest?.status, "draft");
+    const exported = await creative.exportCreativePackage(series.id);
+    assert.equal(exported.schemaVersion, 1);
+    assert.equal(exported.seriesSlug, series.slug);
+    assert.equal((exported.bible as { premise?: string } | undefined)?.premise, "Rollback draft");
+  });
+
+  it("rejects a creative import for a mismatched series or a missing episode", async () => {
+    const creative = await import("./creative");
+    const { series } = await creativeFixture(`creative-reject-${Date.now()}`);
+    await assert.rejects(() => creative.applyCreativeImport({
+      seriesId: series.id,
+      raw: JSON.stringify({ schemaVersion: 1, seriesSlug: "other-series", bible: { premise: "No" } }),
+      confirmation: creative.CREATIVE_IMPORT_CONFIRMATION,
+      staffId: "owner",
+    }));
+    await assert.rejects(() => creative.applyCreativeImport({
+      seriesId: series.id,
+      raw: JSON.stringify({
+        schemaVersion: 1,
+        seriesSlug: series.slug,
+        episodes: [{ seasonNumber: 1, episodeNumber: 9, script: { scenes: [] } }],
+      }),
+      confirmation: creative.CREATIVE_IMPORT_CONFIRMATION,
+      staffId: "owner",
+    }));
+  });
+
+  it("prepares the pilot working draft without dialogue and without approval", async () => {
+    const { prisma } = await import("@/lib/db");
+    const creative = await import("./creative");
+    const { seedIvorySeries } = await import("./seed-ivory");
+    await seedIvorySeries();
+    const series = await prisma.animSeries.findUniqueOrThrow({
+      where: { slug: "ivory" },
+      include: { seasons: { include: { episodes: true } }, characters: true },
+    });
+    const episode = series.seasons[0]?.episodes.find((row) => row.number === 1);
+    assert.ok(episode);
+    const existing = await prisma.animCreativeRevision.findFirst({
+      where: { scope: "episode_script", targetId: episode.id },
+    });
+    const draft = existing ?? await creative.preparePilotWorkingDraft({ episodeId: episode.id, staffId: "staff-a" });
+    assert.equal(draft.status, "draft");
+    assert.equal(draft.canonState, "draft");
+    const script = creative.parseScript(JSON.parse(draft.payload));
+    assert.equal(script.scenes.length, 6);
+    assert.ok(script.scenes.every((scene) => scene.shots.every((shot) => shot.dialogueVi === "")));
+    assert.equal(series.characters.find((row) => row.key === "cookie")?.nameEn, "Cookie");
+    await assert.rejects(() => creative.createTimelineDraftFromApprovedScript({ episodeId: episode.id, staffId: "staff-a" }));
   });
 });

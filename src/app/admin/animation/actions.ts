@@ -151,10 +151,10 @@ export async function reconcileIvoryCharacterAction(formData: FormData) {
     });
     await writeStaffAudit({
       staff,
-      action: "animation.ivory.reconcile_oliver",
+      action: "animation.ivory.reconcile_cookie",
       entityType: "animation_character",
       entityId: character.id,
-      summary: "Owner confirmed Cookie to Oliver rename",
+      summary: "Owner confirmed Oliver to Cookie rename",
     });
   } catch (error) {
     fail(`/admin/animation/series/${seriesId}`, error);

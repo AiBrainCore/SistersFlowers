@@ -58,10 +58,10 @@ Staff can create a draft outline for IVORY episode 1 with these beats: shop clos
 Character continuity used by the pilot:
 
 - Ivory: female elegant cactus
-- Mochi: hungry cream and brown cat with an orange bow
-- Rosie: rose diva
-- Romeo: red heart balloon
-- Oliver: olive tree with glasses and a vest
+- Mochi: female cat with an orange bow
+- Rosie: female rose
+- Romeo: male red heart balloon
+- Cookie: male olive tree with glasses and a vest
 - The shop is alive only after people leave
 
 ## Providers and licensing

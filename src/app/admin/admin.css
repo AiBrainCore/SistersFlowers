@@ -24,6 +24,13 @@
   align-items: center;
 }
 
+.admin-animation-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 4px;
+}
+
 .admin-animation-list {
   margin: 0;
   padding-left: 18px;
@@ -32,6 +39,12 @@
 .admin-animation-error {
   color: #8a2b12;
   font-weight: 600;
+}
+
+.admin-animation-frame {
+  max-width: 180px;
+  height: auto;
+  border-radius: 12px;
 }
 
 .admin-animation-speak {

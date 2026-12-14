@@ -1112,6 +1112,8 @@ model AnimSeries {
   seasons    AnimSeason[]
   characters AnimCharacter[]
   assets     AnimAsset[]
+  creativeRevisions AnimCreativeRevision[]
+  creativeImports   AnimCreativeImport[]
 
   @@index([status])
 }
@@ -1441,6 +1443,50 @@ model AnimComposeLock {
   holder     String
   fence      Int      @default(0)
   leaseUntil DateTime
+}
+
+/// Versioned private creative document. Payload stays in the database, not Git.
+model AnimCreativeRevision {
+  id                String     @id @default(cuid())
+  seriesId          String
+  series            AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  /// bible | season_plan | future_ideas | episode_script | storyboard | continuity
+  scope             String
+  targetId          String
+  version           Int
+  /// draft | approved | superseded
+  status            String     @default("draft")
+  /// draft | canon. Canon is set only by owner approval.
+  canonState        String     @default("draft")
+  payload           String
+  summary           String     @default("")
+  /// edit | import | revert | working_draft
+  source            String     @default("edit")
+  importId          String?
+  createdByStaffId  String?
+  approvedByStaffId String?
+  approvedAt        DateTime?
+  createdAt         DateTime   @default(now())
+
+  @@unique([scope, targetId, version])
+  @@index([seriesId, scope, targetId])
+  @@index([importId])
+}
+
+/// Owner-confirmed creative package import. Stores the hash and report, not public files.
+model AnimCreativeImport {
+  id               String     @id @default(cuid())
+  seriesId         String
+  series           AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  packageHash      String
+  /// applied | rolled_back
+  status           String     @default("applied")
+  report           String     @default("{}")
+  createdByStaffId String?
+  createdAt        DateTime   @default(now())
+
+  @@unique([seriesId, packageHash])
+  @@index([seriesId, createdAt])
 }
 
 /// Durable mock-provider submissions so ambiguous timeouts can be reconciled.
