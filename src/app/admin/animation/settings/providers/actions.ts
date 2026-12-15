@@ -44,7 +44,7 @@ export async function saveFalKeyAction(formData: FormData) {
 export async function removeFalKeyAction() {
   const staff = await requireOwner();
   try {
-    await removeFalProviderKey();
+    await removeFalProviderKey(staff.id);
     await writeStaffAudit({
       staff,
       action: "animation.provider.key.remove",

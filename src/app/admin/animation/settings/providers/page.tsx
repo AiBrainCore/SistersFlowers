@@ -95,6 +95,8 @@ export default async function ProviderSecretsPage({
         <form action={checkFalKeyAction}>
           <button className="admin-btn secondary" type="submit">{copy.providerCheck}</button>
         </form>
+        <p>{copy.providerCheckNotAuthorization}</p>
+        <p>{snapshot.paidAuthorized ? copy.providerGenerationAuthorized : copy.providerGenerationNotAuthorized}</p>
         {checkLabel ? <p>{copy.providerCheckResult}: {checkLabel}</p> : null}
         <form action={readFalUsageAction}>
           <button className="admin-btn secondary" type="submit">{copy.providerReadUsage}</button>

@@ -1834,6 +1834,7 @@ model AnimProviderSecret {
   iv               String
   authTag          String
   salt             String
+  revoked          Boolean  @default(false)
   updatedByStaffId String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
