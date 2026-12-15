@@ -401,6 +401,38 @@ describe("animation studio completion", { skip: !testUrl }, () => {
       assert.equal(calls.some((url) => url.includes("/alibaba/wan-3.0/requests/req-9/status")), true);
       assert.equal(calls.some((url) => url.includes("/alibaba/wan-3.0/image-to-video/requests/")), false);
       assert.equal(calls.some((url) => url.includes("endpoint_id=alibaba%2Fwan-3.0%2Fimage-to-video")), true);
+      assert.equal(result.costSource, "billing");
+    } finally {
+      fal.setFalFetchForTests(null);
+      process.env.ANIMATION_PAID_MEDIA_TEST_TRANSPORT = previous;
+    }
+  });
+
+  it("falls back to the reserved estimate when fal billing-events refuses the API key", async () => {
+    const previous = process.env.ANIMATION_PAID_MEDIA_TEST_TRANSPORT;
+    process.env.ANIMATION_PAID_MEDIA_TEST_TRANSPORT = "yes";
+    const fal = await import("./providers/fal-result");
+    fal.setFalFetchForTests(async (url) => {
+      if (String(url).includes("/status")) {
+        return new Response(JSON.stringify({ status: "COMPLETED", request_id: "req-bill" }), { status: 200 });
+      }
+      if (String(url).includes("billing-events")) {
+        return new Response(JSON.stringify({ error: "forbidden" }), { status: 403 });
+      }
+      return new Response(JSON.stringify({
+        request_id: "req-bill",
+        video: { url: "https://v3.fal.media/files/clip.mp4" },
+      }), { status: 200 });
+    });
+    try {
+      const result = await fal.readFalMediaResult({
+        modelId: "wan-3.0-image-to-video",
+        requestId: "req-bill",
+        fallbackCostMicros: BigInt(50000),
+      });
+      assert.equal(result.resultUrl, "https://v3.fal.media/files/clip.mp4");
+      assert.equal(result.costMicros, BigInt(50000));
+      assert.equal(result.costSource, "estimate");
     } finally {
       fal.setFalFetchForTests(null);
       process.env.ANIMATION_PAID_MEDIA_TEST_TRANSPORT = previous;

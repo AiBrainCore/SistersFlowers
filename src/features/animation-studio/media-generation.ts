@@ -640,6 +640,8 @@ export async function finalizePaidMediaGeneration(input: {
           modelId: request.modelId,
           requestId: job.providerJobId,
           endpoint: request.providerEndpoint,
+          // API-scoped fal keys often cannot read billing-events; keep the video with the reservation.
+          fallbackCostMicros: request.estimatedCostMicros,
         });
     if (!verified || verified.requestId !== job.providerJobId || !verified.resultUrl.startsWith("https://")) {
       throw new AnimationStudioError("provider_result_unverified");
