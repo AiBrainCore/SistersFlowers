@@ -9,7 +9,7 @@ import { PRODUCTION_MANIFEST_VERSION } from "@/features/animation-studio/product
 import { seriesVisibleToCity } from "@/features/animation-studio/series-access";
 import { isAnimationStudioEnabled } from "@/features/animation-studio/settings";
 import { StudioCmsNav } from "../../../studio-cms-nav";
-import { importIvoryV8Action, importProductionPackageAction } from "../../../publish-actions";
+import { importIvoryV17Action, importIvoryV8Action, importProductionPackageAction } from "../../../publish-actions";
 
 export default async function ProductionImportPage({
   params,
@@ -55,6 +55,26 @@ export default async function ProductionImportPage({
 
       {owner && series.slug === "ivory" ? (
         <section className="admin-card admin-animation-stack">
+          <h2>{copy.importIvoryV17Title}</h2>
+          <p>{copy.importIvoryV17Hint}</p>
+          <p>{copy.productionImportNoPaid}</p>
+          <form action={importIvoryV17Action} className="admin-animation-stack">
+            <input type="hidden" name="seriesId" value={series.id} />
+            <label>
+              <input type="checkbox" name="dryRun" value="1" /> {copy.dryRunImport}
+            </label>
+            <button className="admin-btn" type="submit">{copy.importIvoryV17}</button>
+          </form>
+          {query.episode && String(query.ok || "").includes("v17") ? (
+            <p>
+              <Link href={`/admin/animation/episodes/${query.episode}`}>{copy.openStep}</Link>
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      {owner && series.slug === "ivory" ? (
+        <section className="admin-card admin-animation-stack">
           <h2>{copy.importIvoryV8Title}</h2>
           <p>{copy.importIvoryV8Hint}</p>
           <p>{copy.productionImportNoPaid}</p>
@@ -63,7 +83,7 @@ export default async function ProductionImportPage({
             <label>
               <input type="checkbox" name="dryRun" value="1" /> {copy.dryRunImport}
             </label>
-            <button className="admin-btn" type="submit">{copy.importIvoryV8}</button>
+            <button className="admin-btn secondary" type="submit">{copy.importIvoryV8}</button>
           </form>
           {query.episode && String(query.ok || "").includes("v8") ? (
             <p>
