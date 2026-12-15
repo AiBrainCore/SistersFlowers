@@ -407,3 +407,128 @@ export async function recordAmbiguousEvidence(input: {
     },
   });
 }
+
+/**
+ * Owner one-click: pick/register an Ivory hero reference, approve it, and approve
+ * the private asset for media. Does not enable paid generation and does not call fal.
+ */
+export async function prepareIvoryHeroForFirstShot(input: {
+  seriesId: string;
+  staffId: string;
+  staff?: StaffAccess;
+}) {
+  await requireAnimationStudioEnabled();
+  await requireSeriesAccess(input.seriesId, input.staff);
+  const series = await prisma.animSeries.findUnique({ where: { id: input.seriesId } });
+  if (!series || series.slug !== "ivory") throw new AnimationStudioError("not_found");
+
+  const already = await approvedIvoryReference(input.seriesId);
+  if (already.ready && already.reference && already.asset) {
+    return {
+      alreadyReady: true as const,
+      referenceId: already.reference.id,
+      assetId: already.asset.id,
+    };
+  }
+
+  const { registerCharacterReference, decideCharacterReference } = await import("./continuity-library");
+  const { approveAssetForMedia } = await import("./media-generation");
+
+  let reference = await prisma.animCharacterReference.findFirst({
+    where: {
+      seriesId: input.seriesId,
+      characterKey: "ivory",
+      view: { not: "board" },
+      status: { in: ["candidate", "approved"] },
+    },
+    orderBy: [{ createdAt: "desc" }],
+  });
+
+  if (reference?.status === "approved") {
+    // Prefer an approved non-board ivory ref if one exists.
+  } else {
+    const preferredCandidate = await prisma.animCharacterReference.findFirst({
+      where: {
+        seriesId: input.seriesId,
+        characterKey: "ivory",
+        view: { in: ["hero", "angle", "expression", "costume"] },
+        status: "candidate",
+      },
+      orderBy: [{ view: "asc" }, { createdAt: "desc" }],
+    });
+    if (preferredCandidate) reference = preferredCandidate;
+  }
+
+  if (!reference?.assetId) {
+    const ivoryCharacter = await prisma.animCharacter.findFirst({
+      where: { seriesId: input.seriesId, key: "ivory" },
+    });
+    const assets = await prisma.animAsset.findMany({
+      where: {
+        seriesId: input.seriesId,
+        visibility: "private",
+        mimeType: { startsWith: "image/" },
+        NOT: { source: "mock" },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 60,
+    });
+    const preferredAsset =
+      assets.find((asset) => ivoryCharacter && asset.characterId === ivoryCharacter.id)
+      || assets.find((asset) => asset.kind === "reference")
+      || assets[0];
+    if (!preferredAsset) throw new AnimationStudioError("ivory_hero_image_missing");
+
+    // Skip assets already locked as multi-character boards without a character key.
+    const boardOnly = await prisma.animCharacterReference.findFirst({
+      where: {
+        seriesId: input.seriesId,
+        assetId: preferredAsset.id,
+        view: "board",
+        characterKey: "",
+      },
+    });
+    const assetId = boardOnly && assets.length > 1
+      ? (assets.find((asset) => asset.id !== preferredAsset.id)?.id || preferredAsset.id)
+      : preferredAsset.id;
+
+    reference = await registerCharacterReference({
+      seriesId: input.seriesId,
+      assetId,
+      characterKey: "ivory",
+      view: "hero",
+      origin: "candidate",
+      notes: "Owner one-click prepare for first Wan shot",
+      staffId: input.staffId,
+      staff: input.staff,
+    });
+  }
+
+  if (reference.status === "candidate") {
+    reference = await decideCharacterReference({
+      referenceId: reference.id,
+      staffId: input.staffId,
+      approve: true,
+      seriesId: input.seriesId,
+      staff: input.staff,
+    });
+  }
+
+  if (!reference.assetId) throw new AnimationStudioError("ivory_hero_image_missing");
+  await approveAssetForMedia({
+    seriesId: input.seriesId,
+    assetId: reference.assetId,
+    staffId: input.staffId,
+    staff: input.staff,
+  });
+
+  const ready = await approvedIvoryReference(input.seriesId);
+  if (!ready.ready || !ready.reference || !ready.asset) {
+    throw new AnimationStudioError(ready.reason || "ivory_reference_unapproved");
+  }
+  return {
+    alreadyReady: false as const,
+    referenceId: ready.reference.id,
+    assetId: ready.asset.id,
+  };
+}

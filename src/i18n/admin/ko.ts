@@ -1322,6 +1322,12 @@ export const ko = {
     pilotReasonMedia: "캐릭터 이미지로는 승인되었지만 미디어 사용은 아직 승인되지 않았습니다.",
     pilotReasonSimulation: "모의 이미지는 미디어에 사용할 수 없습니다.",
     pilotReasonShared: "공유 캐릭터 시트는 한 캐릭터의 미디어 참조가 될 수 없습니다.",
+    pilotReasonHeroImageMissing:
+      "서버에 아직 비공개 Ivory 이미지가 없습니다. Image import에서 승인된 Ivory hero(또는 sheet 03 crop)를 가져온 뒤 Prepare Ivory for first shot를 다시 누르세요.",
+    prepareIvoryHero: "첫 샷을 위해 Ivory 준비",
+    prepareIvoryHeroHint:
+      "서버에 있는 가장 적합한 비공개 Ivory 이미지를 사용해 hero 참조로 승인하고 미디어에 엽니다. 비용이 들지 않으며 fal을 호출하지 않습니다.",
+    pilotHeroPrepared: "Ivory hero가 미디어용으로 승인되었습니다. 다음: Wan 480p 허가 준비 → paid media 켜기 → 샷 실행.",
     pilotStatusDraft: "초안",
     pilotStatusApproved: "승인됨",
     pilotStatusRevoked: "철회됨",

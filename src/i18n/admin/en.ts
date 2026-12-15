@@ -1372,6 +1372,12 @@ export const en = {
     pilotReasonMedia: "The reference is approved as a character image, but not yet approved for media.",
     pilotReasonSimulation: "A mock image cannot be used for media.",
     pilotReasonShared: "A shared character sheet cannot be the single-character media reference.",
+    pilotReasonHeroImageMissing:
+      "No private Ivory image is on the server yet. Import the approved Ivory hero (or sheet 03 crop) under Image import, then press Prepare Ivory for first shot again.",
+    prepareIvoryHero: "Prepare Ivory for first shot",
+    prepareIvoryHeroHint:
+      "Uses the best private Ivory image already on the server, approves it as the hero reference, and unlocks it for media. Does not spend money and does not call fal.",
+    pilotHeroPrepared: "Ivory hero is approved for media. Next: prepare the Wan 480p permit, enable paid media, then run the shot.",
     pilotStatusDraft: "Draft",
     pilotStatusApproved: "Approved",
     pilotStatusRevoked: "Revoked",

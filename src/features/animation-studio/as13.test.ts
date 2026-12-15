@@ -9,6 +9,17 @@ import { EPISODE_STAGES, humanStatusFromEpisodeRow } from "./episode-progress";
 import { IVORY_CREATIVE_PACKAGE } from "./ivory-creative-package";
 
 describe("AS-13 studio UX helpers", () => {
+  it("keeps Ivory first-shot helper copy in all five admin locales", () => {
+    for (const dict of [en, vi, ru, ko, zh]) {
+      const animation = dict.animation as Record<string, string>;
+      assert.equal(typeof animation.prepareIvoryHero, "string");
+      assert.equal(typeof animation.prepareIvoryHeroHint, "string");
+      assert.equal(typeof animation.pilotHeroPrepared, "string");
+      assert.equal(typeof animation.pilotReasonHeroImageMissing, "string");
+      assert.ok(animation.prepareIvoryHero.length > 0);
+    }
+  });
+
   it("defines seven guided production stages", () => {
     assert.equal(EPISODE_STAGES.length, 7);
     assert.deepEqual(

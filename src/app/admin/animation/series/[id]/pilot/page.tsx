@@ -15,6 +15,7 @@ import {
   approvePilotPermitAction,
   finalizeFirstIvoryShotAction,
   prepareFirstIvoryShotAction,
+  prepareIvoryHeroForFirstShotAction,
   prepareIvoryPilotAction,
   runFirstIvoryShotAction,
 } from "../../../pilot-actions";
@@ -31,7 +32,7 @@ export default async function IvoryPilotPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; shot?: string; status?: string }>;
+  searchParams: Promise<{ error?: string; shot?: string; status?: string; hero?: string }>;
 }) {
   const staff = await requireStaff();
   if (!canUseAnimationStudio(staff.role) || !isCityScope(staff.cityScope)) redirect("/admin?denied=1");
@@ -74,9 +75,12 @@ export default async function IvoryPilotPage({
                 : query.error === "pilot_permit_required" ? copy.pilotPermitRequired
                   : query.error === "provider_result_unverified" ? copy.providerResultPending
                     : query.error === "episode_missing" ? copy.episodeMissing
-                      : `${copy.errorGeneric}: ${query.error}`}
+                      : query.error === "ivory_hero_image_missing" ? copy.pilotReasonHeroImageMissing
+                        : query.error === "shared_board_not_media" ? copy.pilotReasonShared
+                          : `${copy.errorGeneric}: ${query.error}`}
         </p>
       ) : null}
+      {query.hero === "ready" ? <p className="admin-animation-ok">{copy.pilotHeroPrepared}</p> : null}
       {shotRequest ? (
         <div className="admin-animation-status admin-animation-status--ok" role="status">
           <p className="admin-animation-ok">{copy.firstShotStatus}: {shotRequest.status}</p>
@@ -110,6 +114,18 @@ export default async function IvoryPilotPage({
             <img className="admin-animation-frame" src={`/api/admin/animation/assets/${preview.referenceAssetId}`} alt={copy.referenceAsset} />
             <p>{copy.referenceAsset}: {preview.referenceAssetId}</p>
           </>
+        ) : null}
+        {owner && !preview.referenceReady ? (
+          <form action={prepareIvoryHeroForFirstShotAction} className="admin-animation-stack">
+            <input type="hidden" name="seriesId" value={series.id} />
+            <p>{copy.prepareIvoryHeroHint}</p>
+            <button className="admin-btn" type="submit">{copy.prepareIvoryHero}</button>
+            <p className="studio-secondary-link">
+              <Link href={`/admin/animation/series/${series.id}/images`}>{copy.imageImport}</Link>
+              {" · "}
+              <Link href={`/admin/animation/series/${series.id}/canon`}>{copy.characterDesigns}</Link>
+            </p>
+          </form>
         ) : null}
         <p>{paidAuthorized ? copy.providerGenerationAuthorized : copy.providerGenerationNotAuthorized}</p>
         <p>{paidOn ? copy.paidYes : copy.paidOff}</p>

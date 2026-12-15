@@ -1368,6 +1368,12 @@ export const vi = {
     pilotReasonMedia: "Ảnh đã được duyệt làm ảnh nhân vật, nhưng chưa được duyệt để dùng cho media.",
     pilotReasonSimulation: "Ảnh mô phỏng không dùng được cho media.",
     pilotReasonShared: "Bảng nhân vật dùng chung không thể là ảnh media của một nhân vật.",
+    pilotReasonHeroImageMissing:
+      "Máy chủ chưa có ảnh Ivory riêng. Hãy nhập ảnh hero Ivory đã duyệt (hoặc crop sheet 03) trong Image import, rồi bấm Prepare Ivory for first shot lại.",
+    prepareIvoryHero: "Chuẩn bị Ivory cho shot đầu",
+    prepareIvoryHeroHint:
+      "Dùng ảnh Ivory riêng tốt nhất đã có trên máy chủ, duyệt làm hero reference và mở cho media. Không tốn tiền và không gọi fal.",
+    pilotHeroPrepared: "Ivory hero đã được duyệt cho media. Tiếp theo: chuẩn bị permit Wan 480p, bật paid media, rồi chạy shot.",
     pilotStatusDraft: "Bản nháp",
     pilotStatusApproved: "Đã duyệt",
     pilotStatusRevoked: "Đã thu hồi",
