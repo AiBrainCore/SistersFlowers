@@ -32,9 +32,10 @@ describe("fal result adapter", () => {
 
   it("converts a billing event into integer micro-units", () => {
     assert.equal(
-      costMicrosFromBillingEvent({ request_id: "req-1", cost_estimate_nano_usd: 250_000_000 }, "req-1"),
+      costMicrosFromBillingEvent({ request_id: "req-1", cost_total: 0.25, cost_estimate_nano_usd: 250_000_000 }, "req-1"),
       BigInt(250000),
     );
+    assert.throws(() => costMicrosFromBillingEvent({ request_id: "req-1", cost_estimate_nano_usd: 250_000_000 }, "req-1"));
     assert.throws(() => costMicrosFromBillingEvent({ request_id: "other", cost_total: 0.25 }, "req-1"));
   });
 
@@ -71,7 +72,8 @@ describe("fal result adapter", () => {
     assert.equal(draft.notes.includes("Not approved"), true);
     const plan = firstShotGenerationPlan();
     assert.equal(plan.paid, false);
-    assert.equal(plan.estimates[0]?.estimatedCostMicros, 250000);
-    assert.equal(plan.estimates[1]?.estimatedCostMicros, 500000);
+    assert.equal(plan.modelId, "wan-2.2-turbo-image-to-video");
+    assert.equal(plan.estimates[0]?.estimatedCostMicros, 50000);
+    assert.equal(plan.estimates[1]?.estimatedCostMicros, 100000);
   });
 });

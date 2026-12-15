@@ -41,6 +41,13 @@
   font-weight: 600;
 }
 
+.admin-animation-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
 .admin-animation-compare {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -71,6 +78,18 @@
   background: #fff4eb;
   color: #1f2a24;
   text-decoration: none;
+}
+
+.admin-animation-compare {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .admin-animation-compare {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .admin-animation-cards {

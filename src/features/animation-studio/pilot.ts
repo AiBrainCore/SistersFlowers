@@ -1,0 +1,274 @@
+import { prisma } from "@/lib/db";
+import { AnimationStudioError } from "./errors";
+import { mediaCapability } from "./media-capabilities";
+import { requireSeriesAccess, type StaffAccess } from "./series-access";
+import { requireAnimationStudioEnabled } from "./settings";
+
+export const PILOT_CAP_MICROS = BigInt(1_000_000);
+
+export const IVORY_PILOT_PROMPT = [
+  "Vertical 9:16 cinematic 3D animation, 5 seconds.",
+  "Use only the approved Ivory reference: green cactus, straw hat with a pink flower, pink scarf, brown florist apron, pale earring, terracotta pot.",
+  "Keep the approved proportions, colors, clothing, and accessories. Do not change the design.",
+  "The flower shop doors lock. The Sisters Flowers sign glows. Ivory comes to life and looks toward the door.",
+  "No other character replaces Ivory. No text overlay.",
+].join(" ");
+
+export const IVORY_PILOT_TRIALS = [
+  { modelId: "wan-2.2-turbo-image-to-video", resolution: "480p" },
+  { modelId: "wan-2.2-turbo-image-to-video", resolution: "720p" },
+  { modelId: "h3-max-turbo-image-to-video", resolution: "480p" },
+  { modelId: "h3-max-image-to-video", resolution: "480p" },
+] as const;
+
+export type ComparisonItem = {
+  modelId: string;
+  resolution: string;
+  estimatedCostMicros: number;
+  resultAssetId: string;
+  generationMs: number | null;
+  scores: {
+    consistency: number | null;
+    expression: number | null;
+    motion: number | null;
+    artifacts: number | null;
+    socialFit: number | null;
+  };
+};
+
+export function ivoryPilotEstimates() {
+  return IVORY_PILOT_TRIALS.map((trial) => {
+    const capability = mediaCapability(trial.modelId);
+    const estimatedCostMicros = Number(capability?.estimateMicros({ durationSec: 5, resolution: trial.resolution }) || 0);
+    return {
+      ...trial,
+      provider: capability?.provider || "fal",
+      billingUnit: capability?.billingUnit || "clip",
+      durationSec: 5,
+      aspectRatio: "9:16",
+      estimatedCostMicros,
+      pricingCheckedAt: capability?.pricingCheckedAt || "",
+    };
+  });
+}
+
+async function approvedIvoryReference(seriesId: string) {
+  const reference = await prisma.animCharacterReference.findFirst({
+    where: { seriesId, characterKey: "ivory", status: "approved", view: { not: "board" } },
+    orderBy: { createdAt: "desc" },
+  });
+  if (!reference?.assetId) return { ready: false as const, reason: "ivory_reference_unapproved", reference: null, asset: null };
+  const asset = await prisma.animAsset.findUnique({ where: { id: reference.assetId } });
+  if (!asset || asset.seriesId !== seriesId || asset.visibility !== "private") {
+    return { ready: false as const, reason: "reference_not_private", reference, asset: null };
+  }
+  if (!asset.approved) {
+    return { ready: false as const, reason: "reference_not_approved_for_media", reference, asset };
+  }
+  if (asset.source === "mock") {
+    return { ready: false as const, reason: "simulation_not_media", reference, asset };
+  }
+  const shared = await prisma.animCharacterReference.findMany({ where: { assetId: asset.id, seriesId } });
+  const keys = new Set(shared.map((row) => row.characterKey).filter(Boolean));
+  if (shared.some((row) => row.view === "board" && !row.characterKey) || keys.size > 1) {
+    return { ready: false as const, reason: "shared_board_not_media", reference, asset };
+  }
+  return { ready: true as const, reason: "", reference, asset };
+}
+
+export async function previewIvoryPilot(seriesId: string, staff?: StaffAccess) {
+  await requireAnimationStudioEnabled();
+  await requireSeriesAccess(seriesId, staff);
+  const reference = await approvedIvoryReference(seriesId);
+  const trials = ivoryPilotEstimates();
+  const estimatedCostMicros = trials.reduce((sum, trial) => sum + trial.estimatedCostMicros, 0);
+  const permit = await prisma.animPilotPermit.findFirst({
+    where: { seriesId, kind: "comparison" },
+    orderBy: { createdAt: "desc" },
+  });
+  const comparison = await prisma.animModelComparison.findFirst({
+    where: { seriesId },
+    orderBy: { createdAt: "desc" },
+  });
+  return {
+    prompt: IVORY_PILOT_PROMPT,
+    durationSec: 5,
+    aspectRatio: "9:16",
+    trials,
+    estimatedCostMicros,
+    suggestedCapMicros: Number(PILOT_CAP_MICROS),
+    capActive: false,
+    paid: false as const,
+    referenceReady: reference.ready,
+    referenceReason: reference.reason,
+    referenceAssetId: reference.asset?.id || "",
+    referenceSha256: reference.asset?.sha256 || "",
+    referencePrivate: reference.asset?.visibility === "private",
+    permit,
+    comparison,
+  };
+}
+
+export async function prepareIvoryPilot(input: {
+  seriesId: string;
+  staffId: string;
+  staff?: StaffAccess;
+}) {
+  const preview = await previewIvoryPilot(input.seriesId, input.staff);
+  const existing = await prisma.animPilotPermit.findFirst({
+    where: { seriesId: input.seriesId, kind: "comparison", status: "draft" },
+    orderBy: { createdAt: "desc" },
+  });
+  const permit = existing || await prisma.animPilotPermit.create({
+    data: {
+      seriesId: input.seriesId,
+      kind: "comparison",
+      modelIds: JSON.stringify(preview.trials.map((trial) => `${trial.modelId}:${trial.resolution}`)),
+      referenceAssetId: preview.referenceAssetId,
+      referenceSha256: preview.referenceSha256,
+      maxCostMicros: PILOT_CAP_MICROS,
+      maxShots: preview.trials.length,
+      estimatedCostMicros: BigInt(preview.estimatedCostMicros),
+      status: "draft",
+      createdByStaffId: input.staffId,
+    },
+  });
+  const items: ComparisonItem[] = preview.trials.map((trial) => ({
+    modelId: trial.modelId,
+    resolution: trial.resolution,
+    estimatedCostMicros: trial.estimatedCostMicros,
+    resultAssetId: "",
+    generationMs: null,
+    scores: { consistency: null, expression: null, motion: null, artifacts: null, socialFit: null },
+  }));
+  const comparison = preview.comparison?.status === "draft"
+    ? await prisma.animModelComparison.update({
+        where: { id: preview.comparison.id },
+        data: {
+          prompt: preview.prompt,
+          referenceAssetId: preview.referenceAssetId,
+          referenceSha256: preview.referenceSha256,
+          itemsJson: JSON.stringify(items),
+        },
+      })
+    : await prisma.animModelComparison.create({
+        data: {
+          seriesId: input.seriesId,
+          prompt: preview.prompt,
+          referenceAssetId: preview.referenceAssetId,
+          referenceSha256: preview.referenceSha256,
+          status: "draft",
+          itemsJson: JSON.stringify(items),
+          createdByStaffId: input.staffId,
+        },
+      });
+  return { permit, comparison, preview: await previewIvoryPilot(input.seriesId, input.staff) };
+}
+
+/** Owner approval records the limit. It does not enable paid generation or submit a request. */
+export async function approvePilotPermit(input: {
+  permitId: string;
+  seriesId: string;
+  staffId: string;
+  staff?: StaffAccess;
+}) {
+  await requireAnimationStudioEnabled();
+  await requireSeriesAccess(input.seriesId, input.staff);
+  const permit = await prisma.animPilotPermit.findUnique({ where: { id: input.permitId } });
+  if (!permit || permit.seriesId !== input.seriesId) throw new AnimationStudioError("not_found");
+  if (permit.status !== "draft") throw new AnimationStudioError("invalid_transition");
+  const settings = await requireAnimationStudioEnabled();
+  if (settings.paidGenerationEnabled || settings.paidMediaEnabled) {
+    throw new AnimationStudioError("paid_provider_disabled");
+  }
+  return prisma.animPilotPermit.update({
+    where: { id: permit.id },
+    data: { status: "approved", approvedByStaffId: input.staffId, approvedAt: new Date() },
+  });
+}
+
+export async function requireApprovedPilotPermit(input: {
+  seriesId: string;
+  modelId: string;
+  resolution: string;
+  referenceAssetId: string;
+  referenceSha256: string;
+  estimatedCostMicros: bigint;
+}) {
+  const permits = await prisma.animPilotPermit.findMany({
+    where: { seriesId: input.seriesId, status: "approved", consumedAt: null },
+    orderBy: { createdAt: "desc" },
+  });
+  const match = permits.find((permit) => {
+    if (permit.referenceAssetId !== input.referenceAssetId || permit.referenceSha256 !== input.referenceSha256) return false;
+    if (input.estimatedCostMicros > permit.maxCostMicros) return false;
+    const models = JSON.parse(permit.modelIds) as string[];
+    if (permit.kind === "single") return models.length === 1 && models[0] === `${input.modelId}:${input.resolution}`;
+    return models.includes(`${input.modelId}:${input.resolution}`);
+  });
+  if (!match) throw new AnimationStudioError("pilot_permit_required");
+  return match;
+}
+
+export async function consumePilotPermit(permitId: string) {
+  const updated = await prisma.animPilotPermit.updateMany({
+    where: { id: permitId, status: "approved", consumedAt: null, kind: "single" },
+    data: { status: "consumed", consumedAt: new Date() },
+  });
+  return updated.count;
+}
+
+export async function rateComparisonItem(input: {
+  comparisonId: string;
+  seriesId: string;
+  modelId: string;
+  resolution: string;
+  scores: ComparisonItem["scores"];
+  staff?: StaffAccess;
+}) {
+  await requireAnimationStudioEnabled();
+  await requireSeriesAccess(input.seriesId, input.staff);
+  const comparison = await prisma.animModelComparison.findUnique({ where: { id: input.comparisonId } });
+  if (!comparison || comparison.seriesId !== input.seriesId) throw new AnimationStudioError("not_found");
+  const items = JSON.parse(comparison.itemsJson || "[]") as ComparisonItem[];
+  const item = items.find((row) => row.modelId === input.modelId && row.resolution === input.resolution);
+  if (!item) throw new AnimationStudioError("not_found");
+  if (!item.resultAssetId) throw new AnimationStudioError("comparison_result_missing");
+  for (const value of Object.values(input.scores)) {
+    if (value !== null && (!Number.isInteger(value) || value < 1 || value > 5)) {
+      throw new AnimationStudioError("invalid_score");
+    }
+  }
+  item.scores = input.scores;
+  return prisma.animModelComparison.update({
+    where: { id: comparison.id },
+    data: { itemsJson: JSON.stringify(items) },
+  });
+}
+
+export async function recordAmbiguousEvidence(input: {
+  requestId: string;
+  outcome: "found" | "absent";
+  providerRequestId?: string;
+  staffId: string;
+}) {
+  const { reconcilePaidMediaGeneration } = await import("./media-generation");
+  if (input.outcome === "found" && !input.providerRequestId?.trim()) {
+    throw new AnimationStudioError("provider_result_unverified");
+  }
+  return reconcilePaidMediaGeneration(input.requestId, {
+    transport: {
+      submit: async () => {
+        throw new AnimationStudioError("paid_provider_disabled");
+      },
+      download: async () => {
+        throw new AnimationStudioError("paid_provider_disabled");
+      },
+      lookup: async () => (
+        input.outcome === "found"
+          ? { outcome: "found" as const, requestId: input.providerRequestId!.trim() }
+          : { outcome: "absent" as const }
+      ),
+    },
+  });
+}

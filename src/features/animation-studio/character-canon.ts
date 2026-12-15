@@ -347,7 +347,7 @@ export async function listCharacterApproval(seriesId: string, staff?: StaffAcces
 }
 
 export function firstShotGenerationPlan() {
-  const capability = mediaCapability("wan-3.0-image-to-video");
+  const capability = mediaCapability("wan-2.2-turbo-image-to-video");
   const durationSec = 5;
   const prompt = [
     "Vertical 9:16 cinematic 3D animation, 5 seconds.",
@@ -357,7 +357,7 @@ export function firstShotGenerationPlan() {
     "No other character replaces Ivory. No text overlay.",
   ].join(" ");
   return {
-    modelId: "wan-3.0-image-to-video",
+    modelId: "wan-2.2-turbo-image-to-video",
     durationSec,
     aspectRatio: "9:16",
     prompt,

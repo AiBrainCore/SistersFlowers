@@ -1131,6 +1131,8 @@ model AnimSeries {
   privateImageItems   AnimPrivateImageItem[]
   visualCanons        AnimVisualCanon[]
   animationClips      AnimAnimationClip[]
+  pilotPermits        AnimPilotPermit[]
+  modelComparisons    AnimModelComparison[]
 
   @@index([status])
 }
@@ -1516,6 +1518,8 @@ model AnimProviderAssetGrant {
   sha256     String
   expiresAt  DateTime
   revokedAt  DateTime?
+  fetchCount Int       @default(0)
+  consumedAt DateTime?
   createdAt  DateTime  @default(now())
 
   @@index([requestId, expiresAt])
@@ -1779,6 +1783,47 @@ model AnimAnimationClip {
 
   @@index([seriesId, characterKey])
   @@index([seriesId, emotion, action])
+}
+
+/// One-time owner authorization for a limited paid pilot. Draft permits do not allow generation.
+model AnimPilotPermit {
+  id                   String     @id @default(cuid())
+  seriesId             String
+  series               AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  /// single | comparison
+  kind                 String
+  modelIds             String
+  referenceAssetId     String     @default("")
+  referenceSha256      String     @default("")
+  maxCostMicros        BigInt
+  maxShots             Int
+  estimatedCostMicros  BigInt
+  /// draft | approved | revoked | consumed
+  status               String     @default("draft")
+  approvedByStaffId    String?
+  approvedAt           DateTime?
+  consumedAt           DateTime?
+  createdByStaffId     String?
+  createdAt            DateTime   @default(now())
+
+  @@index([seriesId, status])
+}
+
+/// Planned same-frame comparison across models. Results stay empty until a later authorized generation.
+model AnimModelComparison {
+  id                String     @id @default(cuid())
+  seriesId          String
+  series            AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  prompt            String
+  referenceAssetId  String     @default("")
+  referenceSha256   String     @default("")
+  status            String     @default("draft")
+  itemsJson         String     @default("[]")
+  createdByStaffId  String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@index([seriesId, createdAt])
 }
 
 model AnimMockSubmission {

@@ -44,7 +44,7 @@ export default async function MediaGenerationPage({
         <ul className="admin-animation-list">
           {MEDIA_CAPABILITIES.map((model) => (
             <li key={model.id}>
-              {model.id} · {model.referenceMode} · {model.pricingNote}
+              {model.id} · {model.provider} · {model.referenceMode} · {model.billingUnit} · {model.pricingVerified ? copy.priceVerified : copy.priceUnverified} · {model.pricingCheckedAt} · {model.pricingNote}
             </li>
           ))}
         </ul>

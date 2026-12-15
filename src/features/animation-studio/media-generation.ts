@@ -156,6 +156,7 @@ export async function createMediaGeneration(input: {
   if (estimated > settings.shotLimitMicros) throw new BudgetExceededError("shot");
 
   const paid = Boolean(input.paid) && capability.family !== "mock";
+  if (paid && !capability.pricingVerified) throw new AnimationStudioError("pricing_unverified");
   if (paid) {
     const blocked = await prisma.$queryRaw<Array<{ id: string }>>`
       SELECT "id" FROM "AnimBudgetReservation"
@@ -447,6 +448,17 @@ export async function activatePaidMediaGeneration(
   if (!testTransport && !(await paidMediaCallsAllowed())) {
     throw new AnimationStudioError("paid_provider_disabled");
   }
+  if (!testTransport) {
+    const { requireApprovedPilotPermit } = await import("./pilot");
+    await requireApprovedPilotPermit({
+      seriesId: request.seriesId,
+      modelId: request.modelId,
+      resolution: request.resolution,
+      referenceAssetId: request.referenceAssetId,
+      referenceSha256: request.referenceSha256,
+      estimatedCostMicros: request.estimatedCostMicros,
+    });
+  }
   if (job.providerJobId) return request;
 
   const preparedUrl = await issueProviderAssetUrl({
@@ -616,8 +628,32 @@ export async function finalizePaidMediaGeneration(input: {
     if (typeof verified.costMicros !== "bigint" || verified.costMicros < BigInt(0)) {
       throw new AnimationStudioError("provider_cost_unverified");
     }
-    if (verified.costMicros > request.estimatedCostMicros * BigInt(4)) {
-      throw new AnimationStudioError("provider_cost_unverified");
+    const unusual = verified.costMicros > request.estimatedCostMicros * BigInt(4);
+    if (unusual) {
+      await captureBudgetAllowingOverrun(job.id, verified.costMicros);
+      await prisma.animMediaRequest.update({
+        where: { id: request.id },
+        data: {
+          actualCostMicros: verified.costMicros,
+          billedCostMicros: verified.costMicros,
+          errorCode: "cost_overrun",
+        },
+      });
+      const existingReview = await prisma.animApproval.findFirst({
+        where: { kind: "cost_overrun", targetId: request.id, status: "pending" },
+      });
+      if (!existingReview) {
+        await prisma.animApproval.create({
+          data: {
+            kind: "cost_overrun",
+            targetType: "media_request",
+            targetId: request.id,
+            status: "pending",
+            requestedByStaffId: request.createdByStaffId,
+            note: "Provider charge exceeded four times the estimate. The billed amount is recorded for manual review.",
+          },
+        });
+      }
     }
     const currentJob = await prisma.animJob.findUniqueOrThrow({ where: { id: job.id } });
     if (currentJob.status === "submitted") await transitionJob(job.id, "running", "paid_media_running");
@@ -641,7 +677,7 @@ export async function finalizePaidMediaGeneration(input: {
     });
     const actual = verified.costMicros;
     const overrun = actual > request.estimatedCostMicros;
-    if (overrun) {
+    if (overrun && !unusual) {
       await prisma.animApproval.create({
         data: {
           kind: "cost_overrun",
@@ -653,8 +689,8 @@ export async function finalizePaidMediaGeneration(input: {
         },
       });
     }
-    if (overrun) await captureBudgetAllowingOverrun(job.id, actual);
-    else await captureBudget(job.id, actual);
+    if (overrun && !unusual) await captureBudgetAllowingOverrun(job.id, actual);
+    else if (!unusual) await captureBudget(job.id, actual);
     await transitionJob(job.id, "succeeded", overrun ? "paid_media_finalized_overrun" : "paid_media_finalized", {
       outputAssetId: asset.id,
       actualCostMicros: actual,
@@ -698,7 +734,11 @@ export async function reconcilePaidMediaGeneration(
   }
 
   const lookup = options.transport?.lookup;
-  const found = lookup ? await lookup(job.idempotencyKey) : { outcome: "unknown" as const };
+  // A live submit without a provider request id cannot be looked up by our idempotency key.
+  // Unknown charges stay held until the provider id is known or an owner records that the request is absent.
+  const found = lookup
+    ? await lookup(job.idempotencyKey)
+    : { outcome: "unknown" as const };
   if (found.outcome === "found" && found.requestId) {
     await prisma.animJob.update({
       where: { id: job.id },

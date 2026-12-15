@@ -7,6 +7,8 @@ import { readPrivateObject } from "./storage";
 export const PROVIDER_GRANT_TTL_MS = 45 * 60 * 1000;
 const GRANT_TTL_MS = PROVIDER_GRANT_TTL_MS;
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+/** Delivery stays time-limited. A grant may be fetched a few times while the provider ingests it, then it is revoked. */
+export const PROVIDER_GRANT_FETCH_LIMIT = 3;
 
 function grantSecret() {
   return process.env.ANIMATION_PROVIDER_ASSET_SECRET?.trim() || "";
@@ -89,7 +91,7 @@ export async function readProviderAssetDelivery(token: string) {
     throw new AnimationStudioError("not_found");
   }
   const grant = await prisma.animProviderAssetGrant.findUnique({ where: { tokenHash: hashToken(token) } });
-  if (!grant || grant.revokedAt || grant.expiresAt.getTime() <= Date.now()) {
+  if (!grant || grant.revokedAt || grant.expiresAt.getTime() <= Date.now() || grant.fetchCount >= PROVIDER_GRANT_FETCH_LIMIT) {
     throw new AnimationStudioError("not_found");
   }
   if (grant.assetId !== parsed.assetId || grant.requestId !== parsed.requestId || grant.sha256 !== parsed.sha256) {
@@ -105,6 +107,26 @@ export async function readProviderAssetDelivery(token: string) {
   const bytes = await readPrivateObject(asset.storageKey);
   const digest = createHash("sha256").update(bytes).digest("hex");
   if (digest !== grant.sha256) throw new AnimationStudioError("reference_changed");
+  const claimed = await prisma.animProviderAssetGrant.updateMany({
+    where: {
+      id: grant.id,
+      revokedAt: null,
+      fetchCount: { lt: PROVIDER_GRANT_FETCH_LIMIT },
+      expiresAt: { gt: new Date() },
+    },
+    data: {
+      fetchCount: { increment: 1 },
+      consumedAt: grant.consumedAt || new Date(),
+    },
+  });
+  if (claimed.count !== 1) throw new AnimationStudioError("not_found");
+  const fresh = await prisma.animProviderAssetGrant.findUnique({ where: { id: grant.id } });
+  if (fresh && fresh.fetchCount >= PROVIDER_GRANT_FETCH_LIMIT) {
+    await prisma.animProviderAssetGrant.updateMany({
+      where: { id: grant.id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
   return { bytes, mimeType: asset.mimeType };
 }
 
