@@ -1286,7 +1286,7 @@ export const ru = {
     runFirstShot: "Запустить первый кадр Wan 480p",
     runFirstShotHint: "Это отправит одну платную генерацию в fal. Публикация остаётся выключенной.",
     fetchFirstShotResult: "Получить результат первого кадра",
-    fetchFirstShotHint: "Отправлено в fal. Подождите ~30–60 с, затем нажмите «Получить результат».",
+    fetchFirstShotHint: "Отправлено в fal. Подождите ~30–60 с, затем нажмите «Получить результат». Игнорируйте ложный failed после успешного submit — обновите страницу и fetch.",
     firstShotStatus: "Статус первого кадра",
     paidAuthMissing: "Задайте ANIMATION_PAID_MEDIA_AUTHORIZED=yes на сервере и перезапустите приложение перед включением paid media.",
     paidMustStayOffForPermit: "Выключите платную генерацию перед утверждением permit.",

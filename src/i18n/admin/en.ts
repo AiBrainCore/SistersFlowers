@@ -1333,7 +1333,7 @@ export const en = {
     runFirstShot: "Run first Wan 480p shot",
     runFirstShotHint: "This submits one paid fal generation. Publishing stays off.",
     fetchFirstShotResult: "Fetch first shot result",
-    fetchFirstShotHint: "Submitted to fal. Wait ~30–60s, then press Fetch first shot result.",
+    fetchFirstShotHint: "Submitted to fal. Wait ~30–60s, then press Fetch first shot result. Ignore a false “failed” after a successful submit — refresh and fetch.",
     firstShotStatus: "First shot status",
     paidAuthMissing: "Set ANIMATION_PAID_MEDIA_AUTHORIZED=yes on the server, then restart, before enabling paid media.",
     paidMustStayOffForPermit: "Turn paid generation off before approving a pilot permit.",

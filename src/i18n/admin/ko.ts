@@ -1283,7 +1283,7 @@ export const ko = {
     runFirstShot: "첫 Wan 480p 샷 실행",
     runFirstShotHint: "유료 fal 생성을 한 번 제출합니다. Publishing은 꺼진 채로 둡니다.",
     fetchFirstShotResult: "첫 샷 결과 가져오기",
-    fetchFirstShotHint: "fal에 제출됨. ~30–60초 기다린 뒤 ‘첫 샷 결과 가져오기’를 누르세요.",
+    fetchFirstShotHint: "fal에 제출됨. ~30–60초 기다린 뒤 ‘첫 샷 결과 가져오기’를 누르세요. 성공 제출 후 보이는 가짜 failed는 무시하고 새로고침 후 fetch하세요.",
     firstShotStatus: "첫 샷 상태",
     paidAuthMissing: "paid media를 켜기 전에 서버에 ANIMATION_PAID_MEDIA_AUTHORIZED=yes를 설정하고 재시작하세요.",
     paidMustStayOffForPermit: "pilot permit을 승인하기 전에 유료 생성을 끄세요.",
