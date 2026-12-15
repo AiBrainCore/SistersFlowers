@@ -143,8 +143,10 @@ if [ ! -d node_modules/@prisma/client ]; then
   echo "BLOCKER: @prisma/client missing on VPS"
   exit 2
 fi
-PACK_DIR="$REMOTE_DIR" node /tmp/sf-import-cast5.cjs
-rm -f "$REMOTE_PACK" /tmp/sf-import-cast5.cjs
+# Node resolves modules from the script path — must run inside APP_DIR, not /tmp.
+cp /tmp/sf-import-cast5.cjs "$APP_DIR/.tmp-sf-import-cast5.cjs"
+PACK_DIR="$REMOTE_DIR" node "$APP_DIR/.tmp-sf-import-cast5.cjs"
+rm -f "$REMOTE_PACK" /tmp/sf-import-cast5.cjs "$APP_DIR/.tmp-sf-import-cast5.cjs"
 rm -rf "$REMOTE_DIR"
 REMOTE
 
