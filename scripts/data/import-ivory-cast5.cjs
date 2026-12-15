@@ -134,27 +134,38 @@ async function main() {
   const helper = path.join(process.cwd(), ".tmp-apply-ivory-package-cast5.ts");
   const pkg = path.join(process.cwd(), "src/features/animation-studio/ivory-creative-package.ts");
   if (fs.existsSync(tsx) && fs.existsSync(pkg)) {
+    // tsx defaults to CJS on this VPS — wrap awaits in async main (no top-level await).
     fs.writeFileSync(helper, [
       'import { prisma } from "./src/lib/db.ts";',
       'import { applyIvoryCreativePackage } from "./src/features/animation-studio/ivory-creative-package.ts";',
-      'const series = await prisma.animSeries.findFirst({ where: { slug: "ivory" } });',
-      'const owner = await prisma.staffUser.findFirst({ where: { role: "owner", active: true } });',
-      'const result = await applyIvoryCreativePackage({',
-      '  seriesId: series.id,',
-      '  staffId: owner.id,',
-      '  staff: { cityScope: owner.cityScope },',
-      '  importBlackEnvelopeDraft: true,',
-      '  recordAlbertDesignLock: true,',
-      '});',
-      'console.log(JSON.stringify({ blackEnvelopeDraftId: result.blackEnvelopeDraftId }));',
-      'await prisma.$disconnect();',
+      'async function main() {',
+      '  const series = await prisma.animSeries.findFirst({ where: { slug: "ivory" } });',
+      '  const owner = await prisma.staffUser.findFirst({ where: { role: "owner", active: true } });',
+      '  if (!series || !owner) throw new Error("missing series or owner");',
+      '  const result = await applyIvoryCreativePackage({',
+      '    seriesId: series.id,',
+      '    staffId: owner.id,',
+      '    staff: { cityScope: owner.cityScope },',
+      '    importBlackEnvelopeDraft: true,',
+      '    recordAlbertDesignLock: true,',
+      '  });',
+      '  console.log(JSON.stringify({ blackEnvelopeDraftId: result.blackEnvelopeDraftId }));',
+      '}',
+      'main().catch((e) => { console.error(e); process.exitCode = 1; }).finally(async () => { await prisma.$disconnect(); });',
       '',
     ].join('\n'));
     try {
-      const out = execFileSync(tsx, [helper], { cwd: process.cwd(), env: process.env, encoding: "utf8" });
-      creative = { applied: true, out: out.trim() };
+      const out = execFileSync(tsx, [helper], {
+        cwd: process.cwd(),
+        env: process.env,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      creative = { applied: true, out: String(out || "").trim() };
     } catch (error) {
-      creative = { applied: false, error: String((error && error.message) || error) };
+      const err = error && typeof error === "object" ? error : null;
+      const detail = err && (err.stderr || err.stdout || err.message) ? String(err.stderr || err.stdout || err.message) : String(error);
+      creative = { applied: false, error: detail.slice(0, 1200) };
     } finally {
       try { fs.unlinkSync(helper); } catch (_) {}
     }
