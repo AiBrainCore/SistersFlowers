@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Approve Ivory hero + media for the first Wan shot on production.
-# Works with code already on the VPS (register / decide / approveAssetForMedia).
+# Uses local node_modules/@prisma/client via plain Node (no npx tsx).
 # Does NOT enable paid generation and does NOT call fal.
 #
 #   CONFIRM=PREPARE_IVORY_HERO_MEDIA bash scripts/mac-prepare-ivory-hero-media.sh
@@ -37,25 +37,29 @@ echo "No paid generation. No fal call."
 set -euo pipefail
 APP_DIR="${APP_DIR:-/var/www/sisters-flowers}"
 cd "$APP_DIR"
+if [ ! -f .env ]; then
+  echo "missing .env"
+  exit 1
+fi
+if [ ! -d node_modules/@prisma/client ]; then
+  echo "BLOCKER: node_modules/@prisma/client missing in $APP_DIR"
+  echo "Wait for deploy to finish (npm ci + prisma generate), then retry."
+  exit 2
+fi
 set -a
 # shellcheck disable=SC1091
 source .env
 set +a
-TMP_SCRIPT="$APP_DIR/.tmp-prepare-ivory-hero-media.ts"
-cat > "$TMP_SCRIPT" <<'TS'
-import { prisma } from "./src/lib/db.ts";
-import {
-  decideCharacterReference,
-  registerCharacterReference,
-} from "./src/features/animation-studio/continuity-library.ts";
-import { approveAssetForMedia } from "./src/features/animation-studio/media-generation.ts";
+TMP_SCRIPT="$APP_DIR/.tmp-prepare-ivory-hero-media.cjs"
+cat > "$TMP_SCRIPT" <<'JS'
+const { PrismaClient } = require("@prisma/client");
+const prisma = new PrismaClient();
 
 async function main() {
   const series = await prisma.animSeries.findFirst({ where: { slug: "ivory" } });
   if (!series) throw new Error("ivory missing");
   const owner = await prisma.staffUser.findFirst({ where: { role: "owner", active: true } });
   if (!owner) throw new Error("owner missing");
-  const staff = { cityScope: owner.cityScope };
 
   let reference = await prisma.animCharacterReference.findFirst({
     where: {
@@ -88,42 +92,75 @@ async function main() {
     if (!preferred) {
       throw new Error("ivory_hero_image_missing: upload a private Ivory hero image in Image import first");
     }
-    reference = await registerCharacterReference({
-      seriesId: series.id,
-      assetId: preferred.id,
-      characterKey: "ivory",
-      view: "hero",
-      origin: "candidate",
-      notes: "Owner Mac prepare for first Wan shot",
-      staffId: owner.id,
-      staff,
+    const latest = await prisma.animCharacterReference.findFirst({
+      where: { seriesId: series.id, characterKey: "ivory", view: "hero" },
+      orderBy: { version: "desc" },
+    });
+    reference = await prisma.animCharacterReference.create({
+      data: {
+        seriesId: series.id,
+        characterId: ivoryCharacter?.id || null,
+        characterKey: "ivory",
+        assetId: preferred.id,
+        origin: "candidate",
+        view: "hero",
+        version: (latest?.version || 0) + 1,
+        status: "candidate",
+        sha256: preferred.sha256,
+        notes: "Owner Mac prepare for first Wan shot",
+        createdByStaffId: owner.id,
+      },
     });
   }
 
   if (reference.status === "candidate") {
-    reference = await decideCharacterReference({
-      referenceId: reference.id,
-      staffId: owner.id,
-      approve: true,
-      seriesId: series.id,
-      staff,
+    reference = await prisma.$transaction(async (tx) => {
+      await tx.animCharacterReference.updateMany({
+        where: {
+          seriesId: series.id,
+          characterKey: "ivory",
+          view: reference.view,
+          status: "approved",
+          id: { not: reference.id },
+        },
+        data: { status: "superseded" },
+      });
+      const updated = await tx.animCharacterReference.updateMany({
+        where: { id: reference.id, status: "candidate" },
+        data: {
+          status: "approved",
+          decidedByStaffId: owner.id,
+          decidedAt: new Date(),
+        },
+      });
+      if (updated.count !== 1) throw new Error("invalid_transition");
+      return tx.animCharacterReference.findUniqueOrThrow({ where: { id: reference.id } });
     });
   }
 
   if (!reference.assetId) throw new Error("ivory_hero_image_missing");
-  await approveAssetForMedia({
-    seriesId: series.id,
-    assetId: reference.assetId,
-    staffId: owner.id,
-    staff,
+  const asset = await prisma.animAsset.findUnique({ where: { id: reference.assetId } });
+  if (!asset || asset.seriesId !== series.id || asset.visibility !== "private") {
+    throw new Error("reference_not_private");
+  }
+  if (asset.source === "mock") throw new Error("simulation_not_media");
+  const refs = await prisma.animCharacterReference.findMany({
+    where: { assetId: asset.id, seriesId: series.id },
+  });
+  const keys = new Set(refs.map((row) => row.characterKey).filter(Boolean));
+  if (refs.some((row) => row.view === "board" && !row.characterKey) || keys.size > 1) {
+    throw new Error("shared_board_not_media");
+  }
+  await prisma.animAsset.update({
+    where: { id: asset.id },
+    data: { approved: true },
   });
 
-  const asset = await prisma.animAsset.findUnique({ where: { id: reference.assetId } });
   console.log(JSON.stringify({
     referenceId: reference.id,
     assetId: reference.assetId,
     referenceStatus: reference.status,
-    mediaApproved: Boolean(asset?.approved),
+    mediaApproved: true,
     pilotUrl: `https://sistersflowers.vn/admin/animation/series/${series.id}/pilot`,
     paid: false,
   }, null, 2));
@@ -137,9 +174,10 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-TS
-npx tsx "$TMP_SCRIPT"
+JS
+node "$TMP_SCRIPT"
 rm -f "$TMP_SCRIPT"
 REMOTE
 
 echo "Done. Open the printed pilotUrl — it should say the Ivory reference is ready."
+echo "Or after deploy: Pilot → Prepare Ivory for first shot."
