@@ -9,6 +9,7 @@ import { transitionJob } from "./jobs";
 import { assertMediaRequestSupported, mediaCapability } from "./media-capabilities";
 import { downloadFalResult, paidMediaCallsAllowed, submitFalMedia } from "./providers/fal";
 import { readFalMediaResult } from "./providers/fal-result";
+import { uploadPrivateBytesToFal } from "./providers/fal-storage";
 import {
   assertSameSeries,
   requireEpisodeInSeries,
@@ -442,7 +443,7 @@ export async function activatePaidMediaGeneration(
   if (!job?.paid) throw new AnimationStudioError("paid_provider_disabled");
   const capability = mediaCapability(request.modelId);
   if (!capability || !capability.pricingVerified) throw new AnimationStudioError("pricing_unverified");
-  await assertPinnedReference(request);
+  const asset = await assertPinnedReference(request);
 
   const testTransport = Boolean(options.transport) && process.env.ANIMATION_PAID_MEDIA_TEST_TRANSPORT === "yes";
   if (!testTransport && !(await paidMediaCallsAllowed())) {
@@ -461,12 +462,21 @@ export async function activatePaidMediaGeneration(
   }
   if (job.providerJobId) return request;
 
-  const preparedUrl = await issueProviderAssetUrl({
-    assetId: request.referenceAssetId,
-    requestId: request.id,
-    seriesId: request.seriesId,
-    expectedSha256: request.referenceSha256,
-  });
+  // Mint a short-lived grant URL when origin/secret resolve (site URL / secrets key fallbacks).
+  // Live fal submit prefers fal CDN upload below so workers do not crawl private studio storage.
+  let preparedUrl = "";
+  try {
+    preparedUrl = await issueProviderAssetUrl({
+      assetId: request.referenceAssetId,
+      requestId: request.id,
+      seriesId: request.seriesId,
+      expectedSha256: request.referenceSha256,
+    });
+  } catch (error) {
+    if (!(error instanceof AnimationStudioError && error.code === "reference_url_unavailable")) throw error;
+    // Test transports still require a grant URL; live fal can continue via CDN upload.
+    if (testTransport && !options.transport?.upload) throw error;
+  }
 
   const claimed = await prisma.animMediaRequest.updateMany({
     where: { id: request.id, status: "approved_pending_activation" },
@@ -498,11 +508,20 @@ export async function activatePaidMediaGeneration(
   let imageUrl = preparedUrl;
   try {
     if (options.transport?.upload) {
-      const asset = await assertPinnedReference(request);
       const { readPrivateObject } = await import("./storage");
       const bytes = await readPrivateObject(asset.storageKey);
       const uploaded = await options.transport.upload({ bytes, mimeType: asset.mimeType, sha256: asset.sha256 });
       if (!uploaded.url.startsWith("https://")) throw new AnimationStudioError("reference_url_unavailable");
+      imageUrl = uploaded.url;
+    } else if (!testTransport) {
+      // Private disk → fal CDN only. Studio storage stays private (no public bucket).
+      const { readPrivateObject } = await import("./storage");
+      const bytes = await readPrivateObject(asset.storageKey);
+      const uploaded = await uploadPrivateBytesToFal({
+        bytes,
+        mimeType: asset.mimeType,
+        fileName: `${asset.id}.png`,
+      });
       imageUrl = uploaded.url;
     }
     if (!imageUrl.startsWith("https://") || imageUrl.includes("private-asset:")) {
