@@ -3,6 +3,7 @@ import { mediaCapability } from "../media-capabilities";
 import { downloadProviderAsset } from "../download";
 import { getStudioSettings } from "../settings";
 import { assertFalResultUrl, falQueueUrls } from "./fal-result";
+import { readFalCredential } from "../provider-secrets";
 
 export type FalMediaInput = {
   modelId: string;
@@ -69,7 +70,7 @@ export async function paidMediaCallsAllowed(): Promise<boolean> {
     settings.paidGenerationEnabled &&
     settings.paidMediaEnabled &&
     process.env.ANIMATION_PAID_MEDIA_AUTHORIZED === "yes" &&
-    Boolean(process.env.FAL_KEY?.trim())
+    Boolean(await readFalCredential().catch(() => ""))
   );
 }
 
@@ -83,7 +84,7 @@ export async function submitFalMedia(input: FalMediaInput): Promise<{ requestId:
   const response = await fetch(`https://queue.fal.run/${built.endpoint}`, {
     method: "POST",
     headers: {
-      Authorization: `Key ${process.env.FAL_KEY}`,
+      Authorization: `Key ${await readFalCredential()}`,
       "Content-Type": "application/json",
       ...(input.idempotencyKey ? { "Idempotency-Key": input.idempotencyKey } : {}),
     },
@@ -103,7 +104,7 @@ export async function readFalMediaStatus(modelId: string, requestId: string): Pr
   const response = await fetch(
     falQueueUrls(capability.endpoint, requestId).statusUrl,
     {
-      headers: { Authorization: `Key ${process.env.FAL_KEY}` },
+      headers: { Authorization: `Key ${await readFalCredential()}` },
       signal: AbortSignal.timeout(15000),
     },
   );
@@ -120,7 +121,7 @@ export async function cancelFalMedia(modelId: string, requestId: string): Promis
     falQueueUrls(capability.endpoint, requestId).cancelUrl,
     {
       method: "PUT",
-      headers: { Authorization: `Key ${process.env.FAL_KEY}` },
+      headers: { Authorization: `Key ${await readFalCredential()}` },
       signal: AbortSignal.timeout(15000),
     },
   );

@@ -18,7 +18,7 @@ The official H3 pages checked on 2026-12-15 do not match the earlier $0.015 and 
 
 Wan 2.2 Turbo has no duration field. A 5 second pilot length is a plan, and the returned clip length must be checked after a later authorized generation.
 
-The live fal pricing API needs `FAL_KEY`. Without that key, prices come from the official model pages and the check date is stored on each model. A connection check reads pricing only and does not generate video.
+The live fal pricing API needs a server-side fal credential. The owner can store that key at `/admin/animation/settings/providers` after `ANIMATION_SECRETS_KEY` is set on the server. See `docs/animation-provider-secrets.md`. Without a key, prices come from the official model pages and the check date is stored on each model. A connection check reads pricing only and does not generate video.
 
 ## Pilot
 

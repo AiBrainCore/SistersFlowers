@@ -90,8 +90,9 @@ export function costMicrosFromBillingEvent(event: {
 }
 
 async function falGet(url: string) {
+  const { readFalCredential } = await import("../provider-secrets");
   const response = await falFetch(url, {
-    headers: { Authorization: `Key ${process.env.FAL_KEY || ""}` },
+    headers: { Authorization: `Key ${await readFalCredential()}` },
     signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new AnimationStudioError("provider_status_failed");
