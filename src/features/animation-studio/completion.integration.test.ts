@@ -399,7 +399,14 @@ describe("animation studio completion", { skip: !testUrl }, () => {
       assert.equal(result.costMicros, BigInt(250000));
       assert.equal(result.resultUrl, "https://v3.fal.media/files/clip.mp4");
       assert.equal(calls.some((url) => url.includes("/alibaba/wan-3.0/image-to-video/requests/req-9/status")), true);
-      assert.equal(calls.some((url) => url.includes("/alibaba/wan-3.0/image-to-video/requests/")), false);
+      assert.equal(
+        calls.some((url) =>
+          url.includes("/alibaba/wan-3.0/image-to-video/requests/req-9")
+          && !url.includes("/status")
+          && !url.includes("billing-events")
+        ),
+        true,
+      );
       assert.equal(calls.some((url) => url.includes("endpoint_id=alibaba%2Fwan-3.0%2Fimage-to-video")), true);
       assert.equal(result.costSource, "billing");
     } finally {
