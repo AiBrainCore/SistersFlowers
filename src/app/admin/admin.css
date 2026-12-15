@@ -41,6 +41,31 @@
   font-weight: 600;
 }
 
+.admin-animation-ok {
+  color: #1f5c38;
+  font-weight: 700;
+}
+
+.admin-animation-status {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff4eb;
+  border: 1px solid transparent;
+}
+
+.admin-animation-status--ok {
+  background: #eef8f1;
+  border-color: #9dceb0;
+}
+
+.admin-animation-status--error {
+  background: #fff0ea;
+  border-color: #e2b09a;
+}
+
 .admin-animation-back {
   display: inline-flex;
   align-items: center;

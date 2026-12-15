@@ -9,9 +9,36 @@ export async function falKeyConfigured(): Promise<boolean> {
   return Boolean(await readFalCredential().catch(() => ""));
 }
 
+async function baseProviderSnapshot() {
+  const [settings, secret, keyConfigured] = await Promise.all([
+    getStudioSettings(),
+    falSecretStatus(),
+    falKeyConfigured(),
+  ]);
+  return {
+    provider: "fal.ai" as const,
+    keyConfigured,
+    keySource: secret.source,
+    encryptionReady: secret.encryptionReady,
+    keyUpdatedAt: secret.updatedAt,
+    paidGenerationEnabled: settings.paidGenerationEnabled,
+    paidMediaEnabled: settings.paidMediaEnabled,
+    publishingEnabled: settings.publishingEnabled,
+    paidAuthorized: process.env.ANIMATION_PAID_MEDIA_AUTHORIZED === "yes",
+    episodeLimitMicros: settings.episodeLimitMicros,
+    dayLimitMicros: settings.dayLimitMicros,
+    monthLimitMicros: settings.monthLimitMicros,
+    shotLimitMicros: settings.shotLimitMicros,
+  };
+}
+
+/** Lightweight snapshot for the owner key form. Avoids model and recent-cost work. */
+export async function providerKeySettingsSnapshot() {
+  return baseProviderSnapshot();
+}
+
 export async function providerSettingsSnapshot() {
-  const settings = await getStudioSettings();
-  const secret = await falSecretStatus();
+  const base = await baseProviderSnapshot();
   const recent = await prisma.animMediaRequest.findMany({
     orderBy: { createdAt: "desc" },
     take: 20,
@@ -24,19 +51,7 @@ export async function providerSettingsSnapshot() {
     },
   });
   return {
-    provider: "fal.ai",
-    keyConfigured: await falKeyConfigured(),
-    keySource: secret.source,
-    encryptionReady: secret.encryptionReady,
-    keyUpdatedAt: secret.updatedAt,
-    paidGenerationEnabled: settings.paidGenerationEnabled,
-    paidMediaEnabled: settings.paidMediaEnabled,
-    publishingEnabled: settings.publishingEnabled,
-    paidAuthorized: process.env.ANIMATION_PAID_MEDIA_AUTHORIZED === "yes",
-    episodeLimitMicros: settings.episodeLimitMicros,
-    dayLimitMicros: settings.dayLimitMicros,
-    monthLimitMicros: settings.monthLimitMicros,
-    shotLimitMicros: settings.shotLimitMicros,
+    ...base,
     balanceSupported: false,
     futureProviders: FUTURE_VIDEO_PROVIDERS,
     models: MEDIA_CAPABILITIES.filter((model) => model.family !== "mock").map((model) => ({

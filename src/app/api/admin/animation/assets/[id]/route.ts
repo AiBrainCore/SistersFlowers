@@ -30,7 +30,7 @@ export async function GET(
       headers: {
         "Content-Type": asset.mimeType,
         "Content-Length": String(bytes.byteLength),
-        "Cache-Control": "private, no-store",
+        "Cache-Control": "private, max-age=60",
         "X-Content-Type-Options": "nosniff",
         "Content-Disposition": asset.mimeType.startsWith("image/") ? "inline" : "attachment",
       },
