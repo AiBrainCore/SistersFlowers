@@ -5,7 +5,8 @@ import { requireStaff } from "@/lib/admin-auth";
 import { getAdminT } from "@/lib/admin-locale";
 import { canConfigureAnimationStudio, canUseAnimationStudio } from "@/features/animation-studio/authz";
 import { getStudioSettings } from "@/features/animation-studio/settings";
-import { setStudioEnabledAction } from "../actions";
+import { listSeriesCards } from "@/features/animation-studio/studio-overview";
+import { seedIvoryAction, setStudioEnabledAction } from "../actions";
 
 export default async function AnimationAdvancedPage() {
   const staff = await requireStaff();
@@ -14,10 +15,13 @@ export default async function AnimationAdvancedPage() {
   const copy = t.animation;
   const settings = await getStudioSettings();
   const canConfigure = canConfigureAnimationStudio(staff.role);
+  const ivoryExists = settings.enabled
+    ? (await listSeriesCards()).some((row) => row.slug === "ivory")
+    : false;
 
   return (
     <AdminShell title={copy.advancedSettings} section="animation">
-      <p><Link href="/admin/animation">{copy.back}</Link></p>
+      <p><Link href="/admin/animation/settings">{copy.back}</Link></p>
       <p>{copy.advancedHint}</p>
       <section className="admin-card admin-animation-stack">
         <p>{settings.enabled ? copy.enabledState : copy.disabledState}</p>
@@ -28,7 +32,13 @@ export default async function AnimationAdvancedPage() {
         <p>{copy.settingPublishingHelp}</p>
         <p>{copy.outputSpec}</p>
         <p>{copy.mockOutputSpec}</p>
-        <p><Link href="/admin/animation/jobs">{copy.jobs}</Link></p>
+        <p><Link href="/admin/animation/jobs">{copy.productionActivity}</Link></p>
+        {canConfigure && !ivoryExists ? (
+          <form action={seedIvoryAction} className="admin-animation-stack">
+            <p>{copy.seedHint}</p>
+            <button className="admin-btn secondary" type="submit">{copy.initializeSeriesTemplate}</button>
+          </form>
+        ) : null}
         {canConfigure ? (
           <form action={setStudioEnabledAction}>
             <input type="hidden" name="enabled" value={settings.enabled ? "0" : "1"} />
