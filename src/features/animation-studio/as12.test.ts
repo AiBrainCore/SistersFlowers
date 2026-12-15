@@ -4,7 +4,7 @@ import { assertMediaRequestSupported, mediaCapability, modelCanActivate } from "
 import { buildFalInput } from "./providers/fal";
 import { falQueueAppId, falQueueUrls } from "./providers/fal-result";
 import { FUTURE_VIDEO_PROVIDERS, videoProviderAdapter } from "./providers/adapter";
-import { ivoryPilotEstimates } from "./pilot";
+import { FIRST_IVORY_SHOT, ivoryPilotEstimates } from "./pilot";
 import { checkFalConnection } from "./provider-settings";
 
 describe("AS-12 model schemas and prices", () => {
@@ -115,13 +115,31 @@ describe("AS-12 model schemas and prices", () => {
     assert.equal(trials.every((trial) => trial.durationSec === 5 && trial.aspectRatio === "9:16"), true);
   });
 
+  it("keeps the first live Ivory shot on Wan 2.2 Turbo 480p", () => {
+    assert.equal(FIRST_IVORY_SHOT.modelId, "wan-2.2-turbo-image-to-video");
+    assert.equal(FIRST_IVORY_SHOT.resolution, "480p");
+    assert.equal(FIRST_IVORY_SHOT.estimatedCostMicros, BigInt(50000));
+    assert.equal(FIRST_IVORY_SHOT.maxCostMicros, BigInt(100000));
+    assert.equal(modelCanActivate(mediaCapability(FIRST_IVORY_SHOT.modelId)!), true);
+  });
+
   it("checks the fal connection without a paid generation when no key is configured", async () => {
-    const previous = process.env.FAL_KEY;
+    const previousFal = process.env.FAL_KEY;
+    const previousSecrets = process.env.ANIMATION_SECRETS_KEY;
     delete process.env.FAL_KEY;
+    delete process.env.ANIMATION_SECRETS_KEY;
+    const testUrl = process.env.ANIMATION_STUDIO_TEST_DATABASE_URL || process.env.DATABASE_URL;
+    if (testUrl) {
+      process.env.DATABASE_URL = testUrl;
+      process.env.DIRECT_URL = testUrl;
+      const { prisma } = await import("@/lib/db");
+      await prisma.animProviderSecret.deleteMany({ where: { provider: "fal" } });
+    }
     const result = await checkFalConnection();
     assert.equal(result.ok, false);
     assert.equal(result.paid, false);
     assert.equal(result.reason, "key_missing");
-    if (previous) process.env.FAL_KEY = previous;
+    if (previousFal) process.env.FAL_KEY = previousFal;
+    if (previousSecrets) process.env.ANIMATION_SECRETS_KEY = previousSecrets;
   });
 });

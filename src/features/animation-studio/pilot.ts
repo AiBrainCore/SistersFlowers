@@ -21,6 +21,17 @@ export const IVORY_PILOT_TRIALS = [
   { modelId: "h3-max-image-to-video", resolution: "480p" },
 ] as const;
 
+/** First live trial: one Wan 2.2 Turbo 480p clip (~$0.05). */
+export const FIRST_IVORY_SHOT = {
+  modelId: "wan-2.2-turbo-image-to-video",
+  resolution: "480p",
+  durationSec: 5,
+  aspectRatio: "9:16",
+  shotKey: "ivory-pilot-wan22-480p",
+  estimatedCostMicros: BigInt(50_000),
+  maxCostMicros: BigInt(100_000),
+} as const;
+
 export type ComparisonItem = {
   modelId: string;
   resolution: string;
@@ -185,6 +196,130 @@ export async function approvePilotPermit(input: {
     where: { id: permit.id },
     data: { status: "approved", approvedByStaffId: input.staffId, approvedAt: new Date() },
   });
+}
+
+async function firstEpisodeForSeries(seriesId: string) {
+  const episode = await prisma.animEpisode.findFirst({
+    where: { season: { seriesId } },
+    orderBy: [{ season: { number: "asc" } }, { number: "asc" }],
+  });
+  if (!episode) throw new AnimationStudioError("episode_missing");
+  return episode;
+}
+
+/** Draft + approve a single-shot permit for Wan 2.2 Turbo 480p while paid flags stay off. */
+export async function prepareFirstIvoryShotPermit(input: {
+  seriesId: string;
+  staffId: string;
+  staff?: StaffAccess;
+}) {
+  const preview = await previewIvoryPilot(input.seriesId, input.staff);
+  if (!preview.referenceReady || !preview.referenceAssetId || !preview.referenceSha256) {
+    throw new AnimationStudioError(preview.referenceReason || "ivory_reference_unapproved");
+  }
+  const settings = await requireAnimationStudioEnabled();
+  if (settings.paidGenerationEnabled || settings.paidMediaEnabled) {
+    throw new AnimationStudioError("paid_must_stay_off_for_permit");
+  }
+  const modelKey = `${FIRST_IVORY_SHOT.modelId}:${FIRST_IVORY_SHOT.resolution}`;
+  const existing = await prisma.animPilotPermit.findFirst({
+    where: {
+      seriesId: input.seriesId,
+      kind: "single",
+      status: { in: ["draft", "approved"] },
+      consumedAt: null,
+    },
+    orderBy: { createdAt: "desc" },
+  });
+  if (existing) {
+    const models = JSON.parse(existing.modelIds) as string[];
+    if (models.length === 1 && models[0] === modelKey) return existing;
+  }
+  return prisma.animPilotPermit.create({
+    data: {
+      seriesId: input.seriesId,
+      kind: "single",
+      modelIds: JSON.stringify([modelKey]),
+      referenceAssetId: preview.referenceAssetId,
+      referenceSha256: preview.referenceSha256,
+      maxCostMicros: FIRST_IVORY_SHOT.maxCostMicros,
+      maxShots: 1,
+      estimatedCostMicros: FIRST_IVORY_SHOT.estimatedCostMicros,
+      status: "draft",
+      createdByStaffId: input.staffId,
+    },
+  });
+}
+
+/**
+ * Owner-only first live trial. Creates or reuses the paid Wan 480p draft, approves it,
+ * and submits it to fal. Does not wait for the finished video — use finalize next.
+ */
+export async function runFirstIvoryShot(input: {
+  seriesId: string;
+  staffId: string;
+  staff?: StaffAccess;
+}) {
+  const preview = await previewIvoryPilot(input.seriesId, input.staff);
+  if (!preview.referenceReady || !preview.referenceAssetId) {
+    throw new AnimationStudioError(preview.referenceReason || "ivory_reference_unapproved");
+  }
+  const { paidMediaCallsAllowed } = await import("./providers/fal");
+  if (!(await paidMediaCallsAllowed())) throw new AnimationStudioError("paid_provider_disabled");
+
+  await requireApprovedPilotPermit({
+    seriesId: input.seriesId,
+    modelId: FIRST_IVORY_SHOT.modelId,
+    resolution: FIRST_IVORY_SHOT.resolution,
+    referenceAssetId: preview.referenceAssetId,
+    referenceSha256: preview.referenceSha256,
+    estimatedCostMicros: FIRST_IVORY_SHOT.estimatedCostMicros,
+  });
+
+  const episode = await firstEpisodeForSeries(input.seriesId);
+  const { createMediaGeneration, approveMediaGeneration, activatePaidMediaGeneration } = await import("./media-generation");
+  const idempotencyKey = `ivory-first-shot-${input.seriesId}-wan22-480p-v1`;
+  let request = await createMediaGeneration({
+    seriesId: input.seriesId,
+    episodeId: episode.id,
+    shotKey: FIRST_IVORY_SHOT.shotKey,
+    modelId: FIRST_IVORY_SHOT.modelId,
+    prompt: IVORY_PILOT_PROMPT,
+    referenceAssetId: preview.referenceAssetId,
+    durationSec: FIRST_IVORY_SHOT.durationSec,
+    aspectRatio: FIRST_IVORY_SHOT.aspectRatio,
+    resolution: FIRST_IVORY_SHOT.resolution,
+    idempotencyKey,
+    staffId: input.staffId,
+    staff: input.staff,
+    paid: true,
+  });
+  if (!request) throw new AnimationStudioError("not_found");
+
+  if (request.status === "draft" || request.status === "awaiting_approval") {
+    request = await approveMediaGeneration({
+      requestId: request.id,
+      staffId: input.staffId,
+      seriesId: input.seriesId,
+      staff: input.staff,
+    });
+  }
+  if (request.status === "approved_pending_activation") {
+    request = await activatePaidMediaGeneration(request.id, {
+      seriesId: input.seriesId,
+      staff: input.staff,
+    });
+  }
+  const permit = await requireApprovedPilotPermit({
+    seriesId: input.seriesId,
+    modelId: FIRST_IVORY_SHOT.modelId,
+    resolution: FIRST_IVORY_SHOT.resolution,
+    referenceAssetId: preview.referenceAssetId,
+    referenceSha256: preview.referenceSha256,
+    estimatedCostMicros: FIRST_IVORY_SHOT.estimatedCostMicros,
+  });
+  if (permit.kind === "single") await consumePilotPermit(permit.id);
+  return request;
 }
 
 export async function requireApprovedPilotPermit(input: {

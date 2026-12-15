@@ -215,6 +215,28 @@ export async function disablePaidMedia(staffId: string) {
   });
 }
 
+/**
+ * Owner enables paid media generation only after ANIMATION_PAID_MEDIA_AUTHORIZED=yes.
+ * Publishing, voice, and lip-sync stay off.
+ */
+export async function enablePaidMediaForPilot(staffId: string) {
+  if (process.env.ANIMATION_PAID_MEDIA_AUTHORIZED !== "yes") {
+    throw new AnimationStudioError("paid_auth_missing");
+  }
+  await getStudioSettings();
+  return prisma.animStudioSetting.update({
+    where: { id: "default" },
+    data: {
+      paidGenerationEnabled: true,
+      paidMediaEnabled: true,
+      paidVoiceEnabled: false,
+      paidLipSyncEnabled: false,
+      publishingEnabled: false,
+      updatedByStaffId: staffId,
+    },
+  });
+}
+
 export async function assertNoSecretLeak(value: string) {
   const key = await readFalCredential().catch(() => "");
   if (key && value.includes(key)) throw new AnimationStudioError("secret_leak");

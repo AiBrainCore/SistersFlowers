@@ -1,6 +1,6 @@
 # AS-12 multi-model pilot readiness
 
-Paid generation, publishing, and production changes stay off. This stage prepares the first Ivory comparison and does not submit a paid request.
+Publishing stays off. The first live trial is a single Wan 2.2 Turbo 480p shot (~$0.05) after the owner completes the gated steps below.
 
 ## Models
 
@@ -32,6 +32,17 @@ Four planned trials, 5 seconds, 9:16:
 Planned total: $0.525. Suggested cap: $1.00, stored as a draft and not activated.
 
 The preview shows the prompt, the approved private Ivory reference when one exists, each model, resolution, and estimated cost. A shared character sheet cannot be used as the single-character media reference.
+
+## First live Wan 480p shot
+
+1. Confirm an individual Ivory reference is approved for media.
+2. On the pilot page, prepare and approve the first Wan 480p permit while paid generation is still off.
+3. From a Mac with SSH: `bash scripts/mac-enable-animation-paid-auth.sh`
+4. On `/admin/animation/providers`, enable paid media for pilot.
+5. On the pilot page, run the first Wan 480p shot, then fetch the result when ready.
+6. Use Emergency stop to turn paid media off again.
+
+`ANIMATION_PAID_MEDIA_AUTHORIZED=yes` alone does not submit a generation. The owner still enables the DB flags and clicks Run.
 
 ## Provider boundary
 
