@@ -74,3 +74,7 @@ scripts/data/product-locales/mt-cache.json
 # Animation Studio private working files — never commit unreleased media
 /.data/
 /storage/animation-studio/
+
+# Private cast packs (never commit)
+**/ivory-cast5-pack.tgz
+**/ONE-SHOT-import-ivory*.sh
