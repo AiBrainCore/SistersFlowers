@@ -14,6 +14,7 @@ import {
 import {
   approvePilotPermit,
   prepareFirstIvoryShotPermit,
+  prepareIvoryHeroForFirstShot,
   prepareIvoryPilot,
   rateComparisonItem,
   runFirstIvoryShot,
@@ -113,6 +114,33 @@ export async function approvePilotPermitAction(formData: FormData) {
   }
   revalidatePath(path);
   redirect(path);
+}
+
+export async function prepareIvoryHeroForFirstShotAction(formData: FormData) {
+  const staff = await requireStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/pilot`;
+  try {
+    const prepared = await prepareIvoryHeroForFirstShot({
+      seriesId,
+      staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.pilot.ivory_hero.prepare",
+      entityType: "animation_series",
+      entityId: seriesId,
+      summary: prepared.alreadyReady
+        ? "Ivory hero already media-ready for first shot"
+        : "Prepared Ivory hero reference and approved asset for media (no paid call)",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(`${path}?hero=ready`);
 }
 
 export async function prepareFirstIvoryShotAction(formData: FormData) {

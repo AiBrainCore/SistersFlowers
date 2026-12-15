@@ -1361,6 +1361,12 @@ export const zh = {
     pilotReasonMedia: "该图已作为角色图批准，但尚未批准用于媒体。",
     pilotReasonSimulation: "模拟图片不能用于媒体。",
     pilotReasonShared: "共用角色表不能作为单个角色的媒体参考。",
+    pilotReasonHeroImageMissing:
+      "服务器上还没有私有 Ivory 图片。请在 Image import 导入已批准的 Ivory hero（或 sheet 03 裁切），然后再次点击 Prepare Ivory for first shot。",
+    prepareIvoryHero: "为第一镜准备 Ivory",
+    prepareIvoryHeroHint:
+      "使用服务器上已有的最佳私有 Ivory 图片，批准为 hero 参考并开放媒体用途。不产生费用，也不调用 fal。",
+    pilotHeroPrepared: "Ivory hero 已批准用于媒体。下一步：准备 Wan 480p 许可 → 开启 paid media → 运行镜头。",
     pilotStatusDraft: "草稿",
     pilotStatusApproved: "已批准",
     pilotStatusRevoked: "已撤销",

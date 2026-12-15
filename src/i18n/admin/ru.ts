@@ -1325,6 +1325,12 @@ export const ru = {
     pilotReasonMedia: "Изображение утверждено как образ персонажа, но ещё не разрешено для медиа.",
     pilotReasonSimulation: "Учебное изображение нельзя использовать для медиа.",
     pilotReasonShared: "Общий лист персонажей нельзя использовать как медиа-изображение одного персонажа.",
+    pilotReasonHeroImageMissing:
+      "На сервере ещё нет приватного изображения Ivory. Импортируйте утверждённый hero Ivory (или crop sheet 03) в Image import, затем снова нажмите Prepare Ivory for first shot.",
+    prepareIvoryHero: "Подготовить Ivory к первому кадру",
+    prepareIvoryHeroHint:
+      "Берёт лучшее приватное изображение Ivory на сервере, утверждает его как hero reference и открывает для media. Деньги не списывает и fal не вызывает.",
+    pilotHeroPrepared: "Hero Ivory утверждён для media. Дальше: подготовьте permit Wan 480p, включите paid media и запустите кадр.",
     pilotStatusDraft: "Черновик",
     pilotStatusApproved: "Утверждено",
     pilotStatusRevoked: "Отозвано",
