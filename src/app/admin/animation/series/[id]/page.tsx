@@ -156,15 +156,22 @@ export default async function AnimationSeriesPage({
               <p>{copy.creativePackageHint}</p>
               <p>{copy.creativePackageSeriesTitle}: {packagePreview.package.titleEn}</p>
               <p>{copy.creativePackageEpisodes}: {packagePreview.updatesEpisodeCount}</p>
+              {"missingPrivateZip" in packagePreview && packagePreview.missingPrivateZip ? (
+                <p className="admin-animation-error">
+                  Private file still required: {packagePreview.missingPrivateZip}
+                </p>
+              ) : null}
               <ul className="admin-animation-list">
                 {packagePreview.notes.map((note) => <li key={note}>{note}</li>)}
               </ul>
-              {canApprove ? (
+              {canApprove && (packagePreview.updatesEpisodeCount > 0 || packagePreview.willUpdateSeriesTitle || packagePreview.willUpdateBible) ? (
                 <form action={applyIvoryCreativePackageAction}>
                   <input type="hidden" name="seriesId" value={series.id} />
                   <button className="admin-btn" type="submit">{copy.creativePackageApply}</button>
                 </form>
-              ) : null}
+              ) : (
+                <p className="admin-animation-ok">{copy.creativePackageApplied}</p>
+              )}
             </div>
           ) : null}
         </section>

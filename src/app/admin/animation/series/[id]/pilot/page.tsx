@@ -93,7 +93,9 @@ export default async function IvoryPilotPage({
       <section className="admin-card admin-animation-stack">
         <h2>{copy.firstIvoryShot}</h2>
         <p>{copy.firstIvoryShotHint}</p>
-        <p>{copy.modelChoice}: {FIRST_IVORY_SHOT.modelId} · {FIRST_IVORY_SHOT.resolution} · ~{usd(FIRST_IVORY_SHOT.estimatedCostMicros)} USD</p>
+        <p>{copy.modelChoice}: {FIRST_IVORY_SHOT.modelId} · {FIRST_IVORY_SHOT.resolution} · 5s · 9:16</p>
+        <p>{copy.estimatedCost}: ~{usd(FIRST_IVORY_SHOT.estimatedCostMicros)} USD · max {usd(FIRST_IVORY_SHOT.maxCostMicros)} USD</p>
+        <pre className="admin-animation-script">{preview.prompt}</pre>
         <p>{preview.referenceReady ? copy.pilotReferenceReady : `${copy.pilotReferenceBlocked}: ${
           preview.referenceReason === "ivory_reference_unapproved" ? copy.pilotReasonUnapproved
             : preview.referenceReason === "reference_not_private" ? copy.pilotReasonPrivate

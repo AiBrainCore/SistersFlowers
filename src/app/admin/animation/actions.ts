@@ -175,6 +175,7 @@ export async function applyIvoryCreativePackageAction(formData: FormData) {
       staffId: staff.id,
       staff: { cityScope: staff.cityScope },
       importBlackEnvelopeDraft: true,
+      recordAlbertDesignLock: true,
     });
     await writeStaffAudit({
       staff,
@@ -183,6 +184,15 @@ export async function applyIvoryCreativePackageAction(formData: FormData) {
       entityId: seriesId,
       summary: `Applied IVORY creative package (${result.preview.updatesEpisodeCount} episode titles)`,
     });
+    if (result.albertDesignLock) {
+      await writeStaffAudit({
+        staff,
+        action: "animation.ivory.albert_design_lock",
+        entityType: "animation_series",
+        entityId: seriesId,
+        summary: `${result.albertDesignLock.label}; sheet ${result.albertDesignLock.sheetFile}; sha ${result.albertDesignLock.sheetSha256}`,
+      });
+    }
   } catch (error) {
     fail(`/admin/animation/series/${seriesId}?tab=story`, error);
   }
