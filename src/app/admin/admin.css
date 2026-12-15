@@ -4539,6 +4539,20 @@
   margin-bottom: 16px;
 }
 
+.studio-cms-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(31, 42, 36, 0.08);
+}
+
+.studio-publish-row {
+  padding: 12px 0;
+  border-top: 1px solid rgba(31, 42, 36, 0.06);
+}
+
 .studio-breadcrumb {
   margin: 0 0 12px;
   color: #5c574f;

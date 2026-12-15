@@ -14,10 +14,15 @@ export function setFalFetchForTests(next: FalFetch | null) {
   falFetch = next || ((input, init) => fetch(input, init));
 }
 
+/**
+ * fal queue status/result URLs use the full model endpoint path
+ * (e.g. fal-ai/wan/v2.2-a14b/image-to-video/turbo), not owner/app only.
+ * Truncating to two segments made Wan 2.2 Turbo status checks 404 → provider_status_failed.
+ */
 export function falQueueAppId(endpoint: string) {
-  const parts = endpoint.split("/").filter(Boolean);
-  if (parts.length < 2) throw new AnimationStudioError("unknown_model");
-  return `${parts[0]}/${parts[1]}`;
+  const normalized = endpoint.split("/").filter(Boolean).join("/");
+  if (!normalized.includes("/")) throw new AnimationStudioError("unknown_model");
+  return normalized;
 }
 
 export function falQueueUrls(endpoint: string, requestId: string) {

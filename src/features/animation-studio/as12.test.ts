@@ -28,10 +28,10 @@ describe("AS-12 model schemas and prices", () => {
     assert.equal("duration" in built.body, false);
     assert.equal(built.body.resolution, "480p");
     assert.equal(built.body.aspect_ratio, "9:16");
-    assert.equal(falQueueAppId(built.endpoint), "fal-ai/wan");
+    assert.equal(falQueueAppId(built.endpoint), "fal-ai/wan/v2.2-a14b/image-to-video/turbo");
     assert.equal(
       falQueueUrls(built.endpoint, "req-2").statusUrl,
-      "https://queue.fal.run/fal-ai/wan/requests/req-2/status",
+      "https://queue.fal.run/fal-ai/wan/v2.2-a14b/image-to-video/turbo/requests/req-2/status",
     );
   });
 
@@ -68,7 +68,7 @@ describe("AS-12 model schemas and prices", () => {
     assert.deepEqual(ref.body.reference_image_urls, ["https://example.invalid/frame.png"]);
     assert.equal(ref.body.aspect_ratio, "9:16");
     assert.equal(ref.body.resolution, "768P");
-    assert.equal(falQueueAppId(built.endpoint), "minimax/h3-max-turbo");
+    assert.equal(falQueueAppId(built.endpoint), "minimax/h3-max-turbo/image-to-video");
   });
 
   it("keeps Kling inactive until its price is verified and ignores endpoint remaps", () => {
