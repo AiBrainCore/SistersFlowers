@@ -33,6 +33,7 @@ export default async function AnimationProvidersPage({
     <AdminShell title={copy.providerSettings} section="animation">
       <p><Link className="admin-animation-back" href="/admin/animation">{copy.back}</Link></p>
       <p>{copy.providerSettingsHint}</p>
+      {canConfigure ? <p><Link href="/admin/animation/settings/providers">{copy.providerKeySettings}</Link></p> : null}
       <section className="admin-card admin-animation-stack">
         <p>{copy.providerLabel}: {snapshot.provider}</p>
         <p>{snapshot.keyConfigured ? copy.providerKeyConfigured : copy.providerKeyMissing}</p>

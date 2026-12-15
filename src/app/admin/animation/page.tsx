@@ -33,6 +33,7 @@ export default async function AnimationStudioPage({
 
       <nav className="admin-animation-hub" aria-label={copy.studioHome}>
         <Link href="/admin/animation/providers">{copy.providerSettings}</Link>
+        {canConfigure ? <Link href="/admin/animation/settings/providers">{copy.providerKeySettings}</Link> : null}
         <Link href="/admin/animation/budget">{copy.budgetAnalytics}</Link>
         <Link href="/admin/animation/publishing">{copy.publishingCenter}</Link>
         <Link href="/admin/animation/advanced">{copy.advancedSettings}</Link>
