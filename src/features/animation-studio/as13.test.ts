@@ -55,6 +55,10 @@ describe("AS-13 studio UX helpers", () => {
     assert.equal(IVORY_CREATIVE_PACKAGE.episodes.length, 20);
     assert.equal(IVORY_CREATIVE_PACKAGE.episodes[0]?.titleEn, "The Black Envelope");
     assert.equal(IVORY_CREATIVE_PACKAGE.episodes[19]?.titleEn, "Love Hurts");
+    assert.equal(
+      IVORY_CREATIVE_PACKAGE.albertDesignLock.sheetSha256,
+      "29824c7173b3fe4a581a74bfbb3ba94be4741b71acdaa406ead68dd7925aadd3",
+    );
   });
 
   it("ships AS-13 creative labels in all five admin locales", () => {

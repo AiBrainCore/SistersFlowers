@@ -1,10 +1,11 @@
 import { prisma } from "@/lib/db";
+import { CHARACTER_VISUAL_TRAITS } from "./character-canon";
 import { AnimationStudioError } from "./errors";
 import { requireSeriesAccess, type StaffAccess } from "./series-access";
 import { requireAnimationStudioEnabled } from "./settings";
 import { prepareBlackEnvelopeDraft } from "./episode-draft";
 
-/** Creative package for IVORY. Titles stay draft until the owner applies them. */
+/** Creative package for IVORY. Titles and drafts stay unapproved until the owner applies them. */
 export const IVORY_CREATIVE_PACKAGE = {
   slug: "ivory",
   titleEn: "IVORY — After Hours",
@@ -29,6 +30,19 @@ export const IVORY_CREATIVE_PACKAGE = {
   season1ArcRu: "Тайный поклонник",
   season1ArcKo: "비밀 팬",
   season1ArcZh: "秘密仰慕者",
+  worldRulesEn: [
+    "The Sisters Flowers shop comes alive only after people leave.",
+    "Dialogue is Vietnamese with English subtitles.",
+    "Episodes are short vertical films (about 30–45 seconds).",
+    "Characters keep a fixed visual identity from owner-selected sheet 03.",
+    "Mochi has two costumes: daily (orange bow) and ninja (black with red ribbons).",
+  ],
+  albertDesignLock: {
+    label: "Albert creative design lock — sheet 03",
+    sheetFile: "03_a_clean_studio_style_character_model_sheet_collage.png",
+    sheetSha256: "29824c7173b3fe4a581a74bfbb3ba94be4741b71acdaa406ead68dd7925aadd3",
+    note: "All five character designs are final. Do not propose redesigns or alternatives.",
+  },
   episodes: [
     { number: 1, titleEn: "The Black Envelope", titleVi: "Phong bì đen", titleRu: "Чёрный конверт", titleKo: "검은 봉투", titleZh: "黑色信封" },
     { number: 2, titleEn: "Midnight Delivery", titleVi: "Giao hàng nửa đêm", titleRu: "Полночная доставка", titleKo: "자정 배달", titleZh: "午夜配送" },
@@ -53,6 +67,8 @@ export const IVORY_CREATIVE_PACKAGE = {
   ],
 } as const;
 
+export const MISSING_PRIVATE_STARTER_ZIP = "IVORY_S01E01_Production_Starter_v1.zip";
+
 function isGenericEpisodeTitle(title: string, number: number) {
   const padded = String(number).padStart(2, "0");
   return (
@@ -63,12 +79,61 @@ function isGenericEpisodeTitle(title: string, number: number) {
   );
 }
 
+function buildIvoryBibleNotes(existing: string) {
+  const packageBlock = [
+    "# IVORY — After Hours (creative package)",
+    `Subtitle: ${IVORY_CREATIVE_PACKAGE.subtitleEn}`,
+    `Tagline: ${IVORY_CREATIVE_PACKAGE.taglineEn}`,
+    `Season 1 arc: ${IVORY_CREATIVE_PACKAGE.season1ArcEn}`,
+    `Genres: ${IVORY_CREATIVE_PACKAGE.genres.join(", ")}`,
+    `Duration: ${IVORY_CREATIVE_PACKAGE.durationLabel}`,
+    "",
+    "## World rules",
+    ...IVORY_CREATIVE_PACKAGE.worldRulesEn.map((rule) => `- ${rule}`),
+    "",
+    "## Character visual lock",
+    `${IVORY_CREATIVE_PACKAGE.albertDesignLock.label}`,
+    `Sheet: ${IVORY_CREATIVE_PACKAGE.albertDesignLock.sheetFile}`,
+    `SHA-256: ${IVORY_CREATIVE_PACKAGE.albertDesignLock.sheetSha256}`,
+    IVORY_CREATIVE_PACKAGE.albertDesignLock.note,
+    "",
+    "## Cast",
+    ...Object.entries(CHARACTER_VISUAL_TRAITS).map(([key, traits]) => (
+      `- ${key}: ${traits.character}. Immutable: ${traits.immutable}. Scale ${traits.relativeScale}.`
+    )),
+  ].join("\n");
+
+  const trimmed = existing.trim();
+  if (!trimmed) return packageBlock.slice(0, 8000);
+  if (trimmed.includes(IVORY_CREATIVE_PACKAGE.albertDesignLock.sheetSha256)) {
+    return trimmed.slice(0, 8000);
+  }
+  // Preserve any longer owner notes that already exist; append package once.
+  return `${trimmed}\n\n---\n${packageBlock}`.slice(0, 8000);
+}
+
+function characterNotes(key: keyof typeof CHARACTER_VISUAL_TRAITS) {
+  const traits = CHARACTER_VISUAL_TRAITS[key];
+  return [
+    `Gender: ${traits.gender}`,
+    `Character: ${traits.character}`,
+    `Colors: ${traits.colors}`,
+    `Proportions: ${traits.proportions}`,
+    `Clothing: ${traits.clothing}`,
+    `Accessories: ${traits.accessories}`,
+    `Immutable: ${traits.immutable}`,
+    `Relative scale: ${traits.relativeScale}`,
+    `Visual lock: ${IVORY_CREATIVE_PACKAGE.albertDesignLock.sheetFile}`,
+  ].join("\n");
+}
+
 export async function previewIvoryCreativePackage(seriesId: string, staff?: StaffAccess) {
   await requireAnimationStudioEnabled();
   await requireSeriesAccess(seriesId, staff);
   const series = await prisma.animSeries.findUnique({
     where: { id: seriesId },
     include: {
+      characters: { orderBy: { key: "asc" } },
       seasons: {
         orderBy: { number: "asc" },
         include: { episodes: { orderBy: { number: "asc" } } },
@@ -89,19 +154,29 @@ export async function previewIvoryCreativePackage(seriesId: string, staff?: Staf
       willUpdate: Boolean(planned && isGenericEpisodeTitle(episode.titleEn, episode.number)),
     };
   });
+  const characterUpdates = series.characters
+    .filter((row) => row.key in CHARACTER_VISUAL_TRAITS)
+    .map((row) => ({
+      key: row.key,
+      willFillNotes: !row.consistencyNotes || row.consistencyNotes.length < 40,
+    }));
   return {
     package: IVORY_CREATIVE_PACKAGE,
     seriesId: series.id,
     currentTitleEn: series.titleEn,
     willUpdateSeriesTitle: series.titleEn !== IVORY_CREATIVE_PACKAGE.titleEn,
+    willUpdateBible: !series.bibleNotes.includes(IVORY_CREATIVE_PACKAGE.albertDesignLock.sheetSha256),
     seasonArc: IVORY_CREATIVE_PACKAGE.season1ArcEn,
     episodeChanges,
     updatesEpisodeCount: episodeChanges.filter((row) => row.willUpdate).length,
+    characterUpdates,
     blackEnvelopeDraftReady: true,
+    missingPrivateZip: MISSING_PRIVATE_STARTER_ZIP,
     notes: [
       "Episode titles stay planned until you apply this package.",
       "The Black Envelope script is imported as a draft and is not auto-approved.",
-      "Visual canon and character media approvals stay separate.",
+      "Albert design lock for sheet 03 is recorded; visual media approvals stay separate.",
+      `Private starter zip still required for storyboard/animatic import: ${MISSING_PRIVATE_STARTER_ZIP}`,
     ],
   };
 }
@@ -111,9 +186,11 @@ export async function applyIvoryCreativePackage(input: {
   staffId: string;
   staff?: StaffAccess;
   importBlackEnvelopeDraft?: boolean;
+  recordAlbertDesignLock?: boolean;
 }) {
   const preview = await previewIvoryCreativePackage(input.seriesId, input.staff);
   const updated = await prisma.$transaction(async (tx) => {
+    const series = await tx.animSeries.findUniqueOrThrow({ where: { id: input.seriesId } });
     await tx.animSeries.update({
       where: { id: input.seriesId },
       data: {
@@ -127,15 +204,30 @@ export async function applyIvoryCreativePackage(input: {
         synopsisRu: `${IVORY_CREATIVE_PACKAGE.subtitleRu} ${IVORY_CREATIVE_PACKAGE.taglineRu}`,
         synopsisKo: `${IVORY_CREATIVE_PACKAGE.subtitleKo} ${IVORY_CREATIVE_PACKAGE.taglineKo}`,
         synopsisZh: `${IVORY_CREATIVE_PACKAGE.subtitleZh} ${IVORY_CREATIVE_PACKAGE.taglineZh}`,
-        bibleNotes: [
-          `Subtitle: ${IVORY_CREATIVE_PACKAGE.subtitleEn}`,
-          `Tagline: ${IVORY_CREATIVE_PACKAGE.taglineEn}`,
-          `Season 1 arc: ${IVORY_CREATIVE_PACKAGE.season1ArcEn}`,
-          `Genres: ${IVORY_CREATIVE_PACKAGE.genres.join(", ")}`,
-          `Duration: ${IVORY_CREATIVE_PACKAGE.durationLabel}`,
-        ].join("\n"),
+        bibleNotes: buildIvoryBibleNotes(series.bibleNotes || ""),
       },
     });
+
+    for (const key of Object.keys(CHARACTER_VISUAL_TRAITS) as Array<keyof typeof CHARACTER_VISUAL_TRAITS>) {
+      const character = await tx.animCharacter.findUnique({
+        where: { seriesId_key: { seriesId: input.seriesId, key } },
+      });
+      if (!character) continue;
+      const notes = characterNotes(key);
+      const traits = CHARACTER_VISUAL_TRAITS[key];
+      await tx.animCharacter.update({
+        where: { id: character.id },
+        data: {
+          roleNote: character.roleNote?.trim()
+            ? character.roleNote
+            : `${traits.character}. ${traits.immutable}`,
+          consistencyNotes: character.consistencyNotes.includes(IVORY_CREATIVE_PACKAGE.albertDesignLock.sheetFile)
+            ? character.consistencyNotes
+            : notes,
+        },
+      });
+    }
+
     const season = await tx.animSeason.findFirst({
       where: { seriesId: input.seriesId, number: 1 },
       include: { episodes: true },
@@ -180,5 +272,11 @@ export async function applyIvoryCreativePackage(input: {
     draftId = draft.id;
   }
 
-  return { preview, blackEnvelopeDraftId: draftId };
+  return {
+    preview,
+    blackEnvelopeDraftId: draftId,
+    albertDesignLock: input.recordAlbertDesignLock !== false
+      ? IVORY_CREATIVE_PACKAGE.albertDesignLock
+      : null,
+  };
 }
