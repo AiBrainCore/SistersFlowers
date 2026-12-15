@@ -1,0 +1,87 @@
+/** Canonical IVORY S01E01 Final Master V8 sources — import only, never regenerate. */
+
+export const IVORY_V8_PACKAGE = {
+  schemaVersion: "sf-production-package-v1",
+  submissionKey: "ivory-s01e01-v8-master",
+  seriesSlug: "ivory",
+  seasonNumber: 1,
+  episodeNumber: 1,
+  versionNumber: 8,
+  versionLabel: "V8",
+  approvalDate: "2026-12-15",
+  primaryLocale: "vi",
+  aspectRatio: "9:16",
+  durationTargetSec: 120,
+  title: {
+    en: "The Black Envelope",
+    vi: "Phong bì đen",
+    ru: "Чёрный конверт",
+    ko: "검은 봉투",
+    zh: "黑色信封",
+  },
+  seasonTitle: {
+    en: "The Secret Admirer",
+    vi: "Người hâm mộ bí mật",
+    ru: "Тайный поклонник",
+    ko: "비밀 팬",
+    zh: "秘密倾慕者",
+  },
+  master: {
+    role: "master" as const,
+    url: "https://v3b.fal.media/files/b/0ab68806/vnNobW4hV0ctT58bBc3hQ_output.mp4",
+    storageKey: "private/animation/series/ivory/seasons/season-01/episodes/s01e01/masters/v8.mp4",
+    composeEndpoint: "fal-ai/ffmpeg-api/compose",
+    composeRequestId: "01a27a20-c0d4-7492-9aff-ba01c51b2e0c",
+    /** Verified from fal CDN on 2026-12-15 (agent). */
+    expectedSha256: "62d41e913ee1473c3426f47471b83651f794d16765ed1ff87a329221c6e4a00e",
+    expectedByteSize: 10_543_749,
+  },
+  thumbnail: {
+    role: "thumbnail" as const,
+    url: "https://v3b.fal.media/files/b/0ab68806/xsdDB5L05J7zf9triX92__first_frame.jpg",
+    storageKey: "private/animation/series/ivory/seasons/season-01/episodes/s01e01/posters/v8-first-frame.jpg",
+  },
+  soundtrack: {
+    role: "soundtrack" as const,
+    url: "https://v3b.fal.media/files/b/0ab684dd/CZkQ4B6XgDvxDCTwQS2Wi_normalized_audio.wav",
+    storageKey: "private/animation/series/ivory/seasons/season-01/episodes/s01e01/audio/v8-normalized.wav",
+    musicModel: "elevenlabs/music/v2.5",
+    musicRequestId: "01a279a4-7579-7102-b2f8-21453c0bfc93",
+    normalizeRequestId: "01a279a5-d001-7252-aaf1-59065320fbed",
+    loudness: { integratedLufs: -32, truePeakDbtp: -9, lra: 7 },
+  },
+  correctedScene: {
+    label: "01:20–01:30 Mochi Ninja & Cookie",
+    submissionKey: "ivory-v7-operation-vi-native",
+    requestId: "01a27a1e-5f77-7793-b978-bf793b9a275e",
+    model: "minimax/h3-max-turbo/image-to-video",
+    referenceUrl: "https://v3b.fal.media/files/b/0ab687e7/9c_O1BfC_RSuobmlnwOVT_a_detailed_polished_animated_3d_style_scene_same.png",
+    videoUrl: "https://v3b.fal.media/files/b/0ab687f2/553ijEDj_juZ7TpY-4ukY_minimax-h3.mp4",
+    videoStorageKey: "private/animation/series/ivory/seasons/season-01/episodes/s01e01/scenes/0120-0130-mochi-ninja-cookie.mp4",
+    referenceStorageKey: "private/animation/series/ivory/seasons/season-01/episodes/s01e01/scenes/0120-0130-reference.png",
+    approvedPromptVi:
+      "Cô mèo ninja nhỏ thì thầm bằng tiếng Việt rằng chiến dịch bí mật bắt đầu. Ông Cookie, cây ô liu cao lớn, đáp lại bằng giọng nam trầm ấm, điềm đạm rằng cô vừa thông báo cho tất cả mọi người. Cô mèo ngượng ngùng. Ông bình thản nhấp trà. Máy quay cố định, chuyển động tự nhiên liên tục.",
+  },
+  characters: ["ivory", "cookie", "mochi", "rosie", "romeo"] as const,
+  knownDeviations: [
+    "Final corrected scene has a small approved storefront sign lighting difference.",
+    "Subtitles must not be burned into the master; use separate SRT/VTT tracks if needed.",
+    "V8 is composed from earlier approved scenes plus the last Mochi Ninja & Cookie correction.",
+  ],
+  productionBible: {
+    animationModel: "minimax/h3-max-turbo/image-to-video",
+    referenceImageModel: "fal-ai/nano-banana/edit",
+    sceneDurationSec: 10,
+    episodeTargetSec: 120,
+    typicalSceneCount: 12,
+    aspectRatio: "9:16",
+    generationResolution: "480P",
+    promptExpansion: "disabled",
+    originalDialogueLanguage: "vi",
+    animationStyle: "Cinematic stylized 3D family comedy",
+    compositionModel: "fal-ai/ffmpeg-api/compose",
+    finalFormat: "MP4",
+  },
+} as const;
+
+export type IvoryV8Package = typeof IVORY_V8_PACKAGE;

@@ -241,12 +241,13 @@ export async function downloadProviderAsset(
   resolveHost: HostResolver = defaultResolve,
   transport: DownloadTransport = pinnedTransport,
   maxBytes = MAX_DOWNLOAD_BYTES,
+  timeoutMs = 15_000,
 ): Promise<{ bytes: Buffer; mimeType: string }> {
   let current = rawUrl;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
     const target = await resolveSafeDownloadTarget(current, resolveHost);
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await transport({
         url: target.url,

@@ -7,6 +7,7 @@ import { writeStaffAudit } from "@/lib/staff-audit";
 import { canApproveAnimationStudio } from "@/features/animation-studio/authz";
 import { AnimationStudioError } from "@/features/animation-studio/errors";
 import { reconcileFalMediaRequest } from "@/features/animation-studio/fal-reconcile";
+import { importIvoryS01E01V8 } from "@/features/animation-studio/ivory-v8-import";
 import { importProductionPackage } from "@/features/animation-studio/production-import";
 import {
   markEpisodeReady,
@@ -112,6 +113,34 @@ export async function reconcileFalShotAction(formData: FormData) {
     });
     revalidatePath(path);
     redirect(`${path}?hero=ready&shot=${encodeURIComponent(result.mediaRequestId || result.assetId)}&status=succeeded`);
+  } catch (error) {
+    fail(path, error);
+  }
+}
+
+export async function importIvoryV8Action(formData: FormData) {
+  const staff = await requireStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/production-import`;
+  const dryRun = String(formData.get("dryRun") || "") === "1";
+  try {
+    const result = await importIvoryS01E01V8({ staffId: staff.id, dryRun });
+    await writeStaffAudit({
+      staff,
+      action: dryRun ? "animation.ivory_v8.dry_run" : "animation.ivory_v8.import",
+      entityType: "animation_episode",
+      entityId: result.episodeId,
+      summary: dryRun
+        ? "Dry-run IVORY S01E01 V8 import"
+        : `Imported IVORY S01E01 V8 master (${"idempotent" in result && result.idempotent ? "idempotent" : "applied"})`,
+    });
+    revalidatePath(path);
+    if (result.episodeId) revalidatePath(`/admin/animation/episodes/${result.episodeId}`);
+    revalidatePath("/admin/animation");
+    redirect(
+      `${path}?ok=${encodeURIComponent(dryRun ? "v8-dry-run" : "v8-imported")}&episode=${encodeURIComponent(result.episodeId)}`,
+    );
   } catch (error) {
     fail(path, error);
   }

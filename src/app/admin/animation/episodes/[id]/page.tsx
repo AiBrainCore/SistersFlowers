@@ -53,6 +53,7 @@ export default async function AnimationEpisodePage({
   const code = `S${String(episode.season.number).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`;
   const masterId = episode.masterVideoAssetId || "";
   const publishStatus = episode.publishStatus || "draft";
+  const activeVersion = episode.versions.find((row) => row.isActiveMaster) || episode.versions[0];
 
   return (
     <AdminShell title={`${code} · ${title}`} section="animation">
@@ -70,9 +71,18 @@ export default async function AnimationEpisodePage({
         <p className="studio-series-label">{seriesTitle}</p>
         <h1>{code} — {title}</h1>
         <p>
-          {copy.publishStatusLabel}: <strong>{publishStatus}</strong>
+          {copy.editorialStatus}: <strong>{episode.status}</strong>
           {" · "}
-          {episode.durationTargetSec}s
+          {copy.publishStatusLabel}: <strong>{publishStatus}</strong>
+          {activeVersion ? (
+            <>
+              {" · "}
+              {activeVersion.label || `V${activeVersion.versionNumber}`}
+              {" · "}
+              {activeVersion.approvalStatus}
+              {activeVersion.durationMs > 0 ? ` · ${(activeVersion.durationMs / 1000).toFixed(1)}s` : ""}
+            </>
+          ) : null}
           {" · "}
           {episode.primaryLocale || "vi"}
         </p>
@@ -91,6 +101,16 @@ export default async function AnimationEpisodePage({
           {masterId ? (
             <a className="admin-btn" href={`/api/admin/animation/assets/${masterId}`} download>
               {copy.downloadMaster}
+            </a>
+          ) : null}
+          {activeVersion?.soundtrackAssetId ? (
+            <a className="admin-btn secondary" href={`/api/admin/animation/assets/${activeVersion.soundtrackAssetId}`} download>
+              {copy.downloadSoundtrack}
+            </a>
+          ) : null}
+          {activeVersion?.thumbnailAssetId ? (
+            <a className="admin-btn secondary" href={`/api/admin/animation/assets/${activeVersion.thumbnailAssetId}`} download>
+              {copy.downloadThumbnail}
             </a>
           ) : null}
           <Link className="admin-btn secondary" href={`/admin/animation/series/${series.id}/production-import`}>
