@@ -10,14 +10,45 @@ const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 /** Delivery stays time-limited. A grant may be fetched a few times while the provider ingests it, then it is revoked. */
 export const PROVIDER_GRANT_FETCH_LIMIT = 3;
 
-function grantSecret() {
-  return process.env.ANIMATION_PROVIDER_ASSET_SECRET?.trim() || "";
+function httpsOrigin(raw: string) {
+  const origin = raw.trim().replace(/\/$/, "");
+  if (!origin.startsWith("https://")) return "";
+  try {
+    const url = new URL(origin);
+    if (url.username || url.password) return "";
+    return `${url.protocol}//${url.host}`;
+  } catch {
+    return "";
+  }
 }
 
-function providerOrigin() {
-  const origin = process.env.ANIMATION_PROVIDER_ASSET_ORIGIN?.trim() || "";
-  if (!origin.startsWith("https://")) return "";
-  return origin.replace(/\/$/, "");
+/**
+ * HMAC key for short-lived provider delivery grants.
+ * Prefer a dedicated secret; fall back to the studio secrets key so production
+ * that already prepared ANIMATION_SECRETS_KEY can issue grants without a second var.
+ */
+export function grantSecret() {
+  const dedicated = process.env.ANIMATION_PROVIDER_ASSET_SECRET?.trim() || "";
+  if (dedicated) return dedicated;
+  const studio = process.env.ANIMATION_SECRETS_KEY?.trim() || "";
+  if (!studio) return "";
+  return createHmac("sha256", studio).update("animation-provider-asset-v1").digest("base64url");
+}
+
+/** Public https origin fal (or diagnostics) can GET. Never localhost. */
+export function providerOrigin() {
+  const configured = httpsOrigin(process.env.ANIMATION_PROVIDER_ASSET_ORIGIN || "");
+  if (configured) return configured;
+  for (const candidate of [
+    process.env.NEXT_PUBLIC_SITE_URL || "",
+    process.env.MAIL_PUBLIC_SITE_URL || "",
+  ]) {
+    const origin = httpsOrigin(candidate);
+    if (!origin) continue;
+    if (origin.includes("localhost") || origin.includes("127.0.0.1")) continue;
+    return origin;
+  }
+  return "";
 }
 
 function hashToken(token: string) {
@@ -36,7 +67,10 @@ export async function issueProviderAssetUrl(input: {
 }) {
   const secret = grantSecret();
   const origin = providerOrigin();
-  if (!secret || !origin) throw new AnimationStudioError("reference_url_unavailable");
+  // Missing hmac/origin is the production Pilot failure mode that kept requests in
+  // approved_pending_activation — fal never received an https reference URL.
+  if (!secret) throw new AnimationStudioError("reference_url_unavailable");
+  if (!origin) throw new AnimationStudioError("reference_url_unavailable");
 
   const asset = await prisma.animAsset.findUnique({ where: { id: input.assetId } });
   if (!asset || asset.seriesId !== input.seriesId) throw new AnimationStudioError("not_found");
