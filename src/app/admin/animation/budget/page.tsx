@@ -8,6 +8,7 @@ import { formatUsdMicros } from "@/features/animation-studio/money";
 import { isAnimationStudioEnabled } from "@/features/animation-studio/settings";
 import { studioBudgetSnapshot } from "@/features/animation-studio/studio-overview";
 import { updateBudgetAction } from "../actions";
+import { StudioCmsNav } from "../studio-cms-nav";
 
 export default async function AnimationBudgetPage({
   searchParams,
@@ -25,6 +26,7 @@ export default async function AnimationBudgetPage({
 
   return (
     <AdminShell title={copy.budgetAnalytics} section="animation">
+      <StudioCmsNav copy={copy} active="analytics" />
       <p><Link href="/admin/animation">{copy.back}</Link></p>
       {query.error ? <p className="admin-animation-error">{copy.errorGeneric}: {query.error}</p> : null}
       <p>{copy.budgetHint}</p>

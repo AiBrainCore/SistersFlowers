@@ -4553,6 +4553,51 @@
   border-top: 1px solid rgba(31, 42, 36, 0.06);
 }
 
+.studio-dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.studio-dash-grid .admin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 88px;
+}
+
+.studio-dash-grid strong {
+  font-size: 1.6rem;
+  color: #c24712;
+}
+
+.studio-dash-grid span {
+  color: #5c574f;
+  font-size: 0.85rem;
+}
+
+.studio-section-title {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font-size: 1.25rem;
+}
+
+.studio-episode-player {
+  display: block;
+  width: min(100%, 420px);
+  max-height: 75vh;
+  margin: 12px 0;
+  background: #111;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+}
+
+.studio-episode-cms-hero h1 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
 .studio-breadcrumb {
   margin: 0 0 12px;
   color: #5c574f;

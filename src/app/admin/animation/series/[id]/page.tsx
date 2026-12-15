@@ -12,6 +12,7 @@ import { previewIvoryCreativePackage } from "@/features/animation-studio/ivory-c
 import { seriesVisibleToCity } from "@/features/animation-studio/series-access";
 import { applyIvoryCreativePackageAction } from "../../actions";
 import { StudioNav } from "../../studio-nav";
+import { StudioCmsNav } from "../../studio-cms-nav";
 
 function humanStatusLabel(
   copy: {
@@ -59,6 +60,11 @@ export default async function AnimationSeriesPage({
 
   return (
     <AdminShell title={seriesTitle} section="animation">
+      <StudioCmsNav
+        copy={copy}
+        active={tab === "characters" ? "characters" : tab === "library" ? "library" : tab === "story" ? "bible" : "series"}
+        seriesId={series.id}
+      />
       <StudioNav seriesId={series.id} seriesLabel={seriesTitle} copy={copy} active={tab} />
       {query.error ? <p className="admin-animation-error">{copy.errorGeneric}: {query.error}</p> : null}
       {query.applied ? <p className="admin-animation-ok">{copy.creativePackageApplied}</p> : null}

@@ -5,6 +5,7 @@ import { requireStaff } from "@/lib/admin-auth";
 import { getAdminT } from "@/lib/admin-locale";
 import { canConfigureAnimationStudio, canUseAnimationStudio } from "@/features/animation-studio/authz";
 import { getStudioSettings } from "@/features/animation-studio/settings";
+import { StudioCmsNav } from "../studio-cms-nav";
 
 export default async function AnimationSettingsHubPage() {
   const staff = await requireStaff();
@@ -17,6 +18,7 @@ export default async function AnimationSettingsHubPage() {
 
   return (
     <AdminShell title={copy.studioSettings} section="animation">
+      <StudioCmsNav copy={copy} active="settings" />
       <p><Link className="admin-animation-back" href="/admin/animation">{copy.back}</Link></p>
       <p>{copy.studioSettingsHint}</p>
       <p>{settings.enabled ? copy.enabledState : copy.disabledState}</p>
