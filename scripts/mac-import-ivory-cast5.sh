@@ -3,8 +3,12 @@
 # Approves each as hero for media and applies the creative package when available.
 # Does NOT enable paid generation and does NOT call fal.
 #
-# Preferred one-shot for Albert (PNG pack embedded — no file hunting):
-#   download ONE-SHOT-import-ivory-cast5-to-production.sh from agent artifacts
+# Preferred one-shot for Albert (artifact; Mac must NOT use Python to decode pack):
+#   download BOTH from agent artifacts into ~/Downloads:
+#     ONE-SHOT-import-ivory-cast5-to-production.sh
+#     ivory-cast5-pack.tgz
+#   bash ~/Downloads/ONE-SHOT-import-ivory-cast5-to-production.sh
+#   (script prefers sibling .tgz; else decodes embedded pack with macOS `base64 -D`)
 #
 # Or from a local directory of personazas-*.png:
 #   IVORY_CAST_DIR=~/Downloads/ivory-cast5 \
