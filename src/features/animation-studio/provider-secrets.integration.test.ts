@@ -14,6 +14,7 @@ describe("provider secret storage", { skip: !testUrl }, () => {
     process.env.DATABASE_URL = testUrl;
     process.env.DIRECT_URL = testUrl;
     const { prisma } = await import("@/lib/db");
+    await prisma.animProviderSecret.deleteMany({});
     await prisma.animStudioSetting.upsert({
       where: { id: "default" },
       update: { enabled: true, paidGenerationEnabled: false, paidMediaEnabled: false },

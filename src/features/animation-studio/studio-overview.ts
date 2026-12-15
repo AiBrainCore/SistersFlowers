@@ -17,23 +17,20 @@ export async function listSeriesCards() {
       assets: {
         where: { mimeType: { startsWith: "image/" } },
         orderBy: { createdAt: "desc" },
-        take: 8,
+        take: 1,
         select: { id: true, storageKey: true },
       },
     },
   });
   return Promise.all(rows.map(async (row) => {
-    let coverId = "";
-    for (const asset of row.assets) {
-      try {
-        await statPrivateObject(asset.storageKey);
-        coverId = asset.id;
-        break;
-      } catch {
-        coverId = "";
-      }
+    const asset = row.assets[0];
+    if (!asset) return { ...row, coverId: "" };
+    try {
+      await statPrivateObject(asset.storageKey);
+      return { ...row, coverId: asset.id };
+    } catch {
+      return { ...row, coverId: "" };
     }
-    return { ...row, coverId };
   }));
 }
 

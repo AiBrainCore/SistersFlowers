@@ -1,12 +1,15 @@
 import { prisma } from "@/lib/db";
 import { AnimationStudioError } from "./errors";
 
+/** Read-first. Avoid a write on every admin page and private asset request. */
 export async function getStudioSettings() {
-  return prisma.animStudioSetting.upsert({
-    where: { id: "default" },
-    update: {},
-    create: { id: "default" },
-  });
+  const existing = await prisma.animStudioSetting.findUnique({ where: { id: "default" } });
+  if (existing) return existing;
+  try {
+    return await prisma.animStudioSetting.create({ data: { id: "default" } });
+  } catch {
+    return prisma.animStudioSetting.findUniqueOrThrow({ where: { id: "default" } });
+  }
 }
 
 export async function isAnimationStudioEnabled(): Promise<boolean> {

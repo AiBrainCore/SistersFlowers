@@ -5,7 +5,7 @@ import { requireStaff } from "@/lib/admin-auth";
 import { getAdminT } from "@/lib/admin-locale";
 import { prisma } from "@/lib/db";
 import { canConfigureAnimationStudio } from "@/features/animation-studio/authz";
-import { providerSettingsSnapshot } from "@/features/animation-studio/provider-settings";
+import { providerKeySettingsSnapshot } from "@/features/animation-studio/provider-settings";
 import { isAnimationStudioEnabled } from "@/features/animation-studio/settings";
 import {
   checkFalKeyAction,
@@ -13,6 +13,7 @@ import {
   removeFalKeyAction,
   saveFalKeyAction,
 } from "./actions";
+import { PendingActionButton, ProviderKeyForm } from "./provider-key-form";
 
 export default async function ProviderSecretsPage({
   searchParams,
@@ -35,7 +36,7 @@ export default async function ProviderSecretsPage({
   const { t } = await getAdminT();
   const copy = t.animation;
   const query = await searchParams;
-  const snapshot = await providerSettingsSnapshot();
+  const snapshot = await providerKeySettingsSnapshot();
   const audit = await prisma.staffAuditLog.findMany({
     where: { entityType: "animation_provider", entityId: "fal" },
     orderBy: { createdAt: "desc" },
@@ -49,58 +50,85 @@ export default async function ProviderSecretsPage({
         : query.check === "secret_unreadable" ? copy.providerCheckUnreadable
           : query.check ? copy.providerCheckUnknown : "";
 
+  const keyConfigured = snapshot.keySource === "encrypted_store" || snapshot.keyConfigured;
+  const statusTone = query.error
+    ? "error"
+    : query.saved || query.removed || query.check === "pricing_readable"
+      ? "ok"
+      : checkLabel
+        ? "neutral"
+        : "";
+
   return (
     <AdminShell title={copy.providerKeySettings} section="animation">
       <p><Link className="admin-animation-back" href="/admin/animation/providers">{copy.back}</Link></p>
       <p>{copy.providerKeySettingsHint}</p>
       <p>{copy.paidOff}</p>
-      {query.error ? (
-        <p className="admin-animation-error">
-          {query.error === "secrets_key_missing" ? copy.providerEncryptionMissing
-            : query.error === "invalid_provider_key" ? copy.providerKeyInvalid
-              : query.error === "secret_unreadable" ? copy.providerCheckUnreadable
-                : copy.errorGeneric}
-        </p>
+
+      {statusTone ? (
+        <div
+          className={`admin-animation-status${statusTone === "neutral" ? "" : ` admin-animation-status--${statusTone}`}`}
+          role="status"
+          aria-live="polite"
+        >
+          {query.error ? (
+            <p className="admin-animation-error">
+              {query.error === "secrets_key_missing" ? copy.providerEncryptionMissing
+                : query.error === "invalid_provider_key" ? copy.providerKeyInvalid
+                  : query.error === "secret_unreadable" ? copy.providerCheckUnreadable
+                    : copy.errorGeneric}
+            </p>
+          ) : null}
+          {query.saved ? <p className="admin-animation-ok">{copy.providerKeySaved}</p> : null}
+          {query.removed ? <p className="admin-animation-ok">{copy.providerKeyRemoved}</p> : null}
+          {checkLabel ? <p>{copy.providerCheckResult}: {checkLabel}</p> : null}
+        </div>
       ) : null}
-      {query.saved ? <p>{copy.providerKeySaved}</p> : null}
-      {query.removed ? <p>{copy.providerKeyRemoved}</p> : null}
+
       <section className="admin-card admin-animation-stack">
-        <p>{snapshot.keySource === "encrypted_store" || snapshot.keyConfigured ? copy.providerKeyConfigured : copy.providerKeyMissing}</p>
+        <p className={keyConfigured ? "admin-animation-ok" : ""}>
+          {keyConfigured ? copy.providerKeyConfigured : copy.providerKeyMissing}
+        </p>
         <p>{snapshot.paidGenerationEnabled || snapshot.paidMediaEnabled ? copy.paidYes : copy.paidOff}</p>
         <p>{copy.providerKeyHint}</p>
-        <p>{snapshot.encryptionReady ? copy.providerEncryptionReady : copy.providerEncryptionMissing}</p>
-        {!snapshot.encryptionReady ? <p>{copy.providerEncryptionSetup}</p> : null}
+        <p className={snapshot.encryptionReady ? "admin-animation-ok" : "admin-animation-error"}>
+          {snapshot.encryptionReady ? copy.providerEncryptionReady : copy.providerEncryptionMissing}
+        </p>
+        {!snapshot.encryptionReady ? <p className="admin-animation-error">{copy.providerEncryptionSetup}</p> : null}
         {snapshot.keyUpdatedAt ? <p>{copy.providerKeyUpdated}: {snapshot.keyUpdatedAt}</p> : null}
-        <form action={saveFalKeyAction} className="admin-animation-stack" autoComplete="off">
-          <label className="admin-field">
-            <span>{copy.providerKeyField}</span>
-            <input
-              name="apiKey"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={16}
-              maxLength={400}
-            />
-          </label>
-          <button className="admin-btn" type="submit" disabled={!snapshot.encryptionReady}>
-            {snapshot.keySource === "encrypted_store" ? copy.providerKeyReplace : copy.providerKeySave}
-          </button>
-        </form>
+
+        <ProviderKeyForm
+          action={saveFalKeyAction}
+          encryptionReady={snapshot.encryptionReady}
+          replace={snapshot.keySource === "encrypted_store"}
+          labels={{
+            field: copy.providerKeyField,
+            save: copy.providerKeySave,
+            replace: copy.providerKeyReplace,
+            saving: copy.providerKeySaving,
+            encryptionBlocked: copy.providerEncryptionMissing,
+          }}
+        />
+
         {snapshot.keySource === "encrypted_store" ? (
-          <form action={removeFalKeyAction}>
-            <button className="admin-btn secondary" type="submit">{copy.providerKeyRemove}</button>
-          </form>
+          <PendingActionButton
+            action={removeFalKeyAction}
+            label={copy.providerKeyRemove}
+            pendingLabel={copy.providerActionWorking}
+          />
         ) : null}
-        <form action={checkFalKeyAction}>
-          <button className="admin-btn secondary" type="submit">{copy.providerCheck}</button>
-        </form>
+        <PendingActionButton
+          action={checkFalKeyAction}
+          label={copy.providerCheck}
+          pendingLabel={copy.providerActionWorking}
+        />
         <p>{copy.providerCheckNotAuthorization}</p>
         <p>{snapshot.paidAuthorized ? copy.providerGenerationAuthorized : copy.providerGenerationNotAuthorized}</p>
-        {checkLabel ? <p>{copy.providerCheckResult}: {checkLabel}</p> : null}
-        <form action={readFalUsageAction}>
-          <button className="admin-btn secondary" type="submit">{copy.providerReadUsage}</button>
-        </form>
+        <PendingActionButton
+          action={readFalUsageAction}
+          label={copy.providerReadUsage}
+          pendingLabel={copy.providerActionWorking}
+        />
         {query.balance ? (
           <p>
             {copy.providerBalance}: {
