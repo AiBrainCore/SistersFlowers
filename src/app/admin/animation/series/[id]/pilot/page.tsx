@@ -84,6 +84,9 @@ export default async function IvoryPilotPage({
       {shotRequest ? (
         <div className="admin-animation-status admin-animation-status--ok" role="status">
           <p className="admin-animation-ok">{copy.firstShotStatus}: {shotRequest.status}</p>
+          {shotRequest.status === "submitted" || shotRequest.status === "running" || shotRequest.status === "finalizing" ? (
+            <p>{copy.fetchFirstShotHint}</p>
+          ) : null}
           {shotRequest.outputAssetId ? (
             <p>
               <a href={`/api/admin/animation/assets/${shotRequest.outputAssetId}`}>{copy.generatedFrame}</a>

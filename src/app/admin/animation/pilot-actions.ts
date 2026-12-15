@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/admin-auth";
 import { writeStaffAudit } from "@/lib/staff-audit";
@@ -23,6 +24,8 @@ import { finalizePaidMediaGeneration } from "@/features/animation-studio/media-g
 import { isCityScope } from "@/lib/staff-roles";
 
 function fail(path: string, error: unknown): never {
+  // next/navigation redirect() throws; must not be turned into ?error=failed.
+  if (isRedirectError(error)) throw error;
   const code = error instanceof AnimationStudioError ? error.code : "failed";
   redirect(`${path}?error=${encodeURIComponent(code)}`);
 }

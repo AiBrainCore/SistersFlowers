@@ -1329,6 +1329,7 @@ export const vi = {
     runFirstShot: "Chạy shot Wan 480p đầu tiên",
     runFirstShotHint: "Thao tác này gửi một lần tạo trả phí qua fal. Publishing vẫn tắt.",
     fetchFirstShotResult: "Lấy kết quả shot đầu tiên",
+    fetchFirstShotHint: "Đã gửi lên fal. Đợi ~30–60 giây, rồi bấm Lấy kết quả shot đầu tiên. Bỏ qua “failed” giả sau khi submit thành công — tải lại trang và fetch.",
     firstShotStatus: "Trạng thái shot đầu tiên",
     paidAuthMissing: "Đặt ANIMATION_PAID_MEDIA_AUTHORIZED=yes trên máy chủ rồi khởi động lại trước khi bật paid media.",
     paidMustStayOffForPermit: "Tắt tạo trả phí trước khi duyệt permit thử nghiệm.",

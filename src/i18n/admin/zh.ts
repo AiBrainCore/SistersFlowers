@@ -1322,6 +1322,7 @@ export const zh = {
     runFirstShot: "运行首个 Wan 480p 镜头",
     runFirstShotHint: "这会向 fal 提交一次付费生成。发布保持关闭。",
     fetchFirstShotResult: "获取首个镜头结果",
+    fetchFirstShotHint: "已提交到 fal。等待约 30–60 秒，再点“获取首个镜头结果”。提交成功后若出现假的 failed，请刷新后再 fetch。",
     firstShotStatus: "首个镜头状态",
     paidAuthMissing: "启用 paid media 前，请在服务器设置 ANIMATION_PAID_MEDIA_AUTHORIZED=yes 并重启。",
     paidMustStayOffForPermit: "批准试拍 permit 前请先关闭付费生成。",
