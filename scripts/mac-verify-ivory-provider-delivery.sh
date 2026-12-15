@@ -176,26 +176,38 @@ rm -f "$APP_DIR/.tmp-verify-provider-delivery.cjs"
 REMOTE
 )"
 
-echo "$REMOTE_JSON" | tail -n 1 > /tmp/sf-provider-verify.json
 # Remote may print origin_configured lines before JSON — keep last JSON object line.
-VERIFY_LINE="$(grep -E '^\{' /tmp/sf-provider-verify.json | tail -n 1 || true)"
-if [ -z "$VERIFY_LINE" ]; then
-  VERIFY_LINE="$(echo "$REMOTE_JSON" | grep -E '^\{' | tail -n 1 || true)"
+# Parse via file (not argv): Mac python3 often fails json.loads(sys.argv[1]) on long URLs → false BLOCKER.
+VERIFY_FILE="$(mktemp)"
+echo "$REMOTE_JSON" | tr -d '\r' | grep -E '^\{' | tail -n 1 > "$VERIFY_FILE"
+echo "grant_json=$(cat "$VERIFY_FILE")"
+if [ ! -s "$VERIFY_FILE" ]; then
+  echo "BLOCKER: VPS returned no grant JSON"
+  rm -f "$VERIFY_FILE"
+  exit 2
 fi
-echo "grant_json=$VERIFY_LINE"
-OK="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("ok"))' "$VERIFY_LINE" 2>/dev/null || echo false)"
-if [ "$OK" != "True" ] && [ "$OK" != "true" ]; then
+eval "$(python3 - "$VERIFY_FILE" <<'PY'
+import json, shlex, sys
+from pathlib import Path
+row = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+ok = bool(row.get("ok"))
+print("OK=" + ("true" if ok else "false"))
+if ok:
+    print("URL=" + shlex.quote(str(row["url"])))
+    print("EXPECT_SHA=" + shlex.quote(str(row["sha256"])))
+PY
+)"
+rm -f "$VERIFY_FILE"
+if [ "${OK:-false}" != "true" ]; then
   echo "BLOCKER: VPS could not mint a private grant URL"
   exit 2
 fi
 
-URL="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["url"])' "$VERIFY_LINE")"
-EXPECT_SHA="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["sha256"])' "$VERIFY_LINE")"
 TMP="$(mktemp)"
 HTTP_CODE="$(curl -sS -o "$TMP" -w '%{http_code}' --max-time 30 "$URL" || true)"
 echo "external_http=$HTTP_CODE"
 if [ "$HTTP_CODE" != "200" ]; then
-  echo "BLOCKER: external fetch of signed URL failed"
+  echo "BLOCKER: external fetch of signed URL failed (is #376 deployed?)"
   rm -f "$TMP"
   exit 3
 fi
@@ -215,4 +227,4 @@ rm -f "$TMP"
 
 echo
 echo "VERIFY OK. Private storage stayed private; https delivery works externally."
-echo "After this branch deploys, retry Pilot Run First Shot (fal CDN upload path)."
+echo "Safe to retry Pilot Run First Shot."
