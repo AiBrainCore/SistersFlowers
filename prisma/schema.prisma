@@ -1203,12 +1203,44 @@ model AnimEpisode {
   timelines            AnimTimeline[]
   productions          AnimEpisodeProduction[]
   parts                AnimEpisodePart[]
+  versions             AnimEpisodeVersion[]
   productionImports    AnimProductionPackageImport[]
 
   @@unique([seasonId, number])
   @@unique([seasonId, slug])
   @@index([seasonId, status])
   @@index([publishStatus, publishedAt])
+}
+
+/// Immutable CMS episode cut (e.g. V8 Final Master). One active approved master at a time.
+model AnimEpisodeVersion {
+  id                   String      @id @default(cuid())
+  episodeId            String
+  episode              AnimEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  /// Integer version label (8 = V8).
+  versionNumber        Int
+  label                String      @default("")
+  changeNotes          String      @default("")
+  videoAssetId         String      @default("")
+  thumbnailAssetId     String      @default("")
+  soundtrackAssetId    String      @default("")
+  /// Measured media duration in milliseconds when known; 0 = unknown.
+  durationMs           Int         @default(0)
+  /// draft | approved | rejected | superseded
+  approvalStatus       String      @default("draft")
+  approvedAt           DateTime?
+  approvedByStaffId    String?
+  rejectionReason      String      @default("")
+  /// When true, this version is the episode's active Final Master pointer target.
+  isActiveMaster       Boolean     @default(false)
+  productionManifestJson String    @default("{}")
+  createdByStaffId     String?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  @@unique([episodeId, versionNumber])
+  @@index([episodeId, approvalStatus])
+  @@index([episodeId, isActiveMaster])
 }
 
 model AnimScriptVersion {

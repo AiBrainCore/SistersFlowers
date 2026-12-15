@@ -1,6 +1,6 @@
-# IVORY S01E01 Final Master V8 — import brief (Phase B)
+# IVORY S01E01 Final Master V8 — import (Phase B)
 
-**Do not import or deploy until Albert approves.** No paid fal generation.
+**No paid fal generation.** Import copies CDN bytes into Sisters Flowers private storage.
 
 ## Identity
 
@@ -10,30 +10,44 @@
 | Season | 01 — The Secret Admirer |
 | Episode | 01 — The Black Envelope |
 | Version | **V8** (Approved Final Master) |
-| Approval date | 2026-12-15 |
+| Approval date | 2026-12-15 (Asia/Ho_Chi_Minh) |
 | Language | Vietnamese |
 | Aspect | 9:16 |
-| Target duration | 120s (measure actual from MP4) |
+| Target duration | 120s |
+| **Measured duration (CDN verify)** | **121.542s (~2:01.5)** |
 | Submission key | `ivory-s01e01-v8-master` |
 
-## Sources (fal CDN — download once into SF private storage)
+## Verified CDN master (2026-12-15)
 
-- Final master MP4: `https://v3b.fal.media/files/b/0ab68806/vnNobW4hV0ctT58bBc3hQ_output.mp4`
-- Thumbnail: `https://v3b.fal.media/files/b/0ab68806/xsdDB5L05J7zf9triX92__first_frame.jpg`
-- Compose endpoint: `fal-ai/ffmpeg-api/compose`
-- Compose request ID: `01a27a20-c0d4-7492-9aff-ba01c51b2e0c`
-- Soundtrack (normalized WAV): `https://v3b.fal.media/files/b/0ab684dd/CZkQ4B6XgDvxDCTwQS2Wi_normalized_audio.wav`
-- Music request ID: `01a279a4-7579-7102-b2f8-21453c0bfc93`
-- Scene 01:20–01:30 approved clip: `https://v3b.fal.media/files/b/0ab687f2/553ijEDj_juZ7TpY-4ukY_minimax-h3.mp4`
+| Metric | Value |
+|---|---|
+| URL | `https://v3b.fal.media/files/b/0ab68806/vnNobW4hV0ctT58bBc3hQ_output.mp4` |
+| MIME | `video/mp4` |
+| Byte size | `10543749` (~10.1 MiB) |
+| SHA-256 | `62d41e913ee1473c3426f47471b83651f794d16765ed1ff87a329221c6e4a00e` |
 
-## After import (acceptance)
+Verify anytime (no DB): `node --import tsx scripts/verify-ivory-v8-cdn.mjs`
 
-- Episode exists with `masterVideoAssetId` pointing at permanent SF storage
-- Version V8 approval record (Approved ≠ Published)
-- Playable + downloadable in admin episode CMS
-- Checksum + byte size + measured duration recorded
-- **Not** auto-published to site or social
+## Admin import
 
-## Implementation note
+1. Seed IVORY if needed (`/admin/animation`).
+2. Open `/admin/animation/series/{ivoryId}/production-import`.
+3. Click **Import V8 Final Master** (owner only). Optional dry-run checkbox.
+4. Open the linked episode page → play / download master, thumbnail, soundtrack.
+5. Editorial `status=approved`, website `publishStatus=ready` — **not** `published`.
 
-Phase B adds `AnimEpisodeVersion` + URL import with SSRF guards + idempotent storage keys under `animation/series/ivory/...`. Reuse `storeUploadedAsset` / `downloadFalResult` patterns; never store only fal CDN URLs as the permanent master.
+Code: `importIvoryS01E01V8` in `src/features/animation-studio/ivory-v8-import.ts`.
+
+## Also imported
+
+- Thumbnail first frame
+- Normalized soundtrack WAV
+- Corrected scene 01:20–01:30 (Mochi Ninja & Cookie) + reference still
+- Production Bible snippet appended to series `bibleNotes`
+- `AnimEpisodeVersion` row V8 (`approvalStatus=approved`, `isActiveMaster=true`)
+
+## Constraints
+
+- Idempotent stable storage keys under `private/animation/series/ivory/...`
+- Does not publish to storefront or social
+- Does not call fal queue / paid generate APIs

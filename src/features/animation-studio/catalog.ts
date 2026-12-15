@@ -180,6 +180,8 @@ export async function getEpisode(id: string) {
       scripts: { orderBy: { version: "desc" } },
       jobs: { orderBy: { createdAt: "desc" }, take: 20 },
       assets: { orderBy: { createdAt: "desc" }, take: 20 },
+      versions: { orderBy: { versionNumber: "desc" } },
+      parts: { orderBy: { number: "asc" } },
     },
   });
 }
@@ -314,7 +316,10 @@ export async function storeUploadedAsset(input: {
   await requireAnimationStudioEnabled();
   const declared = input.mimeType.split(";")[0].trim().toLowerCase();
   if (!ALLOWED_MIME.has(declared)) throw new AnimationStudioError("unsupported_media");
-  const maxBytes = input.source === "compose" || input.source === "import" || input.source === "fal_reconcile"
+  const maxBytes = input.source === "compose"
+    || input.source === "import"
+    || input.source === "fal_reconcile"
+    || input.source === "url_import"
     ? 80 * 1024 * 1024
     : 15 * 1024 * 1024;
   if (input.bytes.byteLength <= 0 || input.bytes.byteLength > maxBytes) {

@@ -9,7 +9,7 @@ import { PRODUCTION_MANIFEST_VERSION } from "@/features/animation-studio/product
 import { seriesVisibleToCity } from "@/features/animation-studio/series-access";
 import { isAnimationStudioEnabled } from "@/features/animation-studio/settings";
 import { StudioCmsNav } from "../../../studio-cms-nav";
-import { importProductionPackageAction } from "../../../publish-actions";
+import { importIvoryV8Action, importProductionPackageAction } from "../../../publish-actions";
 
 export default async function ProductionImportPage({
   params,
@@ -52,6 +52,26 @@ export default async function ProductionImportPage({
       <p>{copy.productionImportNoPaid}</p>
       {query.error ? <p className="admin-animation-error">{copy.errorGeneric}: {query.error}</p> : null}
       {query.ok ? <p className="admin-animation-ok">{copy.productionImportOk}: {query.ok}{query.episode ? ` · ${query.episode}` : ""}</p> : null}
+
+      {owner && series.slug === "ivory" ? (
+        <section className="admin-card admin-animation-stack">
+          <h2>{copy.importIvoryV8Title}</h2>
+          <p>{copy.importIvoryV8Hint}</p>
+          <p>{copy.productionImportNoPaid}</p>
+          <form action={importIvoryV8Action} className="admin-animation-stack">
+            <input type="hidden" name="seriesId" value={series.id} />
+            <label>
+              <input type="checkbox" name="dryRun" value="1" /> {copy.dryRunImport}
+            </label>
+            <button className="admin-btn" type="submit">{copy.importIvoryV8}</button>
+          </form>
+          {query.episode && String(query.ok || "").includes("v8") ? (
+            <p>
+              <Link href={`/admin/animation/episodes/${query.episode}`}>{copy.openStep}</Link>
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className="admin-card admin-animation-stack">
         <h2>{copy.manifestFormat}</h2>
