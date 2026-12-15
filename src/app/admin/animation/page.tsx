@@ -32,6 +32,7 @@ export default async function AnimationStudioPage({
       {params.error ? <p className="admin-animation-error">{copy.errorGeneric}: {params.error}</p> : null}
 
       <nav className="admin-animation-hub" aria-label={copy.studioHome}>
+        <Link href="/admin/animation/providers">{copy.providerSettings}</Link>
         <Link href="/admin/animation/budget">{copy.budgetAnalytics}</Link>
         <Link href="/admin/animation/publishing">{copy.publishingCenter}</Link>
         <Link href="/admin/animation/advanced">{copy.advancedSettings}</Link>

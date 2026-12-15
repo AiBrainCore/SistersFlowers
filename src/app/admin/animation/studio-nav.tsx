@@ -22,6 +22,9 @@ export function StudioNav({
     animationGenerator: string;
     seasonsEpisodes: string;
     scriptStudio: string;
+    ivoryPilot: string;
+    comparisonLab: string;
+    providerSettings: string;
     nextEpisode: string;
     budgetAnalytics: string;
     publishingCenter: string;
@@ -39,6 +42,9 @@ export function StudioNav({
       <Link href={`/admin/animation/series/${seriesId}/studio`}>{copy.scriptStudio}</Link>
       <Link href={`/admin/animation/series/${seriesId}/references`}>{copy.referenceLibrary}</Link>
       <Link href={`/admin/animation/series/${seriesId}/media`}>{copy.animationGenerator}</Link>
+      <Link href={`/admin/animation/series/${seriesId}/pilot`}>{copy.ivoryPilot}</Link>
+      <Link href={`/admin/animation/series/${seriesId}/compare`}>{copy.comparisonLab}</Link>
+      <Link href="/admin/animation/providers">{copy.providerSettings}</Link>
       <Link href={`/admin/animation/series/${seriesId}/voices`}>{copy.voiceStudio}</Link>
       <Link href={`/admin/animation/series/${seriesId}/library`}>{copy.animationLibrary}</Link>
       <Link href={`/admin/animation/series/${seriesId}/next-episode`}>{copy.nextEpisode}</Link>

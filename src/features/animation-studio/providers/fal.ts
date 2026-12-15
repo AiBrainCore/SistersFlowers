@@ -16,11 +16,22 @@ export type FalMediaInput = {
   idempotencyKey?: string;
 };
 
+function h3Resolution(resolution: string) {
+  if (resolution === "480p") return "480P";
+  if (resolution === "1080p") return "1080P";
+  return "768P";
+}
+
 export function buildFalInput(input: FalMediaInput): { endpoint: string; body: Record<string, unknown> } {
   const capability = mediaCapability(input.modelId);
   if (!capability || capability.family === "mock") throw new AnimationStudioError("unknown_model");
   const body: Record<string, unknown> = { prompt: input.prompt };
-  if (capability.family === "wan") {
+  if (capability.payloadShape === "wan22") {
+    body.image_url = input.imageUrl || "";
+    if (input.endImageUrl) body.end_image_url = input.endImageUrl;
+    body.aspect_ratio = input.aspectRatio;
+    body.resolution = input.resolution;
+  } else if (capability.payloadShape === "wan3") {
     body.start_image_url = input.imageUrl || "";
     if (input.endImageUrl) body.end_image_url = input.endImageUrl;
     if (capability.referenceMode === "reference_images") {
@@ -29,7 +40,19 @@ export function buildFalInput(input: FalMediaInput): { endpoint: string; body: R
     body.duration = input.durationSec;
     body.aspect_ratio = input.aspectRatio;
     body.resolution = input.resolution;
-  } else if (capability.family === "hailuo") {
+  } else if (capability.payloadShape === "h3") {
+    body.image_url = input.imageUrl || "";
+    if (input.endImageUrl) body.end_image_url = input.endImageUrl;
+    body.duration = input.durationSec;
+    body.resolution = h3Resolution(input.resolution);
+    body.prompt_expansion_mode = "disabled";
+  } else if (capability.payloadShape === "h3ref") {
+    body.reference_image_urls = input.referenceImageUrls || (input.imageUrl ? [input.imageUrl] : []);
+    body.duration = input.durationSec;
+    body.resolution = h3Resolution(input.resolution);
+    body.aspect_ratio = input.aspectRatio;
+    body.prompt_expansion_mode = "disabled";
+  } else if (capability.payloadShape === "hailuo") {
     body.image_url = input.imageUrl || "";
     if (capability.id.includes("standard")) body.duration = String(input.durationSec);
   } else {

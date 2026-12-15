@@ -64,20 +64,29 @@ export function extractFalVideoUrl(payload: unknown): string {
   throw new AnimationStudioError("provider_result_unverified");
 }
 
+/**
+ * Final billed amount comes from cost_total.
+ * cost_estimate_nano_usd is the same charge in nano USD and is used only to keep precision
+ * when it matches cost_total. A nano value without cost_total is not treated as a finalized bill.
+ */
 export function costMicrosFromBillingEvent(event: {
   request_id?: string;
   cost_total?: number;
   cost_estimate_nano_usd?: number;
 }, requestId: string): bigint {
   if (!event || event.request_id !== requestId) throw new AnimationStudioError("provider_cost_unverified");
-  if (typeof event.cost_estimate_nano_usd === "number" && Number.isFinite(event.cost_estimate_nano_usd)) {
-    if (event.cost_estimate_nano_usd < 0) throw new AnimationStudioError("provider_cost_unverified");
-    return BigInt(Math.round(event.cost_estimate_nano_usd / 1000));
-  }
   if (typeof event.cost_total !== "number" || !Number.isFinite(event.cost_total) || event.cost_total < 0) {
     throw new AnimationStudioError("provider_cost_unverified");
   }
-  return BigInt(Math.round(event.cost_total * 1_000_000));
+  const billed = BigInt(Math.round(event.cost_total * 1_000_000));
+  if (typeof event.cost_estimate_nano_usd === "number" && Number.isFinite(event.cost_estimate_nano_usd)) {
+    if (event.cost_estimate_nano_usd < 0) throw new AnimationStudioError("provider_cost_unverified");
+    const precise = BigInt(Math.round(event.cost_estimate_nano_usd / 1000));
+    const delta = billed > precise ? billed - precise : precise - billed;
+    if (delta > BigInt(1)) throw new AnimationStudioError("provider_cost_unverified");
+    return precise;
+  }
+  return billed;
 }
 
 async function falGet(url: string) {
