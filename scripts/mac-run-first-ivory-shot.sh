@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# Run the first authorized Wan 2.2 Turbo 480p Ivory shot on production.
-# Budget must already be owner-approved (APPROVE S01E01 BUDGET $0.80).
+# One-time VPS unlock for the first Ivory Wan shot after budget approval.
+# Daily series / episode work stays in Animation Studio admin UI — not this script.
 #
 #   CONFIRM=APPROVE_S01E01_BUDGET_0_80 bash scripts/mac-run-first-ivory-shot.sh
 #
 # Prerequisites on VPS:
 # - fal key saved in Animation Studio provider settings (encrypted)
 # - ANIMATION_SECRETS_KEY configured
-# This script sets ANIMATION_PAID_MEDIA_AUTHORIZED=yes, enables paid media flags,
-# prepares/approves the pilot permit path via admin instructions, and prints next UI steps.
-# It does NOT print secrets.
+# Never prints secrets.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -28,7 +26,6 @@ fi
 
 VPS="${VPS:-${SSH_USER:-root}@${SSH_HOST:-45.117.171.54}}"
 APP_DIR="${APP_DIR:-/var/www/sisters-flowers}"
-SERVICE="${SERVICE:-sisters-flowers}"
 
 SSH_BASE=(ssh -o StrictHostKeyChecking=accept-new)
 if [ -n "${SSHPASS:-${SSH_PASS:-}}" ]; then
@@ -38,11 +35,12 @@ fi
 
 echo "== First Ivory shot under S01E01 budget \$0.80 =="
 echo "VPS: $VPS"
+echo "This script only unlocks the server. The video is started in the Animation Studio UI."
 
-# 1) Ensure paid authorization env is on
+# 1) Ensure paid authorization env is on (already done if paid_auth_ready=yes earlier)
 AUTHORIZE=yes bash "$ROOT/scripts/mac-enable-animation-paid-auth.sh"
 
-# 2) Apply creative package if titles still generic
+# 2) Creative package — optional; UI button on IVORY series page is preferred
 CONFIRM=APPLY_IVORY_CREATIVE_PACKAGE bash "$ROOT/scripts/mac-apply-ivory-creative-package.sh" || true
 
 # 3) Enable paid media flags in DB (generation only; publishing stays off)
@@ -54,41 +52,67 @@ set -a
 # shellcheck disable=SC1091
 source .env
 set +a
-npx tsx -e '
+# Write under APP_DIR so relative imports resolve. Avoid `tsx -e` (CJS, no top-level await).
+TMP_SCRIPT="$APP_DIR/.tmp-enable-ivory-paid-pilot.ts"
+cat > "$TMP_SCRIPT" <<'TS'
 import { prisma } from "./src/lib/db.ts";
-await prisma.animStudioSetting.update({
-  where: { id: "default" },
-  data: {
-    paidGenerationEnabled: true,
-    paidMediaEnabled: true,
-    paidVoiceEnabled: false,
-    paidLipSyncEnabled: false,
-    publishingEnabled: false,
-  },
-});
-const ivory = await prisma.animSeries.findFirst({ where: { slug: "ivory" } });
-const hero = ivory ? await prisma.animCharacterReference.findFirst({
-  where: { seriesId: ivory.id, characterKey: "ivory", view: "hero", status: "approved" },
-  orderBy: { createdAt: "desc" },
-}) : null;
-const asset = hero?.assetId ? await prisma.animAsset.findUnique({ where: { id: hero.assetId } }) : null;
-console.log(JSON.stringify({
-  paidOn: true,
-  publishing: false,
-  ivoryHeroApproved: Boolean(hero),
-  ivoryMediaApproved: Boolean(asset?.approved),
-  next: hero && asset?.approved
-    ? "Open /admin/animation/series/"+ivory.id+"/pilot → Prepare permit (if needed) → Run first Wan 480p shot → Fetch result → Emergency stop"
-    : "In admin: Character designs → approve Ivory hero + Approve asset for media, then open Pilot and Run first Wan 480p shot",
-}, null, 2));
-await prisma.$disconnect();
-'
+
+async function main() {
+  await prisma.animStudioSetting.update({
+    where: { id: "default" },
+    data: {
+      paidGenerationEnabled: true,
+      paidMediaEnabled: true,
+      paidVoiceEnabled: false,
+      paidLipSyncEnabled: false,
+      publishingEnabled: false,
+    },
+  });
+  const ivory = await prisma.animSeries.findFirst({ where: { slug: "ivory" } });
+  const hero = ivory
+    ? await prisma.animCharacterReference.findFirst({
+        where: { seriesId: ivory.id, characterKey: "ivory", view: "hero", status: "approved" },
+        orderBy: { createdAt: "desc" },
+      })
+    : null;
+  const asset = hero?.assetId
+    ? await prisma.animAsset.findUnique({ where: { id: hero.assetId } })
+    : null;
+  console.log(JSON.stringify({
+    paidOn: true,
+    publishing: false,
+    ivoryHeroApproved: Boolean(hero),
+    ivoryMediaApproved: Boolean(asset?.approved),
+    seriesId: ivory?.id || "",
+    openPilot: ivory ? `/admin/animation/series/${ivory.id}/pilot` : "",
+    next: hero && asset?.approved
+      ? "Open Pilot → Run first Wan 480p shot → Fetch → Emergency stop"
+      : "In admin: Characters → approve Ivory hero + Approve for media, then Pilot → Run",
+  }, null, 2));
+}
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
+TS
+npx tsx "$TMP_SCRIPT"
+rm -f "$TMP_SCRIPT"
 REMOTE
 
 echo ""
-echo "Owner UI (production):"
-echo "1. /admin/animation → open IVORY → Character designs: approve Ivory hero + media"
-echo "2. /admin/animation/series/<id>/pilot → Prepare first Wan 480p permit (paid off first if required)"
-echo "3. If permit needs paid off: turn paid off, approve permit, re-enable paid, Run first Wan 480p shot"
-echo "4. Fetch result, then Emergency stop paid media"
-echo "Hard cap for this episode path: \$0.80. First clip max \$0.10."
+echo "SERVER UNLOCK DONE — leave the terminal. First visual is in the browser:"
+echo "1. https://sistersflowers.vn/admin/animation → open IVORY"
+echo "2. If titles still look generic: click Apply creative package as drafts"
+echo "3. Characters: approve Ivory hero + Approve for media (if not already)"
+echo "4. Open Pilot / Test scene"
+echo "5. Prepare first Wan 480p permit (if needed; turn paid off briefly only if the page asks)"
+echo "6. Providers → Enable paid media for pilot (if paid not already on)"
+echo "7. Pilot → Run first Wan 480p shot → Fetch result"
+echo "8. Emergency stop paid media"
+echo "Hard cap: first clip max \$0.10 · episode path \$0.80"
+echo "You will NOT use terminal for every series — only rare server unlocks like this."
