@@ -1328,5 +1328,8 @@ export const ko = {
     providerUsageDenied: "이 키는 사용 통계를 읽을 수 없습니다.",
     providerAudit: "구성 감사 기록",
     providerKeyInvalid: "공백 없이 올바른 API 키를 입력하세요.",
+    providerCheckNotAuthorization: "연결 확인은 모델 가격만 읽습니다. 유료 생성을 허가하지 않습니다.",
+    providerGenerationAuthorized: "유료 생성 권한이 있습니다. 소유자가 켜기 전까지 유료 생성은 꺼져 있습니다.",
+    providerGenerationNotAuthorized: "유료 생성이 허가되지 않았습니다.",
   },
 };

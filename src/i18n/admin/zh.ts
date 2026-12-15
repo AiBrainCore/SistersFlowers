@@ -1367,5 +1367,8 @@ export const zh = {
     providerUsageDenied: "此密钥无法读取用量统计。",
     providerAudit: "配置审计记录",
     providerKeyInvalid: "请输入不含空格的有效 API 密钥。",
+    providerCheckNotAuthorization: "连接检查只读取模型价格，不会授权付费生成。",
+    providerGenerationAuthorized: "已有付费生成授权。在店主开启之前，付费生成仍保持关闭。",
+    providerGenerationNotAuthorized: "付费生成尚未授权。",
   },
 };

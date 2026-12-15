@@ -1378,5 +1378,8 @@ export const en = {
     providerUsageDenied: "This key cannot read usage statistics.",
     providerAudit: "Configuration audit",
     providerKeyInvalid: "Enter a valid API key without spaces.",
+    providerCheckNotAuthorization: "A connection check only reads model pricing. It does not authorize paid generation.",
+    providerGenerationAuthorized: "Paid generation authorization is present. Paid generation still stays off until the owner enables it.",
+    providerGenerationNotAuthorized: "Paid generation is not authorized.",
   },
 };

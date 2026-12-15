@@ -66,8 +66,22 @@ describe("provider secret storage", { skip: !testUrl }, () => {
     const settings = await prisma.animStudioSetting.findUniqueOrThrow({ where: { id: "default" } });
     assert.equal(settings.paidGenerationEnabled, false);
     assert.equal(settings.paidMediaEnabled, false);
+    assert.equal(settings.publishingEnabled, false);
 
-    await secrets.removeFalProviderKey();
-    assert.equal(await prisma.animProviderSecret.count({ where: { provider: "fal" } }), 0);
+    const previousFal = process.env.FAL_KEY;
+    process.env.FAL_KEY = "fal-env-fallback-key-0001";
+    await secrets.removeFalProviderKey("owner");
+    const removed = await prisma.animProviderSecret.findUniqueOrThrow({ where: { provider: "fal" } });
+    assert.equal(removed.revoked, true);
+    assert.equal(removed.ciphertext, "");
+    assert.equal(await secrets.readFalCredential(), "");
+    const removedStatus = await secrets.falSecretStatus();
+    assert.equal(removedStatus.stored, false);
+    assert.equal(removedStatus.source, "missing");
+    const afterRemove = await prisma.animStudioSetting.findUniqueOrThrow({ where: { id: "default" } });
+    assert.equal(afterRemove.paidGenerationEnabled, false);
+    assert.equal(afterRemove.publishingEnabled, false);
+    if (previousFal === undefined) delete process.env.FAL_KEY;
+    else process.env.FAL_KEY = previousFal;
   });
 });

@@ -1374,5 +1374,8 @@ export const vi = {
     providerUsageDenied: "Khóa này không đọc được thống kê sử dụng.",
     providerAudit: "Nhật ký cấu hình",
     providerKeyInvalid: "Nhập khóa API hợp lệ, không có khoảng trắng.",
+    providerCheckNotAuthorization: "Kiểm tra kết nối chỉ đọc giá mô hình. Việc này không cấp quyền tạo trả phí.",
+    providerGenerationAuthorized: "Đã có ủy quyền tạo trả phí. Tạo trả phí vẫn tắt cho đến khi chủ cửa hàng bật.",
+    providerGenerationNotAuthorized: "Tạo trả phí chưa được ủy quyền.",
   },
 };

@@ -1331,5 +1331,8 @@ export const ru = {
     providerUsageDenied: "Этот ключ не может прочитать статистику использования.",
     providerAudit: "Журнал конфигурации",
     providerKeyInvalid: "Введите корректный API-ключ без пробелов.",
+    providerCheckNotAuthorization: "Проверка соединения только читает цены моделей. Она не разрешает платную генерацию.",
+    providerGenerationAuthorized: "Разрешение на платную генерацию есть. Платная генерация остаётся выключенной, пока владелец её не включит.",
+    providerGenerationNotAuthorized: "Платная генерация не разрешена.",
   },
 };

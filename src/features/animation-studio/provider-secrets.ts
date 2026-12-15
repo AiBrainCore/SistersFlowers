@@ -1,15 +1,35 @@
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "crypto";
+import { readFileSync } from "fs";
 import { prisma } from "@/lib/db";
 import { AnimationStudioError } from "./errors";
 
 const PROVIDER = "fal";
+const DEFAULT_SECRETS_FILE = "/etc/sisters-flowers/animation-secrets.env";
+
+function fileSecretsKey(): string {
+  const path = process.env.ANIMATION_SECRETS_KEY_FILE?.trim() || DEFAULT_SECRETS_FILE;
+  try {
+    const text = readFileSync(path, "utf8");
+    const line = text.split("\n").find((row) => row.startsWith("ANIMATION_SECRETS_KEY="));
+    if (!line) return "";
+    return line.slice("ANIMATION_SECRETS_KEY=".length).trim().replace(/^["']|["']$/g, "");
+  } catch {
+    return "";
+  }
+}
+
+function secretsMaterial(): string {
+  const fromEnv = process.env.ANIMATION_SECRETS_KEY?.trim() || "";
+  if (fromEnv) return fromEnv;
+  return fileSecretsKey();
+}
 
 export function secretsEncryptionReady(): boolean {
-  return (process.env.ANIMATION_SECRETS_KEY?.trim() || "").length >= 32;
+  return secretsMaterial().length >= 32;
 }
 
 function encryptionKey(salt: Buffer): Buffer {
-  const raw = process.env.ANIMATION_SECRETS_KEY?.trim() || "";
+  const raw = secretsMaterial();
   if (raw.length < 32) throw new AnimationStudioError("secrets_key_missing");
   return scryptSync(raw, salt, 32);
 }
@@ -55,19 +75,29 @@ function normalizeKey(value: string): string {
   return key;
 }
 
+const paidOff = {
+  paidGenerationEnabled: false,
+  paidMediaEnabled: false,
+  paidVoiceEnabled: false,
+  paidLipSyncEnabled: false,
+  publishingEnabled: false,
+};
+
 export async function falSecretStatus() {
   const row = await prisma.animProviderSecret.findUnique({ where: { provider: PROVIDER } });
+  const stored = Boolean(row && !row.revoked);
+  const fallbackAllowed = !row;
   return {
     encryptionReady: secretsEncryptionReady(),
-    stored: Boolean(row),
-    updatedAt: row?.updatedAt?.toISOString() || "",
-    source: row ? "encrypted_store" : process.env.FAL_KEY?.trim() ? "server_env" : "missing",
+    stored,
+    updatedAt: stored ? row?.updatedAt?.toISOString() || "" : "",
+    source: stored ? "encrypted_store" : fallbackAllowed && process.env.FAL_KEY?.trim() ? "server_env" : "missing",
   };
 }
 
 async function readStoredFalKey(): Promise<string | null> {
   const row = await prisma.animProviderSecret.findUnique({ where: { provider: PROVIDER } });
-  if (!row) return null;
+  if (!row || row.revoked) return row?.revoked ? "" : null;
   if (!secretsEncryptionReady()) throw new AnimationStudioError("secrets_key_missing");
   try {
     return decryptProviderSecret(row);
@@ -81,6 +111,7 @@ async function readStoredFalKey(): Promise<string | null> {
 export async function readFalCredential(): Promise<string> {
   const stored = await readStoredFalKey();
   if (stored) return stored;
+  if (stored === "") return "";
   return process.env.FAL_KEY?.trim() || "";
 }
 
@@ -89,30 +120,56 @@ export async function saveFalProviderKey(plain: string, staffId: string) {
   const key = normalizeKey(plain);
   const encrypted = encryptProviderSecret(key);
   const existing = await prisma.animProviderSecret.findUnique({ where: { provider: PROVIDER } });
-  await prisma.animProviderSecret.upsert({
-    where: { provider: PROVIDER },
-    create: {
-      provider: PROVIDER,
-      ...encrypted,
-      updatedByStaffId: staffId,
-    },
-    update: {
-      ...encrypted,
-      updatedByStaffId: staffId,
-    },
+  await prisma.$transaction(async (tx) => {
+    await tx.animProviderSecret.upsert({
+      where: { provider: PROVIDER },
+      create: {
+        provider: PROVIDER,
+        ...encrypted,
+        revoked: false,
+        updatedByStaffId: staffId,
+      },
+      update: {
+        ...encrypted,
+        revoked: false,
+        updatedByStaffId: staffId,
+      },
+    });
+    await tx.animStudioSetting.upsert({
+      where: { id: "default" },
+      create: { id: "default", ...paidOff },
+      update: { ...paidOff, updatedByStaffId: staffId },
+    });
   });
-  await prisma.animStudioSetting.updateMany({
-    where: { id: "default" },
-    data: {
-      paidGenerationEnabled: false,
-      paidMediaEnabled: false,
-      paidVoiceEnabled: false,
-      paidLipSyncEnabled: false,
-    },
-  });
-  return { replaced: Boolean(existing) };
+  return { replaced: Boolean(existing && !existing.revoked) };
 }
 
-export async function removeFalProviderKey() {
-  await prisma.animProviderSecret.deleteMany({ where: { provider: PROVIDER } });
+export async function removeFalProviderKey(staffId?: string) {
+  await prisma.$transaction(async (tx) => {
+    await tx.animProviderSecret.upsert({
+      where: { provider: PROVIDER },
+      create: {
+        provider: PROVIDER,
+        ciphertext: "",
+        iv: "",
+        authTag: "",
+        salt: "",
+        revoked: true,
+        updatedByStaffId: staffId,
+      },
+      update: {
+        ciphertext: "",
+        iv: "",
+        authTag: "",
+        salt: "",
+        revoked: true,
+        updatedByStaffId: staffId,
+      },
+    });
+    await tx.animStudioSetting.upsert({
+      where: { id: "default" },
+      create: { id: "default", ...paidOff },
+      update: { ...paidOff, ...(staffId ? { updatedByStaffId: staffId } : {}) },
+    });
+  });
 }

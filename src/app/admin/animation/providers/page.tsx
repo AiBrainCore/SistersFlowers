@@ -39,6 +39,8 @@ export default async function AnimationProvidersPage({
         <p>{snapshot.keyConfigured ? copy.providerKeyConfigured : copy.providerKeyMissing}</p>
         <p>{copy.providerKeyHint}</p>
         <p>{copy.providerBalanceUnavailable}</p>
+        <p>{copy.providerCheckNotAuthorization}</p>
+        <p>{snapshot.paidAuthorized ? copy.providerGenerationAuthorized : copy.providerGenerationNotAuthorized}</p>
         <p>{snapshot.paidMediaEnabled || snapshot.paidGenerationEnabled ? copy.paidYes : copy.paidOff}</p>
         <p>{copy.budgetLimits}: {usd(snapshot.shotLimitMicros)} / {usd(snapshot.episodeLimitMicros)} / {usd(snapshot.dayLimitMicros)} / {usd(snapshot.monthLimitMicros)} USD</p>
         {query.check ? (
