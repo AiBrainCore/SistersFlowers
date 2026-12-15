@@ -1,12 +1,13 @@
 import Link from "next/link";
 
 export type StudioCmsTab =
+  | "dashboard"
   | "series"
-  | "episodes"
   | "characters"
   | "library"
+  | "bible"
   | "publishing"
-  | "costs"
+  | "analytics"
   | "settings"
   | "advanced";
 
@@ -18,35 +19,41 @@ export function StudioCmsNav({
   active: StudioCmsTab;
   seriesId?: string;
   copy: {
+    navDashboard: string;
     navSeries: string;
-    navEpisodes: string;
     navCharacters: string;
     navMediaLibrary: string;
+    navProductionBible: string;
     navPublishing: string;
-    navProductionCosts: string;
+    navAnalyticsCosts: string;
     navSettings: string;
     navAdvanced: string;
   };
 }) {
   const characterHref = seriesId
     ? `/admin/animation/series/${seriesId}?tab=characters`
-    : "/admin/animation";
+    : "/admin/animation/characters";
   const libraryHref = seriesId
     ? `/admin/animation/series/${seriesId}/library`
+    : "/admin/animation/media";
+  const bibleHref = seriesId
+    ? `/admin/animation/series/${seriesId}/bible`
     : "/admin/animation";
+
   const tabs: Array<{ id: StudioCmsTab; href: string; label: string }> = [
-    { id: "series", href: "/admin/animation", label: copy.navSeries },
-    { id: "episodes", href: seriesId ? `/admin/animation/series/${seriesId}?tab=episodes` : "/admin/animation", label: copy.navEpisodes },
+    { id: "dashboard", href: "/admin/animation", label: copy.navDashboard },
+    { id: "series", href: "/admin/animation?view=series", label: copy.navSeries },
     { id: "characters", href: characterHref, label: copy.navCharacters },
     { id: "library", href: libraryHref, label: copy.navMediaLibrary },
+    { id: "bible", href: bibleHref, label: copy.navProductionBible },
     { id: "publishing", href: "/admin/animation/publishing", label: copy.navPublishing },
-    { id: "costs", href: "/admin/animation/budget", label: copy.navProductionCosts },
+    { id: "analytics", href: "/admin/animation/budget", label: copy.navAnalyticsCosts },
     { id: "settings", href: "/admin/animation/settings", label: copy.navSettings },
     { id: "advanced", href: "/admin/animation/advanced", label: copy.navAdvanced },
   ];
 
   return (
-    <nav className="studio-cms-nav" aria-label={copy.navSeries}>
+    <nav className="studio-cms-nav" aria-label={copy.navDashboard}>
       {tabs.map((tab) => (
         <Link
           key={tab.id}

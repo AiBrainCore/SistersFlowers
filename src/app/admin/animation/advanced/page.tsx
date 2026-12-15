@@ -24,7 +24,7 @@ export default async function AnimationAdvancedPage() {
 
   return (
     <AdminShell title={copy.advancedSettings} section="animation">
-      <StudioCmsNav copy={copy} active="advanced" seriesId={ivoryId} />
+      <StudioCmsNav copy={copy} active="advanced" seriesId={ivoryId || undefined} />
       <p><Link href="/admin/animation">{copy.back}</Link></p>
       <p>{copy.advancedDeveloperHint}</p>
       <section className="admin-card admin-animation-stack">

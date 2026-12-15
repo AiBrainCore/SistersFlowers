@@ -33,7 +33,7 @@ export default async function AnimationPublishingPage({
 
   return (
     <AdminShell title={copy.publishingCenter} section="animation">
-      <StudioCmsNav copy={copy} active="publishing" />
+      <StudioCmsNav copy={copy} active="publishing" seriesId={cards.find((row) => row.slug === "ivory")?.id} />
       <p>{copy.publishingCmsHint}</p>
       {query.error ? <p className="admin-animation-error">{copy.errorGeneric}: {query.error}</p> : null}
       {query.ok === "published" ? <p className="admin-animation-ok">{copy.publishSuccess}</p> : null}
