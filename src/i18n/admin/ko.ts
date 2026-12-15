@@ -1462,7 +1462,6 @@ export const ko = {
     packageFiles: "미디어 파일",
     packageFilesHint: "아래 경로 목록과 같은 순서로 파일을 선택하세요.",
     filePaths: "파일 경로(한 줄에 하나)",
-    dryRunImport: "드라이 런만",
     ownerOnly: "소유자만 가져오기/게시할 수 있습니다.",
     partsLabel: "파트",
     previewMaster: "마스터 미리보기",

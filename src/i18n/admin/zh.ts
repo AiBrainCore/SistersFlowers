@@ -1501,7 +1501,6 @@ export const zh = {
     packageFiles: "媒体文件",
     packageFilesHint: "按下方路径列表顺序选择文件。",
     filePaths: "文件路径（每行一个）",
-    dryRunImport: "仅演练（校验，不写入）",
     ownerOnly: "仅所有者可导入或发布。",
     partsLabel: "分段",
     previewMaster: "预览成片",

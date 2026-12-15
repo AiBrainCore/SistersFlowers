@@ -1508,7 +1508,6 @@ export const vi = {
     packageFiles: "File media",
     packageFilesHint: "Chọn file theo đúng thứ tự danh sách path bên dưới.",
     filePaths: "Đường dẫn file (mỗi dòng một path, khớp manifest)",
-    dryRunImport: "Chỉ dry run (kiểm tra, không ghi media)",
     ownerOnly: "Chỉ owner được nhập hoặc xuất bản.",
     partsLabel: "phần",
     previewMaster: "Xem master video",

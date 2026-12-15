@@ -1465,7 +1465,6 @@ export const ru = {
     packageFiles: "Медиафайлы",
     packageFilesHint: "Выберите файлы в том же порядке, что и список путей ниже.",
     filePaths: "Пути файлов (по одному в строке)",
-    dryRunImport: "Только dry run",
     ownerOnly: "Импорт и публикация доступны только владельцу.",
     partsLabel: "части",
     previewMaster: "Предпросмотр master",

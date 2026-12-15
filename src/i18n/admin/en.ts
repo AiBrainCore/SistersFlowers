@@ -1512,7 +1512,6 @@ export const en = {
     packageFiles: "Media files",
     packageFilesHint: "Select files in the same order as the path list below.",
     filePaths: "File paths (one per line, matching manifest paths)",
-    dryRunImport: "Dry run only (validate, do not write episode media)",
     ownerOnly: "Only the owner can import or publish.",
     partsLabel: "parts",
     previewMaster: "Preview master video",
