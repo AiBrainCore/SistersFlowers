@@ -6,8 +6,19 @@ import { requireStaff } from "@/lib/admin-auth";
 import { writeStaffAudit } from "@/lib/staff-audit";
 import { canApproveAnimationStudio, canConfigureAnimationStudio, canUseAnimationStudio } from "@/features/animation-studio/authz";
 import { AnimationStudioError } from "@/features/animation-studio/errors";
-import { checkFalConnection, disablePaidMedia } from "@/features/animation-studio/provider-settings";
-import { approvePilotPermit, prepareIvoryPilot, rateComparisonItem } from "@/features/animation-studio/pilot";
+import {
+  checkFalConnection,
+  disablePaidMedia,
+  enablePaidMediaForPilot,
+} from "@/features/animation-studio/provider-settings";
+import {
+  approvePilotPermit,
+  prepareFirstIvoryShotPermit,
+  prepareIvoryPilot,
+  rateComparisonItem,
+  runFirstIvoryShot,
+} from "@/features/animation-studio/pilot";
+import { finalizePaidMediaGeneration } from "@/features/animation-studio/media-generation";
 import { isCityScope } from "@/lib/staff-roles";
 
 function fail(path: string, error: unknown): never {
@@ -43,6 +54,25 @@ export async function disablePaidMediaAction() {
   });
   revalidatePath("/admin/animation/providers");
   redirect("/admin/animation/providers");
+}
+
+export async function enablePaidMediaForPilotAction() {
+  const staff = await requireStaff();
+  if (!canConfigureAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  try {
+    await enablePaidMediaForPilot(staff.id);
+    await writeStaffAudit({
+      staff,
+      action: "animation.provider.paid.enable",
+      entityType: "animation_provider",
+      entityId: "fal",
+      summary: "Enabled paid media for pilot; publishing stayed off",
+    });
+  } catch (error) {
+    fail("/admin/animation/providers", error);
+  }
+  revalidatePath("/admin/animation/providers");
+  redirect("/admin/animation/providers?paid=on");
 }
 
 export async function prepareIvoryPilotAction(formData: FormData) {
@@ -83,6 +113,79 @@ export async function approvePilotPermitAction(formData: FormData) {
   }
   revalidatePath(path);
   redirect(path);
+}
+
+export async function prepareFirstIvoryShotAction(formData: FormData) {
+  const staff = await requireStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/pilot`;
+  try {
+    await prepareFirstIvoryShotPermit({
+      seriesId,
+      staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.pilot.first_shot.prepare",
+      entityType: "animation_series",
+      entityId: seriesId,
+      summary: "Prepared first Ivory Wan 480p permit without paid generation",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function runFirstIvoryShotAction(formData: FormData) {
+  const staff = await requireStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/pilot`;
+  try {
+    const request = await runFirstIvoryShot({
+      seriesId,
+      staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.pilot.first_shot.run",
+      entityType: "animation_media",
+      entityId: request.id,
+      summary: "Submitted first Ivory Wan 480p shot to fal",
+    });
+    revalidatePath(path);
+    redirect(`${path}?shot=${encodeURIComponent(request.id)}&status=${encodeURIComponent(request.status)}`);
+  } catch (error) {
+    fail(path, error);
+  }
+}
+
+export async function finalizeFirstIvoryShotAction(formData: FormData) {
+  const staff = await requireStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/pilot`;
+  try {
+    const finished = await finalizePaidMediaGeneration({
+      requestId: String(formData.get("requestId") || ""),
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.pilot.first_shot.finalize",
+      entityType: "animation_media",
+      entityId: finished.id,
+      summary: "Fetched first Ivory shot result",
+    });
+    revalidatePath(path);
+    redirect(`${path}?shot=${encodeURIComponent(finished.id)}&status=${encodeURIComponent(finished.status)}`);
+  } catch (error) {
+    fail(path, error);
+  }
 }
 
 export async function rateComparisonAction(formData: FormData) {

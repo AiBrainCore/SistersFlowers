@@ -6,7 +6,7 @@ import { getAdminT } from "@/lib/admin-locale";
 import { canConfigureAnimationStudio, canUseAnimationStudio } from "@/features/animation-studio/authz";
 import { providerSettingsSnapshot } from "@/features/animation-studio/provider-settings";
 import { isAnimationStudioEnabled } from "@/features/animation-studio/settings";
-import { checkFalConnectionAction, disablePaidMediaAction } from "../pilot-actions";
+import { checkFalConnectionAction, disablePaidMediaAction, enablePaidMediaForPilotAction } from "../pilot-actions";
 
 function usd(micros: number | bigint) {
   const value = BigInt(micros);
@@ -18,7 +18,7 @@ function usd(micros: number | bigint) {
 export default async function AnimationProvidersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ check?: string }>;
+  searchParams: Promise<{ check?: string; paid?: string; error?: string }>;
 }) {
   const staff = await requireStaff();
   if (!canUseAnimationStudio(staff.role)) redirect("/admin?denied=1");
@@ -28,12 +28,15 @@ export default async function AnimationProvidersPage({
   const query = await searchParams;
   const snapshot = await providerSettingsSnapshot();
   const canConfigure = canConfigureAnimationStudio(staff.role);
+  const paidOn = snapshot.paidMediaEnabled || snapshot.paidGenerationEnabled;
 
   return (
     <AdminShell title={copy.providerSettings} section="animation">
       <p><Link className="admin-animation-back" href="/admin/animation">{copy.back}</Link></p>
       <p>{copy.providerSettingsHint}</p>
       {canConfigure ? <p><Link href="/admin/animation/settings/providers">{copy.providerKeySettings}</Link></p> : null}
+      {query.error === "paid_auth_missing" ? <p className="admin-animation-error">{copy.paidAuthMissing}</p> : null}
+      {query.paid === "on" ? <p className="admin-animation-ok">{copy.paidPilotEnabled}</p> : null}
       <section className="admin-card admin-animation-stack">
         <p>{copy.providerLabel}: {snapshot.provider}</p>
         <p>{snapshot.keyConfigured ? copy.providerKeyConfigured : copy.providerKeyMissing}</p>
@@ -41,7 +44,7 @@ export default async function AnimationProvidersPage({
         <p>{copy.providerBalanceUnavailable}</p>
         <p>{copy.providerCheckNotAuthorization}</p>
         <p>{snapshot.paidAuthorized ? copy.providerGenerationAuthorized : copy.providerGenerationNotAuthorized}</p>
-        <p>{snapshot.paidMediaEnabled || snapshot.paidGenerationEnabled ? copy.paidYes : copy.paidOff}</p>
+        <p className={paidOn ? "admin-animation-ok" : ""}>{paidOn ? copy.paidYes : copy.paidOff}</p>
         <p>{copy.budgetLimits}: {usd(snapshot.shotLimitMicros)} / {usd(snapshot.episodeLimitMicros)} / {usd(snapshot.dayLimitMicros)} / {usd(snapshot.monthLimitMicros)} USD</p>
         {query.check ? (
           <p>
@@ -58,6 +61,14 @@ export default async function AnimationProvidersPage({
             <form action={checkFalConnectionAction}>
               <button className="admin-btn" type="submit">{copy.providerCheck}</button>
             </form>
+            {!paidOn ? (
+              <form action={enablePaidMediaForPilotAction}>
+                <p>{copy.enablePaidPilotHint}</p>
+                <button className="admin-btn" type="submit" disabled={!snapshot.paidAuthorized}>
+                  {copy.enablePaidPilot}
+                </button>
+              </form>
+            ) : null}
             <form action={disablePaidMediaAction}>
               <button className="admin-btn secondary" type="submit">{copy.providerEmergencyStop}</button>
             </form>

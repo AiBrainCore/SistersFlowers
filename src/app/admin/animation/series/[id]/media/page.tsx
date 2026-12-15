@@ -9,7 +9,14 @@ import { listMediaRequests } from "@/features/animation-studio/media-generation"
 import { isAnimationStudioEnabled } from "@/features/animation-studio/settings";
 import { isCityScope } from "@/lib/staff-roles";
 import { seriesVisibleToCity } from "@/features/animation-studio/series-access";
-import { approveMediaAction, cancelMediaAction, createMediaAction, retryMediaAction } from "../../../production-actions";
+import {
+  activatePaidMediaAction,
+  approveMediaAction,
+  cancelMediaAction,
+  createMediaAction,
+  finalizePaidMediaAction,
+  retryMediaAction,
+} from "../../../production-actions";
 import { StudioNav } from "../../../studio-nav";
 
 export default async function MediaGenerationPage({
@@ -122,6 +129,20 @@ export default async function MediaGenerationPage({
                   <input type="hidden" name="seriesId" value={series.id} />
                   <input type="hidden" name="requestId" value={request.id} />
                   <button className="admin-btn secondary" type="submit">{copy.approveMedia}</button>
+                </form>
+              ) : null}
+              {owner && request.status === "approved_pending_activation" ? (
+                <form action={activatePaidMediaAction} className="admin-animation-inline">
+                  <input type="hidden" name="seriesId" value={series.id} />
+                  <input type="hidden" name="requestId" value={request.id} />
+                  <button className="admin-btn secondary" type="submit">{copy.activatePaidMedia}</button>
+                </form>
+              ) : null}
+              {owner && (request.status === "submitted" || request.status === "running" || request.status === "finalizing") ? (
+                <form action={finalizePaidMediaAction} className="admin-animation-inline">
+                  <input type="hidden" name="seriesId" value={series.id} />
+                  <input type="hidden" name="requestId" value={request.id} />
+                  <button className="admin-btn secondary" type="submit">{copy.fetchPaidMediaResult}</button>
                 </form>
               ) : null}
               {request.status !== "succeeded" && request.status !== "cancelled" ? (

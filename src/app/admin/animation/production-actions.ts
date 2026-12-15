@@ -7,10 +7,12 @@ import { writeStaffAudit } from "@/lib/staff-audit";
 import { canApproveAnimationStudio, canUseAnimationStudio } from "@/features/animation-studio/authz";
 import { AnimationStudioError } from "@/features/animation-studio/errors";
 import {
+  activatePaidMediaGeneration,
   approveAssetForMedia,
   approveMediaGeneration,
   cancelMediaGeneration,
   createMediaGeneration,
+  finalizePaidMediaGeneration,
   retryMediaGeneration,
   runMockMediaGeneration,
 } from "@/features/animation-studio/media-generation";
@@ -111,6 +113,53 @@ export async function approveMediaAction(formData: FormData) {
       entityType: "animation_media",
       entityId: approved.id,
       summary: "Approved media generation",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function activatePaidMediaAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/media`;
+  try {
+    const activated = await activatePaidMediaGeneration(String(formData.get("requestId") || ""), {
+      seriesId,
+      staff: { cityScope: staff.cityScope },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.media.activate",
+      entityType: "animation_media",
+      entityId: activated.id,
+      summary: "Activated paid media submission",
+    });
+  } catch (error) {
+    fail(path, error);
+  }
+  revalidatePath(path);
+  redirect(path);
+}
+
+export async function finalizePaidMediaAction(formData: FormData) {
+  const staff = await requireProductionStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/media`;
+  try {
+    const finished = await finalizePaidMediaGeneration({
+      requestId: String(formData.get("requestId") || ""),
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.media.finalize",
+      entityType: "animation_media",
+      entityId: finished.id,
+      summary: "Fetched paid media result",
     });
   } catch (error) {
     fail(path, error);
