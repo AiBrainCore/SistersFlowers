@@ -100,7 +100,12 @@ main()
     await prisma.$disconnect();
   });
 TS
-npx tsx "$TMP_SCRIPT"
+if [ -x "$APP_DIR/node_modules/.bin/tsx" ]; then
+  "$APP_DIR/node_modules/.bin/tsx" "$TMP_SCRIPT"
+else
+  echo "BLOCKER: local node_modules/.bin/tsx missing (do not use npx tsx — it breaks @prisma/client resolution)"
+  exit 2
+fi
 rm -f "$TMP_SCRIPT"
 REMOTE
 
