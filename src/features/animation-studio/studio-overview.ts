@@ -11,9 +11,39 @@ export async function listSeriesCards() {
     include: {
       characters: {
         orderBy: { key: "asc" },
-        select: { key: true, nameEn: true, nameVi: true, nameRu: true, nameKo: true, nameZh: true },
+        select: {
+          key: true,
+          nameEn: true,
+          nameVi: true,
+          nameRu: true,
+          nameKo: true,
+          nameZh: true,
+        },
       },
-      seasons: { select: { _count: { select: { episodes: true } } } },
+      seasons: {
+        orderBy: { number: "asc" },
+        include: {
+          episodes: {
+            orderBy: { number: "asc" },
+            select: {
+              id: true,
+              number: true,
+              titleEn: true,
+              titleVi: true,
+              titleRu: true,
+              titleKo: true,
+              titleZh: true,
+              status: true,
+              currentScriptVersion: true,
+              productions: {
+                orderBy: { createdAt: "desc" },
+                take: 1,
+                select: { status: true, currentStep: true },
+              },
+            },
+          },
+        },
+      },
       assets: {
         where: { mimeType: { startsWith: "image/" } },
         orderBy: { createdAt: "desc" },
@@ -24,13 +54,39 @@ export async function listSeriesCards() {
   });
   return Promise.all(rows.map(async (row) => {
     const asset = row.assets[0];
-    if (!asset) return { ...row, coverId: "" };
-    try {
-      await statPrivateObject(asset.storageKey);
-      return { ...row, coverId: asset.id };
-    } catch {
-      return { ...row, coverId: "" };
+    let coverId = "";
+    if (asset) {
+      try {
+        await statPrivateObject(asset.storageKey);
+        coverId = asset.id;
+      } catch {
+        coverId = "";
+      }
     }
+    const episodes = row.seasons.flatMap((season) => season.episodes);
+    const planned = episodes.filter((episode) => episode.currentScriptVersion === 0 && !episode.productions[0]).length;
+    const inProduction = episodes.filter((episode) => {
+      const production = episode.productions[0];
+      return Boolean(production && production.status !== "completed");
+    }).length;
+    const completed = episodes.filter((episode) => episode.productions[0]?.status === "completed").length;
+    const continueEpisode = episodes.find((episode) => {
+      const production = episode.productions[0];
+      if (production && production.status !== "completed" && production.status !== "awaiting_script") {
+        return true;
+      }
+      return episode.currentScriptVersion > 0;
+    }) || null;
+    return {
+      ...row,
+      coverId,
+      episodeCount: episodes.length,
+      seasonCount: row.seasons.length,
+      plannedCount: planned,
+      inProductionCount: inProduction,
+      completedCount: completed,
+      continueEpisode,
+    };
   }));
 }
 

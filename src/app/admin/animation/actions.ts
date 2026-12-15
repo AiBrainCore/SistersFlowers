@@ -33,6 +33,7 @@ import { requestPublish, type PublishTarget } from "@/features/animation-studio/
 import { setAnimationStudioEnabled, updateBudgetLimits } from "@/features/animation-studio/settings";
 import { seedIvorySeries } from "@/features/animation-studio/seed-ivory";
 import { applyIvoryCharacterReconciliation } from "@/features/animation-studio/ivory-reconcile";
+import { applyIvoryCreativePackage } from "@/features/animation-studio/ivory-creative-package";
 import { requireAnimationStudioEnabled } from "@/features/animation-studio/settings";
 import {
   approveTimelineRevision,
@@ -162,6 +163,32 @@ export async function reconcileIvoryCharacterAction(formData: FormData) {
   }
   revalidatePath(`/admin/animation/series/${seriesId}`);
   redirect(`/admin/animation/series/${seriesId}`);
+}
+
+export async function applyIvoryCreativePackageAction(formData: FormData) {
+  const staff = await requireUser();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  try {
+    const result = await applyIvoryCreativePackage({
+      seriesId,
+      staffId: staff.id,
+      staff: { cityScope: staff.cityScope },
+      importBlackEnvelopeDraft: true,
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.ivory.creative_package",
+      entityType: "animation_series",
+      entityId: seriesId,
+      summary: `Applied IVORY creative package (${result.preview.updatesEpisodeCount} episode titles)`,
+    });
+  } catch (error) {
+    fail(`/admin/animation/series/${seriesId}?tab=story`, error);
+  }
+  revalidatePath("/admin/animation");
+  revalidatePath(`/admin/animation/series/${seriesId}`);
+  redirect(`/admin/animation/series/${seriesId}?tab=story&applied=1`);
 }
 
 export async function createSeasonAction(formData: FormData) {

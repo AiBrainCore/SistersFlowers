@@ -2,57 +2,49 @@ import Link from "next/link";
 
 export function StudioNav({
   seriesId,
+  seriesLabel,
   copy,
+  active = "episodes",
 }: {
   seriesId: string;
+  seriesLabel?: string;
+  active?: "episodes" | "characters" | "story" | "library";
   copy: {
-    creativeStudio: string;
-    seriesBible: string;
-    seasonPlanner: string;
-    characterBible: string;
-    continuityEngine: string;
-    importExport: string;
-    mediaGeneration: string;
-    voiceStudio: string;
-    referenceLibrary: string;
-    imageImport: string;
-    characterApproval: string;
-    animationLibrary: string;
-    characterLibrary: string;
-    animationGenerator: string;
-    seasonsEpisodes: string;
-    scriptStudio: string;
-    ivoryPilot: string;
-    comparisonLab: string;
-    providerSettings: string;
-    nextEpisode: string;
-    budgetAnalytics: string;
-    publishingCenter: string;
-    episodeProduction: string;
-    back: string;
+    tabEpisodes: string;
+    tabCharacters: string;
+    tabStory: string;
+    tabLibrary: string;
+    studioHome: string;
   };
 }) {
+  const tabs = [
+    { id: "episodes" as const, href: `/admin/animation/series/${seriesId}?tab=episodes`, label: copy.tabEpisodes },
+    { id: "characters" as const, href: `/admin/animation/series/${seriesId}?tab=characters`, label: copy.tabCharacters },
+    { id: "story" as const, href: `/admin/animation/series/${seriesId}?tab=story`, label: copy.tabStory },
+    { id: "library" as const, href: `/admin/animation/series/${seriesId}?tab=library`, label: copy.tabLibrary },
+  ];
   return (
-    <nav className="admin-animation-hub" aria-label={copy.creativeStudio}>
-      <Link href={`/admin/animation/series/${seriesId}`}>{copy.back}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/characters`}>{copy.characterLibrary}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/canon`}>{copy.characterApproval}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/bible`}>{copy.seriesBible}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/seasons`}>{copy.seasonsEpisodes}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/studio`}>{copy.scriptStudio}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/references`}>{copy.referenceLibrary}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/media`}>{copy.animationGenerator}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/pilot`}>{copy.ivoryPilot}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/compare`}>{copy.comparisonLab}</Link>
-      <Link href="/admin/animation/providers">{copy.providerSettings}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/voices`}>{copy.voiceStudio}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/library`}>{copy.animationLibrary}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/next-episode`}>{copy.nextEpisode}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/images`}>{copy.imageImport}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/continuity`}>{copy.continuityEngine}</Link>
-      <Link href={`/admin/animation/series/${seriesId}/import`}>{copy.importExport}</Link>
-      <Link href="/admin/animation/budget">{copy.budgetAnalytics}</Link>
-      <Link href="/admin/animation/publishing">{copy.publishingCenter}</Link>
-    </nav>
+    <div className="studio-series-nav">
+      <p className="studio-breadcrumb">
+        <Link href="/admin/animation">{copy.studioHome}</Link>
+        {seriesLabel ? (
+          <>
+            <span aria-hidden> / </span>
+            <Link href={`/admin/animation/series/${seriesId}`}>{seriesLabel}</Link>
+          </>
+        ) : null}
+      </p>
+      <nav className="studio-tabs" aria-label={seriesLabel || copy.studioHome}>
+        {tabs.map((tab) => (
+          <Link
+            key={tab.id}
+            href={tab.href}
+            className={active === tab.id ? "studio-tab studio-tab--active" : "studio-tab"}
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
   );
 }

@@ -49,7 +49,15 @@ export async function getSeries(id: string) {
     include: {
       seasons: {
         orderBy: { number: "asc" },
-        include: { episodes: { orderBy: { number: "asc" } } },
+        include: {
+          episodes: {
+            orderBy: { number: "asc" },
+            include: {
+              productions: { orderBy: { createdAt: "desc" }, take: 1 },
+              scripts: { orderBy: { version: "desc" }, take: 1 },
+            },
+          },
+        },
       },
       characters: { orderBy: { key: "asc" } },
       assets: { orderBy: { createdAt: "desc" }, take: 40 },
