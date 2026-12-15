@@ -10,6 +10,7 @@ import { listSeriesCards } from "@/features/animation-studio/studio-overview";
 import { seriesVisibleToCity } from "@/features/animation-studio/series-access";
 import { redirect } from "next/navigation";
 import { seedIvoryAction } from "./actions";
+import { StudioCmsNav } from "./studio-cms-nav";
 
 export default async function AnimationStudioPage({
   searchParams,
@@ -34,6 +35,7 @@ export default async function AnimationStudioPage({
 
   return (
     <AdminShell title={copy.studioHome} section="animation">
+      <StudioCmsNav copy={copy} active="series" />
       <header className="studio-home-header">
         <div>
           <p className="studio-home-tagline">{copy.studioTagline}</p>
@@ -42,10 +44,14 @@ export default async function AnimationStudioPage({
             {" "}
             {series.length} {copy.seriesCountLabel} · {totalSeasons} {copy.seasonCount.toLowerCase()} · {totalEpisodes} {copy.plannedEpisodesLabel}
           </p>
+          <p className="studio-home-summary">{copy.cmsRoleHint}</p>
         </div>
         <div className="studio-home-actions">
           {canConfigure ? (
             <Link className="admin-btn" href="/admin/animation/series/new">+ {copy.createSeriesWizard}</Link>
+          ) : null}
+          {canConfigure ? (
+            <Link className="admin-btn secondary" href="/admin/animation/publishing">{copy.navPublishing}</Link>
           ) : null}
           {canConfigure ? (
             <Link className="admin-btn secondary studio-settings-icon" href="/admin/animation/settings" aria-label={copy.studioSettings}>

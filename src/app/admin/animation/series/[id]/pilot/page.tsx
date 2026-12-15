@@ -19,6 +19,8 @@ import {
   prepareIvoryPilotAction,
   runFirstIvoryShotAction,
 } from "../../../pilot-actions";
+import { reconcileFalShotAction } from "../../../publish-actions";
+import { ivoryPilotFalQueueUrls } from "@/features/animation-studio/fal-reconcile";
 
 function usd(micros: number | bigint) {
   const value = BigInt(micros);
@@ -170,6 +172,25 @@ export default async function IvoryPilotPage({
             ) : null}
             <p><Link href="/admin/animation/providers">{copy.providerSettings}</Link></p>
           </>
+        ) : null}
+        {owner ? (
+          <form action={reconcileFalShotAction} className="admin-animation-stack">
+            <input type="hidden" name="seriesId" value={series.id} />
+            <h3>{copy.reconcileFalTitle}</h3>
+            <p>{copy.reconcileFalHint}</p>
+            <p className="admin-animation-script">
+              {JSON.stringify(ivoryPilotFalQueueUrls("01a278fd-1d23-7780-b2b3-46abd7f27266"), null, 2)}
+            </p>
+            <label>
+              {copy.falRequestId}
+              <input
+                name="providerRequestId"
+                defaultValue="01a278fd-1d23-7780-b2b3-46abd7f27266"
+                required
+              />
+            </label>
+            <button className="admin-btn secondary" type="submit">{copy.reconcileFal}</button>
+          </form>
         ) : null}
       </section>
 

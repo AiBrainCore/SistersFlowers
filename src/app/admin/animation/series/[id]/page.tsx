@@ -93,13 +93,22 @@ export default async function AnimationSeriesPage({
               <ul className="studio-episode-list">
                 {season.episodes.map((episode) => {
                   const status = humanStatusFromEpisodeRow(episode);
+                  const publishStatus = episode.publishStatus || "draft";
+                  const partCount = episode.parts?.length || 0;
                   return (
                     <li key={episode.id}>
-                      <Link href={`/admin/animation/episodes/${episode.id}/produce`} className="studio-episode-row">
+                      <Link href={`/admin/animation/episodes/${episode.id}`} className="studio-episode-row">
                         <span className="studio-episode-thumb" aria-hidden />
                         <span>
                           <strong>{String(episode.number).padStart(2, "0")}. {localizedTitle(locale, episode)}</strong>
-                          <em>{humanStatusLabel(copy, status)}</em>
+                          <em>
+                            {humanStatusLabel(copy, status)}
+                            {" · "}
+                            {publishStatus}
+                            {" · "}
+                            {episode.durationTargetSec}s
+                            {partCount ? ` · ${partCount} ${copy.partsLabel}` : ""}
+                          </em>
                         </span>
                         <span className="studio-episode-action">
                           {status === "planned" ? copy.openStep : copy.continueCreating} ›
@@ -185,8 +194,7 @@ export default async function AnimationSeriesPage({
             <Link href={`/admin/animation/series/${series.id}/library`}>{copy.animationLibrary}</Link>
             <Link href={`/admin/animation/series/${series.id}/images`}>{copy.imageImport}</Link>
             <Link href={`/admin/animation/series/${series.id}/voices`}>{copy.voiceStudio}</Link>
-            <Link href={`/admin/animation/series/${series.id}/media`}>{copy.createAnimation}</Link>
-            <Link href={`/admin/animation/series/${series.id}/pilot`}>{copy.testScene}</Link>
+            <Link href={`/admin/animation/series/${series.id}/production-import`}>{copy.productionImport}</Link>
           </div>
         </section>
       ) : null}
@@ -194,10 +202,15 @@ export default async function AnimationSeriesPage({
       {canConfigure ? (
         <details className="studio-advanced">
           <summary>{copy.advancedProductionTools}</summary>
+          <p>{copy.advancedDeveloperHint}</p>
           <div className="admin-animation-hub">
+            <Link href={`/admin/animation/series/${series.id}/production-import`}>{copy.productionImport}</Link>
             <Link href={`/admin/animation/series/${series.id}/import`}>{copy.importExport}</Link>
+            <Link href={`/admin/animation/series/${series.id}/media`}>{copy.createAnimation}</Link>
+            <Link href={`/admin/animation/series/${series.id}/pilot`}>{copy.testScene}</Link>
             <Link href={`/admin/animation/series/${series.id}/compare`}>{copy.compareAiModels}</Link>
             <Link href={`/admin/animation/series/${series.id}/seasons`}>{copy.seasonsEpisodes}</Link>
+            <Link href="/admin/animation/advanced">{copy.navAdvanced}</Link>
             <Link href="/admin/animation/settings">{copy.studioSettings}</Link>
           </div>
         </details>

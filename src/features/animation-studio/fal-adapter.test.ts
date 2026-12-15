@@ -13,12 +13,15 @@ import { blackEnvelopeDraft, blackEnvelopeDurationMs } from "./episode-draft";
 import { firstShotGenerationPlan } from "./character-canon";
 
 describe("fal result adapter", () => {
-  it("builds queue URLs from the owner and app, not the full model path", () => {
-    assert.equal(falQueueAppId("alibaba/wan-3.0/image-to-video"), "alibaba/wan-3.0");
+  it("builds queue URLs from the full model endpoint path", () => {
+    assert.equal(falQueueAppId("alibaba/wan-3.0/image-to-video"), "alibaba/wan-3.0/image-to-video");
     const urls = falQueueUrls("alibaba/wan-3.0/image-to-video", "req-1");
-    assert.equal(urls.statusUrl, "https://queue.fal.run/alibaba/wan-3.0/requests/req-1/status");
-    assert.equal(urls.resultUrl, "https://queue.fal.run/alibaba/wan-3.0/requests/req-1");
-    assert.equal(urls.statusUrl.includes("image-to-video"), false);
+    assert.equal(urls.statusUrl, "https://queue.fal.run/alibaba/wan-3.0/image-to-video/requests/req-1/status");
+    assert.equal(urls.resultUrl, "https://queue.fal.run/alibaba/wan-3.0/image-to-video/requests/req-1");
+    assert.equal(
+      falQueueUrls("fal-ai/wan/v2.2-a14b/image-to-video/turbo", "req-2").statusUrl,
+      "https://queue.fal.run/fal-ai/wan/v2.2-a14b/image-to-video/turbo/requests/req-2/status",
+    );
   });
 
   it("reads a video result URL and rejects an untrusted host", () => {

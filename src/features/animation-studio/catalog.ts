@@ -55,6 +55,7 @@ export async function getSeries(id: string) {
             include: {
               productions: { orderBy: { createdAt: "desc" }, take: 1 },
               scripts: { orderBy: { version: "desc" }, take: 1 },
+              parts: { orderBy: { number: "asc" } },
             },
           },
         },
@@ -144,7 +145,9 @@ export async function createEpisode(input: {
   }
   requireFive(input.titles, "title");
   const duration = input.durationTargetSec ?? 40;
-  if (!Number.isInteger(duration) || duration < 30 || duration > 45) {
+  // CMS episodes may be long-form masters (e.g. 120s) with shorter parts.
+  // AI timeline compose still enforces its own 30–45s bounds separately.
+  if (!Number.isInteger(duration) || duration < 5 || duration > 600) {
     throw new AnimationStudioError("invalid_duration");
   }
   return prisma.animEpisode.create({
@@ -311,7 +314,9 @@ export async function storeUploadedAsset(input: {
   await requireAnimationStudioEnabled();
   const declared = input.mimeType.split(";")[0].trim().toLowerCase();
   if (!ALLOWED_MIME.has(declared)) throw new AnimationStudioError("unsupported_media");
-  const maxBytes = input.source === "compose" ? 80 * 1024 * 1024 : 15 * 1024 * 1024;
+  const maxBytes = input.source === "compose" || input.source === "import" || input.source === "fal_reconcile"
+    ? 80 * 1024 * 1024
+    : 15 * 1024 * 1024;
   if (input.bytes.byteLength <= 0 || input.bytes.byteLength > maxBytes) {
     throw new AnimationStudioError("invalid_asset_size");
   }

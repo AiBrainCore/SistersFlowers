@@ -20,7 +20,8 @@ export async function GET(
   }
   const { id } = await context.params;
   const asset = await getPrivateAsset(id);
-  if (!asset || asset.visibility !== "private") {
+  // Staff may preview private drafts and site-published assets.
+  if (!asset || (asset.visibility !== "private" && asset.visibility !== "published")) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
   try {
