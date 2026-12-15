@@ -142,6 +142,42 @@ export async function setSeriesPublishStatus(input: {
   });
 }
 
+/** Published series/episodes for sitemap + video SEO (no private drafts). */
+export async function listPublishedSeriesCatalog() {
+  return prisma.animSeries.findMany({
+    where: { publishStatus: "published" },
+    orderBy: { updatedAt: "desc" },
+    select: {
+      slug: true,
+      updatedAt: true,
+      coverAssetId: true,
+      seasons: {
+        orderBy: { number: "asc" },
+        select: {
+          number: true,
+          episodes: {
+            where: { publishStatus: "published" },
+            orderBy: { number: "asc" },
+            select: {
+              number: true,
+              updatedAt: true,
+              publishedAt: true,
+              masterVideoAssetId: true,
+              thumbnailAssetId: true,
+              posterAssetId: true,
+              durationTargetSec: true,
+              titleEn: true,
+              titleVi: true,
+              synopsisEn: true,
+              synopsisVi: true,
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
 /** Storefront: published series by slug, or null. */
 export async function getPublishedSeriesBySlug(slug: string) {
   return prisma.animSeries.findFirst({
