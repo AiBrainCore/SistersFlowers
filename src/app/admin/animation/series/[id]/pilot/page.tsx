@@ -74,10 +74,12 @@ export default async function IvoryPilotPage({
               : query.error === "paid_provider_disabled" ? copy.paidProviderDisabled
                 : query.error === "pilot_permit_required" ? copy.pilotPermitRequired
                   : query.error === "provider_result_unverified" ? copy.providerResultPending
-                    : query.error === "episode_missing" ? copy.episodeMissing
-                      : query.error === "ivory_hero_image_missing" ? copy.pilotReasonHeroImageMissing
-                        : query.error === "shared_board_not_media" ? copy.pilotReasonShared
-                          : `${copy.errorGeneric}: ${query.error}`}
+                    : query.error === "provider_status_failed" ? copy.providerStatusFailed
+                      : query.error === "provider_cost_unverified" ? copy.providerCostUnverified
+                        : query.error === "episode_missing" ? copy.episodeMissing
+                          : query.error === "ivory_hero_image_missing" ? copy.pilotReasonHeroImageMissing
+                            : query.error === "shared_board_not_media" ? copy.pilotReasonShared
+                              : `${copy.errorGeneric}: ${query.error}`}
         </p>
       ) : null}
       {query.hero === "ready" ? <p className="admin-animation-ok">{copy.pilotHeroPrepared}</p> : null}

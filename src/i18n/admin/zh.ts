@@ -1329,6 +1329,8 @@ export const zh = {
     paidProviderDisabled: "Paid media 仍关闭或未授权。",
     pilotPermitRequired: "请先批准匹配的试拍 permit。",
     providerResultPending: "提供方结果尚未就绪。请稍后再获取。",
+    providerStatusFailed: "无法读取 fal 状态。请等待约 30 秒后再次获取。若持续失败，请检查 fal 密钥是否可调用 queue status。",
+    providerCostUnverified: "视频可能已就绪，但无法读取 fal 账单（需要 BILLING 权限）。部署 estimate 回退后请再 fetch。",
     episodeMissing: "运行首个镜头前请先创建系列剧集。",
     enablePaidPilot: "为试拍启用 paid media",
     enablePaidPilotHint: "仅开启付费生成与 paid media。发布、语音和口型保持关闭。需要服务器授权。",

@@ -1340,6 +1340,8 @@ export const en = {
     paidProviderDisabled: "Paid media is still disabled or not authorized.",
     pilotPermitRequired: "Approve a matching pilot permit first.",
     providerResultPending: "The provider result is not ready yet. Wait a moment and fetch again.",
+    providerStatusFailed: "Could not read fal status. Wait ~30s and fetch again. If it keeps failing, check the fal key can call queue status.",
+    providerCostUnverified: "Video may be ready but fal billing could not be read (API keys need BILLING permission). Retry fetch after deploy of the estimate fallback.",
     episodeMissing: "Create a series episode before running the first shot.",
     enablePaidPilot: "Enable paid media for pilot",
     enablePaidPilotHint: "Turns on paid generation and paid media only. Publishing, voice, and lip-sync stay off. Requires server authorization.",

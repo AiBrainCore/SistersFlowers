@@ -89,21 +89,32 @@ export function costMicrosFromBillingEvent(event: {
   return billed;
 }
 
-async function falGet(url: string) {
-  const { readFalCredential } = await import("../provider-secrets");
+async function falGet(url: string, errorCode: "provider_status_failed" | "provider_result_unverified" | "provider_cost_unverified") {
+  let key = "";
+  if (process.env.ANIMATION_PAID_MEDIA_TEST_TRANSPORT === "yes") {
+    key = process.env.FAL_KEY?.trim() || "test-key";
+  } else {
+    const { readFalCredential } = await import("../provider-secrets");
+    key = await readFalCredential();
+  }
   const response = await falFetch(url, {
-    headers: { Authorization: `Key ${await readFalCredential()}` },
+    headers: { Authorization: `Key ${key}` },
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) throw new AnimationStudioError("provider_status_failed");
+  if (!response.ok) throw new AnimationStudioError(errorCode);
   return response.json() as Promise<Record<string, unknown>>;
 }
 
-/** Read a completed fal result and the billed cost. Does not submit a generation. */
+/**
+ * Read a completed fal result and the billed cost. Does not submit a generation.
+ * Billing events need a BILLING/FULL key; API-scoped keys often 401/403 — then we fall
+ * back to the reserved estimate so Fetch can still save the video.
+ */
 export async function readFalMediaResult(input: {
   modelId: string;
   requestId: string;
   endpoint?: string;
+  fallbackCostMicros?: bigint;
 }) {
   const testTransport = process.env.ANIMATION_PAID_MEDIA_TEST_TRANSPORT === "yes";
   if (!testTransport && !(await paidMediaCallsAllowed())) {
@@ -113,12 +124,15 @@ export async function readFalMediaResult(input: {
   if (!capability || capability.family === "mock") throw new AnimationStudioError("unknown_model");
   const endpoint = input.endpoint || capability.endpoint;
   const urls = falQueueUrls(endpoint, input.requestId);
-  const status = await falGet(urls.statusUrl);
+  const status = await falGet(urls.statusUrl, "provider_status_failed");
   if (String(status.request_id || input.requestId) !== input.requestId) {
     throw new AnimationStudioError("provider_result_unverified");
   }
   if (status.status !== "COMPLETED") throw new AnimationStudioError("provider_result_unverified");
-  const result = await falGet(urls.resultUrl);
+  if (typeof status.error === "string" && status.error.trim()) {
+    throw new AnimationStudioError("provider_result_unverified");
+  }
+  const result = await falGet(urls.resultUrl, "provider_result_unverified");
   const resultRequestId = String(result.request_id || input.requestId);
   if (resultRequestId !== input.requestId) throw new AnimationStudioError("provider_result_unverified");
   const resultUrl = extractFalVideoUrl(result);
@@ -127,17 +141,35 @@ export async function readFalMediaResult(input: {
   billingUrl.searchParams.set("request_id", input.requestId);
   billingUrl.searchParams.set("endpoint_id", endpoint);
   billingUrl.searchParams.set("limit", "10");
-  const billing = await falGet(billingUrl.toString());
-  const events = Array.isArray(billing.billing_events) ? billing.billing_events as Array<{
-    request_id?: string;
-    cost_total?: number;
-    cost_estimate_nano_usd?: number;
-  }> : [];
-  const match = events.find((event) => event.request_id === input.requestId);
-  if (!match) throw new AnimationStudioError("provider_cost_unverified");
-  return {
-    requestId: input.requestId,
-    resultUrl,
-    costMicros: costMicrosFromBillingEvent(match, input.requestId),
-  };
+  try {
+    const billing = await falGet(billingUrl.toString(), "provider_cost_unverified");
+    const events = Array.isArray(billing.billing_events) ? billing.billing_events as Array<{
+      request_id?: string;
+      cost_total?: number;
+      cost_estimate_nano_usd?: number;
+    }> : [];
+    const match = events.find((event) => event.request_id === input.requestId);
+    if (!match) throw new AnimationStudioError("provider_cost_unverified");
+    return {
+      requestId: input.requestId,
+      resultUrl,
+      costMicros: costMicrosFromBillingEvent(match, input.requestId),
+      costSource: "billing" as const,
+    };
+  } catch (error) {
+    if (
+      input.fallbackCostMicros != null
+      && input.fallbackCostMicros >= BigInt(0)
+      && error instanceof AnimationStudioError
+      && error.code === "provider_cost_unverified"
+    ) {
+      return {
+        requestId: input.requestId,
+        resultUrl,
+        costMicros: input.fallbackCostMicros,
+        costSource: "estimate" as const,
+      };
+    }
+    throw error;
+  }
 }

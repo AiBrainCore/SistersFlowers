@@ -1293,6 +1293,8 @@ export const ru = {
     paidProviderDisabled: "Paid media всё ещё выключена или не разрешена.",
     pilotPermitRequired: "Сначала утвердите подходящий pilot permit.",
     providerResultPending: "Результат провайдера ещё не готов. Подождите и запросите снова.",
+    providerStatusFailed: "Не удалось прочитать статус fal. Подождите ~30 с и запросите снова. Если повторяется — проверьте ключ fal для queue status.",
+    providerCostUnverified: "Видео может быть готово, но billing fal недоступен (нужны права BILLING). Повторите fetch после деплоя fallback estimate.",
     episodeMissing: "Создайте эпизод серии перед первым кадром.",
     enablePaidPilot: "Включить paid media для пилота",
     enablePaidPilotHint: "Включает только платную генерацию и paid media. Публикация, голос и lip-sync остаются выключенными. Нужна серверная авторизация.",

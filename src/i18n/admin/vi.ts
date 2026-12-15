@@ -1336,6 +1336,8 @@ export const vi = {
     paidProviderDisabled: "Paid media vẫn tắt hoặc chưa được ủy quyền.",
     pilotPermitRequired: "Hãy duyệt permit thử nghiệm khớp trước.",
     providerResultPending: "Kết quả nhà cung cấp chưa sẵn sàng. Đợi một chút rồi lấy lại.",
+    providerStatusFailed: "Không đọc được trạng thái fal. Đợi ~30 giây rồi fetch lại. Nếu vẫn lỗi, kiểm tra khóa fal gọi được queue status.",
+    providerCostUnverified: "Video có thể đã xong nhưng không đọc được billing fal (cần quyền BILLING). Thử fetch lại sau khi deploy fallback estimate.",
     episodeMissing: "Tạo tập của series trước khi chạy shot đầu tiên.",
     enablePaidPilot: "Bật paid media cho pilot",
     enablePaidPilotHint: "Chỉ bật tạo trả phí và paid media. Publishing, voice và lip-sync vẫn tắt. Cần ủy quyền máy chủ.",

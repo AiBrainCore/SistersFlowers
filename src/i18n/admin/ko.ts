@@ -1290,6 +1290,8 @@ export const ko = {
     paidProviderDisabled: "Paid media가 아직 꺼져 있거나 승인되지 않았습니다.",
     pilotPermitRequired: "먼저 일치하는 pilot permit을 승인하세요.",
     providerResultPending: "제공자 결과가 아직 준비되지 않았습니다. 잠시 후 다시 가져오세요.",
+    providerStatusFailed: "fal 상태를 읽지 못했습니다. ~30초 후 다시 fetch하세요. 계속되면 fal 키가 queue status를 호출할 수 있는지 확인하세요.",
+    providerCostUnverified: "영상은 준비됐을 수 있으나 fal billing을 읽지 못했습니다(BILLING 권한 필요). estimate fallback 배포 후 다시 fetch하세요.",
     episodeMissing: "첫 샷을 실행하기 전에 시리즈 에피소드를 만드세요.",
     enablePaidPilot: "pilot용 paid media 켜기",
     enablePaidPilotHint: "유료 생성과 paid media만 켭니다. Publishing, voice, lip-sync는 꺼진 채입니다. 서버 승인이 필요합니다.",
