@@ -1,10 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { Locale } from "@/i18n/config";
 import {
   TRIPADVISOR_ATTRACTION_URL,
+  TRIPADVISOR_QR_SRC,
   TRIPADVISOR_WIDGET_UNIQ,
+  rewriteTripAdvisorWidgetLinks,
   tripAdvisorWidgetEmbedSrc,
 } from "@/lib/tripadvisor";
 
@@ -18,23 +21,28 @@ type Props = {
   label: string;
   /** Short line above the badge (e.g. “Da Nang on TripAdvisor”). */
   caption: string;
-  /** CTA to open the TripAdvisor listing. */
+  /** CTA to open the Sisters Flowers TripAdvisor listing. */
   openLabel: string;
+  /** QR sign copy (“Review us on TripAdvisor”). */
+  qrCaption: string;
+  /** Alt text for the QR image. */
+  qrAlt: string;
 };
 
 /**
- * TripAdvisor “Your Rating” narrow badge.
- * Parent should pass `key={locale}` so chrome matches the active language.
+ * TripAdvisor “Your Rating” badge + orange scan QR for the SF listing.
  *
  * TripAdvisor registers inject on `window.onload` via `taAddValidator`.
- * Client navigations / late script insert miss that event — call `taValidate()`
- * after the embed script loads.
+ * Late script insert misses that event — call `taValidate()` after load,
+ * then rewrite logo links that otherwise go to tripadvisor.com home.
  */
 export function TripAdvisorRatingBadge({
   locale,
   label,
   caption,
   openLabel,
+  qrCaption,
+  qrAlt,
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const containerId = `TA_cdsratingsonlynarrow${TRIPADVISOR_WIDGET_UNIQ}`;
@@ -43,6 +51,10 @@ export function TripAdvisorRatingBadge({
     const host = hostRef.current;
     if (!host) return;
 
+    const finalize = () => {
+      rewriteTripAdvisorWidgetLinks(host);
+    };
+
     const script = document.createElement("script");
     script.async = true;
     script.src = tripAdvisorWidgetEmbedSrc(locale);
@@ -50,7 +62,6 @@ export function TripAdvisorRatingBadge({
     script.onload = () => {
       script.dataset.loadtrk = "true";
       const w = window as TaWindow;
-      // Page already loaded → onload hook will not fire again.
       if (typeof w.taValidate === "function") {
         try {
           w.taValidate();
@@ -58,6 +69,10 @@ export function TripAdvisorRatingBadge({
           // TripAdvisor inject can throw if the DOM node was remounted mid-load.
         }
       }
+      finalize();
+      // Some TA builds paint logo/link in a second tick.
+      window.setTimeout(finalize, 50);
+      window.setTimeout(finalize, 400);
     };
     host.appendChild(script);
 
@@ -68,7 +83,7 @@ export function TripAdvisorRatingBadge({
 
   return (
     <aside
-      className="flex w-full max-w-md flex-col items-start gap-3 rounded-2xl border border-citrus/15 bg-white/70 p-4 shadow-[0_10px_28px_rgba(44,41,38,0.06)] sm:max-w-none sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-5"
+      className="flex w-full flex-col gap-4 rounded-2xl border border-citrus/15 bg-white/70 p-4 shadow-[0_10px_28px_rgba(44,41,38,0.06)] sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-5"
       aria-label={label}
     >
       <div className="min-w-0 flex-1">
@@ -80,14 +95,15 @@ export function TripAdvisorRatingBadge({
           href={TRIPADVISOR_ATTRACTION_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full border border-forest/25 bg-white px-4 text-center text-[11px] tracking-[0.08em] text-forest uppercase transition hover:border-citrus/50 sm:text-xs sm:tracking-[0.1em]"
+          className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full bg-citrus px-4 text-center text-[11px] tracking-[0.08em] text-ivory uppercase transition hover:bg-citrus/90 sm:text-xs sm:tracking-[0.1em]"
         >
           {openLabel}
         </a>
       </div>
+
       <div
         ref={hostRef}
-        className="min-h-[120px] w-[160px] shrink-0 self-center sm:self-auto [&_img]:max-w-full"
+        className="min-h-[120px] w-[160px] shrink-0 self-center sm:self-auto [&_a]:pointer-events-auto [&_img]:max-w-full"
       >
         <div id={containerId} className="TA_cdsratingsonlynarrow">
           <ul className="TA_links">
@@ -109,6 +125,28 @@ export function TripAdvisorRatingBadge({
           </ul>
         </div>
       </div>
+
+      {/* Brand-orange scan badge — QR opens Sisters Flowers on TripAdvisor. */}
+      <a
+        href={TRIPADVISOR_ATTRACTION_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex w-[112px] shrink-0 flex-col items-center gap-2 self-center rounded-[1.25rem] bg-citrus px-2.5 pb-3 pt-2.5 text-center text-ivory shadow-[0_10px_24px_rgba(176,84,44,0.28)] transition hover:bg-citrus/90 sm:self-auto"
+      >
+        <span className="rounded-md bg-white p-1.5">
+          <Image
+            src={TRIPADVISOR_QR_SRC}
+            alt={qrAlt}
+            width={88}
+            height={88}
+            className="h-[88px] w-[88px]"
+            unoptimized
+          />
+        </span>
+        <span className="px-0.5 text-[10px] leading-snug font-semibold tracking-[0.02em]">
+          {qrCaption}
+        </span>
+      </a>
     </aside>
   );
 }

@@ -215,6 +215,8 @@ export async function HomeReviews({
                 label={t.reviewsTripAdvisorLabel}
                 caption={t.reviewsOnTripAdvisor}
                 openLabel={t.reviewsSeeTripAdvisor}
+                qrCaption={t.reviewsTripAdvisorQrCaption}
+                qrAlt={t.reviewsTripAdvisorQrAlt}
               />
             </div>
           </div>
