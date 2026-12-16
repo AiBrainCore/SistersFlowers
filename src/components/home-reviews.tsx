@@ -1,5 +1,7 @@
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { Reveal } from "@/components/reveal";
+import { TripAdvisorRatingBadge } from "@/components/tripadvisor-rating-badge";
 import {
   studioGoogleListingUrl,
   studioReviewCtaIsGoogle,
@@ -155,7 +157,13 @@ function ReviewCard({
   );
 }
 
-export async function HomeReviews({ dictionary }: { dictionary: Dictionary }) {
+export async function HomeReviews({
+  locale,
+  dictionary,
+}: {
+  locale: Locale;
+  dictionary: Dictionary;
+}) {
   const t = dictionary.home;
   const [{ profiles }, reviews] = await Promise.all([
     getStudioGoogleFromDb(),
@@ -199,6 +207,14 @@ export async function HomeReviews({ dictionary }: { dictionary: Dictionary }) {
                   dictionary={dictionary}
                 />
               ))}
+            </div>
+            <div className="mt-8 flex justify-start border-t border-forest/8 pt-8 sm:justify-center">
+              <TripAdvisorRatingBadge
+                key={locale}
+                locale={locale}
+                label={t.reviewsTripAdvisorLabel}
+                caption={t.reviewsOnTripAdvisor}
+              />
             </div>
           </div>
         </Reveal>
