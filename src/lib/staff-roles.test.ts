@@ -19,6 +19,8 @@ describe("staff roles", () => {
     assert.equal(canAccessSection("florist", "orders"), true);
     assert.equal(canAccessSection("viewer", "products"), false);
     assert.equal(canAccessSection("florist", "staff"), false);
+    assert.equal(canAccessSection("owner", "b2bContacts"), true);
+    assert.equal(canAccessSection("manager", "b2bContacts"), false);
   });
 
   it("matches city-scoped orders", () => {

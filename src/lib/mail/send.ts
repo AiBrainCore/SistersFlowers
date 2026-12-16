@@ -38,6 +38,12 @@ export type SendMailInput = {
    * Order receipts and studio alerts should keep the default true.
    */
   transactional?: boolean;
+  /**
+   * When true, never add MAIL_BCC_OWNERS / MAIL_PREVIEW_TO.
+   * B2B outreach must set this so owner BCC cannot leak onto prospect mail.
+   * Explicit `bcc` on the input is still honored.
+   */
+  disableTeamBcc?: boolean;
 };
 
 export type SendMailResult =
@@ -97,8 +103,9 @@ async function recordDelivery(input: {
 export async function sendMail(input: SendMailInput): Promise<SendMailResult> {
   const to = sanitizeEmailList(input.to);
   // Optional owner BCC (MAIL_BCC_OWNERS=1 → MAIL_PREVIEW_TO). Off by default.
+  // B2B path sets disableTeamBcc so owner BCC never applies there.
   const bcc = sanitizeEmailList([
-    ...(mailTeamBccEnabled() ? MAIL_PREVIEW_TO : []),
+    ...(!input.disableTeamBcc && mailTeamBccEnabled() ? MAIL_PREVIEW_TO : []),
     ...(Array.isArray(input.bcc) ? input.bcc : input.bcc ? [input.bcc] : []),
   ]).filter((address) => !to.includes(address));
   const subject = sanitizeHeaderValue(input.subject, 200);
