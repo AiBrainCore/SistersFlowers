@@ -180,6 +180,7 @@ export const ko = {
     reviewsGoogleNewListing: "Google Reviews — 첫 리뷰를 남겨 주세요",
     reviewsOnTripAdvisor: "다낭 TripAdvisor",
     reviewsTripAdvisorLabel: "Sisters Flowers TripAdvisor 평점",
+    reviewsSeeTripAdvisor: "TripAdvisor 열기",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
     reviewsSeeFacebook: "Google Reviews 보기",
     reviewsLeaveFacebook: "Google 리뷰 남기기",

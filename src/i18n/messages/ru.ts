@@ -184,6 +184,7 @@ export const ru = {
     reviewsGoogleNewListing: "Google Reviews — станьте первым автором",
     reviewsOnTripAdvisor: "Da Nang на TripAdvisor",
     reviewsTripAdvisorLabel: "Рейтинг Sisters Flowers на TripAdvisor",
+    reviewsSeeTripAdvisor: "Открыть TripAdvisor",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
     reviewsSeeFacebook: "Смотреть Google Reviews",
     reviewsLeaveFacebook: "Оставить отзыв в Google",
