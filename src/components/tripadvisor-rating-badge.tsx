@@ -7,6 +7,7 @@ import {
   TRIPADVISOR_ATTRACTION_URL,
   TRIPADVISOR_QR_SRC,
   TRIPADVISOR_WIDGET_UNIQ,
+  isTripAdvisorSfListingUrl,
   rewriteTripAdvisorWidgetLinks,
   tripAdvisorWidgetEmbedSrc,
 } from "@/lib/tripadvisor";
@@ -34,7 +35,8 @@ type Props = {
  *
  * TripAdvisor registers inject on `window.onload` via `taAddValidator`.
  * Late script insert misses that event — call `taValidate()` after load,
- * then rewrite logo links that otherwise go to tripadvisor.com home.
+ * then keep rewriting logo links (MutationObserver + click capture) because
+ * their secondary widget JS may restore tripadvisor.com home.
  */
 export function TripAdvisorRatingBadge({
   locale,
@@ -55,6 +57,30 @@ export function TripAdvisorRatingBadge({
       rewriteTripAdvisorWidgetLinks(host);
     };
 
+    const observer = new MutationObserver(() => {
+      finalize();
+    });
+    observer.observe(host, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["href", "onclick"],
+    });
+
+    const onClickCapture = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest("a");
+      if (!anchor || !host.contains(anchor)) return;
+      const href = anchor.getAttribute("href") || "";
+      if (!/tripadvisor\.com/i.test(href)) return;
+      if (isTripAdvisorSfListingUrl(href) && /^https:/i.test(href)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      window.open(TRIPADVISOR_ATTRACTION_URL, "_blank", "noopener,noreferrer");
+    };
+    host.addEventListener("click", onClickCapture, true);
+
     const script = document.createElement("script");
     script.async = true;
     script.src = tripAdvisorWidgetEmbedSrc(locale);
@@ -70,13 +96,15 @@ export function TripAdvisorRatingBadge({
         }
       }
       finalize();
-      // Some TA builds paint logo/link in a second tick.
       window.setTimeout(finalize, 50);
       window.setTimeout(finalize, 400);
+      window.setTimeout(finalize, 1500);
     };
     host.appendChild(script);
 
     return () => {
+      observer.disconnect();
+      host.removeEventListener("click", onClickCapture, true);
       script.remove();
     };
   }, [locale]);

@@ -40,15 +40,31 @@ export function tripAdvisorWidgetEmbedSrc(locale: Locale): string {
   return `https://www.tripadvisor.com/WidgetEmbed-cdsratingsonlynarrow?${params.toString()}`;
 }
 
+/** True when the URL already targets the Sisters Flowers Da Nang listing. */
+export function isTripAdvisorSfListingUrl(href: string): boolean {
+  return (
+    /tripadvisor\.com/i.test(href) &&
+    (/d34874944/i.test(href) || /Sisters_Flowers/i.test(href))
+  );
+}
+
 /**
- * TripAdvisor’s injected badge links the owl logo to tripadvisor.com home.
- * Force every tripadvisor.com anchor inside the widget to our listing.
+ * TripAdvisor’s injected badge links the owl logo to tripadvisor.com home
+ * (and may re-paint that href after async widget CSS/JS). Force every
+ * tripadvisor.com anchor inside the widget to our listing.
  */
 export function rewriteTripAdvisorWidgetLinks(root: ParentNode): void {
   root.querySelectorAll("a[href]").forEach((node) => {
     const a = node as HTMLAnchorElement;
     const href = a.getAttribute("href") || "";
     if (!/tripadvisor\.com/i.test(href)) return;
+    if (isTripAdvisorSfListingUrl(href) && /^https:/i.test(href)) {
+      // Already correct HTTPS listing — still strip TA's onclick hijack.
+      a.removeAttribute("onclick");
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener noreferrer");
+      return;
+    }
     a.setAttribute("href", TRIPADVISOR_ATTRACTION_URL);
     a.setAttribute("target", "_blank");
     a.setAttribute("rel", "noopener noreferrer");
