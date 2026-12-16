@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/admin-auth";
 import { writeStaffAudit } from "@/lib/staff-audit";
@@ -10,6 +11,7 @@ import { reconcileFalMediaRequest } from "@/features/animation-studio/fal-reconc
 import { importIvoryS01E01V8 } from "@/features/animation-studio/ivory-v8-import";
 import { importIvoryS01E01V17 } from "@/features/animation-studio/ivory-v17-import";
 import { importProductionPackage } from "@/features/animation-studio/production-import";
+import { uploadEpisodeMaster } from "@/features/animation-studio/simple-master-upload";
 import {
   markEpisodeReady,
   publishEpisodeToSite,
@@ -17,6 +19,8 @@ import {
 } from "@/features/animation-studio/series-publishing";
 
 function fail(path: string, error: unknown): never {
+  // Successful redirect() throws; must not become ?error=failed.
+  if (isRedirectError(error)) throw error;
   const code = error instanceof AnimationStudioError ? error.code : "failed";
   redirect(`${path}?error=${encodeURIComponent(code)}`);
 }
@@ -133,15 +137,54 @@ export async function importIvoryV17Action(formData: FormData) {
       entityType: "animation_episode",
       entityId: result.episodeId,
       summary: dryRun
-        ? "Dry-run IVORY S01E01 V17 import"
-        : `Imported IVORY S01E01 V17 (${"idempotent" in result && result.idempotent ? "idempotent" : "applied"}; scenes=${"sceneCount" in result ? result.sceneCount : 12})`,
+        ? "Dry-run IVORY S01E01 approved master import"
+        : `Imported IVORY S01E01 approved master (${"idempotent" in result && result.idempotent ? "idempotent" : "applied"}; scenes=${"sceneCount" in result ? result.sceneCount : 12})`,
     });
     revalidatePath(path);
     if (result.episodeId) revalidatePath(`/admin/animation/episodes/${result.episodeId}`);
     revalidatePath("/admin/animation");
     redirect(
-      `${path}?ok=${encodeURIComponent(dryRun ? "v17-dry-run" : "v17-imported")}&episode=${encodeURIComponent(result.episodeId)}`,
+      `${path}?ok=${encodeURIComponent(dryRun ? "dry-run" : "imported")}&episode=${encodeURIComponent(result.episodeId)}`,
     );
+  } catch (error) {
+    fail(path, error);
+  }
+}
+
+export async function uploadEpisodeMasterAction(formData: FormData) {
+  const staff = await requireStaff();
+  if (!canApproveAnimationStudio(staff.role)) redirect("/admin?denied=1");
+  const seriesId = String(formData.get("seriesId") || "");
+  const path = `/admin/animation/series/${seriesId}/production-import`;
+  try {
+    const master = formData.get("master");
+    if (!(master instanceof File) || master.size <= 0) {
+      throw new AnimationStudioError("missing_package_file");
+    }
+    const thumb = formData.get("thumbnail");
+    const result = await uploadEpisodeMaster({
+      seriesId,
+      seasonNumber: Number(formData.get("seasonNumber") || 1),
+      episodeNumber: Number(formData.get("episodeNumber") || 1),
+      titleEn: String(formData.get("titleEn") || ""),
+      masterBytes: Buffer.from(await master.arrayBuffer()),
+      masterMimeType: master.type || "video/mp4",
+      thumbnailBytes: thumb instanceof File && thumb.size > 0
+        ? Buffer.from(await thumb.arrayBuffer())
+        : undefined,
+      thumbnailMimeType: thumb instanceof File ? thumb.type : undefined,
+      staffId: staff.id,
+    });
+    await writeStaffAudit({
+      staff,
+      action: "animation.episode.master_upload",
+      entityType: "animation_episode",
+      entityId: result.episodeId,
+      summary: `Uploaded episode master (version ${result.versionNumber})`,
+    });
+    revalidatePath(path);
+    revalidatePath(`/admin/animation/episodes/${result.episodeId}`);
+    redirect(`${path}?ok=uploaded&episode=${encodeURIComponent(result.episodeId)}`);
   } catch (error) {
     fail(path, error);
   }
