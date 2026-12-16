@@ -55,6 +55,15 @@
 | StaffUser | Staff accounts |
 | StaffAuditLog | Staff action log |
 | StaffPushSubscription | Web Push endpoints |
+| B2bContact | B2B outreach contact book (local branch; not prod-enabled) |
+| B2bConsentEvent | Consent audit trail |
+| B2bContactInterest | Commercial interests (flowers, print_3d, …) |
+| B2bMessage | Individual/campaign send audit |
+| B2bCampaign | Campaign shell + fingerprints |
+| B2bCampaignRecipient | Queue rows with immutable snapshots + claim/lease |
+| B2bSendControl | Singleton emergency stop (default ON) |
+
+B2B migrations (local): `20261216120138_b2b_contacts`, `20261216130000_b2b_v2_campaigns_queue`. See `docs/b2b.md`.
 
 ## Pricing columns after Phase 4B
 

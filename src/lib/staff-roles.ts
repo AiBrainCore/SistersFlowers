@@ -45,6 +45,8 @@ export const STAFF_SECTION_MIN_ROLE: Record<string, StaffRole> = {
   shopping: "owner",
   staff: "owner",
   animation: "manager",
+  /** B2B outreach contact book — owner only in V1. */
+  b2bContacts: "owner",
 };
 
 /** Map admin path prefix → section key. */
@@ -55,6 +57,7 @@ export function staffSectionForPath(pathname: string): string | null {
   if (pathname.startsWith("/admin/orders")) return "orders";
   if (pathname.startsWith("/admin/customers")) return "customers";
   if (pathname.startsWith("/admin/inquiries")) return "inquiries";
+  if (pathname.startsWith("/admin/b2b-contacts")) return "b2bContacts";
   if (pathname.startsWith("/admin/products")) return "products";
   if (pathname.startsWith("/admin/builder")) return "builder";
   if (pathname.startsWith("/admin/cards")) return "cards";

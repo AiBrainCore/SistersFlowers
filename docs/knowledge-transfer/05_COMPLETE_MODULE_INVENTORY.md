@@ -324,6 +324,15 @@ Legend for the short status column: implementation / deployment / operations.
 - Routes/components: `.well-known/mcp/server-card.json`, `webmcp-tools.tsx`.
 - Status: present. External consumption UNVERIFIED.
 
+## 56. B2B contacts & campaigns (V1 + V2)
+- Purpose: Owner-only CRM-lite for hotels/restaurants/etc. outreach (flowers + future 3D), separate from shop Customers.
+- Routes: `/admin/b2b-contacts`, import, campaigns, analytics; cron `/api/cron/b2b-queue`.
+- Files: `src/lib/b2b/*`, `src/app/admin/b2b-contacts/**`.
+- Models: `B2bContact`, `B2bConsentEvent`, `B2bContactInterest`, `B2bMessage`, `B2bCampaign`, `B2bCampaignRecipient`, `B2bSendControl`; uses `EmailSuppression`.
+- Status: implemented on local branch `cursor/b2b-contacts-1ff1`; **not** pushed/deployed as of release-readiness review; SMTP off; emergency stop default ON.
+- Docs: `docs/b2b.md`, `docs/b2b/*`.
+- Gaps: real send / DKIM / VN ad-email / TNHH copy approval; V3 CRM deferred.
+
 ## Hidden, disabled, abandoned
 
 | Surface | Status |

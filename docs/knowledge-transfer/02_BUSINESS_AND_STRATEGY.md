@@ -34,7 +34,7 @@ Journal copy `scripts/data/journal-v3/from-da-lat-to-da-nang.en.md` describes ex
 | Hotels | `/[locale]/hotels` reception handover | IMPLEMENTED; named contracts UNKNOWN |
 | Weddings and events | `/[locale]/weddings` inquiry | IMPLEMENTED |
 | Workshops | Public workshops + admin | LIVE_VERIFIED list page 200 |
-| Corporate / B2B contracts | Hotels & Business nav label only | PARTIALLY_IMPLEMENTED; contracts UNKNOWN |
+| Corporate / B2B contracts | Hotels & Business nav + local admin B2B V1/V2 (contacts/campaigns; SMTP off) | PARTIALLY_IMPLEMENTED; contracts / V3 CRM deferred — see `docs/b2b.md` |
 | Franchise | Explicitly not the documented model | FACT in journal copy |
 | Partner add-ons | Spa, hotel night, car rental slugs exist but hidden unless `STOREFRONT_SELL_GIFT_ADDONS=1` | DISABLED on storefront by default |
 

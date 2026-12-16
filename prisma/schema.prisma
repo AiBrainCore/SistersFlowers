@@ -1954,3 +1954,197 @@ model AnimProductionPackageImport {
   @@index([seriesId, createdAt])
   @@index([episodeId])
 }
+
+/// B2B outreach contact book — never auto-linked to Customer / User.
+model B2bContact {
+  id               String   @id @default(cuid())
+  companyName      String
+  /// Display email as entered (trimmed).
+  email            String
+  /// Unique normalized email (trim + lowercase; keep + and dots).
+  emailNormalized  String   @unique
+  /// Optional person name.
+  contactName      String   @default("")
+  /// Optional department / role label (CSV “Kontaktas” is often this).
+  department       String   @default("")
+  /// hotel | resort | apartment | restaurant | cafe | corporate | event_wedding | retailer | floristry | manufacturing_3d | other
+  segment          String   @default("other")
+  /// danang | dalat | empty = unknown
+  citySlug         String   @default("")
+  /// manual | csv | website | other
+  sourceType       String   @default("manual")
+  sourceUrl        String   @default("")
+  notes            String   @default("")
+  /// new | contacted | talking | customer | archived — lifecycle, separate from consent
+  stage            String   @default("new")
+  /// Latest consent: UNKNOWN | GRANTED | REVOKED — separate from campaign participation
+  consentStatus    String   @default("UNKNOWN")
+  /// CSV “Pirmoji atranka” tag — not consent.
+  firstScreening   Boolean  @default(false)
+  archivedAt       DateTime?
+  createdByStaffId String?
+  updatedByStaffId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  consentEvents       B2bConsentEvent[]
+  messages            B2bMessage[]
+  interests           B2bContactInterest[]
+  campaignRecipients  B2bCampaignRecipient[]
+
+  @@index([stage])
+  @@index([citySlug])
+  @@index([segment])
+  @@index([consentStatus])
+  @@index([companyName])
+  @@index([createdAt])
+}
+
+/// Multiple commercial interests per contact (flowers + 3D + gifts, …).
+model B2bContactInterest {
+  id          String   @id @default(cuid())
+  contactId   String
+  contact     B2bContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  /// flowers | recurring_supply | welcome_cards | corporate_gifts | print_3d | events | other
+  interestKey String
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([contactId, interestKey])
+  @@index([interestKey])
+}
+
+/// Singleton global B2B send control (emergency stop independent of campaigns).
+model B2bSendControl {
+  id                        String    @id @default("default")
+  emergencyStop             Boolean   @default(true)
+  emergencyStopReason       String    @default("Default stop until owner enables B2B sending")
+  emergencyStoppedAt        DateTime?
+  emergencyStoppedByStaffId String?
+  updatedAt                 DateTime  @updatedAt
+}
+
+model B2bCampaign {
+  id                   String    @id @default(cuid())
+  name                 String
+  /// advertising | individual_request
+  purpose              String    @default("advertising")
+  /// draft | pending_approval | approved | running | paused | cancelled | completed
+  status               String    @default("draft")
+  templateKey          String
+  templateVersion      Int       @default(1)
+  subjectSnapshot      String    @default("")
+  contentFingerprint   String    @default("")
+  audienceFingerprint  String    @default("")
+  approvalFingerprint  String    @default("")
+  intervalSeconds      Int       @default(120)
+  dailyLimit           Int       @default(40)
+  /// Display/scheduling timezone for UI; all timestamps stored UTC.
+  timezone             String    @default("Asia/Ho_Chi_Minh")
+  segmentFilter        String    @default("")
+  notes                String    @default("")
+  approvedAt           DateTime?
+  approvedByStaffId    String?
+  startedAt            DateTime?
+  pausedAt             DateTime?
+  cancelledAt          DateTime?
+  completedAt          DateTime?
+  createdByStaffId     String?
+  updatedByStaffId     String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  recipients B2bCampaignRecipient[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model B2bCampaignRecipient {
+  id                  String    @id @default(cuid())
+  campaignId          String
+  campaign            B2bCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contactId           String
+  contact             B2bContact @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  toEmailSnapshot     String
+  companyNameSnapshot String
+  subjectSnapshot     String
+  htmlBodySnapshot    String    @default("")
+  textBodySnapshot    String    @default("")
+  templateKey         String
+  templateVersion     Int       @default(1)
+  /// pending | queued | claimed | sending | accepted | failed | unknown | blocked | cancelled | tested
+  status              String    @default("pending")
+  operationKey        String    @unique
+  scheduledAt         DateTime?
+  claimedAt           DateTime?
+  claimToken          String?
+  leaseUntil          DateTime?
+  messageId           String?
+  providerMessageId   String?
+  errorMessage        String?
+  sentAt              DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@unique([campaignId, contactId])
+  @@index([status, scheduledAt])
+  @@index([campaignId, status])
+  @@index([leaseUntil])
+  @@index([contactId, createdAt])
+}
+
+model B2bConsentEvent {
+  id               String   @id @default(cuid())
+  contactId        String
+  contact          B2bContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  /// UNKNOWN | GRANTED | REVOKED
+  status           String
+  channel          String   @default("")
+  evidence         String   @default("")
+  markedByStaffId  String?
+  createdAt        DateTime @default(now())
+
+  @@index([contactId, createdAt])
+}
+
+/// Immutable send audit once left DRAFT (final statuses are not rewritten except UNKNOWN/FAILED metadata).
+model B2bMessage {
+  id                 String    @id @default(cuid())
+  contactId          String
+  contact            B2bContact @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  /// individual | campaign
+  kind               String    @default("individual")
+  campaignId         String?
+  campaignRecipientId String?
+  toEmail            String
+  fromEmail          String
+  replyToEmail       String
+  subject            String
+  htmlBody           String
+  textBody           String
+  templateKey        String
+  templateVersion    Int       @default(1)
+  /// DRAFT | SENDING | ACCEPTED | FAILED | UNKNOWN | BLOCKED | TESTED
+  status             String    @default("DRAFT")
+  /// Idempotency key for double-click / parallel send.
+  operationKey       String    @unique
+  /// Hash of recipient+subject+template+body used at last preview confirm.
+  previewFingerprint String    @default("")
+  providerMessageId  String?
+  errorMessage       String?
+  authorStaffId      String?
+  confirmedAt        DateTime?
+  sentAt             DateTime?
+  /// Manual “replied” mark in V1 (no IMAP).
+  repliedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([contactId, createdAt])
+  @@index([status])
+  @@index([sentAt])
+  @@index([campaignId])
+  @@index([kind])
+}
