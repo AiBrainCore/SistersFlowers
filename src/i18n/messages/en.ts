@@ -182,6 +182,8 @@ export const en = {
     reviewsWritePrompt: "Ordered with us? Leave a short review for the next customer.",
     reviewsLeaveGoogle: "Leave a Google review",
     reviewsGoogleNewListing: "Google Reviews — be the first to write one",
+    reviewsOnTripAdvisor: "Da Nang on TripAdvisor",
+    reviewsTripAdvisorLabel: "Sisters Flowers TripAdvisor rating",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
     reviewsSeeFacebook: "See Google Reviews",
     reviewsLeaveFacebook: "Leave a Google review",

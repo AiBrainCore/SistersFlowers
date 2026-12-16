@@ -277,7 +277,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      <HomeReviews dictionary={t} />
+      <HomeReviews locale={locale} dictionary={t} />
 
       <StudiosSection
         locale={locale}
