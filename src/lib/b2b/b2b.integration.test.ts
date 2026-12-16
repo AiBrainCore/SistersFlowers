@@ -12,7 +12,10 @@ if (testUrl) {
   process.env.DIRECT_URL = testUrl;
 }
 
-describe("b2b send + consent integration", { skip: !testUrl }, () => {
+describe("b2b send + consent integration", {
+  skip: !testUrl,
+  concurrency: false,
+}, () => {
   let prisma: typeof import("@/lib/db").prisma;
   let createB2bContact: typeof import("@/lib/b2b/contacts").createB2bContact;
   let recordB2bConsent: typeof import("@/lib/b2b/consent").recordB2bConsent;

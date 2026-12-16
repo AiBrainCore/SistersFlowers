@@ -3,30 +3,32 @@ import { prisma } from "@/lib/db";
 import {
   B2B_FROM_EMAIL,
   B2B_REPLY_TO_EMAIL,
-  b2bEmailSendingEnabled,
-  b2bMailAdapter,
 } from "@/lib/b2b/config";
+import { evaluateB2bTransportGate } from "@/lib/b2b/control";
 import { evaluateB2bSendGate } from "@/lib/b2b/consent";
-import { renderHotelIntroVi } from "@/lib/b2b/template-hotel-intro";
+import { renderB2bTemplate } from "@/lib/b2b/templates";
 import { sendMail } from "@/lib/mail/send";
 import {
   HOTEL_INTRO_TEMPLATE_KEY,
   HOTEL_INTRO_TEMPLATE_VERSION,
 } from "@/lib/b2b/types";
 
-export async function createHotelIntroDraft(input: {
+export async function createIndividualDraft(input: {
   contactId: string;
+  templateKey?: string;
+  templateVersion?: number;
   staffId?: string | null;
   operationKey?: string;
 }) {
-  // Draft preview allowed even without consent — send is blocked later.
   const contact = await prisma.b2bContact.findUnique({
     where: { id: input.contactId },
   });
   if (!contact) throw new Error("missing_contact");
   if (!contact.companyName.trim()) throw new Error("missing_company");
 
-  const rendered = renderHotelIntroVi({
+  const templateKey = input.templateKey || HOTEL_INTRO_TEMPLATE_KEY;
+  const templateVersion = input.templateVersion || HOTEL_INTRO_TEMPLATE_VERSION;
+  const rendered = renderB2bTemplate(templateKey, templateVersion, {
     companyName: contact.companyName,
     toEmail: contact.emailNormalized || contact.email,
     useCidAssets: true,
@@ -35,6 +37,7 @@ export async function createHotelIntroDraft(input: {
   return prisma.b2bMessage.create({
     data: {
       contactId: contact.id,
+      kind: "individual",
       toEmail: contact.emailNormalized || contact.email,
       fromEmail: rendered.fromEmail,
       replyToEmail: rendered.replyToEmail,
@@ -51,16 +54,17 @@ export async function createHotelIntroDraft(input: {
   });
 }
 
+/** @deprecated alias — keep V1 action imports working */
+export const createHotelIntroDraft = createIndividualDraft;
+
 /**
- * Confirm + send one recipient.
+ * Confirm + send one recipient (individual path).
  * Atomic DRAFT → SENDING via updateMany; mock adapter never opens SMTP.
  */
 export async function sendB2bDraftMessage(input: {
   messageId: string;
-  /** Must match current draft fingerprint or send is refused. */
   confirmFingerprint: string;
   staffId?: string | null;
-  /** Force mock even if smtp adapter configured (unit tests). */
   forceMock?: boolean;
 }) {
   const existing = await prisma.b2bMessage.findUnique({
@@ -81,6 +85,17 @@ export async function sendB2bDraftMessage(input: {
     };
   }
 
+  const transport = await evaluateB2bTransportGate({
+    forceMock: input.forceMock,
+  });
+  if (!transport.ok) {
+    return {
+      ok: false as const,
+      reason: transport.reason,
+      message: existing,
+    };
+  }
+
   const gate = await evaluateB2bSendGate(existing.contactId);
   if (!gate.ok) {
     const blocked = await prisma.b2bMessage.update({
@@ -94,12 +109,15 @@ export async function sendB2bDraftMessage(input: {
     return { ok: false as const, reason: gate.reason, message: blocked };
   }
 
-  // Re-render to ensure company/template match fingerprint (tamper-safe).
-  const rendered = renderHotelIntroVi({
-    companyName: gate.companyName,
-    toEmail: gate.emailNormalized,
-    useCidAssets: true,
-  });
+  const rendered = renderB2bTemplate(
+    existing.templateKey,
+    existing.templateVersion,
+    {
+      companyName: gate.companyName,
+      toEmail: gate.emailNormalized,
+      useCidAssets: true,
+    },
+  );
   if (rendered.fingerprint !== existing.previewFingerprint) {
     return {
       ok: false as const,
@@ -133,10 +151,20 @@ export async function sendB2bDraftMessage(input: {
     };
   }
 
-  const adapter =
-    input.forceMock || b2bMailAdapter() === "mock" ? "mock" : "smtp";
+  // Re-check consent/suppression after claim (TOCTOU).
+  const gate2 = await evaluateB2bSendGate(existing.contactId);
+  if (!gate2.ok) {
+    const blocked = await prisma.b2bMessage.update({
+      where: { id: existing.id },
+      data: {
+        status: "BLOCKED",
+        errorMessage: gate2.reason,
+      },
+    });
+    return { ok: false as const, reason: gate2.reason, message: blocked };
+  }
 
-  if (adapter === "mock") {
+  if (transport.adapter === "mock") {
     const tested = await prisma.b2bMessage.update({
       where: { id: existing.id },
       data: {
@@ -156,23 +184,8 @@ export async function sendB2bDraftMessage(input: {
     return { ok: true as const, message: tested, adapter: "mock" as const };
   }
 
-  if (!b2bEmailSendingEnabled()) {
-    const blocked = await prisma.b2bMessage.update({
-      where: { id: existing.id },
-      data: {
-        status: "BLOCKED",
-        errorMessage: "b2b_email_disabled",
-      },
-    });
-    return {
-      ok: false as const,
-      reason: "b2b_email_disabled" as const,
-      message: blocked,
-    };
-  }
-
   const result = await sendMail({
-    to: gate.emailNormalized,
+    to: gate2.emailNormalized,
     subject: rendered.subject,
     html: rendered.html,
     text: rendered.text,
@@ -183,7 +196,6 @@ export async function sendB2bDraftMessage(input: {
     relatedType: "b2b_message",
     relatedId: existing.id,
     eventKey: `b2b:${existing.operationKey}`,
-    skipInlineAssets: false,
   });
 
   if (result.ok && result.skipped) {
@@ -197,11 +209,7 @@ export async function sendB2bDraftMessage(input: {
         sentAt: status === "BLOCKED" ? null : new Date(),
       },
     });
-    return {
-      ok: false as const,
-      reason: result.reason,
-      message,
-    };
+    return { ok: false as const, reason: result.reason, message };
   }
 
   if (!result.ok) {
@@ -215,7 +223,6 @@ export async function sendB2bDraftMessage(input: {
     return { ok: false as const, reason: "smtp_failed" as const, message: failed };
   }
 
-  // Ambiguous: provider accepted without messageId → UNKNOWN (do not auto-retry).
   if (!result.messageId) {
     const unknown = await prisma.b2bMessage.update({
       where: { id: existing.id },
@@ -247,10 +254,7 @@ export async function sendB2bDraftMessage(input: {
   return { ok: true as const, message: accepted, adapter: "smtp" as const };
 }
 
-export function assertHotelIntroTemplate(
-  key: string,
-  version: number,
-) {
+export function assertHotelIntroTemplate(key: string, version: number) {
   if (key !== HOTEL_INTRO_TEMPLATE_KEY || version !== HOTEL_INTRO_TEMPLATE_VERSION) {
     throw new Error("unsupported_template");
   }

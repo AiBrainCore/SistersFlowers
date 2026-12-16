@@ -293,7 +293,7 @@ export function buildCsvPreview(input: {
 /** Neutralize spreadsheet formula injection for CSV export cells. */
 export function csvSafeCell(value: string) {
   const raw = String(value ?? "");
-  if (/^[=+\-@]/.test(raw)) return `'${raw}`;
+  if (/^[=+\-@\t\r]/.test(raw)) return `'${raw}`;
   if (/[",\n\r;]/.test(raw)) return `"${raw.replace(/"/g, '""')}"`;
   return raw;
 }

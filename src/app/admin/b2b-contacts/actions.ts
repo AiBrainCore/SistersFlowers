@@ -2,8 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireStaff } from "@/lib/admin-auth";
-import { canAccessSection } from "@/lib/staff-roles";
+import { requireB2bOwner } from "@/lib/b2b/auth";
 import {
   commitB2bCsvImport,
   createB2bContact,
@@ -15,20 +14,31 @@ import {
   createHotelIntroDraft,
   sendB2bDraftMessage,
 } from "@/lib/b2b/send";
-import type {
-  B2bConsentStatus,
-  B2bSegment,
-  B2bSourceType,
-  B2bStage,
+import {
+  addCampaignRecipients,
+  approveB2bCampaign,
+  cancelB2bCampaign,
+  createB2bCampaign,
+  listCampaignEligibleContactIds,
+  pauseB2bCampaign,
+  startB2bCampaign,
+} from "@/lib/b2b/campaigns";
+import { setB2bEmergencyStop } from "@/lib/b2b/control";
+import { setContactInterests } from "@/lib/b2b/interests";
+import { processB2bSendQueue } from "@/lib/b2b/queue";
+import {
+  isB2bConsentStatus,
+  isB2bInterestKey,
+  isB2bSegment,
+  isB2bSourceType,
+  isB2bStage,
+  type B2bConsentStatus,
+  type B2bInterestKey,
+  type B2bSegment,
+  type B2bSourceType,
+  type B2bStage,
 } from "@/lib/b2b/types";
-
-async function requireB2bOwner() {
-  const staff = await requireStaff({ minRole: "owner" });
-  if (!canAccessSection(staff.role, "b2bContacts")) {
-    redirect("/admin?denied=1");
-  }
-  return staff;
-}
+import { prisma } from "@/lib/db";
 
 function str(form: FormData, key: string) {
   return String(form.get(key) || "").trim();
@@ -37,14 +47,18 @@ function str(form: FormData, key: string) {
 export async function createB2bContactAction(formData: FormData) {
   const staff = await requireB2bOwner();
   try {
+    const segmentRaw = str(formData, "segment") || "other";
+    const sourceRaw = str(formData, "sourceType") || "manual";
     const contact = await createB2bContact({
       companyName: str(formData, "companyName"),
       email: str(formData, "email"),
       contactName: str(formData, "contactName"),
       department: str(formData, "department"),
-      segment: (str(formData, "segment") || "other") as B2bSegment,
+      segment: (isB2bSegment(segmentRaw) ? segmentRaw : "other") as B2bSegment,
       citySlug: str(formData, "citySlug"),
-      sourceType: (str(formData, "sourceType") || "manual") as B2bSourceType,
+      sourceType: (isB2bSourceType(sourceRaw)
+        ? sourceRaw
+        : "manual") as B2bSourceType,
       sourceUrl: str(formData, "sourceUrl"),
       notes: str(formData, "notes"),
       firstScreening: formData.get("firstScreening") === "on",
@@ -61,21 +75,32 @@ export async function updateB2bContactAction(formData: FormData) {
   const staff = await requireB2bOwner();
   const id = str(formData, "id");
   try {
+    const segmentRaw = str(formData, "segment") || "other";
+    const sourceRaw = str(formData, "sourceType") || "manual";
+    const stageRaw = str(formData, "stage") || "new";
+    if (!isB2bSegment(segmentRaw) || !isB2bSourceType(sourceRaw) || !isB2bStage(stageRaw)) {
+      redirect(`/admin/b2b-contacts/${id}?error=1`);
+    }
     await updateB2bContact({
       id,
       companyName: str(formData, "companyName"),
       email: str(formData, "email"),
       contactName: str(formData, "contactName"),
       department: str(formData, "department"),
-      segment: (str(formData, "segment") || "other") as B2bSegment,
+      segment: segmentRaw,
       citySlug: str(formData, "citySlug"),
-      sourceType: (str(formData, "sourceType") || "manual") as B2bSourceType,
+      sourceType: sourceRaw,
       sourceUrl: str(formData, "sourceUrl"),
       notes: str(formData, "notes"),
-      stage: (str(formData, "stage") || "new") as B2bStage,
+      stage: stageRaw as B2bStage,
       firstScreening: formData.get("firstScreening") === "on",
       staffId: staff.id,
     });
+    const interests = formData
+      .getAll("interests")
+      .map((v) => String(v))
+      .filter(isB2bInterestKey) as B2bInterestKey[];
+    await setContactInterests({ contactId: id, interests });
     revalidatePath(`/admin/b2b-contacts/${id}`);
     revalidatePath("/admin/b2b-contacts");
     redirect(`/admin/b2b-contacts/${id}?saved=1`);
@@ -87,11 +112,14 @@ export async function updateB2bContactAction(formData: FormData) {
 export async function updateB2bConsentAction(formData: FormData) {
   const staff = await requireB2bOwner();
   const id = str(formData, "id");
-  const status = str(formData, "consentStatus") as B2bConsentStatus;
+  const statusRaw = str(formData, "consentStatus");
+  if (!isB2bConsentStatus(statusRaw)) {
+    redirect(`/admin/b2b-contacts/${id}?error=consent`);
+  }
   try {
     await recordB2bConsent({
       contactId: id,
-      status,
+      status: statusRaw as B2bConsentStatus,
       channel: str(formData, "channel") || "admin",
       evidence: str(formData, "evidence"),
       staffId: staff.id,
@@ -177,8 +205,123 @@ export async function sendHotelIntroAction(formData: FormData) {
       `/admin/b2b-contacts/${contactId}/compose?messageId=${messageId}&error=${encodeURIComponent(String(result.reason))}`,
     );
   }
-  const status = result.message.status;
+  redirect(`/admin/b2b-contacts/${contactId}?sent=${result.message.status}`);
+}
+
+export async function markB2bRepliedAction(formData: FormData) {
+  const staff = await requireB2bOwner();
+  const contactId = str(formData, "contactId");
+  const messageId = str(formData, "messageId");
+  await prisma.b2bMessage.updateMany({
+    where: { id: messageId, contactId },
+    data: { repliedAt: new Date() },
+  });
+  revalidatePath(`/admin/b2b-contacts/${contactId}`);
+  redirect(`/admin/b2b-contacts/${contactId}?replied=1`);
+}
+
+export async function setEmergencyStopAction(formData: FormData) {
+  const staff = await requireB2bOwner();
+  const stop = str(formData, "stop") === "1";
+  await setB2bEmergencyStop({
+    stop,
+    reason: str(formData, "reason"),
+    staffId: staff.id,
+  });
+  revalidatePath("/admin/b2b-contacts");
+  revalidatePath("/admin/b2b-contacts/campaigns");
+  redirect("/admin/b2b-contacts/campaigns?stop=1");
+}
+
+export async function createCampaignAction(formData: FormData) {
+  const staff = await requireB2bOwner();
+  try {
+    const campaign = await createB2bCampaign({
+      name: str(formData, "name"),
+      intervalSeconds: Number(str(formData, "intervalSeconds") || "120"),
+      dailyLimit: Number(str(formData, "dailyLimit") || "40"),
+      segmentFilter: str(formData, "segmentFilter"),
+      notes: str(formData, "notes"),
+      staffId: staff.id,
+    });
+    const ids = await listCampaignEligibleContactIds({
+      segment: str(formData, "segmentFilter") || undefined,
+    });
+    if (ids.length) {
+      await addCampaignRecipients({
+        campaignId: campaign.id,
+        contactIds: ids,
+        staffId: staff.id,
+      });
+    }
+    redirect(`/admin/b2b-contacts/campaigns/${campaign.id}`);
+  } catch {
+    redirect("/admin/b2b-contacts/campaigns?error=1");
+  }
+}
+
+export async function approveCampaignAction(formData: FormData) {
+  const staff = await requireB2bOwner();
+  const id = str(formData, "campaignId");
+  try {
+    await approveB2bCampaign({ campaignId: id, staffId: staff.id });
+    redirect(`/admin/b2b-contacts/campaigns/${id}?approved=1`);
+  } catch (error) {
+    redirect(
+      `/admin/b2b-contacts/campaigns/${id}?error=${encodeURIComponent(
+        error instanceof Error ? error.message : "approve_failed",
+      )}`,
+    );
+  }
+}
+
+export async function startCampaignAction(formData: FormData) {
+  const staff = await requireB2bOwner();
+  const id = str(formData, "campaignId");
+  try {
+    await startB2bCampaign({
+      campaignId: id,
+      staffId: staff.id,
+      confirmApprovalFingerprint: str(formData, "approvalFingerprint"),
+    });
+    redirect(`/admin/b2b-contacts/campaigns/${id}?started=1`);
+  } catch (error) {
+    redirect(
+      `/admin/b2b-contacts/campaigns/${id}?error=${encodeURIComponent(
+        error instanceof Error ? error.message : "start_failed",
+      )}`,
+    );
+  }
+}
+
+export async function pauseCampaignAction(formData: FormData) {
+  const staff = await requireB2bOwner();
+  const id = str(formData, "campaignId");
+  try {
+    await pauseB2bCampaign(id, staff.id);
+    redirect(`/admin/b2b-contacts/campaigns/${id}?paused=1`);
+  } catch {
+    redirect(`/admin/b2b-contacts/campaigns/${id}?error=pause`);
+  }
+}
+
+export async function cancelCampaignAction(formData: FormData) {
+  const staff = await requireB2bOwner();
+  const id = str(formData, "campaignId");
+  try {
+    await cancelB2bCampaign(id, staff.id);
+    redirect(`/admin/b2b-contacts/campaigns/${id}?cancelled=1`);
+  } catch {
+    redirect(`/admin/b2b-contacts/campaigns/${id}?error=cancel`);
+  }
+}
+
+export async function drainB2bQueueAction() {
+  await requireB2bOwner();
+  // Local owner drain: mock only (never opens SMTP from this button).
+  const result = await processB2bSendQueue(10, { forceMock: true });
+  revalidatePath("/admin/b2b-contacts/campaigns");
   redirect(
-    `/admin/b2b-contacts/${contactId}?sent=${status}`,
+    `/admin/b2b-contacts/campaigns?drained=${result.count}`,
   );
 }

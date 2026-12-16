@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
 import { sendHotelIntroAction } from "@/app/admin/b2b-contacts/actions";
 import { getAdminT } from "@/lib/admin-locale";
+import { requireB2bOwner } from "@/lib/b2b/auth";
 import { b2bEmailSendingEnabled, b2bMailAdapter } from "@/lib/b2b/config";
-import { renderHotelIntroVi } from "@/lib/b2b/template-hotel-intro";
+import { getB2bSendControl } from "@/lib/b2b/control";
+import { isEmailSuppressed } from "@/lib/mail/unsubscribe";
 import { prisma } from "@/lib/db";
 
 export default async function AdminB2bComposePage({
@@ -14,6 +16,7 @@ export default async function AdminB2bComposePage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ messageId?: string; error?: string }>;
 }) {
+  await requireB2bOwner();
   const { id } = await params;
   const sp = await searchParams;
   const { t } = await getAdminT();
@@ -29,15 +32,15 @@ export default async function AdminB2bComposePage({
     : null;
   if (!message) notFound();
 
-  // Admin preview uses https assets (no data: URLs); send path uses CID.
-  const preview = renderHotelIntroVi({
-    companyName: contact.companyName,
-    toEmail: message.toEmail,
-    useCidAssets: false,
-  });
-
+  const suppressed = await isEmailSuppressed(contact.emailNormalized);
+  const control = await getB2bSendControl();
   const adapter = b2bMailAdapter();
   const prodEnabled = b2bEmailSendingEnabled();
+  const canSend =
+    message.status === "DRAFT" &&
+    contact.consentStatus === "GRANTED" &&
+    !suppressed &&
+    !control.emergencyStop;
 
   return (
     <AdminShell title={b.preview} section="b2bContacts">
@@ -62,12 +65,24 @@ export default async function AdminB2bComposePage({
           <strong>{b.subject}:</strong> {message.subject}
         </p>
         <p style={{ fontSize: 13, opacity: 0.75, marginTop: 8 }}>
-          Adapter: {adapter}
+          {b.adapterLabel}: {adapter}
           {!prodEnabled ? ` · ${b.sendingDisabled}` : null}
+          {control.emergencyStop ? (
+            <>
+              <br />
+              {b.emergencyStopOn}
+            </>
+          ) : null}
           {contact.consentStatus !== "GRANTED" ? (
             <>
               <br />
-              {b.consentRequired} (now: {contact.consentStatus})
+              {b.consentRequired} ({contact.consentStatus})
+            </>
+          ) : null}
+          {suppressed ? (
+            <>
+              <br />
+              {b.suppressed}
             </>
           ) : null}
         </p>
@@ -77,15 +92,16 @@ export default async function AdminB2bComposePage({
         className="admin-card"
         style={{ maxWidth: 720, padding: 0, overflow: "hidden", marginBottom: 16 }}
       >
+        {/* Preview stored draft HTML (not live re-render) so confirm fingerprint matches. */}
         <iframe
           title={b.preview}
           sandbox=""
-          srcDoc={preview.html}
+          srcDoc={message.htmlBody}
           style={{ width: "100%", minHeight: 720, border: 0, background: "#f5ebe3" }}
         />
       </div>
 
-      {message.status === "DRAFT" ? (
+      {canSend ? (
         <form action={sendHotelIntroAction} className="admin-card" style={{ maxWidth: 720 }}>
           <input type="hidden" name="contactId" value={id} />
           <input type="hidden" name="messageId" value={message.id} />
@@ -107,7 +123,8 @@ export default async function AdminB2bComposePage({
         </form>
       ) : (
         <p>
-          Status: <strong>{message.status}</strong>
+          {b.statusLabel}: <strong>{message.status}</strong>
+          {!canSend && message.status === "DRAFT" ? ` — ${b.sendBlocked}` : null}
         </p>
       )}
     </AdminShell>

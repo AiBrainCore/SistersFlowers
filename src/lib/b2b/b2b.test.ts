@@ -80,8 +80,24 @@ describe("b2b config defaults", () => {
     delete process.env.B2B_MAIL_ADAPTER;
     assert.equal(b2bEmailSendingEnabled(), false);
     assert.equal(b2bMailAdapter(), "mock");
+    process.env.B2B_MAIL_ADAPTER = "smtp";
+    process.env.B2B_EMAIL_ENABLED = "0";
+    assert.equal(b2bMailAdapter(), "smtp");
+    assert.equal(b2bEmailSendingEnabled(), false);
     process.env.B2B_EMAIL_ENABLED = prevEnabled;
     process.env.B2B_MAIL_ADAPTER = prevAdapter;
+  });
+});
+
+describe("b2b template registry", () => {
+  it("lists hotel-intro without hardcoding only in campaign helpers", async () => {
+    const { listB2bTemplates, getB2bTemplate } = await import(
+      "@/lib/b2b/templates"
+    );
+    const list = listB2bTemplates();
+    assert.ok(list.some((t) => t.key === "hotel-intro-vi" && t.version === 1));
+    assert.ok(getB2bTemplate("hotel-intro-vi", 1));
+    assert.equal(getB2bTemplate("missing", 1), null);
   });
 });
 

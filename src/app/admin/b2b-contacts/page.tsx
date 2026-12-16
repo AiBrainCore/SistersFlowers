@@ -2,7 +2,9 @@ import Link from "next/link";
 import { AdminShell } from "@/app/admin/_shell";
 import { createB2bContactAction } from "@/app/admin/b2b-contacts/actions";
 import { getAdminT } from "@/lib/admin-locale";
+import { requireB2bOwner } from "@/lib/b2b/auth";
 import { listB2bContacts } from "@/lib/b2b/contacts";
+import { getB2bSendControl } from "@/lib/b2b/control";
 
 export default async function AdminB2bContactsPage({
   searchParams,
@@ -18,9 +20,11 @@ export default async function AdminB2bContactsPage({
     saved?: string;
   }>;
 }) {
+  await requireB2bOwner();
   const sp = await searchParams;
   const { t } = await getAdminT();
   const b = t.b2bContacts;
+  const control = await getB2bSendControl();
   const page = Number(sp.page || "1") || 1;
   const list = await listB2bContacts({
     q: sp.q,
@@ -36,6 +40,15 @@ export default async function AdminB2bContactsPage({
       <p style={{ fontSize: 14, opacity: 0.75, maxWidth: 720, lineHeight: 1.7 }}>
         {b.intro}
       </p>
+
+      {control.emergencyStop ? (
+        <p style={{ color: "#8b3a3a", marginTop: 12, maxWidth: 720 }}>
+          {b.emergencyStopOn}
+          {control.emergencyStopReason
+            ? ` — ${control.emergencyStopReason}`
+            : ""}
+        </p>
+      ) : null}
 
       {sp.error ? (
         <p style={{ color: "#8b3a3a", marginTop: 12 }}>{b.createError}</p>
@@ -56,6 +69,12 @@ export default async function AdminB2bContactsPage({
         <a className="admin-btn" href="/admin/b2b-contacts/export">
           {b.exportCsv}
         </a>
+        <Link className="admin-btn" href="/admin/b2b-contacts/campaigns">
+          {b.campaigns}
+        </Link>
+        <Link className="admin-btn" href="/admin/b2b-contacts/analytics">
+          {b.analytics}
+        </Link>
       </div>
 
       <form method="get" className="admin-card" style={{ marginBottom: 20 }}>

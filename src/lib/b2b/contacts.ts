@@ -2,10 +2,13 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { buildCsvPreview, type B2bCsvColumnKey } from "@/lib/b2b/csv";
 import { normalizeB2bEmail, isHttpUrl } from "@/lib/b2b/email";
-import type {
-  B2bSegment,
-  B2bSourceType,
-  B2bStage,
+import {
+  isB2bSegment,
+  isB2bSourceType,
+  isB2bStage,
+  type B2bSegment,
+  type B2bSourceType,
+  type B2bStage,
 } from "@/lib/b2b/types";
 
 export type B2bContactListFilters = {
@@ -90,6 +93,12 @@ export async function createB2bContact(input: {
   if (!companyName) throw new Error("missing_company");
   if (!emailNormalized) throw new Error("invalid_email");
   if (!isHttpUrl(input.sourceUrl)) throw new Error("invalid_source_url");
+  const segment =
+    input.segment && isB2bSegment(input.segment) ? input.segment : "other";
+  const sourceType =
+    input.sourceType && isB2bSourceType(input.sourceType)
+      ? input.sourceType
+      : "manual";
 
   return prisma.b2bContact.create({
     data: {
@@ -98,9 +107,9 @@ export async function createB2bContact(input: {
       emailNormalized,
       contactName: input.contactName?.trim() || "",
       department: input.department?.trim() || "",
-      segment: input.segment || "other",
+      segment,
       citySlug: input.citySlug?.trim() || "",
-      sourceType: input.sourceType || "manual",
+      sourceType,
       sourceUrl: input.sourceUrl?.trim() || "",
       notes: input.notes?.trim() || "",
       firstScreening: Boolean(input.firstScreening),
@@ -153,9 +162,15 @@ export async function updateB2bContact(input: {
   }
   if (input.contactName !== undefined) data.contactName = input.contactName.trim();
   if (input.department !== undefined) data.department = input.department.trim();
-  if (input.segment !== undefined) data.segment = input.segment;
+  if (input.segment !== undefined) {
+    if (!isB2bSegment(input.segment)) throw new Error("invalid_segment");
+    data.segment = input.segment;
+  }
   if (input.citySlug !== undefined) data.citySlug = input.citySlug.trim();
-  if (input.sourceType !== undefined) data.sourceType = input.sourceType;
+  if (input.sourceType !== undefined) {
+    if (!isB2bSourceType(input.sourceType)) throw new Error("invalid_source_type");
+    data.sourceType = input.sourceType;
+  }
   if (input.sourceUrl !== undefined) {
     if (!isHttpUrl(input.sourceUrl)) throw new Error("invalid_source_url");
     data.sourceUrl = input.sourceUrl.trim();
@@ -163,6 +178,7 @@ export async function updateB2bContact(input: {
   if (input.notes !== undefined) data.notes = input.notes;
   if (input.firstScreening !== undefined) data.firstScreening = input.firstScreening;
   if (input.stage !== undefined) {
+    if (!isB2bStage(input.stage)) throw new Error("invalid_stage");
     data.stage = input.stage;
     data.archivedAt = input.stage === "archived" ? new Date() : null;
   }

@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/db";
 import { isEmailSuppressed, suppressEmail } from "@/lib/mail/unsubscribe";
-import type { B2bConsentStatus } from "@/lib/b2b/types";
+import {
+  isB2bConsentStatus,
+  type B2bConsentStatus,
+} from "@/lib/b2b/types";
 import { normalizeB2bEmail } from "@/lib/b2b/email";
 
 export type B2bSendBlockReason =
@@ -10,7 +13,8 @@ export type B2bSendBlockReason =
   | "consent_revoked"
   | "email_suppressed"
   | "missing_company"
-  | "invalid_email";
+  | "invalid_email"
+  | "emergency_stop";
 
 /** Can we send B2B marketing mail to this contact right now? */
 export async function evaluateB2bSendGate(contactId: string): Promise<
@@ -50,8 +54,6 @@ export async function evaluateB2bSendGate(contactId: string): Promise<
 /**
  * Record consent. REVOKED also upserts EmailSuppression.
  * Import/edit cannot clear REVOKED — use this helper only for explicit staff marks.
- * Returning from REVOKED → GRANTED requires evidence and does NOT delete suppression
- * unless staff also clears suppression separately (V1 keeps suppression sticky).
  */
 export async function recordB2bConsent(input: {
   contactId: string;
@@ -60,16 +62,23 @@ export async function recordB2bConsent(input: {
   evidence?: string;
   staffId?: string | null;
 }) {
+  if (!isB2bConsentStatus(input.status)) {
+    throw new Error("invalid_consent_status");
+  }
+  const evidence = (input.evidence || "").trim();
+  if (
+    (input.status === "GRANTED" || input.status === "REVOKED") &&
+    !evidence
+  ) {
+    throw new Error("consent_evidence_required");
+  }
+
   const contact = await prisma.b2bContact.findUnique({
     where: { id: input.contactId },
   });
   if (!contact) throw new Error("missing_contact");
 
-  // Once revoked, import/edit paths must not silently reopen — only explicit GRANTED with evidence.
-  if (
-    contact.consentStatus === "REVOKED" &&
-    input.status === "UNKNOWN"
-  ) {
+  if (contact.consentStatus === "REVOKED" && input.status === "UNKNOWN") {
     throw new Error("consent_revoked_sticky");
   }
 
@@ -78,7 +87,7 @@ export async function recordB2bConsent(input: {
       contactId: input.contactId,
       status: input.status,
       channel: input.channel || "",
-      evidence: input.evidence || "",
+      evidence,
       markedByStaffId: input.staffId || null,
     },
   });

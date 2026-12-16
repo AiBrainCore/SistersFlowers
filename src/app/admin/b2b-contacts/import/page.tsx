@@ -2,8 +2,10 @@ import Link from "next/link";
 import { AdminShell } from "@/app/admin/_shell";
 import { B2bImportForm } from "@/app/admin/b2b-contacts/import-form";
 import { getAdminT } from "@/lib/admin-locale";
+import { requireB2bOwner } from "@/lib/b2b/auth";
 
 export default async function AdminB2bImportPage() {
+  await requireB2bOwner();
   const { t } = await getAdminT();
   const b = t.b2bContacts;
 

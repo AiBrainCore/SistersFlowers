@@ -2,11 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
 import {
+  markB2bRepliedAction,
   prepareHotelIntroAction,
   updateB2bConsentAction,
   updateB2bContactAction,
 } from "@/app/admin/b2b-contacts/actions";
 import { getAdminT } from "@/lib/admin-locale";
+import { requireB2bOwner } from "@/lib/b2b/auth";
+import { B2B_INTERESTS } from "@/lib/b2b/types";
+import { isEmailSuppressed } from "@/lib/mail/unsubscribe";
 import { prisma } from "@/lib/db";
 
 export default async function AdminB2bContactDetailPage({
@@ -19,8 +23,10 @@ export default async function AdminB2bContactDetailPage({
     consent?: string;
     sent?: string;
     error?: string;
+    replied?: string;
   }>;
 }) {
+  await requireB2bOwner();
   const { id } = await params;
   const sp = await searchParams;
   const { t } = await getAdminT();
@@ -31,9 +37,12 @@ export default async function AdminB2bContactDetailPage({
     include: {
       consentEvents: { orderBy: { createdAt: "desc" }, take: 10 },
       messages: { orderBy: { createdAt: "desc" }, take: 20 },
+      interests: true,
     },
   });
   if (!contact) notFound();
+  const suppressed = await isEmailSuppressed(contact.emailNormalized);
+  const interestSet = new Set(contact.interests.map((i) => i.interestKey));
 
   return (
     <AdminShell title={contact.companyName} section="b2bContacts">
@@ -52,6 +61,9 @@ export default async function AdminB2bContactDetailPage({
       ) : null}
       {sp.error ? (
         <p style={{ color: "#8b3a3a", marginBottom: 12 }}>{b.createError}</p>
+      ) : null}
+      {suppressed ? (
+        <p style={{ color: "#8b3a3a", marginBottom: 12 }}>{b.suppressed}</p>
       ) : null}
 
       <form action={updateB2bContactAction} className="admin-card" style={{ maxWidth: 860 }}>
@@ -130,6 +142,22 @@ export default async function AdminB2bContactDetailPage({
           />
           <span>{b.firstScreening}</span>
         </label>
+        <fieldset style={{ marginTop: 12, border: 0, padding: 0 }}>
+          <legend style={{ fontSize: 13, marginBottom: 6 }}>{b.interests}</legend>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            {B2B_INTERESTS.map((key) => (
+              <label key={key} style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 13 }}>
+                <input
+                  type="checkbox"
+                  name="interests"
+                  value={key}
+                  defaultChecked={interestSet.has(key)}
+                />
+                {key}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <p style={{ fontSize: 13, marginTop: 8 }}>
           {b.consent}: <strong>{contact.consentStatus}</strong>
         </p>
@@ -208,13 +236,29 @@ export default async function AdminB2bContactDetailPage({
               <tbody>
                 {contact.messages.map((m) => (
                   <tr key={m.id}>
-                    <td>{m.subject}</td>
+                    <td>
+                      {m.subject}
+                      {m.kind === "campaign" ? " · campaign" : ""}
+                      {m.repliedAt ? " · replied" : ""}
+                    </td>
                     <td>{m.toEmail}</td>
                     <td>{m.status}</td>
                     <td>
                       {(m.sentAt || m.createdAt).toISOString().slice(0, 19)}Z
                     </td>
-                    <td>{m.errorMessage || "—"}</td>
+                    <td>
+                      {m.errorMessage || "—"}
+                      {!m.repliedAt &&
+                      ["ACCEPTED", "TESTED"].includes(m.status) ? (
+                        <form action={markB2bRepliedAction} style={{ display: "inline", marginLeft: 8 }}>
+                          <input type="hidden" name="contactId" value={contact.id} />
+                          <input type="hidden" name="messageId" value={m.id} />
+                          <button type="submit" className="admin-btn" style={{ padding: "2px 8px" }}>
+                            {b.markReplied}
+                          </button>
+                        </form>
+                      ) : null}
+                    </td>
                   </tr>
                 ))}
               </tbody>
