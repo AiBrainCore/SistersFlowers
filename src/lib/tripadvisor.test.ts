@@ -4,6 +4,7 @@ import { locales } from "@/i18n/config";
 import {
   TRIPADVISOR_ATTRACTION_URL,
   TRIPADVISOR_QR_SRC,
+  isTripAdvisorSfListingUrl,
   rewriteTripAdvisorWidgetLinks,
   tripAdvisorLangByLocale,
   tripAdvisorWidgetEmbedSrc,
@@ -35,6 +36,20 @@ describe("tripadvisor widget locale mapping", () => {
     assert.equal(TRIPADVISOR_QR_SRC, "/brand/tripadvisor-sf-qr.png");
     assert.match(TRIPADVISOR_ATTRACTION_URL, /d34874944/);
     assert.match(TRIPADVISOR_ATTRACTION_URL, /Sisters_Flowers/);
+  });
+});
+
+describe("isTripAdvisorSfListingUrl", () => {
+  it("accepts listing URLs and rejects tripadvisor home", () => {
+    assert.equal(isTripAdvisorSfListingUrl(TRIPADVISOR_ATTRACTION_URL), true);
+    assert.equal(
+      isTripAdvisorSfListingUrl(
+        "http://www.tripadvisor.com/Attraction_Review-g298085-d34874944-Reviews-Sisters_Flowers-Da_Nang.html",
+      ),
+      true,
+    );
+    assert.equal(isTripAdvisorSfListingUrl("https://www.tripadvisor.com/"), false);
+    assert.equal(isTripAdvisorSfListingUrl("https://example.com"), false);
   });
 });
 
