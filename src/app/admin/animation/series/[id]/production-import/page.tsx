@@ -5,11 +5,14 @@ import { requireStaff } from "@/lib/admin-auth";
 import { getAdminT } from "@/lib/admin-locale";
 import { canApproveAnimationStudio, canUseAnimationStudio } from "@/features/animation-studio/authz";
 import { getSeries } from "@/features/animation-studio/catalog";
-import { PRODUCTION_MANIFEST_VERSION } from "@/features/animation-studio/production-import";
 import { seriesVisibleToCity } from "@/features/animation-studio/series-access";
 import { isAnimationStudioEnabled } from "@/features/animation-studio/settings";
 import { StudioCmsNav } from "../../../studio-cms-nav";
-import { importIvoryV17Action, importIvoryV8Action, importProductionPackageAction } from "../../../publish-actions";
+import {
+  importIvoryV17Action,
+  importProductionPackageAction,
+  uploadEpisodeMasterAction,
+} from "../../../publish-actions";
 
 export default async function ProductionImportPage({
   params,
@@ -28,104 +31,104 @@ export default async function ProductionImportPage({
   const copy = t.animation;
   const query = await searchParams;
   const owner = canApproveAnimationStudio(staff.role);
-
-  const sample = `{
-  "version": "${PRODUCTION_MANIFEST_VERSION}",
-  "seriesSlug": "${series.slug}",
-  "seasonNumber": 1,
-  "episodeNumber": 1,
-  "episodeSlug": "episode-01",
-  "durationSec": 120,
-  "primaryLocale": "vi",
-  "titles": { "en": "The Black Envelope", "vi": "Phong bì đen", "ru": "Чёрный конверт", "ko": "검은 봉투", "zh": "黑色信封" },
-  "files": [
-    { "role": "master", "path": "master.mp4", "mimeType": "video/mp4", "sha256": "<64-hex>", "byteSize": 1234567 },
-    { "role": "part", "path": "part-01.mp4", "mimeType": "video/mp4", "sha256": "<64-hex>", "byteSize": 400000, "partNumber": 1, "durationSec": 40 }
-  ]
-}`;
+  const episodeOne = series.seasons
+    .flatMap((season) => season.episodes.map((episode) => ({ season, episode })))
+    .find((row) => row.season.number === 1 && row.episode.number === 1);
 
   return (
     <AdminShell title={copy.productionImport} section="animation">
       <StudioCmsNav copy={copy} active="library" seriesId={series.id} />
       <p><Link href={`/admin/animation/series/${series.id}`}>{copy.back}</Link></p>
-      <p>{copy.productionImportHint}</p>
-      <p>{copy.productionImportNoPaid}</p>
-      {query.error ? <p className="admin-animation-error">{copy.errorGeneric}: {query.error}</p> : null}
-      {query.ok ? <p className="admin-animation-ok">{copy.productionImportOk}: {query.ok}{query.episode ? ` · ${query.episode}` : ""}</p> : null}
+      <p>{copy.cmsImportSimpleHint}</p>
+      {query.error ? (
+        <p className="admin-animation-error">
+          {copy.errorGeneric}: {query.error}
+          {query.error === "failed" ? ` — ${copy.importFailedHint}` : ""}
+        </p>
+      ) : null}
+      {query.ok ? (
+        <p className="admin-animation-ok">
+          {copy.productionImportOk}
+          {query.episode ? (
+            <>
+              {" · "}
+              <Link href={`/admin/animation/episodes/${query.episode}`}>{copy.openEpisodePreview}</Link>
+            </>
+          ) : null}
+        </p>
+      ) : null}
+
+      {!owner ? <p>{copy.ownerOnly}</p> : null}
 
       {owner && series.slug === "ivory" ? (
         <section className="admin-card admin-animation-stack">
-          <h2>{copy.importIvoryV17Title}</h2>
-          <p>{copy.importIvoryV17Hint}</p>
-          <p>{copy.productionImportNoPaid}</p>
+          <h2>{copy.importApprovedEpisodeTitle}</h2>
+          <p>{copy.importApprovedEpisodeHint}</p>
           <form action={importIvoryV17Action} className="admin-animation-stack">
             <input type="hidden" name="seriesId" value={series.id} />
-            <label>
-              <input type="checkbox" name="dryRun" value="1" /> {copy.dryRunImport}
-            </label>
-            <button className="admin-btn" type="submit">{copy.importIvoryV17}</button>
+            <button className="admin-btn" type="submit">{copy.importApprovedEpisode}</button>
           </form>
-          {query.episode && String(query.ok || "").includes("v17") ? (
+          {episodeOne ? (
             <p>
-              <Link href={`/admin/animation/episodes/${query.episode}`}>{copy.openStep}</Link>
+              <Link href={`/admin/animation/episodes/${episodeOne.episode.id}`}>{copy.openEpisodePreview}</Link>
             </p>
           ) : null}
         </section>
       ) : null}
-
-      {owner && series.slug === "ivory" ? (
-        <section className="admin-card admin-animation-stack">
-          <h2>{copy.importIvoryV8Title}</h2>
-          <p>{copy.importIvoryV8Hint}</p>
-          <p>{copy.productionImportNoPaid}</p>
-          <form action={importIvoryV8Action} className="admin-animation-stack">
-            <input type="hidden" name="seriesId" value={series.id} />
-            <label>
-              <input type="checkbox" name="dryRun" value="1" /> {copy.dryRunImport}
-            </label>
-            <button className="admin-btn secondary" type="submit">{copy.importIvoryV8}</button>
-          </form>
-          {query.episode && String(query.ok || "").includes("v8") ? (
-            <p>
-              <Link href={`/admin/animation/episodes/${query.episode}`}>{copy.openStep}</Link>
-            </p>
-          ) : null}
-        </section>
-      ) : null}
-
-      <section className="admin-card admin-animation-stack">
-        <h2>{copy.manifestFormat}</h2>
-        <pre className="admin-animation-script">{sample}</pre>
-        <p>{copy.manifestDocs}: docs/animation-production-package.md</p>
-      </section>
 
       {owner ? (
         <section className="admin-card admin-animation-stack">
-          <h2>{copy.importPackage}</h2>
+          <h2>{copy.uploadMasterTitle}</h2>
+          <p>{copy.uploadMasterHint}</p>
+          <form action={uploadEpisodeMasterAction} className="admin-animation-stack" encType="multipart/form-data">
+            <input type="hidden" name="seriesId" value={series.id} />
+            <label className="admin-field">
+              <span>{copy.seasonNumber}</span>
+              <input name="seasonNumber" type="number" min={1} defaultValue={1} required />
+            </label>
+            <label className="admin-field">
+              <span>{copy.episodeNumber}</span>
+              <input name="episodeNumber" type="number" min={1} defaultValue={1} required />
+            </label>
+            <label className="admin-field">
+              <span>{copy.episodeTitle}</span>
+              <input name="titleEn" defaultValue="The Black Envelope" required />
+            </label>
+            <label className="admin-field">
+              <span>{copy.uploadMasterFile}</span>
+              <input name="master" type="file" accept="video/mp4,video/*" required />
+            </label>
+            <label className="admin-field">
+              <span>{copy.uploadThumbnailOptional}</span>
+              <input name="thumbnail" type="file" accept="image/jpeg,image/png,image/webp" />
+            </label>
+            <button className="admin-btn" type="submit">{copy.uploadMasterSubmit}</button>
+          </form>
+        </section>
+      ) : null}
+
+      {owner ? (
+        <details className="studio-advanced admin-card">
+          <summary>{copy.advancedPackageImport}</summary>
+          <p>{copy.advancedPackageImportHint}</p>
           <form action={importProductionPackageAction} className="admin-animation-stack" encType="multipart/form-data">
             <input type="hidden" name="seriesId" value={series.id} />
             <label>
               {copy.manifestJson}
-              <textarea name="manifestJson" rows={12} required className="admin-animation-script" />
+              <textarea name="manifestJson" rows={8} required className="admin-animation-script" />
             </label>
             <label>
               {copy.packageFiles}
               <input type="file" name="files" multiple required />
             </label>
-            <p>{copy.packageFilesHint}</p>
             <label>
               {copy.filePaths}
-              <textarea name="filePaths" rows={4} placeholder={"master.mp4\npart-01.mp4"} />
+              <textarea name="filePaths" rows={3} placeholder={"master.mp4"} />
             </label>
-            <label>
-              <input type="checkbox" name="dryRun" value="1" /> {copy.dryRunImport}
-            </label>
-            <button className="admin-btn" type="submit">{copy.importPackage}</button>
+            <button className="admin-btn secondary" type="submit">{copy.importPackage}</button>
           </form>
-        </section>
-      ) : (
-        <p>{copy.ownerOnly}</p>
-      )}
+        </details>
+      ) : null}
     </AdminShell>
   );
 }
