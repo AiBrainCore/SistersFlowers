@@ -66,8 +66,9 @@ Client components must import promotion math from `promotions-core.ts`, not `pro
 
 - VPS cron every 3 minutes runs `scripts/deploy-production.sh` (from `scripts/enable-autodeploy.sh`).
 - `POST /api/deploy` starts a force rebuild when Bearer `DEPLOY_SECRET` matches.
-- `GET/POST /api/cron/google-reviews` and `/api/cron/notifications` require `CRON_SECRET`.
+- `GET/POST /api/cron/google-reviews`, `/api/cron/notifications`, and `/api/cron/b2b-queue` require `CRON_SECRET`.
 - Notification outbox processor: `src/lib/payments/outbox-process.ts`. Whether production cron actually invokes it is UNVERIFIED beyond route existence.
+- B2B campaign queue processor: `src/lib/b2b/queue.ts` (Postgres claim/lease). Local branch `cursor/b2b-contacts-1ff1`; real SMTP gated by emergency stop + `B2B_EMAIL_ENABLED` — see `docs/b2b.md`.
 
 ## Environment
 

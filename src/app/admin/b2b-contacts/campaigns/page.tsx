@@ -79,7 +79,13 @@ export default async function AdminB2bCampaignsPage({
           </label>
           <label className="admin-field">
             <span>{b.intervalSeconds}</span>
-            <input name="intervalSeconds" type="number" min={30} defaultValue={120} />
+            <input
+              name="intervalSeconds"
+              type="number"
+              min={30}
+              defaultValue={120}
+              title="Minimum 30 seconds (production safety)"
+            />
           </label>
           <label className="admin-field">
             <span>{b.dailyLimit}</span>

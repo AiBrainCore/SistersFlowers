@@ -101,6 +101,16 @@ describe("b2b template registry", () => {
   });
 });
 
+describe("b2b interval safety", () => {
+  it("keeps production minimum interval at 30s (tests use clock, not weaker rules)", async () => {
+    const { B2B_MIN_INTERVAL_SECONDS, B2B_DEFAULT_INTERVAL_SECONDS } =
+      await import("@/lib/b2b/types");
+    assert.equal(B2B_MIN_INTERVAL_SECONDS, 30);
+    assert.equal(B2B_DEFAULT_INTERVAL_SECONDS, 120);
+    assert.ok(B2B_DEFAULT_INTERVAL_SECONDS >= B2B_MIN_INTERVAL_SECONDS);
+  });
+});
+
 describe("b2b admin access", () => {
   it("is owner-only", () => {
     assert.equal(canAccessSection("owner", "b2bContacts"), true);

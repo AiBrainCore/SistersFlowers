@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { after, before, describe, it } from "node:test";
+import { after, afterEach, before, describe, it } from "node:test";
+import { advanceB2bNow, resetB2bNow, setB2bNow } from "@/lib/b2b/clock";
+import { B2B_MIN_INTERVAL_SECONDS } from "@/lib/b2b/types";
 
 const testUrl =
   process.env.B2B_TEST_DATABASE_URL ||
@@ -56,6 +58,10 @@ describe("b2b v2 campaigns + queue", {
     ));
     ({ setContactInterests } = await import("@/lib/b2b/interests"));
     await ensureB2bSendControl();
+  });
+
+  afterEach(() => {
+    resetB2bNow();
   });
 
   after(async () => {
@@ -119,9 +125,11 @@ describe("b2b v2 campaigns + queue", {
 
     const campaign = await createB2bCampaign({
       name: `V2 test ${suffix}`,
-      intervalSeconds: 1,
+      // Production min interval stays enforced; tests advance an injectable clock.
+      intervalSeconds: B2B_MIN_INTERVAL_SECONDS,
       dailyLimit: 50,
     });
+    assert.equal(campaign.intervalSeconds, B2B_MIN_INTERVAL_SECONDS);
     campaignIds.push(campaign.id);
     await addCampaignRecipients({
       campaignId: campaign.id,
@@ -137,6 +145,9 @@ describe("b2b v2 campaigns + queue", {
     });
     assert.equal(recipients.length, 2);
     assert.ok(recipients.every((r) => r.htmlBodySnapshot.length > 100));
+
+    const t0 = new Date("2026-06-01T03:00:00.000Z"); // 10:00 Saigon
+    setB2bNow(() => new Date(t0.getTime()));
 
     await startB2bCampaign({
       campaignId: campaign.id,
@@ -162,8 +173,8 @@ describe("b2b v2 campaigns + queue", {
     assert.equal(first.count, 1);
     assert.equal(first.processed[0]?.status, "tested");
 
-    // Interval is 1s — wait so the second recipient is due.
-    await new Promise((r) => setTimeout(r, 1100));
+    // Second recipient is scheduled +MIN_INTERVAL — advance injectable clock.
+    advanceB2bNow(B2B_MIN_INTERVAL_SECONDS * 1000, t0);
     const second = await processB2bSendQueue(1, { forceMock: true });
     assert.equal(second.count, 1);
     assert.equal(second.processed[0]?.status, "tested");

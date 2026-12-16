@@ -66,9 +66,9 @@ export default async function AdminB2bContactsPage({
         <Link className="admin-btn" href="/admin/b2b-contacts/import">
           {b.importCsv}
         </Link>
-        <a className="admin-btn" href="/admin/b2b-contacts/export">
+        <Link className="admin-btn" href="/admin/b2b-contacts/export">
           {b.exportCsv}
-        </a>
+        </Link>
         <Link className="admin-btn" href="/admin/b2b-contacts/campaigns">
           {b.campaigns}
         </Link>

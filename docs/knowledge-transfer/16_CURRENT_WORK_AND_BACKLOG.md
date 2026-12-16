@@ -1,12 +1,21 @@
 # 16 — Current Work and Backlog
 
-Checked 2026-12-12.
+Checked 2026-12-12; B2B note updated 2026-12-16 (Asia/Saigon).
 
 ## Active development
 
-No uncommitted application changes were present on the audit branch start. This audit adds documentation only.
+### B2B contacts + campaigns (local branch — awaiting Albert)
 
-Production SHA matched `main` at `c340624`.
+- Branch: `cursor/b2b-contacts-1ff1` (**no push / PR / deploy** until Albert approves R2+)
+- V1+V2 implemented locally: contacts, CSV, templates, campaigns, Postgres queue, emergency stop, interests, analytics
+- Release readiness (R1): interval floor restored to 30s + injectable clock; full suite 225/225 on isolated local DB; SMTP still off; emergency stop ON
+- Docs: `docs/b2b.md`, `docs/b2b/B2B_V1_V2_ACCEPTANCE_REPORT.md`, `RELEASE_CHECKLIST.md`, `OPERATOR_GUIDE.md`, `TEST_RESULTS.md`
+- Next after approval: R2 GitHub PR → R3 prod deploy **without** real send → R4 mail/legal → R5 controlled mailbox → R6 commercial use
+- V3 CRM / quotes / 3D manufacturing: **deferred** until real B2B demand
+
+No uncommitted application changes were present on the original audit branch start (2026-12-12). That audit added documentation only.
+
+Production SHA matched `main` at `c340624` (as of 2026-12-12 audit).
 
 ## Open pull requests
 

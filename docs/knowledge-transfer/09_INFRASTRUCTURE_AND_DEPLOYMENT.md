@@ -46,6 +46,7 @@
 - Deploy cron is documented in `scripts/enable-autodeploy.sh`.
 - Review and notification cron schedules on the server: UNKNOWN.
 - Cron endpoints require `CRON_SECRET`.
+- B2B queue drain (when deployed): `GET/POST /api/cron/b2b-queue` — same Bearer auth; still blocked by emergency stop / `B2B_EMAIL_ENABLED` until R5.
 
 ## Monitoring and logs
 

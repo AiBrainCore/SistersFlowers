@@ -2,10 +2,12 @@ import { createHash, randomUUID } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { evaluateB2bSendGate } from "@/lib/b2b/consent";
 import { renderB2bTemplate, getB2bTemplate } from "@/lib/b2b/templates";
+import { b2bNow } from "@/lib/b2b/clock";
 import {
   B2B_DEFAULT_DAILY_LIMIT,
   B2B_DEFAULT_INTERVAL_SECONDS,
   B2B_DEFAULT_TIMEZONE,
+  B2B_MIN_INTERVAL_SECONDS,
   HOTEL_INTRO_TEMPLATE_KEY,
   HOTEL_INTRO_TEMPLATE_VERSION,
 } from "@/lib/b2b/types";
@@ -61,7 +63,7 @@ export async function createB2bCampaign(input: {
         sample.subject,
       ),
       intervalSeconds: Math.max(
-        1,
+        B2B_MIN_INTERVAL_SECONDS,
         input.intervalSeconds || B2B_DEFAULT_INTERVAL_SECONDS,
       ),
       dailyLimit: Math.max(1, input.dailyLimit || B2B_DEFAULT_DAILY_LIMIT),
@@ -250,7 +252,7 @@ export async function startB2bCampaign(input: {
   const pending = campaign.recipients.filter((r) =>
     ["pending", "queued"].includes(r.status),
   );
-  const start = new Date();
+  const start = b2bNow();
   let offset = 0;
   for (const row of pending) {
     const scheduledAt = new Date(

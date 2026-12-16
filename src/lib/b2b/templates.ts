@@ -54,7 +54,10 @@ export function getB2bTemplate(key: string, version: number) {
 }
 
 export function listB2bTemplates() {
-  return B2B_TEMPLATES.map(({ render: _r, ...meta }) => meta);
+  return B2B_TEMPLATES.map(({ render: _omitRender, ...meta }) => {
+    void _omitRender;
+    return meta;
+  });
 }
 
 export function renderB2bTemplate(

@@ -9,7 +9,9 @@
 - `src/lib/mail/public-site-url.test.ts`
 - `src/lib/product-gallery-images.test.ts`
 
-Covered areas include shop-bot recommendations, network pricing, promotions, pricing acceptance, checkout delivery, payment pricing, VietQR formatting, payment confirm flow, staff roles, staff push, order board, product votes, SEO product meta, HTML lang, dashboard stats, cards PDF, auth next-path.
+Covered areas include shop-bot recommendations, network pricing, promotions, pricing acceptance, checkout delivery, payment pricing, VietQR formatting, payment confirm flow, staff roles, staff push, order board, product votes, SEO product meta, HTML lang, dashboard stats, cards PDF, auth next-path, IndexNow, **B2B** (`src/lib/b2b/*.test.ts` — contacts/CSV/campaigns/queue; local DB integration).
+
+B2B release-readiness re-run (2026-12-16, isolated local Postgres): full `npm test` **225/225**; see `docs/b2b/TEST_RESULTS.md`.
 
 No component tests and no Playwright/Cypress suite were found.
 

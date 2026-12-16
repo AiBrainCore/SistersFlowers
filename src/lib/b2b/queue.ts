@@ -1,27 +1,71 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/db";
+import { b2bNow } from "@/lib/b2b/clock";
 import {
   B2B_FROM_EMAIL,
   B2B_REPLY_TO_EMAIL,
+  b2bGlobalDailyLimit,
 } from "@/lib/b2b/config";
 import { evaluateB2bSendGate } from "@/lib/b2b/consent";
 import { evaluateB2bTransportGate, getB2bSendControl } from "@/lib/b2b/control";
 import { sendMail } from "@/lib/mail/send";
+import { startOfDaySaigon, ymdInSaigon } from "@/lib/saigon-date";
 import { B2B_QUEUE_LEASE_MS } from "@/lib/b2b/types";
 
-function startOfUtcDay(d = new Date()) {
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+function saigonDayBounds(now: Date) {
+  const ymd = ymdInSaigon(now);
+  const start = startOfDaySaigon(ymd);
+  // Asia/Saigon has no DST — midnight+24h is the exclusive end bound.
+  const end = new Date(start.getTime() + 24 * 3600 * 1000);
+  return { ymd, start, end };
 }
 
-async function countSentTodayUtc(campaignId: string) {
-  const since = startOfUtcDay();
+async function countSentTodaySaigon(now: Date, campaignId?: string) {
+  const { start, end } = saigonDayBounds(now);
   return prisma.b2bCampaignRecipient.count({
     where: {
-      campaignId,
+      ...(campaignId ? { campaignId } : {}),
       status: { in: ["accepted", "tested", "unknown"] },
-      sentAt: { gte: since },
+      sentAt: { gte: start, lt: end },
     },
   });
+}
+
+async function reclaimExpiredSendingAsUnknown(now: Date) {
+  // Crash during/after SMTP with uncertain outcome → UNKNOWN, never auto-retry.
+  const expired = await prisma.b2bCampaignRecipient.findMany({
+    where: {
+      status: "sending",
+      leaseUntil: { lt: now },
+    },
+    take: 50,
+  });
+  for (const row of expired) {
+    await prisma.$transaction([
+      prisma.b2bCampaignRecipient.updateMany({
+        where: { id: row.id, status: "sending", leaseUntil: { lt: now } },
+        data: {
+          status: "unknown",
+          errorMessage: "lease_expired_during_send_manual_review",
+          claimToken: null,
+          leaseUntil: null,
+          sentAt: row.sentAt || now,
+        },
+      }),
+      ...(row.messageId
+        ? [
+            prisma.b2bMessage.updateMany({
+              where: { id: row.messageId, status: "SENDING" },
+              data: {
+                status: "UNKNOWN",
+                errorMessage: "lease_expired_during_send_manual_review",
+                sentAt: now,
+              },
+            }),
+          ]
+        : []),
+    ]);
+  }
 }
 
 async function claimNextRecipient(
@@ -31,6 +75,9 @@ async function claimNextRecipient(
   const control = await getB2bSendControl();
   if (control.emergencyStop && !opts?.allowWhileEmergencyStop) return null;
 
+  const globalSent = await countSentTodaySaigon(now);
+  if (globalSent >= b2bGlobalDailyLimit()) return null;
+
   const running = await prisma.b2bCampaign.findMany({
     where: { status: "running" },
     select: { id: true, dailyLimit: true },
@@ -38,7 +85,7 @@ async function claimNextRecipient(
   if (!running.length) return null;
 
   for (const campaign of running) {
-    const sentToday = await countSentTodayUtc(campaign.id);
+    const sentToday = await countSentTodaySaigon(now, campaign.id);
     if (sentToday >= campaign.dailyLimit) continue;
 
     const candidates = await prisma.b2bCampaignRecipient.findMany({
@@ -49,8 +96,9 @@ async function claimNextRecipient(
             status: "queued",
             OR: [{ scheduledAt: null }, { scheduledAt: { lte: now } }],
           },
+          // Only re-claim "claimed" (pre-SMTP). Never re-claim "sending".
           {
-            status: { in: ["claimed", "sending"] },
+            status: "claimed",
             leaseUntil: { lt: now },
           },
         ],
@@ -60,8 +108,11 @@ async function claimNextRecipient(
     });
 
     for (const candidate of candidates) {
-      // Never auto-retry UNKNOWN / ACCEPTED / FAILED finals.
-      if (["unknown", "accepted", "failed", "tested", "blocked", "cancelled"].includes(candidate.status)) {
+      if (
+        ["unknown", "accepted", "failed", "tested", "blocked", "cancelled", "sending"].includes(
+          candidate.status,
+        )
+      ) {
         continue;
       }
       const token = randomUUID();
@@ -99,14 +150,14 @@ async function markCampaignMaybeComplete(campaignId: string) {
   if (open === 0) {
     await prisma.b2bCampaign.updateMany({
       where: { id: campaignId, status: "running" },
-      data: { status: "completed", completedAt: new Date() },
+      data: { status: "completed", completedAt: b2bNow() },
     });
   }
 }
 
 /**
  * Process up to `limit` queued campaign recipients from Postgres.
- * Atomic claim + lease; UNKNOWN never auto-retried.
+ * Atomic claim + lease; UNKNOWN / lease-expired-during-send never auto-retried.
  */
 export async function processB2bSendQueue(
   limit = 5,
@@ -117,6 +168,9 @@ export async function processB2bSendQueue(
     status: string;
     reason?: string;
   }> = [];
+
+  const now0 = b2bNow();
+  await reclaimExpiredSendingAsUnknown(now0);
 
   const control = await getB2bSendControl();
   if (control.emergencyStop && !opts?.forceMock) {
@@ -129,9 +183,17 @@ export async function processB2bSendQueue(
   }
 
   for (let i = 0; i < limit; i++) {
-    const now = new Date();
+    const now = b2bNow();
+    if ((await countSentTodaySaigon(now)) >= b2bGlobalDailyLimit()) {
+      processed.push({
+        recipientId: "",
+        status: "global_daily_limit",
+        reason: "global_daily_limit",
+      });
+      break;
+    }
+
     const claimed = await claimNextRecipient(now, {
-      // Local mock drain may run under default emergency stop for tests only.
       allowWhileEmergencyStop: Boolean(opts?.forceMock),
     });
     if (!claimed) break;
@@ -145,7 +207,6 @@ export async function processB2bSendQueue(
       forceMock: opts?.forceMock,
     });
     if (!transport.ok) {
-      // Leave as claimed→requeue to pending so emergency stop can resume later.
       await prisma.b2bCampaignRecipient.updateMany({
         where: { id: row.id, claimToken: claimed.token },
         data: {
@@ -160,7 +221,7 @@ export async function processB2bSendQueue(
         status: "requeued",
         reason: transport.reason,
       });
-      break; // stop draining while stopped/disabled
+      break;
     }
 
     const gate = await evaluateB2bSendGate(row.contactId);
@@ -183,7 +244,6 @@ export async function processB2bSendQueue(
       continue;
     }
 
-    // Snapshot must already be frozen at approval; refuse empty bodies.
     if (!row.htmlBodySnapshot || !row.subjectSnapshot) {
       await prisma.b2bCampaignRecipient.updateMany({
         where: { id: row.id, claimToken: claimed.token },
@@ -207,7 +267,6 @@ export async function processB2bSendQueue(
       data: { status: "sending" },
     });
 
-    // Create immutable B2bMessage audit row linked to campaign.
     const message = await prisma.b2bMessage.create({
       data: {
         contactId: row.contactId,
@@ -225,9 +284,66 @@ export async function processB2bSendQueue(
         status: "SENDING",
         operationKey: row.operationKey,
         previewFingerprint: "campaign-snapshot",
-        confirmedAt: new Date(),
+        confirmedAt: now,
       },
     });
+
+    // Final gates immediately before transport (TOCTOU + emergency stop).
+    const control2 = await getB2bSendControl();
+    if (control2.emergencyStop && !opts?.forceMock) {
+      await prisma.$transaction([
+        prisma.b2bCampaignRecipient.update({
+          where: { id: row.id },
+          data: {
+            status: "queued",
+            errorMessage: "emergency_stop_pre_smtp",
+            claimToken: null,
+            leaseUntil: null,
+            messageId: message.id,
+          },
+        }),
+        prisma.b2bMessage.update({
+          where: { id: message.id },
+          data: {
+            status: "BLOCKED",
+            errorMessage: "emergency_stop_pre_smtp",
+          },
+        }),
+      ]);
+      processed.push({
+        recipientId: row.id,
+        status: "requeued",
+        reason: "emergency_stop_pre_smtp",
+      });
+      break;
+    }
+
+    const gate2 = await evaluateB2bSendGate(row.contactId);
+    if (!gate2.ok) {
+      await prisma.$transaction([
+        prisma.b2bCampaignRecipient.update({
+          where: { id: row.id },
+          data: {
+            status: "blocked",
+            errorMessage: gate2.reason,
+            claimToken: null,
+            leaseUntil: null,
+            messageId: message.id,
+          },
+        }),
+        prisma.b2bMessage.update({
+          where: { id: message.id },
+          data: { status: "BLOCKED", errorMessage: gate2.reason },
+        }),
+      ]);
+      processed.push({
+        recipientId: row.id,
+        status: "blocked",
+        reason: gate2.reason,
+      });
+      await markCampaignMaybeComplete(row.campaignId);
+      continue;
+    }
 
     if (transport.adapter === "mock") {
       await prisma.$transaction([
@@ -237,7 +353,7 @@ export async function processB2bSendQueue(
             status: "tested",
             providerMessageId: `mock:${row.operationKey}`,
             messageId: message.id,
-            sentAt: new Date(),
+            sentAt: now,
             claimToken: null,
             leaseUntil: null,
             errorMessage: null,
@@ -248,7 +364,7 @@ export async function processB2bSendQueue(
           data: {
             status: "TESTED",
             providerMessageId: `mock:${row.operationKey}`,
-            sentAt: new Date(),
+            sentAt: now,
           },
         }),
         prisma.b2bContact.update({
@@ -275,6 +391,38 @@ export async function processB2bSendQueue(
       eventKey: `b2b-campaign:${row.operationKey}`,
     });
 
+    if (result.ok && result.skipped && result.reason === "duplicate_event") {
+      // SMTP may have accepted earlier; never send again.
+      await prisma.$transaction([
+        prisma.b2bCampaignRecipient.update({
+          where: { id: row.id },
+          data: {
+            status: "unknown",
+            errorMessage: "duplicate_event_manual_review",
+            messageId: message.id,
+            claimToken: null,
+            leaseUntil: null,
+            sentAt: now,
+          },
+        }),
+        prisma.b2bMessage.update({
+          where: { id: message.id },
+          data: {
+            status: "UNKNOWN",
+            errorMessage: "duplicate_event_manual_review",
+            sentAt: now,
+          },
+        }),
+      ]);
+      processed.push({
+        recipientId: row.id,
+        status: "unknown",
+        reason: "duplicate_event",
+      });
+      await markCampaignMaybeComplete(row.campaignId);
+      continue;
+    }
+
     if (result.ok && !result.skipped && result.messageId) {
       await prisma.$transaction([
         prisma.b2bCampaignRecipient.update({
@@ -283,7 +431,7 @@ export async function processB2bSendQueue(
             status: "accepted",
             providerMessageId: result.messageId,
             messageId: message.id,
-            sentAt: new Date(),
+            sentAt: now,
             claimToken: null,
             leaseUntil: null,
           },
@@ -293,7 +441,7 @@ export async function processB2bSendQueue(
           data: {
             status: "ACCEPTED",
             providerMessageId: result.messageId,
-            sentAt: new Date(),
+            sentAt: now,
           },
         }),
         prisma.b2bContact.update({
@@ -313,7 +461,7 @@ export async function processB2bSendQueue(
             messageId: message.id,
             claimToken: null,
             leaseUntil: null,
-            sentAt: status === "unknown" ? new Date() : null,
+            sentAt: status === "unknown" ? now : null,
           },
         }),
         prisma.b2bMessage.update({
@@ -355,7 +503,6 @@ export async function processB2bSendQueue(
         reason: result.error,
       });
     } else {
-      // Accepted without messageId → UNKNOWN, no auto-retry.
       await prisma.$transaction([
         prisma.b2bCampaignRecipient.update({
           where: { id: row.id },
@@ -363,7 +510,7 @@ export async function processB2bSendQueue(
             status: "unknown",
             errorMessage: "smtp_accepted_without_message_id",
             messageId: message.id,
-            sentAt: new Date(),
+            sentAt: now,
             claimToken: null,
             leaseUntil: null,
           },
@@ -373,7 +520,7 @@ export async function processB2bSendQueue(
           data: {
             status: "UNKNOWN",
             errorMessage: "smtp_accepted_without_message_id",
-            sentAt: new Date(),
+            sentAt: now,
           },
         }),
       ]);
@@ -383,5 +530,5 @@ export async function processB2bSendQueue(
     await markCampaignMaybeComplete(row.campaignId);
   }
 
-  return { processed, count: processed.length };
+  return { processed, count: processed.filter((p) => p.recipientId).length };
 }
