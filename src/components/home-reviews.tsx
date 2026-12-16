@@ -208,12 +208,13 @@ export async function HomeReviews({
                 />
               ))}
             </div>
-            <div className="mt-8 flex justify-start border-t border-forest/8 pt-8 sm:justify-center">
+            <div className="mt-6 border-t border-forest/8 pt-6">
               <TripAdvisorRatingBadge
                 key={locale}
                 locale={locale}
                 label={t.reviewsTripAdvisorLabel}
                 caption={t.reviewsOnTripAdvisor}
+                openLabel={t.reviewsSeeTripAdvisor}
               />
             </div>
           </div>

@@ -178,6 +178,7 @@ export const zh = {
     reviewsGoogleNewListing: "Google Reviews——成为第一位写评价的人",
     reviewsOnTripAdvisor: "岘港 TripAdvisor",
     reviewsTripAdvisorLabel: "Sisters Flowers 的 TripAdvisor 评分",
+    reviewsSeeTripAdvisor: "打开 TripAdvisor",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
     reviewsSeeFacebook: "查看 Google Reviews",
     reviewsLeaveFacebook: "留下 Google 评价",

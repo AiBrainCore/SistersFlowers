@@ -184,6 +184,7 @@ export const vi = {
     reviewsGoogleNewListing: "Google Reviews — hãy là người viết đầu tiên",
     reviewsOnTripAdvisor: "Đà Nẵng trên TripAdvisor",
     reviewsTripAdvisorLabel: "Đánh giá Sisters Flowers trên TripAdvisor",
+    reviewsSeeTripAdvisor: "Mở TripAdvisor",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
     reviewsSeeFacebook: "Xem Google Reviews",
     reviewsLeaveFacebook: "Viết đánh giá Google",
