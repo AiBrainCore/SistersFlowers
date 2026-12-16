@@ -114,8 +114,8 @@ export function TripAdvisorRatingBadge({
       className="grid w-full grid-cols-1 items-center gap-4 rounded-2xl border border-citrus/15 bg-white/70 p-4 shadow-[0_10px_28px_rgba(44,41,38,0.06)] sm:grid-cols-3 sm:gap-5 sm:p-5"
       aria-label={label}
     >
-      {/* Left — copy + CTA */}
-      <div className="min-w-0 justify-self-stretch text-center sm:justify-self-start sm:text-left">
+      {/* Left — copy + CTA (self-center so the block shares the QR midline) */}
+      <div className="flex min-w-0 flex-col justify-center justify-self-center self-center text-center sm:justify-self-start sm:text-left">
         <p className="text-[11px] tracking-[0.2em] text-citrus uppercase">
           TripAdvisor
         </p>
@@ -135,7 +135,7 @@ export function TripAdvisorRatingBadge({
         href={TRIPADVISOR_ATTRACTION_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex w-[104px] shrink-0 flex-col items-center gap-1.5 justify-self-center rounded-[1.15rem] bg-citrus px-2 pb-2.5 pt-2 text-center text-ivory shadow-[0_10px_24px_rgba(176,84,44,0.28)] transition hover:bg-citrus/90"
+        className="flex w-[104px] shrink-0 flex-col items-center gap-1.5 justify-self-center self-center rounded-[1.15rem] bg-citrus px-2 pb-2.5 pt-2 text-center text-ivory shadow-[0_10px_24px_rgba(176,84,44,0.28)] transition hover:bg-citrus/90"
       >
         <span className="rounded-md bg-white p-1.5">
           <Image
@@ -152,10 +152,11 @@ export function TripAdvisorRatingBadge({
         </span>
       </a>
 
-      {/* Right — TripAdvisor rating badge */}
+      {/* Right — rating badge. No min-height: that reserved empty space below
+          the injected widget and made the badge look optically high. */}
       <div
         ref={hostRef}
-        className="min-h-[120px] w-[160px] shrink-0 justify-self-center sm:justify-self-end [&_a]:pointer-events-auto [&_img]:max-w-full"
+        className="flex w-[160px] shrink-0 items-center justify-center justify-self-center self-center sm:justify-self-end [&_a]:pointer-events-auto [&_img]:max-w-full"
       >
         <div id={containerId} className="TA_cdsratingsonlynarrow">
           <ul className="TA_links">
