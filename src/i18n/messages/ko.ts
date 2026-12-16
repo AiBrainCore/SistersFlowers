@@ -180,7 +180,10 @@ export const ko = {
     reviewsGoogleNewListing: "Google Reviews — 첫 리뷰를 남겨 주세요",
     reviewsOnTripAdvisor: "다낭 TripAdvisor",
     reviewsTripAdvisorLabel: "Sisters Flowers TripAdvisor 평점",
-    reviewsSeeTripAdvisor: "TripAdvisor 열기",
+    reviewsSeeTripAdvisor: "우리 페이지 열기",
+    reviewsTripAdvisorQrCaption: "TripAdvisor에 리뷰 남기기",
+    reviewsTripAdvisorQrAlt:
+      "TripAdvisor Sisters Flowers QR 코드 — 휴대폰으로 스캔하세요",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
     reviewsSeeFacebook: "Google Reviews 보기",
     reviewsLeaveFacebook: "Google 리뷰 남기기",

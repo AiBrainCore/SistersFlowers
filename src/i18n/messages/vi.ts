@@ -184,7 +184,10 @@ export const vi = {
     reviewsGoogleNewListing: "Google Reviews — hãy là người viết đầu tiên",
     reviewsOnTripAdvisor: "Đà Nẵng trên TripAdvisor",
     reviewsTripAdvisorLabel: "Đánh giá Sisters Flowers trên TripAdvisor",
-    reviewsSeeTripAdvisor: "Mở TripAdvisor",
+    reviewsSeeTripAdvisor: "Mở trang của chúng tôi",
+    reviewsTripAdvisorQrCaption: "Đánh giá trên TripAdvisor",
+    reviewsTripAdvisorQrAlt:
+      "Mã QR tới Sisters Flowers trên TripAdvisor — quét bằng điện thoại",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
     reviewsSeeFacebook: "Xem Google Reviews",
     reviewsLeaveFacebook: "Viết đánh giá Google",
