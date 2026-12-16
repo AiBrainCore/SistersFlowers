@@ -111,10 +111,11 @@ export function TripAdvisorRatingBadge({
 
   return (
     <aside
-      className="flex w-full flex-col gap-4 rounded-2xl border border-citrus/15 bg-white/70 p-4 shadow-[0_10px_28px_rgba(44,41,38,0.06)] sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-5"
+      className="grid w-full grid-cols-1 items-center gap-4 rounded-2xl border border-citrus/15 bg-white/70 p-4 shadow-[0_10px_28px_rgba(44,41,38,0.06)] sm:grid-cols-3 sm:gap-5 sm:p-5"
       aria-label={label}
     >
-      <div className="min-w-0 flex-1">
+      {/* Left — copy + CTA */}
+      <div className="min-w-0 justify-self-stretch text-center sm:justify-self-start sm:text-left">
         <p className="text-[11px] tracking-[0.2em] text-citrus uppercase">
           TripAdvisor
         </p>
@@ -129,9 +130,32 @@ export function TripAdvisorRatingBadge({
         </a>
       </div>
 
+      {/* Center — orange scan QR */}
+      <a
+        href={TRIPADVISOR_ATTRACTION_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex w-[104px] shrink-0 flex-col items-center gap-1.5 justify-self-center rounded-[1.15rem] bg-citrus px-2 pb-2.5 pt-2 text-center text-ivory shadow-[0_10px_24px_rgba(176,84,44,0.28)] transition hover:bg-citrus/90"
+      >
+        <span className="rounded-md bg-white p-1.5">
+          <Image
+            src={TRIPADVISOR_QR_SRC}
+            alt={qrAlt}
+            width={80}
+            height={80}
+            className="h-20 w-20"
+            unoptimized
+          />
+        </span>
+        <span className="px-0.5 text-[10px] leading-snug font-semibold tracking-[0.02em]">
+          {qrCaption}
+        </span>
+      </a>
+
+      {/* Right — TripAdvisor rating badge */}
       <div
         ref={hostRef}
-        className="min-h-[120px] w-[160px] shrink-0 self-center sm:self-auto [&_a]:pointer-events-auto [&_img]:max-w-full"
+        className="min-h-[120px] w-[160px] shrink-0 justify-self-center sm:justify-self-end [&_a]:pointer-events-auto [&_img]:max-w-full"
       >
         <div id={containerId} className="TA_cdsratingsonlynarrow">
           <ul className="TA_links">
@@ -153,28 +177,6 @@ export function TripAdvisorRatingBadge({
           </ul>
         </div>
       </div>
-
-      {/* Brand-orange scan badge — QR opens Sisters Flowers on TripAdvisor. */}
-      <a
-        href={TRIPADVISOR_ATTRACTION_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex w-[112px] shrink-0 flex-col items-center gap-2 self-center rounded-[1.25rem] bg-citrus px-2.5 pb-3 pt-2.5 text-center text-ivory shadow-[0_10px_24px_rgba(176,84,44,0.28)] transition hover:bg-citrus/90 sm:self-auto"
-      >
-        <span className="rounded-md bg-white p-1.5">
-          <Image
-            src={TRIPADVISOR_QR_SRC}
-            alt={qrAlt}
-            width={88}
-            height={88}
-            className="h-[88px] w-[88px]"
-            unoptimized
-          />
-        </span>
-        <span className="px-0.5 text-[10px] leading-snug font-semibold tracking-[0.02em]">
-          {qrCaption}
-        </span>
-      </a>
     </aside>
   );
 }
