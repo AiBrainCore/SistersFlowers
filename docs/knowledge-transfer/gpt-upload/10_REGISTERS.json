@@ -1,0 +1,457 @@
+{
+  "moduleInventory": {
+    "auditDate": "2026-12-12",
+    "commit": "c3406242a41738f7505c818f06860e385124d12d",
+    "moduleCount": 55,
+    "modules": [
+      {
+        "id": 1,
+        "key": "storefront-homepage"
+      },
+      {
+        "id": 2,
+        "key": "classic-homepage"
+      },
+      {
+        "id": 3,
+        "key": "hero-3d"
+      },
+      {
+        "id": 4,
+        "key": "hero-preview-redirect"
+      },
+      {
+        "id": 5,
+        "key": "product-catalog"
+      },
+      {
+        "id": 6,
+        "key": "categories-attributes"
+      },
+      {
+        "id": 7,
+        "key": "product-sizes"
+      },
+      {
+        "id": 8,
+        "key": "product-availability"
+      },
+      {
+        "id": 9,
+        "key": "search-filters"
+      },
+      {
+        "id": 10,
+        "key": "cart"
+      },
+      {
+        "id": 11,
+        "key": "checkout"
+      },
+      {
+        "id": 12,
+        "key": "guest-member-checkout"
+      },
+      {
+        "id": 13,
+        "key": "custom-bouquet-builder"
+      },
+      {
+        "id": 14,
+        "key": "shop-bot"
+      },
+      {
+        "id": 15,
+        "key": "customer-accounts"
+      },
+      {
+        "id": 16,
+        "key": "guest-checkout"
+      },
+      {
+        "id": 17,
+        "key": "order-pay"
+      },
+      {
+        "id": 18,
+        "key": "order-tracking"
+      },
+      {
+        "id": 19,
+        "key": "studio-orders"
+      },
+      {
+        "id": 20,
+        "key": "admin-dashboard"
+      },
+      {
+        "id": 21,
+        "key": "order-management"
+      },
+      {
+        "id": 22,
+        "key": "payments-admin"
+      },
+      {
+        "id": 23,
+        "key": "delivery"
+      },
+      {
+        "id": 24,
+        "key": "fulfilment"
+      },
+      {
+        "id": 25,
+        "key": "addons"
+      },
+      {
+        "id": 26,
+        "key": "partner-vouchers"
+      },
+      {
+        "id": 27,
+        "key": "promotions"
+      },
+      {
+        "id": 28,
+        "key": "workshops"
+      },
+      {
+        "id": 29,
+        "key": "journal"
+      },
+      {
+        "id": 30,
+        "key": "reviews-votes"
+      },
+      {
+        "id": 31,
+        "key": "email-notifications"
+      },
+      {
+        "id": 32,
+        "key": "staff-push"
+      },
+      {
+        "id": 33,
+        "key": "google-merchant"
+      },
+      {
+        "id": 34,
+        "key": "google-local-inventory"
+      },
+      {
+        "id": 35,
+        "key": "google-business-profile"
+      },
+      {
+        "id": 36,
+        "key": "card-printing"
+      },
+      {
+        "id": 37,
+        "key": "reports-analytics"
+      },
+      {
+        "id": 38,
+        "key": "staff-management"
+      },
+      {
+        "id": 39,
+        "key": "branches-cities"
+      },
+      {
+        "id": 40,
+        "key": "seo-geo"
+      },
+      {
+        "id": 41,
+        "key": "social-links"
+      },
+      {
+        "id": 42,
+        "key": "localization"
+      },
+      {
+        "id": 43,
+        "key": "inquiries"
+      },
+      {
+        "id": 44,
+        "key": "hotels"
+      },
+      {
+        "id": 45,
+        "key": "weddings"
+      },
+      {
+        "id": 46,
+        "key": "legal-pages"
+      },
+      {
+        "id": 47,
+        "key": "seller-disclosure"
+      },
+      {
+        "id": 48,
+        "key": "catalog-import"
+      },
+      {
+        "id": 49,
+        "key": "catalog-ai"
+      },
+      {
+        "id": 50,
+        "key": "catalog-copy-fill"
+      },
+      {
+        "id": 51,
+        "key": "duplicate-hygiene"
+      },
+      {
+        "id": 52,
+        "key": "deploy-webhook"
+      },
+      {
+        "id": 53,
+        "key": "cron-endpoints"
+      },
+      {
+        "id": 54,
+        "key": "checkout-test-product"
+      },
+      {
+        "id": 55,
+        "key": "webmcp"
+      }
+    ],
+    "routes": {
+      "pages": 62,
+      "routeHandlers": 28,
+      "serverActionExports": 72
+    },
+    "models": 47
+  },
+  "riskRegister": {
+    "auditDate": "2026-12-12",
+    "criticalConfirmed": 0,
+    "risks": [
+      {
+        "id": "S1",
+        "severity": "High",
+        "title": "ADMIN_SECRET fallback to dev-secret",
+        "status": "UNKNOWN production env"
+      },
+      {
+        "id": "S2",
+        "severity": "High",
+        "title": "Legacy admin password fallback",
+        "status": "UNKNOWN production env"
+      },
+      {
+        "id": "S3",
+        "severity": "High",
+        "title": "Public deploy log tail",
+        "status": "LIVE_VERIFIED endpoint public"
+      },
+      {
+        "id": "S4",
+        "severity": "High",
+        "title": "No application rate limiting found",
+        "status": "FACT in source"
+      },
+      {
+        "id": "S5",
+        "severity": "High",
+        "title": "Tracking token is bearer access",
+        "status": "FACT"
+      },
+      {
+        "id": "S6",
+        "severity": "High",
+        "title": "Price tampering residual if a path skips reprice",
+        "status": "mitigated on shop submit"
+      },
+      {
+        "id": "S7",
+        "severity": "High",
+        "title": "Service role misuse impact",
+        "status": "server-side usage"
+      },
+      {
+        "id": "S8",
+        "severity": "Medium",
+        "title": "Cron secret allowed in query string",
+        "status": "FACT"
+      },
+      {
+        "id": "S9",
+        "severity": "Medium",
+        "title": "No RLS policies in repository",
+        "status": "FACT"
+      },
+      {
+        "id": "S10",
+        "severity": "Medium",
+        "title": "City-scope enforcement not fully proven",
+        "status": "UNVERIFIED"
+      },
+      {
+        "id": "S11",
+        "severity": "Medium",
+        "title": "Voucher check unthrottled in app code",
+        "status": "FACT absence"
+      },
+      {
+        "id": "S12",
+        "severity": "Medium",
+        "title": "Production deploy secret strength unknown",
+        "status": "UNKNOWN"
+      },
+      {
+        "id": "S13",
+        "severity": "Medium",
+        "title": "Journal HTML sanitizer dependency",
+        "status": "control present"
+      },
+      {
+        "id": "S14",
+        "severity": "Medium",
+        "title": "Incomplete legal registration disclosure",
+        "status": "FACT"
+      },
+      {
+        "id": "S15",
+        "severity": "Medium",
+        "title": "Bank details present in ops script",
+        "status": "restrict access"
+      },
+      {
+        "id": "S16",
+        "severity": "Medium",
+        "title": "Customer PII retention policy unknown",
+        "status": "UNKNOWN"
+      },
+      {
+        "id": "S17",
+        "severity": "Low",
+        "title": "X-Powered-By header",
+        "status": "LIVE_VERIFIED"
+      },
+      {
+        "id": "S18",
+        "severity": "Low",
+        "title": "Deprecated shared password helper remains",
+        "status": "FACT"
+      },
+      {
+        "id": "S19",
+        "severity": "Low",
+        "title": "Public feeds expose catalog prices",
+        "status": "intentional"
+      },
+      {
+        "id": "S20",
+        "severity": "Low",
+        "title": "robots.txt is not authorization",
+        "status": "FACT"
+      }
+    ]
+  },
+  "roadmap": {
+    "auditDate": "2026-12-12",
+    "note": "Proposed only. Not founder commitments.",
+    "immediate": [
+      "Confirm admin secrets are not fallbacks",
+      "Reduce public deploy log exposure",
+      "Decide open PRs 252, 168, 5",
+      "Controlled VietQR confirmation check"
+    ],
+    "days30": [
+      "Rebase or close enrich-only-new",
+      "Align JSON-LD and TSV with promotion prices",
+      "Document backup restore",
+      "Fill legal registration fields when available"
+    ],
+    "days90": [
+      "payOS only after approval and signature verification",
+      "Founder decision on member coupons"
+    ],
+    "months6": [
+      "E-invoice after legal decision",
+      "Cost tracking",
+      "Staging environment"
+    ],
+    "months12": [
+      "Additional payment rails if required",
+      "Grab API only if manual booking bottlenecks"
+    ],
+    "longTerm": [
+      "Remain a two-city studio unless founder approves expansion"
+    ]
+  },
+  "evidenceRegister": {
+    "items": [
+      {
+        "id": "E1",
+        "date": "2026-12-12",
+        "source": "git origin/main",
+        "fact": "c3406242a41738f7505c818f06860e385124d12d"
+      },
+      {
+        "id": "E2",
+        "date": "2026-12-12",
+        "source": "GET https://sistersflowers.vn/api/deploy",
+        "fact": "VPS log reports same SHA; buildId ZENSvrSAlX6GPYcCQDmJF"
+      },
+      {
+        "id": "E3",
+        "date": "2026-12-12",
+        "source": "HTTP probes",
+        "fact": "home, shop, checkout, contact, workshops, journal, custom returned 200"
+      },
+      {
+        "id": "E4",
+        "date": "2026-12-12",
+        "source": "GET /api/payments/methods",
+        "fact": "vietqr selectable true for dalat and danang"
+      },
+      {
+        "id": "E5",
+        "date": "2026-12-12",
+        "source": "DNS",
+        "fact": "sistersflowers.vn A 45.117.171.54"
+      },
+      {
+        "id": "E6",
+        "date": "2026-12-12",
+        "source": "prisma/schema.prisma",
+        "fact": "47 models; city availability has no price fields"
+      },
+      {
+        "id": "E7",
+        "date": "2026-12-11",
+        "source": "deploy log during outage",
+        "fact": "seed failed on ProductCityAvailability.priceSm; later build failed on revalidateTag client import"
+      },
+      {
+        "id": "E8",
+        "date": "2026-12-12",
+        "source": "GitHub open PRs",
+        "fact": "open PRs 252, 168, 5"
+      },
+      {
+        "id": "E9",
+        "date": "2026-12-12",
+        "source": "src/lib/legal-seller.ts",
+        "fact": "HKD Sister Flower MST 044192008767; registration unset"
+      },
+      {
+        "id": "E10",
+        "date": "2026-12-12",
+        "source": "package lock",
+        "fact": "next 16.4.5, react 19.2.8, prisma 5.22.0"
+      }
+    ]
+  }
+}
