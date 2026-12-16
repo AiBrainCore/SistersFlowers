@@ -128,9 +128,21 @@ trap 'rm -f "$LOCK_PID_FILE"' EXIT
   fi
 
   # Seed + prerender need more than one pooled connection.
-  if [ -f .env ] && grep -q 'connection_limit=1' .env; then
-    sed -i 's/connection_limit=1/connection_limit=5/g' .env
-    echo "Raised DATABASE_URL connection_limit 1 → 5 for build/runtime"
+  # Keep the pool modest (Supabase session/pooler caps) but high enough that
+  # sitemap + shop static generation do not trip Prisma P2024 mid-build.
+  if [ -f .env ]; then
+    if grep -qE 'connection_limit=(1|5)\b' .env; then
+      sed -i -E 's/connection_limit=(1|5)/connection_limit=10/g' .env
+      echo "Raised DATABASE_URL connection_limit → 10 for build/runtime"
+    fi
+    if grep -q 'pool_timeout=' .env; then
+      sed -i -E 's/pool_timeout=[0-9]+/pool_timeout=20/g' .env
+      echo "Raised DATABASE_URL pool_timeout → 20s for build/runtime"
+    elif grep -q 'connection_limit=' .env; then
+      # Append pool_timeout beside an existing query string if missing.
+      sed -i -E 's|(connection_limit=[0-9]+)|\1\&pool_timeout=20|g' .env
+      echo "Added DATABASE_URL pool_timeout=20 for build/runtime"
+    fi
   fi
 
   npm ci || npm install

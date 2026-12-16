@@ -169,13 +169,30 @@ function appendLocalePages(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Each query is isolated: a Prisma pool timeout (P2024) during deploy must
+  // not fail the whole `next build` — better a thinner sitemap than a stuck release.
   const [products, posts, upcomingWorkshops, archiveWorkshops, seriesCatalog] =
     await Promise.all([
-      listPublishedProducts(),
-      listPublishedJournalPosts(),
-      listPublicUpcomingWorkshops(),
-      listPublicArchiveWorkshops(),
-      listPublishedSeriesCatalog().catch(() => []),
+      listPublishedProducts().catch((err) => {
+        console.error("sitemap: products failed", err);
+        return [];
+      }),
+      listPublishedJournalPosts().catch((err) => {
+        console.error("sitemap: journal failed", err);
+        return [];
+      }),
+      listPublicUpcomingWorkshops().catch((err) => {
+        console.error("sitemap: upcoming workshops failed", err);
+        return [];
+      }),
+      listPublicArchiveWorkshops().catch((err) => {
+        console.error("sitemap: archive workshops failed", err);
+        return [];
+      }),
+      listPublishedSeriesCatalog().catch((err) => {
+        console.error("sitemap: series catalog failed", err);
+        return [];
+      }),
     ]);
   const workshops = [...upcomingWorkshops, ...archiveWorkshops];
   const now = new Date();
