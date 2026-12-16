@@ -88,8 +88,7 @@ export const STUDIO_CONTACTS: StudioContact[] = [
     socials: {
       facebook: "https://www.facebook.com/Sistersflowers.DaLat",
       messenger: "https://m.me/Sistersflowers.DaLat",
-      // Brand TikTok (renamed handle) — same Find us / email social as Da Nang.
-      tiktok: "https://www.tiktok.com/@sistersflower.danang",
+      tiktok: "https://www.tiktok.com/@sistersflowers.dalat",
     },
   },
 ];
