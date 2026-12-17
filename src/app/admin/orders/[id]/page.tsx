@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
 import {
-  acceptOrderAction,
   markStudioPaymentAction,
   setStudioOrderStatusAction,
 } from "@/app/admin/actions";
@@ -126,6 +125,7 @@ export default async function AdminOrderDetailPage({
       ? t.orders.pickupShort
       : t.orders.deliveryShort;
   const deliveryDateLabel = formatOrderDate(order.deliveryDate);
+  const productionDateLabel = formatOrderDate(order.productionDate);
   const deliveryTimeLabel = (order.deliveryTime || "").trim() || null;
 
   const studioStatuses = [
@@ -209,18 +209,10 @@ export default async function AdminOrderDetailPage({
             </div>
           </div>
           <OrderBoardProgress stage={stage} labels={progressLabels} />
-          {canOps && stage === "new" ? (
-            <form action={acceptOrderAction} className="admin-order-detail-actions">
-              <input type="hidden" name="id" value={order.id} />
-              <input
-                type="hidden"
-                name="returnTo"
-                value={`/admin/orders/${order.id}`}
-              />
-              <button type="submit" className="admin-btn admin-btn-sm">
-                {t.orders.acceptNew}
-              </button>
-            </form>
+          {stage === "new" ? (
+            <p className="admin-order-detail-hint" style={{ marginTop: 8, fontSize: 13, opacity: 0.8 }}>
+              {t.orders.awaitingPaymentHint}
+            </p>
           ) : null}
         </div>
 
@@ -272,6 +264,11 @@ export default async function AdminOrderDetailPage({
                     {[deliveryDateLabel, deliveryTimeLabel]
                       .filter(Boolean)
                       .join(" · ")}
+                  </span>
+                ) : null}
+                {productionDateLabel ? (
+                  <span>
+                    {t.orders.productionDate}: {productionDateLabel}
                   </span>
                 ) : null}
               </div>

@@ -16,6 +16,7 @@ type Props = {
   /** Optional filters preserved when picking a date. */
   city?: string;
   status?: string;
+  calendar?: string;
 };
 
 function hrefForDay(
@@ -23,10 +24,12 @@ function hrefForDay(
   todayYmd: string,
   city?: string,
   status?: string,
+  calendar?: string,
 ) {
   const q = new URLSearchParams();
   if (city && city !== "all") q.set("city", city);
   if (status && status !== "all") q.set("status", status);
+  if (calendar && calendar !== "work") q.set("calendar", calendar);
   if (ymd !== todayYmd) q.set("day", ymd);
   const s = q.toString();
   return s ? `/admin/orders?${s}` : "/admin/orders";
@@ -44,6 +47,7 @@ export function OrderDayNav({
   pickLabel,
   city,
   status,
+  calendar,
 }: Props) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -91,7 +95,7 @@ export function OrderDayNav({
         onChange={(e) => {
           const next = e.target.value;
           if (/^\d{4}-\d{2}-\d{2}$/.test(next)) {
-            router.push(hrefForDay(next, todayYmd, city, status));
+            router.push(hrefForDay(next, todayYmd, city, status, calendar));
           }
         }}
       />

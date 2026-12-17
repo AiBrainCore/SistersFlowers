@@ -575,6 +575,8 @@ export const en = {
     deliveryShort: "Delivery",
     filterAll: "All",
     acceptNew: "Accept",
+    awaitingPaymentHint:
+      "Waiting for verified payment — no Accept step. Confirmed payment moves this order to Waiting automatically.",
     remainCollect: "Remain",
     paidShort: "Paid",
     statusNew: "New",
@@ -591,12 +593,19 @@ export const en = {
     newStudio: "New order",
     newOrder: "New order",
     cityAll: "All cities",
+    calendarMode: "Calendar mode",
+    calendarWork: "Work plan",
+    calendarDelivery: "Deliveries",
     dayToday: "Today",
     dayTomorrow: "Tomorrow",
     dayNoDate: "No date",
     dayPrev: "Previous day",
     dayNext: "Next day",
     dayPick: "Choose delivery day",
+    dayPickWork: "Choose work / production day",
+    productionDate: "Production / prep day",
+    productionDateHint:
+      "Early-morning deliveries often need prep the previous day. Override if needed.",
     checklist: "Fulfillment checklist",
     checklistOverride: "Override note (authorized)",
     checklistRequired:
