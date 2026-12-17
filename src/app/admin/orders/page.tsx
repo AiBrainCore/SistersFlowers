@@ -499,6 +499,15 @@ export default async function AdminOrdersPage({
                           {stageLabels[stage]}
                         </span>
                       )}
+                      <span
+                        className={`admin-order-badge ${
+                          order.fulfillment === "pickup"
+                            ? "fulfill-pickup"
+                            : "fulfill-delivery"
+                        }`}
+                      >
+                        {fulfillLabel}
+                      </span>
                     </div>
                   </div>
 
@@ -519,12 +528,11 @@ export default async function AdminOrdersPage({
                           </strong>
                         </p>
                       ) : null}
-                      <p className="admin-order-fulfill">
-                        {fulfillLabel}
-                        {order.fulfillment !== "pickup" && order.address
-                          ? ` · ${order.address}`
-                          : null}
-                      </p>
+                      {order.fulfillment !== "pickup" && order.address ? (
+                        <p className="admin-order-fulfill">{order.address}</p>
+                      ) : order.fulfillment === "pickup" ? (
+                        <p className="admin-order-fulfill">{fulfillLabel}</p>
+                      ) : null}
                       <p className="admin-order-customer">
                         <strong>{order.customerName}</strong>
                         {order.phone && order.phone !== "—" ? (

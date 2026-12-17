@@ -71,8 +71,16 @@ export function StudioOrderForm({
   locale: AdminLocale;
   t: AdminDictionary;
   branches: BranchOption[];
-  error?: boolean;
+  error?: boolean | string;
 }) {
+  const createErrorMessage =
+    error === "payment_required"
+      ? t.studio.errPaymentRequired
+      : error === "deposit_required"
+        ? t.studio.errDepositRequired
+        : error
+          ? t.studio.error
+          : null;
   const [branchId, setBranchId] = useState(branches[0]?.id || "");
   const [lines, setLines] = useState<Line[]>([
     { key: "l1", name: "", qty: "1", price: "", photos: [], previews: [] },
@@ -80,11 +88,12 @@ export function StudioOrderForm({
   const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">(
     "delivery",
   );
-  const [paymentStatus, setPaymentStatus] = useState("unpaid");
+  // Default deposit — unpaid is web-only; COD covers trusted / pay-later.
+  const [paymentStatus, setPaymentStatus] = useState("deposit");
   const [deliveryDate, setDeliveryDate] = useState(ymd(new Date()));
   const [deliveryTime, setDeliveryTime] = useState(nearestSlot());
   const [fee, setFee] = useState("0");
-  const [deposit, setDeposit] = useState("0");
+  const [deposit, setDeposit] = useState("");
   const [photoBusyKey, setPhotoBusyKey] = useState<string | null>(null);
   const [photoNotice, setPhotoNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -314,7 +323,9 @@ export function StudioOrderForm({
       aria-busy={submitting}
     >
       <input type="hidden" name="createNonce" value={createNonce} />
-      {error ? <p className="studio-form-error">{t.studio.error}</p> : null}
+      {createErrorMessage ? (
+        <p className="studio-form-error">{createErrorMessage}</p>
+      ) : null}
       {photoNotice ? (
         <p className="studio-form-error">{photoNotice}</p>
       ) : null}
@@ -606,13 +617,15 @@ export function StudioOrderForm({
 
       <section className="admin-section">
         <h2>4. {t.studio.payment}</h2>
+        <p style={{ fontSize: 13, opacity: 0.75, marginBottom: 12, maxWidth: 560 }}>
+          {t.studio.paymentCommitmentHint}
+        </p>
         <div className="admin-choice-row" style={{ marginBottom: 14 }}>
           {(
             [
-              ["unpaid", t.studio.unpaid],
               ["deposit", t.studio.deposit],
               ["paid", t.studio.paid],
-              ["cod", t.studio.cod],
+              ["cod", t.studio.codTrusted],
             ] as const
           ).map(([value, label]) => (
             <label
@@ -636,15 +649,22 @@ export function StudioOrderForm({
             <input
               type="number"
               name="depositAmount"
-              min={0}
+              min={1000}
               step={1000}
+              required
               value={deposit}
               onChange={(e) => setDeposit(e.target.value)}
+              placeholder="300000"
             />
           </label>
         ) : (
           <input type="hidden" name="depositAmount" value="0" />
         )}
+        {paymentStatus === "cod" ? (
+          <p style={{ fontSize: 12, opacity: 0.7, marginTop: 8 }}>
+            {t.studio.codTrustedHint}
+          </p>
+        ) : null}
       </section>
 
       <div className="studio-sticky">

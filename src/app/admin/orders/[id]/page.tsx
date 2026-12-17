@@ -205,11 +205,19 @@ export default async function AdminOrderDetailPage({
                           ? t.orders.statusReady
                           : t.orders.statusCancelled}
               </span>
-              <span className="admin-order-fulfill-tag">{fulfillLabel}</span>
+              <span
+                className={`admin-order-badge ${
+                  order.fulfillment === "pickup"
+                    ? "fulfill-pickup"
+                    : "fulfill-delivery"
+                }`}
+              >
+                {fulfillLabel}
+              </span>
             </div>
           </div>
           <OrderBoardProgress stage={stage} labels={progressLabels} />
-          {stage === "new" ? (
+          {stage === "new" && order.source !== "studio" ? (
             <p className="admin-order-detail-hint" style={{ marginTop: 8, fontSize: 13, opacity: 0.8 }}>
               {t.orders.awaitingPaymentHint}
             </p>

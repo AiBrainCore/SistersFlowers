@@ -573,7 +573,7 @@ export const vi = {
     filterAll: "Tất cả",
     acceptNew: "Nhận đơn",
     awaitingPaymentHint:
-      "Đang chờ thanh toán xác nhận — không cần Accept. Khi thanh toán OK, đơn tự vào Waiting.",
+      "Đơn web đang chờ thanh toán xác nhận. Khi thanh toán OK, đơn tự vào Waiting.",
     remainCollect: "Còn thu",
     paidShort: "Đã thu",
     statusNew: "Mới",
@@ -756,7 +756,7 @@ export const vi = {
   studio: {
     title: "Đơn mới",
     intro:
-      "Tạo đơn điện thoại / walk-in. Xác nhận tiền trước khi làm.",
+      "Tạo đơn điện thoại / walk-in. Ghi cọc, trả đủ, hoặc COD tin cậy — đơn vào Waiting ngay.",
     new: "Tạo đơn mới",
     list: "Đơn hàng",
     filterApply: "Lọc",
@@ -787,11 +787,19 @@ export const vi = {
     card: "Lời thiệp",
     notes: "Ghi chú nội bộ",
     payment: "Thanh toán",
+    paymentCommitmentHint:
+      "Đơn tạo tay cần cam kết: số tiền cọc, đã trả đủ, hoặc COD tin cậy (bạn/gia đình — trả khi nhận). Chờ thanh toán chỉ dành cho đơn web.",
     unpaid: "Chờ thanh toán",
     deposit: "Đã cọc",
     paid: "Đã trả đủ",
     cod: "Thu khi giao / nhận",
+    codTrusted: "Tin cậy / trả sau (COD)",
+    codTrustedHint:
+      "Dùng cho bạn, gia đình hoặc khách chắc chắn — trả khi lấy hoặc nhận hoa, không cần cọc.",
     depositAmount: "Số tiền cọc (đ)",
+    errPaymentRequired:
+      "Chọn cọc, trả đủ, hoặc COD tin cậy — chờ thanh toán chỉ cho đơn web.",
+    errDepositRequired: "Nhập số tiền cọc lớn hơn 0.",
     lines: "Sản phẩm",
     linesHint: "Bó hoa, chocolate, gấu… thêm từng món bằng +",
     item: "Món",

@@ -571,7 +571,7 @@ export const zh = {
     filterAll: "全部",
     acceptNew: "接单",
     awaitingPaymentHint:
-      "等待已核实付款 — 无需 Accept。付款确认后自动进入 Waiting。",
+      "网站订单等待已核实付款。确认后自动进入 Waiting。",
     remainCollect: "待收",
     paidShort: "已付",
     statusNew: "新单",
@@ -753,7 +753,7 @@ export const zh = {
   studio: {
     title: "新订单",
     intro:
-      "创建电话 / 到店订单。开始制作前请标记付款。",
+      "创建电话 / 到店订单。记录定金、全款或信任 COD 后直接进入 Waiting。",
     new: "新订单",
     list: "订单",
     filterApply: "筛选",
@@ -784,11 +784,19 @@ export const zh = {
     card: "贺卡留言",
     notes: "内部备注",
     payment: "支付",
+    paymentCommitmentHint:
+      "手动建单需承诺：定金、全款，或信任 COD（朋友/家人 — 取货或送达时付款）。纯待付款仅用于网站结账。",
     unpaid: "待付款",
     deposit: "已收定金",
     paid: "已付全款",
     cod: "送达 / 自取时付款",
+    codTrusted: "信任 / 后付（COD）",
+    codTrustedHint:
+      "用于朋友、家人或有保障的客人 — 取货或收花时付款，无需定金。",
     depositAmount: "定金金额（VND）",
+    errPaymentRequired:
+      "请选择定金、全款或信任 COD — 待付款仅用于网站订单。",
+    errDepositRequired: "请输入大于 0 的定金金额。",
     lines: "项目",
     linesHint: "花束、巧克力、泰迪熊… 用 + 逐项添加",
     item: "项目",

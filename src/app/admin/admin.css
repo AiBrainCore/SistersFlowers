@@ -708,7 +708,11 @@
   color: #c24712;
 }
 
-.admin-order-badge.stage-waiting,
+.admin-order-badge.stage-waiting {
+  background: rgba(47, 125, 74, 0.16);
+  color: #2f7d4a;
+}
+
 .admin-order-badge.stage-making {
   background: rgba(212, 160, 23, 0.18);
   color: #8a6500;
@@ -724,14 +728,25 @@
   color: #2f7d4a;
 }
 
+.admin-order-badge.fulfill-delivery,
+.admin-order-badge.fulfill-pickup {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+}
+
 .admin-order-badge.fulfill-delivery {
-  background: rgba(194, 71, 18, 0.1);
-  color: #c24712;
+  background: rgba(194, 71, 18, 0.08);
+  color: #a63c0f;
+  border-color: rgba(194, 71, 18, 0.22);
 }
 
 .admin-order-badge.fulfill-pickup {
-  background: rgba(47, 111, 237, 0.12);
-  color: #2f6fed;
+  background: rgba(47, 111, 237, 0.08);
+  color: #2458c7;
+  border-color: rgba(47, 111, 237, 0.22);
 }
 
 .admin-order-card-body {

@@ -757,6 +757,7 @@ export async function createStudioOrderAction(formData: FormData) {
   const {
     allocateSaleCode,
     parseStudioLines,
+    validateStudioCreatePayment,
   } = await import("@/lib/studio-orders");
   const { makeOrderReference } = await import("@/lib/orders");
 
@@ -800,12 +801,12 @@ export async function createStudioOrderAction(formData: FormData) {
   const emailRaw = String(formData.get("email") || "").trim().toLowerCase();
   const email =
     emailRaw && emailRaw.includes("@") ? emailRaw : null;
-  const paymentStatusRaw = String(formData.get("paymentStatus") || "unpaid");
+  const paymentStatusRaw = String(formData.get("paymentStatus") || "deposit");
   const paymentStatus = ["unpaid", "deposit", "paid", "cod"].includes(
     paymentStatusRaw,
   )
     ? paymentStatusRaw
-    : "unpaid";
+    : "deposit";
   const depositAmount = Math.max(
     0,
     Math.round(Number(formData.get("depositAmount") || 0) || 0),
@@ -857,6 +858,16 @@ export async function createStudioOrderAction(formData: FormData) {
   const subtotal = lines.reduce((sum, line) => sum + line.qty * line.price, 0);
   const fee = fulfillment === "delivery" ? deliveryFee : 0;
   const deliveryTotal = subtotal + fee;
+  const paymentOk = validateStudioCreatePayment({
+    paymentStatus,
+    depositAmount,
+    deliveryTotal,
+  });
+  if (!paymentOk.ok) {
+    redirect(
+      `/admin/orders/new?error=${encodeURIComponent(paymentOk.reason)}`,
+    );
+  }
   const saleCode = await allocateSaleCode(branch.slug);
   const reference = makeOrderReference();
   const zone =
