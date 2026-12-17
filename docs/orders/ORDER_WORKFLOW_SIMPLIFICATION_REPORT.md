@@ -78,3 +78,15 @@ New/updated: `order-production-plan.test.ts`, `order-board-when.test.ts`.
 ## Not in scope
 
 ONE PRICE, payment providers, inventory/BOM, new fulfillment statuses, production DB access, push/PR/deploy without Albert OK.
+
+---
+
+## Follow-up UX (2026-12-17) — Waiting / New / fulfill badges
+
+| Rule | Behavior |
+| --- | --- |
+| **New** | Web unpaid only (`acknowledgedAt` null). Payment hint only for non-studio New. |
+| **Manual create** | Must choose deposit (>0), paid, or trusted COD — no plain unpaid. → Waiting. |
+| **Trusted COD** | Friend/family / guaranteed guest; pay on pickup or delivery; no deposit. |
+| **Legacy studio New** | Migration `20261217140000_studio_ack_waiting` sets `acknowledgedAt` for studio rows still null. |
+| **Badges** | Waiting = green; Delivery/Pickup = small color-coded fulfill badges (not plain text next to status). |

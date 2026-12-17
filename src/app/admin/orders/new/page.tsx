@@ -13,7 +13,13 @@ export default async function AdminNewOrderPage({
   const staff = await requireStaff({ minRole: "florist" });
   const { locale, t } = await getAdminT();
   const raw = await searchParams;
-  const error = raw.error === "1";
+  const errorRaw = Array.isArray(raw.error) ? raw.error[0] : raw.error;
+  const error =
+    errorRaw === "1" ||
+    errorRaw === "payment_required" ||
+    errorRaw === "deposit_required"
+      ? errorRaw
+      : undefined;
   const denied = raw.denied === "city";
 
   const branches = await prisma.branch.findMany({

@@ -26,6 +26,31 @@ export function canStartMaking(paymentStatus: string) {
   );
 }
 
+/**
+ * Manual studio create must record a commercial commitment:
+ * - deposit with amount > 0, or
+ * - paid in full, or
+ * - COD / trusted deferred (friend, family, pay on pickup/delivery).
+ * Plain "unpaid" is not allowed — that is only for web awaiting bank confirmation.
+ */
+export function validateStudioCreatePayment(input: {
+  paymentStatus: string;
+  depositAmount: number;
+  deliveryTotal: number;
+}): { ok: true } | { ok: false; reason: "payment_required" | "deposit_required" } {
+  const status = input.paymentStatus;
+  if (status === "paid" || status === "cod") return { ok: true };
+  if (status === "deposit") {
+    const deposit = Math.max(0, Math.round(input.depositAmount || 0));
+    if (deposit <= 0) return { ok: false, reason: "deposit_required" };
+    if (deposit > Math.max(0, input.deliveryTotal)) {
+      return { ok: false, reason: "deposit_required" };
+    }
+    return { ok: true };
+  }
+  return { ok: false, reason: "payment_required" };
+}
+
 export function remainAmount(input: {
   deliveryTotal: number;
   paymentStatus: string;

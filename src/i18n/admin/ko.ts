@@ -551,7 +551,7 @@ export const ko = {
     filterAll: "전체",
     acceptNew: "수락",
     awaitingPaymentHint:
-      "결제 확인 대기 중 — Accept 단계 없음. 결제 확인 후 자동으로 Waiting으로 이동합니다.",
+      "웹 주문 결제 확인 대기. 확인되면 자동으로 Waiting으로 이동합니다.",
     remainCollect: "미수금",
     paidShort: "결제됨",
     statusNew: "신규",
@@ -720,7 +720,8 @@ export const ko = {
   },
   studio: {
     title: "새 주문",
-    intro: "전화 / 방문 주문을 만듭니다. 제작 전에 결제를 표시하세요.",
+    intro:
+      "전화 / 방문 주문을 만듭니다. 보증금, 전액 결제 또는 신뢰 COD를 기록하면 Waiting으로 바로 갑니다.",
     new: "새 주문",
     list: "주문",
     filterApply: "필터",
@@ -751,11 +752,19 @@ export const ko = {
     card: "카드 메시지",
     notes: "내부 메모",
     payment: "결제",
+    paymentCommitmentHint:
+      "수동 주문은 보증금, 전액 결제, 또는 신뢰 COD(친구/가족 — 수령 시 결제)가 필요합니다. 단순 결제 대기는 웹 전용입니다.",
     unpaid: "결제 대기",
     deposit: "보증금 수령",
     paid: "전액 결제",
     cod: "배송 / 픽업 시 결제",
+    codTrusted: "신뢰 / 나중에 결제 (COD)",
+    codTrustedHint:
+      "친구·가족·확실한 손님용 — 픽업 또는 수령 시 결제, 보증금 불필요.",
     depositAmount: "보증금 금액 (VND)",
+    errPaymentRequired:
+      "보증금, 전액 결제, 또는 신뢰 COD를 선택하세요 — 결제 대기는 웹 전용입니다.",
+    errDepositRequired: "0보다 큰 보증금 금액을 입력하세요.",
     lines: "항목",
     linesHint: "꽃다발, 초콜릿, 테디… +로 각각 추가",
     item: "항목",

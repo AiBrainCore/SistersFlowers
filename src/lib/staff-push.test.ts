@@ -155,3 +155,52 @@ describe("studio payment resolve", () => {
     assert.equal(r.remain, 0);
   });
 });
+
+describe("studio create payment commitment", () => {
+  it("allows deposit with amount, paid, and trusted COD", async () => {
+    const { validateStudioCreatePayment } = await import("./studio-orders");
+    assert.equal(
+      validateStudioCreatePayment({
+        paymentStatus: "deposit",
+        depositAmount: 300_000,
+        deliveryTotal: 1_600_000,
+      }).ok,
+      true,
+    );
+    assert.equal(
+      validateStudioCreatePayment({
+        paymentStatus: "paid",
+        depositAmount: 0,
+        deliveryTotal: 1_600_000,
+      }).ok,
+      true,
+    );
+    assert.equal(
+      validateStudioCreatePayment({
+        paymentStatus: "cod",
+        depositAmount: 0,
+        deliveryTotal: 1_600_000,
+      }).ok,
+      true,
+    );
+  });
+
+  it("rejects unpaid and empty deposit", async () => {
+    const { validateStudioCreatePayment } = await import("./studio-orders");
+    const unpaid = validateStudioCreatePayment({
+      paymentStatus: "unpaid",
+      depositAmount: 0,
+      deliveryTotal: 1_600_000,
+    });
+    assert.equal(unpaid.ok, false);
+    if (!unpaid.ok) assert.equal(unpaid.reason, "payment_required");
+
+    const emptyDeposit = validateStudioCreatePayment({
+      paymentStatus: "deposit",
+      depositAmount: 0,
+      deliveryTotal: 1_600_000,
+    });
+    assert.equal(emptyDeposit.ok, false);
+    if (!emptyDeposit.ok) assert.equal(emptyDeposit.reason, "deposit_required");
+  });
+});

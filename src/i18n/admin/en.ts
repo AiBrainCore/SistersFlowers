@@ -576,7 +576,7 @@ export const en = {
     filterAll: "All",
     acceptNew: "Accept",
     awaitingPaymentHint:
-      "Waiting for verified payment — no Accept step. Confirmed payment moves this order to Waiting automatically.",
+      "Web order awaiting verified payment. Confirmed payment moves it to Waiting automatically.",
     remainCollect: "Remain",
     paidShort: "Paid",
     statusNew: "New",
@@ -759,7 +759,7 @@ export const en = {
   studio: {
     title: "New order",
     intro:
-      "Create a phone / walk-in order. Mark payment before making starts.",
+      "Create a phone / walk-in order. Record deposit, full payment, or trusted COD — then it goes straight to Waiting.",
     new: "New order",
     list: "Orders",
     filterApply: "Filter",
@@ -790,11 +790,19 @@ export const en = {
     card: "Card message",
     notes: "Internal notes",
     payment: "Payment",
+    paymentCommitmentHint:
+      "Manual orders need a commitment: deposit amount, paid in full, or trusted COD (friend/family — pay on pickup or delivery). Plain unpaid is only for web checkout.",
     unpaid: "Awaiting payment",
     deposit: "Deposit received",
     paid: "Paid in full",
     cod: "Pay on delivery / pickup",
+    codTrusted: "Trusted / pay later (COD)",
+    codTrustedHint:
+      "Use for friends, family, or guaranteed guests who pay when they pick up or receive the bouquet — no deposit required.",
     depositAmount: "Deposit amount (VND)",
+    errPaymentRequired:
+      "Choose deposit, paid in full, or trusted COD — unpaid is for web orders only.",
+    errDepositRequired: "Enter a deposit amount greater than 0.",
     lines: "Items",
     linesHint: "Bouquet, chocolate, teddy… add each with +",
     item: "Item",
