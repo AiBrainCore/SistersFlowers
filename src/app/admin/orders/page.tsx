@@ -7,6 +7,7 @@ import { OrderBoardProgress } from "@/components/admin/order-board-progress";
 import { OrderCancelButton } from "@/components/admin/order-cancel-button";
 import { OrderCardStatus } from "@/components/admin/order-card-status";
 import { OrderDayNav } from "@/components/admin/order-day-nav";
+import { OrderProductionAlertsPanel } from "@/components/admin/order-production-alerts-panel";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
@@ -19,6 +20,7 @@ import {
   orderBoardStage,
   type BoardStage,
 } from "@/lib/order-board";
+import { listProductionAlerts } from "@/lib/order-production-alerts";
 import {
   ordersCalendarDayWhere,
   type OrdersCalendarMode,
@@ -130,6 +132,7 @@ export default async function AdminOrdersPage({
     countReady,
     countDone,
     countCancelled,
+    productionAlerts,
   ] = await Promise.all([
     prisma.order.findMany({
       where: listWhere,
@@ -183,6 +186,10 @@ export default async function AdminOrdersPage({
     prisma.order.count({
       where: { AND: [chipWhere, boardStageWhere("cancelled")] },
     }),
+    listProductionAlerts({
+      limit: 20,
+      cityScope: staff.cityScope,
+    }),
   ]);
 
   const counts = {
@@ -193,6 +200,9 @@ export default async function AdminOrdersPage({
     done: countDone,
     cancelled: countCancelled,
   };
+  const alertByOrderId = new Map(
+    productionAlerts.map((a) => [a.orderId, a.severity]),
+  );
 
   function listHref(opts: {
     city?: CityFilter;
@@ -266,6 +276,28 @@ export default async function AdminOrdersPage({
         {err === "checklist" ? (
           <p className="admin-banner-err">{t.orders.checklistRequired}</p>
         ) : null}
+
+        <OrderProductionAlertsPanel
+          alerts={productionAlerts}
+          locale={locale}
+          canOps={canOps}
+          labels={{
+            title: t.orders.alertsTitle,
+            enableSound: t.orders.alertsEnableSound,
+            soundOn: t.orders.alertsSoundOn,
+            muteSound: t.orders.alertsMuteSound,
+            mutedUntil: t.orders.alertsMutedUntil,
+            openOrder: t.orders.alertsOpenOrder,
+            startMaking: t.orders.alertsStartMaking,
+            markReady: t.orders.alertsMarkReady,
+            mute30: t.orders.alertsMute30,
+            reminder: t.orders.alertReminder,
+            urgent: t.orders.alertUrgent,
+            critical: t.orders.alertCritical,
+            empty: t.orders.alertsEmptyMuted,
+            soundHint: t.orders.alertsSoundHint,
+          }}
+        />
 
         <div className="admin-orders-toolbar-compact">
           <Link
@@ -461,10 +493,13 @@ export default async function AdminOrdersPage({
                 ? order.status
                 : statusOptions[0]?.value || order.status;
 
+              const alertSev = alertByOrderId.get(order.id);
               return (
                 <article
                   key={order.id}
-                  className={`admin-card admin-order-card stage-${stage}`}
+                  className={`admin-card admin-order-card stage-${stage}${
+                    alertSev ? ` alert-${alertSev}` : ""
+                  }`}
                 >
                   <div className="admin-order-card-top">
                     <div className="admin-order-when">

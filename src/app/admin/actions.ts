@@ -64,9 +64,10 @@ async function requireAdmin(minRole: StaffRole = "florist") {
   return requireStaff({ minRole });
 }
 
+/** Actor label for statusHistory — name only (no staff cuid in ops UI). */
 function staffActor(staff: { id: string; name?: string | null; email?: string | null }) {
-  const who = staff.name || staff.email || staff.id;
-  return `staff:${staff.id}:${who}`;
+  const who = staff.name || staff.email || "staff";
+  return `staff:${who}`;
 }
 
 export async function loginAction(formData: FormData) {
@@ -1303,15 +1304,6 @@ export async function markStudioPaymentAction(formData: FormData) {
             : "Marked paid by admin",
       },
     }),
-    prisma.orderStatusHistory.create({
-      data: {
-        orderId: id,
-        fromStatus: order.status,
-        toStatus: order.status,
-        note: `payment:${paymentStatus}:received=${resolved.thisPayment}:remain=${resolved.remain}`,
-        actor: staffActor(staff),
-      },
-    }),
   ]);
 
   await writeStaffAudit({
@@ -1325,6 +1317,13 @@ export async function markStudioPaymentAction(formData: FormData) {
       depositAmount,
       received: resolved.thisPayment,
       remain: resolved.remain,
+      changes: [
+        {
+          field: "payment",
+          from: String(order.paymentStatus),
+          to: `${paymentStatus} (+${resolved.thisPayment}, remain ${resolved.remain})`,
+        },
+      ],
     },
   });
 
@@ -1742,6 +1741,91 @@ export async function updateOrderDetailsAction(formData: FormData) {
   }
 
   const deliveryTotal = subtotal + deliveryFee;
+  const nextDeposit =
+    paymentStatus === "deposit" ? depositAmount : 0;
+  const nextAddress =
+    fulfillment === "pickup"
+      ? address || "Pickup at studio"
+      : address;
+
+  const { diffOrderFields, summarizeFieldChanges, ORDER_EDIT_TRACKED_FIELDS } =
+    await import("@/lib/order-activity");
+
+  const before: Record<string, unknown> = {
+    customerName: order.customerName,
+    phone: order.phone,
+    email: order.email,
+    address: order.address,
+    zone: order.zone,
+    deliveryDate: order.deliveryDate,
+    deliveryTime: order.deliveryTime,
+    productionDate: order.productionDate,
+    fulfillment: order.fulfillment,
+    recipientName: order.recipientName,
+    recipientPhone: order.recipientPhone,
+    notes: order.notes,
+    cardMessage: order.cardMessage,
+    hotelName: order.hotelName,
+    roomNumber: order.roomNumber,
+    anonymousSender: order.anonymousSender,
+    paymentStatus: order.paymentStatus,
+    depositAmount: order.depositAmount,
+    deliveryFee: order.deliveryFee ?? 0,
+    subtotal: order.subtotal,
+    deliveryTotal: order.deliveryTotal,
+  };
+  const after: Record<string, unknown> = {
+    customerName,
+    phone: phone || "—",
+    email,
+    address: nextAddress,
+    zone,
+    deliveryDate,
+    deliveryTime,
+    productionDate,
+    fulfillment,
+    recipientName,
+    recipientPhone,
+    notes,
+    cardMessage,
+    hotelName,
+    roomNumber,
+    anonymousSender,
+    paymentStatus,
+    depositAmount: nextDeposit,
+    deliveryFee,
+    subtotal,
+    deliveryTotal,
+  };
+
+  const itemChanged =
+    itemUpdates.length > 0 &&
+    itemUpdates.some((item) => {
+      const prev = order.items.find((row) => row.id === item.id);
+      if (!prev) return true;
+      return (
+        prev.name !== item.name ||
+        prev.qty !== item.qty ||
+        prev.price !== item.price
+      );
+    });
+
+  const changes = diffOrderFields(
+    before,
+    after,
+    [...ORDER_EDIT_TRACKED_FIELDS],
+  );
+  if (itemChanged) {
+    changes.push({
+      field: "items",
+      from: "previous",
+      to: "updated",
+    });
+  }
+
+  if (!changes.length) {
+    redirect(`/admin/orders/${id}?saved=1&noop=1`);
+  }
 
   await prisma.$transaction(async (tx) => {
     for (const item of itemUpdates) {
@@ -1756,10 +1840,7 @@ export async function updateOrderDetailsAction(formData: FormData) {
         customerName,
         phone: phone || "—",
         email,
-        address:
-          fulfillment === "pickup"
-            ? address || "Pickup at studio"
-            : address,
+        address: nextAddress,
         zone,
         deliveryDate,
         deliveryTime,
@@ -1773,38 +1854,25 @@ export async function updateOrderDetailsAction(formData: FormData) {
         roomNumber,
         anonymousSender,
         paymentStatus,
-        depositAmount: paymentStatus === "deposit" ? depositAmount : 0,
+        depositAmount: nextDeposit,
         deliveryFee,
         subtotal,
         deliveryTotal,
         version: { increment: 1 },
       },
     });
-    await tx.orderStatusHistory.create({
-      data: {
-        orderId: id,
-        fromStatus: order.status,
-        toStatus: order.status,
-        note: `details edited · payment:${paymentStatus}`,
-        actor: staffActor(staff),
-      },
-    });
   });
 
+  const changedSummary = summarizeFieldChanges(changes);
   await writeStaffAudit({
     staff,
     action: "order.update",
     entityType: "order",
     entityId: id,
-    summary: `Edited details ${order.saleCode || order.reference}`,
+    summary: `Edited ${changedSummary} · ${order.saleCode || order.reference}`,
     meta: {
-      customerName,
-      phone,
-      recipientName,
-      fulfillment,
+      changes,
       paymentStatus,
-      deliveryDate,
-      address,
     },
   });
 
