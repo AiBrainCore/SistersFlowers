@@ -313,6 +313,8 @@ model Order {
   address        String
   deliveryDate   String?
   deliveryTime   String?
+  /// Planned production / prep calendar day (Asia/Saigon YMD). May differ from deliveryDate for early-morning deliveries.
+  productionDate String?
   /// delivery | pickup
   fulfillment    String      @default("delivery")
   notes          String?
@@ -358,6 +360,8 @@ model Order {
   @@index([customerId])
   @@index([source, createdAt])
   @@index([branchId, deliveryDate])
+  @@index([productionDate])
+  @@index([branchId, productionDate])
 }
 
 /// Reference photos — preferably per order line item.

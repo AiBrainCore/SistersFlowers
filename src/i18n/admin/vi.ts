@@ -572,6 +572,8 @@ export const vi = {
     deliveryShort: "Giao hàng",
     filterAll: "Tất cả",
     acceptNew: "Nhận đơn",
+    awaitingPaymentHint:
+      "Đang chờ thanh toán xác nhận — không cần Accept. Khi thanh toán OK, đơn tự vào Waiting.",
     remainCollect: "Còn thu",
     paidShort: "Đã thu",
     statusNew: "Mới",
@@ -588,12 +590,19 @@ export const vi = {
     newStudio: "Đơn mới",
     newOrder: "Đơn mới",
     cityAll: "Tất cả thành phố",
+    calendarMode: "Chế độ lịch",
+    calendarWork: "Kế hoạch làm",
+    calendarDelivery: "Giao hàng",
     dayToday: "Hôm nay",
     dayTomorrow: "Ngày mai",
     dayNoDate: "Chưa có ngày",
     dayPrev: "Ngày trước",
     dayNext: "Ngày sau",
     dayPick: "Chọn ngày giao / nhận",
+    dayPickWork: "Chọn ngày sản xuất / chuẩn bị",
+    productionDate: "Ngày sản xuất / chuẩn bị",
+    productionDateHint:
+      "Giao sáng sớm thường cần làm ngày trước. Có thể chỉnh tay.",
     checklist: "Checklist chuẩn bị",
     checklistOverride: "Ghi chú override (có quyền)",
     checklistRequired:

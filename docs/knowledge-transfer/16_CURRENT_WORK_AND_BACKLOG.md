@@ -4,14 +4,17 @@ Checked 2026-12-12; B2B note updated 2026-12-16 (Asia/Saigon).
 
 ## Active development
 
-### B2B contacts + campaigns (local branch — awaiting Albert)
+### B2B contacts + campaigns
 
-- Branch: `cursor/b2b-contacts-1ff1` (**no push / PR / deploy** until Albert approves R2+)
-- V1+V2 implemented locally: contacts, CSV, templates, campaigns, Postgres queue, emergency stop, interests, analytics
-- Release readiness (R1): interval floor restored to 30s + injectable clock; full suite 225/225 on isolated local DB; SMTP still off; emergency stop ON
-- Docs: `docs/b2b.md`, `docs/b2b/B2B_V1_V2_ACCEPTANCE_REPORT.md`, `RELEASE_CHECKLIST.md`, `OPERATOR_GUIDE.md`, `TEST_RESULTS.md`
-- Next after approval: R2 GitHub PR → R3 prod deploy **without** real send → R4 mail/legal → R5 controlled mailbox → R6 commercial use
+- Merged #392; R3 on production with SMTP off / emergency stop ON
 - V3 CRM / quotes / 3D manufacturing: **deferred** until real B2B demand
+
+### Order workflow simplification (local branch — awaiting Albert)
+
+- Branch: `cursor/order-workflow-simplify-1ff1` (**no push / PR** until Albert OK)
+- Remove mandatory Accept; manual create + verified payment → Waiting; keep Making/Ready/Delivered/Cancel
+- `productionDate` + Work plan vs Deliveries calendar; Today/Tomorrow label fix
+- Report: `docs/orders/ORDER_WORKFLOW_SIMPLIFICATION_REPORT.md`
 
 No uncommitted application changes were present on the original audit branch start (2026-12-12). That audit added documentation only.
 

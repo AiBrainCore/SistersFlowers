@@ -60,6 +60,7 @@ export default async function AdminOrderEditPage({
           zone: order.zone,
           deliveryDate: order.deliveryDate,
           deliveryTime: order.deliveryTime,
+          productionDate: order.productionDate,
           fulfillment: order.fulfillment,
           recipientName: order.recipientName,
           recipientPhone: order.recipientPhone,

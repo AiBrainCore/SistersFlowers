@@ -12,6 +12,7 @@ import { commissionAmount } from "@/lib/addons";
 import { upsertBuyerCustomer } from "@/lib/customer-identity";
 import { getCurrentCustomer } from "@/lib/customer-session";
 import { makeVoucherCode, remitToPartner } from "@/lib/vouchers";
+import { suggestProductionDate } from "@/lib/order-production-plan";
 
 export type SubmitOrderResult =
   | {
@@ -301,6 +302,10 @@ export async function submitOrderAction(
           : payload.address.trim(),
       deliveryDate: payload.deliveryDate?.trim() || null,
       deliveryTime: payload.deliveryTime?.trim() || null,
+      productionDate: suggestProductionDate({
+        deliveryDate: payload.deliveryDate?.trim() || null,
+        deliveryTime: payload.deliveryTime?.trim() || null,
+      }),
       fulfillment,
       notes: payload.notes?.trim() || null,
       recipientName: payload.recipientName?.trim() || null,

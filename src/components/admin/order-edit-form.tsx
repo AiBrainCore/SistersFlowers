@@ -24,6 +24,7 @@ type EditOrder = {
   zone: string;
   deliveryDate: string | null;
   deliveryTime: string | null;
+  productionDate: string | null;
   fulfillment: string;
   recipientName: string | null;
   recipientPhone: string | null;
@@ -51,6 +52,9 @@ export function OrderEditForm({
 }) {
   const isPickup = order.fulfillment === "pickup";
   const [deliveryDate, setDeliveryDate] = useState(order.deliveryDate || "");
+  const [productionDate, setProductionDate] = useState(
+    order.productionDate || "",
+  );
 
   return (
     <form
@@ -162,6 +166,17 @@ export function OrderEditForm({
             />
           </label>
         </div>
+        <label className="admin-field">
+          <span>{t.orders.productionDate}</span>
+          <StudioDateField
+            value={productionDate}
+            onChange={setProductionDate}
+            name="productionDate"
+          />
+          <span style={{ fontSize: 12, opacity: 0.7 }}>
+            {t.orders.productionDateHint}
+          </span>
+        </label>
         <label className="admin-field">
           <span>{t.studio.address}</span>
           <input name="address" defaultValue={order.address || ""} />

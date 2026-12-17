@@ -36,6 +36,8 @@ export async function markIntentPaidAndAdvance(input: {
       where: { id: intent.orderId },
       data: {
         paymentStatus: "paid",
+        // Verified payment → board Waiting (no separate Accept step).
+        acknowledgedAt: intent.order.acknowledgedAt || now,
         ...(shouldAdvance ? { status: toFulfillment } : {}),
       },
     }),

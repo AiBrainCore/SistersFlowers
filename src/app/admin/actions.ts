@@ -786,6 +786,15 @@ export async function createStudioOrderAction(formData: FormData) {
   const address = String(formData.get("address") || "").trim();
   const deliveryDate = String(formData.get("deliveryDate") || "").trim();
   const deliveryTime = String(formData.get("deliveryTime") || "").trim();
+  const { suggestProductionDate } = await import(
+    "@/lib/order-production-plan"
+  );
+  const productionDate =
+    suggestProductionDate({
+      deliveryDate: deliveryDate || null,
+      deliveryTime: deliveryTime || null,
+      productionDate: String(formData.get("productionDate") || "").trim() || null,
+    }) || null;
   const cardMessage = String(formData.get("cardMessage") || "").trim();
   const notes = String(formData.get("notes") || "").trim();
   const emailRaw = String(formData.get("email") || "").trim().toLowerCase();
@@ -887,6 +896,7 @@ export async function createStudioOrderAction(formData: FormData) {
         address: orderAddress,
         deliveryDate: deliveryDate || null,
         deliveryTime: deliveryTime || null,
+        productionDate,
         fulfillment,
         notes: notes || null,
         recipientName: recipientName || null,
@@ -896,13 +906,15 @@ export async function createStudioOrderAction(formData: FormData) {
         deliveryTotal,
         paymentStatus,
         depositAmount: paymentStatus === "deposit" ? depositAmount : 0,
+        // Manual create = commercial commitment → board Waiting (no Accept step).
         status: "new",
+        acknowledgedAt: new Date(),
         createNonce: createNonce || undefined,
         statusHistory: {
           create: {
             fromStatus: null,
             toStatus: "new",
-            note: "Order created",
+            note: "Order created — waiting for production (auto)",
             actor: staffActor(staff),
           },
         },
@@ -1461,8 +1473,11 @@ export async function setStudioOrderStatusAction(formData: FormData) {
 }
 
 /**
- * Accept a New order → leaves New queue; first progress step becomes Waiting.
- * Sets acknowledgedAt without advancing production status.
+ * @deprecated Accept step removed from the business workflow (2026-12).
+ * Kept as a safe reconciler for legacy unacked committed orders only:
+ * studio source, or payment already deposit/paid/cod.
+ * Unpaid online orders stay New until payment is verified.
+ * UI no longer exposes an Accept button.
  */
 export async function acceptOrderAction(formData: FormData) {
   const staff = await requireAdmin("florist");
@@ -1481,7 +1496,11 @@ export async function acceptOrderAction(formData: FormData) {
     redirect("/admin/orders");
   }
 
-  if (!order.acknowledgedAt) {
+  const committed =
+    order.source === "studio" ||
+    ["deposit", "paid", "cod"].includes(order.paymentStatus);
+
+  if (!order.acknowledgedAt && committed) {
     await prisma.$transaction([
       prisma.order.update({
         where: { id },
@@ -1492,7 +1511,7 @@ export async function acceptOrderAction(formData: FormData) {
           orderId: id,
           fromStatus: order.status,
           toStatus: order.status,
-          note: "Accepted — waiting / in queue",
+          note: "Reconciled to waiting (Accept UI removed)",
           actor: staffActor(staff),
         },
       }),
@@ -1502,7 +1521,7 @@ export async function acceptOrderAction(formData: FormData) {
       action: "order.accept",
       entityType: "order",
       entityId: id,
-      summary: `Accepted ${order.saleCode || order.reference} (New → Waiting)`,
+      summary: `Reconciled ${order.saleCode || order.reference} → Waiting (legacy)`,
       meta: { saleCode: order.saleCode, reference: order.reference },
     });
   }
@@ -1621,6 +1640,17 @@ export async function updateOrderDetailsAction(formData: FormData) {
   const zone = String(formData.get("zone") || "").trim() || order.zone;
   const deliveryDate = String(formData.get("deliveryDate") || "").trim() || null;
   const deliveryTime = String(formData.get("deliveryTime") || "").trim() || null;
+  const { suggestProductionDate } = await import(
+    "@/lib/order-production-plan"
+  );
+  const productionDate = suggestProductionDate({
+    deliveryDate,
+    deliveryTime,
+    productionDate:
+      String(formData.get("productionDate") || "").trim() ||
+      order.productionDate ||
+      null,
+  });
   const fulfillment =
     String(formData.get("fulfillment") || order.fulfillment) === "pickup"
       ? "pickup"
@@ -1722,6 +1752,7 @@ export async function updateOrderDetailsAction(formData: FormData) {
         zone,
         deliveryDate,
         deliveryTime,
+        productionDate,
         fulfillment,
         recipientName,
         recipientPhone,
