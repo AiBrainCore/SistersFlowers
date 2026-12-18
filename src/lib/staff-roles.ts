@@ -1,3 +1,5 @@
+import type { Prisma } from "@prisma/client";
+
 /** Hierarchical studio staff roles — higher includes lower. */
 export const STAFF_ROLES = ["viewer", "florist", "manager", "owner"] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
@@ -24,13 +26,13 @@ export function roleAtLeast(role: StaffRole, min: StaffRole): boolean {
 
 /**
  * Admin nav / route sections and the minimum role that may open them.
- * Owners see everything; florists work orders for their city.
+ * Florists work orders for their city; inquiries are manager+ (Da Lat policy).
  */
 export const STAFF_SECTION_MIN_ROLE: Record<string, StaffRole> = {
   dashboard: "viewer",
   orders: "viewer",
   customers: "florist",
-  inquiries: "florist",
+  inquiries: "manager",
   products: "manager",
   builder: "manager",
   cards: "manager",
@@ -87,15 +89,62 @@ export function canAccessPath(role: StaffRole, pathname: string): boolean {
   return canAccessSection(role, section);
 }
 
-/** Prisma `where` fragment so staff only see their city orders. */
-export function orderWhereForCityScope(cityScope: CityScope) {
+/** Financial KPI / charts / reports — manager+ only. */
+export function canSeeFinancialDashboard(role: StaffRole): boolean {
+  return roleAtLeast(role, "manager");
+}
+
+/**
+ * Canonical city for an order.
+ * Prefer assigned branch city; zone/pickup/studio only when branch is absent.
+ */
+export function orderCitySlug(order: {
+  zone?: string | null;
+  branch?: { city?: { slug: string } | null } | null;
+}): "danang" | "dalat" | null {
+  const branchCity = order.branch?.city?.slug;
+  if (branchCity === "danang" || branchCity === "dalat") return branchCity;
+  const zone = (order.zone || "").trim();
+  if (
+    zone === "danang" ||
+    zone === "pickup:danang" ||
+    zone === "studio:danang"
+  ) {
+    return "danang";
+  }
+  if (
+    zone === "dalat" ||
+    zone === "pickup:dalat" ||
+    zone === "studio:dalat"
+  ) {
+    return "dalat";
+  }
+  return null;
+}
+
+/**
+ * Prisma `where` so staff only see their city orders.
+ * Branch city wins when branch is set — avoids branch∪zone double-match.
+ */
+export function orderWhereForCityScope(
+  cityScope: CityScope,
+): Prisma.OrderWhereInput {
   if (cityScope === "both") return {};
   return {
     OR: [
       { branch: { is: { city: { slug: cityScope } } } },
-      { zone: cityScope },
-      { zone: `pickup:${cityScope}` },
-      { zone: `studio:${cityScope}` },
+      {
+        AND: [
+          { branchId: null },
+          {
+            OR: [
+              { zone: cityScope },
+              { zone: `pickup:${cityScope}` },
+              { zone: `studio:${cityScope}` },
+            ],
+          },
+        ],
+      },
     ],
   };
 }
@@ -109,22 +158,42 @@ export function orderMatchesCityScope(
   },
 ): boolean {
   if (cityScope === "both") return true;
-  const branchCity = order.branch?.city?.slug;
-  if (branchCity === cityScope) return true;
-  if (
-    order.zone === cityScope ||
-    order.zone === `pickup:${cityScope}` ||
-    order.zone === `studio:${cityScope}`
-  ) {
-    return true;
-  }
-  return false;
+  return orderCitySlug(order) === cityScope;
 }
 
+/**
+ * Inquiries for city-scoped staff: only that city.
+ * Unscoped legacy rows stay visible to `both` / owner path only (empty filter).
+ */
 export function inquiryWhereForCityScope(cityScope: CityScope) {
   if (cityScope === "both") return {};
-  // Unscoped legacy inquiries stay visible so nothing is “lost”; city-tagged ones filter.
+  return { citySlug: cityScope };
+}
+
+/**
+ * Customers tied to at least one order in the staff city scope.
+ * Network-wide customer browse remains owner/manager with `both`.
+ */
+export function customerWhereForCityScope(
+  cityScope: CityScope,
+): Prisma.CustomerWhereInput {
+  if (cityScope === "both") return {};
   return {
-    OR: [{ citySlug: cityScope }, { citySlug: null }, { citySlug: "" }],
+    orders: {
+      some: orderWhereForCityScope(cityScope),
+    },
   };
+}
+
+export async function customerMatchesCityScope(
+  cityScope: CityScope,
+  customerId: string,
+  countOrders: (where: Prisma.OrderWhereInput) => Promise<number>,
+): Promise<boolean> {
+  if (cityScope === "both") return true;
+  const n = await countOrders({
+    customerId,
+    ...orderWhereForCityScope(cityScope),
+  });
+  return n > 0;
 }

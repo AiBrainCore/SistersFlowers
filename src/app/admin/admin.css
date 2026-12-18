@@ -5165,3 +5165,55 @@
   box-shadow: inset 3px 0 0 #b02020;
   background: rgba(176, 32, 32, 0.03);
 }
+
+/* —— Florist work dashboard —— */
+.admin-dash-work-scope {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #5c574f;
+}
+
+.admin-dash-work-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.admin-dash-work-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.admin-dash-work-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.admin-dash-work-list li {
+  display: grid;
+  grid-template-columns: minmax(96px, 140px) auto minmax(72px, 120px) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(92, 87, 79, 0.1);
+}
+
+.admin-dash-hint {
+  margin: 0 0 8px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+@media (max-width: 720px) {
+  .admin-dash-work-list li {
+    grid-template-columns: 1fr 1fr;
+  }
+}

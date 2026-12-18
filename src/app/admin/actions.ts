@@ -10,6 +10,7 @@ import {
 } from "@/lib/admin-auth";
 import {
   orderMatchesCityScope,
+  orderWhereForCityScope,
   type StaffRole,
 } from "@/lib/staff-roles";
 import { writeStaffAudit } from "@/lib/staff-audit";
@@ -481,10 +482,21 @@ export async function deleteProductAction(formData: FormData) {
 }
 
 export async function deleteCustomerAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   const q = String(formData.get("returnQ") || "").trim();
   if (id) {
+    if (staff.cityScope !== "both") {
+      const inScope = await prisma.order.count({
+        where: {
+          customerId: id,
+          ...orderWhereForCityScope(staff.cityScope),
+        },
+      });
+      if (!inScope) {
+        redirect("/admin/customers?denied=city");
+      }
+    }
     // Orders keep history: customerId becomes null (onDelete: SetNull).
     await prisma.customer.delete({ where: { id } });
   }

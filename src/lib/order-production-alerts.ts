@@ -11,6 +11,7 @@ import {
   suggestProductionDate,
 } from "@/lib/order-production-plan";
 import { addDaysYmd, parseYmd, startOfDaySaigon, ymdInSaigon } from "@/lib/saigon-date";
+import { orderWhereForCityScope } from "@/lib/staff-roles";
 
 export type AlertSeverity = "reminder" | "urgent" | "critical";
 
@@ -370,24 +371,25 @@ export async function listProductionAlerts(input?: {
   const tomorrow = addDaysYmd(today, 1);
   const yesterday = addDaysYmd(today, -1);
 
-  const cityFilter =
-    input?.cityScope && input.cityScope !== "both"
-      ? { branch: { city: { slug: input.cityScope } } }
-      : {};
+  const cityWhere = orderWhereForCityScope(input?.cityScope ?? "both");
 
   const orders = await prisma.order.findMany({
     where: {
-      ...cityFilter,
-      status: {
-        notIn: ["cancelled", "exception", "delivered", "completed"],
-      },
-      OR: [
-        { productionDate: { in: [yesterday, today, tomorrow] } },
-        { deliveryDate: { in: [today, tomorrow] } },
+      AND: [
+        cityWhere,
         {
-          AND: [
-            { productionDate: null },
+          status: {
+            notIn: ["cancelled", "exception", "delivered", "completed"],
+          },
+          OR: [
+            { productionDate: { in: [yesterday, today, tomorrow] } },
             { deliveryDate: { in: [today, tomorrow] } },
+            {
+              AND: [
+                { productionDate: null },
+                { deliveryDate: { in: [today, tomorrow] } },
+              ],
+            },
           ],
         },
       ],

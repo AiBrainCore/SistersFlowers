@@ -2,8 +2,10 @@ import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { AdminShell } from "@/app/admin/_shell";
 import { deleteCustomerAction } from "@/app/admin/actions";
+import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
+import { customerWhereForCityScope } from "@/lib/staff-roles";
 import { supabaseConfigured } from "@/lib/supabase/env";
 
 function fold(value: string) {
@@ -35,7 +37,8 @@ export default async function AdminCustomersPage({
     deleted?: string;
   }>;
 }) {
-  const [{ locale, t }, sp] = await Promise.all([
+  const [staff, { locale, t }, sp] = await Promise.all([
+    requireStaff({ minRole: "florist" }),
     getAdminT(),
     searchParams || Promise.resolve({}),
   ]);
@@ -66,6 +69,8 @@ export default async function AdminCustomersPage({
         }
       : null;
 
+  const cityWhere = customerWhereForCityScope(staff.cityScope);
+
   const searchWhere: Prisma.CustomerWhereInput | null = q
     ? {
         OR: [
@@ -78,8 +83,9 @@ export default async function AdminCustomersPage({
       }
     : null;
 
-  const listParts = [notStaff, searchWhere].filter(
-    (part): part is Prisma.CustomerWhereInput => Boolean(part),
+  const listParts = [notStaff, cityWhere, searchWhere].filter(
+    (part): part is Prisma.CustomerWhereInput =>
+      Boolean(part) && Object.keys(part as object).length > 0,
   );
   const listWhere: Prisma.CustomerWhereInput =
     listParts.length === 0
@@ -88,7 +94,16 @@ export default async function AdminCustomersPage({
         ? listParts[0]
         : { AND: listParts };
 
-  const baseWhere: Prisma.CustomerWhereInput = notStaff || {};
+  const baseParts = [notStaff, cityWhere].filter(
+    (part): part is Prisma.CustomerWhereInput =>
+      Boolean(part) && Object.keys(part as object).length > 0,
+  );
+  const baseWhere: Prisma.CustomerWhereInput =
+    baseParts.length === 0
+      ? {}
+      : baseParts.length === 1
+        ? baseParts[0]
+        : { AND: baseParts };
 
   const [filtered, countAll] = await Promise.all([
     prisma.customer.findMany({

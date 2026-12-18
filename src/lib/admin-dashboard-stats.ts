@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import {
+  orderCitySlug,
   orderWhereForCityScope,
   type CityScope,
 } from "@/lib/staff-roles";
@@ -23,7 +24,12 @@ export type DashboardStats = {
   from: Date;
   to: Date;
   orderCount: number;
+  /** Sum of non-cancelled order.deliveryTotal (order value, not cash collected). */
   revenue: number;
+  /** Sum of OrderPayment.amount for orders in range (authoritative collected). */
+  paymentsReceived: number;
+  /** Max(0, order value − payments received) across non-cancelled orders. */
+  outstanding: number;
   itemQty: number;
   avgTicket: number;
   cancelledCount: number;
@@ -198,6 +204,7 @@ export async function loadDashboardStats(input: {
         createdAt: true,
         zone: true,
         branch: { select: { city: { select: { slug: true } } } },
+        payments: { select: { amount: true } },
       },
       orderBy: { createdAt: "asc" },
       take: 5000,
@@ -229,6 +236,8 @@ export async function loadDashboardStats(input: {
 
   let orderCount = 0;
   let revenue = 0;
+  let paymentsReceived = 0;
+  let outstanding = 0;
   let cancelledCount = 0;
   let danangCount = 0;
   let dalatCount = 0;
@@ -240,6 +249,9 @@ export async function loadDashboardStats(input: {
     }
     orderCount += 1;
     revenue += order.deliveryTotal;
+    const paid = order.payments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    paymentsReceived += paid;
+    outstanding += Math.max(0, order.deliveryTotal - paid);
     const citySlug = orderCitySlug(order);
     if (citySlug === "dalat") dalatCount += 1;
     else if (citySlug === "danang") danangCount += 1;
@@ -269,6 +281,8 @@ export async function loadDashboardStats(input: {
     to: input.to,
     orderCount,
     revenue,
+    paymentsReceived,
+    outstanding,
     itemQty,
     avgTicket: orderCount ? Math.round(revenue / orderCount) : 0,
     cancelledCount,
@@ -278,25 +292,3 @@ export async function loadDashboardStats(input: {
   };
 }
 
-function orderCitySlug(order: {
-  zone: string;
-  branch?: { city?: { slug: string } | null } | null;
-}): "danang" | "dalat" | null {
-  const branchCity = order.branch?.city?.slug;
-  if (branchCity === "danang" || branchCity === "dalat") return branchCity;
-  if (
-    order.zone === "danang" ||
-    order.zone === "pickup:danang" ||
-    order.zone === "studio:danang"
-  ) {
-    return "danang";
-  }
-  if (
-    order.zone === "dalat" ||
-    order.zone === "pickup:dalat" ||
-    order.zone === "studio:dalat"
-  ) {
-    return "dalat";
-  }
-  return null;
-}
