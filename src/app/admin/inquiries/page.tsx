@@ -6,7 +6,7 @@ import { getAdminT } from "@/lib/admin-locale";
 import { inquiryWhereForCityScope } from "@/lib/staff-roles";
 
 export default async function AdminInquiriesPage() {
-  const staff = await requireStaff({ minRole: "florist" });
+  const staff = await requireStaff({ minRole: "manager" });
   const { locale, t } = await getAdminT();
   const inquiries = await prisma.inquiry.findMany({
     where: inquiryWhereForCityScope(staff.cityScope),

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdminShell } from "@/app/admin/_shell";
 import { DashboardCharts } from "@/components/admin/dashboard-charts";
+import { OrderProductionAlertsPanel } from "@/components/admin/order-production-alerts-panel";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
 import {
@@ -11,10 +12,14 @@ import {
   type DashRange,
 } from "@/lib/admin-dashboard-stats";
 import { getAdminT } from "@/lib/admin-locale";
+import { loadFloristWorkDashboard } from "@/lib/florist-work-dashboard";
 import { listOpsAlerts } from "@/lib/payments/alerts";
 import {
-  inquiryWhereForCityScope,
+  canAccessSection,
+  canSeeFinancialDashboard,
+  customerWhereForCityScope,
   orderWhereForCityScope,
+  roleAtLeast,
 } from "@/lib/staff-roles";
 import { prisma } from "@/lib/db";
 
@@ -49,19 +54,161 @@ export default async function AdminDashboardPage({
   const staff = await requireStaff({ minRole: "viewer" });
   const q = await searchParams;
   const { locale, t } = await getAdminT();
+  const showFinance = canSeeFinancialDashboard(staff.role);
+  const canOps = roleAtLeast(staff.role, "florist");
 
   const city = resolveDashCity(q.city, staff.cityScope);
+  const cityLabel =
+    staff.cityScope === "dalat"
+      ? t.nav.cityDaLat
+      : staff.cityScope === "danang"
+        ? t.nav.cityDaNang
+        : city === "dalat"
+          ? t.nav.cityDaLat
+          : city === "danang"
+            ? t.nav.cityDaNang
+            : t.dashboard.cityAll;
+
+  // —— Florist / viewer: operational work board only (no financial queries) ——
+  if (!showFinance) {
+    const { stats, productionAlerts, opsAlerts } =
+      await loadFloristWorkDashboard({
+        cityScope: staff.cityScope,
+        role: staff.role,
+        cityLabel,
+      });
+
+    return (
+      <AdminShell title={t.dashboard.workTitle} section="dashboard">
+        {q.denied ? (
+          <p className="admin-banner-err">{t.staff.denied}</p>
+        ) : null}
+
+        <p className="admin-dash-work-scope">
+          {stats.cityLabel} · {t.dashboard.workTitle}
+        </p>
+
+        <div className="admin-dash-grid admin-dash-kpis">
+          <div className="admin-card admin-dash-tile">
+            <p className="admin-dash-label">{t.orders.statusWaiting}</p>
+            <p className="admin-dash-value">{stats.counts.waiting}</p>
+          </div>
+          <div className="admin-card admin-dash-tile">
+            <p className="admin-dash-label">{t.orders.statusMaking}</p>
+            <p className="admin-dash-value">{stats.counts.making}</p>
+          </div>
+          <div className="admin-card admin-dash-tile">
+            <p className="admin-dash-label">{t.orders.statusReady}</p>
+            <p className="admin-dash-value">{stats.counts.ready}</p>
+          </div>
+          <div className="admin-card admin-dash-tile">
+            <p className="admin-dash-label">{t.dashboard.deliveredToday}</p>
+            <p className="admin-dash-value">{stats.counts.doneToday}</p>
+          </div>
+          <div className="admin-card admin-dash-tile">
+            <p className="admin-dash-label">{t.dashboard.urgentOrders}</p>
+            <p className="admin-dash-value">{stats.counts.urgent}</p>
+          </div>
+          <div className="admin-card admin-dash-tile">
+            <p className="admin-dash-label">{t.dashboard.earlyTomorrow}</p>
+            <p className="admin-dash-value">{stats.earlyTomorrow}</p>
+          </div>
+        </div>
+
+        <OrderProductionAlertsPanel
+          alerts={productionAlerts}
+          locale={locale}
+          canOps={canOps}
+          labels={{
+            title: t.orders.alertsTitle,
+            enableSound: t.orders.alertsEnableSound,
+            soundOn: t.orders.alertsSoundOn,
+            muteSound: t.orders.alertsMuteSound,
+            mutedUntil: t.orders.alertsMutedUntil,
+            openOrder: t.orders.alertsOpenOrder,
+            startMaking: t.orders.alertsStartMaking,
+            markReady: t.orders.alertsMarkReady,
+            mute30: t.orders.alertsMute30,
+            reminder: t.orders.alertReminder,
+            urgent: t.orders.alertUrgent,
+            critical: t.orders.alertCritical,
+            empty: t.orders.alertsEmptyMuted,
+            soundHint: t.orders.alertsSoundHint,
+          }}
+        />
+
+        {opsAlerts.length > 0 ? (
+          <div className="admin-card admin-dash-alerts">
+            <h2>{t.orders.alerts}</h2>
+            <ul>
+              {opsAlerts.map((a) => (
+                <li key={a.id}>
+                  <strong
+                    style={{
+                      color: a.severity === "high" ? "#c24712" : undefined,
+                    }}
+                  >
+                    {locale === "vi" ? a.messageVi : a.messageEn}
+                  </strong>{" "}
+                  {a.orderId ? (
+                    <Link href={`/admin/orders/${a.orderId}`}>{a.reference}</Link>
+                  ) : (
+                    <span>{a.reference}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        <div className="admin-card">
+          <div className="admin-dash-work-head">
+            <h2>{t.dashboard.todayWorkPlan}</h2>
+            <Link href="/admin/orders" className="admin-btn secondary admin-btn-sm">
+              {t.orders.title}
+            </Link>
+          </div>
+          {stats.workOrders.length === 0 ? (
+            <p style={{ margin: 0, opacity: 0.7 }}>{t.dashboard.noWorkOrders}</p>
+          ) : (
+            <ul className="admin-dash-work-list">
+              {stats.workOrders.map((o) => (
+                <li key={o.id}>
+                  <Link href={`/admin/orders/${o.id}`} prefetch={false}>
+                    <strong>{o.code}</strong>
+                  </Link>
+                  <span className={`admin-order-badge stage-${o.stage}`}>
+                    {o.stage}
+                  </span>
+                  <span>
+                    {o.deliveryTime || "—"}
+                    {o.deliveryDate ? ` · ${o.deliveryDate}` : ""}
+                  </span>
+                  <span>{o.itemSummary}</span>
+                  <span>{o.customerName}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </AdminShell>
+    );
+  }
+
+  // —— Manager / owner: financial + operational dashboard ——
   const resolved = resolveDashRange({
     range: q.range,
     from: q.from,
     to: q.to,
   });
 
-  const inquiryWhere = inquiryWhereForCityScope(staff.cityScope);
   const cityWhere =
     city === "all"
       ? orderWhereForCityScope(staff.cityScope)
       : orderWhereForCityScope(city);
+  const customerWhere = customerWhereForCityScope(
+    city === "all" ? staff.cityScope : city,
+  );
 
   const [
     stats,
@@ -82,14 +229,35 @@ export default async function AdminDashboardPage({
       toYmd: resolved.toYmd,
       locale,
     }),
-    prisma.product.count(),
+    canAccessSection(staff.role, "products")
+      ? prisma.product.count()
+      : Promise.resolve(0),
     prisma.order.count({ where: cityWhere }),
-    prisma.customer.count(),
-    prisma.inquiry.count({ where: inquiryWhere }),
-    prisma.orderItem.count({
-      where: { voucherCode: { not: null }, voucherStatus: "issued" },
+    prisma.customer.count({ where: customerWhere }),
+    canAccessSection(staff.role, "inquiries")
+      ? prisma.inquiry.count({
+          where:
+            city === "all"
+              ? staff.cityScope === "both"
+                ? {}
+                : { citySlug: staff.cityScope }
+              : { citySlug: city },
+        })
+      : Promise.resolve(0),
+    canAccessSection(staff.role, "vouchers")
+      ? prisma.orderItem.count({
+          where: {
+            voucherCode: { not: null },
+            voucherStatus: "issued",
+            order: cityWhere,
+          },
+        })
+      : Promise.resolve(0),
+    listOpsAlerts({
+      limit: 12,
+      cityScope: staff.cityScope === "both" && city !== "all" ? city : staff.cityScope,
+      role: staff.role,
     }),
-    listOpsAlerts(12),
   ]);
 
   const canSwitchCity = staff.cityScope === "both";
@@ -197,9 +365,21 @@ export default async function AdminDashboardPage({
 
       <div className="admin-dash-grid admin-dash-kpis">
         <div className="admin-card admin-dash-tile">
-          <p className="admin-dash-label">{t.dashboard.revenue}</p>
+          <p className="admin-dash-label">{t.dashboard.orderValue}</p>
           <p className="admin-dash-value admin-dash-value-sm">
             {formatVnd(stats.revenue, locale)}
+          </p>
+        </div>
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{t.dashboard.paymentsReceived}</p>
+          <p className="admin-dash-value admin-dash-value-sm">
+            {formatVnd(stats.paymentsReceived, locale)}
+          </p>
+        </div>
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{t.dashboard.outstanding}</p>
+          <p className="admin-dash-value admin-dash-value-sm">
+            {formatVnd(stats.outstanding, locale)}
           </p>
         </div>
         <div className="admin-card admin-dash-tile">
@@ -229,7 +409,7 @@ export default async function AdminDashboardPage({
         }))}
         showCityMix={canSwitchCity && city === "all"}
         labels={{
-          revenue: t.dashboard.chartRevenue,
+          revenue: t.dashboard.chartOrderValue,
           orders: t.dashboard.chartOrders,
           cityMix: t.dashboard.chartCity,
           danang: t.nav.cityDaNang,
@@ -260,13 +440,19 @@ export default async function AdminDashboardPage({
       ) : null}
 
       <div className="admin-dash-grid">
-        <div className="admin-card admin-dash-tile">
-          <p className="admin-dash-label">{t.dashboard.products}</p>
-          <p className="admin-dash-value">{products}</p>
-          <Link href="/admin/products" className="admin-btn secondary admin-btn-sm">
-            {t.common.manage}
-          </Link>
-        </div>
+        {canAccessSection(staff.role, "products") ? (
+          <div className="admin-card admin-dash-tile">
+            <p className="admin-dash-label">{t.dashboard.products}</p>
+            <p className="admin-dash-value">{products}</p>
+            <p className="admin-dash-hint">{t.dashboard.productsSharedHint}</p>
+            <Link
+              href="/admin/products"
+              className="admin-btn secondary admin-btn-sm"
+            >
+              {t.common.manage}
+            </Link>
+          </div>
+        ) : null}
         <div className="admin-card admin-dash-tile">
           <p className="admin-dash-label">{t.dashboard.orders}</p>
           <p className="admin-dash-value">{ordersTotal}</p>
@@ -277,31 +463,49 @@ export default async function AdminDashboardPage({
         <div className="admin-card admin-dash-tile">
           <p className="admin-dash-label">{t.dashboard.customers}</p>
           <p className="admin-dash-value">{customers}</p>
-          <Link href="/admin/customers" className="admin-btn secondary admin-btn-sm">
+          <Link
+            href="/admin/customers"
+            className="admin-btn secondary admin-btn-sm"
+          >
             {t.common.manage}
           </Link>
         </div>
-        <div className="admin-card admin-dash-tile">
-          <p className="admin-dash-label">{t.dashboard.openVouchers}</p>
-          <p className="admin-dash-value">{vouchersOpen}</p>
-          <Link href="/admin/vouchers" className="admin-btn secondary admin-btn-sm">
-            {t.nav.vouchers}
-          </Link>
-        </div>
-        <div className="admin-card admin-dash-tile">
-          <p className="admin-dash-label">{t.dashboard.inquiries}</p>
-          <p className="admin-dash-value">{inquiries}</p>
-          <Link href="/admin/inquiries" className="admin-btn secondary admin-btn-sm">
-            {t.common.view}
-          </Link>
-        </div>
-        <div className="admin-card admin-dash-tile">
-          <p className="admin-dash-label">{t.orders.reports}</p>
-          <p className="admin-dash-value admin-dash-value-sm">CSV</p>
-          <Link href="/admin/reports" className="admin-btn secondary admin-btn-sm">
-            {t.common.view}
-          </Link>
-        </div>
+        {canAccessSection(staff.role, "vouchers") ? (
+          <div className="admin-card admin-dash-tile">
+            <p className="admin-dash-label">{t.dashboard.openVouchers}</p>
+            <p className="admin-dash-value">{vouchersOpen}</p>
+            <Link
+              href="/admin/vouchers"
+              className="admin-btn secondary admin-btn-sm"
+            >
+              {t.nav.vouchers}
+            </Link>
+          </div>
+        ) : null}
+        {canAccessSection(staff.role, "inquiries") ? (
+          <div className="admin-card admin-dash-tile">
+            <p className="admin-dash-label">{t.dashboard.inquiries}</p>
+            <p className="admin-dash-value">{inquiries}</p>
+            <Link
+              href="/admin/inquiries"
+              className="admin-btn secondary admin-btn-sm"
+            >
+              {t.common.view}
+            </Link>
+          </div>
+        ) : null}
+        {canAccessSection(staff.role, "reports") ? (
+          <div className="admin-card admin-dash-tile">
+            <p className="admin-dash-label">{t.orders.reports}</p>
+            <p className="admin-dash-value admin-dash-value-sm">CSV</p>
+            <Link
+              href="/admin/reports"
+              className="admin-btn secondary admin-btn-sm"
+            >
+              {t.common.view}
+            </Link>
+          </div>
+        ) : null}
       </div>
     </AdminShell>
   );
