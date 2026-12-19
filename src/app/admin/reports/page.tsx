@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { requireStaff } from "@/lib/admin-auth";
+import { settingsCopy } from "@/lib/product-contact-settings-copy";
+import { ProductContactReport } from "@/components/admin/product-contact-report";
 import { AdminShell } from "@/app/admin/_shell";
 import { formatVnd } from "@/data/products";
 import { getAdminT } from "@/lib/admin-locale";
@@ -16,6 +19,7 @@ export default async function AdminReportsPage({
   searchParams: Promise<{ city?: string; from?: string; to?: string }>;
 }) {
   const { locale, t } = await getAdminT();
+  const staff = await requireStaff();
   const q = await searchParams;
   const cities = await prisma.city.findMany({ orderBy: { sortOrder: "asc" } });
   const from = q.from ? new Date(q.from) : null;
@@ -95,6 +99,8 @@ export default async function AdminReportsPage({
       </div>
 
       <p className="admin-reports-note">{r.reportNote}</p>
+      {staff.role === "owner" ? <Link href="/admin/product-contacts">{settingsCopy[locale].link}</Link> : null}
+      <ProductContactReport locale={locale} city={q.city} />
 
       {/* Desktop table */}
       <div className="admin-card admin-reports-desktop">
