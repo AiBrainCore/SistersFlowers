@@ -148,7 +148,10 @@ export const ko = {
       body: "진짜 소나무, 장식 포함 — Small 900.000₫부터.",
       cta: "트리 보러 가기",
       dismiss: "닫기",
+      imageAlt: "말린 오렌지, 시나몬, 빨간 장식으로 꾸민 크리스마스 트리",
     },
+    studioImageAlt: "크라프트지에 싼 피치 장미, 흰 백합과 그린 꽃다발",
+    personalImageAlt: "장미와 칼라가 있는 큰 라벤더 꽃다발",
     personalKicker: "꽃다발 빌더",
     personalTitle: "나만의 꽃다발을 구성하세요.",
     personalBody:
@@ -175,6 +178,12 @@ export const ko = {
     reviewsWritePrompt: "이용해 보셨나요? 다음 분을 위해 짧은 리뷰를 남겨 주세요.",
     reviewsLeaveGoogle: "Google 리뷰 남기기",
     reviewsGoogleNewListing: "Google Reviews — 첫 리뷰를 남겨 주세요",
+    reviewsOnTripAdvisor: "다낭 TripAdvisor",
+    reviewsTripAdvisorLabel: "Sisters Flowers TripAdvisor 평점",
+    reviewsSeeTripAdvisor: "우리 페이지 열기",
+    reviewsTripAdvisorQrCaption: "TripAdvisor에 리뷰 남기기",
+    reviewsTripAdvisorQrAlt:
+      "TripAdvisor Sisters Flowers QR 코드 — 휴대폰으로 스캔하세요",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
     reviewsSeeFacebook: "Google Reviews 보기",
     reviewsLeaveFacebook: "Google 리뷰 남기기",
@@ -182,11 +191,11 @@ export const ko = {
     // Names kept for footer studio cards
     dalatName: "Da Lat",
     dalatStatus: "영업 중",
-    dalatNote: "27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong",
+    dalatNote: "27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng",
     dalatCta: "달랏 쇼핑",
     danangName: "Da Nang",
     danangStatus: "영업 중",
-    danangNote: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
+    danangNote: "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
     danangCta: "다낭 쇼핑",
   },
   shop: {
@@ -447,6 +456,7 @@ export const ko = {
     },
   },
   weddings: {
+    heroAlt: "하늘색 포장과 금색 리본의 큰 코랄 장미 꽃다발",
     kicker: "웨딩 & 이벤트",
     title: "들판처럼 느껴지는 테이블.",
     seoTitle: "다낭·달랏 웨딩 플라워 | 세리머니 & 테이블 | Sisters Flowers",
@@ -456,6 +466,7 @@ export const ko = {
       "세레모니, 디너, 웰컴 플라워. {city}의 빛에 맞춰 디자인합니다 — 손으로 마감한 꽃잎, 수입품처럼 보이지 않게.",
   },
   hotels: {
+    heroAlt: "크라프트지에 싼 흰색과 노란색 작은 꽃다발",
     kicker: "호텔 배송",
     title: "문 뒤에서 기다리는 꽃다발.",
     seoTitle: "다낭·달랏 호텔 꽃 배송 | Sisters Flowers",
@@ -506,6 +517,7 @@ export const ko = {
     checkoutCta: "결제로 이동",
   },
   about: {
+    heroAlt: "분홍 포장의 파스텔 장미와 안개꽃 꽃다발",
     kicker: "Sisters 소개",
     title: "꽃의 도시에서, 마음으로.",
     seoTitle: "Sisters Flowers 소개 | 다낭·달랏 꽃 스튜디오",
@@ -550,6 +562,20 @@ export const ko = {
       news: "뉴스",
       partnership: "파트너십",
     },
+  },
+  series: {
+    kicker: "오리지널 시리즈",
+    intro: "Sisters Flowers 애니메이션 스튜디오의 단편.",
+    seoTitleSuffix: "Sisters Flowers 시리즈",
+    seoDescription: "Sisters Flowers 오리지널 애니메이션 에피소드를 시청하세요.",
+    episodes: "에피소드",
+    characters: "캐릭터",
+    emptyEpisodes: "게시된 에피소드가 여기에 표시됩니다.",
+    parts: "파트",
+    part: "파트",
+    fullEpisode: "전체 에피소드",
+    backToSeries: "시리즈로",
+    nextEpisode: "다음 에피소드",
   },
   workshops: {
     kicker: "워크숍",
@@ -654,6 +680,7 @@ export const ko = {
     issuedOn: "발급일",
     address: "등록 주소",
     phone: "연락처",
+    email: "이메일",
     studiosNote: "이행 스튜디오 (동일 판매자):",
   },
   payments: {
@@ -704,7 +731,7 @@ export const ko = {
       "베트남 Sisters Flowers 온라인 꽃다발 주문에 대한 일반 거래 조건입니다. 주문하시면 개인정보, 결제, 배송, 반품 정책과 함께 이 약관에 동의하시는 것입니다.",
     sellerTitle: "판매자",
     sellerBody:
-      "판매자는 Hộ kinh doanh Sister Flower(상호 Sisters Flowers), 세금 코드(MST) 044192008767, 등록 주소 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong입니다. 다낭·달랏 스튜디오가 이 판매자 아래 주문을 이행합니다. 연락처: 0964 889 329.",
+      "판매자는 {legalName}(상호 {tradeName}), 세금/기업 코드(MST) {taxCode}, 등록 주소 {address}입니다. 다낭·달랏 스튜디오가 이 판매자 아래 주문을 이행합니다. 연락처: {phone} · {email}.",
     ordersTitle: "주문 & 계약",
     ordersBody:
       "웹사이트 결제는 주문 요청을 생성합니다. 스튜디오가 결제 전 또는 결제 시 꽃, 일정, 배송비, 지불 합계를 확인합니다. 당일 품종이 없으면 동의하에 줄기 변경을 제안할 수 있습니다. 결제 완료 전 취소할 수 있습니다.",
@@ -734,7 +761,7 @@ export const ko = {
     kicker: "개인정보",
     title: "개인정보 처리방침.",
     intro:
-      "온라인 주문 또는 스튜디오 문의 시 Hộ kinh doanh Sister Flower(Sisters Flowers)가 개인정보를 수집·이용하는 방법입니다.",
+      "온라인 주문 또는 스튜디오 문의 시 {legalName}({tradeName})가 개인정보를 수집·이용하는 방법입니다.",
     collectTitle: "수집 항목",
     collectBody:
       "이름, 전화, 이메일, 배송 주소, 받는 분 정보, 주문 메모, 결제 참조, 웹사이트·Zalo·WhatsApp·이메일로 보내신 메시지. 계정 로그인 시 이메일, Google, Zalo의 로그인 식별자도 저장될 수 있습니다.",
@@ -752,7 +779,7 @@ export const ko = {
       "연락처 수정을 요청하거나, 수신 거부 링크로 비거래 이메일을 중단할 수 있습니다. 마케팅 연락 관련 열람·삭제 요청은 스튜디오에 메시지 주세요. 법률이 요구하는 거래 주문 기록은 보관될 수 있습니다.",
     contactTitle: "문의",
     contactBody:
-      "개인정보 문의: 0964 889 329로 전화하거나 문의 페이지를 이용하세요. 판매자: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sach, Cam Ly, Da Lat.",
+      "개인정보 문의: {phone}로 전화하거나 {email}로 메일, 또는 문의 페이지를 이용하세요. 판매자: {legalName}, MST {taxCode}, {address}.",
   },
   paymentPolicy: {
     kicker: "결제",
@@ -776,7 +803,7 @@ export const ko = {
       "결제가 완료되지 않으면 스튜디오가 주문을 보류하거나 취소할 수 있습니다. 결제했는데도 상태가 대기 중이면 메시지 주세요.",
     contactTitle: "도움",
     contactBody:
-      "결제 문의: 문의 페이지의 Zalo / WhatsApp / 전화. VietQR의 판매자 예금주는 가계 사업 수취 계좌입니다.",
+      "결제 문의: 문의 페이지의 Zalo / WhatsApp / 전화. VietQR 예금주는 결제 페이지에 표시됩니다. 이전 이체를 따르기 전에 수취인이 법적 판매자와 일치하는지 확인하세요.",
   },
   returnPolicy: {
     kicker: "정책",

@@ -10,6 +10,7 @@ import {
 } from "@/lib/admin-auth";
 import {
   orderMatchesCityScope,
+  orderWhereForCityScope,
   type StaffRole,
 } from "@/lib/staff-roles";
 import { writeStaffAudit } from "@/lib/staff-audit";
@@ -64,9 +65,10 @@ async function requireAdmin(minRole: StaffRole = "florist") {
   return requireStaff({ minRole });
 }
 
+/** Actor label for statusHistory — name only (no staff cuid in ops UI). */
 function staffActor(staff: { id: string; name?: string | null; email?: string | null }) {
-  const who = staff.name || staff.email || staff.id;
-  return `staff:${staff.id}:${who}`;
+  const who = staff.name || staff.email || "staff";
+  return `staff:${who}`;
 }
 
 export async function loginAction(formData: FormData) {
@@ -238,10 +240,14 @@ export async function saveProductAction(formData: FormData) {
   };
 
   let productId = id;
+  let previousSlug: string | null = null;
+  let previouslyPublished = false;
 
   if (id) {
     const current = await prisma.product.findUnique({ where: { id } });
     if (!current) redirect("/admin/products");
+    previousSlug = current.slug;
+    previouslyPublished = current.published;
     if (slug !== current.slug) {
       const clash = await prisma.product.findUnique({ where: { slug } });
       if (clash) slug = `${slug}-${Date.now().toString(36)}`;
@@ -338,6 +344,20 @@ export async function saveProductAction(formData: FormData) {
   revalidatePath("/en/shop");
   revalidatePath("/vi/shop");
   bumpShopCatalogCache(slug);
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { productChangeUrls } = await import("@/lib/indexnow/events");
+    await scheduleIndexNow(
+      productChangeUrls({
+        kind: id ? "update" : "create",
+        slug,
+        previousSlug,
+        published,
+        previouslyPublished,
+      }),
+      id ? "product.update" : "product.create",
+    );
+  }
   // Back to the list on the same product so the admin can continue to the next row.
   const focusId = productId || id;
   if (focusId) {
@@ -386,6 +406,19 @@ export async function quickSaveProductCityPricesAction(formData: FormData) {
   revalidatePath("/en/shop");
   revalidatePath("/vi/shop");
   bumpShopCatalogCache(current.slug);
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { productChangeUrls } = await import("@/lib/indexnow/events");
+    await scheduleIndexNow(
+      productChangeUrls({
+        kind: "price",
+        slug: current.slug,
+        published: current.published,
+        previouslyPublished: current.published,
+      }),
+      "product.price_or_availability",
+    );
+  }
   // Keep filters and jump back to this product — do not dump the admin at list top.
   bulkRedirect(formData, { saved: "1", focus: id });
 }
@@ -422,7 +455,24 @@ export async function deleteProductAction(formData: FormData) {
   const id = String(formData.get("id") || "");
   const focusAfter = String(formData.get("focusAfter") || "").trim();
   if (id) {
+    const existing = await prisma.product.findUnique({
+      where: { id },
+      select: { slug: true, published: true },
+    });
     await prisma.product.delete({ where: { id } });
+    if (existing?.slug) {
+      const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+      const { productChangeUrls } = await import("@/lib/indexnow/events");
+      await scheduleIndexNow(
+        productChangeUrls({
+          kind: "delete",
+          slug: existing.slug,
+          published: existing.published,
+          previouslyPublished: existing.published,
+        }),
+        "product.delete",
+      );
+    }
   }
   revalidatePath("/en/shop");
   revalidatePath("/vi/shop");
@@ -432,10 +482,21 @@ export async function deleteProductAction(formData: FormData) {
 }
 
 export async function deleteCustomerAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   const q = String(formData.get("returnQ") || "").trim();
   if (id) {
+    if (staff.cityScope !== "both") {
+      const inScope = await prisma.order.count({
+        where: {
+          customerId: id,
+          ...orderWhereForCityScope(staff.cityScope),
+        },
+      });
+      if (!inScope) {
+        redirect("/admin/customers?denied=city");
+      }
+    }
     // Orders keep history: customerId becomes null (onDelete: SetNull).
     await prisma.customer.delete({ where: { id } });
   }
@@ -513,6 +574,11 @@ export async function saveDeliverySettingsAction(formData: FormData) {
   revalidatePath("/vi/delivery");
   revalidatePath("/en/checkout");
   revalidatePath("/vi/checkout");
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { localeUrls } = await import("@/lib/indexnow/urls");
+    await scheduleIndexNow(localeUrls("/delivery"), "delivery.update");
+  }
   redirect(`/admin/delivery?city=${citySlug}&saved=1`);
 }
 
@@ -704,6 +770,7 @@ export async function createStudioOrderAction(formData: FormData) {
   const {
     allocateSaleCode,
     parseStudioLines,
+    validateStudioCreatePayment,
   } = await import("@/lib/studio-orders");
   const { makeOrderReference } = await import("@/lib/orders");
 
@@ -733,17 +800,26 @@ export async function createStudioOrderAction(formData: FormData) {
   const address = String(formData.get("address") || "").trim();
   const deliveryDate = String(formData.get("deliveryDate") || "").trim();
   const deliveryTime = String(formData.get("deliveryTime") || "").trim();
+  const { suggestProductionDate } = await import(
+    "@/lib/order-production-plan"
+  );
+  const productionDate =
+    suggestProductionDate({
+      deliveryDate: deliveryDate || null,
+      deliveryTime: deliveryTime || null,
+      productionDate: String(formData.get("productionDate") || "").trim() || null,
+    }) || null;
   const cardMessage = String(formData.get("cardMessage") || "").trim();
   const notes = String(formData.get("notes") || "").trim();
   const emailRaw = String(formData.get("email") || "").trim().toLowerCase();
   const email =
     emailRaw && emailRaw.includes("@") ? emailRaw : null;
-  const paymentStatusRaw = String(formData.get("paymentStatus") || "unpaid");
+  const paymentStatusRaw = String(formData.get("paymentStatus") || "deposit");
   const paymentStatus = ["unpaid", "deposit", "paid", "cod"].includes(
     paymentStatusRaw,
   )
     ? paymentStatusRaw
-    : "unpaid";
+    : "deposit";
   const depositAmount = Math.max(
     0,
     Math.round(Number(formData.get("depositAmount") || 0) || 0),
@@ -795,6 +871,16 @@ export async function createStudioOrderAction(formData: FormData) {
   const subtotal = lines.reduce((sum, line) => sum + line.qty * line.price, 0);
   const fee = fulfillment === "delivery" ? deliveryFee : 0;
   const deliveryTotal = subtotal + fee;
+  const paymentOk = validateStudioCreatePayment({
+    paymentStatus,
+    depositAmount,
+    deliveryTotal,
+  });
+  if (!paymentOk.ok) {
+    redirect(
+      `/admin/orders/new?error=${encodeURIComponent(paymentOk.reason)}`,
+    );
+  }
   const saleCode = await allocateSaleCode(branch.slug);
   const reference = makeOrderReference();
   const zone =
@@ -834,6 +920,7 @@ export async function createStudioOrderAction(formData: FormData) {
         address: orderAddress,
         deliveryDate: deliveryDate || null,
         deliveryTime: deliveryTime || null,
+        productionDate,
         fulfillment,
         notes: notes || null,
         recipientName: recipientName || null,
@@ -843,13 +930,15 @@ export async function createStudioOrderAction(formData: FormData) {
         deliveryTotal,
         paymentStatus,
         depositAmount: paymentStatus === "deposit" ? depositAmount : 0,
+        // Manual create = commercial commitment → board Waiting (no Accept step).
         status: "new",
+        acknowledgedAt: new Date(),
         createNonce: createNonce || undefined,
         statusHistory: {
           create: {
             fromStatus: null,
             toStatus: "new",
-            note: "Order created",
+            note: "Order created — waiting for production (auto)",
             actor: staffActor(staff),
           },
         },
@@ -1227,15 +1316,6 @@ export async function markStudioPaymentAction(formData: FormData) {
             : "Marked paid by admin",
       },
     }),
-    prisma.orderStatusHistory.create({
-      data: {
-        orderId: id,
-        fromStatus: order.status,
-        toStatus: order.status,
-        note: `payment:${paymentStatus}:received=${resolved.thisPayment}:remain=${resolved.remain}`,
-        actor: staffActor(staff),
-      },
-    }),
   ]);
 
   await writeStaffAudit({
@@ -1249,6 +1329,13 @@ export async function markStudioPaymentAction(formData: FormData) {
       depositAmount,
       received: resolved.thisPayment,
       remain: resolved.remain,
+      changes: [
+        {
+          field: "payment",
+          from: String(order.paymentStatus),
+          to: `${paymentStatus} (+${resolved.thisPayment}, remain ${resolved.remain})`,
+        },
+      ],
     },
   });
 
@@ -1408,8 +1495,11 @@ export async function setStudioOrderStatusAction(formData: FormData) {
 }
 
 /**
- * Accept a New order → leaves New queue; first progress step becomes Waiting.
- * Sets acknowledgedAt without advancing production status.
+ * @deprecated Accept step removed from the business workflow (2026-12).
+ * Kept as a safe reconciler for legacy unacked committed orders only:
+ * studio source, or payment already deposit/paid/cod.
+ * Unpaid online orders stay New until payment is verified.
+ * UI no longer exposes an Accept button.
  */
 export async function acceptOrderAction(formData: FormData) {
   const staff = await requireAdmin("florist");
@@ -1428,7 +1518,11 @@ export async function acceptOrderAction(formData: FormData) {
     redirect("/admin/orders");
   }
 
-  if (!order.acknowledgedAt) {
+  const committed =
+    order.source === "studio" ||
+    ["deposit", "paid", "cod"].includes(order.paymentStatus);
+
+  if (!order.acknowledgedAt && committed) {
     await prisma.$transaction([
       prisma.order.update({
         where: { id },
@@ -1439,7 +1533,7 @@ export async function acceptOrderAction(formData: FormData) {
           orderId: id,
           fromStatus: order.status,
           toStatus: order.status,
-          note: "Accepted — waiting / in queue",
+          note: "Reconciled to waiting (Accept UI removed)",
           actor: staffActor(staff),
         },
       }),
@@ -1449,7 +1543,7 @@ export async function acceptOrderAction(formData: FormData) {
       action: "order.accept",
       entityType: "order",
       entityId: id,
-      summary: `Accepted ${order.saleCode || order.reference} (New → Waiting)`,
+      summary: `Reconciled ${order.saleCode || order.reference} → Waiting (legacy)`,
       meta: { saleCode: order.saleCode, reference: order.reference },
     });
   }
@@ -1568,6 +1662,17 @@ export async function updateOrderDetailsAction(formData: FormData) {
   const zone = String(formData.get("zone") || "").trim() || order.zone;
   const deliveryDate = String(formData.get("deliveryDate") || "").trim() || null;
   const deliveryTime = String(formData.get("deliveryTime") || "").trim() || null;
+  const { suggestProductionDate } = await import(
+    "@/lib/order-production-plan"
+  );
+  const productionDate = suggestProductionDate({
+    deliveryDate,
+    deliveryTime,
+    productionDate:
+      String(formData.get("productionDate") || "").trim() ||
+      order.productionDate ||
+      null,
+  });
   const fulfillment =
     String(formData.get("fulfillment") || order.fulfillment) === "pickup"
       ? "pickup"
@@ -1648,6 +1753,91 @@ export async function updateOrderDetailsAction(formData: FormData) {
   }
 
   const deliveryTotal = subtotal + deliveryFee;
+  const nextDeposit =
+    paymentStatus === "deposit" ? depositAmount : 0;
+  const nextAddress =
+    fulfillment === "pickup"
+      ? address || "Pickup at studio"
+      : address;
+
+  const { diffOrderFields, summarizeFieldChanges, ORDER_EDIT_TRACKED_FIELDS } =
+    await import("@/lib/order-activity");
+
+  const before: Record<string, unknown> = {
+    customerName: order.customerName,
+    phone: order.phone,
+    email: order.email,
+    address: order.address,
+    zone: order.zone,
+    deliveryDate: order.deliveryDate,
+    deliveryTime: order.deliveryTime,
+    productionDate: order.productionDate,
+    fulfillment: order.fulfillment,
+    recipientName: order.recipientName,
+    recipientPhone: order.recipientPhone,
+    notes: order.notes,
+    cardMessage: order.cardMessage,
+    hotelName: order.hotelName,
+    roomNumber: order.roomNumber,
+    anonymousSender: order.anonymousSender,
+    paymentStatus: order.paymentStatus,
+    depositAmount: order.depositAmount,
+    deliveryFee: order.deliveryFee ?? 0,
+    subtotal: order.subtotal,
+    deliveryTotal: order.deliveryTotal,
+  };
+  const after: Record<string, unknown> = {
+    customerName,
+    phone: phone || "—",
+    email,
+    address: nextAddress,
+    zone,
+    deliveryDate,
+    deliveryTime,
+    productionDate,
+    fulfillment,
+    recipientName,
+    recipientPhone,
+    notes,
+    cardMessage,
+    hotelName,
+    roomNumber,
+    anonymousSender,
+    paymentStatus,
+    depositAmount: nextDeposit,
+    deliveryFee,
+    subtotal,
+    deliveryTotal,
+  };
+
+  const itemChanged =
+    itemUpdates.length > 0 &&
+    itemUpdates.some((item) => {
+      const prev = order.items.find((row) => row.id === item.id);
+      if (!prev) return true;
+      return (
+        prev.name !== item.name ||
+        prev.qty !== item.qty ||
+        prev.price !== item.price
+      );
+    });
+
+  const changes = diffOrderFields(
+    before,
+    after,
+    [...ORDER_EDIT_TRACKED_FIELDS],
+  );
+  if (itemChanged) {
+    changes.push({
+      field: "items",
+      from: "previous",
+      to: "updated",
+    });
+  }
+
+  if (!changes.length) {
+    redirect(`/admin/orders/${id}?saved=1&noop=1`);
+  }
 
   await prisma.$transaction(async (tx) => {
     for (const item of itemUpdates) {
@@ -1662,13 +1852,11 @@ export async function updateOrderDetailsAction(formData: FormData) {
         customerName,
         phone: phone || "—",
         email,
-        address:
-          fulfillment === "pickup"
-            ? address || "Pickup at studio"
-            : address,
+        address: nextAddress,
         zone,
         deliveryDate,
         deliveryTime,
+        productionDate,
         fulfillment,
         recipientName,
         recipientPhone,
@@ -1678,38 +1866,25 @@ export async function updateOrderDetailsAction(formData: FormData) {
         roomNumber,
         anonymousSender,
         paymentStatus,
-        depositAmount: paymentStatus === "deposit" ? depositAmount : 0,
+        depositAmount: nextDeposit,
         deliveryFee,
         subtotal,
         deliveryTotal,
         version: { increment: 1 },
       },
     });
-    await tx.orderStatusHistory.create({
-      data: {
-        orderId: id,
-        fromStatus: order.status,
-        toStatus: order.status,
-        note: `details edited · payment:${paymentStatus}`,
-        actor: staffActor(staff),
-      },
-    });
   });
 
+  const changedSummary = summarizeFieldChanges(changes);
   await writeStaffAudit({
     staff,
     action: "order.update",
     entityType: "order",
     entityId: id,
-    summary: `Edited details ${order.saleCode || order.reference}`,
+    summary: `Edited ${changedSummary} · ${order.saleCode || order.reference}`,
     meta: {
-      customerName,
-      phone,
-      recipientName,
-      fulfillment,
+      changes,
       paymentStatus,
-      deliveryDate,
-      address,
     },
   });
 
@@ -1825,9 +2000,14 @@ export async function saveJournalPostAction(formData: FormData) {
     publishedAt: published ? new Date() : null,
   };
 
+  let previousJournalSlug: string | null = null;
+  let previousJournalPublished = false;
+
   if (id) {
     const current = await prisma.journalPost.findUnique({ where: { id } });
     if (!current) redirect("/admin/journal");
+    previousJournalSlug = current.slug;
+    previousJournalPublished = current.published;
     if (slug !== current.slug) {
       const clash = await prisma.journalPost.findUnique({ where: { slug } });
       if (clash) slug = `${slug}-${Date.now().toString(36)}`;
@@ -1886,6 +2066,20 @@ export async function saveJournalPostAction(formData: FormData) {
   revalidatePath("/en/journal");
   revalidatePath("/vi/journal");
   revalidatePath("/sitemap.xml");
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { journalChangeUrls } = await import("@/lib/indexnow/events");
+    await scheduleIndexNow(
+      journalChangeUrls({
+        kind: "save",
+        slug,
+        previousSlug: previousJournalSlug,
+        published,
+        previouslyPublished: previousJournalPublished,
+      }),
+      published ? "journal.publish" : "journal.update",
+    );
+  }
   redirect("/admin/journal");
 }
 
@@ -1893,7 +2087,24 @@ export async function deleteJournalPostAction(formData: FormData) {
   await requireAdmin("manager");
   const id = String(formData.get("id") || "");
   if (id) {
+    const existing = await prisma.journalPost.findUnique({
+      where: { id },
+      select: { slug: true, published: true },
+    });
     await prisma.journalPost.delete({ where: { id } });
+    if (existing?.slug) {
+      const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+      const { journalChangeUrls } = await import("@/lib/indexnow/events");
+      await scheduleIndexNow(
+        journalChangeUrls({
+          kind: "delete",
+          slug: existing.slug,
+          published: existing.published,
+          previouslyPublished: existing.published,
+        }),
+        "journal.delete",
+      );
+    }
   }
   revalidatePath("/en/journal");
   revalidatePath("/vi/journal");
@@ -1960,6 +2171,11 @@ export async function saveBuilderSettingsAction(formData: FormData) {
     addons: parseBuilderSection(formData, "addons"),
   });
   revalidateCustomBuilderPaths();
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { localeUrls } = await import("@/lib/indexnow/urls");
+    await scheduleIndexNow(localeUrls("/custom"), "builder.update");
+  }
   redirect("/admin/builder?saved=1");
 }
 
@@ -1969,5 +2185,10 @@ export async function resetBuilderSettingsAction() {
   const { saveBuilderCatalog } = await import("@/lib/builder-settings");
   await saveBuilderCatalog(structuredClone(DEFAULT_BUILDER_CATALOG));
   revalidateCustomBuilderPaths();
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { localeUrls } = await import("@/lib/indexnow/urls");
+    await scheduleIndexNow(localeUrls("/custom"), "builder.reset");
+  }
   redirect("/admin/builder?saved=1");
 }

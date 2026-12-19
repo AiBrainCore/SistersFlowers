@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
 import {
-  acceptOrderAction,
   markStudioPaymentAction,
   setStudioOrderStatusAction,
 } from "@/app/admin/actions";
@@ -14,15 +13,18 @@ import {
   updateDeliveryBookingAction,
   updateShopOrderStatusAction,
 } from "@/app/admin/payments/actions";
+import { OrderActivityHistory } from "@/components/admin/order-activity-history";
 import { OrderBoardProgress } from "@/components/admin/order-board-progress";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
+import { buildOrderActivityFeed } from "@/lib/order-activity";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
 import {
   boardDoneLabel,
   orderBoardStage,
 } from "@/lib/order-board";
+import { evaluateOrderProductionAlert } from "@/lib/order-production-alerts";
 import { listOrderAudit } from "@/lib/staff-audit";
 import { orderMatchesCityScope, roleAtLeast } from "@/lib/staff-roles";
 import {
@@ -33,22 +35,8 @@ import {
 import {
   DELIVERY_BOOKING_STATUSES,
   deliveryBookingStatusLabel,
-  shopOrderStatusLabel,
 } from "@/lib/payments/order-status-labels";
 import { remainAmount } from "@/lib/studio-orders";
-
-function studioStatusLabel(status: string, locale: "en" | "vi") {
-  const map: Record<string, { en: string; vi: string }> = {
-    new: { en: "New", vi: "Mới" },
-    making: { en: "Making", vi: "Đang làm" },
-    ready: { en: "Ready", vi: "Sẵn sàng" },
-    delivered: { en: "Delivered", vi: "Đã giao" },
-    cancelled: { en: "Cancelled", vi: "Huỷ" },
-  };
-  const row = map[status];
-  if (!row) return status;
-  return locale === "vi" ? row.vi : row.en;
-}
 
 /** YYYY-MM-DD → DD-MM-YYYY for staff glance. */
 function formatOrderDate(ymd: string | null | undefined) {
@@ -104,7 +92,13 @@ export default async function AdminOrderDetailPage({
   const titleCode = isStudio
     ? order.saleCode || order.reference
     : order.reference;
-  const auditRows = await listOrderAudit(order.id);
+  const auditRows = await listOrderAudit(order.id, 60);
+  const activityEvents = buildOrderActivityFeed({
+    source: order.source,
+    audit: auditRows,
+    history: order.statusHistory,
+  });
+  const productionAlert = evaluateOrderProductionAlert(order);
   const stage = orderBoardStage(order);
   const doneLabel = boardDoneLabel(order.fulfillment, {
     delivered: t.orders.statusDelivered,
@@ -126,6 +120,7 @@ export default async function AdminOrderDetailPage({
       ? t.orders.pickupShort
       : t.orders.deliveryShort;
   const deliveryDateLabel = formatOrderDate(order.deliveryDate);
+  const productionDateLabel = formatOrderDate(order.productionDate);
   const deliveryTimeLabel = (order.deliveryTime || "").trim() || null;
 
   const studioStatuses = [
@@ -172,6 +167,25 @@ export default async function AdminOrderDetailPage({
         {saved ? (
           <p className="admin-orders-flash">{t.common.saved}</p>
         ) : null}
+        {productionAlert ? (
+          <div
+            className={`admin-prod-alert-banner severity-${productionAlert.severity}`}
+            role="status"
+          >
+            <strong>
+              {productionAlert.severity === "critical"
+                ? t.orders.alertCritical
+                : productionAlert.severity === "urgent"
+                  ? t.orders.alertUrgent
+                  : t.orders.alertReminder}
+            </strong>
+            <span>
+              {locale === "vi"
+                ? productionAlert.messageVi
+                : productionAlert.messageEn}
+            </span>
+          </div>
+        ) : null}
         {err === "checklist" ? (
           <p className="admin-banner-err">{t.orders.checklistRequired}</p>
         ) : null}
@@ -205,22 +219,22 @@ export default async function AdminOrderDetailPage({
                           ? t.orders.statusReady
                           : t.orders.statusCancelled}
               </span>
-              <span className="admin-order-fulfill-tag">{fulfillLabel}</span>
+              <span
+                className={`admin-order-badge ${
+                  order.fulfillment === "pickup"
+                    ? "fulfill-pickup"
+                    : "fulfill-delivery"
+                }`}
+              >
+                {fulfillLabel}
+              </span>
             </div>
           </div>
           <OrderBoardProgress stage={stage} labels={progressLabels} />
-          {canOps && stage === "new" ? (
-            <form action={acceptOrderAction} className="admin-order-detail-actions">
-              <input type="hidden" name="id" value={order.id} />
-              <input
-                type="hidden"
-                name="returnTo"
-                value={`/admin/orders/${order.id}`}
-              />
-              <button type="submit" className="admin-btn admin-btn-sm">
-                {t.orders.acceptNew}
-              </button>
-            </form>
+          {stage === "new" && order.source !== "studio" ? (
+            <p className="admin-order-detail-hint" style={{ marginTop: 8, fontSize: 13, opacity: 0.8 }}>
+              {t.orders.awaitingPaymentHint}
+            </p>
           ) : null}
         </div>
 
@@ -272,6 +286,11 @@ export default async function AdminOrderDetailPage({
                     {[deliveryDateLabel, deliveryTimeLabel]
                       .filter(Boolean)
                       .join(" · ")}
+                  </span>
+                ) : null}
+                {productionDateLabel ? (
+                  <span>
+                    {t.orders.productionDate}: {productionDateLabel}
                   </span>
                 ) : null}
               </div>
@@ -682,54 +701,13 @@ export default async function AdminOrderDetailPage({
           )}
         </div>
 
-        <div className="admin-card admin-order-detail-card">
-          <h2>{t.orders.timeline}</h2>
-          <ul className="admin-order-detail-log">
-            {order.statusHistory.map((h) => (
-              <li key={h.id}>
-                {h.createdAt.toLocaleString(loc === "vi" ? "vi-VN" : "en-GB")}{" "}
-                ·{" "}
-                {h.fromStatus
-                  ? isStudio
-                    ? studioStatusLabel(h.fromStatus, loc)
-                    : shopOrderStatusLabel(h.fromStatus, loc)
-                  : "—"}{" "}
-                →{" "}
-                <strong>
-                  {isStudio
-                    ? studioStatusLabel(h.toStatus, loc)
-                    : shopOrderStatusLabel(h.toStatus, loc)}
-                </strong>
-                {h.note ? ` · ${h.note}` : ""} · {h.actor}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="admin-card admin-order-detail-card">
-          <h2>{t.orders.auditLog}</h2>
-          {auditRows.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 13, opacity: 0.7 }}>
-              {t.orders.auditEmpty}
-            </p>
-          ) : (
-            <ul className="admin-order-detail-log">
-              {auditRows.map((row) => (
-                <li key={row.id}>
-                  {row.createdAt.toLocaleString(
-                    loc === "vi" ? "vi-VN" : "en-GB",
-                  )}{" "}
-                  · <strong>{row.summary}</strong>
-                  {" · "}
-                  {row.staffName || row.staffEmail || "—"}
-                  {row.role ? ` (${row.role})` : ""}
-                  {" · "}
-                  {row.action}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <OrderActivityHistory
+          events={activityEvents}
+          source={order.source}
+          title={t.orders.activityHistory}
+          empty={t.orders.auditEmpty}
+          locale={locale}
+        />
       </div>
     </AdminShell>
   );

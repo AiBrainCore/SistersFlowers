@@ -1,8 +1,8 @@
 /**
  * Unified ops board for web + studio orders.
  *
- * New = incoming queue (not yet accepted).
- * Accepting New sets acknowledgedAt → Waiting (first progress step).
+ * New = unpaid / unverified online orders still awaiting payment (no Accept step).
+ * Waiting = committed work (manual create or verified payment sets acknowledgedAt).
  * Then Making → Ready → Done (Delivered or Pickup by fulfillment).
  */
 
@@ -139,7 +139,7 @@ export function orderBoardStage(order: BoardOrderLike): BoardStage {
   return order.acknowledgedAt ? "waiting" : "new";
 }
 
-/** How many progress nodes are filled (0–4). New = 0 until accepted. */
+/** How many progress nodes are filled (0–4). New = 0 until waiting. */
 export function boardProgressFilled(stage: BoardStage): number {
   if (stage === "new" || stage === "cancelled") return 0;
   if (stage === "waiting") return 1;
@@ -191,13 +191,18 @@ export type BoardWhenLabels = {
 };
 
 /**
- * Card corner: Today/Tomorrow/dd.mm + clock.
- * Relative to Asia/Saigon “today” so labels roll forward each morning.
+ * Card corner day + clock.
+ *
+ * When `selectedDayYmd` equals the order’s delivery date (viewing that day’s
+ * delivery list), skip Today/Tomorrow — the nav already names the day.
+ * Otherwise use Today/Tomorrow relative to Saigon “today”, or dd.mm.
  */
 export function boardWhenParts(input: {
   deliveryDate?: string | null;
   deliveryTime?: string | null;
   todayYmd: string;
+  /** Calendar day currently open on the board (optional). */
+  selectedDayYmd?: string | null;
   locale: string;
   labels: BoardWhenLabels;
 }) {
@@ -206,6 +211,15 @@ export function boardWhenParts(input: {
   if (!date) {
     return { day: input.labels.noDate, time };
   }
+
+  const selected = parseYmd(input.selectedDayYmd);
+  if (selected && date === selected) {
+    // On the selected delivery day: show absolute short date only if it is not
+    // “today” in the nav sense — prefer bare time via empty day when selected
+    // day equals real today or an explicitly picked day.
+    return { day: "", time };
+  }
+
   const tomorrow = addDaysYmd(input.todayYmd, 1);
   if (date === input.todayYmd) {
     return { day: input.labels.today, time };

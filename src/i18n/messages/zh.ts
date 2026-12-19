@@ -146,7 +146,10 @@ export const zh = {
       body: "真松树，含装饰 — Small 起 900.000₫。",
       cta: "选购圣诞树",
       dismiss: "关闭",
+      imageAlt: "点缀干橙片、肉桂和红色饰品的圣诞松树",
     },
+    studioImageAlt: "牛皮纸包装的蜜桃玫瑰、白百合与绿叶花束",
+    personalImageAlt: "含玫瑰与马蹄莲的大型薰衣草紫花束",
     personalKicker: "花束定制器",
     personalTitle: "组合您的花束。",
     personalBody:
@@ -173,6 +176,12 @@ export const zh = {
     reviewsWritePrompt: "在我们这里订过花？为下一位顾客写下简短评价。",
     reviewsLeaveGoogle: "留下 Google 评价",
     reviewsGoogleNewListing: "Google Reviews——成为第一位写评价的人",
+    reviewsOnTripAdvisor: "岘港 TripAdvisor",
+    reviewsTripAdvisorLabel: "Sisters Flowers 的 TripAdvisor 评分",
+    reviewsSeeTripAdvisor: "打开我们的页面",
+    reviewsTripAdvisorQrCaption: "在 TripAdvisor 评价我们",
+    reviewsTripAdvisorQrAlt:
+      "Sisters Flowers TripAdvisor 二维码 — 用手机扫描",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
     reviewsSeeFacebook: "查看 Google Reviews",
     reviewsLeaveFacebook: "留下 Google 评价",
@@ -180,11 +189,11 @@ export const zh = {
     // Names kept for footer studio cards
     dalatName: "大叻",
     dalatStatus: "营业中",
-    dalatNote: "27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong",
+    dalatNote: "27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng",
     dalatCta: "逛大叻店",
     danangName: "岘港",
     danangStatus: "营业中",
-    danangNote: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
+    danangNote: "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
     danangCta: "逛岘港店",
   },
   shop: {
@@ -440,6 +449,7 @@ export const zh = {
     },
   },
   weddings: {
+    heroAlt: "浅蓝包装、金色丝带的大型珊瑚色玫瑰花束",
     kicker: "婚礼与活动",
     title: "如田野般自然的桌花。",
     seoTitle: "岘港与大叻婚礼花艺 | 仪式与桌花 | Sisters Flowers",
@@ -449,6 +459,7 @@ export const zh = {
       "仪式、晚宴、迎宾花艺。我们按 {city} 的光线设计——花瓣亲手完成，绝不像进口货。",
   },
   hotels: {
+    heroAlt: "牛皮纸包装的白色与黄色小花束",
     kicker: "酒店配送",
     title: "一束花，等在门后。",
     seoTitle: "岘港与大叻酒店送花 | Sisters Flowers",
@@ -498,6 +509,7 @@ export const zh = {
     checkoutCta: "前往结账",
   },
   about: {
+    heroAlt: "粉色包装的粉彩玫瑰与满天星花束",
     kicker: "关于 Sisters",
     title: "来自花城，带着心意。",
     seoTitle: "关于 Sisters Flowers | 岘港与大叻花艺工作室",
@@ -541,6 +553,20 @@ export const zh = {
       news: "动态",
       partnership: "合作",
     },
+  },
+  series: {
+    kicker: "原创剧集",
+    intro: "来自 Sisters Flowers 动画工作室的短片。",
+    seoTitleSuffix: "Sisters Flowers 剧集",
+    seoDescription: "观看 Sisters Flowers 原创动画剧集。",
+    episodes: "剧集",
+    characters: "角色",
+    emptyEpisodes: "已发布的剧集将显示在这里。",
+    parts: "分段",
+    part: "分段",
+    fullEpisode: "完整剧集",
+    backToSeries: "返回剧集",
+    nextEpisode: "下一集",
   },
   workshops: {
     kicker: "工作坊",
@@ -644,6 +670,7 @@ export const zh = {
     issuedOn: "签发于",
     address: "注册地址",
     phone: "联系方式",
+    email: "电子邮箱",
     studiosNote: "履约工作室（同一卖家）：",
   },
   payments: {
@@ -694,7 +721,7 @@ export const zh = {
       "以下为 Sisters Flowers 在越南在线花束订单的一般交易条件。下单即表示您接受本条款以及我们的隐私、支付、配送与退换政策。",
     sellerTitle: "卖家",
     sellerBody:
-      "卖家为 Hộ kinh doanh Sister Flower（商号 Sisters Flowers），税号（MST）044192008767，注册地址 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong。岘港与大叻工作室在此卖家名下履约。联系电话：0964 889 329。",
+      "卖家为 {legalName}（商号 {tradeName}），税号/企业代码（MST）{taxCode}，注册地址 {address}。岘港与大叻工作室在此卖家名下履约。联系：{phone} · {email}。",
     ordersTitle: "订单与合同",
     ordersBody:
       "网站结账生成订单请求。工作室在您付款前或付款时确认花材、时间、配送费与应付总额。若当日某品种不可用，经您同意后我们可建议更换枝茎。付款完成前您可取消订单。",
@@ -724,7 +751,7 @@ export const zh = {
     kicker: "隐私",
     title: "隐私政策。",
     intro:
-      "说明 Hộ kinh doanh Sister Flower（Sisters Flowers）在您在线下单或联系工作室时如何收集与使用个人数据。",
+      "说明 {legalName}（{tradeName}）在您在线下单或联系工作室时如何收集与使用个人数据。",
     collectTitle: "我们收集的内容",
     collectBody:
       "姓名、电话、邮箱、配送地址、收件人信息、订单备注、付款参考号，以及您通过网站、Zalo、WhatsApp 或邮箱发送的消息。账户登录也可能存储来自邮箱、Google 或 Zalo 的登录标识。",
@@ -742,7 +769,7 @@ export const zh = {
       "可要求我们更正联系信息，或通过退订链接停止非交易性邮件。与营销联系相关的访问或删除请求，请留言工作室。交易性订单记录可能在法律要求时予以保留。",
     contactTitle: "联系",
     contactBody:
-      "隐私问题：致电 0964 889 329 或使用联系页面。卖家：Hộ kinh doanh Sister Flower，MST 044192008767，27T Thi Sach, Cam Ly, Da Lat。",
+      "隐私问题：致电 {phone} 或发邮件至 {email}，或使用联系页面。卖家：{legalName}，MST {taxCode}，{address}。",
   },
   paymentPolicy: {
     kicker: "支付",
@@ -765,7 +792,7 @@ export const zh = {
       "若未完成付款，工作室可能暂扣或取消订单。若您已付款但状态仍为等待付款，请留言联系我们。",
     contactTitle: "帮助",
     contactBody:
-      "支付问题：见联系页面的 Zalo / WhatsApp / 电话。VietQR 上的卖家账户名为接收款项的个体工商户账户。",
+      "支付问题：见联系页面的 Zalo / WhatsApp / 电话。VietQR 账户名在结账后的支付页显示。使用旧转账前请核对应收款人是否与法定卖家一致。",
   },
   returnPolicy: {
     kicker: "政策",

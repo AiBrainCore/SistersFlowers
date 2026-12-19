@@ -1,12 +1,24 @@
 # 16 — Current Work and Backlog
 
-Checked 2026-12-12.
+Checked 2026-12-12; B2B note updated 2026-12-16 (Asia/Saigon).
 
 ## Active development
 
-No uncommitted application changes were present on the audit branch start. This audit adds documentation only.
+### B2B contacts + campaigns
 
-Production SHA matched `main` at `c340624`.
+- Merged #392; R3 on production with SMTP off / emergency stop ON
+- V3 CRM / quotes / 3D manufacturing: **deferred** until real B2B demand
+
+### Order workflow simplification (local branch — awaiting Albert)
+
+- Branch: `cursor/order-workflow-simplify-1ff1` (**no push / PR** until Albert OK)
+- Remove mandatory Accept; manual create + verified payment → Waiting; keep Making/Ready/Delivered/Cancel
+- `productionDate` + Work plan vs Deliveries calendar; Today/Tomorrow label fix
+- Report: `docs/orders/ORDER_WORKFLOW_SIMPLIFICATION_REPORT.md`
+
+No uncommitted application changes were present on the original audit branch start (2026-12-12). That audit added documentation only.
+
+Production SHA matched `main` at `c340624` (as of 2026-12-12 audit).
 
 ## Open pull requests
 

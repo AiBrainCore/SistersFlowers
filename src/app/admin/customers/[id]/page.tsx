@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
 import { deleteCustomerAction } from "@/app/admin/actions";
+import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
+import { orderWhereForCityScope } from "@/lib/staff-roles";
 
 function formatWhen(date: Date, locale: string) {
   return date.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", {
@@ -35,7 +37,8 @@ export default async function AdminCustomerDetailPage({
   params: Promise<{ id: string }>;
   searchParams?: Promise<{ returnQ?: string }>;
 }) {
-  const [{ id }, sp, { locale, t }] = await Promise.all([
+  const [staff, { id }, sp, { locale, t }] = await Promise.all([
+    requireStaff({ minRole: "florist" }),
     params,
     searchParams || Promise.resolve({}),
     getAdminT(),
@@ -46,6 +49,7 @@ export default async function AdminCustomerDetailPage({
     where: { id },
     include: {
       orders: {
+        where: orderWhereForCityScope(staff.cityScope),
         orderBy: { createdAt: "desc" },
         take: 50,
         select: {
@@ -61,12 +65,18 @@ export default async function AdminCustomerDetailPage({
           subtotal: true,
           deliveryTotal: true,
           createdAt: true,
+          zone: true,
+          branch: { select: { city: { select: { slug: true } } } },
         },
       },
     },
   });
 
   if (!customer) notFound();
+  if (staff.cityScope !== "both" && customer.orders.length === 0) {
+    // No in-scope orders — do not expose cross-city customer profile.
+    notFound();
+  }
 
   const backParams = new URLSearchParams();
   if (returnQ) backParams.set("q", returnQ);

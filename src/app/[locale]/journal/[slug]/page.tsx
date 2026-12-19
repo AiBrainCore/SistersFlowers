@@ -15,6 +15,7 @@ import {
   listPublishedJournalPosts,
 } from "@/lib/journal";
 import {
+  ensureImageAlt,
   isJournalHtml,
   sanitizeJournalHtml,
 } from "@/lib/journal-html";
@@ -168,7 +169,7 @@ export default async function JournalPostPage({
           {isJournalHtml(bodyRaw) ? (
             <div
               dangerouslySetInnerHTML={{
-                __html: sanitizeJournalHtml(bodyRaw),
+                __html: ensureImageAlt(sanitizeJournalHtml(bodyRaw), title),
               }}
             />
           ) : (

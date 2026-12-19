@@ -112,7 +112,7 @@ export function StudioCard({
   showCallButton?: boolean;
 }) {
   const name = locale === "vi" ? studio.nameVi : studio.nameEn;
-  const address = locale === "vi" ? studio.addressVi : studio.addressEn;
+  const address = studio.addressVi;
   const primaryPhone = studioPrimaryPhone(studio);
   const mapsHref = studioMapsUrl(studio);
   const waDigits = studioWhatsAppDigits(studio);

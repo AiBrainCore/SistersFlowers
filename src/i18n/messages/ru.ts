@@ -150,7 +150,12 @@ export const ru = {
       body: "Настоящая ель, декор включён — Small от 900.000₫.",
       cta: "Купить ёлку",
       dismiss: "Скрыть",
+      imageAlt:
+        "Украшенная рождественская ель с сушёным апельсином, корицей и красными украшениями",
     },
+    studioImageAlt:
+      "Букет из персиковых роз, белых лилий и зелени в крафт-бумаге",
+    personalImageAlt: "Большой лавандовый букет с розами и каллами",
     personalKicker: "Конструктор букета",
     personalTitle: "Соберите свой букет.",
     personalBody:
@@ -177,6 +182,12 @@ export const ru = {
     reviewsWritePrompt: "Заказывали у нас? Оставьте короткий отзыв для следующего клиента.",
     reviewsLeaveGoogle: "Оставить отзыв в Google",
     reviewsGoogleNewListing: "Google Reviews — станьте первым автором",
+    reviewsOnTripAdvisor: "Da Nang на TripAdvisor",
+    reviewsTripAdvisorLabel: "Рейтинг Sisters Flowers на TripAdvisor",
+    reviewsSeeTripAdvisor: "Открыть нашу страницу",
+    reviewsTripAdvisorQrCaption: "Оставьте отзыв на TripAdvisor",
+    reviewsTripAdvisorQrAlt:
+      "QR-код Sisters Flowers на TripAdvisor — отсканируйте телефоном",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
     reviewsSeeFacebook: "Смотреть Google Reviews",
     reviewsLeaveFacebook: "Оставить отзыв в Google",
@@ -184,11 +195,11 @@ export const ru = {
     // Names kept for footer studio cards
     dalatName: "Da Lat",
     dalatStatus: "Открыто сейчас",
-    dalatNote: "27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong",
+    dalatNote: "27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng",
     dalatCta: "Магазин Da Lat",
     danangName: "Da Nang",
     danangStatus: "Открыто сейчас",
-    danangNote: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
+    danangNote: "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
     danangCta: "Магазин Da Nang",
   },
   shop: {
@@ -449,6 +460,7 @@ export const ru = {
     },
   },
   weddings: {
+    heroAlt: "Большой букет коралловых роз в голубой упаковке с золотой лентой",
     kicker: "Свадьбы и события",
     title: "Столы, которые всё ещё ощущаются как поле.",
     seoTitle: "Свадебные цветы Da Nang & Da Lat | Церемония и столы | Sisters Flowers",
@@ -458,6 +470,7 @@ export const ru = {
       "Церемония, ужин, цветы на встречу. Мы проектируем под свет {city} — лепестки, собранные вручную, без «импортного» вида.",
   },
   hotels: {
+    heroAlt: "Небольшой букет белых и жёлтых цветов в крафт-бумаге",
     kicker: "Доставка в отель",
     title: "Букет, ждущий за дверью.",
     seoTitle: "Доставка цветов в отели Da Nang & Da Lat | Sisters Flowers",
@@ -508,6 +521,7 @@ export const ru = {
     checkoutCta: "К оформлению",
   },
   about: {
+    heroAlt: "Пастельный букет роз с гипсофилой в розовой упаковке",
     kicker: "О Sisters",
     title: "Из города цветов — с чувством.",
     seoTitle: "О Sisters Flowers | Цветочная студия Da Nang & Da Lat",
@@ -552,6 +566,20 @@ export const ru = {
       news: "Новости",
       partnership: "Партнёрство",
     },
+  },
+  series: {
+    kicker: "Оригинальный сериал",
+    intro: "Короткие фильмы анимационной студии Sisters Flowers.",
+    seoTitleSuffix: "Сериал Sisters Flowers",
+    seoDescription: "Смотрите оригинальные анимационные серии Sisters Flowers.",
+    episodes: "Серии",
+    characters: "Персонажи",
+    emptyEpisodes: "Опубликованные серии появятся здесь.",
+    parts: "части",
+    part: "Часть",
+    fullEpisode: "Полная серия",
+    backToSeries: "К сериалу",
+    nextEpisode: "Следующая серия",
   },
   workshops: {
     kicker: "Мастер-классы",
@@ -656,6 +684,7 @@ export const ru = {
     issuedOn: "выдан",
     address: "Юридический адрес",
     phone: "Контакт",
+    email: "Эл. почта",
     studiosNote: "Студии исполнения (тот же продавец):",
   },
   payments: {
@@ -706,7 +735,7 @@ export const ru = {
       "Общие условия сделок для онлайн-заказов букетов Sisters Flowers во Вьетнаме. Оформляя заказ, вы принимаете эти условия вместе с политиками Конфиденциальности, Оплаты, Доставки и Возврата.",
     sellerTitle: "Продавец",
     sellerBody:
-      "Продавец — Hộ kinh doanh Sister Flower (торговое название Sisters Flowers), налоговый код (MST) 044192008767, зарегистрирован по адресу 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong. Студии в Da Nang и Da Lat исполняют заказы от имени этого продавца. Контакт: 0964 889 329.",
+      "Продавец — {legalName} (торговое название {tradeName}), налоговый / регистрационный код (MST) {taxCode}, юридический адрес {address}. Студии в Da Nang и Da Lat исполняют заказы от имени этого продавца. Контакт: {phone} · {email}.",
     ordersTitle: "Заказы и договор",
     ordersBody:
       "Оформление на сайте создаёт запрос заказа. Студия подтверждает цветы, время, стоимость доставки и сумму к оплате до или в момент оплаты. При отсутствии сорта в этот день мы можем предложить замену стеблей с вашего согласия. Отменить можно до завершения оплаты.",
@@ -736,7 +765,7 @@ export const ru = {
     kicker: "Конфиденциальность",
     title: "Политика конфиденциальности.",
     intro:
-      "Как Hộ kinh doanh Sister Flower (Sisters Flowers) собирает и использует персональные данные при онлайн-заказе или обращении в студию.",
+      "Как {legalName} ({tradeName}) собирает и использует персональные данные при онлайн-заказе или обращении в студию.",
     collectTitle: "Что мы собираем",
     collectBody:
       "Имя, телефон, email, адрес доставки, данные получателя, заметки к заказу, платёжные ссылки и сообщения, которые вы отправляете на сайте, в Zalo, WhatsApp или по email. Вход в аккаунт также может хранить идентификаторы входа из email, Google или Zalo.",
@@ -754,7 +783,7 @@ export const ru = {
       "Попросите исправить контакты или отписаться от нетранзакционных писем по ссылке. Для запросов доступа или удаления маркетинговых контактов напишите в студию. Транзакционные записи заказов могут храниться, где требует закон.",
     contactTitle: "Контакт",
     contactBody:
-      "Вопросы о конфиденциальности: звоните 0964 889 329 или используйте страницу Контактов. Продавец: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sach, Cam Ly, Da Lat.",
+      "Вопросы о конфиденциальности: звоните {phone} или пишите на {email}, либо используйте страницу Контактов. Продавец: {legalName}, MST {taxCode}, {address}.",
   },
   paymentPolicy: {
     kicker: "Оплата",
@@ -778,7 +807,7 @@ export const ru = {
       "Если оплата не завершена, студия может придержать или отменить заказ. Напишите нам, если вы оплатили, а статус всё ещё «ожидает оплаты».",
     contactTitle: "Помощь",
     contactBody:
-      "Вопросы по оплате: Zalo / WhatsApp / телефон на странице Контактов. Имя счёта продавца на VietQR — расчётный счёт домашнего хозяйства.",
+      "Вопросы по оплате: Zalo / WhatsApp / телефон на странице Контактов. Имя счёта VietQR показывается на странице оплаты после оформления. Сверьте получателя с юридическим продавцом, прежде чем опираться на старые переводы.",
   },
   returnPolicy: {
     kicker: "Политика",

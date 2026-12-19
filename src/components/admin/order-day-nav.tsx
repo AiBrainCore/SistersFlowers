@@ -17,6 +17,7 @@ type Props = {
   locale: string;
   city?: string;
   status?: string;
+  calendar?: string;
 };
 
 function hrefForDay(
@@ -24,10 +25,12 @@ function hrefForDay(
   todayYmd: string,
   city?: string,
   status?: string,
+  calendar?: string,
 ) {
   const q = new URLSearchParams();
   if (city && city !== "all") q.set("city", city);
   if (status && status !== "all") q.set("status", status);
+  if (calendar && calendar !== "work") q.set("calendar", calendar);
   if (ymd !== todayYmd) q.set("day", ymd);
   const s = q.toString();
   return s ? `/admin/orders?${s}` : "/admin/orders";
@@ -68,6 +71,7 @@ export function OrderDayNav({
   locale,
   city,
   status,
+  calendar,
 }: Props) {
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -137,7 +141,9 @@ export function OrderDayNav({
   function goTo(ymd: string) {
     setOpen(false);
     pinOrdersTop();
-    router.push(hrefForDay(ymd, todayYmd, city, status), { scroll: false });
+    router.push(hrefForDay(ymd, todayYmd, city, status, calendar), {
+      scroll: false,
+    });
   }
 
   return (

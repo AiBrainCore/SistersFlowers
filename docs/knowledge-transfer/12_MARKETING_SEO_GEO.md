@@ -19,6 +19,7 @@ Translation completeness: dictionaries exist for all five. A full key-by-key com
 | Local business JSON-LD | Implemented | studio addresses, foundingDate 2020 |
 | llms.txt | LIVE_VERIFIED 200 | `/llms.txt` |
 | Open Graph | Brand default image | `BRAND.ogDefault` |
+| Image alt | Fixed for Bing warning | About, hotels, weddings heroes use localized `heroAlt`. Decorative images keep `alt=""`. See `docs/knowledge-transfer/updates/2026-12-13-image-alt.md` |
 
 ## Google
 

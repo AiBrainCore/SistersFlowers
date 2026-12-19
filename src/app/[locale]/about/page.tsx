@@ -31,7 +31,13 @@ export default async function AboutPage({
   return (
     <div>
       <section className="relative h-[46vh] min-h-[300px]">
-        <Image src={image} alt="" fill className="object-cover" sizes="100vw" />
+        <Image
+          src={image}
+          alt={t.about.heroAlt}
+          fill
+          className="object-cover"
+          sizes="100vw"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/10 to-transparent" />
       </section>
       <article className="mx-auto max-w-2xl px-4 py-14 sm:px-5 sm:py-16">

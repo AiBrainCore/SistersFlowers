@@ -313,6 +313,8 @@ model Order {
   address        String
   deliveryDate   String?
   deliveryTime   String?
+  /// Planned production / prep calendar day (Asia/Saigon YMD). May differ from deliveryDate for early-morning deliveries.
+  productionDate String?
   /// delivery | pickup
   fulfillment    String      @default("delivery")
   notes          String?
@@ -358,6 +360,8 @@ model Order {
   @@index([customerId])
   @@index([source, createdAt])
   @@index([branchId, deliveryDate])
+  @@index([productionDate])
+  @@index([branchId, productionDate])
 }
 
 /// Reference photos — preferably per order line item.
@@ -683,6 +687,32 @@ model NotificationOutbox {
   updatedAt  DateTime  @updatedAt
 
   @@index([status, createdAt])
+}
+
+/// Durable IndexNow URL submissions. HTTP 200/202 means accepted, not indexed.
+model IndexNowSubmission {
+  id               String    @id @default(cuid())
+  /// Content hash of the URL set. Not globally unique, so later changes keep history.
+  dedupeKey        String
+  reason           String    @default("")
+  urlsJson         String
+  /// pending | held | processing | retry | success | partial | failed
+  status           String    @default("pending")
+  attempts         Int       @default(0)
+  lastStatus       Int?
+  lastError        String?
+  nextAttemptAt    DateTime?
+  sentAt           DateTime?
+  claimToken       String?
+  claimedAt        DateTime?
+  leaseUntil       DateTime?
+  batchResultsJson String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([dedupeKey, status])
+  @@index([status, leaseUntil])
 }
 
 /// City-level assortment only (ONE PRICE — sell from Product network columns).
@@ -1048,4 +1078,1077 @@ model StaffPushSubscription {
   updatedAt DateTime  @updatedAt
 
   @@index([staffId])
+}
+
+/// Animation Studio singleton. Isolated from catalog, orders, and payments.
+/// Feature flag defaults off. Paid generation and publishing stay off.
+model AnimStudioSetting {
+  id                    String   @id @default("default")
+  enabled               Boolean  @default(false)
+  paidGenerationEnabled Boolean  @default(false)
+  publishingEnabled     Boolean  @default(false)
+  /// USD micro-units. 1 USD = 1_000_000 micros. Integers only.
+  episodeLimitMicros    BigInt   @default(5000000)
+  dayLimitMicros        BigInt   @default(20000000)
+  monthLimitMicros      BigInt   @default(100000000)
+  /// Per-shot ceiling for one media generation estimate.
+  shotLimitMicros       BigInt   @default(2000000)
+  paidMediaEnabled      Boolean  @default(false)
+  paidVoiceEnabled      Boolean  @default(false)
+  paidLipSyncEnabled    Boolean  @default(false)
+  updatedByStaffId      String?
+  updatedAt             DateTime @updatedAt
+}
+
+model AnimSeries {
+  id         String          @id @default(cuid())
+  slug       String          @unique
+  titleEn    String
+  titleVi    String
+  titleRu    String          @default("")
+  titleKo    String          @default("")
+  titleZh    String          @default("")
+  synopsisEn String          @default("")
+  synopsisVi String          @default("")
+  synopsisRu String          @default("")
+  synopsisKo String          @default("")
+  synopsisZh String          @default("")
+  /// Private production notes. Never published to the storefront or Git.
+  bibleNotes String          @default("")
+  status     String          @default("draft")
+  /// draft | ready | published | archived — storefront only shows published.
+  publishStatus String       @default("draft")
+  /// Optional cover asset id for the public series landing page.
+  coverAssetId String        @default("")
+  /// danang | dalat | both. City-scoped staff may open both, or a matching city.
+  cityScope  String          @default("both")
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  seasons    AnimSeason[]
+  characters AnimCharacter[]
+  assets     AnimAsset[]
+  creativeRevisions AnimCreativeRevision[]
+  creativeImports   AnimCreativeImport[]
+  mediaRequests     AnimMediaRequest[]
+  voiceProfiles     AnimVoiceProfile[]
+  voiceTakes        AnimVoiceTake[]
+  characterRefs     AnimCharacterReference[]
+  shotCasts         AnimShotCast[]
+  visualReviews     AnimVisualReview[]
+  privateImageImports AnimPrivateImageImport[]
+  privateImageItems   AnimPrivateImageItem[]
+  visualCanons        AnimVisualCanon[]
+  animationClips      AnimAnimationClip[]
+  pilotPermits        AnimPilotPermit[]
+  modelComparisons    AnimModelComparison[]
+  productionImports   AnimProductionPackageImport[]
+
+  @@index([status])
+  @@index([publishStatus])
+}
+
+model AnimSeason {
+  id            String        @id @default(cuid())
+  seriesId      String
+  series        AnimSeries    @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  number        Int
+  titleEn       String        @default("")
+  titleVi       String        @default("")
+  titleRu       String        @default("")
+  titleKo       String        @default("")
+  titleZh       String        @default("")
+  episodeTarget Int           @default(20)
+  status        String        @default("draft")
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  episodes      AnimEpisode[]
+
+  @@unique([seriesId, number])
+  @@index([seriesId])
+}
+
+model AnimEpisode {
+  id                   String                   @id @default(cuid())
+  seasonId             String
+  season               AnimSeason               @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  number               Int
+  slug                 String
+  titleEn              String
+  titleVi              String
+  titleRu              String                   @default("")
+  titleKo              String                   @default("")
+  titleZh              String                   @default("")
+  synopsisEn           String                   @default("")
+  synopsisVi           String                   @default("")
+  synopsisRu           String                   @default("")
+  synopsisKo           String                   @default("")
+  synopsisZh           String                   @default("")
+  /// Production workflow status (draft / in progress / etc.).
+  status               String                   @default("draft")
+  /// draft | ready | published | archived — independent of AI production status.
+  publishStatus        String                   @default("draft")
+  /// Master episode length in seconds (e.g. 120). Not limited to short-form AI clips.
+  durationTargetSec    Int                      @default(40)
+  currentScriptVersion Int                      @default(0)
+  posterAssetId        String                   @default("")
+  thumbnailAssetId     String                   @default("")
+  masterVideoAssetId   String                   @default("")
+  subtitleAssetId      String                   @default("")
+  /// BCP-47 primary language for the published master (e.g. vi, en).
+  primaryLocale        String                   @default("vi")
+  publishedAt          DateTime?
+  publishedByStaffId   String?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+  scripts              AnimScriptVersion[]
+  jobs                 AnimJob[]
+  assets               AnimAsset[]
+  reservations         AnimBudgetReservation[]
+  timelines            AnimTimeline[]
+  productions          AnimEpisodeProduction[]
+  parts                AnimEpisodePart[]
+  versions             AnimEpisodeVersion[]
+  productionImports    AnimProductionPackageImport[]
+
+  @@unique([seasonId, number])
+  @@unique([seasonId, slug])
+  @@index([seasonId, status])
+  @@index([publishStatus, publishedAt])
+}
+
+/// Immutable CMS episode cut (e.g. V8 Final Master). One active approved master at a time.
+model AnimEpisodeVersion {
+  id                   String      @id @default(cuid())
+  episodeId            String
+  episode              AnimEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  /// Integer version label (8 = V8).
+  versionNumber        Int
+  label                String      @default("")
+  changeNotes          String      @default("")
+  videoAssetId         String      @default("")
+  thumbnailAssetId     String      @default("")
+  soundtrackAssetId    String      @default("")
+  /// Measured media duration in milliseconds when known; 0 = unknown.
+  durationMs           Int         @default(0)
+  /// draft | approved | rejected | superseded
+  approvalStatus       String      @default("draft")
+  approvedAt           DateTime?
+  approvedByStaffId    String?
+  rejectionReason      String      @default("")
+  /// When true, this version is the episode's active Final Master pointer target.
+  isActiveMaster       Boolean     @default(false)
+  productionManifestJson String    @default("{}")
+  createdByStaffId     String?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  @@unique([episodeId, versionNumber])
+  @@index([episodeId, approvalStatus])
+  @@index([episodeId, isActiveMaster])
+}
+
+model AnimScriptVersion {
+  id                String      @id @default(cuid())
+  episodeId         String
+  episode           AnimEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  version           Int
+  /// Private script body. Unreleased scripts stay in the database, not Git.
+  body              String
+  notes             String      @default("")
+  /// draft | approved | superseded
+  status            String      @default("draft")
+  createdByStaffId  String?
+  approvedByStaffId String?
+  approvedAt        DateTime?
+  createdAt         DateTime    @default(now())
+
+  @@unique([episodeId, version])
+  @@index([episodeId, status])
+}
+
+model AnimCharacter {
+  id               String      @id @default(cuid())
+  seriesId         String
+  series           AnimSeries  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  key              String
+  nameEn           String
+  nameVi           String
+  nameRu           String      @default("")
+  nameKo           String      @default("")
+  nameZh           String      @default("")
+  roleNote         String      @default("")
+  consistencyNotes String      @default("")
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  assets           AnimAsset[]
+
+  @@unique([seriesId, key])
+  @@index([seriesId])
+}
+
+model AnimAsset {
+  id          String         @id @default(cuid())
+  seriesId    String?
+  series      AnimSeries?    @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  characterId String?
+  character   AnimCharacter? @relation(fields: [characterId], references: [id], onDelete: SetNull)
+  episodeId   String?
+  episode     AnimEpisode?   @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+  /// reference | frame | audio | captions | render | other
+  kind        String
+  storageKey  String         @unique
+  mimeType    String
+  byteSize    Int
+  sha256      String
+  visibility  String         @default("private")
+  approved    Boolean        @default(false)
+  /// upload | mock | compose | download
+  source      String         @default("upload")
+  createdAt   DateTime       @default(now())
+
+  @@index([seriesId])
+  @@index([characterId])
+  @@index([episodeId])
+  @@index([sha256])
+}
+
+model AnimApproval {
+  id                 String    @id @default(cuid())
+  /// paid_generation | publish | script
+  kind               String
+  targetType         String
+  targetId           String
+  /// pending | approved | rejected
+  status             String    @default("pending")
+  requestedByStaffId String?
+  decidedByStaffId   String?
+  decidedAt          DateTime?
+  note               String    @default("")
+  createdAt          DateTime  @default(now())
+
+  @@index([targetType, targetId, kind])
+  @@index([status, createdAt])
+}
+
+model AnimJob {
+  id                  String                 @id @default(cuid())
+  episodeId           String
+  episode             AnimEpisode            @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  /// compose_episode | generate_still | generate_audio
+  kind                String
+  status              String                 @default("draft")
+  idempotencyKey      String                 @unique
+  requestHash         String
+  provider            String                 @default("mock")
+  providerJobId       String?
+  paid                Boolean                @default(false)
+  estimatedCostMicros BigInt
+  reservedCostMicros  BigInt                 @default(0)
+  actualCostMicros    BigInt?
+  approvalId          String?
+  /// Owner consent scope recorded when a paid request is created, and kept on approval.
+  consentScope        String                 @default("")
+  /// Immutable compose inputs pinned when a timeline job is created or claimed.
+  composeManifest     String                 @default("")
+  composeManifestHash String                 @default("")
+  /// External billed spend in USD micros. Local compose records 0 here.
+  billedCostMicros    BigInt                 @default(0)
+  /// internal = local accounting hold. billed = external provider spend.
+  costKind            String                 @default("internal")
+  attempt             Int                    @default(0)
+  claimToken          String?
+  leaseUntil          DateTime?
+  heartbeatAt         DateTime?
+  errorCode           String?
+  errorMessage        String?
+  outputAssetId       String?
+  submittedAt         DateTime?
+  finishedAt          DateTime?
+  createdByStaffId    String?
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  reservation         AnimBudgetReservation?
+  events              AnimJobEvent[]
+
+  @@index([status, leaseUntil])
+  @@index([episodeId, createdAt])
+  @@index([provider, providerJobId])
+}
+
+model AnimJobEvent {
+  id         String   @id @default(cuid())
+  jobId      String
+  job        AnimJob  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  fromStatus String
+  toStatus   String
+  reason     String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([jobId, createdAt])
+}
+
+model AnimBudgetReservation {
+  id             String      @id @default(cuid())
+  jobId          String      @unique
+  job            AnimJob     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  episodeId      String
+  episode        AnimEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  amountMicros   BigInt
+  capturedMicros BigInt      @default(0)
+  /// held | captured | released
+  status         String      @default("held")
+  dayKey         String
+  monthKey       String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([episodeId, status])
+  @@index([dayKey, status])
+  @@index([monthKey, status])
+}
+
+/// Locked budget counters. scope = episode | day | month.
+model AnimBudgetWindow {
+  id             String   @id
+  scope          String
+  scopeKey       String
+  reservedMicros BigInt   @default(0)
+  spentMicros    BigInt   @default(0)
+  updatedAt      DateTime @updatedAt
+
+  @@unique([scope, scopeKey])
+}
+
+model AnimWebhookEvent {
+  id          String   @id @default(cuid())
+  provider    String
+  eventId     String
+  payloadHash String
+  processedAt DateTime @default(now())
+
+  @@unique([provider, eventId])
+}
+
+/// Revisioned scene timeline for an episode. Compose uses the approved revision only.
+model AnimTimeline {
+  id                String       @id @default(cuid())
+  episodeId         String
+  episode           AnimEpisode  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  revision          Int
+  /// draft | approved | superseded
+  status            String       @default("draft")
+  durationMs        Int
+  notes             String       @default("")
+  /// Approved Vietnamese dialogue track used for the episode mix.
+  audioAssetId      String?
+  /// Optional approved logo placed inside the title-safe area.
+  logoAssetId       String?
+  createdByStaffId  String?
+  approvedByStaffId String?
+  approvedAt        DateTime?
+  createdAt         DateTime     @default(now())
+  scenes            AnimScene[]
+
+  @@unique([episodeId, revision])
+  @@index([episodeId, status])
+}
+
+model AnimScene {
+  id         String        @id @default(cuid())
+  timelineId String
+  timeline   AnimTimeline  @relation(fields: [timelineId], references: [id], onDelete: Cascade)
+  sortOrder  Int
+  title      String
+  durationMs Int
+  shots      AnimShot[]
+
+  @@unique([timelineId, sortOrder])
+  @@index([timelineId])
+}
+
+model AnimShot {
+  id            String              @id @default(cuid())
+  sceneId       String
+  scene         AnimScene           @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  sortOrder     Int
+  durationMs    Int
+  /// wide | medium | close | insert
+  cameraFraming String
+  assetId       String?
+  /// cover | contain
+  cropMode      String              @default("cover")
+  cropX         Int                 @default(50)
+  cropY         Int                 @default(50)
+  /// cut | fade | dissolve
+  transition    String              @default("cut")
+  transitionMs  Int                 @default(0)
+  logoSafe      Boolean             @default(true)
+  dialogue      AnimDialogueCue[]
+  subtitles     AnimSubtitleCue[]
+
+  @@unique([sceneId, sortOrder])
+  @@index([sceneId])
+  @@index([assetId])
+}
+
+model AnimDialogueCue {
+  id           String   @id @default(cuid())
+  shotId       String
+  shot         AnimShot @relation(fields: [shotId], references: [id], onDelete: Cascade)
+  /// vi | en | ru | ko | zh
+  language     String
+  startMs      Int
+  endMs        Int
+  text         String
+  audioAssetId String?
+
+  @@index([shotId, language])
+}
+
+model AnimSubtitleCue {
+  id           String   @id @default(cuid())
+  shotId       String
+  shot         AnimShot @relation(fields: [shotId], references: [id], onDelete: Cascade)
+  language     String   @default("en")
+  startMs      Int
+  endMs        Int
+  text         String
+  safeBottomPx Int      @default(180)
+  safeMarginPx Int      @default(72)
+
+  @@index([shotId, language])
+}
+
+/// Cross-process slot for timeline compose. One live holder at a time.
+model AnimComposeLock {
+  id         String   @id
+  holder     String
+  fence      Int      @default(0)
+  leaseUntil DateTime
+}
+
+/// Versioned private creative document. Payload stays in the database, not Git.
+model AnimCreativeRevision {
+  id                String     @id @default(cuid())
+  seriesId          String
+  series            AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  /// bible | season_plan | future_ideas | episode_script | storyboard | continuity
+  scope             String
+  targetId          String
+  version           Int
+  /// draft | approved | superseded
+  status            String     @default("draft")
+  /// draft | canon. Canon is set only by owner approval.
+  canonState        String     @default("draft")
+  payload           String
+  summary           String     @default("")
+  /// edit | import | revert | working_draft
+  source            String     @default("edit")
+  importId          String?
+  createdByStaffId  String?
+  approvedByStaffId String?
+  approvedAt        DateTime?
+  createdAt         DateTime   @default(now())
+
+  @@unique([scope, targetId, version])
+  @@index([seriesId, scope, targetId])
+  @@index([importId])
+}
+
+/// Owner-confirmed creative package import. Stores the hash and report, not public files.
+model AnimCreativeImport {
+  id               String     @id @default(cuid())
+  seriesId         String
+  series           AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  packageHash      String
+  /// applied | rolled_back
+  status           String     @default("applied")
+  report           String     @default("{}")
+  createdByStaffId String?
+  createdAt        DateTime   @default(now())
+
+  @@unique([seriesId, packageHash])
+  @@index([seriesId, createdAt])
+}
+
+/// Short-lived provider delivery grants for private reference images.
+model AnimProviderAssetGrant {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  assetId    String
+  requestId  String
+  sha256     String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  fetchCount Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([requestId, expiresAt])
+}
+
+/// Durable mock-provider submissions so ambiguous timeouts can be reconciled.
+/// Shot-level image or image-to-video request. Output stays unapproved.
+model AnimMediaRequest {
+  id                   String     @id @default(cuid())
+  seriesId             String
+  series               AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episodeId            String
+  jobId                String     @unique
+  shotKey              String
+  kind                 String
+  modelId              String
+  modelVersion         String
+  prompt               String
+  referenceAssetId     String     @default("")
+  referenceSha256      String     @default("")
+  inputHash            String
+  durationSec          Int        @default(5)
+  aspectRatio          String     @default("9:16")
+  resolution           String     @default("720p")
+  estimatedCostMicros  BigInt
+  actualCostMicros     BigInt?
+  retryLimit           Int        @default(3)
+  retryCount           Int        @default(0)
+  status               String     @default("draft")
+  outputAssetId        String?
+  errorCode            String     @default("")
+  /// Mock stills are simulations and do not qualify as generated video.
+  simulation           Boolean    @default(false)
+  providerEndpoint     String     @default("")
+  /// Immutable pinned reference identity: asset id, sha256, model version, endpoint, paid flag.
+  referenceSnapshot    String     @default("")
+  billedCostMicros     BigInt     @default(0)
+  retryOfId            String     @default("")
+  createdByStaffId     String?
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  @@index([seriesId, createdAt])
+  @@index([episodeId, shotKey])
+  @@index([inputHash])
+}
+
+/// Stable character voice. Cloning stays off unless a later consent record exists.
+model AnimVoiceProfile {
+  id               String     @id @default(cuid())
+  seriesId         String
+  series           AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  characterKey     String
+  gender           String
+  language         String     @default("vi")
+  direction        String     @default("")
+  version          Int        @default(1)
+  status           String     @default("draft")
+  cloningAllowed   Boolean    @default(false)
+  consentRecorded  Boolean    @default(false)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  @@unique([seriesId, characterKey, version])
+  @@index([seriesId, characterKey])
+}
+
+/// One spoken line pinned to a voice profile version. Preview audio is not stored here.
+model AnimVoiceTake {
+  id                   String     @id @default(cuid())
+  seriesId             String
+  series               AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episodeId            String
+  characterKey         String
+  profileVersion       Int
+  emotion              String
+  dialogueVi           String
+  subtitleEn           String
+  startMs              Int
+  endMs                Int
+  status               String     @default("draft")
+  languageReview       String     @default("pending")
+  /// mock_silent | production
+  audioKind            String     @default("mock_silent")
+  productionApproved   Boolean    @default(false)
+  audioAssetId         String?
+  lipSyncStatus        String     @default("not_requested")
+  estimatedCostMicros  BigInt     @default(0)
+  createdByStaffId     String?
+  createdAt            DateTime   @default(now())
+
+  @@index([episodeId, characterKey])
+  @@index([seriesId, createdAt])
+}
+
+/// Private character reference. Candidates stay unapproved until an owner selects them.
+model AnimCharacterReference {
+  id               String     @id @default(cuid())
+  seriesId         String
+  series           AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  characterId      String?
+  characterKey     String     @default("")
+  assetId          String
+  /// original | candidate
+  origin           String     @default("candidate")
+  /// board | hero | angle | expression | costume | scale
+  view             String     @default("board")
+  version          Int        @default(1)
+  /// candidate | approved | rejected | superseded
+  status           String     @default("candidate")
+  sha256           String
+  notes            String     @default("")
+  relativeScale    String     @default("")
+  createdByStaffId String?
+  decidedByStaffId String?
+  decidedAt        DateTime?
+  createdAt        DateTime   @default(now())
+
+  @@index([seriesId, characterKey, status])
+  @@index([assetId])
+}
+
+model AnimShotCast {
+  id            String     @id @default(cuid())
+  seriesId      String
+  series        AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episodeId     String
+  shotKey       String
+  characterKey  String
+  referenceId   String     @default("")
+  costume       String     @default("")
+  expression    String     @default("")
+  pose          String     @default("")
+  createdAt     DateTime   @default(now())
+
+  @@index([episodeId, shotKey])
+}
+
+model AnimVisualReview {
+  id               String     @id @default(cuid())
+  seriesId         String
+  series           AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episodeId        String
+  shotKey          String
+  generatedAssetId String     @default("")
+  referenceId      String     @default("")
+  /// pending | accepted | rejected
+  status           String     @default("pending")
+  reason           String     @default("")
+  retryCount       Int        @default(0)
+  reviewedByStaffId String?
+  createdAt        DateTime   @default(now())
+
+  @@index([episodeId, shotKey, createdAt])
+}
+
+/// Private character image import. Files stay in private storage and remain candidates.
+model AnimPrivateImageImport {
+  id               String                 @id @default(cuid())
+  seriesId         String
+  series           AnimSeries             @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  packageHash      String
+  /// imported
+  status           String                 @default("imported")
+  report           String                 @default("{}")
+  createdByStaffId String?
+  createdAt        DateTime               @default(now())
+  items            AnimPrivateImageItem[]
+
+  @@unique([seriesId, packageHash])
+  @@index([seriesId, createdAt])
+}
+
+model AnimPrivateImageItem {
+  id           String                 @id @default(cuid())
+  importId     String
+  import       AnimPrivateImageImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+  seriesId     String
+  series       AnimSeries             @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  assetId      String
+  referenceId  String                 @default("")
+  relativePath String
+  sha256       String
+  /// original | candidate
+  origin       String
+  characterKey String                 @default("")
+  view         String                 @default("board")
+  /// candidate | approved | rejected
+  status       String                 @default("candidate")
+  createdAt    DateTime               @default(now())
+
+  @@unique([importId, relativePath])
+  @@index([seriesId, characterKey, status])
+}
+
+/// Versioned mock production run for one episode. Paid providers stay unused.
+model AnimEpisodeProduction {
+  id                    String      @id @default(cuid())
+  seriesId              String
+  episodeId             String
+  episode               AnimEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  version               Int
+  status                String      @default("awaiting_script")
+  currentStep           String      @default("script")
+  scriptRevisionId      String      @default("")
+  storyboardRevisionId  String      @default("")
+  timelineId            String      @default("")
+  payload               String      @default("{}")
+  estimatedCostMicros   BigInt      @default(0)
+  actualCostMicros      BigInt      @default(0)
+  retryCount            Int         @default(0)
+  retryLimit            Int         @default(3)
+  leaseUntil            DateTime?
+  leaseToken            String      @default("")
+  errorCode             String      @default("")
+  createdByStaffId      String?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  @@unique([episodeId, version])
+  @@index([seriesId, episodeId, createdAt])
+}
+
+/// Owner-recorded visual canon for one series. Artwork stays in private storage.
+model AnimVisualCanon {
+  id               String     @id @default(cuid())
+  seriesId         String
+  series           AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  versionLabel     String
+  sourceAssetId    String
+  sourceSha256     String
+  sourceFileName   String
+  /// recorded
+  status           String     @default("recorded")
+  traits           String     @default("{}")
+  scaleAssetId     String     @default("")
+  createdByStaffId String?
+  createdAt        DateTime   @default(now())
+
+  @@unique([seriesId, versionLabel])
+  @@index([seriesId, createdAt])
+}
+
+/// Saved animation fragment that can be searched and reused. No paid generation.
+model AnimAnimationClip {
+  id               String     @id @default(cuid())
+  seriesId         String
+  series           AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  characterKey     String
+  emotion          String     @default("")
+  action           String     @default("")
+  costume          String     @default("")
+  durationMs       Int
+  assetId          String     @default("")
+  title            String     @default("")
+  /// draft | ready
+  status           String     @default("draft")
+  reuseCount       Int        @default(0)
+  createdByStaffId String?
+  createdAt        DateTime   @default(now())
+
+  @@index([seriesId, characterKey])
+  @@index([seriesId, emotion, action])
+}
+
+/// One-time owner authorization for a limited paid pilot. Draft permits do not allow generation.
+model AnimPilotPermit {
+  id                   String     @id @default(cuid())
+  seriesId             String
+  series               AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  /// single | comparison
+  kind                 String
+  modelIds             String
+  referenceAssetId     String     @default("")
+  referenceSha256      String     @default("")
+  maxCostMicros        BigInt
+  maxShots             Int
+  estimatedCostMicros  BigInt
+  /// draft | approved | revoked | consumed
+  status               String     @default("draft")
+  approvedByStaffId    String?
+  approvedAt           DateTime?
+  consumedAt           DateTime?
+  createdByStaffId     String?
+  createdAt            DateTime   @default(now())
+
+  @@index([seriesId, status])
+}
+
+/// Planned same-frame comparison across models. Results stay empty until a later authorized generation.
+model AnimModelComparison {
+  id                String     @id @default(cuid())
+  seriesId          String
+  series            AnimSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  prompt            String
+  referenceAssetId  String     @default("")
+  referenceSha256   String     @default("")
+  status            String     @default("draft")
+  itemsJson         String     @default("[]")
+  createdByStaffId  String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@index([seriesId, createdAt])
+}
+
+/// Encrypted provider credential. The plaintext key is never stored.
+model AnimProviderSecret {
+  id               String   @id @default(cuid())
+  provider         String   @unique
+  ciphertext       String
+  iv               String
+  authTag          String
+  salt             String
+  revoked          Boolean  @default(false)
+  updatedByStaffId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model AnimMockSubmission {
+  id             String   @id @default(cuid())
+  idempotencyKey String   @unique
+  providerJobId  String   @unique
+  status         String
+  resultJson     String   @default("{}")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+/// Short cut / part of a master episode (e.g. three ~40s parts of a 120s master).
+model AnimEpisodePart {
+  id               String      @id @default(cuid())
+  episodeId        String
+  episode          AnimEpisode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  number           Int
+  slug             String
+  titleEn          String      @default("")
+  titleVi          String      @default("")
+  titleRu          String      @default("")
+  titleKo          String      @default("")
+  titleZh          String      @default("")
+  durationSec      Int
+  videoAssetId     String      @default("")
+  thumbnailAssetId String      @default("")
+  /// draft | ready | published | archived
+  publishStatus    String      @default("draft")
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@unique([episodeId, number])
+  @@unique([episodeId, slug])
+  @@index([episodeId, publishStatus])
+}
+
+/// Idempotent finished-episode package import. Never triggers paid AI generation.
+model AnimProductionPackageImport {
+  id               String       @id @default(cuid())
+  seriesId         String
+  series           AnimSeries   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episodeId        String?
+  episode          AnimEpisode? @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+  /// SHA-256 of the canonical manifest JSON. Retries with the same key are no-ops.
+  packageKey       String
+  manifestVersion  String
+  manifestJson     String
+  reportJson       String       @default("{}")
+  /// dry_run | applied | failed
+  status           String       @default("dry_run")
+  createdByStaffId String?
+  createdAt        DateTime     @default(now())
+
+  @@unique([seriesId, packageKey])
+  @@index([seriesId, createdAt])
+  @@index([episodeId])
+}
+
+/// B2B outreach contact book — never auto-linked to Customer / User.
+model B2bContact {
+  id               String   @id @default(cuid())
+  companyName      String
+  /// Display email as entered (trimmed).
+  email            String
+  /// Unique normalized email (trim + lowercase; keep + and dots).
+  emailNormalized  String   @unique
+  /// Optional person name.
+  contactName      String   @default("")
+  /// Optional department / role label (CSV “Kontaktas” is often this).
+  department       String   @default("")
+  /// hotel | resort | apartment | restaurant | cafe | corporate | event_wedding | retailer | floristry | manufacturing_3d | other
+  segment          String   @default("other")
+  /// danang | dalat | empty = unknown
+  citySlug         String   @default("")
+  /// manual | csv | website | other
+  sourceType       String   @default("manual")
+  sourceUrl        String   @default("")
+  notes            String   @default("")
+  /// new | contacted | talking | customer | archived — lifecycle, separate from consent
+  stage            String   @default("new")
+  /// Latest consent: UNKNOWN | GRANTED | REVOKED — separate from campaign participation
+  consentStatus    String   @default("UNKNOWN")
+  /// CSV “Pirmoji atranka” tag — not consent.
+  firstScreening   Boolean  @default(false)
+  archivedAt       DateTime?
+  createdByStaffId String?
+  updatedByStaffId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  consentEvents       B2bConsentEvent[]
+  messages            B2bMessage[]
+  interests           B2bContactInterest[]
+  campaignRecipients  B2bCampaignRecipient[]
+
+  @@index([stage])
+  @@index([citySlug])
+  @@index([segment])
+  @@index([consentStatus])
+  @@index([companyName])
+  @@index([createdAt])
+}
+
+/// Multiple commercial interests per contact (flowers + 3D + gifts, …).
+model B2bContactInterest {
+  id          String   @id @default(cuid())
+  contactId   String
+  contact     B2bContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  /// flowers | recurring_supply | welcome_cards | corporate_gifts | print_3d | events | other
+  interestKey String
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([contactId, interestKey])
+  @@index([interestKey])
+}
+
+/// Singleton global B2B send control (emergency stop independent of campaigns).
+model B2bSendControl {
+  id                        String    @id @default("default")
+  emergencyStop             Boolean   @default(true)
+  emergencyStopReason       String    @default("Default stop until owner enables B2B sending")
+  emergencyStoppedAt        DateTime?
+  emergencyStoppedByStaffId String?
+  updatedAt                 DateTime  @updatedAt
+}
+
+model B2bCampaign {
+  id                   String    @id @default(cuid())
+  name                 String
+  /// advertising | individual_request
+  purpose              String    @default("advertising")
+  /// draft | pending_approval | approved | running | paused | cancelled | completed
+  status               String    @default("draft")
+  templateKey          String
+  templateVersion      Int       @default(1)
+  subjectSnapshot      String    @default("")
+  contentFingerprint   String    @default("")
+  audienceFingerprint  String    @default("")
+  approvalFingerprint  String    @default("")
+  intervalSeconds      Int       @default(120)
+  dailyLimit           Int       @default(40)
+  /// Display/scheduling timezone for UI; all timestamps stored UTC.
+  timezone             String    @default("Asia/Ho_Chi_Minh")
+  segmentFilter        String    @default("")
+  notes                String    @default("")
+  approvedAt           DateTime?
+  approvedByStaffId    String?
+  startedAt            DateTime?
+  pausedAt             DateTime?
+  cancelledAt          DateTime?
+  completedAt          DateTime?
+  createdByStaffId     String?
+  updatedByStaffId     String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  recipients B2bCampaignRecipient[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model B2bCampaignRecipient {
+  id                  String    @id @default(cuid())
+  campaignId          String
+  campaign            B2bCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contactId           String
+  contact             B2bContact @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  toEmailSnapshot     String
+  companyNameSnapshot String
+  subjectSnapshot     String
+  htmlBodySnapshot    String    @default("")
+  textBodySnapshot    String    @default("")
+  templateKey         String
+  templateVersion     Int       @default(1)
+  /// pending | queued | claimed | sending | accepted | failed | unknown | blocked | cancelled | tested
+  status              String    @default("pending")
+  operationKey        String    @unique
+  scheduledAt         DateTime?
+  claimedAt           DateTime?
+  claimToken          String?
+  leaseUntil          DateTime?
+  messageId           String?
+  providerMessageId   String?
+  errorMessage        String?
+  sentAt              DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@unique([campaignId, contactId])
+  @@index([status, scheduledAt])
+  @@index([campaignId, status])
+  @@index([leaseUntil])
+  @@index([contactId, createdAt])
+}
+
+model B2bConsentEvent {
+  id               String   @id @default(cuid())
+  contactId        String
+  contact          B2bContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  /// UNKNOWN | GRANTED | REVOKED
+  status           String
+  channel          String   @default("")
+  evidence         String   @default("")
+  markedByStaffId  String?
+  createdAt        DateTime @default(now())
+
+  @@index([contactId, createdAt])
+}
+
+/// Immutable send audit once left DRAFT (final statuses are not rewritten except UNKNOWN/FAILED metadata).
+model B2bMessage {
+  id                 String    @id @default(cuid())
+  contactId          String
+  contact            B2bContact @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  /// individual | campaign
+  kind               String    @default("individual")
+  campaignId         String?
+  campaignRecipientId String?
+  toEmail            String
+  fromEmail          String
+  replyToEmail       String
+  subject            String
+  htmlBody           String
+  textBody           String
+  templateKey        String
+  templateVersion    Int       @default(1)
+  /// DRAFT | SENDING | ACCEPTED | FAILED | UNKNOWN | BLOCKED | TESTED
+  status             String    @default("DRAFT")
+  /// Idempotency key for double-click / parallel send.
+  operationKey       String    @unique
+  /// Hash of recipient+subject+template+body used at last preview confirm.
+  previewFingerprint String    @default("")
+  providerMessageId  String?
+  errorMessage       String?
+  authorStaffId      String?
+  confirmedAt        DateTime?
+  sentAt             DateTime?
+  /// Manual “replied” mark in V1 (no IMAP).
+  repliedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([contactId, createdAt])
+  @@index([status])
+  @@index([sentAt])
+  @@index([campaignId])
+  @@index([kind])
 }

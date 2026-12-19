@@ -461,7 +461,7 @@ export function ShopBotFlow({
                 {selectedProduct.imageUrl ? (
                   <Image
                     src={selectedProduct.imageUrl}
-                    alt=""
+                    alt={selectedProduct.name}
                     fill
                     className="object-cover"
                     sizes="(max-width: 768px) 100vw, 420px"
@@ -600,7 +600,7 @@ export function ShopBotFlow({
                   {selectedProduct.imageUrl ? (
                     <Image
                       src={selectedProduct.imageUrl}
-                      alt=""
+                      alt={selectedProduct.name}
                       fill
                       className="object-cover"
                       sizes="56px"

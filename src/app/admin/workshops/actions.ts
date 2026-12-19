@@ -222,10 +222,14 @@ export async function saveWorkshopAction(formData: FormData) {
   };
 
   let workshopId = id;
+  let previousWorkshopSlug: string | null = null;
+  let previousWorkshopStatus: string | null = null;
 
   if (id) {
     const current = await prisma.workshop.findUnique({ where: { id } });
     if (!current) redirect("/admin/workshops");
+    previousWorkshopSlug = current.slug;
+    previousWorkshopStatus = current.status;
 
     if (slug !== current.slug) {
       const clash = await prisma.workshop.findUnique({ where: { slug } });
@@ -415,6 +419,20 @@ export async function saveWorkshopAction(formData: FormData) {
   revalidatePath("/vi/workshops");
   revalidatePath(`/en/workshops/${slug}`);
   revalidatePath(`/vi/workshops/${slug}`);
+  {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { workshopChangeUrls } = await import("@/lib/indexnow/events");
+    await scheduleIndexNow(
+      workshopChangeUrls({
+        kind: "save",
+        slug,
+        previousSlug: previousWorkshopSlug,
+        status,
+        previousStatus: previousWorkshopStatus,
+      }),
+      "workshop.save",
+    );
+  }
   redirect(`/admin/workshops/${workshopId}?saved=1`);
 }
 
@@ -422,6 +440,10 @@ export async function deleteWorkshopAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") || "");
   if (!id) redirect("/admin/workshops");
+  const existingWorkshop = await prisma.workshop.findUnique({
+    where: { id },
+    select: { slug: true, status: true },
+  });
   const regs = await prisma.workshopRegistration.count({
     where: { workshopId: id },
   });
@@ -432,6 +454,19 @@ export async function deleteWorkshopAction(formData: FormData) {
     });
   } else {
     await prisma.workshop.delete({ where: { id } });
+  }
+  if (existingWorkshop?.slug) {
+    const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
+    const { workshopChangeUrls } = await import("@/lib/indexnow/events");
+    await scheduleIndexNow(
+      workshopChangeUrls({
+        kind: "delete",
+        slug: existingWorkshop.slug,
+        status: existingWorkshop.status,
+        previousStatus: existingWorkshop.status,
+      }),
+      "workshop.delete",
+    );
   }
   revalidatePath("/admin/workshops");
   redirect("/admin/workshops");

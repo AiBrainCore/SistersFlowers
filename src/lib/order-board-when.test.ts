@@ -49,4 +49,18 @@ describe("board when label", () => {
     assert.equal(later.time, "10:00");
     assert.match(later.day, /19/);
   });
+
+  it("suppresses Today/Tomorrow when viewing that delivery day", () => {
+    assert.deepEqual(
+      boardWhenParts({
+        deliveryDate: "2026-12-18",
+        deliveryTime: "07:00",
+        todayYmd: "2026-12-17",
+        selectedDayYmd: "2026-12-18",
+        locale: "en",
+        labels,
+      }),
+      { day: "", time: "07:00" },
+    );
+  });
 });

@@ -26,6 +26,7 @@ export type AdminNavLabels = {
   delivery: string;
   payments: string;
   shopping: string;
+  seo: string;
   reports: string;
   builder: string;
   cards: string;
@@ -33,8 +34,10 @@ export type AdminNavLabels = {
   studio: string;
   customers: string;
   inquiries: string;
+  b2bContacts: string;
   journal: string;
   workshops: string;
+  animation: string;
   staff: string;
   viewShop: string;
   logout: string;
@@ -45,6 +48,7 @@ export type AdminNavLabels = {
   groupSales: string;
   groupOps: string;
   groupContent: string;
+  groupStudio: string;
   signedInAs: string;
   cityDaNang: string;
   cityDaLat: string;
@@ -87,6 +91,11 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/orders", key: "orders", section: "orders" },
       { href: "/admin/customers", key: "customers", section: "customers" },
       { href: "/admin/inquiries", key: "inquiries", section: "inquiries" },
+      {
+        href: "/admin/b2b-contacts",
+        key: "b2bContacts",
+        section: "b2bContacts",
+      },
     ],
   },
   {
@@ -95,6 +104,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/delivery", key: "delivery", section: "delivery" },
       { href: "/admin/payments", key: "payments", section: "payments" },
       { href: "/admin/shopping", key: "shopping", section: "shopping" },
+      { href: "/admin/seo", key: "seo", section: "shopping" },
       { href: "/admin/reports", key: "reports", section: "reports" },
       { href: "/admin/staff", key: "staff", section: "staff" },
     ],
@@ -104,6 +114,12 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/journal", key: "journal", section: "journal" },
       { href: "/admin/workshops", key: "workshops", section: "workshops" },
+    ],
+  },
+  {
+    labelKey: "groupStudio",
+    items: [
+      { href: "/admin/animation", key: "animation", section: "animation" },
     ],
   },
 ];

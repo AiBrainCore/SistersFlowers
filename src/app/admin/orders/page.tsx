@@ -1,15 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AdminShell } from "@/app/admin/_shell";
-import {
-  acceptOrderAction,
-  setStudioOrderStatusAction,
-} from "@/app/admin/actions";
+import { setStudioOrderStatusAction } from "@/app/admin/actions";
 import { updateShopOrderStatusAction } from "@/app/admin/payments/actions";
 import { OrderBoardProgress } from "@/components/admin/order-board-progress";
 import { OrderCancelButton } from "@/components/admin/order-cancel-button";
 import { OrderCardStatus } from "@/components/admin/order-card-status";
 import { OrderDayNav } from "@/components/admin/order-day-nav";
+import { OrderProductionAlertsPanel } from "@/components/admin/order-production-alerts-panel";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
@@ -22,6 +20,11 @@ import {
   orderBoardStage,
   type BoardStage,
 } from "@/lib/order-board";
+import { listProductionAlerts } from "@/lib/order-production-alerts";
+import {
+  ordersCalendarDayWhere,
+  type OrdersCalendarMode,
+} from "@/lib/order-production-plan";
 import {
   addDaysYmd,
   formatDayNavLabel,
@@ -68,6 +71,7 @@ export default async function AdminOrdersPage({
     city?: string;
     status?: string;
     view?: string;
+    calendar?: string;
     day?: string;
     saved?: string;
     denied?: string;
@@ -83,6 +87,7 @@ export default async function AdminOrdersPage({
     city: cityRaw,
     status: statusRaw,
     view: viewRaw,
+    calendar: calendarRaw,
     day: dayRaw,
     saved,
     denied,
@@ -93,9 +98,10 @@ export default async function AdminOrdersPage({
   const cityFilter = resolveCityFilter(cityRaw, staff.cityScope);
   const statusFilter = resolveStatusFilter(statusRaw || viewRaw);
   const canCancel = roleAtLeast(staff.role, "florist");
-  const canAccept = roleAtLeast(staff.role, "florist");
   const canOps = roleAtLeast(staff.role, "florist");
   const canSwitchCity = staff.cityScope === "both";
+  const calendarMode: OrdersCalendarMode =
+    calendarRaw === "delivery" ? "delivery" : "work";
 
   const todayYmd = ymdInSaigon();
   const day = parseYmd(dayRaw) || todayYmd;
@@ -108,17 +114,11 @@ export default async function AdminOrdersPage({
       : orderWhereForCityScope(cityFilter);
 
   const stageWhere = boardStageWhere(statusFilter);
-  // Today also shows undated orders (ops catch-all). Other days = exact date.
-  const dayWhere =
-    day === todayYmd
-      ? {
-          OR: [
-            { deliveryDate: day },
-            { deliveryDate: null },
-            { deliveryDate: "" },
-          ],
-        }
-      : { deliveryDate: day };
+  const dayWhere = ordersCalendarDayWhere({
+    mode: calendarMode,
+    day,
+    todayYmd,
+  });
 
   const listWhere = { AND: [cityWhere, stageWhere, dayWhere] };
   const chipWhere = { AND: [cityWhere, dayWhere] };
@@ -132,6 +132,7 @@ export default async function AdminOrdersPage({
     countReady,
     countDone,
     countCancelled,
+    productionAlerts,
   ] = await Promise.all([
     prisma.order.findMany({
       where: listWhere,
@@ -185,6 +186,10 @@ export default async function AdminOrdersPage({
     prisma.order.count({
       where: { AND: [chipWhere, boardStageWhere("cancelled")] },
     }),
+    listProductionAlerts({
+      limit: 20,
+      cityScope: staff.cityScope,
+    }),
   ]);
 
   const counts = {
@@ -195,19 +200,25 @@ export default async function AdminOrdersPage({
     done: countDone,
     cancelled: countCancelled,
   };
+  const alertByOrderId = new Map(
+    productionAlerts.map((a) => [a.orderId, a.severity]),
+  );
 
   function listHref(opts: {
     city?: CityFilter;
     status?: BoardStage | "all";
     day?: string;
+    calendar?: OrdersCalendarMode;
   }) {
     const q = new URLSearchParams();
     const city = opts.city ?? cityFilter;
     const status = opts.status ?? statusFilter;
     const dayValue = opts.day ?? day;
+    const calendar = opts.calendar ?? calendarMode;
     if (city !== "all") q.set("city", city);
     if (status !== "all") q.set("status", status);
     if (dayValue !== todayYmd) q.set("day", dayValue);
+    if (calendar !== "work") q.set("calendar", calendar);
     const s = q.toString();
     return s ? `/admin/orders?${s}` : "/admin/orders";
   }
@@ -266,6 +277,28 @@ export default async function AdminOrdersPage({
           <p className="admin-banner-err">{t.orders.checklistRequired}</p>
         ) : null}
 
+        <OrderProductionAlertsPanel
+          alerts={productionAlerts}
+          locale={locale}
+          canOps={canOps}
+          labels={{
+            title: t.orders.alertsTitle,
+            enableSound: t.orders.alertsEnableSound,
+            soundOn: t.orders.alertsSoundOn,
+            muteSound: t.orders.alertsMuteSound,
+            mutedUntil: t.orders.alertsMutedUntil,
+            openOrder: t.orders.alertsOpenOrder,
+            startMaking: t.orders.alertsStartMaking,
+            markReady: t.orders.alertsMarkReady,
+            mute30: t.orders.alertsMute30,
+            reminder: t.orders.alertReminder,
+            urgent: t.orders.alertUrgent,
+            critical: t.orders.alertCritical,
+            empty: t.orders.alertsEmptyMuted,
+            soundHint: t.orders.alertsSoundHint,
+          }}
+        />
+
         <div className="admin-orders-toolbar-compact">
           <Link
             href="/admin/orders/new"
@@ -298,6 +331,38 @@ export default async function AdminOrdersPage({
           ) : null}
         </div>
 
+        <div
+          className="admin-orders-city-select"
+          style={{ marginBottom: 10 }}
+          role="tablist"
+          aria-label={t.orders.calendarMode}
+        >
+          <Link
+            href={listHref({ calendar: "work" })}
+            className={
+              calendarMode === "work"
+                ? "admin-orders-mini-chip on"
+                : "admin-orders-mini-chip"
+            }
+            role="tab"
+            aria-selected={calendarMode === "work"}
+          >
+            {t.orders.calendarWork}
+          </Link>
+          <Link
+            href={listHref({ calendar: "delivery" })}
+            className={
+              calendarMode === "delivery"
+                ? "admin-orders-mini-chip on"
+                : "admin-orders-mini-chip"
+            }
+            role="tab"
+            aria-selected={calendarMode === "delivery"}
+          >
+            {t.orders.calendarDelivery}
+          </Link>
+        </div>
+
         <OrderDayNav
           day={day}
           todayYmd={todayYmd}
@@ -306,11 +371,16 @@ export default async function AdminOrdersPage({
           label={dayNavLabel}
           prevLabel={t.orders.dayPrev}
           nextLabel={t.orders.dayNext}
-          pickLabel={t.orders.dayPick}
+          pickLabel={
+            calendarMode === "work"
+              ? t.orders.dayPickWork
+              : t.orders.dayPick
+          }
           todayLabel={t.orders.dayToday}
           locale={locale}
           city={cityFilter}
           status={statusFilter}
+          calendar={calendarMode}
         />
 
         <div className="admin-orders-status-scroll" role="tablist">
@@ -365,6 +435,10 @@ export default async function AdminOrdersPage({
                 deliveryDate: order.deliveryDate,
                 deliveryTime: order.deliveryTime,
                 todayYmd,
+                // Delivery calendar: suppress redundant Today/Tomorrow on the
+                // day you already selected. Work plan: keep relative labels so
+                // early-morning next-day jobs show “Tomorrow 07:00”.
+                selectedDayYmd: calendarMode === "delivery" ? day : null,
                 locale,
                 labels: whenLabels,
               });
@@ -421,10 +495,13 @@ export default async function AdminOrdersPage({
                 ? order.status
                 : statusOptions[0]?.value || order.status;
 
+              const alertSev = alertByOrderId.get(order.id);
               return (
                 <article
                   key={order.id}
-                  className={`admin-card admin-order-card stage-${stage}`}
+                  className={`admin-card admin-order-card stage-${stage}${
+                    alertSev ? ` alert-${alertSev}` : ""
+                  }`}
                 >
                   <div className="admin-order-card-top">
                     <div className="admin-order-when">
@@ -459,6 +536,15 @@ export default async function AdminOrdersPage({
                           {stageLabels[stage]}
                         </span>
                       )}
+                      <span
+                        className={`admin-order-badge ${
+                          order.fulfillment === "pickup"
+                            ? "fulfill-pickup"
+                            : "fulfill-delivery"
+                        }`}
+                      >
+                        {fulfillLabel}
+                      </span>
                     </div>
                   </div>
 
@@ -479,12 +565,11 @@ export default async function AdminOrdersPage({
                           </strong>
                         </p>
                       ) : null}
-                      <p className="admin-order-fulfill">
-                        {fulfillLabel}
-                        {order.fulfillment !== "pickup" && order.address
-                          ? ` · ${order.address}`
-                          : null}
-                      </p>
+                      {order.fulfillment !== "pickup" && order.address ? (
+                        <p className="admin-order-fulfill">{order.address}</p>
+                      ) : order.fulfillment === "pickup" ? (
+                        <p className="admin-order-fulfill">{fulfillLabel}</p>
+                      ) : null}
                       <p className="admin-order-customer">
                         <strong>{order.customerName}</strong>
                         {order.phone && order.phone !== "—" ? (
@@ -544,22 +629,6 @@ export default async function AdminOrdersPage({
                   />
 
                   <div className="admin-order-card-actions">
-                    {canAccept && stage === "new" ? (
-                      <form action={acceptOrderAction}>
-                        <input type="hidden" name="id" value={order.id} />
-                        <input
-                          type="hidden"
-                          name="returnTo"
-                          value={listHref({})}
-                        />
-                        <button
-                          type="submit"
-                          className="admin-btn admin-btn-sm"
-                        >
-                          {t.orders.acceptNew}
-                        </button>
-                      </form>
-                    ) : null}
                     <Link
                       href={`/admin/orders/${order.id}`}
                       className="admin-order-icon-btn"

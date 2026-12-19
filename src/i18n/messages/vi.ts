@@ -150,7 +150,12 @@ export const vi = {
       body: "Thông thật, đã gồm đồ trang trí — Small từ 900.000₫.",
       cta: "Mua cây thông Noel",
       dismiss: "Đóng",
+      imageAlt:
+        "Cây thông Noel trang trí cam sấy, quế và đồ treo màu đỏ",
     },
+    studioImageAlt:
+      "Bó hoa hồng đào, loa kèn trắng và lá xanh gói giấy kraft",
+    personalImageAlt: "Bó hoa tím lớn với hồng và hoa rum",
     personalKicker: "Tạo bó hoa",
     personalTitle: "Tạo bó hoa theo ý.",
     personalBody:
@@ -177,6 +182,12 @@ export const vi = {
     reviewsWritePrompt: "Đã đặt hoa? Viết đánh giá ngắn cho khách hàng sau.",
     reviewsLeaveGoogle: "Viết đánh giá Google",
     reviewsGoogleNewListing: "Google Reviews — hãy là người viết đầu tiên",
+    reviewsOnTripAdvisor: "Đà Nẵng trên TripAdvisor",
+    reviewsTripAdvisorLabel: "Đánh giá Sisters Flowers trên TripAdvisor",
+    reviewsSeeTripAdvisor: "Mở trang của chúng tôi",
+    reviewsTripAdvisorQrCaption: "Đánh giá trên TripAdvisor",
+    reviewsTripAdvisorQrAlt:
+      "Mã QR tới Sisters Flowers trên TripAdvisor — quét bằng điện thoại",
     // Legacy keys kept so older builds do not crash if a stale bundle loads.
     reviewsSeeFacebook: "Xem Google Reviews",
     reviewsLeaveFacebook: "Viết đánh giá Google",
@@ -187,7 +198,7 @@ export const vi = {
     dalatCta: "Xem Đà Lạt",
     danangName: "Đà Nẵng",
     danangStatus: "Đang mở",
-    danangNote: "53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng",
+    danangNote: "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
     danangCta: "Xem Đà Nẵng",
   },
   shop: {
@@ -448,6 +459,7 @@ export const vi = {
     },
   },
   weddings: {
+    heroAlt: "Bó hồng san hô lớn gói giấy xanh nhạt với ruy băng vàng",
     kicker: "Cưới hỏi & sự kiện",
     title: "Những bàn tiệc vẫn như một thửa ruộng hoa.",
     seoTitle: "Hoa cưới Đà Nẵng & Đà Lạt | Lễ & bàn tiệc | Sisters Flowers",
@@ -457,6 +469,7 @@ export const vi = {
       "Lễ, tiệc, hoa chào. Chúng tôi làm cho ánh sáng {city} — cánh hoa hoàn thiện bằng tay, không trông như hàng nhập.",
   },
   hotels: {
+    heroAlt: "Bó hoa trắng và vàng nhỏ gói giấy kraft",
     kicker: "Giao hoa khách sạn",
     title: "Một bó hoa đợi sau cánh cửa.",
     seoTitle: "Giao hoa khách sạn Đà Nẵng & Đà Lạt | Sisters Flowers",
@@ -507,6 +520,7 @@ export const vi = {
     checkoutCta: "Tới đặt hàng",
   },
   about: {
+    heroAlt: "Bó hồng pastel và hoa baby trong giấy gói hồng",
     kicker: "Về Sisters",
     title: "Từ thành phố ngàn hoa, bằng cảm xúc.",
     seoTitle: "Về Sisters Flowers | Studio hoa Đà Nẵng & Đà Lạt",
@@ -551,6 +565,20 @@ export const vi = {
       news: "Tin tức",
       partnership: "Hợp tác",
     },
+  },
+  series: {
+    kicker: "Phim gốc",
+    intro: "Phim ngắn từ xưởng hoạt hình Sisters Flowers.",
+    seoTitleSuffix: "Series Sisters Flowers",
+    seoDescription: "Xem các tập phim hoạt hình gốc của Sisters Flowers.",
+    episodes: "Các tập",
+    characters: "Nhân vật",
+    emptyEpisodes: "Các tập đã xuất bản sẽ hiện ở đây.",
+    parts: "phần",
+    part: "Phần",
+    fullEpisode: "Tập đầy đủ",
+    backToSeries: "Về series",
+    nextEpisode: "Tập tiếp theo",
   },
   workshops: {
     kicker: "Workshop",
@@ -652,10 +680,11 @@ export const vi = {
     kicker: "Chủ sở hữu website",
     tradeName: "Tên giao dịch",
     taxCode: "Mã số thuế (MST)",
-    regNumber: "Đăng ký hộ kinh doanh",
+    regNumber: "Mã số doanh nghiệp",
     issuedOn: "cấp ngày",
     address: "Địa chỉ đăng ký",
     phone: "Liên hệ",
+    email: "Email",
     studiosNote: "Studio thực hiện đơn (cùng người bán):",
   },
   payments: {
@@ -706,7 +735,7 @@ export const vi = {
       "Đây là điều kiện giao dịch chung cho đơn bó hoa online của Sisters Flowers tại Việt Nam. Khi đặt hàng, bạn chấp nhận các điều khoản này cùng Chính sách bảo mật, Thanh toán, Giao hàng và Đổi trả.",
     sellerTitle: "Người bán",
     sellerBody:
-      "Người bán là Hộ kinh doanh Sister Flower (tên giao dịch Sisters Flowers), mã số thuế (MST) 044192008767, địa chỉ đăng ký 27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng. Studio tại Đà Nẵng và Đà Lạt thực hiện đơn thuộc cùng người bán. Liên hệ: 0964 889 329.",
+      "Người bán là {legalName} (tên giao dịch {tradeName}), mã số thuế / mã số doanh nghiệp {taxCode}, địa chỉ đăng ký {address}. Studio tại Đà Nẵng và Đà Lạt thực hiện đơn thuộc cùng người bán. Liên hệ: {phone} · {email}.",
     ordersTitle: "Đơn hàng & hợp đồng",
     ordersBody:
       "Thanh toán trên website tạo yêu cầu đơn hàng. Studio xác nhận hoa, thời gian, phí giao và số tiền phải trả trước hoặc khi bạn thanh toán. Nếu thiếu loại hoa trong ngày, chúng tôi có thể đề xuất thay thế khi bạn đồng ý. Bạn có thể hủy trước khi hoàn tất thanh toán.",
@@ -736,7 +765,7 @@ export const vi = {
     kicker: "Bảo mật",
     title: "Chính sách bảo mật.",
     intro:
-      "Hộ kinh doanh Sister Flower (Sisters Flowers) thu thập và sử dụng dữ liệu cá nhân như thế nào khi bạn đặt online hoặc liên hệ studio.",
+      "{legalName} ({tradeName}) thu thập và sử dụng dữ liệu cá nhân như thế nào khi bạn đặt online hoặc liên hệ studio.",
     collectTitle: "Chúng tôi thu thập gì",
     collectBody:
       "Họ tên, số điện thoại, email, địa chỉ giao, thông tin người nhận, ghi chú đơn, tham chiếu thanh toán, và tin nhắn bạn gửi qua website, Zalo, WhatsApp hoặc email. Đăng nhập tài khoản có thể lưu định danh từ email, Google hoặc Zalo.",
@@ -754,7 +783,7 @@ export const vi = {
       "Bạn có thể yêu cầu sửa thông tin liên hệ, hoặc dừng email không mang tính giao dịch qua liên kết hủy đăng ký. Yêu cầu truy cập hoặc xóa liên hệ marketing: nhắn studio. Hồ sơ đơn giao dịch có thể được giữ khi luật yêu cầu.",
     contactTitle: "Liên hệ",
     contactBody:
-      "Câu hỏi về bảo mật: gọi 0964 889 329 hoặc dùng trang Liên hệ. Người bán: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sách, Cam Ly, Đà Lạt.",
+      "Câu hỏi về bảo mật: gọi {phone} hoặc email {email}, hoặc dùng trang Liên hệ. Người bán: {legalName}, MST {taxCode}, {address}.",
   },
   paymentPolicy: {
     kicker: "Thanh toán",
@@ -778,7 +807,7 @@ export const vi = {
       "Nếu chưa hoàn tất thanh toán, studio có thể giữ hoặc hủy đơn. Nếu đã chuyển nhưng trạng thái vẫn chờ, hãy nhắn chúng tôi.",
     contactTitle: "Hỗ trợ",
     contactBody:
-      "Hỏi về thanh toán: Zalo / WhatsApp / điện thoại trên trang Liên hệ. Tên tài khoản VietQR là tài khoản nhận của hộ kinh doanh.",
+      "Hỏi về thanh toán: Zalo / WhatsApp / điện thoại trên trang Liên hệ. Tên tài khoản VietQR hiện trên trang thanh toán sau checkout. Hãy đối chiếu chủ tài khoản với người bán pháp lý trước khi dùng chuyển khoản cũ.",
   },
   returnPolicy: {
     kicker: "Chính sách",

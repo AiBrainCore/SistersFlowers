@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { localeHtmlLang, locales, type Locale } from "@/i18n/config";
 import { BRAND } from "@/lib/brand";
 import { defaultDeliveryConfig } from "@/lib/delivery";
+import { LEGAL_SELLER } from "@/lib/legal-seller";
 
 /** Canonical production origin — never use localhost in live auth/email links. */
 export const PUBLIC_SITE_ORIGIN = "https://sistersflowers.vn";
@@ -52,7 +53,7 @@ export function seoPublicUrl(path = "") {
 
 export function localeAlternates(pathWithoutLocale: string) {
   const path =
-    pathWithoutLocale === "/"
+    !pathWithoutLocale || pathWithoutLocale === "/"
       ? ""
       : pathWithoutLocale.startsWith("/")
         ? pathWithoutLocale
@@ -332,9 +333,18 @@ export function organizationJsonLd(locale: Locale) {
         "@type": "Organization",
         "@id": `${home}#organization`,
         name: BRAND.name,
+        legalName: LEGAL_SELLER.legalNameVi,
+        taxID: LEGAL_SELLER.taxCode,
+        email: LEGAL_SELLER.email,
         url: home,
         logo: siteUrl(BRAND.icon512),
         foundingDate: "2020",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "53 Lương Nhữ Hộc, Phường Hòa Cường",
+          addressLocality: "Đà Nẵng",
+          addressCountry: "VN",
+        },
         sameAs: [
           "https://wa.me/84327453536",
           siteUrl("/vi"),
@@ -344,12 +354,16 @@ export function organizationJsonLd(locale: Locale) {
           siteUrl("/zh"),
         ],
         hasMerchantReturnPolicy: freshFlowerReturnPolicyJsonLd(locale),
+        areaServed: [
+          { "@type": "City", name: "Da Lat" },
+          { "@type": "City", name: "Da Nang" },
+        ],
         contactPoint: [
           {
             "@type": "ContactPoint",
             telephone: "+84-327-453-536",
             contactType: "customer service",
-            areaServed: ["VN"],
+            areaServed: ["Da Lat", "Da Nang", "VN"],
             availableLanguage: [
               "Vietnamese",
               "English",
@@ -370,7 +384,7 @@ export function organizationJsonLd(locale: Locale) {
         telephone: ["+84-904-985-761", "+84-327-453-536"],
         address: {
           "@type": "PostalAddress",
-          streetAddress: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
+          streetAddress: "53 Lương Nhữ Hộc, Hòa Cường, Đà Nẵng",
           addressLocality: "Da Nang",
           addressCountry: "VN",
         },
@@ -388,10 +402,10 @@ export function organizationJsonLd(locale: Locale) {
         parentOrganization: { "@id": `${home}#organization` },
         url: home,
         image: siteUrl("/bouquets/shown/w-06.jpg"),
-        telephone: ["+84-904-985-761", "+84-964-889-329"],
+        telephone: ["+84-964-889-329", "+84-904-985-761"],
         address: {
           "@type": "PostalAddress",
-          streetAddress: "27T Thi Sach Street, Cam Ly",
+          streetAddress: "27T Đường Thi Sách, Cam Ly",
           addressLocality: "Da Lat",
           addressRegion: "Lam Dong",
           postalCode: "67000",
@@ -458,8 +472,8 @@ export function workshopEventJsonLd(input: {
   const street =
     input.venueAddress ||
     (input.citySlug === "dalat"
-      ? "27T Thi Sach Street, Cam Ly"
-      : "53 Luong Nhu Hoc, Hoa Cuong");
+      ? "27T Đường Thi Sách, Cam Ly"
+      : "53 Lương Nhữ Hộc, Hòa Cường");
   const locality = input.citySlug === "dalat" ? "Da Lat" : "Da Nang";
   return {
     "@context": "https://schema.org",

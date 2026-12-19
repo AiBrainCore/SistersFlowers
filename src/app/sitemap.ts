@@ -8,6 +8,7 @@ import {
   listPublicArchiveWorkshops,
   listPublicUpcomingWorkshops,
 } from "@/lib/workshops/db";
+import { listPublishedSeriesCatalog } from "@/features/animation-studio/series-publishing";
 
 /** Keep sitemap fresh for Search Console without full rebuild. */
 export const revalidate = 3600;
@@ -43,6 +44,7 @@ const staticPaths: {
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/payment-policy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/return-policy", changeFrequency: "yearly", priority: 0.4 },
+  { path: "/series", changeFrequency: "weekly", priority: 0.7 },
 ];
 
 function languageAlternates(pathWithoutLocale: string) {
@@ -167,12 +169,30 @@ function appendLocalePages(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, posts, upcomingWorkshops, archiveWorkshops] =
+  // Each query is isolated: a Prisma pool timeout (P2024) during deploy must
+  // not fail the whole `next build` — better a thinner sitemap than a stuck release.
+  const [products, posts, upcomingWorkshops, archiveWorkshops, seriesCatalog] =
     await Promise.all([
-      listPublishedProducts(),
-      listPublishedJournalPosts(),
-      listPublicUpcomingWorkshops(),
-      listPublicArchiveWorkshops(),
+      listPublishedProducts().catch((err) => {
+        console.error("sitemap: products failed", err);
+        return [];
+      }),
+      listPublishedJournalPosts().catch((err) => {
+        console.error("sitemap: journal failed", err);
+        return [];
+      }),
+      listPublicUpcomingWorkshops().catch((err) => {
+        console.error("sitemap: upcoming workshops failed", err);
+        return [];
+      }),
+      listPublicArchiveWorkshops().catch((err) => {
+        console.error("sitemap: archive workshops failed", err);
+        return [];
+      }),
+      listPublishedSeriesCatalog().catch((err) => {
+        console.error("sitemap: series catalog failed", err);
+        return [];
+      }),
     ]);
   const workshops = [...upcomingWorkshops, ...archiveWorkshops];
   const now = new Date();
@@ -180,6 +200,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const locale of locales) {
     appendLocalePages(pages, locale, products, posts, workshops, now);
+    for (const series of seriesCatalog) {
+      pages.push(
+        entry({
+          locale,
+          pathWithoutLocale: `/series/${series.slug}`,
+          lastModified: series.updatedAt || now,
+          changeFrequency: "weekly",
+          priority: 0.75,
+        }),
+      );
+      for (const season of series.seasons) {
+        for (const episode of season.episodes) {
+          pages.push(
+            entry({
+              locale,
+              pathWithoutLocale: `/series/${series.slug}/${season.number}/${episode.number}`,
+              lastModified: episode.updatedAt || episode.publishedAt || now,
+              changeFrequency: "weekly",
+              priority: 0.8,
+              images: episode.thumbnailAssetId || episode.posterAssetId
+                ? [seoPublicUrl(`/api/series/media/${episode.posterAssetId || episode.thumbnailAssetId}`)]
+                : undefined,
+            }),
+          );
+        }
+      }
+    }
   }
 
   return pages;

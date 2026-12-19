@@ -32,7 +32,13 @@ export default async function WeddingsPage({
   return (
     <div>
       <section className="relative h-[48vh] min-h-[320px]">
-        <Image src={image} alt="" fill className="object-cover" sizes="100vw" />
+        <Image
+          src={image}
+          alt={t.weddings.heroAlt}
+          fill
+          className="object-cover"
+          sizes="100vw"
+        />
         <div className="absolute inset-0 bg-forest/45" />
         <div className="relative mx-auto flex h-full max-w-6xl items-end px-5 pb-10 text-ivory">
           <div>

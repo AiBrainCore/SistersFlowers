@@ -18,7 +18,6 @@ export function SellerDisclosure({
 }) {
   const t = dictionary.seller;
   const seller = LEGAL_SELLER;
-  const reg = seller.registration;
 
   const useEn = locale === "en";
 
@@ -33,9 +32,6 @@ export function SellerDisclosure({
           <p className="text-sm font-medium text-forest">
             {sellerLegalName(locale)}
           </p>
-          <p className="mt-1 text-sm text-moss">
-            {t.tradeName}: {seller.tradeName}
-          </p>
           <dl className="mt-3 space-y-1.5 text-sm leading-6 text-forest/80">
             <div>
               <dt className="inline text-moss">{t.taxCode}: </dt>
@@ -43,18 +39,6 @@ export function SellerDisclosure({
                 {seller.taxCode}
               </dd>
             </div>
-            {reg?.number ? (
-              <div>
-                <dt className="inline text-moss">{t.regNumber}: </dt>
-                <dd className="inline">
-                  {reg.number}
-                  {reg.issuedOn ? ` · ${t.issuedOn} ${reg.issuedOn}` : ""}
-                  {reg.issuedByEn || reg.issuedByVi
-                    ? ` · ${useEn ? reg.issuedByEn : reg.issuedByVi}`
-                    : ""}
-                </dd>
-              </div>
-            ) : null}
             <div>
               <dt className="inline text-moss">{t.address}: </dt>
               <dd className="inline">{sellerAddress(locale)}</dd>
@@ -70,6 +54,19 @@ export function SellerDisclosure({
                 </a>
               </dd>
             </div>
+            {seller.email ? (
+              <div>
+                <dt className="inline text-moss">{t.email}: </dt>
+                <dd className="inline">
+                  <a
+                    href={`mailto:${seller.email}`}
+                    className="underline decoration-citrus/30 underline-offset-2 transition hover:text-citrus"
+                  >
+                    {seller.email}
+                  </a>
+                </dd>
+              </div>
+            ) : null}
           </dl>
         </div>
 
@@ -82,7 +79,7 @@ export function SellerDisclosure({
                   {useEn ? studio.nameEn : studio.nameVi}
                 </span>
                 <span className="mt-0.5 block text-xs text-forest/75 sm:text-sm">
-                  {useEn ? studio.addressEn : studio.addressVi}
+                  {studio.addressVi}
                 </span>
               </li>
             ))}

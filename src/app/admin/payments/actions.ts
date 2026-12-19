@@ -19,8 +19,8 @@ async function requireAdmin(minRole: StaffRole = "florist") {
 }
 
 function staffActor(staff: { id: string; name?: string | null; email?: string | null }) {
-  const who = staff.name || staff.email || staff.id;
-  return `staff:${staff.id}:${who}`;
+  const who = staff.name || staff.email || "staff";
+  return `staff:${who}`;
 }
 
 async function loadOrderForStaff(orderId: string, cityScope: CityScope) {

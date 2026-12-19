@@ -41,7 +41,7 @@ export function studioAddress(
   studio: StudioContact,
   locale: Locale = "en",
 ) {
-  return locale === "vi" ? studio.addressVi : studio.addressEn;
+  return studio.addressVi;
 }
 
 export function studioPhoneLine(studio: StudioContact) {
