@@ -376,6 +376,8 @@ export default async function AdminOrdersPage({
               ? t.orders.dayPickWork
               : t.orders.dayPick
           }
+          todayLabel={t.orders.dayToday}
+          locale={locale}
           city={cityFilter}
           status={statusFilter}
           calendar={calendarMode}
