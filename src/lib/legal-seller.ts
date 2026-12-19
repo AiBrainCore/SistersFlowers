@@ -64,7 +64,7 @@ export const LEGAL_SELLER: LegalSeller = {
   addressVi:
     "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
   addressEn:
-    "53 Lương Nhữ Hộc, Hòa Cường Ward, Da Nang City, Vietnam",
+    "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
   phoneDisplay: "0327 453 536",
   email: "info@sistersflowers.vn",
   website: "https://sistersflowers.vn",
@@ -98,8 +98,7 @@ export function sellerLegalName(locale: string) {
   return LEGAL_SELLER.legalNameVi;
 }
 
-export function sellerAddress(locale: string) {
-  if (locale === "en") return LEGAL_SELLER.addressEn;
+export function sellerAddress(_locale?: string) {
   return LEGAL_SELLER.addressVi;
 }
 

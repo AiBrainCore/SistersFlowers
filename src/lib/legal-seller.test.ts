@@ -49,5 +49,10 @@ describe("legal seller TNHH identity", () => {
     assert.doesNotMatch(filled, /044192008767/);
     assert.equal(sellerLegalName("en"), LEGAL_SELLER.legalNameEn);
     assert.equal(sellerAddress("vi"), LEGAL_SELLER.addressVi);
+    assert.equal(sellerAddress("en"), LEGAL_SELLER.addressVi);
+    assert.equal(
+      LEGAL_SELLER.addressVi,
+      "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
+    );
   });
 });

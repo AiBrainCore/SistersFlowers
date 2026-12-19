@@ -172,8 +172,10 @@ async function main() {
         nameEn: "Sisters Flowers Da Nang",
         nameVi: "Sisters Flowers Đà Nẵng",
         status: "open",
-        addressEn: "53 Lương Nhữ Hộc, Hòa Cường, Da Nang",
-        addressVi: "53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng",
+        addressEn:
+          "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
+        addressVi:
+          "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
       },
     },
     {
@@ -187,7 +189,7 @@ async function main() {
         nameEn: "Sisters Flowers Da Lat",
         nameVi: "Sisters Flowers Đà Lạt",
         status: "open",
-        addressEn: "27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong",
+        addressEn: "27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng",
         addressVi: "27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng",
       },
     },

@@ -79,7 +79,7 @@ export function SellerDisclosure({
                   {useEn ? studio.nameEn : studio.nameVi}
                 </span>
                 <span className="mt-0.5 block text-xs text-forest/75 sm:text-sm">
-                  {useEn ? studio.addressEn : studio.addressVi}
+                  {studio.addressVi}
                 </span>
               </li>
             ))}

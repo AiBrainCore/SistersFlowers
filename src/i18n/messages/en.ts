@@ -195,11 +195,11 @@ export const en = {
     // Names kept for footer studio cards
     dalatName: "Da Lat",
     dalatStatus: "Open now",
-    dalatNote: "27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong",
+    dalatNote: "27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng",
     dalatCta: "Shop Da Lat",
     danangName: "Da Nang",
     danangStatus: "Open now",
-    danangNote: "53 Lương Nhữ Hộc, Hòa Cường, Da Nang",
+    danangNote: "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
     danangCta: "Shop Da Nang",
   },
   shop: {

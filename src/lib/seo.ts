@@ -405,7 +405,7 @@ export function organizationJsonLd(locale: Locale) {
         telephone: ["+84-964-889-329", "+84-904-985-761"],
         address: {
           "@type": "PostalAddress",
-          streetAddress: "27T Thi Sach Street, Cam Ly",
+          streetAddress: "27T Đường Thi Sách, Cam Ly",
           addressLocality: "Da Lat",
           addressRegion: "Lam Dong",
           postalCode: "67000",
@@ -472,7 +472,7 @@ export function workshopEventJsonLd(input: {
   const street =
     input.venueAddress ||
     (input.citySlug === "dalat"
-      ? "27T Thi Sach Street, Cam Ly"
+      ? "27T Đường Thi Sách, Cam Ly"
       : "53 Lương Nhữ Hộc, Hòa Cường");
   const locality = input.citySlug === "dalat" ? "Da Lat" : "Da Nang";
   return {
