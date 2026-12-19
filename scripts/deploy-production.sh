@@ -97,6 +97,9 @@ trap 'rm -f "$LOCK_PID_FILE"' EXIT
     NEED_BUILD=1
   else
     echo "Already up to date ($LOCAL) with .next present"
+    if [ -f scripts/fix-nginx-perf.sh ]; then
+      bash scripts/fix-nginx-perf.sh || echo "nginx perf fix skipped/failed (non-fatal)"
+    fi
     echo "===== deploy noop ====="
     exit 0
   fi
