@@ -59,7 +59,9 @@ Website MST/name change does **not** change VietQR beneficiary.
 
 Documented previously: receiving account name was the household business. Admin payment setup still defaults `holderType` to `household`.
 
-**Do not treat bank details as updated.** Owner must verify:
+**Do not treat bank details as updated.** Albert (2026-12-19): bank account change is already in process and will be applied when the new bank details arrive. Until then this repo leaves VietQR / bank credentials unchanged.
+
+Owner must still verify:
 - whose name is on the live VietQR / bank account
 - whether the account should move to CÔNG TY TNHH SISTERS FLOWERS
 - invoice provider legal name
