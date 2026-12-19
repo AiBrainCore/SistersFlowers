@@ -199,7 +199,7 @@ export const ru = {
     dalatCta: "Магазин Da Lat",
     danangName: "Da Nang",
     danangStatus: "Открыто сейчас",
-    danangNote: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
+    danangNote: "53 Lương Nhữ Hộc, Hòa Cường, Da Nang",
     danangCta: "Магазин Da Nang",
   },
   shop: {

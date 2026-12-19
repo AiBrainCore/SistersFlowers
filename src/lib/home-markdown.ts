@@ -26,7 +26,7 @@ Handcrafted flower bouquets and gifts — delivery in Da Nang and Da Lat, Vietna
 - Contact: ${LEGAL_SELLER.phoneDisplay} · ${LEGAL_SELLER.email}
 
 ## Studios
-- Da Nang — 53 Luong Nhu Hoc, Hoa Cuong, Da Nang — 0904 985 761 / 0327 453 536
+- Da Nang — 53 Lương Nhữ Hộc, Hòa Cường, Da Nang — 0904 985 761 / 0327 453 536
 - Da Lat — 27T Thi Sach Street, Cam Ly — 0904 985 761 / 0964 889 329
 - WhatsApp: https://wa.me/84327453536
 

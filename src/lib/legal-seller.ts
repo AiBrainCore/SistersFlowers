@@ -64,7 +64,7 @@ export const LEGAL_SELLER: LegalSeller = {
   addressVi:
     "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
   addressEn:
-    "53 Luong Nhu Hoc, Hoa Cuong Ward, Da Nang City, Vietnam",
+    "53 Lương Nhữ Hộc, Hòa Cường Ward, Da Nang City, Vietnam",
   phoneDisplay: "0327 453 536",
   email: "info@sistersflowers.vn",
   website: "https://sistersflowers.vn",

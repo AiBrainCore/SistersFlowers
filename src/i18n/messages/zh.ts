@@ -193,7 +193,7 @@ export const zh = {
     dalatCta: "逛大叻店",
     danangName: "岘港",
     danangStatus: "营业中",
-    danangNote: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
+    danangNote: "53 Lương Nhữ Hộc, Hòa Cường, Da Nang",
     danangCta: "逛岘港店",
   },
   shop: {

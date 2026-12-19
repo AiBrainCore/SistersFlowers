@@ -37,7 +37,7 @@ export function GET() {
 ## Studios
 - Public contact: ${LEGAL_SELLER.phoneDisplay}
 - Da Lat: 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong — 0964 889 329, 0904 985 761
-- Da Nang: 53 Luong Nhu Hoc, Hoa Cuong, Da Nang — 0327 453 536, 0904 985 761. Products sold for Da Lat are also sold for Da Nang.
+- Da Nang: 53 Lương Nhữ Hộc, Hòa Cường, Da Nang — 0327 453 536, 0904 985 761. Products sold for Da Lat are also sold for Da Nang.
 - WhatsApp: https://wa.me/84327453536
 
 ## Policy

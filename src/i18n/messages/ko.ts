@@ -195,7 +195,7 @@ export const ko = {
     dalatCta: "달랏 쇼핑",
     danangName: "Da Nang",
     danangStatus: "영업 중",
-    danangNote: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
+    danangNote: "53 Lương Nhữ Hộc, Hòa Cường, Da Nang",
     danangCta: "다낭 쇼핑",
   },
   shop: {
