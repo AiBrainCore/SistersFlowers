@@ -87,6 +87,8 @@ server {
     access_log off;
     expires 365d;
     add_header Cache-Control "public, immutable";
+    gzip on;
+    gzip_types text/css application/javascript text/javascript image/svg+xml;
   }
 
   location / {
