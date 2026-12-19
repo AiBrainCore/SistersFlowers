@@ -11,6 +11,10 @@ STATIC_BLOCK=$(cat <<EOF
     access_log off;
     expires 365d;
     add_header Cache-Control "public, immutable";
+    gzip on;
+    gzip_types text/css application/javascript text/javascript image/svg+xml;
+    gzip on;
+    gzip_types text/css application/javascript text/javascript image/svg+xml;
     try_files \$uri =404;
   }
 EOF
@@ -46,6 +50,8 @@ block = """
     access_log off;
     expires 365d;
     add_header Cache-Control "public, immutable";
+    gzip on;
+    gzip_types text/css application/javascript text/javascript image/svg+xml;
     try_files $uri =404;
   }
 """
@@ -80,6 +86,8 @@ block = """
     access_log off;
     expires 365d;
     add_header Cache-Control "public, immutable";
+    gzip on;
+    gzip_types text/css application/javascript text/javascript image/svg+xml;
     try_files $uri =404;
   }
 """

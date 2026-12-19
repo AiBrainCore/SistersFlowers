@@ -193,5 +193,11 @@ trap 'rm -f "$LOCK_PID_FILE"' EXIT
     bash scripts/fix-nginx-static.sh || echo "nginx static fix skipped/failed (non-fatal)"
   fi
 
+  # HTTP/2 + gzip for CSS/JS/XML. PageSpeed mobile LCP was stuck on HTTP/1.1
+  # and uncompressed static assets.
+  if [ -f scripts/fix-nginx-perf.sh ]; then
+    bash scripts/fix-nginx-perf.sh || echo "nginx perf fix skipped/failed (non-fatal)"
+  fi
+
   echo "===== deploy done ====="
 } >>"$LOG_FILE" 2>&1
