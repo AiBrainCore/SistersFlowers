@@ -58,18 +58,16 @@ Rows are built from each city’s primary feed items so IDs and city prices stay
 
 ## Names / Misrepresentation — interim (HKD → TNHH)
 
-Do **not** rename legal entity in code or Merchant verification until **TNHH Sisters Flowers** is officially registered.
+TNHH is registered (certificate 16/12/2026). Website legal identity is updated in `src/lib/legal-seller.ts`. Merchant Center / GBP still need **manual** owner updates.
 
-| Layer | Use now (truth) | After TNHH registers |
-|-------|-----------------|----------------------|
-| Product feed `brand` | `Sisters Flowers` (trade brand — keep) | same |
-| Website trade name | Sisters Flowers | same |
-| Legal / footer / MST docs | Hộ kinh doanh **Sister Flower**, MST `044192008767`, Da Lat address | update `src/lib/legal-seller.ts` + Merchant business docs together |
-| Merchant “Business name” for verification | Match **current** HKD papers (Sister Flower) | switch to TNHH Sisters Flowers |
-| Merchant registered address | HKD Da Lat studio address | TNHH registered address |
-| GBP store names | Sisters Flowers Shop (ĐN + ĐL) — OK as storefront | keep; link both |
-
-Until TNHH lands: fix feeds, inventory, store codes, shipping, returns — **not** the Sister/Sisters legal string. That gap is known and temporary; inventing “TNHH Sisters Flowers” in Merchant before the registry reply is what creates misrepresentation risk.
+| Layer | Use now |
+|-------|---------|
+| Product feed `brand` | `Sisters Flowers` (trade brand — keep) |
+| Website trade name | Sisters Flowers |
+| Legal / footer / MST docs | **CÔNG TY TNHH SISTERS FLOWERS**, MST `0402369164`, HQ 53 Lương Nhữ Hộc, Đà Nẵng |
+| Merchant “Business name” for verification | Match TNHH papers (owner action — not done by this repo) |
+| Merchant registered address | TNHH registered Da Nang HQ |
+| GBP store names | Sisters Flowers Shop (ĐN + ĐL) — keep as storefronts |
 
 ## Admin
 

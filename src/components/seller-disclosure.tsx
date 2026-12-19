@@ -70,6 +70,19 @@ export function SellerDisclosure({
                 </a>
               </dd>
             </div>
+            {seller.email ? (
+              <div>
+                <dt className="inline text-moss">{t.email}: </dt>
+                <dd className="inline">
+                  <a
+                    href={`mailto:${seller.email}`}
+                    className="underline decoration-citrus/30 underline-offset-2 transition hover:text-citrus"
+                  >
+                    {seller.email}
+                  </a>
+                </dd>
+              </div>
+            ) : null}
           </dl>
         </div>
 

@@ -680,10 +680,11 @@ export const vi = {
     kicker: "Chủ sở hữu website",
     tradeName: "Tên giao dịch",
     taxCode: "Mã số thuế (MST)",
-    regNumber: "Đăng ký hộ kinh doanh",
+    regNumber: "Mã số doanh nghiệp",
     issuedOn: "cấp ngày",
     address: "Địa chỉ đăng ký",
     phone: "Liên hệ",
+    email: "Email",
     studiosNote: "Studio thực hiện đơn (cùng người bán):",
   },
   payments: {
@@ -734,7 +735,7 @@ export const vi = {
       "Đây là điều kiện giao dịch chung cho đơn bó hoa online của Sisters Flowers tại Việt Nam. Khi đặt hàng, bạn chấp nhận các điều khoản này cùng Chính sách bảo mật, Thanh toán, Giao hàng và Đổi trả.",
     sellerTitle: "Người bán",
     sellerBody:
-      "Người bán là Hộ kinh doanh Sister Flower (tên giao dịch Sisters Flowers), mã số thuế (MST) 044192008767, địa chỉ đăng ký 27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng. Studio tại Đà Nẵng và Đà Lạt thực hiện đơn thuộc cùng người bán. Liên hệ: 0964 889 329.",
+      "Người bán là {legalName} (tên giao dịch {tradeName}), mã số thuế / mã số doanh nghiệp {taxCode}, địa chỉ đăng ký {address}. Studio tại Đà Nẵng và Đà Lạt thực hiện đơn thuộc cùng người bán. Liên hệ: {phone} · {email}.",
     ordersTitle: "Đơn hàng & hợp đồng",
     ordersBody:
       "Thanh toán trên website tạo yêu cầu đơn hàng. Studio xác nhận hoa, thời gian, phí giao và số tiền phải trả trước hoặc khi bạn thanh toán. Nếu thiếu loại hoa trong ngày, chúng tôi có thể đề xuất thay thế khi bạn đồng ý. Bạn có thể hủy trước khi hoàn tất thanh toán.",
@@ -764,7 +765,7 @@ export const vi = {
     kicker: "Bảo mật",
     title: "Chính sách bảo mật.",
     intro:
-      "Hộ kinh doanh Sister Flower (Sisters Flowers) thu thập và sử dụng dữ liệu cá nhân như thế nào khi bạn đặt online hoặc liên hệ studio.",
+      "{legalName} ({tradeName}) thu thập và sử dụng dữ liệu cá nhân như thế nào khi bạn đặt online hoặc liên hệ studio.",
     collectTitle: "Chúng tôi thu thập gì",
     collectBody:
       "Họ tên, số điện thoại, email, địa chỉ giao, thông tin người nhận, ghi chú đơn, tham chiếu thanh toán, và tin nhắn bạn gửi qua website, Zalo, WhatsApp hoặc email. Đăng nhập tài khoản có thể lưu định danh từ email, Google hoặc Zalo.",
@@ -782,7 +783,7 @@ export const vi = {
       "Bạn có thể yêu cầu sửa thông tin liên hệ, hoặc dừng email không mang tính giao dịch qua liên kết hủy đăng ký. Yêu cầu truy cập hoặc xóa liên hệ marketing: nhắn studio. Hồ sơ đơn giao dịch có thể được giữ khi luật yêu cầu.",
     contactTitle: "Liên hệ",
     contactBody:
-      "Câu hỏi về bảo mật: gọi 0964 889 329 hoặc dùng trang Liên hệ. Người bán: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sách, Cam Ly, Đà Lạt.",
+      "Câu hỏi về bảo mật: gọi {phone} hoặc email {email}, hoặc dùng trang Liên hệ. Người bán: {legalName}, MST {taxCode}, {address}.",
   },
   paymentPolicy: {
     kicker: "Thanh toán",
@@ -806,7 +807,7 @@ export const vi = {
       "Nếu chưa hoàn tất thanh toán, studio có thể giữ hoặc hủy đơn. Nếu đã chuyển nhưng trạng thái vẫn chờ, hãy nhắn chúng tôi.",
     contactTitle: "Hỗ trợ",
     contactBody:
-      "Hỏi về thanh toán: Zalo / WhatsApp / điện thoại trên trang Liên hệ. Tên tài khoản VietQR là tài khoản nhận của hộ kinh doanh.",
+      "Hỏi về thanh toán: Zalo / WhatsApp / điện thoại trên trang Liên hệ. Tên tài khoản VietQR hiện trên trang thanh toán sau checkout. Hãy đối chiếu chủ tài khoản với người bán pháp lý trước khi dùng chuyển khoản cũ.",
   },
   returnPolicy: {
     kicker: "Chính sách",

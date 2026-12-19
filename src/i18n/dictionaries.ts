@@ -1,4 +1,5 @@
 import type { Locale } from "./config";
+import { fillSellerPlaceholders } from "@/lib/legal-seller";
 import { en } from "./messages/en";
 import { vi } from "./messages/vi";
 import { ru } from "./messages/ru";
@@ -17,17 +18,22 @@ export const dictionaries: Record<Locale, Dictionary> = {
 
 const cityCache = new Map<string, Dictionary>();
 
-function applyCityPlaceholders(value: unknown, cityName: string): unknown {
+function applyPlaceholders(
+  value: unknown,
+  locale: Locale,
+  cityName?: string,
+): unknown {
   if (typeof value === "string") {
-    return value.replaceAll("{city}", cityName);
+    const withCity = cityName ? value.replaceAll("{city}", cityName) : value;
+    return fillSellerPlaceholders(withCity, locale);
   }
   if (Array.isArray(value)) {
-    return value.map((item) => applyCityPlaceholders(item, cityName));
+    return value.map((item) => applyPlaceholders(item, locale, cityName));
   }
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const [key, nested] of Object.entries(value)) {
-      out[key] = applyCityPlaceholders(nested, cityName);
+      out[key] = applyPlaceholders(nested, locale, cityName);
     }
     return out;
   }
@@ -37,11 +43,10 @@ function applyCityPlaceholders(value: unknown, cityName: string): unknown {
 /** Pass `cityName` so every `{city}` token matches the active studio. */
 export function getDictionary(locale: Locale, cityName?: string): Dictionary {
   const base = dictionaries[locale] ?? dictionaries.en;
-  if (!cityName) return base;
-  const key = `${locale}:${cityName}`;
+  const key = `${locale}:${cityName || ""}:seller`;
   const hit = cityCache.get(key);
   if (hit) return hit;
-  const next = applyCityPlaceholders(base, cityName) as Dictionary;
+  const next = applyPlaceholders(base, locale, cityName) as Dictionary;
   cityCache.set(key, next);
   return next;
 }

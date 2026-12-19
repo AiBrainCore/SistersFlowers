@@ -61,7 +61,8 @@ These records summarize decisions evidenced by code and merged work. They are no
 - Valid: yes.
 
 ## ADR-012 — Legal seller remains HKD until TNHH exists
-- Decision: Public identity is Hộ kinh doanh Sister Flower.
+- Original decision: Public identity is Hộ kinh doanh Sister Flower.
+- Superseded 2026-12-19: TNHH certificate received; public identity is CÔNG TY TNHH SISTERS FLOWERS. See `docs/legal/TNHH_IDENTITY_UPDATE_REPORT.md`.
 - Why: Merchant and disclosure must match registry.
 - Valid: yes, until official registration and a coordinated update.
 

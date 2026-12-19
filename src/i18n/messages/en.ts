@@ -685,6 +685,7 @@ export const en = {
     issuedOn: "issued",
     address: "Registered address",
     phone: "Contact",
+    email: "Email",
     studiosNote: "Fulfilment studios (same seller):",
   },
   payments: {
@@ -735,7 +736,7 @@ export const en = {
       "These are the general transaction conditions for Sisters Flowers online bouquet orders in Vietnam. Placing an order means you accept these terms together with our Privacy, Payment, Delivery, and Return policies.",
     sellerTitle: "Seller",
     sellerBody:
-      "The seller is Hộ kinh doanh Sister Flower (trade name Sisters Flowers), tax code (MST) 044192008767, registered at 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong. Studios in Da Nang and Da Lat fulfil orders under this seller. Contact: 0964 889 329.",
+      "The seller is {legalName} (trade name {tradeName}), tax / enterprise code (MST) {taxCode}, registered at {address}. Studios in Da Nang and Da Lat fulfil orders under this seller. Contact: {phone} · {email}.",
     ordersTitle: "Orders & contract",
     ordersBody:
       "Website checkout creates an order request. The studio confirms flowers, timing, delivery fee, and the payable total before or when you pay. We may suggest stem changes if a variety is unavailable that day, with your agreement. You may cancel before payment is completed.",
@@ -765,7 +766,7 @@ export const en = {
     kicker: "Privacy",
     title: "Privacy policy.",
     intro:
-      "How Hộ kinh doanh Sister Flower (Sisters Flowers) collects and uses personal data when you order online or contact the studio.",
+      "How {legalName} ({tradeName}) collects and uses personal data when you order online or contact the studio.",
     collectTitle: "What we collect",
     collectBody:
       "Name, phone, email, delivery address, recipient details, order notes, payment references, and messages you send on the website, Zalo, WhatsApp, or email. Account sign-in may also store login identifiers from email, Google, or Zalo.",
@@ -783,7 +784,7 @@ export const en = {
       "Ask us to correct contact details, or to stop non-transactional email via the unsubscribe link. For access or deletion requests related to marketing contacts, message the studio. Transactional order records may be retained where the law requires.",
     contactTitle: "Contact",
     contactBody:
-      "Privacy questions: call 0964 889 329 or use the Contact page. Seller: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sach, Cam Ly, Da Lat.",
+      "Privacy questions: call {phone} or email {email}, or use the Contact page. Seller: {legalName}, MST {taxCode}, {address}.",
   },
   paymentPolicy: {
     kicker: "Payment",
@@ -807,7 +808,7 @@ export const en = {
       "If payment is not completed, the studio may hold or cancel the order. Message us if you paid but the status is still awaiting payment.",
     contactTitle: "Help",
     contactBody:
-      "Payment questions: Zalo / WhatsApp / phone on the Contact page. Seller account name on VietQR is the household business receiving account.",
+      "Payment questions: Zalo / WhatsApp / phone on the Contact page. The VietQR account name is shown on the pay page after checkout. Confirm the beneficiary matches the legal seller before relying on older transfers.",
   },
   returnPolicy: {
     kicker: "Policy",

@@ -2,27 +2,30 @@
  * Public seller identity for Vietnam e-commerce disclosure (Decree 52 / online.gov.vn).
  * Single source of truth for footer, terms, and policy pages.
  *
- * Known from Da Lat bank / e-invoice lines: Hộ kinh doanh Sister Flower, MST 044192008767.
- * Fill `registration` when you have the household business certificate (số / ngày / nơi cấp).
- * When the entity becomes Công ty TNHH, update this file and online.gov.vn together.
+ * Current legal seller: CÔNG TY TNHH SISTERS FLOWERS (enterprise code / MST 0402369164),
+ * registered 16/12/2026. Physical studios stay separate from the registered HQ.
+ *
+ * Do not publish shareholder names, personal IDs, residential addresses, or capital shares.
  */
 import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
 
 export type LegalSeller = {
   /** Brand shown in UI */
   tradeName: string;
-  /** Registered legal name (HKD / company) */
+  /** Registered legal name */
   legalNameVi: string;
   legalNameEn: string;
   entityKind: "household" | "company";
-  /** Mã số thuế */
+  /** Mã số thuế / mã số doanh nghiệp */
   taxCode: string;
   /** Registered / head-office address */
   addressVi: string;
   addressEn: string;
   /** Primary complaint / contact phone (display) */
   phoneDisplay: string;
-  /** Optional GPKD / enterprise registration certificate */
+  email: string;
+  website: string;
+  /** Enterprise registration certificate (GPKD) */
   registration?: {
     number: string;
     issuedOn: string;
@@ -54,15 +57,24 @@ const danang = STUDIO_CONTACTS.find((s) => s.slug === "danang")!;
 
 export const LEGAL_SELLER: LegalSeller = {
   tradeName: "Sisters Flowers",
-  legalNameVi: "Hộ kinh doanh Sister Flower",
-  legalNameEn: "Household business Sister Flower",
-  entityKind: "household",
-  taxCode: "044192008767",
-  addressVi: dalat.addressVi,
-  addressEn: dalat.addressEn,
-  /** Registered HKD contact (Da Lat line) — not the Da Nang WhatsApp primary. */
-  phoneDisplay: "0964 889 329",
-  // registration: { number: "", issuedOn: "YYYY-MM-DD", issuedByVi: "", issuedByEn: "" },
+  legalNameVi: "CÔNG TY TNHH SISTERS FLOWERS",
+  legalNameEn: "CÔNG TY TNHH SISTERS FLOWERS",
+  entityKind: "company",
+  taxCode: "0402369164",
+  addressVi:
+    "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
+  addressEn:
+    "53 Luong Nhu Hoc, Hoa Cuong Ward, Da Nang City, Vietnam",
+  phoneDisplay: "0327 453 536",
+  email: "info@sistersflowers.vn",
+  website: "https://sistersflowers.vn",
+  registration: {
+    number: "0402369164",
+    issuedOn: "2026-12-16",
+    issuedByVi: "Phòng Đăng ký kinh doanh, Sở Tài chính Thành phố Đà Nẵng",
+    issuedByEn:
+      "Business Registration Office, Da Nang Department of Finance",
+  },
   studios: [
     {
       slug: danang.slug,
@@ -82,8 +94,6 @@ export const LEGAL_SELLER: LegalSeller = {
 };
 
 export function sellerLegalName(locale: string) {
-  // EN gets the English gloss; VI + RU/KO/ZH use the official registry name
-  // so Chinese/Korean SERPs don't mix "Household business…" into local copy.
   if (locale === "en") return LEGAL_SELLER.legalNameEn;
   return LEGAL_SELLER.legalNameVi;
 }
@@ -91,4 +101,15 @@ export function sellerLegalName(locale: string) {
 export function sellerAddress(locale: string) {
   if (locale === "en") return LEGAL_SELLER.addressEn;
   return LEGAL_SELLER.addressVi;
+}
+
+/** Replace {legalName} {taxCode} {address} {phone} {email} {tradeName} in policy copy. */
+export function fillSellerPlaceholders(text: string, locale: string) {
+  return text
+    .replaceAll("{legalName}", sellerLegalName(locale))
+    .replaceAll("{taxCode}", LEGAL_SELLER.taxCode)
+    .replaceAll("{address}", sellerAddress(locale))
+    .replaceAll("{phone}", LEGAL_SELLER.phoneDisplay)
+    .replaceAll("{email}", LEGAL_SELLER.email)
+    .replaceAll("{tradeName}", LEGAL_SELLER.tradeName);
 }
