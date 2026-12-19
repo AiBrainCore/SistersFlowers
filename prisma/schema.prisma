@@ -2259,3 +2259,22 @@ model IvoryMessage {
   @@unique([conversationId, externalId])
   @@index([conversationId, createdAt])
 }
+
+/// Aggregated clicks without message content or visitor identifiers.
+model ProductContactClick {
+  productSlug String
+  citySlug String
+  channel String
+  day String
+  count Int @default(0)
+  @@id([productSlug, citySlug, channel, day])
+  @@index([day])
+}
+
+model ProductContactSettings {
+  citySlug String @id
+  zaloUrl String
+  messengerUrl String
+  whatsappDigits String
+  phoneDigits String
+}

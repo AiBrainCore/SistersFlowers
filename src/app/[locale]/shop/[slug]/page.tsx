@@ -7,6 +7,7 @@ import {
   listRelatedProducts,
 } from "@/lib/products";
 import { listActiveAddons } from "@/lib/addons";
+import { getContactSettings } from "@/lib/product-contact-settings";
 import { ProductPurchase } from "@/components/product-purchase";
 import { DeliveryCityBar } from "@/components/delivery-city-bar";
 import { ProductCard } from "@/components/product-card";
@@ -140,6 +141,7 @@ export default async function ProductPage({
     citySlug: activeCity.slug,
   });
   if (!product) notFound();
+  const contactSettings = await getContactSettings(activeCity.slug);
   const visitorKey = await readVisitorKey();
   const [productWithPromo, relatedRaw, addons, myVote, reviews] = await Promise.all([
     withActivePromotion(product, activeCity.slug),
@@ -346,7 +348,8 @@ export default async function ProductPage({
               locale={locale}
               dictionary={t}
               addons={addons}
-              citySlug={activeCity.slug}
+              contactSettings={contactSettings}
+              publicProductUrl={seoPublicUrl(`/${locale}/shop/${encodeURIComponent(slug)}`)}
             />
           </div>
         </div>
