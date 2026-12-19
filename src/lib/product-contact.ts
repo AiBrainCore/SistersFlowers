@@ -1,0 +1,34 @@
+import type { Locale } from "@/i18n/config";
+import type { ContactSettings } from "./product-contact-settings";
+
+export const contactCopy: Record<Locale, {
+  title: string; copy: string; copied: string; manual: string; open: string;
+  call: string; intro: string; product: string; sku: string; size: string; price: string;
+}> = {
+  en: { title: "Ask about this product", copy: "Copy product message", copied: "Copied", manual: "Copy the message and paste it into the chat.", open: "Open chat", call: "Call us", intro: "Hello Sisters Flowers! I'd like to ask about this product.", product: "Product", sku: "SKU", size: "Size", price: "Price" },
+  vi: { title: "Hỏi về sản phẩm này", copy: "Sao chép tin nhắn", copied: "Đã sao chép", manual: "Sao chép tin nhắn và dán vào cuộc trò chuyện.", open: "Mở cuộc trò chuyện", call: "Gọi cho chúng tôi", intro: "Xin chào Sisters Flowers! Tôi muốn hỏi về sản phẩm này.", product: "Sản phẩm", sku: "Mã sản phẩm", size: "Kích thước", price: "Giá" },
+  ru: { title: "Спросить об этом товаре", copy: "Скопировать сообщение", copied: "Скопировано", manual: "Скопируйте сообщение и вставьте его в чат.", open: "Открыть чат", call: "Позвонить", intro: "Здравствуйте, Sisters Flowers! Хочу спросить об этом товаре.", product: "Товар", sku: "Артикул", size: "Размер", price: "Цена" },
+  ko: { title: "이 상품 문의하기", copy: "메시지 복사", copied: "복사됨", manual: "메시지를 복사하여 채팅에 붙여 넣으세요.", open: "채팅 열기", call: "전화하기", intro: "안녕하세요 Sisters Flowers! 이 상품에 대해 문의합니다.", product: "상품", sku: "상품 코드", size: "크기", price: "가격" },
+  zh: { title: "咨询此商品", copy: "复制咨询消息", copied: "已复制", manual: "请复制消息并粘贴到聊天中。", open: "打开聊天", call: "致电我们", intro: "您好 Sisters Flowers！我想咨询这件商品。", product: "商品", sku: "商品编号", size: "尺寸", price: "价格" },
+};
+export type ContactChannel = "zalo" | "messenger" | "whatsapp";
+export const contactChannels: ContactChannel[] = ["zalo", "messenger", "whatsapp"];
+
+export function productContactMessage(input: {
+  locale: Locale; name: string; sku?: string; size?: string; price: number; url: string;
+}) {
+  const c = contactCopy[input.locale];
+  return [
+    c.intro, `${c.product}: ${input.name}`,
+    input.sku ? `${c.sku}: ${input.sku}` : null,
+    input.size ? `${c.size}: ${input.size}` : null,
+    `${c.price}: ${new Intl.NumberFormat(input.locale).format(input.price)} VND`, input.url,
+  ].filter(Boolean).join("\n");
+}
+export function productContactLinks(studio: ContactSettings, message: string) {
+  return {
+    zalo: studio.zaloUrl, messenger: studio.messengerUrl,
+    whatsapp: `https://wa.me/${studio.whatsappDigits}?text=${encodeURIComponent(message)}`,
+    call: `tel:+${studio.phoneDigits}`,
+  };
+}
