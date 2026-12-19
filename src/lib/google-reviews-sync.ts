@@ -77,7 +77,7 @@ async function fetchReviewsViaOpenAI(): Promise<SyncPayload | null> {
       address:
         p.slug === "dalat"
           ? "27T Đường Thi Sách, Cam Ly, Đà Lạt"
-          : "53 Lương Nhữ Hộc, Đà Nẵng",
+          : "53 Lương Nhữ Học, Đà Nẵng",
     };
   });
 

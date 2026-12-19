@@ -24,7 +24,7 @@ Chúng tôi không khẳng định Sisters Flowers từng làm trên trường q
 
 Dọc duyên hải miền Trung, đá đổi bối cảnh chứ không rời câu chuyện karst rộng hơn. **Ngũ Hành Sơn** (Marble Mountains) ở Đà Nẵng là nhóm đồi đá vôi và đá cẩm thạch gần biển Non Nước, gắn với ngũ hành trong tư tưởng phương Đông. Tài liệu du lịch địa phương mô tả sáu đỉnh được nhóm theo năm yếu tố (Hỏa Sơn gồm hai đỉnh riêng). Bên trong: hang, chùa, lối đi nơi cây nhiệt đới rụng cánh xuống bậc đá. ([Du lịch Đà Nẵng](https://danangfantasticity.com/).)
 
-Vẫn là logic karst — đá vôi bị hòa tan, buồng hang, bóng mát — nhưng không khí mang vị muối và ánh sáng sáng hơn. Với Sisters Flowers Đà Nẵng (53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng), ánh sáng ven biển ấy quan trọng. Bó hoa ở đây gặp sảnh khách sạn, tiệc bên sông, và khách muốn hoa còn sống trong không khí ấm — không phải hoa “sơn bóng” như ảnh catalogue. Xem [Liên hệ](CONTACT_LINK) để biết số điện thoại và bản đồ studio, hoặc mở [cửa hàng Đà Nẵng](SHOP_DANANG_LINK).
+Vẫn là logic karst — đá vôi bị hòa tan, buồng hang, bóng mát — nhưng không khí mang vị muối và ánh sáng sáng hơn. Với Sisters Flowers Đà Nẵng (53 Lương Nhữ Học, phường Hòa Cường, Đà Nẵng), ánh sáng ven biển ấy quan trọng. Bó hoa ở đây gặp sảnh khách sạn, tiệc bên sông, và khách muốn hoa còn sống trong không khí ấm — không phải hoa “sơn bóng” như ảnh catalogue. Xem [Liên hệ](CONTACT_LINK) để biết số điện thoại và bản đồ studio, hoặc mở [cửa hàng Đà Nẵng](SHOP_DANANG_LINK).
 
 ## Đà Lạt: đá khác, khí hậu khác cho hoa
 

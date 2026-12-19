@@ -680,6 +680,7 @@ export const ko = {
     issuedOn: "발급일",
     address: "등록 주소",
     phone: "연락처",
+    email: "이메일",
     studiosNote: "이행 스튜디오 (동일 판매자):",
   },
   payments: {
@@ -730,7 +731,7 @@ export const ko = {
       "베트남 Sisters Flowers 온라인 꽃다발 주문에 대한 일반 거래 조건입니다. 주문하시면 개인정보, 결제, 배송, 반품 정책과 함께 이 약관에 동의하시는 것입니다.",
     sellerTitle: "판매자",
     sellerBody:
-      "판매자는 Hộ kinh doanh Sister Flower(상호 Sisters Flowers), 세금 코드(MST) 044192008767, 등록 주소 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong입니다. 다낭·달랏 스튜디오가 이 판매자 아래 주문을 이행합니다. 연락처: 0964 889 329.",
+      "판매자는 {legalName}(상호 {tradeName}), 세금/기업 코드(MST) {taxCode}, 등록 주소 {address}입니다. 다낭·달랏 스튜디오가 이 판매자 아래 주문을 이행합니다. 연락처: {phone} · {email}.",
     ordersTitle: "주문 & 계약",
     ordersBody:
       "웹사이트 결제는 주문 요청을 생성합니다. 스튜디오가 결제 전 또는 결제 시 꽃, 일정, 배송비, 지불 합계를 확인합니다. 당일 품종이 없으면 동의하에 줄기 변경을 제안할 수 있습니다. 결제 완료 전 취소할 수 있습니다.",
@@ -760,7 +761,7 @@ export const ko = {
     kicker: "개인정보",
     title: "개인정보 처리방침.",
     intro:
-      "온라인 주문 또는 스튜디오 문의 시 Hộ kinh doanh Sister Flower(Sisters Flowers)가 개인정보를 수집·이용하는 방법입니다.",
+      "온라인 주문 또는 스튜디오 문의 시 {legalName}({tradeName})가 개인정보를 수집·이용하는 방법입니다.",
     collectTitle: "수집 항목",
     collectBody:
       "이름, 전화, 이메일, 배송 주소, 받는 분 정보, 주문 메모, 결제 참조, 웹사이트·Zalo·WhatsApp·이메일로 보내신 메시지. 계정 로그인 시 이메일, Google, Zalo의 로그인 식별자도 저장될 수 있습니다.",
@@ -778,7 +779,7 @@ export const ko = {
       "연락처 수정을 요청하거나, 수신 거부 링크로 비거래 이메일을 중단할 수 있습니다. 마케팅 연락 관련 열람·삭제 요청은 스튜디오에 메시지 주세요. 법률이 요구하는 거래 주문 기록은 보관될 수 있습니다.",
     contactTitle: "문의",
     contactBody:
-      "개인정보 문의: 0964 889 329로 전화하거나 문의 페이지를 이용하세요. 판매자: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Thi Sach, Cam Ly, Da Lat.",
+      "개인정보 문의: {phone}로 전화하거나 {email}로 메일, 또는 문의 페이지를 이용하세요. 판매자: {legalName}, MST {taxCode}, {address}.",
   },
   paymentPolicy: {
     kicker: "결제",
@@ -802,7 +803,7 @@ export const ko = {
       "결제가 완료되지 않으면 스튜디오가 주문을 보류하거나 취소할 수 있습니다. 결제했는데도 상태가 대기 중이면 메시지 주세요.",
     contactTitle: "도움",
     contactBody:
-      "결제 문의: 문의 페이지의 Zalo / WhatsApp / 전화. VietQR의 판매자 예금주는 가계 사업 수취 계좌입니다.",
+      "결제 문의: 문의 페이지의 Zalo / WhatsApp / 전화. VietQR 예금주는 결제 페이지에 표시됩니다. 이전 이체를 따르기 전에 수취인이 법적 판매자와 일치하는지 확인하세요.",
   },
   returnPolicy: {
     kicker: "정책",

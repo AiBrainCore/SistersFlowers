@@ -50,8 +50,8 @@ export const STUDIO_CONTACTS: StudioContact[] = [
     nameEn: "Da Nang",
     nameVi: "Đà Nẵng",
     addressEn: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
-    addressVi: "53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng",
-    // GBP “Sisters Flowers Shop” @ 53 Lương Nhữ Hộc
+    addressVi: "53 Lương Nhữ Học, phường Hòa Cường, Đà Nẵng",
+    // GBP “Sisters Flowers Shop” @ 53 Lương Nhữ Học
     // ftid 0x3142192e3a8f7347:0x84da47c9867ffe4a
     lat: 16.0414349,
     lng: 108.2117846,

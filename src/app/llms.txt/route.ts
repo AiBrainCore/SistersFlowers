@@ -1,3 +1,4 @@
+import { LEGAL_SELLER } from "@/lib/legal-seller";
 import { siteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -23,9 +24,10 @@ export function GET() {
 - Return policy: ${siteUrl("/en/return-policy")}
 
 ## Seller
-- Hộ kinh doanh Sister Flower (trade name Sisters Flowers)
-- Tax code (MST): 044192008767
-- Registered address: 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong
+- ${LEGAL_SELLER.legalNameVi} (trade name ${LEGAL_SELLER.tradeName})
+- Tax / enterprise code (MST): ${LEGAL_SELLER.taxCode}
+- Registered address: ${LEGAL_SELLER.addressEn}
+- Contact: ${LEGAL_SELLER.phoneDisplay} · ${LEGAL_SELLER.email}
 
 ## Services
 - Weddings & events: ${siteUrl("/en/weddings")}
@@ -33,9 +35,9 @@ export function GET() {
 - Flower assistant: ${siteUrl("/en/assistant")}
 
 ## Studios
-- Public contact: 0964 889 329
+- Public contact: ${LEGAL_SELLER.phoneDisplay}
 - Da Lat: 27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong — 0964 889 329, 0904 985 761
-- Da Nang: 53 Luong Nhu Hoc, Hoa Cuong, Da Nang — 032 745 3536, 0904 985 761. Products sold for Da Lat are also sold for Da Nang.
+- Da Nang: 53 Luong Nhu Hoc, Hoa Cuong, Da Nang — 0327 453 536, 0904 985 761. Products sold for Da Lat are also sold for Da Nang.
 - WhatsApp: https://wa.me/84327453536
 
 ## Policy
