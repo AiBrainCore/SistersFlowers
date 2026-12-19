@@ -15,7 +15,9 @@ describe("legal seller TNHH identity", () => {
     assert.equal(LEGAL_SELLER.taxCode, "0402369164");
     assert.equal(LEGAL_SELLER.registration?.issuedOn, "2026-12-16");
     assert.match(LEGAL_SELLER.addressVi, /Lương Nhữ Hộc/);
+    assert.match(LEGAL_SELLER.addressEn, /Lương Nhữ Hộc/);
     assert.doesNotMatch(LEGAL_SELLER.addressVi, /Học/);
+    assert.doesNotMatch(LEGAL_SELLER.addressEn, /Học/);
     assert.equal(LEGAL_SELLER.phoneDisplay, "0327 453 536");
     assert.equal(LEGAL_SELLER.email, "info@sistersflowers.vn");
   });
@@ -47,5 +49,10 @@ describe("legal seller TNHH identity", () => {
     assert.doesNotMatch(filled, /044192008767/);
     assert.equal(sellerLegalName("en"), LEGAL_SELLER.legalNameEn);
     assert.equal(sellerAddress("vi"), LEGAL_SELLER.addressVi);
+    assert.equal(sellerAddress("en"), LEGAL_SELLER.addressVi);
+    assert.equal(
+      LEGAL_SELLER.addressVi,
+      "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
+    );
   });
 });

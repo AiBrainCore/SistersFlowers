@@ -49,8 +49,10 @@ export const STUDIO_CONTACTS: StudioContact[] = [
     slug: "danang",
     nameEn: "Da Nang",
     nameVi: "Đà Nẵng",
-    addressEn: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
-    addressVi: "53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng",
+    addressEn:
+      "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
+    addressVi:
+      "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
     // GBP “Sisters Flowers Shop” @ 53 Lương Nhữ Hộc
     // ftid 0x3142192e3a8f7347:0x84da47c9867ffe4a
     lat: 16.0414349,
@@ -72,7 +74,7 @@ export const STUDIO_CONTACTS: StudioContact[] = [
     slug: "dalat",
     nameEn: "Da Lat",
     nameVi: "Đà Lạt",
-    addressEn: "27T Thi Sach Street, Cam Ly, Da Lat, Lam Dong",
+    addressEn: "27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng",
     addressVi: "27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng",
     // GBP “Sisters Flowers Shop” — 27T Đường Thi Sách, Cam Ly
     // ftid 0x317113b62bbc710f:0x781a704f30c2444

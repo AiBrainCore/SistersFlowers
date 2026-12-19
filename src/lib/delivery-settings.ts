@@ -196,7 +196,7 @@ const DANANG_ZONES = [
     nameEn: "Hoa Cuong / near studio",
     nameVi: "Hòa Cường / gần studio",
     km: 2,
-    noteEn: "Around Luong Nhu Hoc and nearby streets",
+    noteEn: "Around Lương Nhữ Hộc and nearby streets",
     noteVi: "Quanh Lương Nhữ Hộc và phố gần studio",
     sortOrder: 2,
   },
