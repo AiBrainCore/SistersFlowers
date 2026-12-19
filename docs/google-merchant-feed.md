@@ -64,7 +64,7 @@ TNHH is registered (certificate 16/12/2026). Website legal identity is updated i
 |-------|---------|
 | Product feed `brand` | `Sisters Flowers` (trade brand — keep) |
 | Website trade name | Sisters Flowers |
-| Legal / footer / MST docs | **CÔNG TY TNHH SISTERS FLOWERS**, MST `0402369164`, HQ 53 Lương Nhữ Học, Đà Nẵng |
+| Legal / footer / MST docs | **CÔNG TY TNHH SISTERS FLOWERS**, MST `0402369164`, HQ 53 Lương Nhữ Hộc, Đà Nẵng |
 | Merchant “Business name” for verification | Match TNHH papers (owner action — not done by this repo) |
 | Merchant registered address | TNHH registered Da Nang HQ |
 | GBP store names | Sisters Flowers Shop (ĐN + ĐL) — keep as storefronts |

@@ -173,7 +173,7 @@ async function main() {
         nameVi: "Sisters Flowers Đà Nẵng",
         status: "open",
         addressEn: "53 Luong Nhu Hoc, Hoa Cuong, Da Nang",
-        addressVi: "53 Lương Nhữ Học, phường Hòa Cường, Đà Nẵng",
+        addressVi: "53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng",
       },
     },
     {

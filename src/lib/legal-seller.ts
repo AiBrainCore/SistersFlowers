@@ -62,7 +62,7 @@ export const LEGAL_SELLER: LegalSeller = {
   entityKind: "company",
   taxCode: "0402369164",
   addressVi:
-    "53 Lương Nhữ Học, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
+    "53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam",
   addressEn:
     "53 Luong Nhu Hoc, Hoa Cuong Ward, Da Nang City, Vietnam",
   phoneDisplay: "0327 453 536",

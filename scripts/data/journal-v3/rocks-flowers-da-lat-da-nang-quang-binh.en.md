@@ -24,7 +24,7 @@ We are not claiming Sisters Flowers worked on that set. We are saying the rock i
 
 Along the central coast the stone changes setting, not the wider karst story. Da Nang’s **Marble Mountains** (Ngũ Hành Sơn) are a group of limestone and marble hills near Non Nước Beach, traditionally associated with the five elements of Eastern philosophy. Official local tourism materials describe six peaks grouped by those five elements (Hỏa Sơn includes two separate summits). Inside: caves, pagodas, and paths where tropical trees drop petals onto stone steps. ([Da Nang tourism](https://danangfantasticity.com/).)
 
-This is still karst logic — dissolved limestone, chambers, shade — but the air smells of salt and the light is brighter. For Sisters Flowers in Da Nang (53 Lương Nhữ Học, phường Hòa Cường, Đà Nẵng), that coastal brightness matters. Bouquets here meet hotel lobbies, river celebrations, and guests who want flowers that feel alive in warm air, not lacquered for a catalogue. Visit our [Contact](CONTACT_LINK) page for studio phones and maps, or open the [shop for Da Nang](SHOP_DANANG_LINK).
+This is still karst logic — dissolved limestone, chambers, shade — but the air smells of salt and the light is brighter. For Sisters Flowers in Da Nang (53 Lương Nhữ Hộc, phường Hòa Cường, Đà Nẵng), that coastal brightness matters. Bouquets here meet hotel lobbies, river celebrations, and guests who want flowers that feel alive in warm air, not lacquered for a catalogue. Visit our [Contact](CONTACT_LINK) page for studio phones and maps, or open the [shop for Da Nang](SHOP_DANANG_LINK).
 
 ## Da Lat: a different stone, a different climate for flowers
 

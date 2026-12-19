@@ -341,7 +341,7 @@ export function organizationJsonLd(locale: Locale) {
         foundingDate: "2020",
         address: {
           "@type": "PostalAddress",
-          streetAddress: "53 Lương Nhữ Học, Phường Hòa Cường",
+          streetAddress: "53 Lương Nhữ Hộc, Phường Hòa Cường",
           addressLocality: "Đà Nẵng",
           addressCountry: "VN",
         },
@@ -384,7 +384,7 @@ export function organizationJsonLd(locale: Locale) {
         telephone: ["+84-904-985-761", "+84-327-453-536"],
         address: {
           "@type": "PostalAddress",
-          streetAddress: "53 Lương Nhữ Học, Hòa Cường, Đà Nẵng",
+          streetAddress: "53 Lương Nhữ Hộc, Hòa Cường, Đà Nẵng",
           addressLocality: "Da Nang",
           addressCountry: "VN",
         },
@@ -473,7 +473,7 @@ export function workshopEventJsonLd(input: {
     input.venueAddress ||
     (input.citySlug === "dalat"
       ? "27T Thi Sach Street, Cam Ly"
-      : "53 Lương Nhữ Học, Hòa Cường");
+      : "53 Lương Nhữ Hộc, Hòa Cường");
   const locality = input.citySlug === "dalat" ? "Da Lat" : "Da Nang";
   return {
     "@context": "https://schema.org",

@@ -4,7 +4,7 @@ This document is standalone. A new assistant can use it without prior chats. Evi
 
 ## What Sisters Flowers is
 
-Sisters Flowers is a handcrafted flower studio brand in Vietnam. The public trade name is Sisters Flowers. The current legal seller in application code is **CÔNG TY TNHH SISTERS FLOWERS**, tax / enterprise code **0402369164**, registered HQ 53 Lương Nhữ Học, Phường Hòa Cường, Đà Nẵng (certificate 16/12/2026). The former household business Hộ kinh doanh Sister Flower (MST 044192008767) is historical only.
+Sisters Flowers is a handcrafted flower studio brand in Vietnam. The public trade name is Sisters Flowers. The current legal seller in application code is **CÔNG TY TNHH SISTERS FLOWERS**, tax / enterprise code **0402369164**, registered HQ 53 Lương Nhữ Hộc, Phường Hòa Cường, Đà Nẵng (certificate 16/12/2026). The former household business Hộ kinh doanh Sister Flower (MST 044192008767) is historical only.
 
 There are two studios:
 

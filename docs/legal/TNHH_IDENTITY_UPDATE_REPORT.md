@@ -13,7 +13,7 @@
 | Entity | Company (`company`) |
 | MST / enterprise code | `0402369164` |
 | Registered | 2026-12-16 |
-| HQ | 53 Lương Nhữ Học, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam |
+| HQ | 53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam |
 | Phone | 0327 453 536 |
 | Email | info@sistersflowers.vn |
 | Website | https://sistersflowers.vn |
@@ -29,7 +29,7 @@ Not published: shareholder names, personal IDs, residential addresses, capital s
 | Footer / seller disclosure | current legal seller | canonical source |
 | `llms.txt`, home markdown | current legal seller | updated |
 | Da Lat 27T Thi Sách | physical studio | **kept** |
-| Da Nang 53 Lương Nhữ **Hộc** | physical studio spelling | corrected to **Học** |
+| Da Nang 53 Lương Nhữ **Hộc** | physical studio | **kept** (official Da Nang spelling) |
 | Da Lat phones 0964 / 0904 | physical studio | **kept** (not global-replaced) |
 | `scripts/upsert-dalat-vietinbank.mjs` HKD invoice line | historical payment | **kept** |
 | Knowledge-transfer ADR / former HKD notes | historical | marked superseded |
@@ -47,9 +47,9 @@ Not published: shareholder names, personal IDs, residential addresses, capital s
 
 ## Database-backed content
 
-`ensureNetworkLocations()` upserts branch addresses from seed fallbacks on process start, so after deploy Da Nang `addressVi` should become Học without a manual SQL patch.
+`ensureNetworkLocations()` upserts branch addresses from seed fallbacks on process start. Da Nang Vietnamese address stays **Lương Nhữ Hộc**.
 
-Journal / workshop rows already stored in production keep whatever text was published. Re-seed or edit those rows separately if live copy still shows Hộc.
+Journal / workshop rows already stored in production keep whatever text was published.
 
 Orders, invoices, receipts, and payment records were **not** rewritten.
 
@@ -101,7 +101,7 @@ Screenshots: capture on staging after Albert approves push (footer, terms, priva
 
 ## Remaining risks
 
-- Live journal/workshop DB copy may still contain Hộc until content update.
+- Live journal/workshop DB copy may still contain older address wording until content update.
 - VietQR name may still be HKD.
 - MOIT badge still unset.
 - online.gov.vn registration not updated by this repo.

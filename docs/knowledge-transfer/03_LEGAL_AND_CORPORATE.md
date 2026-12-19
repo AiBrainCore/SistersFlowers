@@ -12,7 +12,7 @@ Source: `src/lib/legal-seller.ts`, terms/privacy copy, `seller-disclosure.tsx`.
 | Entity kind | `company` (Công ty TNHH hai thành viên trở lên) |
 | Trade name | Sisters Flowers |
 | Tax / enterprise code (MST) | `0402369164` |
-| Registered HQ | 53 Lương Nhữ Học, Phường Hòa Cường, Thành phố Đà Nẵng |
+| Registered HQ | 53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng |
 | Registration date | 2026-12-16 |
 | Disclosure basis | Vietnam e-commerce disclosure (Decree 52 / online.gov.vn) |
 | MOIT blue badge | Unset until issued — MISSING |
@@ -21,7 +21,7 @@ Source: `src/lib/legal-seller.ts`, terms/privacy copy, `seller-disclosure.tsx`.
 Shareholder names, personal IDs, residential addresses, and capital shares are **not** published.
 
 Physical studios remain:
-- Da Nang: 53 Lương Nhữ Học, Hòa Cường (also the registered HQ street)
+- Da Nang: 53 Lương Nhữ Hộc, Hòa Cường (also the registered HQ street)
 - Da Lat: 27T Đường Thi Sách, Cam Ly — fulfilment studio, not HQ
 
 ## Invoicing and tax

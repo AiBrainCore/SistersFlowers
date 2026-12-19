@@ -14,8 +14,8 @@ describe("legal seller TNHH identity", () => {
     assert.equal(LEGAL_SELLER.legalNameVi, "CÔNG TY TNHH SISTERS FLOWERS");
     assert.equal(LEGAL_SELLER.taxCode, "0402369164");
     assert.equal(LEGAL_SELLER.registration?.issuedOn, "2026-12-16");
-    assert.match(LEGAL_SELLER.addressVi, /Lương Nhữ Học/);
-    assert.doesNotMatch(LEGAL_SELLER.addressVi, /Hộc/);
+    assert.match(LEGAL_SELLER.addressVi, /Lương Nhữ Hộc/);
+    assert.doesNotMatch(LEGAL_SELLER.addressVi, /Học/);
     assert.equal(LEGAL_SELLER.phoneDisplay, "0327 453 536");
     assert.equal(LEGAL_SELLER.email, "info@sistersflowers.vn");
   });

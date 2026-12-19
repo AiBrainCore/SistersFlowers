@@ -159,7 +159,7 @@ function studioBySlug(slug: "dalat" | "danang") {
  *   place_id: ChIJD3G8K7YTcTERRCQM8wSngQc
  *   ftid: 0x317113b62bbc710f:0x781a704f30c2444
  *
- * Da Nang — GBP “Sisters Flowers Shop” (53 Lương Nhữ Học)
+ * Da Nang — GBP “Sisters Flowers Shop” (53 Lương Nhữ Hộc)
  *   place_id: ChIJR3OPOi4ZQjERSv5_hslH2oQ
  *   ftid: 0x3142192e3a8f7347:0x84da47c9867ffe4a
  *   maps: …/data=!4m8!4m7!1m0!1m5!1m1!1s0x3142192e3a8f7347:0x84da47c9867ffe4a!2m2!1d108.2117846!2d16.0414349
