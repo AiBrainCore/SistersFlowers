@@ -40,7 +40,7 @@ export async function listOpsAlerts(
   const alerts: OpsAlert[] = [];
   const includeFailedMail = roleAtLeast(role, "manager");
 
-  const [paidUnacked, awaitingQuote, deliveryPending, pendingPayOld, failedMail] =
+  const [paidUnacked, awaitingQuote, pendingPayOld, failedMail] =
     await Promise.all([
       prisma.order.findMany({
         where: {
@@ -71,37 +71,6 @@ export async function listOpsAlerts(
         orderBy: { createdAt: "asc" },
         take: 20,
         select: { id: true, reference: true, createdAt: true },
-      }),
-      prisma.order.findMany({
-        where: {
-          AND: [
-            cityWhere,
-            {
-              fulfillment: "delivery",
-              paymentStatus: "paid",
-              status: {
-                in: ["confirmed", "preparing", "ready_for_dispatch", "paid"],
-              },
-              OR: [
-                { deliveryBooking: null },
-                {
-                  deliveryBooking: {
-                    status: {
-                      in: ["awaiting_arrangement", "courier_requested"],
-                    },
-                  },
-                },
-              ],
-            },
-          ],
-        },
-        take: 20,
-        select: {
-          id: true,
-          reference: true,
-          createdAt: true,
-          deliveryDate: true,
-        },
       }),
       prisma.order.findMany({
         where: {
@@ -154,25 +123,6 @@ export async function listOpsAlerts(
       reference: o.reference,
       messageEn: "Delivery quote needed",
       messageVi: "Cần báo giá giao hàng",
-      createdAt: o.createdAt,
-    });
-  }
-
-  const todayYmd = new Date().toISOString().slice(0, 10);
-  for (const o of deliveryPending) {
-    const sameDay = o.deliveryDate && o.deliveryDate === todayYmd;
-    alerts.push({
-      id: `delivery:${o.id}`,
-      severity: sameDay ? "high" : "medium",
-      kind: "delivery_not_arranged",
-      orderId: o.id,
-      reference: o.reference,
-      messageEn: sameDay
-        ? "Same-day delivery not arranged"
-        : "Delivery not arranged yet",
-      messageVi: sameDay
-        ? "Giao trong ngày chưa sắp xếp"
-        : "Chưa sắp xếp giao hàng",
       createdAt: o.createdAt,
     });
   }

@@ -10,8 +10,6 @@ export type PaymentsReportRow = {
   paymentMethod: string;
   productsRevenue: number;
   deliveryFeeCustomer: number;
-  courierActualCost: number;
-  deliveryMargin: number;
   orderTotal: number;
   receivingAccount: string;
 };
@@ -37,7 +35,6 @@ export async function buildPaymentsReport(input?: {
     },
     include: {
       branch: { include: { city: true } },
-      deliveryBooking: true,
       paymentIntents: { orderBy: { createdAt: "desc" }, take: 1 },
     },
     orderBy: { createdAt: "desc" },
@@ -45,8 +42,7 @@ export async function buildPaymentsReport(input?: {
   });
 
   return orders.map((o) => {
-    const customerFee = o.deliveryFee ?? o.deliveryBooking?.customerFee ?? 0;
-    const actual = o.deliveryBooking?.actualCost ?? 0;
+    const customerFee = o.deliveryFee ?? 0;
     let account = "";
     const snap = o.paymentIntents[0]?.accountSnapshot;
     if (snap) {
@@ -72,8 +68,6 @@ export async function buildPaymentsReport(input?: {
       paymentMethod: o.paymentMethod || "",
       productsRevenue: o.subtotal,
       deliveryFeeCustomer: customerFee,
-      courierActualCost: actual,
-      deliveryMargin: customerFee - actual,
       orderTotal: o.deliveryTotal,
       receivingAccount: account,
     };
@@ -91,8 +85,6 @@ export function paymentsReportToCsv(rows: PaymentsReportRow[]) {
     "paymentMethod",
     "productsRevenue",
     "deliveryFeeCustomer",
-    "courierActualCost",
-    "deliveryMargin",
     "orderTotal",
     "receivingAccount",
   ];
@@ -109,8 +101,6 @@ export function paymentsReportToCsv(rows: PaymentsReportRow[]) {
         r.paymentMethod,
         r.productsRevenue,
         r.deliveryFeeCustomer,
-        r.courierActualCost,
-        r.deliveryMargin,
         r.orderTotal,
         r.receivingAccount,
       ]
@@ -130,8 +120,6 @@ export function summarizePaidRevenue(rows: PaymentsReportRow[]) {
     orderCount: paid.length,
     productsRevenue: paid.reduce((s, r) => s + r.productsRevenue, 0),
     deliveryFees: paid.reduce((s, r) => s + r.deliveryFeeCustomer, 0),
-    courierCosts: paid.reduce((s, r) => s + r.courierActualCost, 0),
-    deliveryMargin: paid.reduce((s, r) => s + r.deliveryMargin, 0),
     gross: paid.reduce((s, r) => s + r.orderTotal, 0),
   };
 }

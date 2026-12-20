@@ -17,20 +17,6 @@ export const SHOP_ORDER_STATUSES = [
 
 export type ShopOrderStatus = (typeof SHOP_ORDER_STATUSES)[number];
 
-export const DELIVERY_BOOKING_STATUSES = [
-  "awaiting_arrangement",
-  "courier_requested",
-  "courier_assigned",
-  "collected",
-  "in_transit",
-  "delivered",
-  "failed",
-  "returned",
-] as const;
-
-export type DeliveryBookingStatus =
-  (typeof DELIVERY_BOOKING_STATUSES)[number];
-
 const shopEn: Record<string, string> = {
   new: "New",
   awaiting_delivery_quote: "Awaiting delivery quote",
@@ -61,28 +47,6 @@ const shopVi: Record<string, string> = {
   exception: "Sự cố",
 };
 
-const deliveryEn: Record<string, string> = {
-  awaiting_arrangement: "Await arrangement",
-  courier_requested: "Courier requested (Grab)",
-  courier_assigned: "Courier assigned",
-  collected: "Collected",
-  in_transit: "In transit",
-  delivered: "Delivered",
-  failed: "Failed",
-  returned: "Returned",
-};
-
-const deliveryVi: Record<string, string> = {
-  awaiting_arrangement: "Chờ sắp xếp giao",
-  courier_requested: "Đã gọi Grab / shipper",
-  courier_assigned: "Shipper đã nhận",
-  collected: "Đã lấy hàng",
-  in_transit: "Đang trên đường",
-  delivered: "Đã giao xong",
-  failed: "Giao thất bại",
-  returned: "Hoàn hàng",
-};
-
 export function shopOrderStatusLabel(
   status: string,
   locale: string = "vi",
@@ -90,15 +54,5 @@ export function shopOrderStatusLabel(
   const map = locale === "en" || locale === "ru" || locale === "ko" || locale === "zh"
     ? shopEn
     : shopVi;
-  return map[status] || status;
-}
-
-export function deliveryBookingStatusLabel(
-  status: string,
-  locale: string = "vi",
-) {
-  const map = locale === "en" || locale === "ru" || locale === "ko" || locale === "zh"
-    ? deliveryEn
-    : deliveryVi;
   return map[status] || status;
 }

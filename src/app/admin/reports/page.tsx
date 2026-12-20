@@ -85,13 +85,6 @@ export default async function AdminReportsPage({
             {formatVnd(summary.deliveryFees, locale)}
           </p>
         </div>
-        <div className="admin-card admin-dash-tile">
-          <p className="admin-dash-label">{r.reportCourierMargin}</p>
-          <p className="admin-dash-value admin-dash-value-sm">
-            {formatVnd(summary.courierCosts, locale)} /{" "}
-            {formatVnd(summary.deliveryMargin, locale)}
-          </p>
-        </div>
       </div>
 
       <p className="admin-reports-note">{r.reportNote}</p>
@@ -106,15 +99,13 @@ export default async function AdminReportsPage({
               <th>{r.reportColPay}</th>
               <th>{r.reportColProducts}</th>
               <th>{r.reportColDelivery}</th>
-              <th>{r.reportColCourier}</th>
-              <th>{r.reportColMargin}</th>
               <th>{r.reportColTotal}</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={8} className="admin-reports-empty">
+                <td colSpan={6} className="admin-reports-empty">
                   {r.reportEmpty}
                 </td>
               </tr>
@@ -143,8 +134,6 @@ export default async function AdminReportsPage({
                   </td>
                   <td>{formatVnd(row.productsRevenue, locale)}</td>
                   <td>{formatVnd(row.deliveryFeeCustomer, locale)}</td>
-                  <td>{formatVnd(row.courierActualCost, locale)}</td>
-                  <td>{formatVnd(row.deliveryMargin, locale)}</td>
                   <td>
                     <strong>{formatVnd(row.orderTotal, locale)}</strong>
                   </td>
@@ -179,14 +168,6 @@ export default async function AdminReportsPage({
                 <div>
                   <span>{r.reportColDelivery}</span>
                   <b>{formatVnd(row.deliveryFeeCustomer, locale)}</b>
-                </div>
-                <div>
-                  <span>{r.reportColCourier}</span>
-                  <b>{formatVnd(row.courierActualCost, locale)}</b>
-                </div>
-                <div>
-                  <span>{r.reportColMargin}</span>
-                  <b>{formatVnd(row.deliveryMargin, locale)}</b>
                 </div>
                 <div className="admin-reports-money-total">
                   <span>{r.reportColTotal}</span>

@@ -273,10 +273,6 @@ export default async function AdminOrdersPage({
         {err === "payment" ? (
           <p className="admin-banner-err">{t.studio.needPayment}</p>
         ) : null}
-        {err === "checklist" ? (
-          <p className="admin-banner-err">{t.orders.checklistRequired}</p>
-        ) : null}
-
         <OrderProductionAlertsPanel
           alerts={productionAlerts}
           locale={locale}

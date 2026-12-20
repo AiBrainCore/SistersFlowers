@@ -56,42 +56,93 @@ export function displayActor(actor: string | null | undefined): string {
 }
 
 /** Human-facing status label for activity UI (board language, not raw DB). */
+const BOARD_LABELS: Record<string, Record<string, string>> = {
+  vi: {
+    waiting: "Chờ làm",
+    making: "Đang làm",
+    ready: "Sẵn sàng",
+    delivered: "Đã giao",
+    cancelled: "Đã huỷ",
+    new: "Mới",
+  },
+  en: {
+    waiting: "Waiting",
+    making: "Making",
+    ready: "Ready",
+    delivered: "Delivered",
+    cancelled: "Cancelled",
+    new: "New",
+  },
+  ru: {
+    waiting: "Ожидает",
+    making: "В работе",
+    ready: "Готов",
+    delivered: "Доставлен",
+    cancelled: "Отменён",
+    new: "Новый",
+  },
+  ko: {
+    waiting: "대기",
+    making: "제작 중",
+    ready: "준비됨",
+    delivered: "전달됨",
+    cancelled: "취소됨",
+    new: "신규",
+  },
+  zh: {
+    waiting: "待制作",
+    making: "制作中",
+    ready: "已就绪",
+    delivered: "已交付",
+    cancelled: "已取消",
+    new: "新订单",
+  },
+};
+
+function boardKey(status: string, source: string, boardAware: boolean) {
+  if (source === "studio") {
+    if (status === "new" && boardAware) return "waiting";
+    if (status === "making") return "making";
+    if (status === "ready") return "ready";
+    if (status === "delivered") return "delivered";
+    if (status === "cancelled") return "cancelled";
+    return null;
+  }
+  if (status === "confirmed" && boardAware) return "waiting";
+  if (status === "preparing") return "making";
+  if (status === "ready_for_pickup" || status === "ready_for_dispatch" || status === "ready") {
+    return "ready";
+  }
+  if (status === "delivered" || status === "completed") return "delivered";
+  if (status === "cancelled") return "cancelled";
+  if (
+    boardAware &&
+    (status === "new" ||
+      status === "awaiting_payment" ||
+      status === "pending_payment" ||
+      status === "awaiting_bank")
+  ) {
+    return "new";
+  }
+  return null;
+}
+
 export function activityStatusLabel(
   status: string | null | undefined,
   opts: {
     source: string;
     /** Prefer board Waiting for studio/shop early statuses after Accept removal. */
     boardAware?: boolean;
+    locale?: string;
   },
 ): string {
   const s = (status || "").trim();
   if (!s) return "—";
   const boardAware = opts.boardAware !== false;
-
-  if (opts.source === "studio") {
-    if (s === "new" && boardAware) return "Waiting";
-    if (s === "making") return "Making";
-    if (s === "ready") return "Ready";
-    if (s === "delivered") return "Delivered";
-    if (s === "cancelled") return "Cancelled";
-    return s;
-  }
-
-  if (s === "confirmed" && boardAware) return "Waiting";
-  if (s === "preparing") return "Making";
-  if (s === "ready_for_pickup" || s === "ready_for_dispatch") return "Ready";
-  if (s === "delivered" || s === "completed") return "Delivered";
-  if (s === "cancelled") return "Cancelled";
-  if (
-    (s === "new" ||
-      s === "awaiting_payment" ||
-      s === "pending_payment" ||
-      s === "awaiting_bank") &&
-    boardAware
-  ) {
-    return "New";
-  }
-  return s;
+  const key = boardKey(s, opts.source, boardAware);
+  if (!key) return s;
+  const locale = opts.locale && BOARD_LABELS[opts.locale] ? opts.locale : "en";
+  return BOARD_LABELS[locale][key] || BOARD_LABELS.en[key];
 }
 
 export type ActivityEventKind =
@@ -196,6 +247,7 @@ export function buildOrderActivityFeed(input: {
     const actor =
       row.staffName || row.staffEmail || (row.staffName === null ? "SYSTEM" : "—");
     const changes = metaChanges(row.meta);
+    const statusChange = changes?.find((change) => change.field === "status");
     events.push({
       id: `audit:${row.id}`,
       at: row.createdAt,
@@ -203,6 +255,8 @@ export function buildOrderActivityFeed(input: {
       title: row.summary,
       actor,
       role: row.role,
+      fromStatus: statusChange?.from,
+      toStatus: statusChange?.to,
       changes,
       system: !row.staffName && !row.staffEmail,
     });
@@ -216,9 +270,12 @@ export function buildOrderActivityFeed(input: {
     // Skip if audit already covers this minute + status pair loosely
     const duplicate = events.some(
       (e) =>
-        e.kind === "status" &&
-        Math.abs(e.at.getTime() - h.createdAt.getTime()) < 5000 &&
-        e.toStatus === h.toStatus,
+        (e.kind === "status" || e.kind === "create") &&
+        Math.abs(e.at.getTime() - h.createdAt.getTime()) < 15000 &&
+        (e.toStatus === h.toStatus ||
+          e.changes?.some(
+            (change) => change.field === "status" && change.to === h.toStatus,
+          )),
     );
     if (duplicate) continue;
 

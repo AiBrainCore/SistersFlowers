@@ -4997,12 +4997,18 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 12px;
+  gap: 8px;
+}
+
+.admin-order-activity-empty {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.7;
 }
 
 .admin-order-activity-item {
   border-left: 3px solid rgba(92, 87, 79, 0.2);
-  padding: 0 0 0 12px;
+  padding: 0 0 0 10px;
 }
 
 .admin-order-activity-item.kind-payment {
@@ -5043,9 +5049,9 @@
 }
 
 .admin-order-activity-changes li {
-  display: grid;
-  grid-template-columns: minmax(72px, 110px) minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   align-items: baseline;
 }
 

@@ -1,18 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { checklistComplete, CHECKLIST_FIELDS } from "@/lib/payments/checklist";
 import { paymentsReportToCsv, summarizePaidRevenue } from "@/lib/payments/reporting";
-
-describe("checklist", () => {
-  it("requires every field", () => {
-    const partial = Object.fromEntries(
-      CHECKLIST_FIELDS.map((f) => [f, f !== "readyForHandoff"]),
-    );
-    assert.equal(checklistComplete(partial), false);
-    const full = Object.fromEntries(CHECKLIST_FIELDS.map((f) => [f, true]));
-    assert.equal(checklistComplete(full), true);
-  });
-});
 
 describe("reporting", () => {
   it("excludes unpaid from paid summary and exports csv", () => {
@@ -27,8 +15,6 @@ describe("reporting", () => {
         paymentMethod: "vietqr",
         productsRevenue: 100000,
         deliveryFeeCustomer: 30000,
-        courierActualCost: 25000,
-        deliveryMargin: 5000,
         orderTotal: 130000,
         receivingAccount: "VietinBank",
       },
@@ -42,8 +28,6 @@ describe("reporting", () => {
         paymentMethod: "vietqr",
         productsRevenue: 200000,
         deliveryFeeCustomer: 0,
-        courierActualCost: 0,
-        deliveryMargin: 0,
         orderTotal: 200000,
         receivingAccount: "",
       },
