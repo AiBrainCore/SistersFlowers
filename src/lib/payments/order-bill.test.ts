@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { billCopy } from "@/lib/payments/order-bill-copy";
+import { zaloBillShareHref } from "@/lib/payments/zalo-share";
 import { renderOrderBillPdf } from "@/lib/payments/order-bill-pdf";
 import type { OrderBill } from "@/lib/payments/order-bill";
 import { locales } from "@/i18n/config";
@@ -38,6 +39,25 @@ describe("order bill", () => {
       assert.ok(billCopy[locale].title.length > 2);
       assert.match(billCopy[locale].notVat, /VAT|GTGT|НДС|부가세|增值税/);
     }
+  });
+
+  it("opens the Zalo app share sheet on phones", () => {
+    const url = "https://sistersflowers.vn/vi/order/bill/token";
+    assert.equal(
+      zaloBillShareHref(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)",
+        url,
+      ),
+      `zaloshareext://shareext?url=${encodeURIComponent(url)}&type=8&version=1`,
+    );
+    assert.match(
+      zaloBillShareHref("Mozilla/5.0 (Linux; Android 14)", url),
+      /^intent:\/\/zaloapp\.com\/#Intent;/,
+    );
+    assert.equal(
+      zaloBillShareHref("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", url),
+      `https://zalo.me/share?url=${encodeURIComponent(url)}`,
+    );
   });
 
   it("renders a PDF with the company receipt", async () => {
