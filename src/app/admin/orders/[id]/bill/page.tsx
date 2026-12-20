@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
 import { sendOrderBillEmailAction } from "@/app/admin/payments/actions";
+import { AdminZaloShareButton } from "@/components/admin-zalo-share-button";
 import { OrderBillDocument } from "@/components/order-bill-document";
 import { requireStaff } from "@/lib/admin-auth";
 import { getAdminT } from "@/lib/admin-locale";
@@ -36,9 +37,7 @@ export default async function AdminOrderBillPage({
   const whatsapp = phoneDigits
     ? `https://wa.me/${phoneDigits.startsWith("84") ? phoneDigits : phoneDigits.replace(/^0/, "84")}?text=${encodeURIComponent(share)}`
     : `https://wa.me/?text=${encodeURIComponent(share)}`;
-  const zalo = publicUrl
-    ? `https://zalo.me/share?url=${encodeURIComponent(publicUrl)}`
-    : "";
+  const zalo = publicUrl;
 
   return (
     <AdminShell title={t.orders.billTitle} section="orders">
@@ -65,11 +64,7 @@ export default async function AdminOrderBillPage({
         <a className="admin-btn admin-btn-sm" href={whatsapp} target="_blank" rel="noreferrer">
           WhatsApp
         </a>
-        {zalo ? (
-          <a className="admin-btn admin-btn-sm" href={zalo} target="_blank" rel="noreferrer">
-            Zalo
-          </a>
-        ) : null}
+        {zalo ? <AdminZaloShareButton billUrl={zalo} /> : null}
         {bill.email ? null : (
           <span className="admin-order-detail-muted">{t.orders.billNoEmail}</span>
         )}
