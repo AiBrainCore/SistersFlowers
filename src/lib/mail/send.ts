@@ -38,6 +38,12 @@ export type SendMailInput = {
    * Order receipts and studio alerts should keep the default true.
    */
   transactional?: boolean;
+  category?:
+    | "INTERNAL_OPERATIONAL"
+    | "CUSTOMER_TRANSACTIONAL"
+    | "AUTH_SECURITY"
+    | "MARKETING"
+    | "B2B_MARKETING";
   /**
    * When true, never add MAIL_BCC_OWNERS / MAIL_PREVIEW_TO.
    * B2B outreach must set this so owner BCC cannot leak onto prospect mail.
@@ -132,7 +138,13 @@ export async function sendMail(input: SendMailInput): Promise<SendMailResult> {
     }
   }
 
-  const transactional = input.transactional !== false;
+  const marketing =
+    input.category === "MARKETING" ||
+    input.category === "B2B_MARKETING" ||
+    (input.category == null && input.transactional === false);
+  const transactional = input.category
+    ? !marketing
+    : input.transactional !== false;
   if (!transactional) {
     const suppressed: string[] = [];
     for (const address of to) {
@@ -193,6 +205,10 @@ export async function sendMail(input: SendMailInput): Promise<SendMailResult> {
     ? undefined
     : mailInlineAttachments(input.citySlug);
   try {
+    const listUnsubscribe =
+      marketing && to.length === 1
+        ? `<${(await import("@/lib/mail/config")).mailPublicSiteUrl(`/api/mail/unsubscribe?token=${encodeURIComponent((await import("@/lib/mail/unsubscribe")).signUnsubscribeToken(to[0]))}`)}>`
+        : undefined;
     const info = await transporter.sendMail({
       from: `"${sanitizeHeaderValue(from.name, 80)}" <${from.address}>`,
       to,
@@ -202,6 +218,12 @@ export async function sendMail(input: SendMailInput): Promise<SendMailResult> {
       html: input.html,
       text: input.text || htmlToText(input.html),
       attachments,
+      headers: listUnsubscribe
+        ? {
+            "List-Unsubscribe": listUnsubscribe,
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          }
+        : undefined,
     });
     await recordDelivery({
       eventKey: input.eventKey,

@@ -17,10 +17,10 @@ Webmail: `https://mail9234.maychuemail.com/`
 
 | Address | Role |
 | --- | --- |
-| `info@sistersflowers.vn` | General + shared studio inbox |
-| `orders@sistersflowers.vn` | Order confirmations / status |
+| `info@` | General administration, inquiries, auth, B2B |
+| `orders@` | Internal order and payment notifications for both branches, and customer order mail |
 
-`dalat@` / `danang@` can be added later. Until then both branches share `info@`; every studio alert subject includes `[Branch: Da Lat]` or `[Branch: Da Nang]` so staff do not mix cities.
+Both branches share `orders@`. Subjects start with `[ĐÀ LẠT]` or `[ĐÀ NẴNG]`. Order mail does not fall back to `info@` if orders SMTP is missing.
 
 Same SMTP password may be used for both mailboxes; store it only in `secrets/mail.env` and the VPS `.env` (never git).
 

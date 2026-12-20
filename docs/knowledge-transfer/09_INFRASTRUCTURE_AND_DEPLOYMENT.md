@@ -37,7 +37,7 @@
 ## Email
 
 - Documented SMTP host: `mail9234.maychuemail.com` (P.A Vietnam).
-- Mailboxes documented: info@ and orders@ at sistersflowers.vn.
+- Mailboxes: `info@` for general/admin/B2B; `orders@` for internal order and payment alerts plus customer order mail. Both branches share `orders@`.
 - `EMAIL_ENABLED` production value: UNKNOWN.
 - Send success: UNKNOWN.
 

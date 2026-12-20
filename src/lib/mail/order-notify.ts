@@ -1,4 +1,9 @@
-import { MAILBOX, studioInboxForCity } from "@/lib/mail/config";
+import { isLocale, type Locale } from "@/i18n/config";
+import {
+  MAILBOX,
+  ordersInboxForCity,
+  studioInboxForCity,
+} from "@/lib/mail/config";
 import { sendMail } from "@/lib/mail/send";
 import {
   buildInquiryAckEmail,
@@ -9,33 +14,60 @@ import {
   buildStudioPaymentConfirmedEmail,
   type InquiryMailPayload,
   type OrderMailPayload,
+  type StudioPaymentEvent,
 } from "@/lib/mail/templates";
+
+export function customerMailLocale(locale?: string | null): Locale {
+  return locale && isLocale(locale) ? locale : "vi";
+}
+
+function isInternalMailbox(email: string) {
+  const value = email.trim().toLowerCase();
+  return (
+    value === MAILBOX.info.toLowerCase() ||
+    value === MAILBOX.orders.toLowerCase() ||
+    value === MAILBOX.ordersInbox.toLowerCase() ||
+    value === MAILBOX.studioInbox.toLowerCase() ||
+    value.endsWith("@sistersflowers.vn")
+  );
+}
+
+function customerEmailOrNull(email?: string | null) {
+  const value = email?.trim() || "";
+  if (!value || isInternalMailbox(value)) return null;
+  return value;
+}
 
 /**
  * Fire-and-forget safe: callers may await but failures must not break checkout.
- * WhatsApp confirmation flow remains the primary customer channel.
  */
 export async function notifyOrderEmails(
   payload: OrderMailPayload & { orderId?: string; citySlug?: string | null },
 ) {
-  const customer = buildOrderCustomerEmail(payload);
+  const locale = customerMailLocale(payload.locale);
+  const customerPayload = { ...payload, locale };
+  const customer = buildOrderCustomerEmail(customerPayload);
   const studio = buildOrderStudioEmail({
     ...payload,
+    locale,
     orderId: payload.orderId,
   });
   const results = [];
-  const studioTo = studioInboxForCity(payload.citySlug);
+  const studioTo = ordersInboxForCity(payload.citySlug);
+  const customerTo = customerEmailOrNull(payload.email);
 
-  if (payload.email) {
+  if (customerTo) {
     results.push(
       await sendMail({
-        to: payload.email,
+        to: customerTo,
         from: "orders",
         subject: customer.subject,
         html: customer.html,
-        replyTo: MAILBOX.replyTo,
+        replyTo: MAILBOX.ordersReplyTo,
         citySlug: payload.citySlug,
         transactional: true,
+        category: "CUSTOMER_TRANSACTIONAL",
+        disableTeamBcc: true,
         eventKey: payload.orderId
           ? `order:${payload.orderId}:received:customer`
           : `order-ref:${payload.reference}:received:customer`,
@@ -51,9 +83,11 @@ export async function notifyOrderEmails(
       from: "orders",
       subject: studio.subject,
       html: studio.html,
-      replyTo: payload.email || MAILBOX.replyTo,
+      replyTo: customerTo || MAILBOX.ordersReplyTo,
       citySlug: payload.citySlug,
       transactional: true,
+      category: "INTERNAL_OPERATIONAL",
+      disableTeamBcc: true,
       eventKey: payload.orderId
         ? `order:${payload.orderId}:received:studio`
         : `order-ref:${payload.reference}:received:studio`,
@@ -65,7 +99,7 @@ export async function notifyOrderEmails(
   return results;
 }
 
-/** Studio inbox: bank confirmed — start production (full or deposit). */
+/** Studio inbox: money movement, cancel, or refund. */
 export async function notifyStudioPaymentConfirmed(input: {
   orderId: string;
   reference: string;
@@ -79,19 +113,66 @@ export async function notifyStudioPaymentConfirmed(input: {
   paymentStatus?: "deposit" | "paid" | string | null;
   remain?: number | null;
   total?: number | null;
+  totalReceived?: number | null;
+  event?: StudioPaymentEvent | null;
+  paymentId?: string | null;
+  productionDate?: string | null;
+  deliveryDate?: string | null;
+  deliveryTime?: string | null;
 }) {
   const mail = buildStudioPaymentConfirmedEmail(input);
-  const studioTo = studioInboxForCity(input.citySlug);
-  const kind = input.paymentStatus === "deposit" ? "deposit" : "paid";
+  const studioTo = ordersInboxForCity(input.citySlug);
+  const kind =
+    input.event ||
+    (input.paymentStatus === "deposit" ? "deposit" : "paid");
+  const paymentKey = input.paymentId || `${kind}:${input.amount}`;
   return sendMail({
     to: studioTo,
     from: "orders",
     subject: mail.subject,
     html: mail.html,
-    replyTo: MAILBOX.replyTo,
+    replyTo: MAILBOX.ordersReplyTo,
     citySlug: input.citySlug,
     transactional: true,
-    eventKey: `order:${input.orderId}:payment-${kind}:studio`,
+    category: "INTERNAL_OPERATIONAL",
+    disableTeamBcc: true,
+    eventKey: `order:${input.orderId}:payment-${paymentKey}:studio`,
+    relatedType: "order",
+    relatedId: input.orderId,
+  });
+}
+
+export async function notifyCustomerPaymentConfirmed(input: {
+  orderId: string;
+  reference: string;
+  locale?: string | null;
+  customerName: string;
+  email?: string | null;
+  citySlug?: string | null;
+  paymentId?: string | null;
+}) {
+  const to = customerEmailOrNull(input.email);
+  if (!to) return null;
+  const locale = customerMailLocale(input.locale);
+  const mail = buildOrderStatusEmail({
+    locale,
+    reference: input.reference,
+    customerName: input.customerName,
+    status: "payment_accepted",
+    citySlug: input.citySlug,
+    email: to,
+  });
+  return sendMail({
+    to,
+    from: "orders",
+    subject: mail.subject,
+    html: mail.html,
+    replyTo: MAILBOX.ordersReplyTo,
+    citySlug: input.citySlug,
+    transactional: true,
+    category: "CUSTOMER_TRANSACTIONAL",
+    disableTeamBcc: true,
+    eventKey: `order:${input.orderId}:payment-${input.paymentId || "paid"}:customer`,
     relatedType: "order",
     relatedId: input.orderId,
   });
@@ -105,31 +186,41 @@ export async function notifyOrderStatusEmail(input: {
   customerName: string;
   email?: string | null;
   citySlug?: string | null;
+  fulfillment?: string | null;
 }) {
-  // Customer mail: Ready (pickup/ship) + cancelled only — skip paid/accepted noise.
-  const customerFacing = ["ready_pickup", "ready_ship", "cancelled"];
-  if (!customerFacing.includes(input.status) || !input.email) return null;
+  // Pickup ready, delivered/collected, cancelled. No making emails.
+  const customerFacing = ["ready_pickup", "delivered", "cancelled"];
+  const status =
+    input.status === "ready_ship" && input.fulfillment === "pickup"
+      ? "ready_pickup"
+      : input.status;
+  if (status === "ready_ship" || status === "ready") return null;
+  if (!customerFacing.includes(status)) return null;
+  const to = customerEmailOrNull(input.email);
+  if (!to) return null;
 
-  const { isLocale } = await import("@/i18n/config");
-  const locale = isLocale(input.locale) ? input.locale : "en";
+  const locale = customerMailLocale(input.locale);
+  const mailStatus = status === "delivered" ? "completed" : status;
   const mail = buildOrderStatusEmail({
     locale,
     reference: input.reference,
     customerName: input.customerName,
-    status: input.status,
+    status: mailStatus,
     citySlug: input.citySlug,
-    email: input.email,
+    email: to,
   });
 
   return sendMail({
-    to: input.email,
+    to,
     from: "orders",
     subject: mail.subject,
     html: mail.html,
-    replyTo: MAILBOX.replyTo,
+    replyTo: MAILBOX.ordersReplyTo,
     citySlug: input.citySlug,
     transactional: true,
-    eventKey: `order:${input.orderId}:status:${input.status}:customer`,
+    category: "CUSTOMER_TRANSACTIONAL",
+    disableTeamBcc: true,
+    eventKey: `order:${input.orderId}:status:${status}:customer`,
     relatedType: "order",
     relatedId: input.orderId,
   });
@@ -151,6 +242,8 @@ export async function notifyInquiryEmails(
       replyTo: payload.email || MAILBOX.replyTo,
       citySlug: payload.citySlug,
       transactional: true,
+      category: "INTERNAL_OPERATIONAL",
+      disableTeamBcc: true,
       eventKey: payload.inquiryId
         ? `inquiry:${payload.inquiryId}:received:studio`
         : undefined,
@@ -159,17 +252,19 @@ export async function notifyInquiryEmails(
     }),
   );
 
-  if (payload.email) {
+  const customerTo = customerEmailOrNull(payload.email);
+  if (customerTo) {
     const ack = buildInquiryAckEmail(payload);
     results.push(
       await sendMail({
-        to: payload.email,
+        to: customerTo,
         from: "info",
         subject: ack.subject,
         html: ack.html,
         replyTo: MAILBOX.replyTo,
         citySlug: payload.citySlug,
-        transactional: false,
+        transactional: true,
+        category: "CUSTOMER_TRANSACTIONAL",
         eventKey: payload.inquiryId
           ? `inquiry:${payload.inquiryId}:ack:customer`
           : undefined,

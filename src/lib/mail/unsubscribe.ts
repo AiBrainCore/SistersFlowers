@@ -89,6 +89,7 @@ type UnsubscribeCopy = {
   pageDone: string;
   pageInvalid: string;
   pageCta: string;
+  pageConfirm: string;
 };
 
 export const unsubscribeCopy: Record<Locale, UnsubscribeCopy> = {
@@ -105,6 +106,7 @@ export const unsubscribeCopy: Record<Locale, UnsubscribeCopy> = {
     pageDone: "You are unsubscribed.",
     pageInvalid: "This unsubscribe link is invalid or expired.",
     pageCta: "Back to shop",
+    pageConfirm: "Confirm unsubscribe",
   },
   vi: {
     sentTo: (email: string) =>
@@ -119,6 +121,7 @@ export const unsubscribeCopy: Record<Locale, UnsubscribeCopy> = {
     pageDone: "Bạn đã hủy đăng ký.",
     pageInvalid: "Liên kết hủy đăng ký không hợp lệ hoặc đã hết hạn.",
     pageCta: "Về cửa hàng",
+    pageConfirm: "Xác nhận hủy đăng ký",
   },
   ru: {
     sentTo: (email: string) =>
@@ -133,6 +136,7 @@ export const unsubscribeCopy: Record<Locale, UnsubscribeCopy> = {
     pageDone: "Вы отписаны.",
     pageInvalid: "Ссылка для отписки недействительна или устарела.",
     pageCta: "В магазин",
+    pageConfirm: "Подтвердить отписку",
   },
   ko: {
     sentTo: (email: string) =>
@@ -146,6 +150,7 @@ export const unsubscribeCopy: Record<Locale, UnsubscribeCopy> = {
     pageDone: "수신 거부가 완료되었습니다.",
     pageInvalid: "수신 거부 링크가 유효하지 않거나 만료되었습니다.",
     pageCta: "샵으로 돌아가기",
+    pageConfirm: "수신 거부 확인",
   },
   zh: {
     sentTo: (email: string) =>
@@ -159,5 +164,6 @@ export const unsubscribeCopy: Record<Locale, UnsubscribeCopy> = {
     pageDone: "您已取消订阅。",
     pageInvalid: "取消订阅链接无效或已过期。",
     pageCta: "返回商店",
+    pageConfirm: "确认取消订阅",
   },
 };

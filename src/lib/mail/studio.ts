@@ -29,12 +29,12 @@ export function cityLabel(citySlug?: string | null, locale: Locale = "en") {
   return locale === "vi" ? studio.nameVi : studio.nameEn;
 }
 
-/** Inbox subject marker so staff can sort Da Lat vs Da Nang at a glance (VI). */
+/** Inbox subject marker so staff can sort Da Lat vs Da Nang in orders@. */
 export function citySubjectTag(citySlug?: string | null) {
-  const label = cityLabel(citySlug, "vi");
-  if (!label) return null;
-  // e.g. [Chi nhánh: Đà Lạt] — clear even when both cities share info@
-  return `[Chi nhánh: ${label}]`;
+  const slug = normalizeMailCity(citySlug);
+  if (slug === "dalat") return "[ĐÀ LẠT]";
+  if (slug === "danang") return "[ĐÀ NẴNG]";
+  return null;
 }
 
 export function studioAddress(
