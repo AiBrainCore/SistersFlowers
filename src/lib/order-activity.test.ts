@@ -48,6 +48,10 @@ describe("order activity display", () => {
       activityStatusLabel("making", { source: "studio" }),
       "Making",
     );
+    assert.equal(
+      activityStatusLabel("preparing", { source: "shop", locale: "vi" }),
+      "Đang làm",
+    );
   });
 
   it("builds unified feed without New→New noise", () => {
@@ -92,5 +96,34 @@ describe("order activity display", () => {
     const edit = events.find((e) => e.id === "audit:a1");
     assert.ok(edit);
     assert.equal(edit?.changes?.[0]?.to, "07:00");
+  });
+
+  it("does not repeat a status change already written to the audit log", () => {
+    const at = new Date("2026-12-20T08:21:16Z");
+    const events = buildOrderActivityFeed({
+      source: "shop",
+      audit: [
+        {
+          id: "a-status",
+          createdAt: at,
+          action: "order.status",
+          summary: "Status preparing → delivered",
+          staffName: null,
+          meta: { from: "preparing", to: "delivered" },
+        },
+      ],
+      history: [
+        {
+          id: "h-status",
+          createdAt: at,
+          fromStatus: "preparing",
+          toStatus: "delivered",
+          note: "Admin cleanup",
+          actor: "system",
+        },
+      ],
+    });
+    assert.equal(events.length, 1);
+    assert.equal(events[0]?.toStatus, "delivered");
   });
 });

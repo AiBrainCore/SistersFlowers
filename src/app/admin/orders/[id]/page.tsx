@@ -8,9 +8,7 @@ import {
 import {
   acknowledgeOrderAction,
   confirmShopPaymentAction,
-  saveFulfillmentChecklistAction,
   setDeliveryQuoteAction,
-  updateDeliveryBookingAction,
   updateShopOrderStatusAction,
 } from "@/app/admin/payments/actions";
 import { OrderActivityHistory } from "@/components/admin/order-activity-history";
@@ -27,15 +25,6 @@ import {
 import { evaluateOrderProductionAlert } from "@/lib/order-production-alerts";
 import { listOrderAudit } from "@/lib/staff-audit";
 import { orderMatchesCityScope, roleAtLeast } from "@/lib/staff-roles";
-import {
-  CHECKLIST_FIELDS,
-  CHECKLIST_LABELS,
-  checklistComplete,
-} from "@/lib/payments/checklist";
-import {
-  DELIVERY_BOOKING_STATUSES,
-  deliveryBookingStatusLabel,
-} from "@/lib/payments/order-status-labels";
 import { remainAmount } from "@/lib/studio-orders";
 
 /** YYYY-MM-DD → DD-MM-YYYY for staff glance. */
@@ -60,8 +49,6 @@ export default async function AdminOrderDetailPage({
   const { id } = await params;
   const { err, saved } = await searchParams;
   const { locale, t } = await getAdminT();
-  const loc = locale === "en" ? "en" : "vi";
-
   const order = await prisma.order.findUnique({
     where: { id },
     include: {
@@ -69,8 +56,6 @@ export default async function AdminOrderDetailPage({
       statusHistory: { orderBy: { createdAt: "desc" }, take: 30 },
       payments: { orderBy: { createdAt: "desc" } },
       paymentIntents: { orderBy: { createdAt: "desc" }, take: 3 },
-      deliveryBooking: true,
-      fulfillmentChecklist: true,
       branch: { include: { city: true } },
       media: true,
     },
@@ -83,8 +68,6 @@ export default async function AdminOrderDetailPage({
   const isStudio = order.source === "studio";
   const canEdit = roleAtLeast(staff.role, "manager");
   const canOps = roleAtLeast(staff.role, "florist");
-  const checklist = order.fulfillmentChecklist;
-  const complete = checklist ? checklistComplete(checklist) : false;
   const intent = order.paymentIntents[0];
   const hasSeparateReceiver = Boolean(
     order.recipientName || order.recipientPhone,
@@ -185,9 +168,6 @@ export default async function AdminOrderDetailPage({
                 : productionAlert.messageEn}
             </span>
           </div>
-        ) : null}
-        {err === "checklist" ? (
-          <p className="admin-banner-err">{t.orders.checklistRequired}</p>
         ) : null}
         {err === "payment" ? (
           <p className="admin-banner-err">{t.studio.needPayment}</p>
@@ -574,129 +554,6 @@ export default async function AdminOrderDetailPage({
                   {t.common.update}
                 </button>
               </form>
-              <form
-                action={saveFulfillmentChecklistAction}
-                style={{ marginTop: 12 }}
-              >
-                <input type="hidden" name="orderId" value={order.id} />
-                <div className="admin-check-list">
-                  {CHECKLIST_FIELDS.map((field) => (
-                    <label key={field} className="admin-check">
-                      <input
-                        type="checkbox"
-                        name={field}
-                        defaultChecked={Boolean(checklist?.[field])}
-                      />
-                      <span>
-                        {locale === "vi"
-                          ? CHECKLIST_LABELS[field].vi
-                          : CHECKLIST_LABELS[field].en}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-                <label className="admin-field" style={{ marginBottom: 0 }}>
-                  <span>{t.orders.checklistOverride}</span>
-                  <input
-                    name="overrideNote"
-                    defaultValue={checklist?.overrideNote || ""}
-                  />
-                </label>
-                <p style={{ fontSize: 12, opacity: 0.7, margin: "6px 0" }}>
-                  {complete
-                    ? t.orders.checklistComplete
-                    : t.orders.checklistIncomplete}
-                </p>
-                <button type="submit" className="admin-btn admin-btn-sm">
-                  {t.common.save}
-                </button>
-              </form>
-              {order.fulfillment === "delivery" ? (
-                <form
-                  action={updateDeliveryBookingAction}
-                  style={{ marginTop: 12 }}
-                >
-                  <h2 style={{ fontSize: 15 }}>{t.orders.deliveryOps}</h2>
-                  <input type="hidden" name="orderId" value={order.id} />
-                  <input
-                    type="hidden"
-                    name="provider"
-                    value={order.deliveryBooking?.provider || "grab_manual"}
-                  />
-                  <div className="admin-order-status-compact admin-choice-row">
-                    {DELIVERY_BOOKING_STATUSES.map((status) => {
-                      const current =
-                        order.deliveryBooking?.status ||
-                        "awaiting_arrangement";
-                      return (
-                        <label
-                          key={status}
-                          className={`admin-choice${
-                            current === status ? " on" : ""
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name="status"
-                            value={status}
-                            defaultChecked={current === status}
-                          />
-                          {deliveryBookingStatusLabel(status, loc)}
-                        </label>
-                      );
-                    })}
-                  </div>
-                  <div
-                    className="admin-order-detail-split"
-                    style={{ marginTop: 8 }}
-                  >
-                    <label className="admin-field">
-                      <span>{t.orders.bookingRef}</span>
-                      <input
-                        name="bookingRef"
-                        defaultValue={order.deliveryBooking?.bookingRef || ""}
-                      />
-                    </label>
-                    <label className="admin-field">
-                      <span>{t.orders.courier}</span>
-                      <input
-                        name="courierName"
-                        defaultValue={
-                          order.deliveryBooking?.courierName || ""
-                        }
-                      />
-                    </label>
-                    <label className="admin-field">
-                      <span>{t.orders.courierPhone}</span>
-                      <input
-                        name="courierPhone"
-                        defaultValue={
-                          order.deliveryBooking?.courierPhone || ""
-                        }
-                      />
-                    </label>
-                    <label className="admin-field">
-                      <span>{t.orders.actualCost}</span>
-                      <input
-                        name="actualCost"
-                        defaultValue={
-                          order.deliveryBooking?.actualCost ?? ""
-                        }
-                      />
-                    </label>
-                  </div>
-                  <label className="admin-field">
-                    <span>{t.orders.notes}</span>
-                    <input
-                      name="notes"
-                      defaultValue={order.deliveryBooking?.notes || ""}
-                    />
-                  </label>
-                  <button type="submit" className="admin-btn admin-btn-sm">
-                    {t.common.update}
-                  </button>
-                </form>
-              ) : null}
             </>
           )}
         </div>

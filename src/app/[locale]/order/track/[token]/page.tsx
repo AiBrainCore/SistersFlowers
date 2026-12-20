@@ -132,7 +132,6 @@ export default async function OrderTrackPage({
     where: { trackingToken: token },
     include: {
       items: true,
-      deliveryBooking: true,
       paymentIntents: { orderBy: { createdAt: "desc" }, take: 1 },
     },
   });
@@ -179,11 +178,6 @@ export default async function OrderTrackPage({
             {order.deliveryDate ? ` · ${order.deliveryDate}` : ""}
             {order.deliveryTime ? ` · ${order.deliveryTime}` : ""}
           </p>
-          {order.deliveryBooking ? (
-            <p className="mt-1 text-xs text-moss">
-              Courier: {order.deliveryBooking.status.replace(/_/g, " ")}
-            </p>
-          ) : null}
         </div>
       </div>
 

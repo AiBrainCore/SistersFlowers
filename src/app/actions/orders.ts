@@ -322,7 +322,6 @@ export async function submitOrderAction(
       anonymousSender: Boolean(payload.anonymousSender),
       whatsappUrl,
       items: { create: itemsData },
-      fulfillmentChecklist: { create: {} },
       statusHistory: {
         create: {
           toStatus: initialStatus,
@@ -332,19 +331,6 @@ export async function submitOrderAction(
           actor: "system",
         },
       },
-      deliveryBooking:
-        fulfillment === "delivery"
-          ? {
-              create: {
-                provider: "grab_manual",
-                status: needsDeliveryQuote
-                  ? "awaiting_arrangement"
-                  : "awaiting_arrangement",
-                customerFee: feeForTotal,
-                notes: needsDeliveryQuote ? "awaiting_customer_quote" : null,
-              },
-            }
-          : undefined,
     },
   });
 

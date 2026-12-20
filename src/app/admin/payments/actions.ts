@@ -320,67 +320,6 @@ export async function confirmShopPaymentAction(formData: FormData) {
   redirect(`/admin/orders/${orderId}?saved=1`);
 }
 
-export async function updateDeliveryBookingAction(formData: FormData) {
-  const staff = await requireAdmin("florist");
-  const orderId = String(formData.get("orderId") || "");
-  if (!orderId) redirect("/admin/orders");
-  if (!(await loadOrderForStaff(orderId, staff.cityScope))) {
-    redirect("/admin/orders?denied=city");
-  }
-
-  const status = String(formData.get("status") || "awaiting_arrangement");
-  const provider = String(formData.get("provider") || "grab_manual");
-  const bookingRef = String(formData.get("bookingRef") || "").trim() || null;
-  const trackingRef = String(formData.get("trackingRef") || "").trim() || null;
-  const courierName = String(formData.get("courierName") || "").trim() || null;
-  const courierPhone = String(formData.get("courierPhone") || "").trim() || null;
-  const actualCostRaw = String(formData.get("actualCost") || "").trim();
-  const actualCost =
-    actualCostRaw === ""
-      ? null
-      : Math.max(0, Math.round(Number(actualCostRaw) || 0));
-  const notes = String(formData.get("notes") || "").trim() || null;
-
-  await prisma.deliveryBooking.upsert({
-    where: { orderId },
-    create: {
-      orderId,
-      status,
-      provider,
-      bookingRef,
-      trackingRef,
-      courierName,
-      courierPhone,
-      actualCost: actualCost ?? undefined,
-      notes,
-      customerFee: 0,
-    },
-    update: {
-      status,
-      provider,
-      bookingRef,
-      trackingRef,
-      courierName,
-      courierPhone,
-      actualCost,
-      notes,
-    },
-  });
-
-  await writeStaffAudit({
-    staff,
-    action: "order.delivery",
-    entityType: "order",
-    entityId: orderId,
-    summary: `Updated delivery booking (${status})`,
-    meta: { status, provider, bookingRef, courierName },
-  });
-
-  revalidatePath("/admin/orders");
-  revalidatePath(`/admin/orders/${orderId}`);
-  redirect(`/admin/orders/${orderId}?saved=1`);
-}
-
 export async function acknowledgeOrderAction(formData: FormData) {
   const staff = await requireAdmin("florist");
   const orderId = String(formData.get("orderId") || "");
@@ -412,64 +351,6 @@ export async function acknowledgeOrderAction(formData: FormData) {
   redirect(`/admin/orders/${orderId}?saved=1`);
 }
 
-export async function saveFulfillmentChecklistAction(formData: FormData) {
-  const staff = await requireAdmin("florist");
-  const orderId = String(formData.get("orderId") || "");
-  if (!orderId) redirect("/admin/orders");
-  if (!(await loadOrderForStaff(orderId, staff.cityScope))) {
-    redirect("/admin/orders?denied=city");
-  }
-
-  const {
-    CHECKLIST_FIELDS,
-    checklistComplete,
-  } = await import("@/lib/payments/checklist");
-
-  const data: Record<string, boolean | string | Date | null> = {};
-  for (const field of CHECKLIST_FIELDS) {
-    data[field] = formData.get(field) === "on";
-  }
-  const overrideNote =
-    String(formData.get("overrideNote") || "").trim() || null;
-  data.overrideNote = overrideNote;
-  const complete = checklistComplete(
-    data as Record<(typeof CHECKLIST_FIELDS)[number], boolean>,
-  );
-  data.completedAt = complete || overrideNote ? new Date() : null;
-
-  await prisma.fulfillmentChecklist.upsert({
-    where: { orderId },
-    create: {
-      orderId,
-      productsReviewed: Boolean(data.productsReviewed),
-      flowersPrepared: Boolean(data.flowersPrepared),
-      customVerified: Boolean(data.customVerified),
-      extrasIncluded: Boolean(data.extrasIncluded),
-      greetingCardIncluded: Boolean(data.greetingCardIncluded),
-      recipientVerified: Boolean(data.recipientVerified),
-      packagingCompleted: Boolean(data.packagingCompleted),
-      readyForHandoff: Boolean(data.readyForHandoff),
-      overrideNote,
-      completedAt: data.completedAt as Date | null,
-    },
-    update: {
-      productsReviewed: Boolean(data.productsReviewed),
-      flowersPrepared: Boolean(data.flowersPrepared),
-      customVerified: Boolean(data.customVerified),
-      extrasIncluded: Boolean(data.extrasIncluded),
-      greetingCardIncluded: Boolean(data.greetingCardIncluded),
-      recipientVerified: Boolean(data.recipientVerified),
-      packagingCompleted: Boolean(data.packagingCompleted),
-      readyForHandoff: Boolean(data.readyForHandoff),
-      overrideNote,
-      completedAt: data.completedAt as Date | null,
-    },
-  });
-
-  revalidatePath(`/admin/orders/${orderId}`);
-  redirect(`/admin/orders/${orderId}?saved=1`);
-}
-
 function adminOrdersReturnTo(formData: FormData, fallback: string) {
   const returnTo = String(formData.get("returnTo") || "").trim();
   if (returnTo.startsWith("/admin/orders")) return returnTo;
@@ -490,26 +371,11 @@ export async function updateShopOrderStatusAction(formData: FormData) {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     include: {
-      fulfillmentChecklist: true,
       branch: { include: { city: true } },
     },
   });
   if (!order || !orderMatchesCityScope(staff.cityScope, order)) {
     redirect("/admin/orders?denied=city");
-  }
-
-  const {
-    CHECKLIST_GATE_STATUSES,
-    checklistComplete,
-  } = await import("@/lib/payments/checklist");
-
-  if (CHECKLIST_GATE_STATUSES.has(status)) {
-    const cl = order.fulfillmentChecklist;
-    const ok =
-      (cl && checklistComplete(cl)) || Boolean(cl?.overrideNote?.trim());
-    if (!ok) {
-      redirect(withQueryFlag(returnTo, "err=checklist"));
-    }
   }
 
   await prisma.$transaction([
@@ -624,16 +490,6 @@ export async function setDeliveryQuoteAction(formData: FormData) {
         paymentStatus: method === "whatsapp" ? "unpaid" : "pending",
         version: { increment: 1 },
       },
-    }),
-    prisma.deliveryBooking.upsert({
-      where: { orderId },
-      create: {
-        orderId,
-        customerFee: fee,
-        provider: "grab_manual",
-        status: "awaiting_arrangement",
-      },
-      update: { customerFee: fee, notes: "quote_confirmed" },
     }),
     prisma.orderStatusHistory.create({
       data: {
