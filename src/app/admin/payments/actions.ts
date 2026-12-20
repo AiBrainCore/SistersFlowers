@@ -245,15 +245,16 @@ export async function confirmShopPaymentAction(formData: FormData) {
     });
     if (order) {
       const citySlug = order.branch?.city.slug || null;
-      const { notifyStudioPaymentConfirmed } = await import(
-        "@/lib/mail/order-notify"
-      );
+      const {
+        notifyStudioPaymentConfirmed,
+        notifyCustomerPaymentConfirmed,
+      } = await import("@/lib/mail/order-notify");
       const { notifyStaffPaymentPush } = await import("@/lib/staff-push");
       const amount = paidAmount || order.deliveryTotal;
 
       await notifyStudioPaymentConfirmed({
         orderId: order.id,
-        reference: order.reference,
+        reference: order.saleCode || order.reference,
         customerName: order.customerName,
         phone: order.phone,
         amount,
@@ -264,11 +265,29 @@ export async function confirmShopPaymentAction(formData: FormData) {
         paymentStatus: "paid",
         remain: 0,
         total: order.deliveryTotal,
+        totalReceived: order.deliveryTotal,
+        event: "paid",
+        paymentId: intentId || `paid:${order.id}`,
+        productionDate: order.productionDate,
+        deliveryDate: order.deliveryDate,
+        deliveryTime: order.deliveryTime,
       }).catch((error) =>
         console.error("[payments] studio paid mail", error),
       );
 
-      // Staff push only — customers get Ready email later, not Paid.
+      await notifyCustomerPaymentConfirmed({
+        orderId: order.id,
+        reference: order.saleCode || order.reference,
+        locale: order.locale,
+        customerName: order.customerName,
+        email: order.email,
+        citySlug,
+        paymentId: intentId || `paid:${order.id}`,
+      }).catch((error) =>
+        console.error("[payments] customer paid mail", error),
+      );
+
+      // Staff push stays separate from email.
       await notifyStaffPaymentPush({
         orderId: order.id,
         reference: order.reference,
@@ -520,25 +539,46 @@ export async function updateShopOrderStatusAction(formData: FormData) {
   try {
     // Customers: Ready (pickup/ship) + cancelled only.
     const mailStatus =
-      status === "ready_for_pickup"
-        ? "ready_pickup"
-        : status === "ready_for_dispatch"
-          ? "ready_ship"
+      status === "ready_for_pickup" || status === "ready"
+        ? order.fulfillment === "pickup"
+          ? "ready_pickup"
+          : null
+        : status === "delivered" || status === "completed"
+          ? "delivered"
           : status === "cancelled"
             ? "cancelled"
             : null;
-    if (mailStatus && order.email) {
-      const { notifyOrderStatusEmail } = await import(
-        "@/lib/mail/order-notify"
-      );
+    const { notifyOrderStatusEmail, notifyStudioPaymentConfirmed } =
+      await import("@/lib/mail/order-notify");
+    if (mailStatus) {
       await notifyOrderStatusEmail({
         orderId: order.id,
-        reference: order.reference,
-        locale: order.locale === "en" ? "en" : "vi",
+        reference: order.saleCode || order.reference,
+        locale: order.locale,
         status: mailStatus,
         customerName: order.customerName,
         email: order.email,
         citySlug: order.branch?.city.slug || null,
+        fulfillment: order.fulfillment,
+      });
+    }
+    if (status === "cancelled") {
+      await notifyStudioPaymentConfirmed({
+        orderId: order.id,
+        reference: order.saleCode || order.reference,
+        customerName: order.customerName,
+        phone: order.phone,
+        amount: 0,
+        citySlug: order.branch?.city.slug || null,
+        fulfillment: order.fulfillment,
+        paymentStatus: order.paymentStatus,
+        remain: 0,
+        total: order.deliveryTotal,
+        event: "cancelled",
+        paymentId: `cancelled:${order.id}`,
+        productionDate: order.productionDate,
+        deliveryDate: order.deliveryDate,
+        deliveryTime: order.deliveryTime,
       });
     }
   } catch (error) {

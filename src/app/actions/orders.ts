@@ -392,7 +392,13 @@ export async function submitOrderAction(
         : [];
     const skuBySlug = new Map(skuRows.map((row) => [row.slug, row.sku]));
     await notifyOrderEmails({
-      locale: payload.locale === "en" ? "en" : "vi",
+      locale:
+        payload.locale === "en" ||
+        payload.locale === "ru" ||
+        payload.locale === "ko" ||
+        payload.locale === "zh"
+          ? payload.locale
+          : "vi",
       reference,
       orderId: order.id,
       customerName: payload.customerName.trim(),
@@ -415,6 +421,11 @@ export async function submitOrderAction(
       subtotal,
       deliveryFee: order.deliveryFee,
       deliveryTotal: payableTotal,
+      source: "shop",
+      paymentStatus: order.paymentStatus,
+      depositAmount: order.depositAmount,
+      productionDate: order.productionDate,
+      workflowStatus: order.status,
       items: itemsData.map((item) => ({
         name: item.name,
         qty: item.qty,

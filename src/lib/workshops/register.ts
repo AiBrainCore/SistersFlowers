@@ -222,7 +222,13 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
     try {
       const { notifyOrderEmails } = await import("@/lib/mail/order-notify");
       await notifyOrderEmails({
-        locale: input.locale === "en" ? "en" : "vi",
+        locale:
+          input.locale === "en" ||
+          input.locale === "ru" ||
+          input.locale === "ko" ||
+          input.locale === "zh"
+            ? input.locale
+            : "vi",
         reference,
         orderId: result.order.id,
         customerName: name,
@@ -236,6 +242,9 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
         notes: result.order.notes,
         fulfillment: "pickup",
         paymentMethod: "vietqr",
+        source: "workshop",
+        paymentStatus: result.order.paymentStatus,
+        depositAmount: result.order.depositAmount,
         recipientName: null,
         recipientPhone: null,
         cardMessage: null,

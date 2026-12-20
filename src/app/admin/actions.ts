@@ -1104,7 +1104,12 @@ export async function createStudioOrderAction(formData: FormData) {
       deliveryTime: order.deliveryTime,
       notes: order.notes,
       fulfillment: order.fulfillment,
-      paymentMethod: paymentStatus,
+      paymentMethod: paymentStatus === "cod" ? "cod" : "other",
+      source: "studio",
+      paymentStatus,
+      depositAmount: order.depositAmount,
+      productionDate: order.productionDate,
+      workflowStatus: order.status,
       recipientName: order.recipientName,
       recipientPhone: order.recipientPhone,
       cardMessage: order.cardMessage,
@@ -1227,25 +1232,47 @@ export async function advanceStudioOrderAction(formData: FormData) {
     meta: { from: current, to: next, source: "studio" },
   });
 
-  if (order.email && (next === "ready" || next === "cancelled")) {
+  if (
+    next === "cancelled" ||
+    next === "delivered" ||
+    (next === "ready" && order.fulfillment === "pickup")
+  ) {
     try {
-      const { notifyOrderStatusEmail } = await import(
-        "@/lib/mail/order-notify"
-      );
+      const { notifyOrderStatusEmail, notifyStudioPaymentConfirmed } =
+        await import("@/lib/mail/order-notify");
       await notifyOrderStatusEmail({
         orderId: order.id,
         reference: order.saleCode || order.reference,
-        locale: order.locale === "en" ? "en" : "vi",
+        locale: order.locale,
         status:
           next === "cancelled"
             ? "cancelled"
-            : order.fulfillment === "pickup"
-              ? "ready_pickup"
-              : "ready_ship",
+            : next === "delivered"
+              ? "delivered"
+              : "ready_pickup",
         customerName: order.customerName,
         email: order.email,
         citySlug: order.branch?.city.slug || null,
+        fulfillment: order.fulfillment,
       });
+      if (next === "cancelled") {
+        await notifyStudioPaymentConfirmed({
+          orderId: order.id,
+          reference: order.saleCode || order.reference,
+          customerName: order.customerName,
+          phone: order.phone,
+          amount: 0,
+          citySlug: order.branch?.city.slug || null,
+          fulfillment: order.fulfillment,
+          paymentStatus: order.paymentStatus,
+          total: order.deliveryTotal,
+          event: "cancelled",
+          paymentId: `cancelled:${order.id}`,
+          productionDate: order.productionDate,
+          deliveryDate: order.deliveryDate,
+          deliveryTime: order.deliveryTime,
+        });
+      }
     } catch (error) {
       console.error("[studio-order] status email failed", error);
     }
@@ -1343,10 +1370,19 @@ export async function markStudioPaymentAction(formData: FormData) {
     const citySlug = order.branch?.city.slug || null;
     const {
       notifyStudioPaymentConfirmed,
+      notifyCustomerPaymentConfirmed,
     } = await import("@/lib/mail/order-notify");
     const {
       notifyStaffPaymentPush,
     } = await import("@/lib/staff-push");
+    const paymentEvent =
+      paymentStatus === "paid"
+        ? previousDeposit > 0
+          ? "partial"
+          : "paid"
+        : previousDeposit > 0
+          ? "partial"
+          : "deposit";
     await notifyStudioPaymentConfirmed({
       orderId: order.id,
       reference: order.saleCode || order.reference,
@@ -1355,15 +1391,28 @@ export async function markStudioPaymentAction(formData: FormData) {
       amount: resolved.thisPayment || amount,
       citySlug,
       fulfillment: order.fulfillment,
-      advancedTo:
-        paymentStatus === "paid"
-          ? "paid"
-          : `deposit remain ${resolved.remain}`,
       locale: "vi",
       paymentStatus,
       remain: resolved.remain,
       total: order.deliveryTotal,
+      totalReceived: resolved.collected,
+      event: paymentStatus === "paid" && previousDeposit > 0 ? "paid" : paymentEvent,
+      paymentId: `studio:${order.id}:${resolved.collected}`,
+      productionDate: order.productionDate,
+      deliveryDate: order.deliveryDate,
+      deliveryTime: order.deliveryTime,
     });
+    if (paymentStatus === "paid") {
+      await notifyCustomerPaymentConfirmed({
+        orderId: order.id,
+        reference: order.saleCode || order.reference,
+        locale: order.locale,
+        customerName: order.customerName,
+        email: order.email,
+        citySlug,
+        paymentId: `studio:${order.id}:${resolved.collected}`,
+      });
+    }
     await notifyStaffPaymentPush({
       orderId: order.id,
       reference: order.reference,
@@ -1464,25 +1513,47 @@ export async function setStudioOrderStatusAction(formData: FormData) {
       meta: { from: order.status, to: status, source: "studio" },
     });
 
-    if (order.email && (status === "ready" || status === "cancelled")) {
+    if (
+      status === "cancelled" ||
+      status === "delivered" ||
+      (status === "ready" && order.fulfillment === "pickup")
+    ) {
       try {
-        const { notifyOrderStatusEmail } = await import(
-          "@/lib/mail/order-notify"
-        );
+        const { notifyOrderStatusEmail, notifyStudioPaymentConfirmed } =
+          await import("@/lib/mail/order-notify");
         await notifyOrderStatusEmail({
           orderId: order.id,
           reference: order.saleCode || order.reference,
-          locale: order.locale === "en" ? "en" : "vi",
+          locale: order.locale,
           status:
             status === "cancelled"
               ? "cancelled"
-              : order.fulfillment === "pickup"
-                ? "ready_pickup"
-                : "ready_ship",
+              : status === "delivered"
+                ? "delivered"
+                : "ready_pickup",
           customerName: order.customerName,
           email: order.email,
           citySlug: order.branch?.city.slug || null,
+          fulfillment: order.fulfillment,
         });
+        if (status === "cancelled") {
+          await notifyStudioPaymentConfirmed({
+            orderId: order.id,
+            reference: order.saleCode || order.reference,
+            customerName: order.customerName,
+            phone: order.phone,
+            amount: 0,
+            citySlug: order.branch?.city.slug || null,
+            fulfillment: order.fulfillment,
+            paymentStatus: order.paymentStatus,
+            total: order.deliveryTotal,
+            event: "cancelled",
+            paymentId: `cancelled:${order.id}`,
+            productionDate: order.productionDate,
+            deliveryDate: order.deliveryDate,
+            deliveryTime: order.deliveryTime,
+          });
+        }
       } catch (error) {
         console.error("[studio-order] status email failed", error);
       }
@@ -1597,6 +1668,39 @@ export async function cancelOrderAction(formData: FormData) {
     summary: `Cancelled ${order.saleCode || order.reference}`,
     meta: { from: order.status, saleCode: order.saleCode, reference: order.reference },
   });
+
+  try {
+    const { notifyOrderStatusEmail, notifyStudioPaymentConfirmed } =
+      await import("@/lib/mail/order-notify");
+    await notifyOrderStatusEmail({
+      orderId: order.id,
+      reference: order.saleCode || order.reference,
+      locale: order.locale,
+      status: "cancelled",
+      customerName: order.customerName,
+      email: order.email,
+      citySlug: order.branch?.city.slug || null,
+      fulfillment: order.fulfillment,
+    });
+    await notifyStudioPaymentConfirmed({
+      orderId: order.id,
+      reference: order.saleCode || order.reference,
+      customerName: order.customerName,
+      phone: order.phone,
+      amount: 0,
+      citySlug: order.branch?.city.slug || null,
+      fulfillment: order.fulfillment,
+      paymentStatus: order.paymentStatus,
+      total: order.deliveryTotal,
+      event: "cancelled",
+      paymentId: `cancelled:${order.id}`,
+      productionDate: order.productionDate,
+      deliveryDate: order.deliveryDate,
+      deliveryTime: order.deliveryTime,
+    });
+  } catch (error) {
+    console.error("[studio-order] cancel email failed", error);
+  }
 
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);
@@ -1874,6 +1978,33 @@ export async function updateOrderDetailsAction(formData: FormData) {
       },
     });
   });
+
+  if (order.paymentStatus !== "refunded" && paymentStatus === "refunded") {
+    try {
+      const { notifyStudioPaymentConfirmed } = await import(
+        "@/lib/mail/order-notify"
+      );
+      await notifyStudioPaymentConfirmed({
+        orderId: order.id,
+        reference: order.saleCode || order.reference,
+        customerName: order.customerName,
+        phone: order.phone,
+        amount: order.depositAmount || order.deliveryTotal,
+        citySlug: order.branch?.city.slug || null,
+        fulfillment: order.fulfillment,
+        paymentStatus: "refunded",
+        remain: 0,
+        total: order.deliveryTotal,
+        event: "refunded",
+        paymentId: `refunded:${order.id}`,
+        productionDate: order.productionDate,
+        deliveryDate: order.deliveryDate,
+        deliveryTime: order.deliveryTime,
+      });
+    } catch (error) {
+      console.error("[studio-order] refund email failed", error);
+    }
+  }
 
   const changedSummary = summarizeFieldChanges(changes);
   await writeStaffAudit({

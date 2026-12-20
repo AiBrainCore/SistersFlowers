@@ -29,6 +29,13 @@ const COLORS = {
 /** Brand founding year for © range; end year always = current calendar year. */
 export const MAIL_BRAND_SINCE = 2000;
 
+export type MailCategory =
+  | "INTERNAL_OPERATIONAL"
+  | "CUSTOMER_TRANSACTIONAL"
+  | "AUTH_SECURITY"
+  | "MARKETING"
+  | "B2B_MARKETING";
+
 export type MailLayoutInput = {
   /** Pre-rendered inner HTML (tables / paragraphs). */
   bodyHtml: string;
@@ -44,6 +51,8 @@ export type MailLayoutInput = {
    * Falls back to absolute https URLs for HTML previews without SMTP.
    */
   useCidAssets?: boolean;
+  /** Controls footer, social icons, and unsubscribe. */
+  category?: MailCategory;
 };
 
 export function mailCopyrightYears(now = new Date()) {
@@ -73,9 +82,13 @@ function socialRow(citySlug?: string | null, useCid = true) {
 </table>`;
 }
 
-function studioContactBlock(citySlug?: string | null, locale: Locale = "en") {
+function studioContactBlock(
+  citySlug?: string | null,
+  locale: Locale = "en",
+  contactEmail = MAILBOX.info || "info@sistersflowers.vn",
+) {
   const studio = studioContactForCity(citySlug);
-  const info = MAILBOX.info || "info@sistersflowers.vn";
+  const info = contactEmail;
   if (!studio) {
     return `<p style="margin:0 0 6px;font-size:12px;line-height:1.55;color:${COLORS.muted};">
   Da Nang &amp; Da Lat
@@ -102,30 +115,53 @@ function footerLegalBlock(input: {
   locale: Locale;
   citySlug?: string | null;
   toEmail?: string | null;
+  category: MailCategory;
 }) {
   const locale = input.locale;
+  const years = mailCopyrightYears();
+  const internal = input.category === "INTERNAL_OPERATIONAL";
+  const marketing =
+    input.category === "MARKETING" || input.category === "B2B_MARKETING";
+  const contactEmail = internal
+    ? MAILBOX.ordersInbox
+    : MAILBOX.info || "info@sistersflowers.vn";
+
+  if (internal) {
+    return `${studioContactBlock(input.citySlug, "vi", contactEmail)}
+<p style="margin:0;font-size:12px;line-height:1.55;color:${COLORS.muted};">
+  Thông báo nội bộ Sisters Flowers
+</p>
+<p style="margin:8px 0 0;font-size:12px;line-height:1.55;color:${COLORS.muted};">
+  Copyright © ${years} ${BRAND.name}
+</p>`;
+  }
+
   const copy = unsubscribeCopy[locale];
   const email = input.toEmail?.trim() || "";
   const unsub = email
     ? unsubscribeUrl(email, locale)
     : mailPublicSiteUrl(`/${locale}/unsubscribe`);
-  const years = mailCopyrightYears();
 
-  const sentLine = email
-    ? `<p style="margin:0 0 8px;font-size:12px;line-height:1.55;color:${COLORS.muted};">
+  const sentLine =
+    marketing && email
+      ? `<p style="margin:0 0 8px;font-size:12px;line-height:1.55;color:${COLORS.muted};">
   ${escapeHtml(copy.sentTo("EMAIL_PLACEHOLDER")).replace(
     "EMAIL_PLACEHOLDER",
     `<a href="mailto:${escapeHtml(email)}" style="color:${COLORS.link};text-decoration:underline;">${escapeHtml(email)}</a>`,
   )}
 </p>`
-    : "";
+      : "";
 
-  return `${studioContactBlock(input.citySlug, locale)}
-${sentLine}
-<p style="margin:0 0 14px;font-size:12px;line-height:1.55;color:${COLORS.muted};">
+  const unsubLine = marketing
+    ? `<p style="margin:0 0 14px;font-size:12px;line-height:1.55;color:${COLORS.muted};">
   ${escapeHtml(copy.preferNot)}
   <a href="${escapeHtml(unsub)}" style="color:${COLORS.link};text-decoration:underline;">${escapeHtml(copy.link)}</a>.
-</p>
+</p>`
+    : "";
+
+  return `${studioContactBlock(input.citySlug, locale, contactEmail)}
+${sentLine}
+${unsubLine}
 <p style="margin:0;font-size:12px;line-height:1.55;color:${COLORS.muted};">
   Copyright © ${years} ${BRAND.name}
 </p>`;
@@ -139,6 +175,8 @@ ${sentLine}
 export function renderMailLayout(input: MailLayoutInput): string {
   const useCid = input.useCidAssets !== false;
   const locale = input.locale || "en";
+  const category = input.category || "CUSTOMER_TRANSACTIONAL";
+  const showSocial = category !== "INTERNAL_OPERATIONAL" && category !== "AUTH_SECURITY";
   const logoSrc = assetSrc(
     "sf-wordmark",
     BRAND.emailWordmarkWhite,
@@ -181,11 +219,12 @@ ${preheader}
         </tr>
         <tr>
           <td align="center" style="padding:26px 28px 28px;background:${COLORS.cream};border-top:1px solid ${COLORS.line};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-            ${socialRow(input.citySlug, useCid)}
+            ${showSocial ? socialRow(input.citySlug, useCid) : ""}
             ${footerLegalBlock({
               locale,
               citySlug: input.citySlug,
               toEmail: input.toEmail,
+              category,
             })}
           </td>
         </tr>

@@ -8,8 +8,6 @@ import {
   mailStaffLocaleForCustomer,
   orderCustomerCopy,
   orderStatusCopy,
-  orderStudioCopy,
-  studioPaymentCopy,
 } from "@/lib/mail/copy";
 import {
   escapeHtml,
@@ -27,6 +25,19 @@ import {
   studioContactForCity,
   studioPhoneLine,
 } from "@/lib/mail/studio";
+import {
+  amountReceived,
+  formatOpsDay,
+  labelCustomerLocale,
+  labelFulfillment,
+  labelOrderSource,
+  labelPaymentMethod,
+  labelPaymentStatus,
+  labelWorkflowStatus,
+  labelZone,
+  outstandingBalance,
+} from "@/lib/mail/ops-labels";
+import { ordersInboxForCity } from "@/lib/mail/config";
 
 export type OrderMailItem = {
   name: string;
@@ -60,6 +71,11 @@ export type OrderMailPayload = {
   deliveryFee?: number | null;
   deliveryTotal: number;
   items: OrderMailItem[];
+  source?: string | null;
+  paymentStatus?: string | null;
+  depositAmount?: number | null;
+  productionDate?: string | null;
+  workflowStatus?: string | null;
 };
 
 export type InquiryMailPayload = {
@@ -166,57 +182,98 @@ export function buildOrderCustomerEmail(payload: OrderMailPayload) {
       citySlug: payload.citySlug,
       locale: payload.locale,
       toEmail: payload.email,
+      category: "CUSTOMER_TRANSACTIONAL",
     }),
   };
+}
+
+function opsInstruction(payload: OrderMailPayload) {
+  const pickup = payload.fulfillment === "pickup";
+  const production = formatOpsDay(payload.productionDate);
+  const when = [formatOpsDay(payload.deliveryDate), payload.deliveryTime]
+    .filter((part) => part && part !== "—")
+    .join(" · ");
+  if (pickup) {
+    return `Khách nhận tại cửa hàng. Chuẩn bị theo ngày làm hoa${production !== "—" ? ` ${production}` : ""}${when ? `, giờ nhận ${when}` : ""}.`;
+  }
+  return `Đơn giao hàng. Làm theo lịch sản xuất${production !== "—" ? ` ngày ${production}` : ""}${when ? `, giao ${when}` : ""}. Không bắt đầu làm ngay chỉ vì đã nhận tiền nếu lịch làm hoa là ngày khác.`;
 }
 
 export function buildOrderStudioEmail(
   payload: OrderMailPayload & { orderId?: string },
 ) {
-  const staffLocale = mailStaffLocaleForCustomer(payload.locale);
-  const c = orderStudioCopy(staffLocale);
   const studio = studioContactForCity(payload.citySlug);
-  const city = cityLabel(payload.citySlug, staffLocale) || "—";
+  const city = cityLabel(payload.citySlug, "vi") || "—";
   const when =
-    [payload.deliveryDate, payload.deliveryTime].filter(Boolean).join(" · ") ||
-    "—";
+    [formatOpsDay(payload.deliveryDate), payload.deliveryTime]
+      .filter((part) => part && part !== "—")
+      .join(" · ") || "—";
+  const received = amountReceived({
+    paymentStatus: payload.paymentStatus,
+    depositAmount: payload.depositAmount,
+    deliveryTotal: payload.deliveryTotal,
+  });
+  const remain = outstandingBalance({
+    paymentStatus: payload.paymentStatus,
+    depositAmount: payload.depositAmount,
+    deliveryTotal: payload.deliveryTotal,
+  });
   const receiver =
     payload.recipientName || payload.recipientPhone
-      ? [
-          payload.recipientName || "—",
-          payload.recipientPhone || null,
-        ]
+      ? [payload.recipientName || "—", payload.recipientPhone || null]
           .filter(Boolean)
           .join(" · ")
-      : c.receiverSameAsBuyer;
+      : "Trùng người mua (không có người nhận riêng)";
   const card = payload.cardMessage?.trim();
+  const source = payload.source || "shop";
   const rows: Array<[string, string]> = [
     [
-      c.branchLabel,
+      "Chi nhánh",
       `<strong style="color:#C24712;">${escapeHtml(city)}</strong>`,
     ],
-    [c.referenceLabel, escapeHtml(payload.reference)],
-    [c.localeLabel, escapeHtml(payload.locale)],
-    [c.fulfillmentLabel, escapeHtml(payload.fulfillment || "delivery")],
-    [c.paymentMethodLabel, escapeHtml(payload.paymentMethod || "—")],
+    ["Mã đơn", escapeHtml(payload.reference)],
+    ["Nguồn đơn", escapeHtml(labelOrderSource(source))],
+    ["Ngôn ngữ khách", escapeHtml(labelCustomerLocale(payload.locale))],
+    ["Hình thức", escapeHtml(labelFulfillment(payload.fulfillment))],
     [
-      c.buyerLabel,
+      "Người mua",
       `${escapeHtml(payload.customerName)}<br/>${escapeHtml(payload.phone)}${
         payload.email ? `<br/>${escapeHtml(payload.email)}` : ""
       }${
         payload.anonymousSender
-          ? `<br/><em style="color:#C24712;">${escapeHtml(c.anonymousToRecipient)}</em>`
+          ? `<br/><em style="color:#C24712;">Ẩn danh với người nhận</em>`
           : ""
       }`,
     ],
-    [c.receiverLabel, escapeHtml(receiver)],
-    [c.addressLabel, escapeHtml(payload.address)],
-    [c.zoneLabel, escapeHtml(payload.zone || "—")],
-    [c.deliveryWhenLabel, escapeHtml(when)],
+    ["Người nhận", escapeHtml(receiver)],
+    ["Địa chỉ", escapeHtml(payload.address)],
+    ["Khu vực", escapeHtml(labelZone(payload.zone, payload.citySlug))],
+    ["Ngày làm hoa", escapeHtml(formatOpsDay(payload.productionDate))],
+    [
+      payload.fulfillment === "pickup" ? "Nhận lúc" : "Giao lúc",
+      escapeHtml(when),
+    ],
+    ["Tổng đơn", escapeHtml(formatVnd(payload.deliveryTotal, "vi"))],
+    ["Đã nhận", escapeHtml(formatVnd(received, "vi"))],
+    ["Còn lại", escapeHtml(formatVnd(remain, "vi"))],
+    ["Phương thức thanh toán", escapeHtml(labelPaymentMethod(payload.paymentMethod))],
+    ["Trạng thái thanh toán", escapeHtml(labelPaymentStatus(payload.paymentStatus))],
   ];
+  if (payload.workflowStatus) {
+    rows.push([
+      "Trạng thái đơn",
+      escapeHtml(labelWorkflowStatus(payload.workflowStatus)),
+    ]);
+  }
+  if (studio) {
+    rows.splice(1, 0, [
+      "Quầy studio",
+      `${escapeHtml(studioAddress(studio, "vi"))}<br/>${escapeHtml(studioPhoneLine(studio))}`,
+    ]);
+  }
   if (payload.hotelName || payload.roomNumber) {
     rows.push([
-      c.hotelRoomLabel,
+      "Khách sạn / phòng",
       escapeHtml(
         [payload.hotelName, payload.roomNumber].filter(Boolean).join(" · ") ||
           "—",
@@ -225,50 +282,39 @@ export function buildOrderStudioEmail(
   }
   if (card) {
     rows.push([
-      c.handwrittenCardLabel,
-      `<strong style="color:#C24712;">${escapeHtml(c.handwrittenCardWrite)}</strong><br/><em style="font-size:15px;">“${escapeHtml(card)}”</em>`,
-    ]);
-  } else {
-    rows.push([c.handwrittenCardLabel, escapeHtml(c.handwrittenCardNone)]);
-  }
-  rows.push(
-    [c.notesLabel, escapeHtml(payload.notes || "—")],
-    [c.totalLabel, escapeHtml(formatVnd(payload.deliveryTotal, staffLocale))],
-  );
-  if (studio) {
-    rows.splice(1, 0, [
-      c.studioDeskLabel,
-      `${escapeHtml(studioAddress(studio, staffLocale))}<br/>${escapeHtml(studioPhoneLine(studio))}`,
+      "Thiệp viết tay",
+      `<strong style="color:#C24712;">VIẾT ĐOẠN NÀY LÊN THIỆP</strong><br/><em style="font-size:15px;">“${escapeHtml(card)}”</em>`,
     ]);
   }
+  rows.push(["Ghi chú", escapeHtml(payload.notes || "—")]);
 
-  const cardBanner = card
-    ? mailParagraph(
-        `<strong style="color:#C24712;">${escapeHtml(c.handwrittenCardBanner)}</strong>`,
-      )
-    : "";
-
+  const heading =
+    source === "studio"
+      ? `Đơn hàng thủ công — ${city}`
+      : `Đơn hàng mới — ${city}`;
   const body = [
-    mailHeading(c.heading(city === "—" ? null : city)),
-    mailParagraph(escapeHtml(c.intro(city === "—" ? null : city))),
-    cardBanner,
+    mailHeading(heading),
+    mailParagraph(escapeHtml(opsInstruction(payload))),
+    card
+      ? mailParagraph(
+          `<strong style="color:#C24712;">Cần viết thiệp tay — nội dung nằm trong bảng bên dưới.</strong>`,
+        )
+      : "",
     mailDetailTable(rows),
-    `<p style="margin:16px 0 6px;font-size:13px;color:#6b635c;text-align:center;">${escapeHtml(c.itemsLabel)}</p>`,
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${itemsHtml(payload.items, staffLocale)}</table>`,
-    mailButton(studioOrderUrl(payload.orderId), c.openAdmin),
+    `<p style="margin:16px 0 6px;font-size:13px;color:#6b635c;text-align:center;">Sản phẩm</p>`,
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${itemsHtml(payload.items, "vi")}</table>`,
+    mailButton(studioOrderUrl(payload.orderId), "Mở đơn trong admin"),
   ].join("\n");
 
   return {
-    subject: withCityTag(
-      c.subject(payload.reference, payload.customerName),
-      payload.citySlug,
-    ),
+    subject: withCityTag(`Đơn hàng mới – ${payload.reference}`, payload.citySlug),
     html: renderMailLayout({
       bodyHtml: body,
-      preheader: c.preheader(payload.reference),
+      preheader: `Đơn hàng mới ${payload.reference}`,
       citySlug: payload.citySlug,
-      locale: staffLocale,
-      toEmail: MAILBOX.studioInbox,
+      locale: "vi",
+      toEmail: ordersInboxForCity(payload.citySlug),
+      category: "INTERNAL_OPERATIONAL",
     }),
   };
 }
@@ -295,6 +341,7 @@ export function buildWelcomeEmail(
       preheader: c.welcomeSubject,
       locale,
       toEmail,
+      category: "MARKETING",
     }),
   };
 }
@@ -318,6 +365,7 @@ export function buildVerifyEmail(
       preheader: c.verifySubject,
       locale,
       toEmail,
+      category: "AUTH_SECURITY",
     }),
   };
 }
@@ -352,11 +400,19 @@ export function buildOrderStatusEmail(input: {
       citySlug: input.citySlug,
       locale: input.locale,
       toEmail: input.email,
+      category: "CUSTOMER_TRANSACTIONAL",
     }),
   };
 }
 
 /** Studio: money confirmed — start making the bouquet (VI if guest was vi, else EN). */
+export type StudioPaymentEvent =
+  | "deposit"
+  | "partial"
+  | "paid"
+  | "cancelled"
+  | "refunded";
+
 export function buildStudioPaymentConfirmedEmail(input: {
   orderId: string;
   reference: string;
@@ -370,55 +426,84 @@ export function buildStudioPaymentConfirmedEmail(input: {
   paymentStatus?: "deposit" | "paid" | string | null;
   remain?: number | null;
   total?: number | null;
+  totalReceived?: number | null;
+  event?: StudioPaymentEvent | null;
+  productionDate?: string | null;
+  deliveryDate?: string | null;
+  deliveryTime?: string | null;
 }) {
-  const staffLocale = mailStaffLocaleForCustomer(input.locale);
-  const c = studioPaymentCopy(staffLocale);
-  const city = cityLabel(input.citySlug, staffLocale) || "—";
-  const next =
-    input.fulfillment === "pickup" ? c.nextPickup : c.nextDelivery;
-  const isDeposit = input.paymentStatus === "deposit";
+  const city = cityLabel(input.citySlug, "vi") || "—";
+  const event: StudioPaymentEvent =
+    input.event ||
+    (input.paymentStatus === "deposit" ? "deposit" : "paid");
+  const eventLabel =
+    event === "deposit"
+      ? "Đã nhận tiền đặt cọc"
+      : event === "partial"
+        ? "Đã nhận thanh toán một phần"
+        : event === "cancelled"
+          ? "Đơn đã hủy"
+          : event === "refunded"
+            ? "Đã ghi nhận hoàn tiền"
+            : "Đã thanh toán đầy đủ";
+  const total = typeof input.total === "number" ? input.total : input.amount;
+  const received =
+    typeof input.totalReceived === "number" ? input.totalReceived : input.amount;
+  const remain = typeof input.remain === "number" ? input.remain : 0;
+  const pickup = input.fulfillment === "pickup";
+  const production = formatOpsDay(input.productionDate);
+  const instruction = pickup
+    ? `Khách nhận tại cửa hàng. Làm theo ngày làm hoa${production !== "—" ? ` ${production}` : ""}.`
+    : `Đơn giao hàng. Làm theo lịch sản xuất${production !== "—" ? ` ngày ${production}` : ""}. Không bắt đầu làm ngay chỉ vì đã nhận tiền nếu lịch làm hoa là ngày khác.`;
   const rows: Array<[string, string]> = [
     [
-      c.branchLabel,
+      "Chi nhánh",
       `<strong style="color:#C24712;">${escapeHtml(city)}</strong>`,
     ],
-    [c.referenceLabel, escapeHtml(input.reference)],
-    [c.customerLabel, escapeHtml(input.customerName)],
-    [c.phoneLabel, escapeHtml(input.phone)],
-    [c.amountLabel, escapeHtml(formatVnd(input.amount, staffLocale))],
+    ["Mã đơn", escapeHtml(input.reference)],
+    ["Khách", escapeHtml(input.customerName)],
+    ["Điện thoại", escapeHtml(input.phone)],
+    ["Hình thức", escapeHtml(labelFulfillment(input.fulfillment))],
+    ["Số tiền lần này", escapeHtml(formatVnd(input.amount, "vi"))],
+    ["Tổng đã nhận", escapeHtml(formatVnd(received, "vi"))],
+    ["Tổng đơn", escapeHtml(formatVnd(total, "vi"))],
+    ["Còn lại", escapeHtml(formatVnd(remain, "vi"))],
+    [
+      "Trạng thái thanh toán",
+      escapeHtml(labelPaymentStatus(input.paymentStatus)),
+    ],
   ];
-  if (typeof input.total === "number") {
-    rows.push([c.totalLabel, escapeHtml(formatVnd(input.total, staffLocale))]);
-  }
-  if (isDeposit && typeof input.remain === "number") {
+  if (input.advancedTo) {
     rows.push([
-      c.remainLabel,
-      escapeHtml(formatVnd(input.remain, staffLocale)),
+      "Trạng thái đơn",
+      escapeHtml(labelWorkflowStatus(input.advancedTo)),
     ]);
   }
-  rows.push(
-    [c.fulfillmentLabel, escapeHtml(input.fulfillment || "—")],
-    [c.statusLabel, escapeHtml(input.advancedTo || "—")],
-  );
+  if (input.deliveryDate || input.deliveryTime) {
+    rows.push([
+      pickup ? "Nhận lúc" : "Giao lúc",
+      escapeHtml(
+        [formatOpsDay(input.deliveryDate), input.deliveryTime]
+          .filter((part) => part && part !== "—")
+          .join(" · ") || "—",
+      ),
+    ]);
+  }
   const body = [
-    mailHeading(isDeposit ? c.depositHeading : c.heading),
-    mailParagraph(escapeHtml(next)),
+    mailHeading(eventLabel),
+    mailParagraph(escapeHtml(instruction)),
     mailDetailTable(rows),
-    mailButton(studioOrderUrl(input.orderId), c.openOrder),
+    mailButton(studioOrderUrl(input.orderId), "Mở đơn trong admin"),
   ].join("\n");
   return {
-    subject: withCityTag(
-      isDeposit ? c.depositSubject(input.reference) : c.subject(input.reference),
-      input.citySlug,
-    ),
+    subject: withCityTag(`${eventLabel} – ${input.reference}`, input.citySlug),
     html: renderMailLayout({
       bodyHtml: body,
-      preheader: isDeposit
-        ? c.depositPreheader(input.reference)
-        : c.preheader(input.reference),
+      preheader: `${eventLabel} ${input.reference}`,
       citySlug: input.citySlug,
-      locale: staffLocale,
-      toEmail: MAILBOX.studioInbox,
+      locale: "vi",
+      toEmail: ordersInboxForCity(input.citySlug),
+      category: "INTERNAL_OPERATIONAL",
     }),
   };
 }
@@ -459,6 +544,7 @@ export function buildInquiryStudioEmail(payload: InquiryMailPayload) {
       citySlug: payload.citySlug,
       locale: staffLocale,
       toEmail: MAILBOX.studioInbox,
+      category: "INTERNAL_OPERATIONAL",
     }),
   };
 }
@@ -493,6 +579,7 @@ export function buildInquiryAckEmail(payload: InquiryMailPayload) {
       citySlug: payload.citySlug,
       locale: payload.locale,
       toEmail: payload.email,
+      category: "CUSTOMER_TRANSACTIONAL",
     }),
   };
 }

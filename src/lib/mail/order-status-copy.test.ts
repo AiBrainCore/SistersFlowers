@@ -54,15 +54,11 @@ describe("order status customer emails", () => {
     }
   });
 
-  it("uses Vietnamese studio mail for vi guests and English for others", () => {
+  it("keeps Vietnamese studio copy available for internal mail", () => {
     const studioVi = orderStudioCopy("vi");
     assert.match(studioVi.subject("SF1", "Lan"), /Đơn mới/i);
     assert.match(studioVi.openAdmin, /admin/i);
     assert.match(studioVi.branchLabel, /Chi nhánh/i);
-
-    const studioEn = orderStudioCopy("en");
-    assert.match(studioEn.subject("SF1", "Alex"), /New order/i);
-    assert.match(studioEn.branchLabel, /Branch/i);
 
     const inquiryVi = inquiryStudioCopy("vi");
     assert.match(inquiryVi.studioOpen, /yêu cầu/i);

@@ -22,31 +22,43 @@ export function mailPublicSiteUrl(path = "") {
   return `${base}${clean}`;
 }
 
+const INFO_MAILBOX = "info@sistersflowers.vn";
+const ORDERS_MAILBOX = "orders@sistersflowers.vn";
+
+function envAddress(name: string) {
+  return process.env[name]?.trim() || "";
+}
+
+/** Reject a configured orders recipient that is actually the info mailbox. */
+function ordersRecipient(raw: string) {
+  const value = raw.trim().toLowerCase();
+  if (!value || value === INFO_MAILBOX) return ORDERS_MAILBOX;
+  return raw.trim();
+}
+
 export const MAILBOX = {
   info:
-    process.env.MAIL_FROM?.trim() ||
-    process.env.MAIL_FROM_INFO?.trim() ||
-    "info@sistersflowers.vn",
-  /** Orders mailbox; falls back to info@ when unset. */
-  orders:
-    process.env.MAIL_FROM_ORDERS?.trim() ||
-    process.env.MAIL_FROM?.trim() ||
-    process.env.MAIL_FROM_INFO?.trim() ||
-    "info@sistersflowers.vn",
+    envAddress("MAIL_FROM") ||
+    envAddress("MAIL_FROM_INFO") ||
+    INFO_MAILBOX,
+  /** Orders sender. Never falls back to info@. */
+  orders: envAddress("MAIL_FROM_ORDERS") || ORDERS_MAILBOX,
+  /** General studio inbox for inquiries and admin mail. */
   studioInbox:
-    process.env.MAIL_STUDIO_INBOX?.trim() ||
-    process.env.MAIL_FROM?.trim() ||
-    process.env.MAIL_FROM_INFO?.trim() ||
-    "info@sistersflowers.vn",
+    envAddress("MAIL_STUDIO_INBOX") ||
+    INFO_MAILBOX,
+  /** Internal order and payment notifications for both branches. */
+  ordersInbox: ordersRecipient(envAddress("MAIL_ORDERS_INBOX") || ORDERS_MAILBOX),
   fromName: process.env.MAIL_FROM_NAME?.trim() || "Sisters Flowers",
   replyTo:
-    process.env.MAIL_REPLY_TO?.trim() ||
-    process.env.MAIL_FROM?.trim() ||
-    process.env.MAIL_FROM_INFO?.trim() ||
-    "info@sistersflowers.vn",
+    envAddress("MAIL_REPLY_TO") ||
+    envAddress("MAIL_FROM") ||
+    envAddress("MAIL_FROM_INFO") ||
+    INFO_MAILBOX,
+  ordersReplyTo: envAddress("MAIL_REPLY_TO_ORDERS") || ORDERS_MAILBOX,
 } as const;
 
-/** Future city-specific studio inboxes (unset = studioInbox). */
+/** Inquiry / general studio inbox. City override, else info@. */
 export function studioInboxForCity(citySlug?: string | null) {
   const slug = (citySlug || "").toLowerCase();
   if (slug === "dalat" || slug === "da-lat") {
@@ -56,6 +68,25 @@ export function studioInboxForCity(citySlug?: string | null) {
     return process.env.MAIL_STUDIO_INBOX_DANANG?.trim() || MAILBOX.studioInbox;
   }
   return MAILBOX.studioInbox;
+}
+
+/**
+ * Internal order inbox. Both branches share orders@.
+ * Never falls back to info@, even if an old MAIL_STUDIO_INBOX is still info@.
+ */
+export function ordersInboxForCity(citySlug?: string | null) {
+  const slug = (citySlug || "").toLowerCase();
+  if (slug === "dalat" || slug === "da-lat") {
+    return ordersRecipient(
+      envAddress("MAIL_ORDERS_INBOX_DALAT") || MAILBOX.ordersInbox,
+    );
+  }
+  if (slug === "danang" || slug === "da-nang") {
+    return ordersRecipient(
+      envAddress("MAIL_ORDERS_INBOX_DANANG") || MAILBOX.ordersInbox,
+    );
+  }
+  return MAILBOX.ordersInbox;
 }
 
 /**
@@ -115,13 +146,15 @@ export function getSmtpConfigFor(identity: MailIdentity = "info"): SmtpConfig | 
     const user =
       process.env.SMTP_USER_ORDERS?.trim() ||
       process.env.MAIL_FROM_ORDERS?.trim() ||
-      process.env.SMTP_USER?.trim();
+      "";
     const pass =
       process.env.SMTP_PASSWORD_ORDERS?.trim() ||
       process.env.SMTP_PASS_ORDERS?.trim() ||
-      process.env.SMTP_PASSWORD?.trim() ||
-      process.env.SMTP_PASS?.trim();
-    if (!user || !pass) return null;
+      "";
+    // Do not authenticate order mail as info@ when orders SMTP is missing.
+    if (!user || !pass || user.toLowerCase() === "info@sistersflowers.vn") {
+      return null;
+    }
     return { host, port, secure, user, pass };
   }
 
