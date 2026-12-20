@@ -14,6 +14,10 @@ import {
 } from "@/lib/addon-locales";
 import { useCart } from "@/context/cart-context";
 import { SalePrice } from "@/components/sale-price";
+import type { ContactSettings } from "@/lib/product-contact-settings";
+import { ProductContact } from "@/components/product-contact";
+import { productContactMessage } from "@/lib/product-contact";
+import { pickLocaleText } from "@/lib/locale-text";
 import {
   defaultNetworkSize,
   getNetworkSellPrice,
@@ -32,13 +36,15 @@ export function ProductPurchase({
   locale,
   dictionary,
   addons,
-  citySlug: _citySlug,
+  publicProductUrl,
+  contactSettings,
 }: {
   product: Product;
   locale: Locale;
   dictionary: Dictionary;
   addons: AddonPublic[];
-  citySlug?: string;
+  publicProductUrl: string;
+  contactSettings: ContactSettings;
 }) {
   const { addProduct } = useCart();
   const [selected, setSelected] = useState<Record<string, boolean>>({});
@@ -293,6 +299,10 @@ export function ProductPurchase({
           {added ? dictionary.product.added : dictionary.product.add}
         </button>
       </div>
+      <ProductContact slug={product.slug} locale={locale} settings={contactSettings} message={productContactMessage({
+        locale, name: pickLocaleText(product.names, locale), sku: product.sku,
+        size: sized && size ? sizeLabel(size, locale) : undefined, price: unitPrice, url: publicProductUrl,
+      })} />
     </div>
   );
 }
