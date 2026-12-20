@@ -4991,6 +4991,49 @@
   }
 }
 
+.admin-order-bill-compact h2 {
+  margin-bottom: 6px;
+}
+
+.admin-order-bill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.admin-order-bill-head {
+  background: #c24712;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+}
+
+.admin-order-bill-head img {
+  width: 180px;
+  height: auto;
+}
+
+.admin-order-bill-lines {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+}
+
+.admin-order-bill-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(92, 87, 79, 0.12);
+}
+
+.admin-order-bill-note,
+.admin-order-bill-nav {
+  font-size: 13px;
+  color: #5c574f;
+}
+
 /* —— Order activity history —— */
 .admin-order-activity {
   list-style: none;

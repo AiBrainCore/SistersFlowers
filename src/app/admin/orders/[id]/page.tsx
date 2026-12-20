@@ -495,6 +495,25 @@ export default async function AdminOrderDetailPage({
           </div>
         </div>
 
+        <div className="admin-card admin-order-detail-card admin-order-bill-compact">
+          <h2>{t.orders.billTitle}</h2>
+          <p className="admin-order-detail-muted">{t.orders.billHint}</p>
+          <div className="admin-order-bill-actions">
+            <Link
+              href={`/admin/orders/${order.id}/bill`}
+              className="admin-btn admin-btn-sm"
+            >
+              {t.orders.viewBill}
+            </Link>
+            <a
+              href={`/api/admin/orders/${order.id}/bill`}
+              className="admin-btn secondary admin-btn-sm"
+            >
+              {t.orders.downloadPdf}
+            </a>
+          </div>
+        </div>
+
         <div className="admin-card admin-order-detail-card">
           <h2>{t.orders.orderStatus}</h2>
           {isStudio ? (

@@ -50,6 +50,11 @@ export type SendMailInput = {
    * Explicit `bcc` on the input is still honored.
    */
   disableTeamBcc?: boolean;
+  attachments?: Array<{
+    filename: string;
+    content: Buffer;
+    contentType?: string;
+  }>;
 };
 
 export type SendMailResult =
@@ -201,9 +206,10 @@ export async function sendMail(input: SendMailInput): Promise<SendMailResult> {
   });
 
   const from = resolveFrom(input.from);
-  const attachments = input.skipInlineAssets
-    ? undefined
+  const inline = input.skipInlineAssets
+    ? []
     : mailInlineAttachments(input.citySlug);
+  const attachments = [...inline, ...(input.attachments || [])];
   try {
     const listUnsubscribe =
       marketing && to.length === 1
