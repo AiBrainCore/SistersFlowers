@@ -45,4 +45,30 @@ describe("order bill", () => {
     assert.equal(Buffer.from(pdf.subarray(0, 4)).toString(), "%PDF");
     assert.ok(pdf.byteLength > 1000);
   });
+
+  it("renders a pickup receipt when the phone is blank", async () => {
+    const pdf = await renderOrderBillPdf({
+      ...sample,
+      code: "DL-261220-005",
+      customerName: "quốc khoa",
+      phone: "—",
+      email: null,
+      address: "27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng",
+      fulfillment: "pickup",
+      deliveryTime: "11:00",
+      deliveryFee: 0,
+      total: 450000,
+      subtotal: 450000,
+      lines: [
+        {
+          name: "bó xanh dương",
+          qty: 1,
+          unitPrice: 450000,
+          lineTotal: 450000,
+        },
+      ],
+    });
+    assert.equal(Buffer.from(pdf.subarray(0, 4)).toString(), "%PDF");
+    assert.ok(pdf.byteLength > 1000);
+  });
 });

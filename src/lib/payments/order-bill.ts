@@ -41,6 +41,30 @@ export function billLocale(locale?: string | null): Locale {
   return locale && isLocale(locale) ? locale : "vi";
 }
 
+export function usableBillValue(value?: string | null) {
+  const text = (value || "").trim();
+  return text && text !== "—" && text !== "-" ? text : "";
+}
+
+export function billDisplayDate(value?: string | null) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value || "";
+  const [year, month, day] = value.split("-");
+  return `${day}/${month}/${year}`;
+}
+
+/** Keep city names together when a receipt line wraps. */
+export function billPlaceText(value: string) {
+  return value
+    .replaceAll("Thành phố Đà Nẵng", "Thành\u00A0phố\u00A0Đà\u00A0Nẵng")
+    .replaceAll("Đà Nẵng", "Đà\u00A0Nẵng")
+    .replaceAll("Da Nang", "Da\u00A0Nang")
+    .replaceAll("Thành phố Đà Lạt", "Thành\u00A0phố\u00A0Đà\u00A0Lạt")
+    .replaceAll("Đà Lạt", "Đà\u00A0Lạt")
+    .replaceAll("Da Lat", "Da\u00A0Lat")
+    .replaceAll("Lâm Đồng", "Lâm\u00A0Đồng")
+    .replaceAll("Lam Dong", "Lam\u00A0Dong");
+}
+
 export async function loadOrderBill(orderId: string): Promise<OrderBill | null> {
   const order = await prisma.order.findUnique({
     where: { id: orderId },

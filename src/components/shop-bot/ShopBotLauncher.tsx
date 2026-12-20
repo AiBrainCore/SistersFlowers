@@ -47,7 +47,9 @@ export function ShopBotLauncher({
   const hideOnAssistant = Boolean(pathname?.includes("/assistant"));
   // Custom builder has its own sticky Request CTA — hide Help Me Choose so it does not cover it.
   const hideOnCustom = Boolean(pathname?.includes("/custom"));
-  const hideLauncher = hideOnAssistant || hideOnCustom;
+  // A shared receipt should stay readable; the launcher sits over the totals on a phone.
+  const hideOnBill = Boolean(pathname?.includes("/order/bill/"));
+  const hideLauncher = hideOnAssistant || hideOnCustom || hideOnBill;
   const [manualOpen, setManualOpen] = useState(false);
   const [dismissedAuto, setDismissedAuto] = useState(false);
   const [bottom, setBottom] = useState(EDGE_GAP);
