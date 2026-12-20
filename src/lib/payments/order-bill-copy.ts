@@ -24,6 +24,7 @@ export type BillCopy = {
   payment: string;
   pickup: string;
   deliveryMethod: string;
+  download: string;
   emailSubject: (code: string) => string;
   emailIntro: (name: string, code: string) => string;
   shareText: (code: string, total: string, url: string) => string;
@@ -54,6 +55,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     payment: "Thanh toán",
     pickup: "Nhận tại cửa hàng",
     deliveryMethod: "Giao hàng",
+    download: "Tải PDF",
     emailSubject: (code) => `Sisters Flowers — biên nhận ${code}`,
     emailIntro: (name, code) =>
       `Xin chào ${name || "bạn"}, gửi kèm biên nhận đơn ${code}.`,
@@ -84,6 +86,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     payment: "Payment",
     pickup: "Pickup",
     deliveryMethod: "Delivery",
+    download: "Download PDF",
     emailSubject: (code) => `Sisters Flowers — receipt ${code}`,
     emailIntro: (name, code) =>
       `Hi ${name || "there"}, your receipt for order ${code} is attached.`,
@@ -114,6 +117,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     payment: "Оплата",
     pickup: "Самовывоз",
     deliveryMethod: "Доставка",
+    download: "Скачать PDF",
     emailSubject: (code) => `Sisters Flowers — квитанция ${code}`,
     emailIntro: (name, code) =>
       `Здравствуйте${name ? `, ${name}` : ""}, квитанция заказа ${code} во вложении.`,
@@ -144,6 +148,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     payment: "결제",
     pickup: "픽업",
     deliveryMethod: "배달",
+    download: "PDF 받기",
     emailSubject: (code) => `Sisters Flowers — 영수증 ${code}`,
     emailIntro: (name, code) =>
       `안녕하세요${name ? ` ${name}님` : ""}, 주문 ${code} 영수증을 첨부합니다.`,
@@ -174,6 +179,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     payment: "付款",
     pickup: "到店自取",
     deliveryMethod: "配送",
+    download: "下载 PDF",
     emailSubject: (code) => `Sisters Flowers — 收据 ${code}`,
     emailIntro: (name, code) =>
       `您好${name ? `，${name}` : ""}，订单 ${code} 的收据见附件。`,
