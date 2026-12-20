@@ -351,6 +351,65 @@ export async function acknowledgeOrderAction(formData: FormData) {
   redirect(`/admin/orders/${orderId}?saved=1`);
 }
 
+export async function sendOrderBillEmailAction(formData: FormData) {
+  const staff = await requireAdmin("florist");
+  const orderId = String(formData.get("orderId") || "");
+  if (!orderId) redirect("/admin/orders");
+  const { loadOrderBillForStaff } = await import(
+    "@/lib/payments/order-bill-access"
+  );
+  const bill = await loadOrderBillForStaff(orderId, staff.cityScope);
+  if (!bill) redirect("/admin/orders");
+  if (!bill.email) {
+    redirect(`/admin/orders/${orderId}/bill?error=email`);
+  }
+
+  const { renderOrderBillPdf } = await import("@/lib/payments/order-bill-pdf");
+  const { billCopy } = await import("@/lib/payments/order-bill-copy");
+  const { billPdfFilename } = await import("@/lib/payments/order-bill");
+  const { sendMail } = await import("@/lib/mail/send");
+  const { renderMailLayout, mailHeading, mailParagraph } = await import(
+    "@/lib/mail/layout"
+  );
+  const copy = billCopy[bill.locale];
+  const pdf = await renderOrderBillPdf(bill);
+  const html = renderMailLayout({
+    locale: bill.locale,
+    citySlug: bill.citySlug,
+    toEmail: bill.email,
+    category: "CUSTOMER_TRANSACTIONAL",
+    preheader: copy.emailSubject(bill.code),
+    bodyHtml: [
+      mailHeading(copy.title),
+      mailParagraph(copy.emailIntro(bill.customerName, bill.code)),
+    ].join(""),
+  });
+  const sent = await sendMail({
+    to: bill.email,
+    from: "orders",
+    replyTo: (await import("@/lib/mail/config")).MAILBOX.ordersReplyTo,
+    subject: copy.emailSubject(bill.code),
+    html,
+    citySlug: bill.citySlug,
+    transactional: true,
+    category: "CUSTOMER_TRANSACTIONAL",
+    disableTeamBcc: true,
+    relatedType: "order",
+    relatedId: orderId,
+    attachments: [
+      {
+        filename: billPdfFilename(bill),
+        content: Buffer.from(pdf),
+        contentType: "application/pdf",
+      },
+    ],
+  });
+  if (!sent.ok) {
+    redirect(`/admin/orders/${orderId}/bill?error=email`);
+  }
+  redirect(`/admin/orders/${orderId}/bill?sent=1`);
+}
+
 function adminOrdersReturnTo(formData: FormData, fallback: string) {
   const returnTo = String(formData.get("returnTo") || "").trim();
   if (returnTo.startsWith("/admin/orders")) return returnTo;
