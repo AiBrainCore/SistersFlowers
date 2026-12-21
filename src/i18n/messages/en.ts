@@ -306,6 +306,10 @@ export const en = {
     checkout: "Continue to checkout",
     remove: "Remove",
     note: "This is products only. Delivery fee is calculated at checkout from your area — farther zones may need a studio quote.",
+    freeDeliveryRemaining:
+      "Add {amount} in flowers for free delivery in Da Nang within 3 km: Hoa Cuong and Hai Chau.",
+    freeDeliveryReached:
+      "Orders from 2,000,000 VND get free delivery in Da Nang within 3 km: Hoa Cuong and Hai Chau. Farther zones keep the fees on the delivery page.",
     bouquetLabel: "Bouquet",
     addonLabel: "Extra",
     partnerLabel: "Treat",
@@ -506,6 +510,8 @@ export const en = {
     beyondNote:
       "We will confirm the fee after the exact address. No need to guess kilometres.",
     noZones: "Delivery areas are being prepared.",
+    freeDeliveryNote:
+      "Flower orders from 2,000,000 VND get free delivery in Da Nang within 3 km: Hoa Cuong and Hai Chau. Below that amount, and in farther zones, the fees above still apply.",
     guideNear: "Same-day windows when flowers are ready — confirm earlier for best timing.",
     guideMid: "Homes, villas, hotels and garden venues around the city.",
     guideFar: "Timed drops for events and countryside tables — plan ahead.",
@@ -748,7 +754,7 @@ export const en = {
       "When the order flow allows, we share a photo of the finished arrangement for your approval before delivery or handover. Please check the bouquet on receipt for obvious packing damage or wrong order. Fresh flowers continue to age after delivery — normal opening or soft wilting after a correct delivery is not a defect.",
     deliveryTitle: "Delivery & pickup",
     deliveryBody:
-      "We deliver in the active city (Da Nang or Da Lat) within the zones shown on the Delivery page. Fees are estimated by distance from the studio and confirmed with your address. Pickup at the selected studio is free. Geographic limits and fee bands are on /delivery.",
+      "We deliver in the active city (Da Nang or Da Lat) within the zones shown on the Delivery page. Fees are estimated by distance from the studio and confirmed with your address. In Da Nang, flower orders from 2,000,000 VND get free delivery within 3 km: Hoa Cuong and Hai Chau. Farther zones keep the delivery-page fees. Pickup at the selected studio is free. Geographic limits and fees are on /delivery.",
     paymentTitle: "Payment",
     paymentBody:
       "Payment methods, timing, and transfer details are set out in the Payment policy. Bouquets are made after prepaid VietQR payment unless the studio agrees otherwise in writing on Zalo or WhatsApp.",

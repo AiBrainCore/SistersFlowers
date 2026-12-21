@@ -78,7 +78,13 @@ export default async function DeliveryPage({
           dictionary={t}
           config={config}
           zones={zones}
+          citySlug={city.slug}
         />
+        {city.slug === "danang" ? (
+          <p className="mt-5 max-w-xl text-sm leading-7 text-moss">
+            {t.delivery.freeDeliveryNote}
+          </p>
+        ) : null}
       </div>
 
       <div className="mt-14 grid gap-6 border-t border-forest/10 pt-12 md:grid-cols-3">

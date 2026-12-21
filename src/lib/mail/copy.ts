@@ -25,6 +25,7 @@ type OrderCustomerCopy = {
   itemsLabel: string;
   totalLabel: string;
   deliveryLabel: string;
+  freeDeliveryNote: string;
   addressLabel: string;
   phoneLabel: string;
   dateLabel: string;
@@ -142,6 +143,8 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     itemsLabel: "Sản phẩm",
     totalLabel: "Tạm tính",
     deliveryLabel: "Giao hàng",
+    freeDeliveryNote:
+      "Giao miễn phí tại Đà Nẵng trong khoảng 3 km vì tiền hoa từ 2.000.000 ₫.",
     addressLabel: "Địa chỉ",
     phoneLabel: "Điện thoại",
     dateLabel: "Ngày / giờ giao",
@@ -166,6 +169,8 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     itemsLabel: "Items",
     totalLabel: "Subtotal",
     deliveryLabel: "Delivery",
+    freeDeliveryNote:
+      "Free delivery in Da Nang within 3 km because the flowers are from 2,000,000 VND.",
     addressLabel: "Address",
     phoneLabel: "Phone",
     dateLabel: "Delivery date / time",
@@ -190,6 +195,8 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     itemsLabel: "Товары",
     totalLabel: "Итого",
     deliveryLabel: "Доставка",
+    freeDeliveryNote:
+      "Бесплатная доставка в Дананге в пределах 3 км, потому что цветы стоят от 2 000 000 донгов.",
     addressLabel: "Адрес",
     phoneLabel: "Телефон",
     dateLabel: "Дата / время доставки",
@@ -214,6 +221,8 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     itemsLabel: "상품",
     totalLabel: "소계",
     deliveryLabel: "배송",
+    freeDeliveryNote:
+      "꽃 금액이 2,000,000동 이상이라 다낭 3km 이내 배송이 무료입니다.",
     addressLabel: "주소",
     phoneLabel: "전화",
     dateLabel: "배송 날짜 / 시간",
@@ -238,6 +247,8 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     itemsLabel: "商品",
     totalLabel: "小计",
     deliveryLabel: "配送",
+    freeDeliveryNote:
+      "花材满 2,000,000 越南盾，岘港 3 公里内免费配送。",
     addressLabel: "地址",
     phoneLabel: "电话",
     dateLabel: "配送日期 / 时间",

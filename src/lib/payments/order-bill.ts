@@ -28,6 +28,7 @@ export type OrderBill = {
   remain: number;
   subtotal: number;
   deliveryFee: number;
+  deliveryKm: number | null;
   total: number;
   lines: OrderBillLine[];
   branchName: string;
@@ -110,6 +111,7 @@ function billFromOrder(order: {
   deliveryTotal: number;
   subtotal: number;
   deliveryFee: number | null;
+  deliveryKm: number | null;
   trackingToken: string | null;
   items: Array<{ name: string; qty: number; price: number }>;
   branch: {
@@ -144,6 +146,7 @@ function billFromOrder(order: {
     }),
     subtotal: order.subtotal,
     deliveryFee: order.deliveryFee ?? 0,
+    deliveryKm: order.deliveryKm,
     total: order.deliveryTotal,
     lines: order.items.map((item) => ({
       name: item.name,
