@@ -23,6 +23,7 @@ Query params (primary):
 - Bouquet size ladder → separate items (`SKU-sm`, `SKU-md`, `SKU-lg`) sharing `item_group_id` = SKU
 - Non-ladder types → one item per SKU
 - Required Google fields: `id`, `title`, `description`, `link`, `image_link`, `availability`, `condition`, `price` (`N VND`), `brand`, `identifier_exists=no`, `google_product_category`, `product_type`
+- Descriptions keep the shop blurb, then add type, flower species, contents / wrapping, occasion, and size when the catalog has them. This applies to every feed item, not only products Merchant Center has already flagged. Storefront product copy is unchanged.
 - Checkout test SKU `SF-TEST` is never exported
 - **No `excluded_destination`** — referencing `Free_local_listings` / `Local_inventory_ads` while those destinations are off in Merchant Center caused **Invalid destination [excluded_destination]**. Turn destinations on/off in GMC (or rely on the local inventory feed below).
 

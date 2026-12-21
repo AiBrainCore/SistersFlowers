@@ -14,6 +14,7 @@ import {
   pickPromotion,
   promoteNetworkPrice,
 } from "@/lib/promotions";
+import { buildMerchantDescription } from "@/lib/google-merchant/description";
 
 export type MerchantFeedOptions = {
   locale?: Locale;
@@ -123,7 +124,24 @@ export async function buildGoogleMerchantFeed(
           where: city ? { cityId: city.id } : undefined,
           include: { city: { select: { slug: true } } },
         },
-        categories: { select: { categoryId: true } },
+        categories: {
+          select: {
+            categoryId: true,
+            category: { select: { slug: true } },
+          },
+        },
+        attributes: {
+          select: { attribute: { select: { kind: true, slug: true } } },
+        },
+        analysis: {
+          select: {
+            mainFlowers: true,
+            secondaryFlowers: true,
+            occasions: true,
+            wrapping: true,
+            arrangementType: true,
+          },
+        },
       },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     }),
@@ -192,18 +210,28 @@ export async function buildGoogleMerchantFeed(
       locale === "vi"
         ? product.nameVi || product.nameEn
         : product.nameEn || product.nameVi;
-    const description = plainText(
+    const baseDescription =
       locale === "vi"
         ? product.seoDescriptionVi ||
-            product.blurbVi ||
-            product.storyVi ||
-            product.nameVi
+          product.blurbVi ||
+          product.storyVi ||
+          product.nameVi
         : product.seoDescriptionEn ||
-            product.blurbEn ||
-            product.storyEn ||
-            product.nameEn,
-      5000,
-    );
+          product.blurbEn ||
+          product.storyEn ||
+          product.nameEn;
+    const descriptionLocale = locale === "en" ? "en" : "vi";
+    const flowerSlugs = [
+      ...(product.analysis?.mainFlowers || []),
+      ...(product.analysis?.secondaryFlowers || []),
+      ...product.attributes
+        .filter((row) => row.attribute.kind === "flower")
+        .map((row) => row.attribute.slug),
+    ];
+    const occasionSlugs = [
+      ...product.categories.map((row) => row.category.slug),
+      ...(product.analysis?.occasions || []),
+    ];
     if (!name.trim()) {
       issues.push({
         sku: product.sku,
@@ -247,7 +275,20 @@ export async function buildGoogleMerchantFeed(
         id: input.id,
         itemGroupId: product.sku,
         title: plainText(input.title, 150),
-        description,
+        description: plainText(
+          buildMerchantDescription({
+            locale: descriptionLocale,
+            base: baseDescription,
+            name,
+            productType: product.productType,
+            size: input.size,
+            flowerSlugs,
+            occasionSlugs,
+            wrapping: product.analysis?.wrapping,
+            arrangementType: product.analysis?.arrangementType,
+          }),
+          5000,
+        ),
         link,
         imageLink,
         additionalImageLink:
