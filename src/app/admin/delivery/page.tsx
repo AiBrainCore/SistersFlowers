@@ -20,6 +20,8 @@ import {
 } from "@/app/admin/actions";
 import { vietmapConfigured } from "@/lib/delivery-engine/flag";
 import {
+  billableDeliveryRequests,
+  deliveryApiUsageRecent,
   deliveryApiUsageToday,
   getDeliveryEngineSettings,
 } from "@/lib/delivery-engine/settings";
@@ -59,6 +61,9 @@ export default async function AdminDeliveryPage({
     orderBy: { slug: "asc" },
   });
   const usage = await deliveryApiUsageToday();
+  const recentUsage = await deliveryApiUsageRecent();
+  const usedToday = billableDeliveryRequests(usage);
+  const remainingToday = Math.max(0, v2.dailyRequestLimit - usedToday);
   const simulated =
     simKm && simSubtotal
       ? priceDelivery({
@@ -128,6 +133,7 @@ export default async function AdminDeliveryPage({
           <label>{t.delivery.v2MaxKm}<input name="maxKm" type="number" step="0.1" defaultValue={v2.maxDistanceMeters ? v2.maxDistanceMeters / 1000 : ""} /></label>
           <label><input name="active" type="checkbox" defaultChecked={v2.active} /> active</label>
           <label><input name="freeEnabled" type="checkbox" defaultChecked={v2.freeDeliveryEnabled} /> free delivery</label>
+          <label>{t.delivery.dailyLimit}<input name="dailyRequestLimit" type="number" min="1" step="1" defaultValue={v2.dailyRequestLimit} /></label>
           <button className="admin-btn" type="submit">{t.delivery.v2Save}</button>
         </form>
         <h3>{t.delivery.branchCoords}</h3>
@@ -155,11 +161,37 @@ export default async function AdminDeliveryPage({
             extra {simulated.extraDistanceMeters} m
           </p>
         ) : null}
-        <p style={{ fontSize: 13 }}>
-          {t.delivery.apiUsage}:{" "}
-          {usage.map((row) => `${row.kind}: ${row.okCount}/${row.errorCount}`).join(" · ") || "0"}
+        <h3>{t.delivery.apiUsage}</h3>
+        <p style={{ fontSize: 14 }}>
+          {t.delivery.usedToday}: {usedToday} · {t.delivery.remainingToday}: {remainingToday} · {t.delivery.dailyLimit}: {v2.dailyRequestLimit}
         </p>
         <p style={{ fontSize: 13, opacity: 0.75 }}>{t.delivery.apiUsageNote}</p>
+        <table style={{ width: "100%", maxWidth: 640, borderCollapse: "collapse", fontSize: 13 }}>
+          <thead>
+            <tr>
+              <th style={{ textAlign: "left", padding: "6px 4px" }}>{t.delivery.usageDay}</th>
+              <th style={{ textAlign: "left", padding: "6px 4px" }}>{t.delivery.usageKind}</th>
+              <th style={{ textAlign: "right", padding: "6px 4px" }}>{t.delivery.usageOk}</th>
+              <th style={{ textAlign: "right", padding: "6px 4px" }}>{t.delivery.usageError}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {recentUsage.length === 0 ? (
+              <tr>
+                <td colSpan={4} style={{ padding: "6px 4px" }}>0</td>
+              </tr>
+            ) : (
+              recentUsage.map((row) => (
+                <tr key={`${row.day}-${row.kind}`}>
+                  <td style={{ padding: "6px 4px" }}>{row.day}</td>
+                  <td style={{ padding: "6px 4px" }}>{row.kind}</td>
+                  <td style={{ textAlign: "right", padding: "6px 4px" }}>{row.okCount}</td>
+                  <td style={{ textAlign: "right", padding: "6px 4px" }}>{row.errorCount}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
       </section>
 
       <h2 style={{ fontFamily: "serif", fontSize: 28, marginBottom: 12 }}>
