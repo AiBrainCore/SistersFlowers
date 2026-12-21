@@ -68,12 +68,31 @@ export async function deliveryApiUsageToday() {
   return prisma.deliveryApiUsage.findMany({ where: { day } });
 }
 
+export async function deliveryApiUsageRecent(days = 7) {
+  const start = new Date();
+  start.setUTCDate(start.getUTCDate() - (days - 1));
+  const from = start.toISOString().slice(0, 10);
+  return prisma.deliveryApiUsage.findMany({
+    where: { day: { gte: from } },
+    orderBy: [{ day: "desc" }, { kind: "asc" }],
+  });
+}
+
 const BILLABLE_KINDS = new Set(["autocomplete", "place", "reverse", "route"]);
+
+export function billableDeliveryRequests(
+  rows: Array<{ kind: string; okCount: number; errorCount: number }>,
+) {
+  return rows
+    .filter((row) => BILLABLE_KINDS.has(row.kind))
+    .reduce((sum, row) => sum + row.okCount + row.errorCount, 0);
+}
+
+export function validDailyRequestLimit(value: number) {
+  return Number.isInteger(value) && value >= 1 && value <= 100_000;
+}
 
 export async function deliveryBudgetExceeded(limit: number) {
   const rows = await deliveryApiUsageToday();
-  const used = rows
-    .filter((row) => BILLABLE_KINDS.has(row.kind))
-    .reduce((sum, row) => sum + row.okCount + row.errorCount, 0);
-  return used >= limit;
+  return billableDeliveryRequests(rows) >= limit;
 }

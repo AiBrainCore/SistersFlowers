@@ -605,7 +605,12 @@ export async function saveDeliveryEngineAction(formData: FormData) {
     maxDistanceMeters: maxRaw ? Math.round(Number(maxRaw) * 1000) : null,
     pricingVersion: 1,
   };
-  if (validateDeliveryPricingSettings(settings).length) {
+  const dailyRequestLimit = Math.round(Number(formData.get("dailyRequestLimit") || 0));
+  const { validDailyRequestLimit } = await import("@/lib/delivery-engine/settings");
+  if (
+    validateDeliveryPricingSettings(settings).length ||
+    !validDailyRequestLimit(dailyRequestLimit)
+  ) {
     redirect("/admin/delivery?error=1");
   }
   const previous = await prisma.deliveryEngineSettings.findUnique({
@@ -615,9 +620,10 @@ export async function saveDeliveryEngineAction(formData: FormData) {
     where: { id: "default" },
     update: {
       ...settings,
+      dailyRequestLimit,
       pricingVersion: (previous?.pricingVersion || 1) + 1,
     },
-    create: { id: "default", ...settings },
+    create: { id: "default", ...settings, dailyRequestLimit },
   });
   const { writeStaffAudit } = await import("@/lib/staff-audit");
   await writeStaffAudit({
