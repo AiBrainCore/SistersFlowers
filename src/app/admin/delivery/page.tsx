@@ -13,6 +13,17 @@ import {
 import { formatVnd } from "@/data/products";
 import { calcDeliveryFee } from "@/lib/delivery";
 import { getAdminT } from "@/lib/admin-locale";
+import { prisma } from "@/lib/db";
+import {
+  saveBranchCoordinatesAction,
+  saveDeliveryEngineAction,
+} from "@/app/admin/actions";
+import { vietmapConfigured } from "@/lib/delivery-engine/flag";
+import {
+  deliveryApiUsageToday,
+  getDeliveryEngineSettings,
+} from "@/lib/delivery-engine/settings";
+import { priceDelivery } from "@/lib/delivery-engine/pricing";
 
 export default async function AdminDeliveryPage({
   searchParams,
@@ -22,14 +33,41 @@ export default async function AdminDeliveryPage({
     zones?: string;
     error?: string;
     city?: string;
+    v2?: string;
+    simKm?: string;
+    simSubtotal?: string;
   }>;
 }) {
-  const { saved, zones: zonesSaved, error, city: cityParam } = await searchParams;
+  const {
+    saved,
+    zones: zonesSaved,
+    error,
+    city: cityParam,
+    v2: v2Saved,
+    simKm,
+    simSubtotal,
+  } = await searchParams;
   const citySlug = normalizeDeliveryCity(cityParam);
   const config = await getDeliveryConfig(citySlug);
   const zones = await listAllDeliveryZones(citySlug);
   const { locale, t } = await getAdminT();
   const cityLabel = citySlug === "dalat" ? "Da Lat" : "Da Nang";
+  const v2 = await getDeliveryEngineSettings();
+  const branches = await prisma.branch.findMany({
+    where: { isPrimary: true },
+    include: { city: true },
+    orderBy: { slug: "asc" },
+  });
+  const usage = await deliveryApiUsageToday();
+  const simulated =
+    simKm && simSubtotal
+      ? priceDelivery({
+          distanceMeters: Math.round(Number(simKm) * 1000),
+          subtotalVnd: Math.round(Number(simSubtotal)),
+          fulfillment: "delivery",
+          settings: v2,
+        })
+      : null;
 
   return (
     <AdminShell title={t.delivery.title} section="delivery">
@@ -68,6 +106,59 @@ export default async function AdminDeliveryPage({
           {t.delivery.zoneError}
         </p>
       ) : null}
+
+      <section style={{ marginBottom: 28, padding: 16, border: "1px solid rgba(0,0,0,0.08)", borderRadius: 16 }}>
+        <h2 style={{ fontFamily: "serif", fontSize: 28 }}>{t.delivery.v2Title}</h2>
+        <p style={{ fontSize: 14, opacity: 0.75 }}>{t.delivery.v2Intro}</p>
+        {v2Saved ? <p>{t.delivery.v2Saved}</p> : null}
+        <p>{vietmapConfigured() ? t.delivery.apiConfigured : t.delivery.apiMissing}</p>
+        <form action={saveDeliveryEngineAction} style={{ display: "grid", gap: 8, maxWidth: 420 }}>
+          <label>{t.delivery.baseKm}<input name="baseKm" type="number" step="0.1" defaultValue={v2.baseDistanceMeters / 1000} /></label>
+          <label>{t.delivery.v2BaseFee}<input name="baseFeeVnd" type="number" defaultValue={v2.baseFeeVnd} /></label>
+          <label>{t.delivery.extraKmFee}<input name="extraKmFee" type="number" defaultValue={v2.additionalKmFeeVnd} /></label>
+          <label>{t.delivery.freeThreshold}<input name="freeThreshold" type="number" defaultValue={v2.freeDeliveryThresholdVnd} /></label>
+          <label>{t.delivery.freeKm}<input name="freeKm" type="number" step="0.1" defaultValue={v2.freeDeliveryDistanceMeters / 1000} /></label>
+          <label>{t.delivery.freeMode}
+            <select name="freeMode" defaultValue={v2.freeDeliveryMode}>
+              <option value="FREE_BASE_DISTANCE">FREE_BASE_DISTANCE</option>
+              <option value="FREE_WITHIN_RADIUS">FREE_WITHIN_RADIUS</option>
+            </select>
+          </label>
+          <label>{t.delivery.rounding}<input name="rounding" type="number" defaultValue={v2.roundingStepVnd} /></label>
+          <label>{t.delivery.v2MaxKm}<input name="maxKm" type="number" step="0.1" defaultValue={v2.maxDistanceMeters ? v2.maxDistanceMeters / 1000 : ""} /></label>
+          <label><input name="active" type="checkbox" defaultChecked={v2.active} /> active</label>
+          <label><input name="freeEnabled" type="checkbox" defaultChecked={v2.freeDeliveryEnabled} /> free delivery</label>
+          <button className="admin-btn" type="submit">{t.delivery.v2Save}</button>
+        </form>
+        <h3>{t.delivery.branchCoords}</h3>
+        {branches.map((branch) => (
+          <form key={branch.id} action={saveBranchCoordinatesAction} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+            <input type="hidden" name="branchId" value={branch.id} />
+            <span>{branch.city.slug}</span>
+            <input name="latitude" placeholder="lat" defaultValue={branch.latitude ?? ""} />
+            <input name="longitude" placeholder="lng" defaultValue={branch.longitude ?? ""} />
+            <button className="admin-btn" type="submit">{t.delivery.confirmCoords}</button>
+            <span>{branch.coordinatesConfirmedAt ? "confirmed" : "unconfirmed"}</span>
+          </form>
+        ))}
+        <h3>{t.delivery.simulator}</h3>
+        <form method="get" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <input type="hidden" name="city" value={citySlug} />
+          <input name="simKm" placeholder="km" defaultValue={simKm || ""} />
+          <input name="simSubtotal" placeholder="VND" defaultValue={simSubtotal || ""} />
+          <button className="admin-btn" type="submit">{t.delivery.simulate}</button>
+        </form>
+        {simulated ? (
+          <p>
+            {simulated.ok ? formatVnd(simulated.feeVnd || 0, locale) : simulated.reason}
+            {" · "}
+            extra {simulated.extraDistanceMeters} m
+          </p>
+        ) : null}
+        <p style={{ fontSize: 13 }}>
+          {usage.map((row) => `${row.kind}: ${row.okCount}/${row.errorCount}`).join(" · ") || "0"}
+        </p>
+      </section>
 
       <h2 style={{ fontFamily: "serif", fontSize: 28, marginBottom: 12 }}>
         {t.delivery.areasTitle} · {cityLabel}

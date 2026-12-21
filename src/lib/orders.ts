@@ -29,6 +29,8 @@ export type CheckoutPayload = {
   deliveryFee?: number;
   /** Selected DeliveryZone id (preferred for server fee resolution). */
   deliveryZoneId?: string;
+  /** Signed V2 delivery quote. Ignored while the V2 flag is off. */
+  deliveryQuoteToken?: string;
   address: string;
   deliveryDate?: string;
   deliveryTime?: string;

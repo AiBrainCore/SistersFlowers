@@ -14,6 +14,8 @@ import {
 } from "@/lib/delivery-settings";
 import { formatVnd } from "@/data/products";
 import { getActiveCity } from "@/lib/locations";
+import { deliveryEngineV2Enabled } from "@/lib/delivery-engine/flag";
+import { getDeliveryEngineSettings } from "@/lib/delivery-engine/settings";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -39,9 +41,11 @@ export default async function DeliveryPage({
   if (!isLocale(locale)) notFound();
   const { dictionary: t } = await getStorefrontDictionary(locale);
   const city = await getActiveCity();
-  const [config, zones] = await Promise.all([
+  const v2 = deliveryEngineV2Enabled();
+  const [config, zones, v2Settings] = await Promise.all([
     getDeliveryConfig(city.slug),
     listActiveDeliveryZones(city.slug),
+    v2 ? getDeliveryEngineSettings() : Promise.resolve(null),
   ]);
 
   const guide = [
@@ -68,10 +72,35 @@ export default async function DeliveryPage({
         {t.delivery.kicker}
       </p>
       <h1 className="serif mt-3 max-w-3xl text-5xl text-forest">
-        {t.delivery.title}
+        {v2 ? t.delivery.v2Title : t.delivery.title}
       </h1>
-      <p className="mt-5 max-w-xl text-sm leading-7 text-moss">{t.delivery.intro}</p>
+      <p className="mt-5 max-w-xl text-sm leading-7 text-moss">
+        {v2 && v2Settings
+          ? t.delivery.v2Intro
+              .replaceAll("{km}", String(v2Settings.baseDistanceMeters / 1000))
+              .replace("{fee}", formatVnd(v2Settings.baseFeeVnd, locale))
+              .replace("{threshold}", formatVnd(v2Settings.freeDeliveryThresholdVnd, locale))
+              .replace("{extra}", formatVnd(v2Settings.additionalKmFeeVnd, locale))
+          : t.delivery.intro}
+      </p>
 
+      {v2 && v2Settings ? (
+        <div className="mt-10 max-w-xl space-y-3 text-sm leading-7 text-moss">
+          <p>
+            {t.delivery.feeLabel}: {formatVnd(v2Settings.baseFeeVnd, locale)} ·{" "}
+            {v2Settings.baseDistanceMeters / 1000} km
+          </p>
+          <p>
+            {t.cart.freeDeliveryReady.replace(
+              "{km}",
+              String(v2Settings.freeDeliveryDistanceMeters / 1000),
+            )}
+          </p>
+          <p>
+            +{formatVnd(v2Settings.additionalKmFeeVnd, locale)} / km
+          </p>
+        </div>
+      ) : (
       <div className="mt-12">
         <DeliveryCalculator
           locale={locale}
@@ -86,7 +115,9 @@ export default async function DeliveryPage({
           </p>
         ) : null}
       </div>
+      )}
 
+      {!v2 ? (
       <div className="mt-14 grid gap-6 border-t border-forest/10 pt-12 md:grid-cols-3">
         {guide.map((item) => (
           <div key={item.range}>
@@ -98,6 +129,7 @@ export default async function DeliveryPage({
           </div>
         ))}
       </div>
+      ) : null}
 
       <LaunchPromises
         className="mt-14"

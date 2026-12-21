@@ -100,17 +100,77 @@ export async function submitOrderAction(
   const reference = makeOrderReference();
   const subtotal = priced.subtotal;
 
+  const { deliveryEngineV2Enabled } = await import("@/lib/delivery-engine/flag");
+  const v2 = deliveryEngineV2Enabled();
+  let v2Quote: {
+    distanceMeters: number;
+    feeVnd: number;
+    pricingVersion: number;
+    lat: number;
+    lng: number;
+    address: string;
+  } | null = null;
+
   const {
     resolveCheckoutDelivery,
     deliveryFeeMismatch,
   } = await import("@/lib/checkout-delivery");
-  const serverDelivery = await resolveCheckoutDelivery({
-    fulfillment,
-    citySlug: payload.citySlug,
-    deliveryKm: payload.deliveryKm,
-    deliveryZoneId: payload.deliveryZoneId,
-    subtotal,
-  });
+
+  let serverDelivery: {
+    fee: number | null;
+    quoteOnly: boolean;
+    km: number | null;
+  };
+
+  if (v2 && fulfillment === "delivery") {
+    const { readDeliveryQuote } = await import("@/lib/delivery-engine/quote");
+    const { priceDelivery } = await import("@/lib/delivery-engine/pricing");
+    const { getDeliveryEngineSettings } = await import(
+      "@/lib/delivery-engine/settings"
+    );
+    const quote = readDeliveryQuote(payload.deliveryQuoteToken);
+    const citySlug = payload.citySlug === "dalat" ? "dalat" : "danang";
+    if (!quote || quote.citySlug !== citySlug) {
+      return {
+        ok: false,
+        error: "Delivery price is not ready. Choose the address again.",
+      };
+    }
+    const settings = await getDeliveryEngineSettings();
+    const pricedFee = priceDelivery({
+      distanceMeters: quote.distanceMeters,
+      subtotalVnd: subtotal,
+      fulfillment: "delivery",
+      settings,
+    });
+    if (!pricedFee.ok || pricedFee.feeVnd == null) {
+      return {
+        ok: false,
+        error: "Delivery price could not be confirmed for this address.",
+      };
+    }
+    v2Quote = {
+      distanceMeters: pricedFee.distanceMeters,
+      feeVnd: pricedFee.feeVnd,
+      pricingVersion: settings.pricingVersion,
+      lat: quote.lat,
+      lng: quote.lng,
+      address: quote.address,
+    };
+    serverDelivery = {
+      fee: pricedFee.feeVnd,
+      quoteOnly: false,
+      km: Math.round(pricedFee.distanceMeters / 1000),
+    };
+  } else {
+    serverDelivery = await resolveCheckoutDelivery({
+      fulfillment,
+      citySlug: payload.citySlug,
+      deliveryKm: payload.deliveryKm,
+      deliveryZoneId: payload.deliveryZoneId,
+      subtotal,
+    });
+  }
 
   if (
     fulfillment === "delivery" &&
@@ -291,11 +351,17 @@ export async function submitOrderAction(
       zone:
         fulfillment === "pickup"
           ? `pickup:${payload.citySlug || "studio"}`
-          : payload.zone.trim(),
+          : v2Quote?.address || payload.zone.trim(),
       deliveryKm:
         fulfillment === "pickup"
           ? null
           : (serverDelivery.km ?? payload.deliveryKm ?? null),
+      deliveryDistanceMeters: v2Quote?.distanceMeters ?? null,
+      deliveryPricingVersion: v2Quote?.pricingVersion ?? null,
+      deliveryProvider: v2Quote ? "vietmap" : null,
+      deliveryQuotedAt: v2Quote ? new Date() : null,
+      deliveryLat: v2Quote?.lat ?? null,
+      deliveryLng: v2Quote?.lng ?? null,
       deliveryFee: fulfillment === "pickup" ? 0 : deliveryFee,
       address:
         fulfillment === "pickup"

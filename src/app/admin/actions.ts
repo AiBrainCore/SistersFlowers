@@ -582,6 +582,91 @@ export async function saveDeliverySettingsAction(formData: FormData) {
   redirect(`/admin/delivery?city=${citySlug}&saved=1`);
 }
 
+export async function saveDeliveryEngineAction(formData: FormData) {
+  const staff = await requireAdmin("manager");
+  const { validateDeliveryPricingSettings } = await import(
+    "@/lib/delivery-engine/pricing"
+  );
+  const km = (name: string) => Math.round(Number(formData.get(name) || 0) * 1000);
+  const maxRaw = String(formData.get("maxKm") || "").trim();
+  const settings = {
+    active: formData.get("active") === "on",
+    baseDistanceMeters: km("baseKm"),
+    baseFeeVnd: Math.round(Number(formData.get("baseFeeVnd") || 0)),
+    additionalKmFeeVnd: Math.round(Number(formData.get("extraKmFee") || 0)),
+    freeDeliveryEnabled: formData.get("freeEnabled") === "on",
+    freeDeliveryThresholdVnd: Math.round(Number(formData.get("freeThreshold") || 0)),
+    freeDeliveryDistanceMeters: km("freeKm"),
+    freeDeliveryMode:
+      formData.get("freeMode") === "FREE_WITHIN_RADIUS"
+        ? ("FREE_WITHIN_RADIUS" as const)
+        : ("FREE_BASE_DISTANCE" as const),
+    roundingStepVnd: Math.round(Number(formData.get("rounding") || 1000)),
+    maxDistanceMeters: maxRaw ? Math.round(Number(maxRaw) * 1000) : null,
+    pricingVersion: 1,
+  };
+  if (validateDeliveryPricingSettings(settings).length) {
+    redirect("/admin/delivery?error=1");
+  }
+  const previous = await prisma.deliveryEngineSettings.findUnique({
+    where: { id: "default" },
+  });
+  const saved = await prisma.deliveryEngineSettings.upsert({
+    where: { id: "default" },
+    update: {
+      ...settings,
+      pricingVersion: (previous?.pricingVersion || 1) + 1,
+    },
+    create: { id: "default", ...settings },
+  });
+  const { writeStaffAudit } = await import("@/lib/staff-audit");
+  await writeStaffAudit({
+    staff,
+    action: "delivery.v2.update",
+    entityType: "delivery",
+    entityId: "default",
+    summary: "Updated Delivery Engine V2 policy",
+    meta: { previous, next: saved },
+  });
+  redirect("/admin/delivery?v2=1");
+}
+
+export async function saveBranchCoordinatesAction(formData: FormData) {
+  const staff = await requireAdmin("manager");
+  const branchId = String(formData.get("branchId") || "");
+  const latitude = Number(formData.get("latitude"));
+  const longitude = Number(formData.get("longitude"));
+  if (
+    !branchId ||
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < -90 ||
+    latitude > 90 ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
+    redirect("/admin/delivery?error=1");
+  }
+  await prisma.branch.update({
+    where: { id: branchId },
+    data: {
+      latitude,
+      longitude,
+      coordinatesConfirmedAt: new Date(),
+    },
+  });
+  const { writeStaffAudit } = await import("@/lib/staff-audit");
+  await writeStaffAudit({
+    staff,
+    action: "delivery.branch.coordinates",
+    entityType: "branch",
+    entityId: branchId,
+    summary: "Confirmed branch delivery coordinates",
+    meta: { latitude, longitude },
+  });
+  redirect("/admin/delivery?v2=1");
+}
+
 export async function saveDeliveryZoneAction(formData: FormData) {
   await requireAdmin("manager");
 
