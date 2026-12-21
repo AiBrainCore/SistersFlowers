@@ -295,6 +295,18 @@ export const vi = {
     rate: "Đánh giá bó hoa",
     ratings: "lượt đánh giá",
     thanks: "Cảm ơn!",
+    storeKicker: "Studio này",
+    storeAvailable: "Có tại studio này",
+    storeUnavailable: "Không có tại studio này",
+    storePickup: "Nhận tại studio trong hôm nay",
+    storeDelivery: "Giao từ studio này",
+    storeOther: "Xem bó này tại {store}",
+    storeMaps: "Chỉ đường",
+    storeUnknownTitle: "Liên kết cửa hàng này không được nhận ra",
+    storeUnknownBody:
+      "Chọn một studio Sisters Flowers để xem bó hoa, giá và tình trạng tại địa điểm đó.",
+    storeChooseDanang: "Studio Đà Nẵng",
+    storeChooseDalat: "Studio Đà Lạt",
   },
   cart: {
     title: "Khay của bạn",

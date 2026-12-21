@@ -289,6 +289,18 @@ export const zh = {
     rate: "为这束花评分",
     ratings: "评分",
     thanks: "谢谢！",
+    storeKicker: "本店",
+    storeAvailable: "本店可订",
+    storeUnavailable: "本店暂不可订",
+    storePickup: "今天可到店自取",
+    storeDelivery: "由本店配送",
+    storeOther: "在{store}查看这束花",
+    storeMaps: "路线",
+    storeUnknownTitle: "无法识别此门店链接",
+    storeUnknownBody:
+      "请选择一间 Sisters Flowers 工作室，查看该地点的花束、价格和可订情况。",
+    storeChooseDanang: "岘港工作室",
+    storeChooseDalat: "大叻工作室",
   },
   cart: {
     title: "您的托盘",

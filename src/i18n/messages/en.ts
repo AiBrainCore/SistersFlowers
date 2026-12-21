@@ -296,6 +296,18 @@ export const en = {
     rate: "Rate this bouquet",
     ratings: "ratings",
     thanks: "Thanks!",
+    storeKicker: "This studio",
+    storeAvailable: "Available at this studio",
+    storeUnavailable: "Not available at this studio",
+    storePickup: "Pickup today at the studio",
+    storeDelivery: "Delivery from this studio",
+    storeOther: "See this bouquet in {store}",
+    storeMaps: "Directions",
+    storeUnknownTitle: "This store link is not recognized",
+    storeUnknownBody:
+      "Choose a Sisters Flowers studio to see the bouquet, price, and availability for that location.",
+    storeChooseDanang: "Da Nang studio",
+    storeChooseDalat: "Da Lat studio",
   },
   cart: {
     title: "Your tray",

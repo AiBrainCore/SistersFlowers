@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocation } from "@/context/location-context";
 import { isCityQuerySlug } from "@/lib/city-slugs";
+import { readStoreRequest } from "@/lib/local-stores";
 
 /**
  * Soft-nav footer SEO links (`?city=dalat`) must flip Delivering in + catalog.
@@ -15,7 +16,16 @@ export function CityQuerySync() {
   const applyingRef = useRef(false);
 
   useEffect(() => {
-    const raw = searchParams.get("city")?.trim().toLowerCase() || "";
+    const storeRequest = readStoreRequest({
+      store_code: searchParams.get("store_code"),
+      store: searchParams.get("store"),
+    });
+    // An unknown store code must not fall through to the cookie city.
+    if (storeRequest.kind === "invalid") return;
+    const raw =
+      storeRequest.kind === "valid"
+        ? storeRequest.citySlug
+        : searchParams.get("city")?.trim().toLowerCase() || "";
     if (!isCityQuerySlug(raw)) return;
     if (raw === activeCity.slug) return;
     if (pending || applyingRef.current) return;

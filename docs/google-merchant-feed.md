@@ -40,7 +40,13 @@ Vietnam supports Free local listings. Manual inventory entry is **not** supporte
 
 Only **active** stores are exported. Claiming local stock for a suspended Da Nang location can trigger Shopping misrepresentation.
 
-Set `SF-DALAT` on the verified Da Lat Business Profile. Set `SF-DANANG` only after the Da Nang profile shows Verified. Product links include `?city=` so the landing page opens the same city as the feed.
+Set `SF-DALAT` on the verified Da Lat Business Profile. Set `SF-DANANG` only after the Da Nang profile shows Verified.
+
+Primary product links still include `?city=` for online Shopping. Each item also has `link_template` with `?store_code={store_code}` so a local listing opens the matching studio page. `store_code` overrides `?city=` and the `sf_city` cookie. An unknown code shows a studio choice and does not claim the cookie city’s availability. Store codes are not shown to customers.
+
+Example Da Lat landing page (after deploy): `https://sistersflowers.vn/vi/shop/{slug}?store_code=SF-DALAT`
+
+Da Nang pages recognize `SF-DANANG`, but Da Nang local inventory stays off while that Business Profile is Suspended. Do not turn on Da Nang local listings from this change, and do not change live Merchant Center settings until the owner reviews the deployed page.
 
 ### Local inventory feed columns
 

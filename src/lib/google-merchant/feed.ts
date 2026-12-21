@@ -27,6 +27,8 @@ export type MerchantFeedItem = {
   title: string;
   description: string;
   link: string;
+  /** Store-specific landing page. Google replaces `{store_code}`. */
+  linkTemplate: string;
   imageLink: string;
   additionalImageLink?: string;
   /** Network / was price. */
@@ -242,6 +244,7 @@ export async function buildGoogleMerchantFeed(
     }
 
     const link = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?city=${encodeURIComponent(citySlug)}`;
+    const linkTemplate = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?store_code={store_code}`;
     const typeMeta = getProductType(product.productType || "bouquet");
     const productTypeLabel =
       locale === "vi" ? typeMeta.nameVi : typeMeta.nameEn;
@@ -290,6 +293,7 @@ export async function buildGoogleMerchantFeed(
           5000,
         ),
         link,
+        linkTemplate,
         imageLink,
         additionalImageLink:
           additionalImageLink && additionalImageLink !== imageLink
@@ -389,6 +393,9 @@ export function merchantFeedToXml(
       `<g:description>${xmlEscape(item.description)}</g:description>`,
     );
     lines.push(`<g:link>${xmlEscape(item.link)}</g:link>`);
+    lines.push(
+      `<g:link_template>${xmlEscape(item.linkTemplate)}</g:link_template>`,
+    );
     lines.push(`<g:image_link>${xmlEscape(item.imageLink)}</g:image_link>`);
     if (item.additionalImageLink) {
       lines.push(
@@ -447,6 +454,7 @@ export function merchantFeedToTsv(result: MerchantFeedResult) {
     "title",
     "description",
     "link",
+    "link_template",
     "image_link",
     "additional_image_link",
     "availability",
@@ -468,6 +476,7 @@ export function merchantFeedToTsv(result: MerchantFeedResult) {
         item.title.replace(/\t|\n/g, " "),
         item.description.replace(/\t|\n/g, " "),
         item.link,
+        item.linkTemplate,
         item.imageLink,
         item.additionalImageLink || "",
         item.availability,
