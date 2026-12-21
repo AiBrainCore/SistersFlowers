@@ -34,12 +34,12 @@ Vietnam supports Free local listings. Manual inventory entry is **not** supporte
 
 | Studio | `store_code` | Google Place ID | Local feed |
 |--------|--------------|-----------------|------------|
-| Da Lat | `SF-DALAT` | `ChIJD3G8K7YTcTERRCQM8wSngQc` | **Active** (HKD / docs) |
-| Da Nang | `SF-DANANG` | `ChIJR3OPOi4ZQjERSv5_hslH2oQ` | **Off** — GBP suspended, missing docs |
+| Da Lat | `SF-DALAT` | `ChIJD3G8K7YTcTERRCQM8wSngQc` | **Active** |
+| Da Nang | `SF-DANANG` | `ChIJR3OPOi4ZQjERSv5_hslH2oQ` | **Active** |
 
-Only **active** stores are exported. Claiming local stock for a suspended Da Nang location is a common **Shopping misrepresentation** trigger. Re-enable `SF-DANANG` in `local-inventory.ts` only after GBP is verified.
+Only **active** stores are exported. Each store code must match the linked Google Business Profile in Merchant Center.
 
-Set `SF-DALAT` on the linked Da Lat Business Profile in Merchant Center. Do **not** push Free local listings for Da Nang until docs are approved.
+Set `SF-DALAT` and `SF-DANANG` on the linked Business Profiles. Product links include `?city=` so the landing page opens the same city as the feed.
 
 ### Local inventory feed columns
 
@@ -49,11 +49,11 @@ Rows are built from each city’s primary feed items so IDs and city prices stay
 
 ### Merchant Center checklist
 
-1. Link **Da Lat** GBP only for local; set store code `SF-DALAT` (leave Da Nang out of local until unsuspended)
-2. Merchant business address / verification = HKD Da Lat (not Da Nang as HQ)
-3. Primary product data source → Free local listings on only if inventory feed is live for Da Lat
+1. Link both Google Business Profiles for local; set store codes `SF-DALAT` and `SF-DANANG`
+2. Merchant business address / verification = the registered TNHH address
+3. Primary product data source → Free local listings on when the inventory feed is live for both studios
 4. Add supplemental **Local product inventory** → scheduled fetch of the local inventory XML (daily)
-5. Do **not** re-add `excluded_destination`; do **not** enable local for suspended Da Nang
+5. Do **not** re-add `excluded_destination`
 6. Wait 24–48h; fix store-code / missing-inventory diagnostics
 
 ## Names / Misrepresentation — interim (HKD → TNHH)

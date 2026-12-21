@@ -762,12 +762,12 @@ export const en = {
       "Merchant Center (a=5905263409): add primary feed → scheduled fetch → target country Vietnam, language Vietnamese, currency VND. Prefer XML. After first fetch, fix any diagnostics listed below.",
     localTitle: "Free local listings — inventory sync",
     localIntro:
-      "Vietnam Free local listings needs an automatic local inventory feed (manual inventory is not supported). Only verified studios are exported — Da Lat active; Da Nang off while GBP is suspended (missing docs) to avoid Shopping misrepresentation.",
+      "Vietnam Free local listings needs an automatic local inventory feed (manual inventory is not supported). Verified studios are exported: Da Lat and Da Nang.",
     localStoreCodes: "Store codes (must match Google Business Profile in Merchant Center):",
     localStoreActive: "in feed",
-    localStoreInactive: "paused (suspended / missing docs)",
+    localStoreInactive: "paused",
     localGmcHint:
-      "In Merchant Center: use Da Lat GBP + store code SF-DALAT only for local → enable Free local listings → add Local product inventory supplemental feed with the XML URL above. Do not claim Da Nang local until GBP is unsuspended.",
+      "In Merchant Center: link both Google Business Profiles, set store codes SF-DALAT and SF-DANANG, enable Free local listings, and add the Local product inventory feed with the XML URL above.",
     settingsTitle: "Feed settings",
     enabled: "Feed enabled",
     defaultLocale: "Default language",

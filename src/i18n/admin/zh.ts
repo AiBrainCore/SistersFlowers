@@ -756,12 +756,12 @@ export const zh = {
       "Merchant Center（a=5905263409）：添加主信息流 → 定时抓取 → 目标国家 Vietnam，语言 Vietnamese，货币 VND。优先 XML。首次抓取后修复下方列出的诊断项。",
     localTitle: "Free local listings — 库存同步",
     localIntro:
-      "越南 Free local listings 需要自动本地库存信息流。仅导出已验证工作室 — 大叻启用；岘港 GBP 被 suspend（缺材料）期间关闭，以免 Shopping misrepresentation。",
+      "越南 Free local listings 需要自动本地库存信息流。导出已验证的工作室：大叻和岘港。",
     localStoreCodes: "门店代码（须与 Merchant Center 中的 Google Business Profile 一致）：",
     localStoreActive: "在信息流中",
-    localStoreInactive: "已暂停（suspend / 缺材料）",
+    localStoreInactive: "已暂停",
     localGmcHint:
-      "在 Merchant Center：local 仅用大叻 GBP + SF-DALAT → 启用 Free local listings → 用上方 XML 添加 Local product inventory。在 GBP 恢复前不要宣称岘港 local。",
+      "在 Merchant Center：关联两个 Google Business Profile，设置 store code SF-DALAT 和 SF-DANANG，启用 Free local listings，并用上方 XML 地址添加 Local product inventory feed。",
     settingsTitle: "信息流设置",
     enabled: "启用信息流",
     defaultLocale: "默认语言",

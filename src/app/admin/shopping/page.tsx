@@ -15,7 +15,7 @@ import {
   buildLocalInventoryFeed,
   MERCHANT_LOCAL_STORES,
 } from "@/lib/google-merchant/local-inventory";
-// MERCHANT_LOCAL_STORES includes inactive (e.g. suspended Da Nang) for display.
+// MERCHANT_LOCAL_STORES lists every studio store code, including any paused store.
 import { PUBLIC_SITE_ORIGIN } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
