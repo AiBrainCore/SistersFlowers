@@ -1,5 +1,6 @@
 function fold(value: string) {
   return value
+    .replace(/đ/gi, "d")
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase();
