@@ -369,6 +369,13 @@ export default async function AdminDashboardPage({
           <p className="admin-dash-value admin-dash-value-sm">
             {formatVnd(stats.revenue, locale)}
           </p>
+          <p className="admin-dash-hint">{t.dashboard.withoutDelivery}</p>
+        </div>
+        <div className="admin-card admin-dash-tile">
+          <p className="admin-dash-label">{t.dashboard.deliveryFees}</p>
+          <p className="admin-dash-value admin-dash-value-sm">
+            {formatVnd(stats.deliveryFees, locale)}
+          </p>
         </div>
         <div className="admin-card admin-dash-tile">
           <p className="admin-dash-label">{t.dashboard.paymentsReceived}</p>
@@ -395,6 +402,7 @@ export default async function AdminDashboardPage({
           <p className="admin-dash-value admin-dash-value-sm">
             {formatVnd(stats.avgTicket, locale)}
           </p>
+          <p className="admin-dash-hint">{t.dashboard.withoutDelivery}</p>
         </div>
       </div>
 
@@ -406,7 +414,10 @@ export default async function AdminDashboardPage({
           items: b.items,
           danang: b.danang,
           dalat: b.dalat,
+          danangRevenue: b.danangRevenue,
+          dalatRevenue: b.dalatRevenue,
         }))}
+        city={city}
         showCityMix={canSwitchCity && city === "all"}
         labels={{
           revenue: t.dashboard.chartOrderValue,

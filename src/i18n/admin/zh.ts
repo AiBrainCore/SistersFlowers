@@ -165,6 +165,8 @@ export const zh = {
     ordersInRange: "订单",
     itemsSold: "件数",
     avgTicket: "客单价",
+    deliveryFees: "配送费",
+    withoutDelivery: "不含配送费",
     deliveredToday: "今日已送达",
     urgentOrders: "需关注",
     earlyTomorrow: "明日早送",
