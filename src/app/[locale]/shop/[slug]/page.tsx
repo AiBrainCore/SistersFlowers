@@ -33,18 +33,46 @@ import {
   withActivePromotions,
 } from "@/lib/attach-promotions";
 import { applyPercentOff } from "@/lib/promotions";
+import { getCityBySlug } from "@/lib/locations";
+import { readStoreRequest } from "@/lib/local-stores";
+import {
+  ProductStorePanel,
+  UnknownStoreNotice,
+} from "@/components/product-store-panel";
+import { cityDisplayName } from "@/lib/city-display";
+import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
 
 /** City cookie still forces dynamic; data paths below are short-cached. */
 export const dynamic = "force-dynamic";
 
+async function cityForProductRequest(
+  searchParams: PageProps<"/[locale]/shop/[slug]">["searchParams"],
+) {
+  const raw = await searchParams;
+  const store = readStoreRequest({
+    store_code: raw.store_code,
+    store: raw.store,
+  });
+  if (store.kind === "invalid") return { store, city: null };
+  if (store.kind === "valid") {
+    const city = await getCityBySlug(store.citySlug);
+    return { store, city };
+  }
+  return { store, city: null };
+}
+
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/[locale]/shop/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
-  const { dictionary, activeCity } = await getStorefrontDictionary(
+  const resolved = await cityForProductRequest(searchParams);
+  if (resolved.store.kind === "invalid") return {};
+  const { dictionary, activeCity: cookieCity } = await getStorefrontDictionary(
     locale as Locale,
   );
+  const activeCity = resolved.city ?? cookieCity;
   const product = await getProductBySlug(slug, {
     cityId: activeCity.id,
     citySlug: activeCity.slug,
@@ -91,10 +119,18 @@ export async function generateMetadata({
 
 export default async function ProductPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/shop/[slug]">) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
-  const { dictionary: t, activeCity } = await getStorefrontDictionary(locale);
+  const resolved = await cityForProductRequest(searchParams);
+  const { dictionary: t, activeCity: cookieCity } =
+    await getStorefrontDictionary(locale);
+  if (resolved.store.kind === "invalid") {
+    return <UnknownStoreNotice locale={locale} dictionary={t} slug={slug} />;
+  }
+  const activeCity = resolved.city ?? cookieCity;
+  if (resolved.store.kind === "valid" && !resolved.city) notFound();
   const product = await getProductBySlug(slug, {
     cityId: activeCity.id,
     citySlug: activeCity.slug,
@@ -119,7 +155,12 @@ export default async function ProductPage({
     visitorKey,
   );
 
-  const pageUrl = seoPublicUrl(`/${locale}/shop/${slug}`);
+  const pageUrl =
+    resolved.store.kind === "valid"
+      ? seoPublicUrl(
+          `/${locale}/shop/${slug}?store_code=${resolved.store.storeCode}`,
+        )
+      : seoPublicUrl(`/${locale}/shop/${slug}`);
   const ratingAverage = averageFromSums(
     productWithPromo.ratingSum ?? 0,
     productWithPromo.ratingCount ?? 0,
@@ -144,6 +185,12 @@ export default async function ProductPage({
           productWithPromo.promoPercentOff,
         ).price
       : productWithPromo.price;
+  const studio = STUDIO_CONTACTS.find((item) => item.slug === activeCity.slug);
+  const storeName = `Sisters Flowers ${cityDisplayName(activeCity, locale)}`;
+  const storeAddress =
+    locale === "vi"
+      ? activeCity.primaryBranch?.addressVi || studio?.addressVi || ""
+      : activeCity.primaryBranch?.addressEn || studio?.addressEn || "";
   const jsonLd = productJsonLd({
     locale,
     name: productName,
@@ -154,6 +201,10 @@ export default async function ProductPage({
     sku: productWithPromo.sku,
     ratingAverage,
     ratingCount: productWithPromo.ratingCount ?? 0,
+    store:
+      resolved.store.kind === "valid"
+        ? { name: storeName, address: storeAddress }
+        : null,
   });
   const engagementLabels = {
     rate: t.product.rate,
@@ -166,6 +217,15 @@ export default async function ProductPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <ProductStorePanel
+        locale={locale}
+        dictionary={t}
+        city={activeCity}
+        slug={slug}
+        price={displayPrice}
+        fromPrice={hasAnySizePrice(productWithPromo.sizePrices)}
+        available={activeCity.acceptsOrders}
       />
       <section className="border-b border-forest/5 bg-[linear-gradient(165deg,#fff8f2_0%,#f3ebe0_50%,#f7efe6_100%)]">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 lg:grid-cols-2 lg:items-start lg:gap-10 lg:px-8 lg:py-8">

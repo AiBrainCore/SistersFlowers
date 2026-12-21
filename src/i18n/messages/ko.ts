@@ -292,6 +292,18 @@ export const ko = {
     rate: "이 꽃다발 평가하기",
     ratings: "평가",
     thanks: "감사합니다!",
+    storeKicker: "이 스튜디오",
+    storeAvailable: "이 스튜디오에서 구매 가능",
+    storeUnavailable: "이 스튜디오에서는 구매할 수 없음",
+    storePickup: "오늘 스튜디오에서 픽업",
+    storeDelivery: "이 스튜디오에서 배송",
+    storeOther: "{store}에서 이 꽃다발 보기",
+    storeMaps: "길찾기",
+    storeUnknownTitle: "이 매장 링크를 인식할 수 없습니다",
+    storeUnknownBody:
+      "해당 위치의 꽃다발, 가격, 구매 가능 여부를 보려면 Sisters Flowers 스튜디오를 선택하세요.",
+    storeChooseDanang: "다낭 스튜디오",
+    storeChooseDalat: "달랏 스튜디오",
   },
   cart: {
     title: "내 트레이",

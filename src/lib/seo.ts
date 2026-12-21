@@ -300,6 +300,11 @@ export function productJsonLd(input: {
   /** Only include when real guest star ratings exist (never invent). */
   ratingAverage?: number | null;
   ratingCount?: number | null;
+  /** Present on store-specific landing pages so the offer matches that studio. */
+  store?: {
+    name: string;
+    address: string;
+  } | null;
 }) {
   const name = input.name.trim();
   const description = input.description.trim() || name;
@@ -308,6 +313,9 @@ export function productJsonLd(input: {
     input.ratingAverage,
     input.ratingCount,
   );
+  const offer = productOfferJsonLd(input.price, input.url, input.locale);
+  const storeName = input.store?.name.trim() || "";
+  const storeAddress = input.store?.address.trim() || "";
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -317,7 +325,21 @@ export function productJsonLd(input: {
     ...(sku ? { sku } : {}),
     inLanguage: localeHtmlLang[input.locale],
     image: [siteUrl(input.image)],
-    offers: productOfferJsonLd(input.price, input.url, input.locale),
+    offers:
+      storeName && storeAddress
+        ? {
+            ...offer,
+            availableAtOrFrom: {
+              "@type": "Florist",
+              name: storeName,
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: storeAddress,
+                addressCountry: "VN",
+              },
+            },
+          }
+        : offer,
     ...(aggregateRating ? { aggregateRating } : {}),
   };
 }

@@ -296,6 +296,18 @@ export const ru = {
     rate: "Оценить букет",
     ratings: "оценок",
     thanks: "Спасибо!",
+    storeKicker: "Эта студия",
+    storeAvailable: "Есть в этой студии",
+    storeUnavailable: "Нет в этой студии",
+    storePickup: "Самовывоз из студии сегодня",
+    storeDelivery: "Доставка из этой студии",
+    storeOther: "Посмотреть этот букет в {store}",
+    storeMaps: "Маршрут",
+    storeUnknownTitle: "Эта ссылка на магазин не распознана",
+    storeUnknownBody:
+      "Выберите студию Sisters Flowers, чтобы увидеть букет, цену и наличие в этой точке.",
+    storeChooseDanang: "Студия в Дананге",
+    storeChooseDalat: "Студия в Далате",
   },
   cart: {
     title: "Ваша корзина",

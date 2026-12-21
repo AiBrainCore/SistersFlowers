@@ -14,6 +14,7 @@ import {
   CITY_HEADER,
   isCityQuerySlug,
 } from "@/lib/city-slugs";
+import { readStoreRequest } from "@/lib/local-stores";
 import { rewriteLegacyShopStyleRose } from "@/lib/catalog-query";
 import { rewriteDuplicateProductSlug } from "@/lib/product-slug-redirects";
 
@@ -160,14 +161,25 @@ export async function middleware(request: NextRequest) {
     requestHeaders.set("x-pathname", pathname);
     // Root layout reads this for SSR `<html lang>` (Googlebot ignores client fixes).
     requestHeaders.set("x-locale", pathLocale);
+    // Google local listings pass store_code. That studio wins over ?city= and the cookie.
+    const storeRequest = readStoreRequest({
+      store_code: request.nextUrl.searchParams.get("store_code"),
+      store: request.nextUrl.searchParams.get("store"),
+    });
     // Footer / SEO city links: /shop?city=danang switches the active studio.
     const cityQuery = request.nextUrl.searchParams
       .get("city")
       ?.trim()
       .toLowerCase();
-    if (isCityQuerySlug(cityQuery)) {
-      requestHeaders.set(CITY_HEADER, cityQuery);
-      request.cookies.set(CITY_COOKIE, cityQuery);
+    const cityFromRequest =
+      storeRequest.kind === "valid"
+        ? storeRequest.citySlug
+        : storeRequest.kind === "none" && isCityQuerySlug(cityQuery)
+          ? cityQuery
+          : null;
+    if (cityFromRequest) {
+      requestHeaders.set(CITY_HEADER, cityFromRequest);
+      request.cookies.set(CITY_COOKIE, cityFromRequest);
     }
     const response = NextResponse.next({
       request: { headers: requestHeaders },
@@ -180,8 +192,8 @@ export async function middleware(request: NextRequest) {
         sameSite: "lax",
       });
     }
-    if (isCityQuerySlug(cityQuery)) {
-      response.cookies.set(CITY_COOKIE, cityQuery, {
+    if (cityFromRequest) {
+      response.cookies.set(CITY_COOKIE, cityFromRequest, {
         path: "/",
         maxAge: 60 * 60 * 24 * 365,
         sameSite: "lax",
