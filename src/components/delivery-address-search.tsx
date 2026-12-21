@@ -4,6 +4,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatVnd } from "@/data/products";
 import type { Locale } from "@/i18n/config";
+import {
+  AUTOCOMPLETE_DEBOUNCE_MS,
+  normalizeSearchText,
+  shouldSearchAddress,
+} from "@/lib/delivery-engine/search-text";
 
 type Suggestion = { refId: string; display: string };
 
@@ -36,6 +41,9 @@ export function DeliveryAddressSearch({
   const [active, setActive] = useState(0);
   const [quote, setQuote] = useState<DeliveryQuoteView | null>(null);
   const seq = useRef(0);
+  const lastQuery = useRef("");
+  const abortRef = useRef<AbortController | null>(null);
+  const skipSearch = useRef(false);
 
   useEffect(() => {
     if (!quote) return;
@@ -60,17 +68,24 @@ export function DeliveryAddressSearch({
   }, [subtotal]);
 
   useEffect(() => {
-    if (text.trim().length < 3 || quote?.display === text) {
+    const query = normalizeSearchText(text);
+    if (skipSearch.current || quote?.display === text || !shouldSearchAddress(query)) {
       return;
     }
+    if (query === lastQuery.current) return;
     const current = ++seq.current;
     const handle = window.setTimeout(() => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      lastQuery.current = query;
       setLoading(true);
       setError("");
       fetch("/api/delivery/autocomplete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, citySlug }),
+        body: JSON.stringify({ text: query, citySlug }),
+        signal: controller.signal,
       })
         .then(async (res) => {
           const data = await res.json();
@@ -82,17 +97,20 @@ export function DeliveryAddressSearch({
           }
           setSuggestions(data.suggestions || []);
         })
-        .catch(() => {
+        .catch((error: unknown) => {
+          if (error instanceof DOMException && error.name === "AbortError") return;
           if (current === seq.current) setError(t.addressError);
         })
         .finally(() => {
           if (current === seq.current) setLoading(false);
         });
-    }, 400);
+    }, AUTOCOMPLETE_DEBOUNCE_MS);
     return () => window.clearTimeout(handle);
   }, [text, citySlug, quote?.display, t.addressError]);
 
   async function choose(refId: string, display: string) {
+    skipSearch.current = true;
+    abortRef.current?.abort();
     setText(display);
     setSuggestions([]);
     setLoading(true);
@@ -179,6 +197,8 @@ export function DeliveryAddressSearch({
         <input
           value={text}
           onChange={(event) => {
+            skipSearch.current = false;
+            lastQuery.current = "";
             setQuote(null);
             onQuote(null);
             setSuggestions([]);
@@ -216,7 +236,7 @@ export function DeliveryAddressSearch({
       </button>
       {loading ? <p className="text-xs text-moss">{t.addressLoading}</p> : null}
       {error ? <p className="text-xs text-rose">{error}</p> : null}
-      {!loading && text.trim().length >= 3 && !quote && suggestions.length === 0 && !error ? (
+      {!loading && shouldSearchAddress(text) && !quote && suggestions.length === 0 && !error ? (
         <p className="text-xs text-moss">{t.addressEmpty}</p>
       ) : null}
       {suggestions.length > 0 ? (

@@ -497,6 +497,8 @@ export const ko = {
     v2MaxKm: "최대 거리 (km, 비우면 제한 없음)",
     apiConfigured: "VIETMAP 키가 설정됨",
     apiMissing: "VIETMAP 키가 설정되지 않음",
+    apiUsage: "오늘의 내부 API 집계",
+    apiUsageNote: "이 수치는 Sisters Flowers 기록이며 VIETMAP 콘솔 잔액이 아닙니다. 캐시 적중은 새 VIETMAP 거래가 아닙니다.",
     simulator: "요금 시뮬레이터",
     simulate: "계산",
     branchCoords: "지점 좌표",

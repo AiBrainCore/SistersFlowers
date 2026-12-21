@@ -67,3 +67,13 @@ export async function deliveryApiUsageToday() {
   const day = new Date().toISOString().slice(0, 10);
   return prisma.deliveryApiUsage.findMany({ where: { day } });
 }
+
+const BILLABLE_KINDS = new Set(["autocomplete", "place", "reverse", "route"]);
+
+export async function deliveryBudgetExceeded(limit: number) {
+  const rows = await deliveryApiUsageToday();
+  const used = rows
+    .filter((row) => BILLABLE_KINDS.has(row.kind))
+    .reduce((sum, row) => sum + row.okCount + row.errorCount, 0);
+  return used >= limit;
+}

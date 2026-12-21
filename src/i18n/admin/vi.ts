@@ -517,6 +517,8 @@ export const vi = {
     v2MaxKm: "Khoảng cách tối đa (km, trống = không giới hạn)",
     apiConfigured: "Đã cấu hình khóa VIETMAP",
     apiMissing: "Chưa cấu hình khóa VIETMAP",
+    apiUsage: "Số liệu API nội bộ hôm nay",
+    apiUsageNote: "Đây là số liệu của Sisters Flowers, không phải số dư trên VIETMAP. Lần lấy từ cache không phải giao dịch VIETMAP mới.",
     simulator: "Mô phỏng phí",
     simulate: "Tính",
     branchCoords: "Tọa độ chi nhánh",

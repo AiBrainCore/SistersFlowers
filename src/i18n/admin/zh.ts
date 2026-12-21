@@ -516,6 +516,8 @@ export const zh = {
     v2MaxKm: "最大距离（公里，留空表示不限制）",
     apiConfigured: "已配置 VIETMAP 密钥",
     apiMissing: "尚未配置 VIETMAP 密钥",
+    apiUsage: "今日内部 API 计数",
+    apiUsageNote: "这些是 Sisters Flowers 的记录，不是 VIETMAP 控制台余额。缓存命中不是新的 VIETMAP 交易。",
     simulator: "费用模拟",
     simulate: "计算",
     branchCoords: "门店坐标",
