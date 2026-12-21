@@ -1,7 +1,6 @@
-/** Da Nang free delivery: flower subtotal from this amount, up to this distance. */
-export const FREE_DELIVERY_CITY = "danang";
-export const FREE_DELIVERY_MIN_SUBTOTAL_VND = 2_000_000;
-export const FREE_DELIVERY_MAX_KM = 3;
+/** Free delivery: flower subtotal from this amount, within this distance, both cities. */
+export const FREE_DELIVERY_MIN_SUBTOTAL_VND = 1_000_000;
+export const FREE_DELIVERY_MAX_KM = 5;
 
 export function freeDeliveryRemaining(subtotal: number) {
   return Math.max(0, FREE_DELIVERY_MIN_SUBTOTAL_VND - Math.round(subtotal || 0));
@@ -16,7 +15,8 @@ export function qualifiesForFreeDelivery(input: {
 }) {
   if (input.fulfillment === "pickup") return false;
   if (input.quoteOnly) return false;
-  if ((input.citySlug || "").trim() !== FREE_DELIVERY_CITY) return false;
+  const city = (input.citySlug || "").trim();
+  if (city !== "danang" && city !== "dalat") return false;
   if (Math.round(input.subtotal || 0) < FREE_DELIVERY_MIN_SUBTOTAL_VND) {
     return false;
   }

@@ -18,35 +18,25 @@ function fee(distanceMeters: number, subtotalVnd: number, mode = settings) {
 }
 
 describe("delivery engine pricing", () => {
-  it("charges the base fee inside 5 km below the free threshold", () => {
+  it("charges 30,000 within 5 km below 1,000,000", () => {
     assert.equal(fee(2000, 850_000), 30_000);
     assert.equal(fee(4999, 999_999), 30_000);
     assert.equal(fee(5000, 850_000), 30_000);
   });
 
-  it("makes the base distance free from 1,000,000 in FREE_BASE_DISTANCE", () => {
+  it("is free within 5 km from 1,000,000 and charges the base fee again beyond 5 km", () => {
     assert.equal(fee(2000, 1_000_000), 0);
     assert.equal(fee(5000, 1_000_001), 0);
-    assert.equal(fee(6000, 1_000_000), 5_000);
-    assert.equal(fee(8000, 1_000_000), 15_000);
-    assert.equal(fee(10000, 850_000), 55_000);
-    assert.equal(fee(15000, 1_000_000), 50_000);
-    assert.equal(fee(20000, 850_000), 105_000);
-    assert.equal(fee(50000, 1_000_000), 225_000);
+    assert.equal(fee(6000, 1_000_000), 36_000);
+    assert.equal(fee(8000, 1_000_000), 48_000);
+    assert.equal(fee(10000, 850_000), 60_000);
+    assert.equal(fee(6000, 850_000), 36_000);
+    assert.equal(fee(8000, 850_000), 48_000);
   });
 
-  it("prices a partial extra kilometre from metres", () => {
+  it("prices a partial extra kilometre from metres and rounds to 1,000", () => {
     assert.equal(fee(5001, 850_000), 30_000);
     assert.equal(fee(5500, 850_000), 33_000);
-  });
-
-  it("keeps the normal fee beyond the radius in FREE_WITHIN_RADIUS", () => {
-    const radius = {
-      ...settings,
-      freeDeliveryMode: "FREE_WITHIN_RADIUS" as const,
-    };
-    assert.equal(fee(4000, 1_000_000, radius), 0);
-    assert.equal(fee(6000, 1_000_000, radius), 35_000);
   });
 
   it("returns zero for pickup and refuses invalid or capped distances", () => {

@@ -305,11 +305,11 @@ export const en = {
     total: "Subtotal",
     checkout: "Continue to checkout",
     remove: "Remove",
-    note: "This is products only. Delivery fee is calculated at checkout from your area — farther zones may need a studio quote.",
+    note: "This is products only. The delivery fee is calculated at checkout from the confirmed address.",
     freeDeliveryRemaining:
-      "Add {amount} in flowers for free delivery in Da Nang within 3 km: Hoa Cuong and Hai Chau.",
+      "Add {amount} in flowers for free delivery within 5 km.",
     freeDeliveryReached:
-      "Orders from 2,000,000 VND get free delivery in Da Nang within 3 km: Hoa Cuong and Hai Chau. Farther zones keep the fees on the delivery page.",
+      "From 1,000,000 VND, delivery within 5 km is free. Beyond 5 km the distance fee still applies.",
     bouquetLabel: "Bouquet",
     addonLabel: "Extra",
     partnerLabel: "Treat",
@@ -506,10 +506,15 @@ export const en = {
     kicker: "Distance-based delivery",
     title: "Pick your area. See the fee.",
     v2Title: "Enter the address. See the delivery fee.",
-    v2Intro: "The fee is calculated from the studio to the confirmed address. Within {km} km it is {fee}. From {threshold}, delivery within {km} km is free. Each extra km is {extra}.",
+    v2Intro: "The fee is calculated from the studio to the confirmed address. Within {km} km it is {fee}. From {threshold}, delivery within {km} km is free. Beyond {km} km the fee is {fee} plus {extra} for each extra km, including orders from {threshold}.",
+    cityDanang: "Da Nang deliveries start from 53 Luong Nhu Hoc.",
+    cityDalat: "Da Lat deliveries start from 27T Thi Sach.",
+    freeWithin: "From {threshold}, delivery within {km} km is free.",
+    beyondFree: "Beyond {km} km, delivery is {fee} plus {extra} for each extra km.",
+    pickupNote: "Pickup at the selected studio is free.",
     seoTitle: "Flower Delivery Da Nang & Da Lat | Fees & Same-Day Windows | Sisters Flowers",
     seoDescription:
-      "Flower delivery in Da Nang and Da Lat — see area fees, same-day windows when available, and photo confirmation before the bouquet leaves our studio.",
+      "Flower delivery in Da Nang and Da Lat. Within 5 km the fee is 30,000 VND. From 1,000,000 VND, delivery within 5 km is free. Each extra km is 6,000 VND.",
     intro:
       "Choose a {city} area near the recipient — we estimate from the studio. Same-day windows when flowers and capacity allow; exact timing confirmed on Zalo (or WhatsApp overseas).",
     calculatorKicker: "Delivery areas",
@@ -528,7 +533,7 @@ export const en = {
       "We will confirm the fee after the exact address. No need to guess kilometres.",
     noZones: "Delivery areas are being prepared.",
     freeDeliveryNote:
-      "Flower orders from 2,000,000 VND get free delivery in Da Nang within 3 km: Hoa Cuong and Hai Chau. Below that amount, and in farther zones, the fees above still apply.",
+      "From 1,000,000 VND, delivery within 5 km is free in Da Nang and Da Lat. Beyond 5 km the fee is 30,000 VND plus 6,000 VND for each extra km.",
     guideNear: "Same-day windows when flowers are ready — confirm earlier for best timing.",
     guideMid: "Homes, villas, hotels and garden venues around the city.",
     guideFar: "Timed drops for events and countryside tables — plan ahead.",
@@ -771,7 +776,7 @@ export const en = {
       "When the order flow allows, we share a photo of the finished arrangement for your approval before delivery or handover. Please check the bouquet on receipt for obvious packing damage or wrong order. Fresh flowers continue to age after delivery — normal opening or soft wilting after a correct delivery is not a defect.",
     deliveryTitle: "Delivery & pickup",
     deliveryBody:
-      "We deliver in the active city (Da Nang or Da Lat) within the zones shown on the Delivery page. Fees are estimated by distance from the studio and confirmed with your address. In Da Nang, flower orders from 2,000,000 VND get free delivery within 3 km: Hoa Cuong and Hai Chau. Farther zones keep the delivery-page fees. Pickup at the selected studio is free. Geographic limits and fees are on /delivery.",
+      "We deliver in the active city, Da Nang or Da Lat. The fee is calculated from the studio to the confirmed address. Within 5 km it is 30,000 VND. From 1,000,000 VND, delivery within 5 km is free. Beyond 5 km the fee is 30,000 VND plus 6,000 VND for each extra km. Pickup at the selected studio is free.",
     paymentTitle: "Payment",
     paymentBody:
       "Payment methods, timing, and transfer details are set out in the Payment policy. Bouquets are made after prepaid VietQR payment unless the studio agrees otherwise in writing on Zalo or WhatsApp.",

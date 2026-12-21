@@ -7,12 +7,6 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { formatVnd } from "@/data/products";
 import { useEffect, useState } from "react";
 import { useCart } from "@/context/cart-context";
-import { useLocation } from "@/context/location-context";
-import {
-  FREE_DELIVERY_CITY,
-  freeDeliveryRemaining,
-} from "@/lib/free-delivery";
-
 export function CartDrawer({
   locale,
   dictionary,
@@ -21,8 +15,6 @@ export function CartDrawer({
   dictionary: Dictionary;
 }) {
   const { items, open, setOpen, remove, setQty, subtotal } = useCart();
-  const { activeCity } = useLocation();
-  const freeDeliveryLeft = freeDeliveryRemaining(subtotal);
   const [v2Policy, setV2Policy] = useState<{
     enabled: boolean;
     freeDeliveryThresholdVnd: number;
@@ -172,14 +164,28 @@ export function CartDrawer({
             <span>{dictionary.cart.total}</span>
             <span className="serif text-xl">{formatVnd(subtotal, locale)}</span>
           </div>
-          {v2Policy?.enabled ? null : (
-            <p className="mt-3 text-xs leading-6 text-moss">
-              {dictionary.cart.note}
-            </p>
-          )}
           {items.length > 0 && v2Policy?.enabled ? (
             <div className="mt-3">
-              <div className="h-1.5 overflow-hidden rounded-full bg-forest/10">
+              <div className="flex items-center justify-between text-xs text-moss">
+                <span>
+                  {dictionary.cart.freeDeliveryProgress
+                    .replace("{current}", formatVnd(subtotal, locale))
+                    .replace(
+                      "{threshold}",
+                      formatVnd(v2Policy.freeDeliveryThresholdVnd, locale),
+                    )}
+                </span>
+                <span>
+                  {Math.min(
+                    100,
+                    Math.round(
+                      (subtotal / v2Policy.freeDeliveryThresholdVnd) * 100,
+                    ),
+                  )}
+                  %
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-forest/10">
                 <div
                   className="h-full bg-citrus"
                   style={{
@@ -192,20 +198,15 @@ export function CartDrawer({
                   ? dictionary.cart.freeDeliveryAway
                       .replace("{amount}", formatVnd(v2Policy.freeDeliveryThresholdVnd - subtotal, locale))
                       .replace("{km}", String(v2Policy.freeDeliveryDistanceMeters / 1000))
-                  : dictionary.cart.freeDeliveryReady.replace(
+                  : dictionary.cart.freeDeliveryFar.replace(
                       "{km}",
                       String(v2Policy.freeDeliveryDistanceMeters / 1000),
                     )}
               </p>
             </div>
-          ) : items.length > 0 && activeCity.slug === FREE_DELIVERY_CITY ? (
-            <p className="mt-2 text-xs leading-6 text-forest">
-              {freeDeliveryLeft > 0
-                ? dictionary.cart.freeDeliveryRemaining.replace(
-                    "{amount}",
-                    formatVnd(freeDeliveryLeft, locale),
-                  )
-                : dictionary.cart.freeDeliveryReached}
+          ) : items.length > 0 ? (
+            <p className="mt-3 text-xs leading-6 text-moss">
+              {dictionary.cart.note}
             </p>
           ) : null}
           {items.length > 0 ? (

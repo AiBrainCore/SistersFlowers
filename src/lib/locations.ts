@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { prisma } from "@/lib/db";
+import { STUDIO_CONTACTS as STUDIO_PINS } from "@/lib/studio-contacts";
 export {
   STUDIO_CONTACTS,
   STUDIO_PHONE_DIGITS,
@@ -161,6 +162,7 @@ async function seedNetworkLocations() {
     const existing = await prisma.branch.findFirst({
       where: { cityId: saved.id, slug: city.branch.slug },
     });
+    const studio = STUDIO_PINS.find((item) => item.slug === city.slug);
     if (existing) {
       await prisma.branch.update({
         where: { id: existing.id },
@@ -171,6 +173,13 @@ async function seedNetworkLocations() {
           isPrimary: city.branch.isPrimary,
           addressEn: city.branch.addressEn,
           addressVi: city.branch.addressVi,
+          ...(existing.latitude == null && studio
+            ? {
+                latitude: studio.lat,
+                longitude: studio.lng,
+                coordinatesConfirmedAt: existing.coordinatesConfirmedAt ?? new Date(),
+              }
+            : {}),
         },
       });
     } else {
@@ -184,6 +193,9 @@ async function seedNetworkLocations() {
           isPrimary: city.branch.isPrimary,
           addressEn: city.branch.addressEn,
           addressVi: city.branch.addressVi,
+          latitude: studio?.lat,
+          longitude: studio?.lng,
+          coordinatesConfirmedAt: studio ? new Date() : undefined,
           sortOrder: 1,
         },
       });

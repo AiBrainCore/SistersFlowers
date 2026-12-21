@@ -507,7 +507,7 @@ export const en = {
     title: "Delivery",
     pricingSaved: "Pricing rules saved.",
     v2Title: "Delivery Engine V2",
-    v2Intro: "These rules stay inactive until DELIVERY_ENGINE_V2_ENABLED=true.",
+    v2Intro: "These rules price every delivery in Da Nang and Da Lat. Free delivery applies only within the free distance.",
     v2Save: "Save V2 policy",
     v2Saved: "V2 policy saved.",
     baseKm: "Base distance (km)",

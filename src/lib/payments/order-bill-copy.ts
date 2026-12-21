@@ -50,7 +50,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     subtotal: "Tạm tính",
     delivery: "Phí giao",
     freeDeliveryNote:
-      "Giao miễn phí tại Đà Nẵng trong khoảng 3 km vì tiền hoa từ 2.000.000 ₫.",
+      "Giao miễn phí trong 5 km vì tiền hoa từ 1.000.000 ₫.",
     total: "Tổng cộng",
     paid: "Đã thanh toán",
     deposit: "Đã đặt cọc",
@@ -83,7 +83,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     subtotal: "Subtotal",
     delivery: "Delivery",
     freeDeliveryNote:
-      "Free delivery in Da Nang within 3 km because the flowers are from 2,000,000 VND.",
+      "Free delivery within 5 km because the flowers are from 1,000,000 VND.",
     total: "Total",
     paid: "Paid",
     deposit: "Deposit",
@@ -116,7 +116,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     subtotal: "Подытог",
     delivery: "Доставка",
     freeDeliveryNote:
-      "Бесплатная доставка в Дананге в пределах 3 км, потому что цветы стоят от 2 000 000 донгов.",
+      "Бесплатная доставка в пределах 5 км, потому что цветы стоят от 1 000 000 донгов.",
     total: "Итого",
     paid: "Оплачено",
     deposit: "Задаток",
@@ -149,7 +149,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     subtotal: "소계",
     delivery: "배달비",
     freeDeliveryNote:
-      "꽃 금액이 2,000,000동 이상이라 다낭 3km 이내 배송이 무료입니다.",
+      "꽃 금액이 1,000,000동 이상이라 5km 이내 배송이 무료입니다.",
     total: "합계",
     paid: "결제 완료",
     deposit: "계약금",
@@ -182,7 +182,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     subtotal: "小计",
     delivery: "配送费",
     freeDeliveryNote:
-      "花材满 2,000,000 越南盾，岘港 3 公里内免费配送。",
+      "花材满 1,000,000 越南盾，5 公里内免费配送。",
     total: "合计",
     paid: "已付款",
     deposit: "已付定金",
