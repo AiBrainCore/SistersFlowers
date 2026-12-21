@@ -11,6 +11,10 @@ import { useCart } from "@/context/cart-context";
 import { useLocation } from "@/context/location-context";
 import { submitOrderAction } from "@/app/actions/orders";
 import { DeliveryCalculator } from "@/components/delivery-calculator";
+import {
+  DeliveryAddressSearch,
+  type DeliveryQuoteView,
+} from "@/components/delivery-address-search";
 import { DeliveryCityBar } from "@/components/delivery-city-bar";
 import type { DeliveryConfig, DeliveryZonePublic } from "@/lib/delivery";
 import { DELIVERY_TIME_SLOTS } from "@/lib/delivery-time-slots";
@@ -28,6 +32,7 @@ export function CheckoutForm({
   zones,
   defaults,
   signedIn = false,
+  deliveryV2 = false,
 }: {
   locale: Locale;
   dictionary: Dictionary;
@@ -41,6 +46,7 @@ export function CheckoutForm({
     address?: string;
   };
   signedIn?: boolean;
+  deliveryV2?: boolean;
 }) {
   const router = useRouter();
   const { items, subtotal, clear, hydrated, applyServerPrices } = useCart();
@@ -52,10 +58,11 @@ export function CheckoutForm({
   const [priceNotice, setPriceNotice] = useState("");
   const [deliveryKm, setDeliveryKm] = useState(zones[0]?.km ?? 12);
   const [deliveryFee, setDeliveryFee] = useState<number | null>(
-    deliveryConfig.baseFee,
+    deliveryV2 ? null : deliveryConfig.baseFee,
   );
   const [deliveryZone, setDeliveryZone] = useState("");
   const [deliveryZoneId, setDeliveryZoneId] = useState(zones[0]?.id ?? "");
+  const [deliveryQuote, setDeliveryQuote] = useState<DeliveryQuoteView | null>(null);
   const [hints, setHints] = useState<{
     hotelName?: string;
     recipientName?: string;
@@ -159,6 +166,11 @@ export function CheckoutForm({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (deliveryV2 && fulfillment === "delivery" && !deliveryQuote) {
+      setStatus("error");
+      setError(dictionary.checkout.quotePending);
+      return;
+    }
     if (!acceptedPolicies) {
       setStatus("error");
       setError(dictionary.checkout.acceptTermsError);
@@ -180,6 +192,10 @@ export function CheckoutForm({
       deliveryFee: fulfillment === "pickup" ? 0 : deliveryFee ?? undefined,
       deliveryZoneId:
         fulfillment === "pickup" ? undefined : deliveryZoneId || undefined,
+      deliveryQuoteToken:
+        fulfillment === "delivery" && deliveryV2
+          ? deliveryQuote?.token
+          : undefined,
       address: String(form.get("address") || ""),
       deliveryDate: String(form.get("deliveryDate") || "") || undefined,
       deliveryTime: String(form.get("deliveryTime") || "") || undefined,
@@ -260,7 +276,8 @@ export function CheckoutForm({
     );
   }
 
-  const effectiveFee = fulfillment === "pickup" ? 0 : deliveryFee;
+  const effectiveFee =
+    fulfillment === "pickup" ? 0 : deliveryV2 && !deliveryQuote ? null : deliveryFee;
   const grandTotal = subtotal + (effectiveFee ?? 0);
 
   const submitLabel =
@@ -335,25 +352,43 @@ export function CheckoutForm({
         </div>
         {fulfillment === "delivery" ? (
           <>
-            <DeliveryCalculator
-              key={`${citySlug}-zones`}
-              locale={locale}
-              dictionary={dictionary}
-              config={deliveryConfig}
-              zones={zones}
-              compact
-              citySlug={activeCity?.slug || citySlug}
-              onChange={onDeliveryChange}
-            />
-            <Field
-              key="address-delivery"
-              label={dictionary.checkout.address}
-              name="address"
-              required
-              defaultValue={
-                hints.hotelName || defaults?.address || undefined
-              }
-            />
+            {deliveryV2 ? (
+              <DeliveryAddressSearch
+                locale={locale}
+                dictionary={dictionary}
+                citySlug={activeCity?.slug || citySlug}
+                subtotal={subtotal}
+                onQuote={(quote) => {
+                  setDeliveryQuote(quote);
+                  setDeliveryFee(quote ? quote.feeVnd : null);
+                  setDeliveryKm(quote ? quote.distanceMeters / 1000 : 0);
+                  setDeliveryZone(quote?.display || "");
+                  setConfirmDeliveryFee(false);
+                }}
+              />
+            ) : (
+              <>
+                <DeliveryCalculator
+                  key={`${citySlug}-zones`}
+                  locale={locale}
+                  dictionary={dictionary}
+                  config={deliveryConfig}
+                  zones={zones}
+                  compact
+                  citySlug={activeCity?.slug || citySlug}
+                  onChange={onDeliveryChange}
+                />
+                <Field
+                  key="address-delivery"
+                  label={dictionary.checkout.address}
+                  name="address"
+                  required
+                  defaultValue={
+                    hints.hotelName || defaults?.address || undefined
+                  }
+                />
+              </>
+            )}
           </>
         ) : (
           <Field
@@ -522,7 +557,9 @@ export function CheckoutForm({
               {fulfillment === "pickup"
                 ? formatVnd(0, locale)
                 : effectiveFee === null
-                  ? dictionary.delivery.quoted
+                  ? deliveryV2
+                    ? dictionary.checkout.quotePending
+                    : dictionary.delivery.quoted
                   : formatVnd(effectiveFee, locale)}
             </span>
           </div>
