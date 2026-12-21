@@ -6,6 +6,11 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatVnd } from "@/data/products";
 import { useCart } from "@/context/cart-context";
+import { useLocation } from "@/context/location-context";
+import {
+  FREE_DELIVERY_CITY,
+  freeDeliveryRemaining,
+} from "@/lib/free-delivery";
 
 export function CartDrawer({
   locale,
@@ -15,6 +20,8 @@ export function CartDrawer({
   dictionary: Dictionary;
 }) {
   const { items, open, setOpen, remove, setQty, subtotal } = useCart();
+  const { activeCity } = useLocation();
+  const freeDeliveryLeft = freeDeliveryRemaining(subtotal);
 
   if (!open) {
     return null;
@@ -155,6 +162,16 @@ export function CartDrawer({
           <p className="mt-3 text-xs leading-6 text-moss">
             {dictionary.cart.note}
           </p>
+          {items.length > 0 && activeCity.slug === FREE_DELIVERY_CITY ? (
+            <p className="mt-2 text-xs leading-6 text-forest">
+              {freeDeliveryLeft > 0
+                ? dictionary.cart.freeDeliveryRemaining.replace(
+                    "{amount}",
+                    formatVnd(freeDeliveryLeft, locale),
+                  )
+                : dictionary.cart.freeDeliveryReached}
+            </p>
+          ) : null}
           {items.length > 0 ? (
             <Link
               href={`/${locale}/checkout`}

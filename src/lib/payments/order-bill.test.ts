@@ -24,6 +24,7 @@ const sample: OrderBill = {
   remain: 0,
   subtotal: 600000,
   deliveryFee: 30000,
+  deliveryKm: 3,
   total: 630000,
   lines: [{ name: "Bó hoa", qty: 1, unitPrice: 600000, lineTotal: 600000 }],
   branchName: "Đà Lạt",

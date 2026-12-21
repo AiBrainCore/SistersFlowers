@@ -7,6 +7,7 @@ import {
   usableBillValue,
   type OrderBill,
 } from "@/lib/payments/order-bill";
+import { qualifiesForFreeDelivery } from "@/lib/free-delivery";
 import styles from "./order-bill-document.module.css";
 
 export function OrderBillDocument({ bill }: { bill: OrderBill }) {
@@ -103,6 +104,14 @@ export function OrderBillDocument({ bill }: { bill: OrderBill }) {
           <dt>{copy.delivery}</dt>
           <dd>{formatVnd(bill.deliveryFee, bill.locale)}</dd>
         </div>
+        {qualifiesForFreeDelivery({
+          citySlug: bill.citySlug,
+          subtotal: bill.subtotal,
+          km: bill.deliveryKm,
+          fulfillment: bill.fulfillment,
+        }) && bill.deliveryFee === 0 ? (
+          <p className={styles.pay}>{copy.freeDeliveryNote}</p>
+        ) : null}
         <div className={styles.grand}>
           <dt>{copy.total}</dt>
           <dd>{formatVnd(bill.total, bill.locale)}</dd>

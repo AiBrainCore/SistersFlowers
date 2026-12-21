@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import { qualifiesForFreeDelivery } from "@/lib/free-delivery";
 import { MAILBOX, mailPublicSiteUrl } from "@/lib/mail/config";
 import {
   authCopy,
@@ -69,6 +70,7 @@ export type OrderMailPayload = {
   roomNumber?: string | null;
   subtotal: number;
   deliveryFee?: number | null;
+  deliveryKm?: number | null;
   deliveryTotal: number;
   items: OrderMailItem[];
   source?: string | null;
@@ -160,12 +162,21 @@ export function buildOrderCustomerEmail(payload: OrderMailPayload) {
     c.totalLabel,
     `<strong>${escapeHtml(formatVnd(payload.deliveryTotal, payload.locale))}</strong>`,
   ]);
+  const freeDelivery =
+    payload.deliveryFee === 0 &&
+    qualifiesForFreeDelivery({
+      citySlug: payload.citySlug,
+      subtotal: payload.subtotal,
+      km: payload.deliveryKm,
+      fulfillment: payload.fulfillment,
+    });
 
   const body = [
     mailHeading(c.heading),
     mailParagraph(escapeHtml(c.intro(payload.customerName, branch))),
     mailMuted(escapeHtml(c.statusNote)),
     mailDetailTable(rows),
+    freeDelivery ? mailMuted(escapeHtml(c.freeDeliveryNote)) : "",
     `<p style="margin:16px 0 6px;font-size:13px;color:#6b635c;text-align:center;">${escapeHtml(c.itemsLabel)}</p>`,
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${itemsHtml(payload.items, payload.locale)}</table>`,
     mailButton(
@@ -253,6 +264,14 @@ export function buildOrderStudioEmail(
       payload.fulfillment === "pickup" ? "Nhận lúc" : "Giao lúc",
       escapeHtml(when),
     ],
+    [
+      "Phí giao",
+      escapeHtml(
+        payload.deliveryFee == null
+          ? "Báo giá"
+          : formatVnd(payload.deliveryFee, "vi"),
+      ),
+    ],
     ["Tổng đơn", escapeHtml(formatVnd(payload.deliveryTotal, "vi"))],
     ["Đã nhận", escapeHtml(formatVnd(received, "vi"))],
     ["Còn lại", escapeHtml(formatVnd(remain, "vi"))],
@@ -284,6 +303,20 @@ export function buildOrderStudioEmail(
     rows.push([
       "Thiệp viết tay",
       `<strong style="color:#C24712;">VIẾT ĐOẠN NÀY LÊN THIỆP</strong><br/><em style="font-size:15px;">“${escapeHtml(card)}”</em>`,
+    ]);
+  }
+  if (
+    payload.deliveryFee === 0 &&
+    qualifiesForFreeDelivery({
+      citySlug: payload.citySlug,
+      subtotal: payload.subtotal,
+      km: payload.deliveryKm,
+      fulfillment: payload.fulfillment,
+    })
+  ) {
+    rows.push([
+      "Giao miễn phí",
+      "Đà Nẵng, trong khoảng 3 km, vì tiền hoa từ 2.000.000 ₫.",
     ]);
   }
   rows.push(["Ghi chú", escapeHtml(payload.notes || "—")]);

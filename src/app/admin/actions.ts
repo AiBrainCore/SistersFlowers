@@ -1115,6 +1115,7 @@ export async function createStudioOrderAction(formData: FormData) {
       cardMessage: order.cardMessage,
       subtotal: order.subtotal,
       deliveryFee: order.deliveryFee,
+      deliveryKm: order.deliveryKm,
       deliveryTotal: order.deliveryTotal,
       items: lines.map((line) => ({
         name: line.name,

@@ -5,6 +5,8 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatVnd } from "@/data/products";
 import { calcDeliveryFee, type DeliveryConfig, type DeliveryZonePublic } from "@/lib/delivery";
+import { applyFreeDeliveryFee } from "@/lib/free-delivery";
+import { useCart } from "@/context/cart-context";
 
 export function DeliveryCalculator({
   locale,
@@ -14,6 +16,7 @@ export function DeliveryCalculator({
   compact = false,
   onChange,
   namePrefix = "delivery",
+  citySlug,
 }: {
   locale: Locale;
   dictionary: Dictionary;
@@ -27,8 +30,10 @@ export function DeliveryCalculator({
     zoneId: string;
   }) => void;
   namePrefix?: string;
+  citySlug?: string;
 }) {
   const t = dictionary.delivery;
+  const { subtotal } = useCart();
   const initial = zones[0];
   const [zoneId, setZoneId] = useState(initial?.id ?? "");
 
@@ -50,8 +55,13 @@ export function DeliveryCalculator({
     : "";
   const fee = useMemo(() => {
     if (!selected || selected.quoteOnly) return null;
-    return calcDeliveryFee(selected.km, config);
-  }, [selected, config]);
+    return applyFreeDeliveryFee(calcDeliveryFee(selected.km, config), {
+      citySlug,
+      subtotal,
+      km: selected.km,
+      quoteOnly: selected.quoteOnly,
+    });
+  }, [selected, config, citySlug, subtotal]);
 
   useEffect(() => {
     if (!selected) return;
@@ -107,7 +117,12 @@ export function DeliveryCalculator({
           const name = locale === "vi" ? zone.nameVi : zone.nameEn;
           const zoneFee = zone.quoteOnly
             ? null
-            : calcDeliveryFee(zone.km, config);
+            : applyFreeDeliveryFee(calcDeliveryFee(zone.km, config), {
+                citySlug,
+                subtotal,
+                km: zone.km,
+                quoteOnly: zone.quoteOnly,
+              });
           const selectedNow = zone.id === selected?.id;
           return (
             <button

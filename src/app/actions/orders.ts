@@ -109,6 +109,7 @@ export async function submitOrderAction(
     citySlug: payload.citySlug,
     deliveryKm: payload.deliveryKm,
     deliveryZoneId: payload.deliveryZoneId,
+    subtotal,
   });
 
   if (
@@ -406,6 +407,7 @@ export async function submitOrderAction(
       roomNumber: payload.roomNumber?.trim() || null,
       subtotal,
       deliveryFee: order.deliveryFee,
+      deliveryKm: order.deliveryKm,
       deliveryTotal: payableTotal,
       source: "shop",
       paymentStatus: order.paymentStatus,

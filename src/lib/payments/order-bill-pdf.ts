@@ -6,6 +6,7 @@ import { BRAND } from "@/lib/brand";
 import { LEGAL_SELLER } from "@/lib/legal-seller";
 import { formatVnd } from "@/lib/mail/copy";
 import { billCopy } from "@/lib/payments/order-bill-copy";
+import { qualifiesForFreeDelivery } from "@/lib/free-delivery";
 import {
   billDisplayDate,
   billPlaceText,
@@ -321,6 +322,30 @@ export async function renderOrderBillPdf(bill: OrderBill): Promise<Uint8Array> {
       color: strong ? ORANGE : INK,
     });
     y -= strong ? 20 : 16;
+  }
+
+  if (
+    qualifiesForFreeDelivery({
+      citySlug: bill.citySlug,
+      subtotal: bill.subtotal,
+      km: bill.deliveryKm,
+      fulfillment: bill.fulfillment,
+    }) &&
+    bill.deliveryFee === 0
+  ) {
+    const noteLines = wrap(copy.freeDeliveryNote, regular, 9, right - LEFT);
+    ensure(12 + noteLines.length * 12);
+    for (const line of noteLines) {
+      page.drawText(line, {
+        x: LEFT,
+        y,
+        size: 9,
+        font: regular,
+        color: MUTED,
+      });
+      y -= 12;
+    }
+    y -= 4;
   }
 
   const pay =

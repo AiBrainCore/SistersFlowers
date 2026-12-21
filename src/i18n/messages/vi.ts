@@ -305,6 +305,10 @@ export const vi = {
     checkout: "Tiếp tục đặt hàng",
     remove: "Gỡ",
     note: "Đây chỉ là tiền hoa. Phí giao được tính khi đặt hàng theo khu vực của bạn — khu xa hơn có thể cần báo giá từ studio.",
+    freeDeliveryRemaining:
+      "Còn {amount} tiền hoa để được giao miễn phí tại Đà Nẵng, trong khoảng 3 km: Hòa Cường và Hải Châu.",
+    freeDeliveryReached:
+      "Đơn từ 2.000.000 ₫ được giao miễn phí tại Đà Nẵng trong khoảng 3 km: Hòa Cường và Hải Châu. Khu xa hơn vẫn tính phí như trên trang giao hoa.",
     bouquetLabel: "Bó hoa",
     addonLabel: "Quà kèm",
     partnerLabel: "Trải nghiệm",
@@ -504,6 +508,8 @@ export const vi = {
     beyondNote:
       "Chúng tôi sẽ xác nhận phí sau địa chỉ cụ thể. Không cần đoán kilomet.",
     noZones: "Các khu vực giao đang được chuẩn bị.",
+    freeDeliveryNote:
+      "Đơn hoa từ 2.000.000 ₫ được giao miễn phí tại Đà Nẵng trong khoảng 3 km: Hòa Cường và Hải Châu. Dưới mức này, và ở các khu xa hơn, phí giữ như trên.",
     guideNear: "Khung giờ trong ngày khi hoa sẵn — đặt sớm hơn để dễ sắp lịch.",
     guideMid: "Nhà, villa, khách sạn và vườn tiệc quanh thành phố.",
     guideFar: "Giao đúng giờ cho sự kiện và bàn tiệc ngoại ô — nên đặt trước.",
@@ -747,7 +753,7 @@ export const vi = {
       "Khi quy trình cho phép, studio gửi ảnh bó hoa thành phẩm để bạn duyệt trước khi giao hoặc trao. Khi nhận, hãy kiểm tra hư hại do đóng gói hoặc sai đơn rõ ràng. Hoa tươi tiếp tục già sau giao — nở hoặc héo mềm sau giao đúng không phải lỗi.",
     deliveryTitle: "Giao hàng & nhận tại studio",
     deliveryBody:
-      "Chúng tôi giao trong thành phố đang chọn (Đà Nẵng hoặc Đà Lạt) theo các vùng trên trang Giao hoa. Phí ước tính theo khoảng cách từ studio và được xác nhận theo địa chỉ. Nhận tại studio miễn phí. Giới hạn địa lý và bảng phí xem tại /delivery.",
+      "Chúng tôi giao trong thành phố đang chọn (Đà Nẵng hoặc Đà Lạt) theo các vùng trên trang Giao hoa. Phí ước tính theo khoảng cách từ studio và được xác nhận theo địa chỉ. Tại Đà Nẵng, đơn hoa từ 2.000.000 ₫ được giao miễn phí trong khoảng 3 km: Hòa Cường và Hải Châu. Khu xa hơn vẫn tính phí theo trang giao hoa. Nhận tại studio miễn phí. Giới hạn địa lý và bảng phí xem tại /delivery.",
     paymentTitle: "Thanh toán",
     paymentBody:
       "Phương thức, thời điểm và chi tiết chuyển khoản nằm trong Chính sách thanh toán. Bó hoa được làm sau khi thanh toán VietQR trả trước, trừ khi studio thỏa thuận khác bằng văn bản trên Zalo hoặc WhatsApp.",

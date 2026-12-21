@@ -342,6 +342,7 @@ export function CheckoutForm({
               config={deliveryConfig}
               zones={zones}
               compact
+              citySlug={activeCity?.slug || citySlug}
               onChange={onDeliveryChange}
             />
             <Field
