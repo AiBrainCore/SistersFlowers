@@ -213,7 +213,7 @@ export async function buildGoogleMerchantFeed(
       continue;
     }
 
-    const link = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}`;
+    const link = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?city=${encodeURIComponent(citySlug)}`;
     const typeMeta = getProductType(product.productType || "bouquet");
     const productTypeLabel =
       locale === "vi" ? typeMeta.nameVi : typeMeta.nameEn;

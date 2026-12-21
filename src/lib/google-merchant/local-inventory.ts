@@ -10,10 +10,7 @@ type LocalStore = {
   storeCode: string;
   placeId: string;
   nameEn: string;
-  /**
-   * Only `active` stores are emitted in the local inventory feed.
-   * Da Nang GBP is suspended (missing docs) — keep inactive until verified.
-   */
+  /** Only `active` stores are emitted in the local inventory feed. */
   active: boolean;
 };
 
@@ -21,8 +18,8 @@ type LocalStore = {
  * Store codes for Free local listings / local inventory.
  * Must match codes on linked Google Business Profile locations in Merchant Center.
  *
- * Only **active** rows are exported. Suspended / unverified locations must stay
- * off the feed — claiming local stock there triggers Shopping misrepresentation.
+ * Only **active** rows are exported. A store stays off the feed until its
+ * Google Business Profile is verified and Merchant Center uses the same store code.
  */
 export const MERCHANT_LOCAL_STORES: LocalStore[] = [
   {
@@ -37,8 +34,7 @@ export const MERCHANT_LOCAL_STORES: LocalStore[] = [
     storeCode: "SF-DANANG",
     placeId: STUDIO_CONTACTS.find((s) => s.slug === "danang")!.placeId,
     nameEn: "Da Nang",
-    // GBP suspended — missing verification docs. Do not emit inventory.
-    active: false,
+    active: true,
   },
 ];
 
@@ -87,7 +83,7 @@ function xmlEscape(value: string) {
 
 /**
  * Local product inventory for Free local listings.
- * Only active (verified) studios — currently Da Lat only.
+ * Active studios: Da Lat `SF-DALAT` and Da Nang `SF-DANANG`.
  */
 export async function buildLocalInventoryFeed(
   opts: Pick<MerchantFeedOptions, "locale"> = {},
@@ -135,7 +131,7 @@ export function localInventoryToXml(result: LocalInventoryResult) {
     `<channel>`,
     `<title>Sisters Flowers local inventory</title>`,
     `<link>${xmlEscape(PUBLIC_SITE_ORIGIN)}</link>`,
-    `<description>Local product inventory for Free local listings (verified studios only)</description>`,
+    `<description>Local product inventory for Free local listings (Da Lat and Da Nang)</description>`,
   ];
 
   for (const row of result.rows) {
