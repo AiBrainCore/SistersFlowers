@@ -497,6 +497,8 @@ export const ru = {
     v2MaxKm: "Макс. расстояние (км, пусто = без лимита)",
     apiConfigured: "Ключ VIETMAP настроен",
     apiMissing: "Ключ VIETMAP не настроен",
+    apiUsage: "Внутренние счётчики API за сегодня",
+    apiUsageNote: "Это записи Sisters Flowers, а не баланс в консоли VIETMAP. Попадания в кэш не являются новыми транзакциями VIETMAP.",
     simulator: "Симулятор цены",
     simulate: "Рассчитать",
     branchCoords: "Координаты филиала",

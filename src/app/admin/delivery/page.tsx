@@ -156,8 +156,10 @@ export default async function AdminDeliveryPage({
           </p>
         ) : null}
         <p style={{ fontSize: 13 }}>
+          {t.delivery.apiUsage}:{" "}
           {usage.map((row) => `${row.kind}: ${row.okCount}/${row.errorCount}`).join(" · ") || "0"}
         </p>
+        <p style={{ fontSize: 13, opacity: 0.75 }}>{t.delivery.apiUsageNote}</p>
       </section>
 
       <h2 style={{ fontFamily: "serif", fontSize: 28, marginBottom: 12 }}>

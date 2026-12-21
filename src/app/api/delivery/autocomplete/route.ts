@@ -1,7 +1,19 @@
 import { NextResponse } from "next/server";
+import {
+  AUTOCOMPLETE_CACHE_MS,
+  remember,
+} from "@/lib/delivery-engine/cache";
 import { deliveryEngineV2Enabled, vietmapConfigured } from "@/lib/delivery-engine/flag";
 import { allowDeliveryRequest, clientIp } from "@/lib/delivery-engine/rate-limit";
-import { recordDeliveryApiUsage } from "@/lib/delivery-engine/settings";
+import {
+  normalizeSearchText,
+  shouldSearchAddress,
+} from "@/lib/delivery-engine/search-text";
+import {
+  deliveryBudgetExceeded,
+  getDeliveryEngineSettings,
+  recordDeliveryApiUsage,
+} from "@/lib/delivery-engine/settings";
 import { vietmapAutocomplete, VietmapError } from "@/lib/delivery-engine/vietmap";
 import { prisma } from "@/lib/db";
 
@@ -14,15 +26,15 @@ export async function POST(request: Request) {
   if (!vietmapConfigured()) {
     return NextResponse.json({ error: "map_not_configured" }, { status: 503 });
   }
-  if (!allowDeliveryRequest(`ac:${clientIp(request)}`, 30, 60_000)) {
+  if (!allowDeliveryRequest(`ac:${clientIp(request)}`, 20, 60_000)) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
   const body = (await request.json().catch(() => null)) as {
     text?: string;
     citySlug?: string;
   } | null;
-  const text = body?.text?.trim() || "";
-  if (text.length < 3) {
+  const text = normalizeSearchText(body?.text || "").slice(0, 120);
+  if (!shouldSearchAddress(text)) {
     return NextResponse.json({ suggestions: [] });
   }
   const citySlug = body?.citySlug === "dalat" ? "dalat" : "danang";
@@ -36,11 +48,25 @@ export async function POST(request: Request) {
     branch.longitude != null
       ? { lat: branch.latitude, lng: branch.longitude }
       : null;
+  const cacheKey = `ac:${citySlug}:${text.toLocaleLowerCase("vi")}:${focus ? `${focus.lat},${focus.lng}` : "nofocus"}`;
   try {
-    const result = await vietmapAutocomplete({ text: text.slice(0, 120), focus });
-    await recordDeliveryApiUsage("autocomplete", true, result.ms);
-    return NextResponse.json({ suggestions: result.suggestions });
+    const cached = await remember(cacheKey, AUTOCOMPLETE_CACHE_MS, async () => {
+      const settings = await getDeliveryEngineSettings();
+      if (await deliveryBudgetExceeded(settings.dailyRequestLimit)) {
+        throw new VietmapError(429, "budget_exceeded");
+      }
+      return vietmapAutocomplete({ text, focus });
+    });
+    if (cached.cache === "miss") {
+      await recordDeliveryApiUsage("autocomplete", true, cached.value.ms);
+    } else {
+      await recordDeliveryApiUsage("autocomplete_cache", true, 0);
+    }
+    return NextResponse.json({ suggestions: cached.value.suggestions });
   } catch (error) {
+    if (error instanceof VietmapError && error.message === "budget_exceeded") {
+      return NextResponse.json({ error: "budget_exceeded" }, { status: 429 });
+    }
     await recordDeliveryApiUsage("autocomplete", false, 0);
     const status = error instanceof VietmapError ? error.status : 502;
     return NextResponse.json({ error: "map_failed" }, { status });

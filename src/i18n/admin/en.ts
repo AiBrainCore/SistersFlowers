@@ -520,6 +520,8 @@ export const en = {
     v2MaxKm: "Max distance (km, blank = no cap)",
     apiConfigured: "VIETMAP key configured",
     apiMissing: "VIETMAP key is not configured",
+    apiUsage: "Internal API counts today",
+    apiUsageNote: "These counts are Sisters Flowers records, not the VIETMAP console balance. Cache hits are not new VIETMAP transactions.",
     simulator: "Price simulator",
     simulate: "Calculate",
     branchCoords: "Branch coordinates",
