@@ -165,6 +165,8 @@ export const ru = {
     ordersInRange: "Заказы",
     itemsSold: "Позиции",
     avgTicket: "Средний чек",
+    deliveryFees: "Доставка",
+    withoutDelivery: "Без доставки",
     deliveredToday: "Доставлено сегодня",
     urgentOrders: "Требуют внимания",
     earlyTomorrow: "Ранние завтра",

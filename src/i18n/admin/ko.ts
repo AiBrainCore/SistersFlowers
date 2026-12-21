@@ -165,6 +165,8 @@ export const ko = {
     ordersInRange: "주문",
     itemsSold: "판매 수량",
     avgTicket: "평균 주문 금액",
+    deliveryFees: "배달비",
+    withoutDelivery: "배달비 제외",
     deliveredToday: "오늘 배송 완료",
     urgentOrders: "주의 필요",
     earlyTomorrow: "내일 오전 배송",

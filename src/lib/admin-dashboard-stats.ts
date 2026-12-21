@@ -16,7 +16,27 @@ export type DashBucket = {
   items: number;
   danang: number;
   dalat: number;
+  danangRevenue: number;
+  dalatRevenue: number;
 };
+
+/** Flower and product amount. Delivery fee stays in the order total. */
+export function orderProductValue(
+  deliveryTotal: number,
+  deliveryFee: number | null | undefined,
+) {
+  return Math.max(0, deliveryTotal - Math.max(0, deliveryFee ?? 0));
+}
+
+/** Round a chart maximum up to 1, 2, or 5 times a power of ten. */
+export function chartCeiling(max: number) {
+  if (!Number.isFinite(max) || max <= 0) return 1;
+  const exp = Math.floor(Math.log10(max));
+  const base = 10 ** exp;
+  const n = max / base;
+  const nice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+  return nice * base;
+}
 
 export type DashboardStats = {
   range: DashRange;
@@ -24,8 +44,10 @@ export type DashboardStats = {
   from: Date;
   to: Date;
   orderCount: number;
-  /** Sum of non-cancelled order.deliveryTotal (order value, not cash collected). */
+  /** Sum of product amounts, without delivery fees. */
   revenue: number;
+  /** Sum of delivery fees on non-cancelled orders. */
+  deliveryFees: number;
   /** Sum of OrderPayment.amount for orders in range (authoritative collected). */
   paymentsReceived: number;
   /** Max(0, order value − payments received) across non-cancelled orders. */
@@ -201,6 +223,7 @@ export async function loadDashboardStats(input: {
         id: true,
         status: true,
         deliveryTotal: true,
+        deliveryFee: true,
         createdAt: true,
         zone: true,
         branch: { select: { city: { select: { slug: true } } } },
@@ -231,11 +254,14 @@ export async function loadDashboardStats(input: {
       items: 0,
       danang: 0,
       dalat: 0,
+      danangRevenue: 0,
+      dalatRevenue: 0,
     });
   }
 
   let orderCount = 0;
   let revenue = 0;
+  let deliveryFees = 0;
   let paymentsReceived = 0;
   let outstanding = 0;
   let cancelledCount = 0;
@@ -248,7 +274,10 @@ export async function loadDashboardStats(input: {
       continue;
     }
     orderCount += 1;
-    revenue += order.deliveryTotal;
+    const fee = Math.max(0, order.deliveryFee ?? 0);
+    const productValue = orderProductValue(order.deliveryTotal, fee);
+    revenue += productValue;
+    deliveryFees += fee;
     const paid = order.payments.reduce((sum, p) => sum + (p.amount || 0), 0);
     paymentsReceived += paid;
     outstanding += Math.max(0, order.deliveryTotal - paid);
@@ -260,9 +289,14 @@ export async function loadDashboardStats(input: {
     const bucket = map.get(key);
     if (!bucket) continue;
     bucket.orders += 1;
-    bucket.revenue += order.deliveryTotal;
-    if (citySlug === "dalat") bucket.dalat += 1;
-    else if (citySlug === "danang") bucket.danang += 1;
+    bucket.revenue += productValue;
+    if (citySlug === "dalat") {
+      bucket.dalat += 1;
+      bucket.dalatRevenue += productValue;
+    } else if (citySlug === "danang") {
+      bucket.danang += 1;
+      bucket.danangRevenue += productValue;
+    }
   }
 
   const itemQty = itemSum._sum.qty || 0;
@@ -281,6 +315,7 @@ export async function loadDashboardStats(input: {
     to: input.to,
     orderCount,
     revenue,
+    deliveryFees,
     paymentsReceived,
     outstanding,
     itemQty,

@@ -165,6 +165,8 @@ export const en = {
     ordersInRange: "Orders",
     itemsSold: "Items sold",
     avgTicket: "Avg order value",
+    deliveryFees: "Delivery fees",
+    withoutDelivery: "Without delivery",
     deliveredToday: "Delivered today",
     urgentOrders: "Needs attention",
     earlyTomorrow: "Early tomorrow",

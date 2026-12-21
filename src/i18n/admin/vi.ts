@@ -165,6 +165,8 @@ export const vi = {
     ordersInRange: "Đơn hàng",
     itemsSold: "Số món",
     avgTicket: "TB / đơn",
+    deliveryFees: "Phí giao",
+    withoutDelivery: "Không gồm phí giao",
     deliveredToday: "Đã giao hôm nay",
     urgentOrders: "Cần chú ý",
     earlyTomorrow: "Sớm sáng mai",
