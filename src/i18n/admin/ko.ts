@@ -484,7 +484,7 @@ export const ko = {
     title: "배송",
     pricingSaved: "요금 규칙이 저장되었습니다.",
     v2Title: "Delivery Engine V2",
-    v2Intro: "DELIVERY_ENGINE_V2_ENABLED가 켜지기 전에는 이 규칙이 적용되지 않습니다.",
+    v2Intro: "이 규칙이 다낭과 달랏의 모든 배송 요금을 계산합니다. 무료 배송은 무료 거리 안에서만 적용됩니다.",
     v2Save: "V2 정책 저장",
     v2Saved: "V2 정책을 저장했습니다.",
     baseKm: "기본 거리 (km)",

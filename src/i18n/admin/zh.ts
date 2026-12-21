@@ -503,7 +503,7 @@ export const zh = {
     title: "配送",
     pricingSaved: "计价规则已保存。",
     v2Title: "Delivery Engine V2",
-    v2Intro: "在打开 DELIVERY_ENGINE_V2_ENABLED 之前，这些规则不会生效。",
+    v2Intro: "这些规则计算岘港和大叻的每一笔配送。免费配送仅适用于免费距离内。",
     v2Save: "保存 V2 政策",
     v2Saved: "已保存 V2 政策。",
     baseKm: "基础距离（公里）",

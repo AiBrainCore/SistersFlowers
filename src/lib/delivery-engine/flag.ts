@@ -1,6 +1,6 @@
-/** Production stays on the zone checkout until the owner turns this on. */
+/** Distance delivery is the live checkout path. */
 export function deliveryEngineV2Enabled() {
-  return process.env.DELIVERY_ENGINE_V2_ENABLED === "true";
+  return true;
 }
 
 export function vietmapApiKey() {

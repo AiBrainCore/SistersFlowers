@@ -316,7 +316,7 @@ export function buildOrderStudioEmail(
   ) {
     rows.push([
       "Giao miễn phí",
-      "Đà Nẵng, trong khoảng 3 km, vì tiền hoa từ 2.000.000 ₫.",
+      "trong 5 km, vì tiền hoa từ 1.000.000 ₫.",
     ]);
   }
   rows.push(["Ghi chú", escapeHtml(payload.notes || "—")]);

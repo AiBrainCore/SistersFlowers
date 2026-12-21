@@ -11,8 +11,6 @@ import {
   productOfferJsonLd,
 } from "@/lib/seo";
 import { BRAND } from "@/lib/brand";
-import { defaultDeliveryConfig } from "@/lib/delivery";
-
 describe("buildProductMetaDescription", () => {
   it("keeps a strong locale product blurb and stays within 160 chars", () => {
     const out = buildProductMetaDescription({
@@ -52,13 +50,10 @@ describe("productOfferJsonLd shippingDetails", () => {
     assert.equal(offer.shippingDetails["@type"], "OfferShippingDetails");
     assert.equal(offer.shippingDetails.shippingDestination.addressCountry, "VN");
     assert.equal(offer.shippingDetails.shippingRate.currency, "VND");
+    assert.equal(offer.shippingDetails.shippingRate.value, 30000);
     assert.equal(
-      offer.shippingDetails.shippingRate.value,
-      defaultDeliveryConfig.baseFee,
-    );
-    assert.equal(
-      offer.shippingDetails.shippingRate.maxValue,
-      defaultDeliveryConfig.midFee,
+      "maxValue" in offer.shippingDetails.shippingRate,
+      false,
     );
     assert.equal(offer.shippingDetails.deliveryTime.handlingTime.unitCode, "DAY");
     assert.equal(offer.shippingDetails.deliveryTime.transitTime.maxValue, 1);
@@ -229,7 +224,7 @@ describe("organization contact", () => {
       (node) => (node as { "@id"?: string })["@id"]?.endsWith("#dalat"),
     ) as { telephone: string[]; address: { streetAddress: string } };
     assert.equal(dalat.telephone[0], "+84-964-889-329");
-    assert.match(dalat.address.streetAddress, /Thi Sach/);
+    assert.match(dalat.address.streetAddress, /Thi Sách|Thi Sach/);
     const danang = data["@graph"].find(
       (node) => (node as { "@id"?: string })["@id"]?.endsWith("#danang"),
     ) as { name: string };

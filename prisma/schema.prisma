@@ -494,12 +494,12 @@ model DeliveryEngineSettings {
   active                     Boolean  @default(true)
   baseDistanceMeters         Int      @default(5000)
   baseFeeVnd                 Int      @default(30000)
-  additionalKmFeeVnd         Int      @default(5000)
+  additionalKmFeeVnd         Int      @default(6000)
   freeDeliveryEnabled        Boolean  @default(true)
   freeDeliveryThresholdVnd   Int      @default(1000000)
   freeDeliveryDistanceMeters Int      @default(5000)
   /// FREE_BASE_DISTANCE | FREE_WITHIN_RADIUS
-  freeDeliveryMode           String   @default("FREE_BASE_DISTANCE")
+  freeDeliveryMode           String   @default("FREE_WITHIN_RADIUS")
   roundingStepVnd            Int      @default(1000)
   /// Null means no automatic distance cap until the owner sets one.
   maxDistanceMeters          Int?

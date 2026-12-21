@@ -100,8 +100,6 @@ export async function submitOrderAction(
   const reference = makeOrderReference();
   const subtotal = priced.subtotal;
 
-  const { deliveryEngineV2Enabled } = await import("@/lib/delivery-engine/flag");
-  const v2 = deliveryEngineV2Enabled();
   let v2Quote: {
     distanceMeters: number;
     feeVnd: number;
@@ -122,7 +120,7 @@ export async function submitOrderAction(
     km: number | null;
   };
 
-  if (v2 && fulfillment === "delivery") {
+  if (fulfillment === "delivery") {
     const { readDeliveryQuote } = await import("@/lib/delivery-engine/quote");
     const { priceDelivery } = await import("@/lib/delivery-engine/pricing");
     const { getDeliveryEngineSettings } = await import(

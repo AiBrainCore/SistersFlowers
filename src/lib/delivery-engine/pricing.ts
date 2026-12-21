@@ -35,11 +35,11 @@ export const DEFAULT_DELIVERY_ENGINE_SETTINGS: DeliveryPricingSettings = {
   active: true,
   baseDistanceMeters: 5000,
   baseFeeVnd: 30000,
-  additionalKmFeeVnd: 5000,
+  additionalKmFeeVnd: 6000,
   freeDeliveryEnabled: true,
   freeDeliveryThresholdVnd: 1_000_000,
   freeDeliveryDistanceMeters: 5000,
-  freeDeliveryMode: "FREE_BASE_DISTANCE",
+  freeDeliveryMode: "FREE_WITHIN_RADIUS",
   roundingStepVnd: 1000,
   maxDistanceMeters: null,
   pricingVersion: 1,
@@ -88,8 +88,9 @@ export function priceDelivery(input: {
 
   const distance = Math.round(input.distanceMeters);
   const extraDistanceMeters = Math.max(0, distance - settings.baseDistanceMeters);
-  const extraFeeRaw =
-    (extraDistanceMeters * settings.additionalKmFeeVnd) / 1000;
+  const extraFeeRaw = Math.round(
+    (extraDistanceMeters * settings.additionalKmFeeVnd) / 1000,
+  );
   const qualifies =
     settings.freeDeliveryEnabled &&
     Math.round(input.subtotalVnd) >= settings.freeDeliveryThresholdVnd;
@@ -98,7 +99,7 @@ export function priceDelivery(input: {
   let freeApplied = false;
   if (qualifies && settings.freeDeliveryMode === "FREE_BASE_DISTANCE") {
     fee = extraFeeRaw;
-    freeApplied = extraDistanceMeters === 0;
+    freeApplied = fee === 0;
   } else if (
     qualifies &&
     settings.freeDeliveryMode === "FREE_WITHIN_RADIUS" &&

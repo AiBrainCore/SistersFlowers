@@ -304,11 +304,11 @@ export const vi = {
     total: "Tạm tính",
     checkout: "Tiếp tục đặt hàng",
     remove: "Gỡ",
-    note: "Đây chỉ là tiền hoa. Phí giao được tính khi đặt hàng theo khu vực của bạn — khu xa hơn có thể cần báo giá từ studio.",
+    note: "Đây chỉ là tiền hoa. Phí giao được tính khi đặt hàng theo địa chỉ đã xác nhận.",
     freeDeliveryRemaining:
-      "Còn {amount} tiền hoa để được giao miễn phí tại Đà Nẵng, trong khoảng 3 km: Hòa Cường và Hải Châu.",
+      "Còn {amount} tiền hoa để được giao miễn phí trong 5 km.",
     freeDeliveryReached:
-      "Đơn từ 2.000.000 ₫ được giao miễn phí tại Đà Nẵng trong khoảng 3 km: Hòa Cường và Hải Châu. Khu xa hơn vẫn tính phí như trên trang giao hoa.",
+      "Từ 1.000.000 ₫, giao trong 5 km được miễn phí. Ngoài 5 km vẫn tính phí theo khoảng cách.",
     bouquetLabel: "Bó hoa",
     addonLabel: "Quà kèm",
     partnerLabel: "Trải nghiệm",
@@ -504,10 +504,15 @@ export const vi = {
     kicker: "Giao hoa theo khoảng cách",
     title: "Chọn khu vực. Thấy phí ngay.",
     v2Title: "Nhập địa chỉ. Thấy phí giao.",
-    v2Intro: "Phí được tính từ studio tới địa chỉ đã xác nhận. Trong {km} km là {fee}. Từ {threshold}, giao trong {km} km được miễn phí. Mỗi km thêm là {extra}.",
+    v2Intro: "Phí được tính từ studio tới địa chỉ đã xác nhận. Trong {km} km là {fee}. Từ {threshold}, giao trong {km} km được miễn phí. Ngoài {km} km, phí là {fee} cộng {extra} cho mỗi km thêm, kể cả đơn từ {threshold}.",
+    cityDanang: "Giao tại Đà Nẵng bắt đầu từ 53 Lương Nhữ Hộc.",
+    cityDalat: "Giao tại Đà Lạt bắt đầu từ 27T Thi Sách.",
+    freeWithin: "Từ {threshold}, giao trong {km} km được miễn phí.",
+    beyondFree: "Ngoài {km} km, phí giao là {fee} cộng {extra} cho mỗi km thêm.",
+    pickupNote: "Nhận tại studio đã chọn thì miễn phí.",
     seoTitle: "Điện hoa Đà Nẵng & Đà Lạt | Phí giao & khung giờ | Sisters Flowers",
     seoDescription:
-      "Điện hoa Đà Nẵng và Đà Lạt — xem phí theo khu, khung giờ trong ngày khi còn chỗ, và ảnh xác nhận trước khi bó hoa rời studio.",
+      "Giao hoa Đà Nẵng và Đà Lạt. Trong 5 km phí 30.000 ₫. Từ 1.000.000 ₫, giao trong 5 km được miễn phí. Mỗi km thêm là 6.000 ₫.",
     intro:
       "Chọn khu {city} gần người nhận — chúng tôi ước tính từ studio. Giao trong ngày khi hoa và sức chứa cho phép; giờ cụ thể xác nhận trên Zalo (hoặc WhatsApp cho khách nước ngoài).",
     calculatorKicker: "Khu vực giao",
@@ -526,7 +531,7 @@ export const vi = {
       "Chúng tôi sẽ xác nhận phí sau địa chỉ cụ thể. Không cần đoán kilomet.",
     noZones: "Các khu vực giao đang được chuẩn bị.",
     freeDeliveryNote:
-      "Đơn hoa từ 2.000.000 ₫ được giao miễn phí tại Đà Nẵng trong khoảng 3 km: Hòa Cường và Hải Châu. Dưới mức này, và ở các khu xa hơn, phí giữ như trên.",
+      "Từ 1.000.000 ₫, giao trong 5 km được miễn phí tại Đà Nẵng và Đà Lạt. Ngoài 5 km, phí là 30.000 ₫ cộng 6.000 ₫ cho mỗi km thêm.",
     guideNear: "Khung giờ trong ngày khi hoa sẵn — đặt sớm hơn để dễ sắp lịch.",
     guideMid: "Nhà, villa, khách sạn và vườn tiệc quanh thành phố.",
     guideFar: "Giao đúng giờ cho sự kiện và bàn tiệc ngoại ô — nên đặt trước.",
@@ -770,7 +775,7 @@ export const vi = {
       "Khi quy trình cho phép, studio gửi ảnh bó hoa thành phẩm để bạn duyệt trước khi giao hoặc trao. Khi nhận, hãy kiểm tra hư hại do đóng gói hoặc sai đơn rõ ràng. Hoa tươi tiếp tục già sau giao — nở hoặc héo mềm sau giao đúng không phải lỗi.",
     deliveryTitle: "Giao hàng & nhận tại studio",
     deliveryBody:
-      "Chúng tôi giao trong thành phố đang chọn (Đà Nẵng hoặc Đà Lạt) theo các vùng trên trang Giao hoa. Phí ước tính theo khoảng cách từ studio và được xác nhận theo địa chỉ. Tại Đà Nẵng, đơn hoa từ 2.000.000 ₫ được giao miễn phí trong khoảng 3 km: Hòa Cường và Hải Châu. Khu xa hơn vẫn tính phí theo trang giao hoa. Nhận tại studio miễn phí. Giới hạn địa lý và bảng phí xem tại /delivery.",
+      "Chúng tôi giao trong thành phố đang chọn, Đà Nẵng hoặc Đà Lạt. Phí tính từ studio tới địa chỉ đã xác nhận. Trong 5 km là 30.000 ₫. Từ 1.000.000 ₫, giao trong 5 km được miễn phí. Ngoài 5 km, phí là 30.000 ₫ cộng 6.000 ₫ cho mỗi km thêm. Nhận tại studio đã chọn thì miễn phí.",
     paymentTitle: "Thanh toán",
     paymentBody:
       "Phương thức, thời điểm và chi tiết chuyển khoản nằm trong Chính sách thanh toán. Bó hoa được làm sau khi thanh toán VietQR trả trước, trừ khi studio thỏa thuận khác bằng văn bản trên Zalo hoặc WhatsApp.",

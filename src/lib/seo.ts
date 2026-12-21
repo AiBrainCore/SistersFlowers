@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { localeHtmlLang, locales, type Locale } from "@/i18n/config";
 import { BRAND } from "@/lib/brand";
-import { defaultDeliveryConfig } from "@/lib/delivery";
 import { LEGAL_SELLER } from "@/lib/legal-seller";
 
 /** Canonical production origin — never use localhost in live auth/email links. */
@@ -197,9 +196,8 @@ export function vnLocalDeliveryShippingDetails() {
     "@type": "OfferShippingDetails" as const,
     shippingRate: {
       "@type": "MonetaryAmount" as const,
-      // Typical city band: ~30k near studio … ~60k mid distance (see delivery.ts).
-      value: defaultDeliveryConfig.baseFee,
-      maxValue: defaultDeliveryConfig.midFee,
+      // Within 5 km the fee is 30,000 VND. Farther addresses add a per-km fee, so no maximum is published.
+      value: 30000,
       currency: "VND",
     },
     shippingDestination: {

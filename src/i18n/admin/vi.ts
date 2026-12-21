@@ -504,7 +504,7 @@ export const vi = {
     title: "Giao hàng",
     pricingSaved: "Đã lưu bảng giá.",
     v2Title: "Delivery Engine V2",
-    v2Intro: "Các quy tắc này chưa chạy khi DELIVERY_ENGINE_V2_ENABLED chưa bật.",
+    v2Intro: "Các quy tắc này tính mọi đơn giao tại Đà Nẵng và Đà Lạt. Giao miễn phí chỉ áp dụng trong khoảng cách miễn phí.",
     v2Save: "Lưu chính sách V2",
     v2Saved: "Đã lưu chính sách V2.",
     baseKm: "Khoảng cách cơ bản (km)",

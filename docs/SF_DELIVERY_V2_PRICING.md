@@ -1,20 +1,12 @@
-# Delivery Engine V2 pricing
+# Delivery pricing
 
-Default proposal, not activated in production:
+Live rules for Da Nang and Da Lat:
 
-- Base distance: 5,000 m
-- Base fee: 30,000 VND
-- Extra km: 5,000 VND, preliminary
-- Free threshold: 1,000,000 VND of flowers after discounts
-- Free distance: 5,000 m
-- Default mode: `FREE_BASE_DISTANCE`
-- Rounding: 1,000 VND
+- Within 5 km: 30,000 VND
+- From 1,000,000 VND of flowers, delivery within 5 km is free
+- Beyond 5 km: 30,000 VND plus 6,000 VND for each extra km, including orders from 1,000,000 VND
+- Extra distance is measured in metres, then the final fee is rounded to 1,000 VND
 - Pickup: 0
+- No automatic maximum distance
 
-`FREE_BASE_DISTANCE`: at or above the threshold, the first base distance is free and extra metres are charged.
-
-`FREE_WITHIN_RADIUS`: at or above the threshold, delivery is free only inside the free distance. Outside it, the normal fee applies.
-
-The extra fee uses metres: `(distanceMeters - baseDistanceMeters) * additionalKmFeeVnd / 1000`, then the final fee is rounded to the configured step.
-
-The 5,000 VND extra-km fee and the maximum distance still need owner confirmation.
+Mode: `FREE_WITHIN_RADIUS`.
