@@ -34,7 +34,8 @@ export const MERCHANT_LOCAL_STORES: LocalStore[] = [
     storeCode: "SF-DANANG",
     placeId: STUDIO_CONTACTS.find((s) => s.slug === "danang")!.placeId,
     nameEn: "Da Nang",
-    active: true,
+    // Business Profile is still Suspended. Do not emit local inventory until it is Verified.
+    active: false,
   },
 ];
 
@@ -83,7 +84,7 @@ function xmlEscape(value: string) {
 
 /**
  * Local product inventory for Free local listings.
- * Active studios: Da Lat `SF-DALAT` and Da Nang `SF-DANANG`.
+ * Active studio: Da Lat `SF-DALAT`. Da Nang stays off while its Business Profile is suspended.
  */
 export async function buildLocalInventoryFeed(
   opts: Pick<MerchantFeedOptions, "locale"> = {},
@@ -131,7 +132,7 @@ export function localInventoryToXml(result: LocalInventoryResult) {
     `<channel>`,
     `<title>Sisters Flowers local inventory</title>`,
     `<link>${xmlEscape(PUBLIC_SITE_ORIGIN)}</link>`,
-    `<description>Local product inventory for Free local listings (Da Lat and Da Nang)</description>`,
+    `<description>Local product inventory for Free local listings (verified studios only)</description>`,
   ];
 
   for (const row of result.rows) {

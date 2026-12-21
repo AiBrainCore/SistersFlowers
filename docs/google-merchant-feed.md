@@ -35,11 +35,11 @@ Vietnam supports Free local listings. Manual inventory entry is **not** supporte
 | Studio | `store_code` | Google Place ID | Local feed |
 |--------|--------------|-----------------|------------|
 | Da Lat | `SF-DALAT` | `ChIJD3G8K7YTcTERRCQM8wSngQc` | **Active** |
-| Da Nang | `SF-DANANG` | `ChIJR3OPOi4ZQjERSv5_hslH2oQ` | **Active** |
+| Da Nang | `SF-DANANG` | `ChIJR3OPOi4ZQjERSv5_hslH2oQ` | **Off** — Business Profile still Suspended |
 
-Only **active** stores are exported. Each store code must match the linked Google Business Profile in Merchant Center.
+Only **active** stores are exported. Claiming local stock for a suspended Da Nang location can trigger Shopping misrepresentation.
 
-Set `SF-DALAT` and `SF-DANANG` on the linked Business Profiles. Product links include `?city=` so the landing page opens the same city as the feed.
+Set `SF-DALAT` on the verified Da Lat Business Profile. Set `SF-DANANG` only after the Da Nang profile shows Verified. Product links include `?city=` so the landing page opens the same city as the feed.
 
 ### Local inventory feed columns
 
@@ -49,12 +49,13 @@ Rows are built from each city’s primary feed items so IDs and city prices stay
 
 ### Merchant Center checklist
 
-1. Link both Google Business Profiles for local; set store codes `SF-DALAT` and `SF-DANANG`
+1. Link the Da Lat Business Profile for local; set store code `SF-DALAT`. Leave Da Nang out of local while its profile is Suspended
 2. Merchant business address / verification = the registered TNHH address
-3. Primary product data source → Free local listings on when the inventory feed is live for both studios
+3. Primary product data source → Free local listings on when the Da Lat inventory feed is live
 4. Add supplemental **Local product inventory** → scheduled fetch of the local inventory XML (daily)
-5. Do **not** re-add `excluded_destination`
-6. Wait 24–48h; fix store-code / missing-inventory diagnostics
+5. Do **not** re-add `excluded_destination`; do **not** enable local for suspended Da Nang
+6. After Da Nang shows Verified, set store code `SF-DANANG` and turn that store back on in `local-inventory.ts`
+7. Wait 24–48h; fix store-code / missing-inventory diagnostics
 
 ## Names / Misrepresentation — interim (HKD → TNHH)
 

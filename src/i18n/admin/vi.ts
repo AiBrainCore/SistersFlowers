@@ -759,12 +759,12 @@ export const vi = {
       "Merchant Center (a=5905263409): thêm primary feed → scheduled fetch → quốc gia Việt Nam, ngôn ngữ tiếng Việt, tiền VND. Ưu tiên XML. Sau lần fetch đầu, sửa các lỗi liệt kê bên dưới.",
     localTitle: "Free local listings — đồng bộ tồn kho",
     localIntro:
-      "Free local listings tại Việt Nam cần feed tồn kho local tự động (không hỗ trợ nhập tay). Studio đã xác minh được xuất: Đà Lạt và Đà Nẵng.",
+      "Free local listings tại Việt Nam cần feed tồn kho local tự động (không hỗ trợ nhập tay). Đà Lạt được xuất. Đà Nẵng tắt khi Business Profile còn suspended.",
     localStoreCodes: "Mã cửa hàng (phải khớp Google Business Profile trong Merchant Center):",
     localStoreActive: "trong feed",
-    localStoreInactive: "tạm dừng",
+    localStoreInactive: "tạm dừng (Business Profile suspended)",
     localGmcHint:
-      "Trong Merchant Center: liên kết cả hai Google Business Profile, đặt store code SF-DALAT và SF-DANANG, bật Free local listings, rồi thêm Local product inventory feed với URL XML ở trên.",
+      "Trong Merchant Center: dùng Business Profile Đà Lạt với store code SF-DALAT, bật Free local listings, rồi thêm Local product inventory feed với URL XML ở trên. Đà Nẵng local để tắt cho đến khi Business Profile là Verified, rồi đặt store code SF-DANANG.",
     settingsTitle: "Cài đặt feed",
     enabled: "Bật feed",
     defaultLocale: "Ngôn ngữ mặc định",
