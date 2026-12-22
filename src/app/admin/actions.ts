@@ -915,10 +915,9 @@ export async function createStudioOrderAction(formData: FormData) {
     0,
     Math.round(Number(formData.get("depositAmount") || 0) || 0),
   );
-  const deliveryFee = Math.max(
-    0,
-    Math.round(Number(formData.get("deliveryFee") || 0) || 0),
-  );
+  const deliveryQuoteToken = String(
+    formData.get("deliveryQuoteToken") || "",
+  ).trim();
 
   const structuredNames = formData.getAll("lineName").map((v) => String(v).trim());
   const structuredQty = formData.getAll("lineQty").map((v) => String(v).trim());
@@ -944,12 +943,7 @@ export async function createStudioOrderAction(formData: FormData) {
       })
     : null;
 
-  if (
-    !branch ||
-    !customerName ||
-    !lines.length ||
-    (fulfillment === "delivery" && !address)
-  ) {
+  if (!branch || !customerName || !lines.length) {
     redirect("/admin/orders/new?error=1");
   }
   if (
@@ -960,7 +954,34 @@ export async function createStudioOrderAction(formData: FormData) {
   }
 
   const subtotal = lines.reduce((sum, line) => sum + line.qty * line.price, 0);
-  const fee = fulfillment === "delivery" ? deliveryFee : 0;
+  let fee = 0;
+  let quotedAddress = address;
+  let deliveryDistanceMeters: number | null = null;
+  let deliveryPricingVersion: number | null = null;
+  let deliveryLat: number | null = null;
+  let deliveryLng: number | null = null;
+  if (fulfillment === "delivery") {
+    const { getDeliveryEngineSettings } = await import(
+      "@/lib/delivery-engine/settings"
+    );
+    const { resolveStudioDeliveryQuote } = await import("@/lib/studio-delivery");
+    const settings = await getDeliveryEngineSettings();
+    const resolved = resolveStudioDeliveryQuote({
+      token: deliveryQuoteToken,
+      citySlug: branch.city.slug,
+      subtotalVnd: subtotal,
+      settings,
+    });
+    if (!resolved.ok) {
+      redirect("/admin/orders/new?error=quote_required");
+    }
+    fee = resolved.snapshot.feeVnd;
+    quotedAddress = resolved.snapshot.address;
+    deliveryDistanceMeters = resolved.snapshot.distanceMeters;
+    deliveryPricingVersion = resolved.snapshot.pricingVersion;
+    deliveryLat = resolved.snapshot.lat;
+    deliveryLng = resolved.snapshot.lng;
+  }
   const deliveryTotal = subtotal + fee;
   const paymentOk = validateStudioCreatePayment({
     paymentStatus,
@@ -982,7 +1003,7 @@ export async function createStudioOrderAction(formData: FormData) {
   const orderAddress =
     fulfillment === "pickup"
       ? branch.addressVi || branch.addressEn || "Pickup at studio"
-      : address || "—";
+      : quotedAddress || "—";
 
   const { upsertBuyerCustomer } = await import("@/lib/customer-identity");
   const customerId = await upsertBuyerCustomer({
@@ -1008,6 +1029,16 @@ export async function createStudioOrderAction(formData: FormData) {
         customerId: customerId || undefined,
         zone,
         deliveryFee: fee || null,
+        deliveryKm:
+          deliveryDistanceMeters == null
+            ? null
+            : Math.round(deliveryDistanceMeters / 1000),
+        deliveryDistanceMeters,
+        deliveryPricingVersion,
+        deliveryProvider: fulfillment === "delivery" ? "vietmap" : null,
+        deliveryQuotedAt: fulfillment === "delivery" ? new Date() : null,
+        deliveryLat,
+        deliveryLng,
         address: orderAddress,
         deliveryDate: deliveryDate || null,
         deliveryTime: deliveryTime || null,
@@ -1899,15 +1930,18 @@ export async function updateOrderDetailsAction(formData: FormData) {
     ? paymentStatusRaw
     : order.paymentStatus;
 
-  const deliveryFee =
-    fulfillment === "pickup"
-      ? 0
-      : Math.max(
-          0,
-          Math.round(
-            Number(formData.get("deliveryFee") ?? order.deliveryFee ?? 0) || 0,
-          ),
-        );
+  const deliveryQuoteToken = String(
+    formData.get("deliveryQuoteToken") || "",
+  ).trim();
+  const citySlug = order.branch?.city.slug || "";
+  let deliveryFee = 0;
+  let deliveryDistanceMeters = order.deliveryDistanceMeters;
+  let deliveryPricingVersion = order.deliveryPricingVersion;
+  let deliveryProvider = order.deliveryProvider;
+  let deliveryQuotedAt = order.deliveryQuotedAt;
+  let deliveryLat = order.deliveryLat;
+  let deliveryLng = order.deliveryLng;
+  let quotedAddress = address;
   const depositAmount = Math.max(
     0,
     Math.round(Number(formData.get("depositAmount") || order.depositAmount) || 0),
@@ -1916,8 +1950,8 @@ export async function updateOrderDetailsAction(formData: FormData) {
   if (!customerName || !phone) {
     redirect(`/admin/orders/${id}/edit?error=1`);
   }
-  if (fulfillment === "delivery" && !address) {
-    redirect(`/admin/orders/${id}/edit?error=1`);
+  if (fulfillment === "delivery" && !address && !deliveryQuoteToken) {
+    redirect(`/admin/orders/${id}/edit?error=quote_required`);
   }
 
   const itemIds = formData.getAll("itemId").map(String);
@@ -1948,13 +1982,71 @@ export async function updateOrderDetailsAction(formData: FormData) {
     subtotal = order.subtotal;
   }
 
+  if (fulfillment === "pickup") {
+    deliveryFee = 0;
+    deliveryDistanceMeters = null;
+    deliveryPricingVersion = null;
+    deliveryProvider = null;
+    deliveryQuotedAt = null;
+    deliveryLat = null;
+    deliveryLng = null;
+  } else {
+    const { getDeliveryEngineSettings } = await import(
+      "@/lib/delivery-engine/settings"
+    );
+    const { repriceSavedStudioDistance, resolveStudioDeliveryQuote } =
+      await import("@/lib/studio-delivery");
+    const settings = await getDeliveryEngineSettings();
+    if (deliveryQuoteToken) {
+      const resolved = resolveStudioDeliveryQuote({
+        token: deliveryQuoteToken,
+        citySlug,
+        subtotalVnd: subtotal,
+        settings,
+      });
+      if (!resolved.ok) {
+        redirect(`/admin/orders/${id}/edit?error=quote_required`);
+      }
+      deliveryFee = resolved.snapshot.feeVnd;
+      quotedAddress = resolved.snapshot.address;
+      deliveryDistanceMeters = resolved.snapshot.distanceMeters;
+      deliveryPricingVersion = resolved.snapshot.pricingVersion;
+      deliveryProvider = "vietmap";
+      deliveryQuotedAt = new Date();
+      deliveryLat = resolved.snapshot.lat;
+      deliveryLng = resolved.snapshot.lng;
+    } else if (
+      address &&
+      address === (order.address || "").trim() &&
+      order.fulfillment === "delivery"
+    ) {
+      if (order.deliveryDistanceMeters != null) {
+        const repriced = repriceSavedStudioDistance({
+          distanceMeters: order.deliveryDistanceMeters,
+          subtotalVnd: subtotal,
+          settings,
+        });
+        if (!repriced.ok) {
+          redirect(`/admin/orders/${id}/edit?error=quote_required`);
+        }
+        deliveryFee = repriced.feeVnd;
+        deliveryDistanceMeters = repriced.distanceMeters;
+        deliveryPricingVersion = repriced.pricingVersion;
+      } else {
+        deliveryFee = Math.max(0, order.deliveryFee ?? 0);
+      }
+    } else {
+      redirect(`/admin/orders/${id}/edit?error=quote_required`);
+    }
+  }
+
   const deliveryTotal = subtotal + deliveryFee;
   const nextDeposit =
     paymentStatus === "deposit" ? depositAmount : 0;
   const nextAddress =
     fulfillment === "pickup"
       ? address || "Pickup at studio"
-      : address;
+      : quotedAddress;
 
   const { diffOrderFields, summarizeFieldChanges, ORDER_EDIT_TRACKED_FIELDS } =
     await import("@/lib/order-activity");
@@ -2064,6 +2156,16 @@ export async function updateOrderDetailsAction(formData: FormData) {
         paymentStatus,
         depositAmount: nextDeposit,
         deliveryFee,
+        deliveryKm:
+          deliveryDistanceMeters == null
+            ? null
+            : Math.round(deliveryDistanceMeters / 1000),
+        deliveryDistanceMeters,
+        deliveryPricingVersion,
+        deliveryProvider,
+        deliveryQuotedAt,
+        deliveryLat,
+        deliveryLng,
         subtotal,
         deliveryTotal,
         version: { increment: 1 },

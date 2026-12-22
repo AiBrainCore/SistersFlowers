@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { updateOrderDetailsAction } from "@/app/admin/actions";
+import {
+  AdminDeliveryAddressSearch,
+  type AdminDeliveryQuoteView,
+} from "@/components/admin/admin-delivery-address-search";
 import { StudioDateField } from "@/components/admin/studio-date-field";
 import type { AdminDictionary, AdminLocale } from "@/i18n/admin-dictionaries";
 
@@ -36,6 +40,8 @@ type EditOrder = {
   paymentStatus: string;
   depositAmount: number;
   deliveryFee: number | null;
+  deliveryDistanceMeters: number | null;
+  citySlug: string;
   items: EditItem[];
 };
 
@@ -48,13 +54,21 @@ export function OrderEditForm({
   order: EditOrder;
   t: AdminDictionary;
   locale: AdminLocale;
-  error?: boolean;
+  error?: boolean | string;
 }) {
-  const isPickup = order.fulfillment === "pickup";
+  const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">(
+    order.fulfillment === "pickup" ? "pickup" : "delivery",
+  );
+  const [quote, setQuote] = useState<AdminDeliveryQuoteView | null>(null);
+  const [keptAddress, setKeptAddress] = useState(
+    order.fulfillment !== "pickup" && Boolean(order.address),
+  );
   const [deliveryDate, setDeliveryDate] = useState(order.deliveryDate || "");
   const [productionDate, setProductionDate] = useState(
     order.productionDate || "",
   );
+  const deliveryReady =
+    fulfillment === "pickup" || Boolean(quote) || keptAddress;
 
   return (
     <form
@@ -68,7 +82,9 @@ export function OrderEditForm({
     >
       <input type="hidden" name="id" value={order.id} />
       {error ? (
-        <p className="studio-form-error">{t.studio.error}</p>
+        <p className="studio-form-error">
+          {error === "quote_required" ? t.studio.quoteRequired : t.studio.error}
+        </p>
       ) : null}
 
       <section className="admin-section">
@@ -130,21 +146,35 @@ export function OrderEditForm({
       <section className="admin-section">
         <h2>{t.orders.receiver}</h2>
         <div className="admin-choice-row" style={{ marginBottom: 14 }}>
-          <label className="admin-choice">
+          <label
+            className={`admin-choice ${fulfillment === "delivery" ? "on" : ""}`}
+          >
             <input
               type="radio"
               name="fulfillment"
               value="delivery"
-              defaultChecked={!isPickup}
+              checked={fulfillment === "delivery"}
+              onChange={() => {
+                setQuote(null);
+                setKeptAddress(order.fulfillment === "delivery");
+                setFulfillment("delivery");
+              }}
             />
             {t.studio.delivery}
           </label>
-          <label className="admin-choice">
+          <label
+            className={`admin-choice ${fulfillment === "pickup" ? "on" : ""}`}
+          >
             <input
               type="radio"
               name="fulfillment"
               value="pickup"
-              defaultChecked={isPickup}
+              checked={fulfillment === "pickup"}
+              onChange={() => {
+                setQuote(null);
+                setKeptAddress(false);
+                setFulfillment("pickup");
+              }}
             />
             {t.studio.pickup}
           </label>
@@ -177,21 +207,32 @@ export function OrderEditForm({
             {t.orders.productionDateHint}
           </span>
         </label>
-        <label className="admin-field">
-          <span>{t.studio.address}</span>
-          <input name="address" defaultValue={order.address || ""} />
-        </label>
-        <input type="hidden" name="zone" value={order.zone || ""} />
-        <label className="admin-field">
-          <span>{t.studio.fee}</span>
-          <input
-            type="number"
-            name="deliveryFee"
-            min={0}
-            step={1000}
-            defaultValue={order.deliveryFee ?? 0}
+        {fulfillment === "delivery" ? (
+          <AdminDeliveryAddressSearch
+            locale={locale}
+            t={t}
+            citySlug={order.citySlug}
+            subtotal={order.items.reduce(
+              (sum, item) => sum + item.qty * item.price,
+              0,
+            )}
+            initialAddress={order.address}
+            initialFee={order.deliveryFee}
+            initialDistanceMeters={order.deliveryDistanceMeters}
+            keepSavedAddress={order.fulfillment === "delivery"}
+            onQuote={(next, kept) => {
+              setQuote(next);
+              setKeptAddress(kept);
+            }}
           />
-        </label>
+        ) : (
+          <>
+            <input type="hidden" name="address" value={order.address || ""} />
+            <input type="hidden" name="deliveryFee" value="0" />
+            <p className="studio-photos-hint">{t.studio.pickupHint}</p>
+          </>
+        )}
+        <input type="hidden" name="zone" value={order.zone || ""} />
         <div className="admin-grid-2">
           <label className="admin-field">
             <span>{t.studio.recipient}</span>
@@ -303,7 +344,11 @@ export function OrderEditForm({
               : "Save order corrections"}
           </div>
         </div>
-        <button type="submit" className="admin-btn">
+        <button
+          type="submit"
+          className="admin-btn"
+          disabled={!deliveryReady}
+        >
           {t.common.save}
         </button>
       </div>
