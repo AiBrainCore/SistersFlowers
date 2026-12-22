@@ -380,6 +380,7 @@ export const en = {
     reviewErrorGeneric: "The review could not be sent. Try again.",
     reviewGuest: "Guest",
     reviewEmpty: "No written reviews yet.",
+    storeSwitch: "Choose studio",
     storeKicker: "This studio",
     storeAvailable: "Available at this studio",
     storeUnavailable: "Not available at this studio",

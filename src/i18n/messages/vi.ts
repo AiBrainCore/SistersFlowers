@@ -379,6 +379,7 @@ export const vi = {
     reviewErrorGeneric: "Không gửi được nhận xét. Thử lại.",
     reviewGuest: "Khách",
     reviewEmpty: "Chưa có nhận xét bằng chữ.",
+    storeSwitch: "Chọn studio",
     storeKicker: "Studio này",
     storeAvailable: "Có tại studio này",
     storeUnavailable: "Không có tại studio này",

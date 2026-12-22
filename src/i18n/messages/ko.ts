@@ -376,6 +376,7 @@ export const ko = {
     reviewErrorGeneric: "리뷰를 보내지 못했습니다. 다시 시도해 주세요.",
     reviewGuest: "손님",
     reviewEmpty: "아직 글로 쓴 리뷰가 없습니다.",
+    storeSwitch: "스튜디오 선택",
     storeKicker: "이 스튜디오",
     storeAvailable: "이 스튜디오에서 구매 가능",
     storeUnavailable: "이 스튜디오에서는 구매할 수 없음",
