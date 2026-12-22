@@ -16,6 +16,7 @@ import {
   type DeliveryQuoteView,
 } from "@/components/delivery-address-search";
 import { DeliveryCityBar } from "@/components/delivery-city-bar";
+import { CheckoutTracker } from "@/components/analytics-events";
 import type { DeliveryConfig, DeliveryZonePublic } from "@/lib/delivery";
 import { DELIVERY_TIME_SLOTS } from "@/lib/delivery-time-slots";
 import {
@@ -279,6 +280,8 @@ export function CheckoutForm({
   const effectiveFee =
     fulfillment === "pickup" ? 0 : deliveryV2 && !deliveryQuote ? null : deliveryFee;
   const grandTotal = subtotal + (effectiveFee ?? 0);
+  const shippingReady =
+    fulfillment === "pickup" || Boolean(deliveryQuote) || (!deliveryV2 && deliveryFee != null);
 
   const submitLabel =
     status === "sending"
@@ -289,6 +292,14 @@ export function CheckoutForm({
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+      <CheckoutTracker
+        locale={locale}
+        value={grandTotal}
+        items={items}
+        fulfillment={fulfillment}
+        paymentMethod={paymentMethod}
+        shippingReady={shippingReady}
+      />
       <form
         id="checkout-form"
         onSubmit={onSubmit}

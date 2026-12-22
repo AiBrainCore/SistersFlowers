@@ -78,6 +78,13 @@ export async function setStaffSession(staffId: string) {
     path: "/",
     maxAge: MAX_AGE,
   });
+  jar.set("sf_staff", "1", {
+    httpOnly: false,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: MAX_AGE,
+  });
 }
 
 /** @deprecated Prefer setStaffSession */
@@ -94,6 +101,7 @@ export async function setAdminSession() {
 export async function clearAdminSession() {
   const jar = await cookies();
   jar.delete(COOKIE);
+  jar.delete("sf_staff");
 }
 
 async function readStaffIdFromCookie(): Promise<string | null> {

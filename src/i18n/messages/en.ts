@@ -208,6 +208,76 @@ export const en = {
     seoTitle: "Flower Shop Da Nang & Da Lat | Handcrafted Bouquets | Sisters Flowers",
     seoDescription:
       "Browse handcrafted bouquets from Sisters Flowers. Flower delivery and studio pickup in Da Nang and Da Lat — birthdays, romance, weddings and gifts.",
+    seoTitleDalat: "Flower Shop Da Lat | Bouquets & Delivery | Sisters Flowers",
+    seoDescriptionDalat:
+      "Order handcrafted bouquets from the Sisters Flowers Da Lat studio. Same-day pickup and flower delivery in Da Lat.",
+    seoTitleDanang: "Flower Shop Da Nang | Bouquets & Delivery | Sisters Flowers",
+    seoDescriptionDanang:
+      "Order handcrafted bouquets from the Sisters Flowers Da Nang studio. Same-day pickup and flower delivery in Da Nang.",
+    titleDalat: "Flowers from the Da Lat studio.",
+    titleDanang: "Flowers from the Da Nang studio.",
+    hubs: {
+      bouquet: {
+        title: "Flower bouquets",
+        seoTitle: "Flower Bouquets Da Nang & Da Lat | Sisters Flowers",
+        seoDescription:
+          "Handcrafted flower bouquets with studio pickup or delivery in Da Nang and Da Lat.",
+      },
+      "flower-basket": {
+        title: "Flower baskets",
+        seoTitle: "Flower Baskets Da Nang & Da Lat | Sisters Flowers",
+        seoDescription:
+          "Flower baskets for gifts, openings and visits. Order from Sisters Flowers in Da Nang or Da Lat.",
+      },
+      "stand-tray": {
+        title: "Flower stands and trays",
+        seoTitle: "Flower Stands Da Nang & Da Lat | Sisters Flowers",
+        seoDescription:
+          "Congratulatory and ceremony flower stands from the Sisters Flowers studios.",
+      },
+      "stand-congrats": {
+        title: "Opening flower stands",
+        seoTitle: "Opening Flowers Da Nang & Da Lat | Sisters Flowers",
+        seoDescription:
+          "Congratulatory flower stands for openings and celebrations in Da Nang and Da Lat.",
+      },
+      "stand-funeral": {
+        title: "Condolence flower stands",
+        seoTitle: "Condolence Flowers Da Nang & Da Lat | Sisters Flowers",
+        seoDescription:
+          "Condolence flower stands prepared by Sisters Flowers in Da Nang and Da Lat.",
+      },
+      "christmas-tree": {
+        title: "Christmas trees",
+        seoTitle: "Christmas Trees Da Nang & Da Lat | Sisters Flowers",
+        seoDescription:
+          "Decorated Christmas trees from the Sisters Flowers studios in Da Nang and Da Lat.",
+      },
+      birthday: {
+        title: "Birthday flowers",
+        seoTitle: "Birthday Flowers Da Nang & Da Lat | Sisters Flowers",
+        seoDescription:
+          "Birthday flowers and bouquets with same-day studio pickup or delivery in Da Nang and Da Lat.",
+      },
+      anniversary: {
+        title: "Anniversary flowers",
+        seoTitle: "Anniversary Flowers Da Nang & Da Lat | Sisters Flowers",
+        seoDescription:
+          "Anniversary flowers and bouquets from Sisters Flowers in Da Nang and Da Lat.",
+      },
+      congratulations: {
+        title: "Opening and congratulations flowers",
+        seoTitle: "Opening Flowers & Congratulations | Sisters Flowers",
+        seoDescription:
+          "Flowers for openings, congratulations and celebrations in Da Nang and Da Lat.",
+      },
+      rose: {
+        title: "Rose bouquets",
+        seoTitle: "Rose Bouquets Da Nang & Da Lat | Sisters Flowers",
+        seoDescription:
+          "Rose bouquets from Sisters Flowers, with pickup or delivery in Da Nang and Da Lat.",
+      },
+    },
     productSeoTitleSuffix: "Flower delivery Da Nang & Da Lat | Sisters Flowers",
     intro:
       "Handcrafted bouquets from our {city} studio — filter by colour, flower, occasion and style.",

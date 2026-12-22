@@ -204,6 +204,76 @@ export const ko = {
     seoTitle: "다낭·달랏 꽃집 | 핸드메이드 꽃다발 | Sisters Flowers",
     seoDescription:
       "Sisters Flowers 핸드메이드 꽃다발을 둘러보세요. 다낭·달랏 배송 및 스튜디오 픽업 — 생일, 로맨스, 웨딩, 선물.",
+    seoTitleDalat: "달랏 꽃집 | 꽃다발과 배송 | Sisters Flowers",
+    seoDescriptionDalat:
+      "Sisters Flowers 달랏 스튜디오의 핸드메이드 꽃다발을 주문하세요. 당일 픽업과 달랏 꽃 배송.",
+    seoTitleDanang: "다낭 꽃집 | 꽃다발과 배송 | Sisters Flowers",
+    seoDescriptionDanang:
+      "Sisters Flowers 다낭 스튜디오의 핸드메이드 꽃다발을 주문하세요. 당일 픽업과 다낭 꽃 배송.",
+    titleDalat: "달랏 스튜디오의 꽃.",
+    titleDanang: "다낭 스튜디오의 꽃.",
+    hubs: {
+      bouquet: {
+        title: "꽃다발",
+        seoTitle: "다낭·달랏 꽃다발 | Sisters Flowers",
+        seoDescription:
+          "다낭과 달랏에서 픽업 또는 배송 가능한 핸드메이드 꽃다발.",
+      },
+      "flower-basket": {
+        title: "꽃바구니",
+        seoTitle: "다낭·달랏 꽃바구니 | Sisters Flowers",
+        seoDescription:
+          "선물과 개업을 위한 꽃바구니. 다낭 또는 달랏 Sisters Flowers.",
+      },
+      "stand-tray": {
+        title: "축하 화환·스탠드",
+        seoTitle: "다낭·달랏 꽃 스탠드 | Sisters Flowers",
+        seoDescription:
+          "Sisters Flowers 스튜디오의 축하 및 행사 꽃 스탠드.",
+      },
+      "stand-congrats": {
+        title: "개업 축하 스탠드",
+        seoTitle: "다낭·달랏 개업 꽃 | Sisters Flowers",
+        seoDescription:
+          "다낭과 달랏 개업·축하용 꽃 스탠드.",
+      },
+      "stand-funeral": {
+        title: "근조 스탠드",
+        seoTitle: "다낭·달랏 근조 꽃 | Sisters Flowers",
+        seoDescription:
+          "다낭과 달랏 Sisters Flowers 근조 꽃 스탠드.",
+      },
+      "christmas-tree": {
+        title: "크리스마스 트리",
+        seoTitle: "다낭·달랏 크리스마스 트리 | Sisters Flowers",
+        seoDescription:
+          "다낭과 달랏 Sisters Flowers 스튜디오의 장식 트리.",
+      },
+      birthday: {
+        title: "생일 꽃",
+        seoTitle: "다낭·달랏 생일 꽃 | Sisters Flowers",
+        seoDescription:
+          "다낭과 달랏에서 당일 픽업 또는 배송 가능한 생일 꽃.",
+      },
+      anniversary: {
+        title: "기념일 꽃",
+        seoTitle: "다낭·달랏 기념일 꽃 | Sisters Flowers",
+        seoDescription:
+          "다낭과 달랏 Sisters Flowers 기념일 꽃과 꽃다발.",
+      },
+      congratulations: {
+        title: "개업·축하 꽃",
+        seoTitle: "개업 축하 꽃 | Sisters Flowers",
+        seoDescription:
+          "다낭과 달랏 개업과 축하를 위한 꽃.",
+      },
+      rose: {
+        title: "장미 꽃다발",
+        seoTitle: "다낭·달랏 장미 꽃다발 | Sisters Flowers",
+        seoDescription:
+          "Sisters Flowers 장미 꽃다발. 픽업 또는 배송.",
+      },
+    },
     productSeoTitleSuffix: "다낭·달랏 꽃 배송 | Sisters Flowers",
     intro:
       "{city} 스튜디오의 핸드메이드 꽃다발 — 색상·꽃·기념일·스타일로 찾아보세요.",

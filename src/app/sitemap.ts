@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { locales, type Locale } from "@/i18n/config";
 import { listPublishedJournalPosts } from "@/lib/journal";
-import { PRODUCT_TYPES } from "@/lib/product-types";
+import { shopHubPaths } from "@/lib/shop-hubs";
 import { listPublishedProducts } from "@/lib/products";
 import { seoPublicUrl } from "@/lib/seo";
 import {
@@ -109,15 +109,14 @@ function appendLocalePages(
     );
   }
 
-  // Product-type hubs (canonical shop page accepts ?type=).
-  for (const type of PRODUCT_TYPES) {
+  for (const pathWithoutLocale of shopHubPaths()) {
     pages.push(
       entry({
         locale,
-        pathWithoutLocale: `/shop?type=${type.slug}`,
+        pathWithoutLocale,
         lastModified: now,
         changeFrequency: "daily",
-        priority: 0.85,
+        priority: pathWithoutLocale.includes("city=") ? 0.9 : 0.85,
       }),
     );
   }

@@ -199,6 +199,15 @@ export async function middleware(request: NextRequest) {
         sameSite: "lax",
       });
     }
+    if (request.cookies.get("sf_admin")?.value) {
+      response.cookies.set("sf_staff", "1", {
+        path: "/",
+        maxAge: 60 * 60 * 24 * 14,
+        sameSite: "lax",
+      });
+    } else if (request.cookies.get("sf_staff")?.value) {
+      response.cookies.delete("sf_staff");
+    }
     // Public catalog/marketing pages skip Supabase getUser (saves TTFB).
     if (needsAuthRefresh(pathname)) {
       return withSupabaseSession(request, response);

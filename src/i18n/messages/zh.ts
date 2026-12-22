@@ -202,6 +202,76 @@ export const zh = {
     seoTitle: "岘港与大叻花店 | 手工花束 | Sisters Flowers",
     seoDescription:
       "浏览 Sisters Flowers 手工花束。岘港与大叻鲜花配送或到店自取——生日、浪漫、婚礼与礼品。",
+    seoTitleDalat: "大叻花店 | 花束与配送 | Sisters Flowers",
+    seoDescriptionDalat:
+      "向 Sisters Flowers 大叻工作室订购手工花束。当天自取或大叻鲜花配送。",
+    seoTitleDanang: "岘港花店 | 花束与配送 | Sisters Flowers",
+    seoDescriptionDanang:
+      "向 Sisters Flowers 岘港工作室订购手工花束。当天自取或岘港鲜花配送。",
+    titleDalat: "来自大叻工作室的花。",
+    titleDanang: "来自岘港工作室的花。",
+    hubs: {
+      bouquet: {
+        title: "花束",
+        seoTitle: "岘港与大叻花束 | Sisters Flowers",
+        seoDescription:
+          "岘港与大叻可自取或配送的手工花束。",
+      },
+      "flower-basket": {
+        title: "花篮",
+        seoTitle: "岘港与大叻花篮 | Sisters Flowers",
+        seoDescription:
+          "礼品与开业花篮，可向岘港或大叻 Sisters Flowers 订购。",
+      },
+      "stand-tray": {
+        title: "花架与花托",
+        seoTitle: "岘港与大叻花架 | Sisters Flowers",
+        seoDescription:
+          "Sisters Flowers 工作室的祝贺与活动花架。",
+      },
+      "stand-congrats": {
+        title: "开业花架",
+        seoTitle: "岘港与大叻开业花 | Sisters Flowers",
+        seoDescription:
+          "岘港与大叻开业及庆典祝贺花架。",
+      },
+      "stand-funeral": {
+        title: "吊唁花架",
+        seoTitle: "岘港与大叻吊唁花 | Sisters Flowers",
+        seoDescription:
+          "岘港与大叻 Sisters Flowers 吊唁花架。",
+      },
+      "christmas-tree": {
+        title: "圣诞树",
+        seoTitle: "岘港与大叻圣诞树 | Sisters Flowers",
+        seoDescription:
+          "岘港与大叻 Sisters Flowers 工作室装饰圣诞树。",
+      },
+      birthday: {
+        title: "生日花",
+        seoTitle: "岘港与大叻生日花 | Sisters Flowers",
+        seoDescription:
+          "岘港与大叻可当天自取或配送的生日花与花束。",
+      },
+      anniversary: {
+        title: "周年纪念花",
+        seoTitle: "岘港与大叻周年纪念花 | Sisters Flowers",
+        seoDescription:
+          "岘港与大叻 Sisters Flowers 周年纪念花与花束。",
+      },
+      congratulations: {
+        title: "开业与祝贺花",
+        seoTitle: "开业祝贺花 | Sisters Flowers",
+        seoDescription:
+          "岘港与大叻开业、祝贺与庆典用花。",
+      },
+      rose: {
+        title: "玫瑰花束",
+        seoTitle: "岘港与大叻玫瑰花束 | Sisters Flowers",
+        seoDescription:
+          "Sisters Flowers 玫瑰花束，可自取或配送。",
+      },
+    },
     productSeoTitleSuffix: "岘港与大叻鲜花配送 | Sisters Flowers",
     intro:
       "来自我们 {city} 工作室的手工花束——可按颜色、花材、场合与风格筛选。",

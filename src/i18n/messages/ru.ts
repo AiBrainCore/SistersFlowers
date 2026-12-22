@@ -208,6 +208,76 @@ export const ru = {
     seoTitle: "Цветочный магазин Da Nang & Da Lat | Букеты ручной работы | Sisters Flowers",
     seoDescription:
       "Смотрите букеты ручной работы Sisters Flowers. Доставка цветов и самовывоз в Da Nang и Da Lat — дни рождения, романтика, свадьбы и подарки.",
+    seoTitleDalat: "Цветочный магазин Da Lat | Букеты и доставка | Sisters Flowers",
+    seoDescriptionDalat:
+      "Закажите букеты ручной работы в студии Sisters Flowers в Da Lat. Самовывоз в тот же день и доставка цветов по Da Lat.",
+    seoTitleDanang: "Цветочный магазин Da Nang | Букеты и доставка | Sisters Flowers",
+    seoDescriptionDanang:
+      "Закажите букеты ручной работы в студии Sisters Flowers в Da Nang. Самовывоз в тот же день и доставка цветов по Da Nang.",
+    titleDalat: "Цветы из студии в Da Lat.",
+    titleDanang: "Цветы из студии в Da Nang.",
+    hubs: {
+      bouquet: {
+        title: "Букеты",
+        seoTitle: "Букеты цветов Da Nang и Da Lat | Sisters Flowers",
+        seoDescription:
+          "Букеты ручной работы с самовывозом или доставкой в Da Nang и Da Lat.",
+      },
+      "flower-basket": {
+        title: "Корзины цветов",
+        seoTitle: "Корзины цветов Da Nang и Da Lat | Sisters Flowers",
+        seoDescription:
+          "Корзины цветов для подарка и открытия. Заказ в Sisters Flowers.",
+      },
+      "stand-tray": {
+        title: "Цветочные стенды",
+        seoTitle: "Цветочные стенды Da Nang и Da Lat | Sisters Flowers",
+        seoDescription:
+          "Поздравительные стенды из студий Sisters Flowers.",
+      },
+      "stand-congrats": {
+        title: "Стенды на открытие",
+        seoTitle: "Цветы на открытие Da Nang и Da Lat | Sisters Flowers",
+        seoDescription:
+          "Поздравительные стенды на открытие в Da Nang и Da Lat.",
+      },
+      "stand-funeral": {
+        title: "Траурные стенды",
+        seoTitle: "Траурные цветы Da Nang и Da Lat | Sisters Flowers",
+        seoDescription:
+          "Траурные стенды Sisters Flowers в Da Nang и Da Lat.",
+      },
+      "christmas-tree": {
+        title: "Рождественские ёлки",
+        seoTitle: "Рождественские ёлки Da Nang и Da Lat | Sisters Flowers",
+        seoDescription:
+          "Украшенные ёлки из студий Sisters Flowers.",
+      },
+      birthday: {
+        title: "Цветы на день рождения",
+        seoTitle: "Цветы на день рождения Da Nang и Da Lat | Sisters Flowers",
+        seoDescription:
+          "Цветы на день рождения с самовывозом или доставкой в тот же день.",
+      },
+      anniversary: {
+        title: "Цветы на годовщину",
+        seoTitle: "Цветы на годовщину Da Nang и Da Lat | Sisters Flowers",
+        seoDescription:
+          "Цветы на годовщину от Sisters Flowers в Da Nang и Da Lat.",
+      },
+      congratulations: {
+        title: "Цветы на открытие и поздравление",
+        seoTitle: "Цветы на открытие | Sisters Flowers",
+        seoDescription:
+          "Цветы на открытие и поздравления в Da Nang и Da Lat.",
+      },
+      rose: {
+        title: "Букеты роз",
+        seoTitle: "Букеты роз Da Nang и Da Lat | Sisters Flowers",
+        seoDescription:
+          "Букеты роз Sisters Flowers с самовывозом или доставкой.",
+      },
+    },
     productSeoTitleSuffix: "Доставка цветов Da Nang & Da Lat | Sisters Flowers",
     intro:
       "Букеты ручной работы из нашей студии в {city} — фильтр по цвету, цветку, поводу и стилю.",

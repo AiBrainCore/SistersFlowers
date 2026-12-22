@@ -1,6 +1,7 @@
 import { locales } from "@/i18n/config";
 import { seoPublicUrl } from "@/lib/seo";
 import { INDEXNOW_HOST } from "@/lib/indexnow/config";
+import { resolveShopHub, shopHubPaths } from "@/lib/shop-hubs";
 
 const STATIC_PUBLIC_PATHS = new Set([
   "",
@@ -65,8 +66,15 @@ export function workshopUrls(slug: string): string[] {
   return localeUrls(`/workshops/${clean}`);
 }
 
+export function shopHubListingUrls(): string[] {
+  return [
+    ...localeUrls("/shop"),
+    ...shopHubPaths().flatMap((path) => localeUrls(path)),
+  ];
+}
+
 export function shopListingUrls(): string[] {
-  return [...localeUrls(""), ...localeUrls("/shop")];
+  return [...localeUrls(""), ...shopHubListingUrls()];
 }
 
 /**
@@ -122,8 +130,20 @@ function normalizeOne(raw: string): string | null {
     /^\/workshops\/[^/]+$/.test(rest);
   if (!allowed) return null;
 
-  // Drop query and hash so filtered catalog URLs are not submitted.
-  // /shop?type= hubs canonicalize to the locale shop path after query removal.
+  // Keep only indexable shop hubs. Other filters stay unsubmitted.
+  const query = url.searchParams.toString();
+  if (query && rest === "/shop") {
+    const raw: Record<string, string> = {};
+    url.searchParams.forEach((value, key) => {
+      raw[key] = value;
+    });
+    const hub = resolveShopHub(raw);
+    if (hub) return `https://${INDEXNOW_HOST}/${locale}${hub.path}`;
+    return `https://${INDEXNOW_HOST}${path}`;
+  }
+  if (query) {
+    return `https://${INDEXNOW_HOST}${path}`;
+  }
   return `https://${INDEXNOW_HOST}${path}`;
 }
 

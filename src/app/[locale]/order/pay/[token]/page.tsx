@@ -7,6 +7,9 @@ import { prisma } from "@/lib/db";
 import { formatVnd } from "@/data/products";
 import { PaymentCopyButton } from "@/components/payment-copy-button";
 import { SaveQrButton } from "@/components/save-qr-button";
+import { PurchaseTracker } from "@/components/analytics-events";
+import { PaymentStatusRefresh } from "@/components/payment-status-refresh";
+import { analyticsItemsForOrder } from "@/lib/analytics-order";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +28,7 @@ export default async function OrderPayPage({
     include: {
       paymentIntents: { orderBy: { createdAt: "desc" }, take: 1 },
       items: true,
+      branch: { include: { city: true } },
     },
   });
   if (!order) notFound();
@@ -32,6 +36,7 @@ export default async function OrderPayPage({
   const intent = order.paymentIntents[0] || null;
   const paid =
     order.paymentStatus === "paid" || intent?.status === "paid";
+  const purchaseItems = await analyticsItemsForOrder(order.items);
   const snapshot = intent?.accountSnapshot
     ? (JSON.parse(intent.accountSnapshot) as {
         bankName?: string;
@@ -42,6 +47,15 @@ export default async function OrderPayPage({
 
   return (
     <div className="mx-auto max-w-lg px-5 py-16">
+      <PaymentStatusRefresh active={!paid} />
+      <PurchaseTracker
+        paid={paid}
+        locale={locale}
+        city={order.branch?.city.slug}
+        transactionId={order.reference}
+        value={intent?.amount ?? order.deliveryTotal}
+        items={purchaseItems}
+      />
       <p className="text-[11px] tracking-[0.28em] text-rose uppercase">
         {order.reference}
       </p>
