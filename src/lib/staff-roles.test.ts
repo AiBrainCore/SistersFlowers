@@ -25,6 +25,8 @@ describe("staff roles", () => {
     assert.equal(canAccessSection("florist", "staff"), false);
     assert.equal(canAccessSection("florist", "inquiries"), false);
     assert.equal(canAccessSection("manager", "inquiries"), true);
+    assert.equal(canAccessSection("florist", "ivory"), false);
+    assert.equal(canAccessSection("manager", "ivory"), true);
     assert.equal(canAccessSection("manager", "reviews"), true);
     assert.equal(canAccessSection("florist", "reviews"), false);
     assert.equal(canAccessSection("owner", "b2bContacts"), true);

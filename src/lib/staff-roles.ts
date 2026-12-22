@@ -33,6 +33,7 @@ export const STAFF_SECTION_MIN_ROLE: Record<string, StaffRole> = {
   orders: "viewer",
   customers: "florist",
   inquiries: "manager",
+  ivory: "manager",
   products: "manager",
   reviews: "manager",
   builder: "manager",
@@ -60,6 +61,7 @@ export function staffSectionForPath(pathname: string): string | null {
   if (pathname.startsWith("/admin/orders")) return "orders";
   if (pathname.startsWith("/admin/customers")) return "customers";
   if (pathname.startsWith("/admin/inquiries")) return "inquiries";
+  if (pathname.startsWith("/admin/ivory")) return "ivory";
   if (pathname.startsWith("/admin/b2b-contacts")) return "b2bContacts";
   if (pathname.startsWith("/admin/products")) return "products";
   if (pathname.startsWith("/admin/reviews")) return "reviews";
@@ -170,6 +172,16 @@ export function orderMatchesCityScope(
 export function inquiryWhereForCityScope(cityScope: CityScope) {
   if (cityScope === "both") return {};
   return { citySlug: cityScope };
+}
+
+/**
+ * Ivory chats follow the same city wall as inquiries.
+ * A social thread with no city yet stays visible to city-scoped managers,
+ * otherwise neither studio could pick it up.
+ */
+export function ivoryConversationWhereForCityScope(cityScope: CityScope) {
+  if (cityScope === "both") return {};
+  return { OR: [{ citySlug: cityScope }, { citySlug: null }] };
 }
 
 /**

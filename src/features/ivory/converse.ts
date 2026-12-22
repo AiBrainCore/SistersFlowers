@@ -1,0 +1,209 @@
+import { randomBytes } from "node:crypto";
+import { prisma } from "@/lib/db";
+import { isLocale, type Locale } from "@/i18n/config";
+import { ivoryCopy } from "./copy";
+import { buildIvoryReply } from "./reply";
+import {
+  isIvoryCity,
+  type IvoryChannel,
+  type IvoryCity,
+} from "./types";
+
+export const IVORY_COOKIE = "sf_ivory_vid";
+export const IVORY_MAX_BODY = 1000;
+
+export function newIvoryVisitorId() {
+  return randomBytes(18).toString("base64url");
+}
+
+export function cleanIvoryBody(value: unknown) {
+  if (typeof value !== "string") return "";
+  return value.replace(/\s+/g, " ").trim().slice(0, IVORY_MAX_BODY);
+}
+
+function localeOf(value: string): Locale {
+  return isLocale(value) ? value : "vi";
+}
+
+export async function getOrCreateIvoryConversation(input: {
+  channel: IvoryChannel;
+  externalUserId: string;
+  locale: string;
+  citySlug?: string | null;
+}) {
+  const locale = localeOf(input.locale);
+  const citySlug = isIvoryCity(input.citySlug) ? input.citySlug : null;
+  const existing = await prisma.ivoryConversation.findUnique({
+    where: {
+      channel_externalUserId: {
+        channel: input.channel,
+        externalUserId: input.externalUserId,
+      },
+    },
+  });
+  if (existing) {
+    if (
+      (citySlug && existing.citySlug !== citySlug) ||
+      existing.locale !== locale ||
+      existing.status === "closed"
+    ) {
+      return prisma.ivoryConversation.update({
+        where: { id: existing.id },
+        data: {
+          locale,
+          citySlug: citySlug ?? existing.citySlug,
+          status: existing.status === "closed" ? "bot" : existing.status,
+        },
+      });
+    }
+    return existing;
+  }
+  return prisma.ivoryConversation.create({
+    data: {
+      channel: input.channel,
+      externalUserId: input.externalUserId,
+      locale,
+      citySlug,
+      status: "bot",
+    },
+  });
+}
+
+export async function listIvoryMessages(conversationId: string) {
+  return prisma.ivoryMessage.findMany({
+    where: { conversationId },
+    orderBy: { createdAt: "asc" },
+    take: 80,
+    select: {
+      id: true,
+      role: true,
+      body: true,
+      createdAt: true,
+    },
+  });
+}
+
+async function appendMessage(input: {
+  conversationId: string;
+  role: "customer" | "assistant" | "staff" | "system";
+  body: string;
+  staffId?: string;
+  externalId?: string;
+}) {
+  if (input.externalId) {
+    const duplicate = await prisma.ivoryMessage.findUnique({
+      where: {
+        conversationId_externalId: {
+          conversationId: input.conversationId,
+          externalId: input.externalId,
+        },
+      },
+    });
+    if (duplicate) return duplicate;
+  }
+  const message = await prisma.ivoryMessage.create({
+    data: {
+      conversationId: input.conversationId,
+      role: input.role,
+      body: input.body,
+      staffId: input.staffId,
+      externalId: input.externalId,
+    },
+  });
+  await prisma.ivoryConversation.update({
+    where: { id: input.conversationId },
+    data: { lastMessageAt: message.createdAt },
+  });
+  return message;
+}
+
+export async function receiveIvoryCustomerMessage(input: {
+  channel: IvoryChannel;
+  externalUserId: string;
+  locale: string;
+  citySlug?: string | null;
+  text: string;
+  externalId?: string;
+}) {
+  const text = cleanIvoryBody(input.text);
+  if (!text) return { ok: false as const, error: "empty" };
+
+  const conversation = await getOrCreateIvoryConversation(input);
+  await appendMessage({
+    conversationId: conversation.id,
+    role: "customer",
+    body: text,
+    externalId: input.externalId,
+  });
+
+  if (conversation.status === "staff" || conversation.status === "waiting_staff") {
+    const locale = localeOf(conversation.locale);
+    if (conversation.status === "waiting_staff") {
+      const last = await prisma.ivoryMessage.findFirst({
+        where: { conversationId: conversation.id, role: "assistant" },
+        orderBy: { createdAt: "desc" },
+      });
+      if (last?.body !== ivoryCopy[locale].waiting) {
+        await appendMessage({
+          conversationId: conversation.id,
+          role: "assistant",
+          body: ivoryCopy[locale].waiting,
+        });
+      }
+    }
+    return {
+      ok: true as const,
+      conversationId: conversation.id,
+      status: conversation.status,
+      reply: null as string | null,
+    };
+  }
+
+  const city: IvoryCity = isIvoryCity(conversation.citySlug)
+    ? conversation.citySlug
+    : isIvoryCity(input.citySlug)
+      ? input.citySlug
+      : "danang";
+
+  const planned = await buildIvoryReply({
+    locale: conversation.locale,
+    city,
+    text,
+    absoluteLinks: input.channel !== "web",
+  });
+  await appendMessage({
+    conversationId: conversation.id,
+    role: "assistant",
+    body: planned.body,
+  });
+  if (planned.handoff) {
+    await prisma.ivoryConversation.update({
+      where: { id: conversation.id },
+      data: { status: "waiting_staff" },
+    });
+  }
+  return {
+    ok: true as const,
+    conversationId: conversation.id,
+    status: planned.handoff ? "waiting_staff" : conversation.status,
+    reply: planned.body,
+  };
+}
+
+export async function requestIvoryHandoff(conversationId: string) {
+  const conversation = await prisma.ivoryConversation.findUnique({
+    where: { id: conversationId },
+  });
+  if (!conversation) return null;
+  const locale = localeOf(conversation.locale);
+  await prisma.ivoryConversation.update({
+    where: { id: conversationId },
+    data: { status: "waiting_staff" },
+  });
+  await appendMessage({
+    conversationId,
+    role: "assistant",
+    body: ivoryCopy[locale].handoff,
+  });
+  return conversationId;
+}

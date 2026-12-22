@@ -1,0 +1,37 @@
+export const IVORY_CHANNELS = [
+  "web",
+  "messenger",
+  "instagram",
+  "whatsapp",
+  "zalo",
+] as const;
+
+export type IvoryChannel = (typeof IVORY_CHANNELS)[number];
+
+export const IVORY_STATUSES = [
+  "bot",
+  "waiting_staff",
+  "staff",
+  "closed",
+] as const;
+
+export type IvoryStatus = (typeof IVORY_STATUSES)[number];
+
+export type IvoryCity = "danang" | "dalat";
+
+export type IvoryIntent = "handoff" | "delivery" | "catalog" | "greeting" | "unknown";
+
+export type IvoryProductHit = {
+  name: string;
+  priceVnd: number;
+  url: string;
+  slug: string;
+};
+
+export function isIvoryChannel(value: string): value is IvoryChannel {
+  return (IVORY_CHANNELS as readonly string[]).includes(value);
+}
+
+export function isIvoryCity(value: string | null | undefined): value is IvoryCity {
+  return value === "danang" || value === "dalat";
+}
