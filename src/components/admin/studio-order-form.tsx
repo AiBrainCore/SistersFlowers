@@ -3,6 +3,10 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { createStudioOrderAction } from "@/app/admin/actions";
+import {
+  AdminDeliveryAddressSearch,
+  type AdminDeliveryQuoteView,
+} from "@/components/admin/admin-delivery-address-search";
 import { StudioDateField } from "@/components/admin/studio-date-field";
 import type { AdminDictionary, AdminLocale } from "@/i18n/admin-dictionaries";
 
@@ -11,6 +15,7 @@ type BranchOption = {
   nameEn: string;
   nameVi: string;
   slug: string;
+  citySlug: string;
 };
 
 type Line = {
@@ -78,9 +83,11 @@ export function StudioOrderForm({
       ? t.studio.errPaymentRequired
       : error === "deposit_required"
         ? t.studio.errDepositRequired
-        : error
-          ? t.studio.error
-          : null;
+        : error === "quote_required"
+          ? t.studio.quoteRequired
+          : error
+            ? t.studio.error
+            : null;
   const [branchId, setBranchId] = useState(branches[0]?.id || "");
   const [lines, setLines] = useState<Line[]>([
     { key: "l1", name: "", qty: "1", price: "", photos: [], previews: [] },
@@ -92,7 +99,7 @@ export function StudioOrderForm({
   const [paymentStatus, setPaymentStatus] = useState("deposit");
   const [deliveryDate, setDeliveryDate] = useState(ymd(new Date()));
   const [deliveryTime, setDeliveryTime] = useState(nearestSlot());
-  const [fee, setFee] = useState("0");
+  const [quote, setQuote] = useState<AdminDeliveryQuoteView | null>(null);
   const [deposit, setDeposit] = useState("");
   const [photoBusyKey, setPhotoBusyKey] = useState<string | null>(null);
   const [photoNotice, setPhotoNotice] = useState<string | null>(null);
@@ -116,7 +123,8 @@ export function StudioOrderForm({
     [lines],
   );
   const feeNum =
-    fulfillment === "delivery" ? Math.max(0, Number(fee) || 0) : 0;
+    fulfillment === "delivery" ? Math.max(0, quote?.feeVnd || 0) : 0;
+  const deliveryReady = fulfillment !== "delivery" || Boolean(quote);
   const total = subtotal + feeNum;
   const remain =
     paymentStatus === "paid"
@@ -295,6 +303,10 @@ export function StudioOrderForm({
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting || photoBusyKey) return;
+    if (fulfillment === "delivery" && !quote) {
+      setPhotoNotice(t.studio.quoteRequired);
+      return;
+    }
     setSubmitting(true);
     setPhotoNotice(null);
     try {
@@ -347,7 +359,10 @@ export function StudioOrderForm({
             name="branchId"
             required
             value={branchId}
-            onChange={(e) => setBranchId(e.target.value)}
+            onChange={(e) => {
+              setBranchId(e.target.value);
+              setQuote(null);
+            }}
           >
             {branches.map((b) => (
               <option key={b.id} value={b.id}>
@@ -557,7 +572,10 @@ export function StudioOrderForm({
               name="fulfillment"
               value="delivery"
               checked={fulfillment === "delivery"}
-              onChange={() => setFulfillment("delivery")}
+              onChange={() => {
+                setQuote(null);
+                setFulfillment("delivery");
+              }}
             />
             {t.studio.delivery}
           </label>
@@ -569,33 +587,23 @@ export function StudioOrderForm({
               name="fulfillment"
               value="pickup"
               checked={fulfillment === "pickup"}
-              onChange={() => setFulfillment("pickup")}
+              onChange={() => {
+                setQuote(null);
+                setFulfillment("pickup");
+              }}
             />
             {t.studio.pickup}
           </label>
         </div>
         {fulfillment === "delivery" ? (
-          <>
-            <label className="admin-field">
-              <span>{t.studio.address}</span>
-              <input
-                name="address"
-                required
-                placeholder={t.studio.addressPlaceholder}
-              />
-            </label>
-            <label className="admin-field">
-              <span>{t.studio.fee}</span>
-              <input
-                type="number"
-                name="deliveryFee"
-                min={0}
-                step={1000}
-                value={fee}
-                onChange={(e) => setFee(e.target.value)}
-              />
-            </label>
-          </>
+          <AdminDeliveryAddressSearch
+            key={branch?.citySlug || "city"}
+            locale={locale}
+            t={t}
+            citySlug={branch?.citySlug || ""}
+            subtotal={subtotal}
+            onQuote={(next) => setQuote(next)}
+          />
         ) : (
           <>
             <input type="hidden" name="address" value="" />
@@ -679,8 +687,8 @@ export function StudioOrderForm({
         <button
           type="submit"
           className="admin-btn"
-          disabled={submitting || Boolean(photoBusyKey)}
-          aria-disabled={submitting || Boolean(photoBusyKey)}
+          disabled={submitting || Boolean(photoBusyKey) || !deliveryReady}
+          aria-disabled={submitting || Boolean(photoBusyKey) || !deliveryReady}
         >
           {submitting ? t.studio.creating : t.studio.create}
         </button>

@@ -19,7 +19,9 @@ export default async function AdminOrderEditPage({
   // Full buyer/receiver/address edit — manager+ so florists don't change by mistake.
   const staff = await requireStaff({ minRole: "manager" });
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error: errorRaw } = await searchParams;
+  const error =
+    errorRaw === "1" || errorRaw === "quote_required" ? errorRaw : undefined;
   const { locale, t } = await getAdminT();
 
   const order = await prisma.order.findUnique({
@@ -47,7 +49,7 @@ export default async function AdminOrderEditPage({
       <OrderEditForm
         locale={locale}
         t={t}
-        error={error === "1"}
+        error={error}
         order={{
           id: order.id,
           source: order.source,
@@ -72,6 +74,8 @@ export default async function AdminOrderEditPage({
           paymentStatus: order.paymentStatus,
           depositAmount: order.depositAmount,
           deliveryFee: order.deliveryFee,
+          deliveryDistanceMeters: order.deliveryDistanceMeters,
+          citySlug: order.branch?.city.slug || "",
           items: order.items.map((item) => ({
             id: item.id,
             name: item.name,

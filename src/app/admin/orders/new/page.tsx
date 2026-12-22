@@ -17,7 +17,8 @@ export default async function AdminNewOrderPage({
   const error =
     errorRaw === "1" ||
     errorRaw === "payment_required" ||
-    errorRaw === "deposit_required"
+    errorRaw === "deposit_required" ||
+    errorRaw === "quote_required"
       ? errorRaw
       : undefined;
   const denied = raw.denied === "city";
@@ -52,6 +53,7 @@ export default async function AdminNewOrderPage({
           nameEn: b.city.nameEn,
           nameVi: b.city.nameVi,
           slug: b.slug,
+          citySlug: b.city.slug,
         }))}
       />
     </AdminShell>
