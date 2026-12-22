@@ -6,11 +6,25 @@ import {
   homepageProductListJsonLd,
   localeAlternates,
   organizationJsonLd,
+  storefrontTitle,
   productBrandJsonLd,
   productJsonLd,
   productOfferJsonLd,
 } from "@/lib/seo";
 import { BRAND } from "@/lib/brand";
+describe("storefrontTitle", () => {
+  it("keeps one brand mention and stays usable as an absolute title", () => {
+    assert.equal(
+      storefrontTitle("Giao hoa Đà Nẵng & Đà Lạt | Sisters Flowers"),
+      "Giao hoa Đà Nẵng & Đà Lạt | Sisters Flowers",
+    );
+    assert.equal(
+      storefrontTitle("Bó hoa cẩm tú cầu"),
+      "Bó hoa cẩm tú cầu | Sisters Flowers",
+    );
+  });
+});
+
 describe("buildProductMetaDescription", () => {
   it("keeps a strong locale product blurb and stays within 160 chars", () => {
     const out = buildProductMetaDescription({

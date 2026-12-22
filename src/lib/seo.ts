@@ -121,6 +121,13 @@ export function buildProductMetaDescription({
   return text.replace(/\s+/g, " ").trim().slice(0, 160);
 }
 
+/** Keep one brand mention and stop the root title template from appending it again. */
+export function storefrontTitle(title: string) {
+  const clean = title.replace(/\s+/g, " ").trim();
+  if (/sisters flowers/i.test(clean)) return clean;
+  return `${clean} | ${BRAND.name}`;
+}
+
 export function buildPageMetadata({
   locale,
   title,
@@ -159,16 +166,17 @@ export function buildPageMetadata({
       } as const
     )[locale] ?? "en_US";
 
+  const pageTitle = storefrontTitle(title);
   return {
     metadataBase: new URL(PUBLIC_SITE_ORIGIN),
-    title,
+    title: { absolute: pageTitle },
     description,
     alternates: {
       canonical: url,
       languages: alternates.languages,
     },
     openGraph: {
-      title,
+      title: pageTitle,
       description,
       url,
       siteName: BRAND.name,
@@ -178,7 +186,7 @@ export function buildPageMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: pageTitle,
       description,
       images: [ogImage],
     },

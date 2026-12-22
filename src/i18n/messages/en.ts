@@ -128,7 +128,7 @@ export const en = {
   },
   home: {
     seoTitle:
-      "Sisters Flowers | Flowers Speak the Language of Love — Da Nang & Da Lat",
+      "Flower Delivery Da Nang & Da Lat | Sisters Flowers",
     seoDescription:
       "Flowers speak the language of love. Order handcrafted bouquets from Sisters Flowers — delivery and studio pickup in Da Nang and Da Lat. Vietnamese, English, Russian, Korean & Chinese.",
     fieldKicker: "Vietnam · Da Nang & Da Lat",
@@ -608,7 +608,7 @@ export const en = {
     freeWithin: "From {threshold}, delivery within {km} km is free.",
     beyondFree: "Beyond {km} km, delivery is {fee} plus {extra} for each extra km.",
     pickupNote: "Pickup at the selected studio is free.",
-    seoTitle: "Flower Delivery Da Nang & Da Lat | Fees & Same-Day Windows | Sisters Flowers",
+    seoTitle: "Flower Delivery Fees Da Nang & Da Lat | Sisters Flowers",
     seoDescription:
       "Flower delivery in Da Nang and Da Lat. Within 5 km the fee is 30,000 VND. From 1,000,000 VND, delivery within 5 km is free. Each extra km is 6,000 VND.",
     seoTitleDanang: "Flower Delivery Da Nang | Sisters Flowers",
@@ -695,7 +695,7 @@ export const en = {
   journal: {
     kicker: "Journal",
     title: "Tips, stories & studio notes.",
-    seoTitle: "Flower Journal | Tips & Studio Notes | Sisters Flowers Da Nang & Da Lat",
+    seoTitle: "Flower Journal Da Nang & Da Lat | Sisters Flowers",
     seoDescription:
       "Flower care tips, delivery notes and studio stories from Sisters Flowers in Da Nang and Da Lat, Vietnam.",
     intro:
