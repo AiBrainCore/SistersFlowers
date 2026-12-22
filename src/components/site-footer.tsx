@@ -5,7 +5,6 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { BRAND } from "@/lib/brand";
 import { SellerDisclosure } from "@/components/seller-disclosure";
-import { FooterStudioChat } from "@/components/footer-studio-chat";
 
 const BRAND_SINCE = 2020;
 
@@ -85,11 +84,6 @@ export function SiteFooter({
             </Link>
             <p className="mt-5 text-sm leading-7 text-forest/80">{t.seo}</p>
             <p className="mt-3 text-sm leading-7 text-moss">{t.seoExtra}</p>
-            <FooterStudioChat
-              locale={locale}
-              zaloLabel={dictionary.contact.zalo}
-              whatsappLabel={dictionary.contact.whatsapp}
-            />
           </div>
 
           <FooterColumn title={t.colShop}>

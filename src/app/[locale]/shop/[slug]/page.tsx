@@ -9,7 +9,6 @@ import {
 import { listActiveAddons } from "@/lib/addons";
 import { getContactSettings } from "@/lib/product-contact-settings";
 import { ProductPurchase } from "@/components/product-purchase";
-import { DeliveryCityBar } from "@/components/delivery-city-bar";
 import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product-gallery";
 import { SalePrice } from "@/components/sale-price";
@@ -39,9 +38,9 @@ import {
 } from "@/lib/attach-promotions";
 import { applyPercentOff } from "@/lib/promotions";
 import { getCityBySlug } from "@/lib/locations";
-import { readStoreRequest } from "@/lib/local-stores";
+import { readStoreRequest, storeCodeForCitySlug } from "@/lib/local-stores";
 import {
-  ProductStorePanel,
+  ProductCitySwitch,
   UnknownStoreNotice,
 } from "@/components/product-store-panel";
 import { cityDisplayName } from "@/lib/city-display";
@@ -225,20 +224,6 @@ export default async function ProductPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {resolved.store.kind === "none" ? (
-        <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
-          <DeliveryCityBar locale={locale} dictionary={t} />
-        </div>
-      ) : null}
-      <ProductStorePanel
-        locale={locale}
-        dictionary={t}
-        city={activeCity}
-        slug={slug}
-        price={displayPrice}
-        fromPrice={hasAnySizePrice(productWithPromo.sizePrices)}
-        available={activeCity.acceptsOrders}
-      />
       <section className="border-b border-forest/5 bg-[linear-gradient(165deg,#fff8f2_0%,#f3ebe0_50%,#f7efe6_100%)]">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 lg:grid-cols-2 lg:items-start lg:gap-10 lg:px-8 lg:py-8">
           <div className="w-full lg:sticky lg:top-24">
@@ -254,9 +239,13 @@ export default async function ProductPage({
             />
           </div>
           <div className="glass flex w-full flex-col rounded-[1.5rem] p-5 sm:p-6">
-            <p className="text-[11px] tracking-[0.24em] text-citrus uppercase">
-              {t.product.handmade}
-            </p>
+            <ProductCitySwitch
+              locale={locale}
+              dictionary={t}
+              city={activeCity}
+              slug={slug}
+              available={activeCity.acceptsOrders}
+            />
             <ViewItemTracker
               locale={locale}
               item={{
@@ -349,7 +338,10 @@ export default async function ProductPage({
               dictionary={t}
               addons={addons}
               contactSettings={contactSettings}
-              publicProductUrl={seoPublicUrl(`/${locale}/shop/${encodeURIComponent(slug)}`)}
+              publicProductUrl={seoPublicUrl(
+                `/${locale}/shop/${encodeURIComponent(slug)}?store_code=${storeCodeForCitySlug(activeCity.slug) || ""}`,
+              )}
+              cityLabel={cityDisplayName(activeCity, locale)}
             />
           </div>
         </div>

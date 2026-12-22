@@ -373,6 +373,7 @@ export const zh = {
     reviewErrorGeneric: "评价未能发送，请重试。",
     reviewGuest: "访客",
     reviewEmpty: "还没有文字评价。",
+    storeSwitch: "选择工作室",
     storeKicker: "本店",
     storeAvailable: "本店可订",
     storeUnavailable: "本店暂不可订",

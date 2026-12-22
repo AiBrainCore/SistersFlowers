@@ -38,6 +38,7 @@ export function ProductPurchase({
   addons,
   publicProductUrl,
   contactSettings,
+  cityLabel,
 }: {
   product: Product;
   locale: Locale;
@@ -45,6 +46,7 @@ export function ProductPurchase({
   addons: AddonPublic[];
   publicProductUrl: string;
   contactSettings: ContactSettings;
+  cityLabel: string;
 }) {
   const { addProduct } = useCart();
   const [selected, setSelected] = useState<Record<string, boolean>>({});
@@ -302,6 +304,7 @@ export function ProductPurchase({
       <ProductContact slug={product.slug} locale={locale} settings={contactSettings} message={productContactMessage({
         locale, name: pickLocaleText(product.names, locale), sku: product.sku,
         size: sized && size ? sizeLabel(size, locale) : undefined, price: unitPrice, url: publicProductUrl,
+        city: cityLabel,
       })} />
     </div>
   );

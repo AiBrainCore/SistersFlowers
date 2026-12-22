@@ -7,8 +7,8 @@ import { locales } from "../i18n/config";
 test("all locales include product context and omit missing optional fields", () => {
   for (const locale of locales) {
     assert.ok(contactCopy[locale].title);
-    const message = productContactMessage({ locale, name: "Lilies", sku: "SF-0018", size: "M", price: 850000, url: "https://sistersflowers.vn/en/shop/lilies" });
-    for (const part of ["Lilies", "SF-0018", "M", "VND", "https://sistersflowers.vn/en/shop/lilies"]) assert.ok(message.includes(part));
+    const message = productContactMessage({ locale, name: "Lilies", sku: "SF-0018", size: "M", price: 850000, city: "Da Lat", url: "https://sistersflowers.vn/en/shop/lilies?store_code=SF-DALAT" });
+    for (const part of ["Lilies", "SF-0018", "M", "Da Lat", "VND", "store_code=SF-DALAT"]) assert.ok(message.includes(part));
     const plain = productContactMessage({ locale, name: "Lilies", price: 1, url: "https://sistersflowers.vn" });
     assert.ok(!plain.includes(contactCopy[locale].sku + ":"));
     assert.ok(!plain.includes(contactCopy[locale].size + ":"));

@@ -380,6 +380,7 @@ export const ru = {
     reviewErrorGeneric: "Не удалось отправить отзыв. Попробуйте снова.",
     reviewGuest: "Гость",
     reviewEmpty: "Письменных отзывов пока нет.",
+    storeSwitch: "Выбрать студию",
     storeKicker: "Эта студия",
     storeAvailable: "Есть в этой студии",
     storeUnavailable: "Нет в этой студии",
