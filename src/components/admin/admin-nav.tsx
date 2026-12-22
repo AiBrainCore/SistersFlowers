@@ -35,6 +35,7 @@ export type AdminNavLabels = {
   studio: string;
   customers: string;
   inquiries: string;
+  ivory: string;
   b2bContacts: string;
   journal: string;
   workshops: string;
@@ -93,6 +94,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/orders", key: "orders", section: "orders" },
       { href: "/admin/customers", key: "customers", section: "customers" },
       { href: "/admin/inquiries", key: "inquiries", section: "inquiries" },
+      { href: "/admin/ivory", key: "ivory", section: "ivory" },
       {
         href: "/admin/b2b-contacts",
         key: "b2bContacts",

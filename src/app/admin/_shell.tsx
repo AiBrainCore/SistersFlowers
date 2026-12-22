@@ -79,6 +79,7 @@ export async function AdminShell({
           studio: t.nav.studio,
           customers: t.nav.customers,
           inquiries: t.nav.inquiries,
+          ivory: t.nav.ivory,
           b2bContacts: t.nav.b2bContacts,
           journal: t.nav.journal,
           workshops: t.nav.workshops,

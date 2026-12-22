@@ -13,7 +13,7 @@ import { CartDrawerRoot } from "@/components/cart-drawer-root";
 import { LocationBanner } from "@/components/location-banner";
 import { LocaleHtmlLang } from "@/components/locale-html-lang";
 import { CityQuerySync } from "@/components/city-query-sync";
-import { ShopBotRoot } from "@/components/shop-bot/ShopBotRoot";
+import { IvoryRoot } from "@/components/ivory/IvoryRoot";
 import { WebMcpTools } from "@/components/webmcp-tools";
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -54,7 +54,7 @@ export default async function LocaleLayout({
             dictionary={dictionary}
           />
           <CartDrawerRoot locale={locale as Locale} dictionary={dictionary} />
-          <ShopBotRoot locale={locale as Locale} dictionary={dictionary} />
+          <IvoryRoot locale={locale as Locale} dictionary={dictionary} />
           <WebMcpTools locale={locale as Locale} />
         </div>
       </LocationProvider>

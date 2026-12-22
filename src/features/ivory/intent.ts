@@ -1,0 +1,153 @@
+import type { IvoryIntent } from "./types";
+
+const HANDOFF = [
+  "nhan vien",
+  "studio",
+  "nguoi that",
+  "tu van",
+  "staff",
+  "person",
+  "human",
+  "agent",
+  "operator",
+  "сотрудник",
+  "человек",
+  "оператор",
+  "직원",
+  "상담",
+  "사람",
+  "人工",
+  "店员",
+  "客服",
+];
+
+const DELIVERY = [
+  "giao",
+  "phi ship",
+  "van chuyen",
+  "delivery",
+  "shipping",
+  "deliver",
+  "достав",
+  "배달",
+  "배송",
+  "配送",
+  "运费",
+  "送货",
+];
+
+const CATALOG = [
+  "hoa",
+  "bo hoa",
+  "ngan sach",
+  "gia",
+  "bouquet",
+  "flower",
+  "budget",
+  "price",
+  "rose",
+  "букет",
+  "цвет",
+  "бюджет",
+  "цен",
+  "꽃",
+  "꽃다발",
+  "예산",
+  "가격",
+  "花",
+  "花束",
+  "预算",
+  "价格",
+];
+
+const GREETING = [
+  "xin chao",
+  "chao",
+  "hello",
+  "hi",
+  "hey",
+  "привет",
+  "здравствуй",
+  "안녕",
+  "你好",
+  "您好",
+];
+
+export function foldIvoryText(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/đ/g, "d")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function hasAny(text: string, needles: string[]) {
+  const folded = foldIvoryText(text);
+  const plain = text.toLowerCase();
+  return needles.some((needle) => plain.includes(needle) || folded.includes(needle));
+}
+
+/** Pull a VND budget from free text. 300k and 300.000 both become 300000. */
+export function parseIvoryBudget(text: string): number | undefined {
+  const folded = foldIvoryText(text).replace(/,/g, "");
+  const match = folded.match(/(\d+(?:\.\d+)?)(\s*)(k|nghin|ngan|trieu)?/);
+  if (!match) return undefined;
+  const raw = match[1] || "";
+  const unit = match[3] || "";
+  let amount = 0;
+  if (raw.includes(".") && raw.split(".")[1]?.length === 3) {
+    amount = Number(raw.replace(/\./g, ""));
+  } else {
+    amount = Number(raw);
+  }
+  if (!Number.isFinite(amount) || amount <= 0) return undefined;
+  if (unit === "k" || unit === "nghin" || unit === "ngan") amount *= 1000;
+  if (unit === "trieu") amount *= 1_000_000;
+  if (amount < 1000 && !unit) amount *= 1000;
+  if (amount < 50_000 || amount > 20_000_000) return undefined;
+  return Math.round(amount);
+}
+
+export function detectIvoryIntent(text: string): IvoryIntent {
+  const folded = foldIvoryText(text);
+  if (!folded) return "unknown";
+  if (hasAny(text, HANDOFF)) return "handoff";
+  if (hasAny(text, DELIVERY)) return "delivery";
+  if (parseIvoryBudget(text) || hasAny(text, CATALOG)) return "catalog";
+  if (folded.length <= 24 && hasAny(text, GREETING)) return "greeting";
+  return "unknown";
+}
+
+export function ivorySearchQuery(text: string) {
+  const folded = foldIvoryText(text);
+  const stop = new Set([
+    ...HANDOFF,
+    ...DELIVERY,
+    ...CATALOG,
+    ...GREETING,
+    "cho",
+    "minh",
+    "ban",
+    "toi",
+    "muon",
+    "can",
+    "khoang",
+    "about",
+    "around",
+    "please",
+    "want",
+    "need",
+    "the",
+    "a",
+    "and",
+    "goi",
+    "y",
+  ]);
+  return folded
+    .split(" ")
+    .filter((word) => word.length > 2 && !stop.has(word) && !/^\d/.test(word))
+    .slice(0, 6)
+    .join(" ");
+}

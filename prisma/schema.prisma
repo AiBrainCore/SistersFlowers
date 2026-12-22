@@ -2221,3 +2221,41 @@ model B2bMessage {
   @@index([campaignId])
   @@index([kind])
 }
+
+/// One Ivory thread per channel identity. Website visitors use an httpOnly cookie id.
+model IvoryConversation {
+  id              String         @id @default(cuid())
+  /// web | messenger | instagram | whatsapp | zalo
+  channel         String
+  externalUserId  String
+  locale          String         @default("vi")
+  /// danang | dalat. Null when a social thread has not named a studio yet.
+  citySlug        String?
+  /// bot | waiting_staff | staff | closed
+  status          String         @default("bot")
+  assignedStaffId String?
+  lastMessageAt   DateTime       @default(now())
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  messages        IvoryMessage[]
+
+  @@unique([channel, externalUserId])
+  @@index([status, lastMessageAt])
+  @@index([citySlug, lastMessageAt])
+}
+
+model IvoryMessage {
+  id             String            @id @default(cuid())
+  conversationId String
+  conversation   IvoryConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  /// customer | assistant | staff | system
+  role           String
+  body           String
+  staffId        String?
+  /// Provider message id for webhook dedupe. Null for website messages.
+  externalId     String?
+  createdAt      DateTime          @default(now())
+
+  @@unique([conversationId, externalId])
+  @@index([conversationId, createdAt])
+}
