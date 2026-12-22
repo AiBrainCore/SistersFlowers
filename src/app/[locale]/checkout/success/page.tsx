@@ -6,6 +6,8 @@ import { getStorefrontDictionary } from "@/lib/storefront";
 import { BRAND } from "@/lib/brand";
 import { formatVnd } from "@/data/products";
 import { prisma } from "@/lib/db";
+import { PurchaseTracker } from "@/components/analytics-events";
+import { analyticsItemsForOrder } from "@/lib/analytics-order";
 import {
   STUDIO_CONTACTS,
   studioWhatsAppDigits,
@@ -30,11 +32,12 @@ export default async function CheckoutSuccessPage({
     reference.length > 0
       ? await prisma.order.findFirst({
           where: { reference },
-          include: { branch: { include: { city: true } } },
+          include: { branch: { include: { city: true } }, items: true },
         })
       : null;
 
   const citySlug = order?.branch?.city.slug || null;
+  const purchaseItems = order ? await analyticsItemsForOrder(order.items) : [];
   const studio =
     STUDIO_CONTACTS.find((s) => s.slug === citySlug) || STUDIO_CONTACTS[0]!;
   const zaloUrl = studioZaloUrl(studio);
@@ -55,6 +58,16 @@ export default async function CheckoutSuccessPage({
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-24 text-center">
+      {order ? (
+        <PurchaseTracker
+          paid={order.paymentStatus === "paid"}
+          locale={locale}
+          city={citySlug || undefined}
+          transactionId={order.reference}
+          value={order.deliveryTotal}
+          items={purchaseItems}
+        />
+      ) : null}
       <Image
         src={BRAND.wordmarkStackedBlack}
         alt={BRAND.name}

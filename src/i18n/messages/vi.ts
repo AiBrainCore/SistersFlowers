@@ -207,6 +207,76 @@ export const vi = {
     seoTitle: "Shop hoa Đà Nẵng & Đà Lạt | Bó hoa thủ công | Sisters Flowers",
     seoDescription:
       "Xem bó hoa thủ công tại Sisters Flowers. Điện hoa và nhận tại studio Đà Nẵng, Đà Lạt — sinh nhật, lãng mạn, cưới hỏi và quà tặng.",
+    seoTitleDalat: "Shop hoa tươi Đà Lạt | Bó hoa và giao tận nơi | Sisters Flowers",
+    seoDescriptionDalat:
+      "Đặt bó hoa thủ công tại studio Sisters Flowers Đà Lạt. Nhận tại studio trong ngày hoặc giao hoa tận nơi.",
+    seoTitleDanang: "Shop hoa tươi Đà Nẵng | Bó hoa và giao tận nơi | Sisters Flowers",
+    seoDescriptionDanang:
+      "Đặt bó hoa thủ công tại studio Sisters Flowers Đà Nẵng. Nhận tại studio trong ngày hoặc giao hoa tận nơi.",
+    titleDalat: "Hoa từ studio Đà Lạt.",
+    titleDanang: "Hoa từ studio Đà Nẵng.",
+    hubs: {
+      bouquet: {
+        title: "Bó hoa",
+        seoTitle: "Bó hoa tươi Đà Nẵng & Đà Lạt | Sisters Flowers",
+        seoDescription:
+          "Bó hoa thủ công, nhận tại studio hoặc giao tận nơi ở Đà Nẵng và Đà Lạt.",
+      },
+      "flower-basket": {
+        title: "Giỏ hoa",
+        seoTitle: "Giỏ hoa tươi Đà Nẵng & Đà Lạt | Sisters Flowers",
+        seoDescription:
+          "Giỏ hoa tặng, khai trương và thăm hỏi. Đặt tại Sisters Flowers Đà Nẵng hoặc Đà Lạt.",
+      },
+      "stand-tray": {
+        title: "Kệ và lẵng hoa",
+        seoTitle: "Kệ hoa Đà Nẵng & Đà Lạt | Sisters Flowers",
+        seoDescription:
+          "Kệ hoa chúc mừng và sự kiện từ studio Sisters Flowers.",
+      },
+      "stand-congrats": {
+        title: "Kệ hoa khai trương",
+        seoTitle: "Hoa khai trương Đà Nẵng & Đà Lạt | Sisters Flowers",
+        seoDescription:
+          "Kệ hoa chúc mừng khai trương và sự kiện tại Đà Nẵng, Đà Lạt.",
+      },
+      "stand-funeral": {
+        title: "Kệ hoa chia buồn",
+        seoTitle: "Hoa chia buồn Đà Nẵng & Đà Lạt | Sisters Flowers",
+        seoDescription:
+          "Kệ hoa chia buồn do Sisters Flowers chuẩn bị tại Đà Nẵng và Đà Lạt.",
+      },
+      "christmas-tree": {
+        title: "Cây thông Noel",
+        seoTitle: "Cây thông Noel Đà Nẵng & Đà Lạt | Sisters Flowers",
+        seoDescription:
+          "Cây thông trang trí từ studio Sisters Flowers Đà Nẵng và Đà Lạt.",
+      },
+      birthday: {
+        title: "Hoa sinh nhật",
+        seoTitle: "Hoa sinh nhật Đà Nẵng & Đà Lạt | Sisters Flowers",
+        seoDescription:
+          "Hoa sinh nhật và bó hoa, nhận tại studio hoặc giao trong ngày tại Đà Nẵng và Đà Lạt.",
+      },
+      anniversary: {
+        title: "Hoa kỷ niệm",
+        seoTitle: "Hoa kỷ niệm Đà Nẵng & Đà Lạt | Sisters Flowers",
+        seoDescription:
+          "Hoa kỷ niệm và bó hoa từ Sisters Flowers tại Đà Nẵng và Đà Lạt.",
+      },
+      congratulations: {
+        title: "Hoa khai trương và chúc mừng",
+        seoTitle: "Hoa khai trương | Sisters Flowers",
+        seoDescription:
+          "Hoa khai trương, chúc mừng và sự kiện tại Đà Nẵng và Đà Lạt.",
+      },
+      rose: {
+        title: "Bó hoa hồng",
+        seoTitle: "Bó hoa hồng Đà Nẵng & Đà Lạt | Sisters Flowers",
+        seoDescription:
+          "Bó hoa hồng từ Sisters Flowers, nhận tại studio hoặc giao tận nơi.",
+      },
+    },
     productSeoTitleSuffix: "Điện hoa Đà Nẵng & Đà Lạt | Sisters Flowers",
     intro:
       "Bó hoa thủ công từ studio {city} — lọc theo màu, hoa, dịp và phong cách.",

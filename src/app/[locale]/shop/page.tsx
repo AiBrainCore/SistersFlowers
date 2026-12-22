@@ -5,8 +5,9 @@ import { getStorefrontDictionary } from "@/lib/storefront";
 import {
   listProductTypesWithStock,
   listShopCatalogPage,
-  parseCatalogSearchParams,
 } from "@/lib/products";
+import { parseShopSearch, resolveShopHub } from "@/lib/shop-hubs";
+import { shopHubCopy } from "@/lib/shop-hub-copy";
 import { listActiveCategories } from "@/lib/categories";
 import { listAttributesForFilterChips } from "@/lib/catalog-attributes";
 import { ProductCard } from "@/components/product-card";
@@ -34,33 +35,15 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const { dictionary: t } = await getStorefrontDictionary(locale as Locale);
   const raw = await searchParams;
-  const query = parseCatalogSearchParams(
-    raw as {
-      type?: string | string[];
-      page?: string | string[];
-    },
-  );
-  // Indexable hub: plain /shop or a single product-type filter.
-  // Other filter combos stay canonical to /shop to avoid thin duplicates.
-  const typeOnly =
-    query.productType &&
-    !query.q &&
-    !query.categories?.length &&
-    query.minPrice == null &&
-    query.maxPrice == null &&
-    !query.accents?.length &&
-    !query.sizes?.length &&
-    !query.flowers?.length &&
-    !query.colors?.length &&
-    !query.attrStyles?.length;
-  const pathWithoutLocale = typeOnly
-    ? `/shop?type=${encodeURIComponent(query.productType!)}`
-    : "/shop";
+  // Indexable hubs are one city, type, occasion, or rose filter.
+  // Combined filters stay canonical to /shop to avoid thin duplicates.
+  const hub = resolveShopHub(raw as Record<string, string | string[] | undefined>);
+  const copy = shopHubCopy(t, hub);
   return buildPageMetadata({
     locale: locale as Locale,
-    title: t.shop.seoTitle,
-    description: t.shop.seoDescription,
-    pathWithoutLocale,
+    title: copy.seoTitle,
+    description: copy.seoDescription,
+    pathWithoutLocale: copy.path,
   });
 }
 
@@ -72,22 +55,10 @@ export default async function ShopPage({
   if (!isLocale(locale)) notFound();
   const { dictionary: t, activeCity } = await getStorefrontDictionary(locale);
   const raw = await searchParams;
-  const query = parseCatalogSearchParams(
-    raw as {
-      q?: string | string[];
-      category?: string | string[];
-      type?: string | string[];
-      min?: string | string[];
-      max?: string | string[];
-      sort?: string | string[];
-      accent?: string | string[];
-      style?: string | string[];
-      attrStyle?: string | string[];
-      size?: string | string[];
-      flower?: string | string[];
-      color?: string | string[];
-      page?: string | string[];
-    },
+  const hub = resolveShopHub(raw as Record<string, string | string[] | undefined>);
+  const hubCopy = shopHubCopy(t, hub);
+  const query = parseShopSearch(
+    raw as Record<string, string | string[] | undefined>,
   );
 
   const catalogQuery = {
@@ -124,9 +95,9 @@ export default async function ShopPage({
   );
 
   const catalogLd = shopCatalogJsonLd(locale, {
-    name: t.shop.title,
-    description: t.shop.intro,
-    url: siteUrl(`/${locale}/shop`),
+    name: hubCopy.title,
+    description: hub ? hubCopy.seoDescription : t.shop.intro,
+    url: siteUrl(`/${locale}${hubCopy.path}`),
     products: products.map((product) => {
       const name = pickLocaleText(product.names, locale);
       const list = product.price;
@@ -165,7 +136,7 @@ export default async function ShopPage({
       />
       <div className="relative mx-auto max-w-6xl px-4 py-6 sm:px-5 sm:py-8">
         <h1 className="serif text-3xl text-forest sm:text-4xl">
-          {t.shop.title}
+          {hubCopy.title}
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm leading-6 text-moss">
           {t.shop.intro}

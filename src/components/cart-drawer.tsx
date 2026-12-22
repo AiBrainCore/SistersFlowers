@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatVnd } from "@/data/products";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/cart-context";
 import { DeliveryCityBar } from "@/components/delivery-city-bar";
 export function CartDrawer({
@@ -16,6 +16,22 @@ export function CartDrawer({
   dictionary: Dictionary;
 }) {
   const { items, open, setOpen, remove, setQty, subtotal } = useCart();
+  const viewedCart = useRef(false);
+  useEffect(() => {
+    if (!open) {
+      viewedCart.current = false;
+      return;
+    }
+    if (!items.length || viewedCart.current) return;
+    viewedCart.current = true;
+    void import("@/lib/analytics").then(({ cartItems, trackEcommerce }) => {
+      trackEcommerce(
+        "view_cart",
+        { currency: "VND", value: subtotal, items: cartItems(items) },
+        locale,
+      );
+    });
+  }, [open, items, subtotal, locale]);
   const [v2Policy, setV2Policy] = useState<{
     enabled: boolean;
     freeDeliveryThresholdVnd: number;

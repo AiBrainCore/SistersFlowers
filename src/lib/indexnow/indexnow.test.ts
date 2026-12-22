@@ -28,6 +28,25 @@ describe("IndexNow URLs", () => {
     ]);
   });
 
+  it("keeps indexable city shop hubs and drops other catalog filters", () => {
+    assert.deepEqual(
+      normalizeIndexNowUrls([
+        "https://sistersflowers.vn/vi/shop?city=dalat",
+        "https://sistersflowers.vn/en/shop?type=bouquet",
+        "https://sistersflowers.vn/vi/shop?category=birthday",
+        "https://sistersflowers.vn/vi/shop?flower=rose",
+        "https://sistersflowers.vn/vi/shop?min=500000&max=800000",
+      ]),
+      [
+        "https://sistersflowers.vn/vi/shop?city=dalat",
+        "https://sistersflowers.vn/en/shop?type=bouquet",
+        "https://sistersflowers.vn/vi/shop?category=birthday",
+        "https://sistersflowers.vn/vi/shop?flower=rose",
+        "https://sistersflowers.vn/vi/shop",
+      ],
+    );
+  });
+
   it("rejects foreign domains, admin, checkout, and tokens", () => {
     const urls = normalizeIndexNowUrls([
       "https://example.com/en/shop/rose",
@@ -101,6 +120,7 @@ describe("IndexNow content events", () => {
     });
     assert.ok(urls.every((url) => url.includes("/shop")));
     assert.ok(urls.some((url) => url.endsWith("/en/shop/rose")));
+    assert.ok(urls.some((url) => url.endsWith("/vi/shop?city=dalat")));
     assert.equal(
       productChangeUrls({
         kind: "price",

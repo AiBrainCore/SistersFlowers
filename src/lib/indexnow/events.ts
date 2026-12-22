@@ -3,6 +3,7 @@ import {
   journalUrls,
   localeUrls,
   productUrls,
+  shopHubListingUrls,
   shopListingUrls,
   workshopUrls,
 } from "@/lib/indexnow/urls";
@@ -22,7 +23,7 @@ export function productChangeUrls(input: {
   }
   if (input.kind === "price") {
     if (!isPublic) return [];
-    return [...productUrls(input.slug), ...localeUrls("/shop")];
+    return [...productUrls(input.slug), ...shopHubListingUrls()];
   }
   if (!isPublic && !wasPublic) return [];
 

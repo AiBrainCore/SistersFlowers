@@ -140,6 +140,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const sizeSuffix = size
         ? ` · ${size === "sm" ? (locale === "vi" ? "Nhỏ" : "Small") : size === "md" ? (locale === "vi" ? "Vừa" : "Medium") : size === "lg" ? (locale === "vi" ? "Lớn" : "Large") : "Grand"}`
         : "";
+      void import("@/lib/analytics").then(({ trackEcommerce }) => {
+        trackEcommerce(
+          "add_to_cart",
+          {
+            currency: "VND",
+            value: unitPrice,
+            items: [
+              {
+                item_id: product.sku || product.slug,
+                item_name: product.names[locale],
+                price: unitPrice,
+                quantity: 1,
+                item_variant: size,
+              },
+            ],
+          },
+          locale,
+        );
+      });
       bumpOrInsert({
         key: lineKey("product", product.slug, undefined, size),
         type: "product",

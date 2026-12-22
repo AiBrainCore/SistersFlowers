@@ -21,6 +21,7 @@ import {
 import { hasAnySizePrice } from "@/lib/product-sizes";
 import { productGalleryImages } from "@/lib/product-gallery-images";
 import { ProductEngagementBar } from "@/components/product-engagement";
+import { ViewItemTracker } from "@/components/analytics-events";
 import { ProductReviews } from "@/components/product-reviews";
 import { listApprovedProductReviews } from "@/lib/product-reviews";
 import {
@@ -254,6 +255,15 @@ export default async function ProductPage({
             <p className="text-[11px] tracking-[0.24em] text-citrus uppercase">
               {t.product.handmade}
             </p>
+            <ViewItemTracker
+              locale={locale}
+              item={{
+                sku: productWithPromo.sku,
+                slug: productWithPromo.slug,
+                name: productName,
+                price: displayPrice,
+              }}
+            />
             <h1 className="serif mt-2 text-3xl text-forest sm:text-4xl">
               {productName}
             </h1>

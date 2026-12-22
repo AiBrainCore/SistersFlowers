@@ -4,6 +4,8 @@ import { isLocale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
 import { prisma } from "@/lib/db";
 import { formatVnd } from "@/data/products";
+import { PurchaseTracker } from "@/components/analytics-events";
+import { analyticsItemsForOrder } from "@/lib/analytics-order";
 
 export const dynamic = "force-dynamic";
 
@@ -133,6 +135,7 @@ export default async function OrderTrackPage({
     include: {
       items: true,
       paymentIntents: { orderBy: { createdAt: "desc" }, take: 1 },
+      branch: { include: { city: true } },
     },
   });
   if (!order) notFound();
@@ -150,9 +153,18 @@ export default async function OrderTrackPage({
         : order.paymentStatus;
 
   const showRecipient = !order.anonymousSender;
+  const purchaseItems = await analyticsItemsForOrder(order.items);
 
   return (
     <div className="mx-auto max-w-lg px-5 py-16">
+      <PurchaseTracker
+        paid={order.paymentStatus === "paid"}
+        locale={locale}
+        city={order.branch?.city.slug}
+        transactionId={order.reference}
+        value={order.deliveryTotal}
+        items={purchaseItems}
+      />
       <p className="text-[11px] tracking-[0.28em] text-rose uppercase">
         {order.reference}
       </p>
