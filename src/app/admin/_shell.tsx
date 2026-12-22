@@ -64,6 +64,7 @@ export async function AdminShell({
         labels={{
           dashboard: t.nav.dashboard,
           products: t.nav.products,
+          reviews: t.nav.reviews,
           addons: t.nav.addons,
           vouchers: t.nav.vouchers,
           promotions: t.nav.promotions,

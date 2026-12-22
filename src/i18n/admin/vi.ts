@@ -3,6 +3,7 @@ export const vi = {
   nav: {
     dashboard: "Tổng quan",
     products: "Sản phẩm",
+    reviews: "Nhận xét",
     addons: "Quà kèm & đối tác",
     vouchers: "Phiếu",
     promotions: "Khuyến mãi",
@@ -815,6 +816,20 @@ export const vi = {
     excluded: "Không",
     include: "Bật",
     exclude: "Tắt",
+  },
+  reviews: {
+    title: "Nhận xét sản phẩm",
+    intro:
+      "Nhận xét có chữ được ẩn đến khi bạn duyệt. Nhận xét đã duyệt hiện trên trang bó hoa và trong feed nhận xét Google. Đánh giá chỉ bằng sao không nằm trong danh sách này.",
+    feedLabel: "Feed nhận xét Google",
+    pending: "Chờ duyệt",
+    approved: "Đã duyệt",
+    hidden: "Đã ẩn",
+    empty: "Không có nhận xét trong danh sách này.",
+    approve: "Duyệt",
+    hide: "Ẩn",
+    guest: "Khách",
+    product: "Bó hoa",
   },
   studio: {
     title: "Đơn mới",

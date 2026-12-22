@@ -100,6 +100,7 @@ model Product {
   attributes ProductAttribute[]
   analysis   ProductAnalysis?
   votes      ProductVote[]
+  reviews    ProductReview[]
   promotions PromotionProduct[]
 
   @@index([productType, published])
@@ -127,6 +128,28 @@ model ProductVote {
   @@unique([productId, visitorKey])
   @@index([productId, liked])
   @@index([productId, stars])
+}
+
+/// Written product review for one bouquet. Public only after staff approval.
+model ProductReview {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// Same anonymous visitor cookie as star votes.
+  visitorKey  String
+  stars       Int
+  body        String
+  displayName String?
+  locale      String
+  /// pending | approved | hidden
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  moderatedAt DateTime?
+
+  @@unique([productId, visitorKey])
+  @@index([productId, status, createdAt])
+  @@index([status, createdAt])
 }
 
 /// Singleton-ish Merchant Center feed defaults (one row id = "default").
