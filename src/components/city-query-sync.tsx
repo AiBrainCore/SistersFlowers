@@ -14,6 +14,7 @@ export function CityQuerySync() {
   const searchParams = useSearchParams();
   const { activeCity, setCity, cities, pending } = useLocation();
   const applyingRef = useRef(false);
+  const syncedUrlCity = useRef<string | null>(null);
 
   useEffect(() => {
     const storeRequest = readStoreRequest({
@@ -27,10 +28,17 @@ export function CityQuerySync() {
         ? storeRequest.citySlug
         : searchParams.get("city")?.trim().toLowerCase() || "";
     if (!isCityQuerySlug(raw)) return;
-    if (raw === activeCity.slug) return;
+    // Apply a URL city once. A later pending toggle must not restore the old
+    // ?city= while the customer is switching to the other studio.
+    if (syncedUrlCity.current === raw) return;
+    if (raw === activeCity.slug) {
+      syncedUrlCity.current = raw;
+      return;
+    }
     if (pending || applyingRef.current) return;
     if (!cities.some((city) => city.slug === raw)) return;
 
+    syncedUrlCity.current = raw;
     applyingRef.current = true;
     void setCity(raw).finally(() => {
       applyingRef.current = false;

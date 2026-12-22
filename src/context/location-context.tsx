@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import type { CityPublic } from "@/lib/locations";
 import { setActiveCityAction } from "@/app/actions/location";
 import { useCart } from "@/context/cart-context";
+import { storeCodeForCitySlug } from "@/lib/local-stores";
 
 export type SetCityOptions = {
   /** When true and the tray has items, clear the cart after a successful switch. */
@@ -74,8 +75,27 @@ export function LocationProvider({
         cart.clear();
       }
 
-      // Soft RSC refresh (no full document reload).
+      // ?city= and store_code win over the cookie, so a switch must update the URL.
+      const url = new URL(window.location.href);
+      let urlChanged = false;
+      if (url.searchParams.has("city")) {
+        url.searchParams.set("city", slug);
+        urlChanged = true;
+      }
+      const nextStoreCode = storeCodeForCitySlug(slug);
+      if (nextStoreCode && url.searchParams.has("store_code")) {
+        url.searchParams.set("store_code", nextStoreCode);
+        urlChanged = true;
+      }
+      if (nextStoreCode && url.searchParams.has("store")) {
+        url.searchParams.set("store", nextStoreCode);
+        urlChanged = true;
+      }
+
       startTransition(() => {
+        if (urlChanged) {
+          router.replace(`${url.pathname}${url.search}${url.hash}`);
+        }
         router.refresh();
       });
     },

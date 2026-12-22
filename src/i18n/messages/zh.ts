@@ -515,6 +515,23 @@ export const zh = {
     seoTitle: "岘港与大叻鲜花配送 | 费用与时段 | Sisters Flowers",
     seoDescription:
       "岘港与大叻鲜花配送。5 公里内费用为 30,000 越南盾。满 1,000,000 越南盾时，5 公里内免费配送。每超出一公里加 6,000 越南盾。",
+    seoTitleDanang: "岘港鲜花配送 | Sisters Flowers",
+    seoTitleDalat: "大叻鲜花配送 | Sisters Flowers",
+    seoDescriptionDanang:
+      "从 53 Lương Nhữ Hộc 出发的岘港鲜花配送。5 公里内费用为 30,000 越南盾。满 1,000,000 越南盾时，5 公里内免费配送。",
+    seoDescriptionDalat:
+      "从 27T Thi Sách 出发的大叻鲜花配送。5 公里内费用为 30,000 越南盾。满 1,000,000 越南盾时，5 公里内免费配送。",
+    faqTitle: "配送问题",
+    faqFeeQ: "配送费如何计算？",
+    faqFeeA:
+      "结账时从所选工作室计算到已确认地址。{km} 公里内为 {fee}。超过 {km} 公里后为 {fee}，每超出一公里加 {extra}。",
+    faqFreeQ: "什么时候免费配送？",
+    faqFreeA:
+      "满 {threshold} 时，{km} 公里内免费配送。超过 {km} 公里仍按距离收费。",
+    faqPickupQ: "可以到工作室自取吗？",
+    faqPickupA: "可以。在 {city} 所选工作室自取免费。",
+    faqCityQ: "可以在此页更换城市吗？",
+    faqCityA: "可以。请在上方选择岘港或大叻。工作室地址和配送说明会随该城市更新。",
     intro:
       "选择收件人附近的 {city} 区域——我们从工作室估算。花材与产能允许时提供当日时段；确切时间通过 Zalo（海外用 WhatsApp）确认。",
     calculatorKicker: "配送区域",
@@ -545,7 +562,7 @@ export const zh = {
     promisePayTitle: "VietQR 付款",
     promisePayBody:
       "结账时通过 VietQR 预付（银行与 MoMo）。总额在付款前显示——系统在收款成功后通知我们，随后再制作花束。",
-    shopCta: "浏览花束",
+    shopCta: "浏览商品",
     checkoutCta: "前往结账",
   },
   about: {

@@ -525,6 +525,24 @@ export const vi = {
     seoTitle: "Điện hoa Đà Nẵng & Đà Lạt | Phí giao & khung giờ | Sisters Flowers",
     seoDescription:
       "Giao hoa Đà Nẵng và Đà Lạt. Trong 5 km phí 30.000 ₫. Từ 1.000.000 ₫, giao trong 5 km được miễn phí. Mỗi km thêm là 6.000 ₫.",
+    seoTitleDanang: "Điện hoa Đà Nẵng | Sisters Flowers",
+    seoTitleDalat: "Điện hoa Đà Lạt | Sisters Flowers",
+    seoDescriptionDanang:
+      "Giao hoa Đà Nẵng từ 53 Lương Nhữ Hộc. Trong 5 km phí 30.000 ₫. Từ 1.000.000 ₫, giao trong 5 km được miễn phí.",
+    seoDescriptionDalat:
+      "Giao hoa Đà Lạt từ 27T Thi Sách. Trong 5 km phí 30.000 ₫. Từ 1.000.000 ₫, giao trong 5 km được miễn phí.",
+    faqTitle: "Câu hỏi về giao hoa",
+    faqFeeQ: "Phí giao được tính thế nào?",
+    faqFeeA:
+      "Phí được tính lúc đặt hàng từ studio đã chọn tới địa chỉ đã xác nhận. Trong {km} km là {fee}. Ngoài {km} km là {fee} cộng {extra} cho mỗi km thêm.",
+    faqFreeQ: "Khi nào được miễn phí giao?",
+    faqFreeA:
+      "Từ {threshold}, giao trong {km} km được miễn phí. Ngoài {km} km vẫn tính phí theo khoảng cách.",
+    faqPickupQ: "Có nhận tại studio được không?",
+    faqPickupA: "Được. Nhận tại studio đã chọn ở {city} thì miễn phí.",
+    faqCityQ: "Có đổi thành phố trên trang này được không?",
+    faqCityA:
+      "Được. Chọn Đà Nẵng hoặc Đà Lạt ở trên. Địa chỉ studio và thông tin giao hàng đổi theo thành phố đó.",
     intro:
       "Chọn khu {city} gần người nhận — chúng tôi ước tính từ studio. Giao trong ngày khi hoa và sức chứa cho phép; giờ cụ thể xác nhận trên Zalo (hoặc WhatsApp cho khách nước ngoài).",
     calculatorKicker: "Khu vực giao",
@@ -556,7 +574,7 @@ export const vi = {
     promisePayTitle: "Thanh toán VietQR",
     promisePayBody:
       "Trả trước bằng VietQR lúc checkout (ngân hàng & MoMo). Tổng hiện trước khi trả — hệ thống báo khi nhận tiền, rồi mới làm bó hoa.",
-    shopCta: "Xem bó hoa",
+    shopCta: "Xem sản phẩm",
     checkoutCta: "Tới đặt hàng",
   },
   about: {
