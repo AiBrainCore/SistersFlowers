@@ -3,6 +3,7 @@ export const en = {
   nav: {
     dashboard: "Dashboard",
     products: "Products",
+    reviews: "Reviews",
     addons: "Extras & partners",
     vouchers: "Vouchers",
     promotions: "Promotions",
@@ -818,6 +819,20 @@ export const en = {
     excluded: "Excluded",
     include: "Include",
     exclude: "Exclude",
+  },
+  reviews: {
+    title: "Product reviews",
+    intro:
+      "Written reviews stay hidden until you approve them. Approved reviews appear on the bouquet page and in the Google reviews feed. Star-only ratings are not included.",
+    feedLabel: "Google reviews feed",
+    pending: "Waiting",
+    approved: "Approved",
+    hidden: "Hidden",
+    empty: "No reviews in this list.",
+    approve: "Approve",
+    hide: "Hide",
+    guest: "Guest",
+    product: "Bouquet",
   },
   studio: {
     title: "New order",

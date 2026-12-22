@@ -3,6 +3,7 @@ export const zh = {
   nav: {
     dashboard: "仪表盘",
     products: "商品",
+    reviews: "评价",
     addons: "加购与合作方",
     vouchers: "兑换券",
     promotions: "促销",
@@ -812,6 +813,20 @@ export const zh = {
     excluded: "已排除",
     include: "纳入",
     exclude: "排除",
+  },
+  reviews: {
+    title: "商品评价",
+    intro:
+      "文字评价在批准前保持隐藏。已批准的评价会显示在花束页面和 Google 评价源中。仅有星级的评分不在此列表。",
+    feedLabel: "Google 评价源",
+    pending: "待审核",
+    approved: "已批准",
+    hidden: "已隐藏",
+    empty: "此列表没有评价。",
+    approve: "批准",
+    hide: "隐藏",
+    guest: "访客",
+    product: "花束",
   },
   studio: {
     title: "新订单",

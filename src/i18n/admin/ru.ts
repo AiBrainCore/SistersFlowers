@@ -3,6 +3,7 @@ export const ru = {
   nav: {
     dashboard: "Панель",
     products: "Товары",
+    reviews: "Отзывы",
     addons: "Дополнения и партнёры",
     vouchers: "Ваучеры",
     promotions: "Акции",
@@ -780,6 +781,20 @@ export const ru = {
     excluded: "Исключено",
     include: "Включить",
     exclude: "Исключить",
+  },
+  reviews: {
+    title: "Отзывы о товарах",
+    intro:
+      "Письменные отзывы скрыты, пока вы их не одобрите. Одобренные отзывы появляются на странице букета и в фиде отзывов Google. Оценки только звёздами сюда не входят.",
+    feedLabel: "Фид отзывов Google",
+    pending: "Ожидают",
+    approved: "Одобрены",
+    hidden: "Скрыты",
+    empty: "В этом списке нет отзывов.",
+    approve: "Одобрить",
+    hide: "Скрыть",
+    guest: "Гость",
+    product: "Букет",
   },
   studio: {
     title: "Новый заказ",

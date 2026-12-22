@@ -21,6 +21,8 @@ import {
 import { hasAnySizePrice } from "@/lib/product-sizes";
 import { productGalleryImages } from "@/lib/product-gallery-images";
 import { ProductEngagementBar } from "@/components/product-engagement";
+import { ProductReviews } from "@/components/product-reviews";
+import { listApprovedProductReviews } from "@/lib/product-reviews";
 import {
   averageFromSums,
   engagementFromProduct,
@@ -138,7 +140,7 @@ export default async function ProductPage({
   });
   if (!product) notFound();
   const visitorKey = await readVisitorKey();
-  const [productWithPromo, relatedRaw, addons, myVote] = await Promise.all([
+  const [productWithPromo, relatedRaw, addons, myVote, reviews] = await Promise.all([
     withActivePromotion(product, activeCity.slug),
     listRelatedProducts({
       excludeSlug: slug,
@@ -149,6 +151,7 @@ export default async function ProductPage({
     }),
     listActiveAddons(),
     product.id ? getVisitorVote(product.id, visitorKey) : Promise.resolve(null),
+    product.id ? listApprovedProductReviews(product.id) : Promise.resolve([]),
   ]);
   const others = await withActivePromotions(relatedRaw, activeCity.slug);
   const relatedVotes = await getVisitorVotesMap(
@@ -338,6 +341,33 @@ export default async function ProductPage({
           </div>
         </div>
       </section>
+      {productWithPromo.id ? (
+        <div className="mx-auto max-w-6xl px-4 pb-6 sm:px-5">
+          <ProductReviews
+            productId={productWithPromo.id}
+            slug={productWithPromo.slug}
+            locale={locale}
+            initialStars={myVote?.stars ?? null}
+            reviews={reviews}
+            labels={{
+              title: t.product.reviewTitle,
+              intro: t.product.reviewIntro,
+              name: t.product.reviewName,
+              namePlaceholder: t.product.reviewNamePlaceholder,
+              text: t.product.reviewText,
+              textPlaceholder: t.product.reviewTextPlaceholder,
+              submit: t.product.reviewSubmit,
+              pending: t.product.reviewPending,
+              thanks: t.product.reviewThanks,
+              errorShort: t.product.reviewErrorShort,
+              errorGeneric: t.product.reviewErrorGeneric,
+              guest: t.product.reviewGuest,
+              empty: t.product.reviewEmpty,
+              starsLabel: t.product.rate,
+            }}
+          />
+        </div>
+      ) : null}
       {others.length ? (
         <section className="mx-auto max-w-6xl px-4 py-14 sm:px-5 sm:py-16">
           <h2 className="serif text-3xl text-forest sm:text-4xl">

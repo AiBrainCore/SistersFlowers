@@ -81,6 +81,8 @@ TNHH is registered (certificate 16/12/2026). Website legal identity is updated i
 
 `/admin/shopping` — feed health, primary + local inventory URLs, settings, per-product include/exclude, validation issues.
 
+`/admin/reviews` — approve written bouquet reviews. Approved reviews are published at `https://sistersflowers.vn/feeds/google-product-reviews.xml` for Merchant Center → Reviews → product reviews. Star-only votes are not in that feed. Google needs at least 50 approved written reviews before Shopping star ratings can show.
+
 ## Merchant Center setup (online Shopping)
 
 1. Products → Feeds → Add primary feed → Scheduled fetch

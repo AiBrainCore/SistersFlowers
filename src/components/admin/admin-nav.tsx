@@ -20,6 +20,7 @@ import {
 export type AdminNavLabels = {
   dashboard: string;
   products: string;
+  reviews: string;
   addons: string;
   vouchers: string;
   promotions: string;
@@ -78,6 +79,7 @@ const NAV_GROUPS: NavGroup[] = [
     labelKey: "groupCatalog",
     items: [
       { href: "/admin/products", key: "products", section: "products" },
+      { href: "/admin/reviews", key: "reviews", section: "reviews" },
       { href: "/admin/builder", key: "builder", section: "builder" },
       { href: "/admin/cards", key: "cards", section: "cards" },
       { href: "/admin/addons", key: "addons", section: "addons" },

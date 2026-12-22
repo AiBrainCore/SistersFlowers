@@ -3,6 +3,7 @@ export const ko = {
   nav: {
     dashboard: "대시보드",
     products: "상품",
+    reviews: "리뷰",
     addons: "추가 상품 & 파트너",
     vouchers: "바우처",
     promotions: "프로모션",
@@ -780,6 +781,20 @@ export const ko = {
     excluded: "제외됨",
     include: "포함",
     exclude: "제외",
+  },
+  reviews: {
+    title: "상품 리뷰",
+    intro:
+      "글로 쓴 리뷰는 승인 전까지 숨겨집니다. 승인된 리뷰는 꽃다발 페이지와 Google 리뷰 피드에 표시됩니다. 별점만 있는 평가는 여기에 없습니다.",
+    feedLabel: "Google 리뷰 피드",
+    pending: "대기",
+    approved: "승인됨",
+    hidden: "숨김",
+    empty: "이 목록에 리뷰가 없습니다.",
+    approve: "승인",
+    hide: "숨기기",
+    guest: "손님",
+    product: "꽃다발",
   },
   studio: {
     title: "새 주문",
