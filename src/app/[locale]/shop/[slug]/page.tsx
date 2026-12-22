@@ -8,6 +8,7 @@ import {
 } from "@/lib/products";
 import { listActiveAddons } from "@/lib/addons";
 import { ProductPurchase } from "@/components/product-purchase";
+import { DeliveryCityBar } from "@/components/delivery-city-bar";
 import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product-gallery";
 import { SalePrice } from "@/components/sale-price";
@@ -218,6 +219,11 @@ export default async function ProductPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      {resolved.store.kind === "none" ? (
+        <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+          <DeliveryCityBar locale={locale} dictionary={t} />
+        </div>
+      ) : null}
       <ProductStorePanel
         locale={locale}
         dictionary={t}

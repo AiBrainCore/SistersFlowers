@@ -522,6 +522,24 @@ export const ko = {
     seoTitle: "다낭·달랏 꽃 배송 | 요금 & 시간대 | Sisters Flowers",
     seoDescription:
       "다낭과 달랏 꽃 배송. 5km 이내 요금은 30,000동입니다. 1,000,000동부터 5km 이내 배송은 무료입니다. 추가 1km는 6,000동입니다.",
+    seoTitleDanang: "다낭 꽃 배송 | Sisters Flowers",
+    seoTitleDalat: "달랏 꽃 배송 | Sisters Flowers",
+    seoDescriptionDanang:
+      "53 Lương Nhữ Hộc에서 출발하는 다낭 꽃 배송. 5km 이내 요금은 30,000동입니다. 1,000,000동부터 5km 이내 배송은 무료입니다.",
+    seoDescriptionDalat:
+      "27T Thi Sách에서 출발하는 달랏 꽃 배송. 5km 이내 요금은 30,000동입니다. 1,000,000동부터 5km 이내 배송은 무료입니다.",
+    faqTitle: "배송 질문",
+    faqFeeQ: "배송비는 어떻게 계산되나요?",
+    faqFeeA:
+      "결제 시 선택한 스튜디오에서 확인된 주소까지 계산합니다. {km}km 이내는 {fee}입니다. {km}km를 넘으면 {fee}에 추가 1km마다 {extra}가 더해집니다.",
+    faqFreeQ: "언제 배송이 무료인가요?",
+    faqFreeA:
+      "{threshold}부터 {km}km 이내 배송은 무료입니다. {km}km를 넘으면 거리 요금이 적용됩니다.",
+    faqPickupQ: "스튜디오에서 픽업할 수 있나요?",
+    faqPickupA: "네. {city}의 선택한 스튜디오 픽업은 무료입니다.",
+    faqCityQ: "이 페이지에서 도시를 바꿀 수 있나요?",
+    faqCityA:
+      "네. 위에서 다낭 또는 달랏을 선택하세요. 스튜디오 주소와 배송 안내가 그 도시에 맞춰 바뀝니다.",
     intro:
       "받는 분 근처의 {city} 지역을 선택하세요 — 스튜디오 기준으로 견적합니다. 꽃과 여력이 되면 당일 배송 가능; 정확한 시간은 Zalo(해외는 WhatsApp)로 확인합니다.",
     calculatorKicker: "배송 지역",
@@ -553,7 +571,7 @@ export const ko = {
     promisePayTitle: "VietQR로 결제",
     promisePayBody:
       "결제 시 VietQR 선결제(은행 & MoMo). 합계는 결제 전에 표시되며 — 입금이 확인되면 시스템에 알림이 온 뒤 꽃다발을 만듭니다.",
-    shopCta: "꽃다발 둘러보기",
+    shopCta: "상품 둘러보기",
     checkoutCta: "결제로 이동",
   },
   about: {

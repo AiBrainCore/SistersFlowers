@@ -527,6 +527,24 @@ export const en = {
     seoTitle: "Flower Delivery Da Nang & Da Lat | Fees & Same-Day Windows | Sisters Flowers",
     seoDescription:
       "Flower delivery in Da Nang and Da Lat. Within 5 km the fee is 30,000 VND. From 1,000,000 VND, delivery within 5 km is free. Each extra km is 6,000 VND.",
+    seoTitleDanang: "Flower Delivery Da Nang | Sisters Flowers",
+    seoTitleDalat: "Flower Delivery Da Lat | Sisters Flowers",
+    seoDescriptionDanang:
+      "Flower delivery in Da Nang from 53 Lương Nhữ Hộc. Within 5 km the fee is 30,000 VND. From 1,000,000 VND, delivery within 5 km is free.",
+    seoDescriptionDalat:
+      "Flower delivery in Da Lat from 27T Thi Sách. Within 5 km the fee is 30,000 VND. From 1,000,000 VND, delivery within 5 km is free.",
+    faqTitle: "Delivery questions",
+    faqFeeQ: "How is the delivery fee calculated?",
+    faqFeeA:
+      "The fee is calculated at checkout from the selected studio to the confirmed address. Within {km} km it is {fee}. Beyond {km} km it is {fee} plus {extra} for each extra km.",
+    faqFreeQ: "When is delivery free?",
+    faqFreeA:
+      "From {threshold}, delivery within {km} km is free. Beyond {km} km the distance fee still applies.",
+    faqPickupQ: "Can I pick up at the studio?",
+    faqPickupA: "Yes. Pickup at the selected studio in {city} is free.",
+    faqCityQ: "Can I change the city on this page?",
+    faqCityA:
+      "Yes. Choose Da Nang or Da Lat above. The studio address and delivery details follow that city.",
     intro:
       "Choose a {city} area near the recipient — we estimate from the studio. Same-day windows when flowers and capacity allow; exact timing confirmed on Zalo (or WhatsApp overseas).",
     calculatorKicker: "Delivery areas",
@@ -558,7 +576,7 @@ export const en = {
     promisePayTitle: "Pay by VietQR",
     promisePayBody:
       "Prepaid VietQR at checkout (banks & MoMo). The total is shown before you pay — we’re notified when payment clears, then we make the bouquet.",
-    shopCta: "Browse bouquets",
+    shopCta: "Browse products",
     checkoutCta: "Go to checkout",
   },
   about: {

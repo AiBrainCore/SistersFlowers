@@ -7,6 +7,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { formatVnd } from "@/data/products";
 import { useEffect, useState } from "react";
 import { useCart } from "@/context/cart-context";
+import { DeliveryCityBar } from "@/components/delivery-city-bar";
 export function CartDrawer({
   locale,
   dictionary,
@@ -50,6 +51,9 @@ export function CartDrawer({
           >
             Close
           </button>
+        </div>
+        <div className="border-b border-forest/10 px-6 py-3">
+          <DeliveryCityBar locale={locale} dictionary={dictionary} />
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-6">
           {items.length === 0 ? (
