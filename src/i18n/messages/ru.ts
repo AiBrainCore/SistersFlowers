@@ -205,7 +205,7 @@ export const ru = {
   shop: {
     kicker: "Студийный магазин",
     title: "Цветы для любого момента.",
-    seoTitle: "Цветочный магазин Da Nang & Da Lat | Букеты ручной работы | Sisters Flowers",
+    seoTitle: "Магазин цветов Da Nang & Da Lat | Sisters Flowers",
     seoDescription:
       "Смотрите букеты ручной работы Sisters Flowers. Доставка цветов и самовывоз в Da Nang и Da Lat — дни рождения, романтика, свадьбы и подарки.",
     seoTitleDalat: "Цветочный магазин Da Lat | Букеты и доставка | Sisters Flowers",
