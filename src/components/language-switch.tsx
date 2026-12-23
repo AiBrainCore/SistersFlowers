@@ -4,20 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
-import { LOCALE_COOKIE, localeNativeLabels, locales } from "@/i18n/config";
+import { localeNativeLabels, locales } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { IconGlobe } from "@/components/nav-icons";
-
-function rememberLocale(locale: Locale) {
-  document.cookie = `${LOCALE_COOKIE}=${locale};path=/;max-age=31536000;samesite=lax`;
-}
+import { localeHref as localePath, switchStorefrontLocale } from "@/lib/locale-switch";
 
 /** Path for the same page under another locale (keeps query string). */
 function localeHref(pathname: string, item: Locale) {
-  const rest = pathname.split("/").slice(2).join("/");
   const search =
     typeof window !== "undefined" ? window.location.search : "";
-  return `/${item}${rest ? `/${rest}` : ""}${search}`;
+  return localePath(pathname, item, search);
 }
 
 /**
@@ -26,8 +22,7 @@ function localeHref(pathname: string, item: Locale) {
  * still points at `/${oldLocale}`. Full assign matches a manual refresh.
  */
 function switchLocale(locale: Locale, href: string) {
-  rememberLocale(locale);
-  window.location.assign(href);
+  switchStorefrontLocale(locale, href);
 }
 
 export function LanguageSwitch({

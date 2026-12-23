@@ -5,15 +5,18 @@ import { getCityBySlug } from "@/lib/locations";
 import { listPublishedProducts } from "@/lib/products";
 import { getDeliveryEngineSettings } from "@/lib/delivery-engine/settings";
 import { storeCodeForCitySlug } from "@/lib/local-stores";
+import { sizeLabel } from "@/lib/product-sizes";
 import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
 import { ivoryCityName, ivoryCopy } from "./copy";
 import { detectIvoryIntent } from "./intent";
 import {
+  chooseIvoryOffer,
   ivoryLocaleName,
   parseIvorySearch,
   productMatchesSearch,
   productMatchesExactSearch,
   rankIvoryProducts,
+  type IvorySearchRequest,
 } from "./search";
 import type { IvoryCatalogPayload, IvoryCity, IvoryProductCard } from "./types";
 
@@ -32,25 +35,37 @@ function safeImage(url: string | null | undefined) {
   return "";
 }
 
-function toCard(
+export function toCard(
   product: Awaited<ReturnType<typeof listPublishedProducts>>[number],
   locale: Locale,
   city: IvoryCity,
+  request?: Pick<IvorySearchRequest, "budgetMaxVnd" | "budgetMode">,
 ): IvoryProductCard {
   const store = storeCodeForCitySlug(city);
+  const offer = request ? chooseIvoryOffer(product, request) : null;
+  const priceVnd = offer?.priceVnd ?? product.price;
   const ratingCount = product.ratingCount || 0;
   const rating =
     ratingCount > 0
       ? `${((product.ratingSum || 0) / ratingCount).toFixed(1)} (${ratingCount})`
       : undefined;
+  const size = offer?.size;
+  const sizeText = size ? sizeLabel(size, locale) : undefined;
+  const params = new URLSearchParams();
+  if (store) params.set("store_code", store);
+  if (size) params.set("size", size);
+  const query = params.toString();
   return {
     slug: product.slug,
     sku: product.sku || "",
     name: ivoryLocaleName(product, locale) || product.slug,
-    priceVnd: product.price,
-    priceLabel: formatVnd(product.price, locale),
+    priceVnd,
+    priceLabel: sizeText
+      ? `${formatVnd(priceVnd, locale)} · ${sizeText}`
+      : formatVnd(priceVnd, locale),
+    sizeLabel: sizeText,
     imageUrl: safeImage(product.image),
-    href: `/${locale}/shop/${product.slug}?store_code=${store || ""}`,
+    href: `/${locale}/shop/${product.slug}${query ? `?${query}` : ""}`,
     ratingLabel: rating,
   };
 }
@@ -58,7 +73,8 @@ function toCard(
 function cardText(card: IvoryProductCard, absolute: boolean) {
   const href = absolute ? `https://sistersflowers.vn${card.href}` : card.href;
   const sku = card.sku ? ` · ${card.sku}` : "";
-  return `• ${card.name}${sku} — ${card.priceLabel}\n${href}`;
+  const missing = card.unavailable ? ` · ${card.unavailableLabel || ""}` : "";
+  return `• ${card.name}${sku} — ${card.priceLabel}${missing}\n${href}`;
 }
 
 export function catalogPayloadText(payload: IvoryCatalogPayload, absolute: boolean) {
@@ -182,9 +198,9 @@ export async function buildIvoryReply(input: {
         exact.length > 0
           ? fill(copy.catalogIntro, { city: cityName })
           : fill(copy.catalogNoExact, { city: cityName }),
-      exact: exact.map((product) => toCard(product, locale, city)),
+      exact: exact.map((product) => toCard(product, locale, city, request)),
       alternativesIntro: alternatives.length ? copy.catalogAlternatives : undefined,
-      alternatives: alternatives.map((product) => toCard(product, locale, city)),
+      alternatives: alternatives.map((product) => toCard(product, locale, city, request)),
       viewAllHref,
       viewAllLabel: copy.viewAll,
       viewProductLabel: copy.viewProduct,

@@ -127,6 +127,7 @@ export default async function ProductPage({
 }: PageProps<"/[locale]/shop/[slug]">) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
+  const query = await searchParams;
   const resolved = await cityForProductRequest(searchParams);
   const { dictionary: t, activeCity: cookieCity } =
     await getStorefrontDictionary(locale);
@@ -337,6 +338,7 @@ export default async function ProductPage({
               locale={locale}
               dictionary={t}
               addons={addons}
+              initialSize={typeof query.size === "string" ? query.size : undefined}
               contactSettings={contactSettings}
               publicProductUrl={seoPublicUrl(
                 `/${locale}/shop/${encodeURIComponent(slug)}?store_code=${storeCodeForCitySlug(activeCity.slug) || ""}`,

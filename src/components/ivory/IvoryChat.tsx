@@ -3,8 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { Locale } from "@/i18n/config";
+import { isLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { useLocation } from "@/context/location-context";
+import { localeHref, switchStorefrontLocale } from "@/lib/locale-switch";
+
+const OPEN_KEY = "sf_ivory_open";
+const SWITCH_KEY = "sf_ivory_locale_switch";
 
 type IvoryCard = {
   slug: string;
@@ -14,6 +19,8 @@ type IvoryCard = {
   imageUrl: string;
   href: string;
   ratingLabel?: string;
+  unavailable?: boolean;
+  unavailableLabel?: string;
 };
 
 type IvoryPayload = {
@@ -41,20 +48,36 @@ function safeHref(href: string) {
     : "";
 }
 
-function ProductCards({ payload }: { payload: IvoryPayload }) {
+function ProductCards({
+  payload,
+  unavailableFallback,
+}: {
+  payload: IvoryPayload;
+  unavailableFallback: string;
+}) {
   const cards = [...(payload.exact || []), ...(payload.alternatives || [])];
-  if (!cards.length) return null;
+  if (!cards.length && !payload.intro) return null;
   return (
     <div className="mt-2 space-y-2">
       {payload.intro ? <p>{payload.intro}</p> : null}
       {(payload.exact || []).map((card) => (
-        <Card key={card.slug} card={card} label={payload.viewProductLabel || "View product"} />
+        <Card
+          key={card.slug}
+          card={card}
+          label={payload.viewProductLabel || "View product"}
+          unavailableFallback={unavailableFallback}
+        />
       ))}
       {payload.alternatives?.length ? (
         <p className="text-xs text-moss">{payload.alternativesIntro}</p>
       ) : null}
       {(payload.alternatives || []).map((card) => (
-        <Card key={`alt-${card.slug}`} card={card} label={payload.viewProductLabel || "View product"} />
+        <Card
+          key={`alt-${card.slug}`}
+          card={card}
+          label={payload.viewProductLabel || "View product"}
+          unavailableFallback={unavailableFallback}
+        />
       ))}
       {payload.viewAllHref && safeHref(payload.viewAllHref) ? (
         <a href={payload.viewAllHref} className="inline-flex min-h-11 items-center text-sm text-citrus underline">
@@ -65,7 +88,15 @@ function ProductCards({ payload }: { payload: IvoryPayload }) {
   );
 }
 
-function Card({ card, label }: { card: IvoryCard; label: string }) {
+function Card({
+  card,
+  label,
+  unavailableFallback,
+}: {
+  card: IvoryCard;
+  label: string;
+  unavailableFallback: string;
+}) {
   const href = safeHref(card.href);
   if (!href) return null;
   return (
@@ -76,29 +107,45 @@ function Card({ card, label }: { card: IvoryCard; label: string }) {
       ) : null}
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-forest">{card.name}</p>
-        <p className="text-sm text-citrus">{card.priceLabel}</p>
+        {card.priceLabel ? <p className="text-sm text-citrus">{card.priceLabel}</p> : null}
         {card.sku ? <p className="text-[11px] text-moss">{card.sku}</p> : null}
         {card.ratingLabel ? <p className="text-[11px] text-moss">{card.ratingLabel}</p> : null}
-        <a href={href} className="mt-1 inline-flex min-h-11 items-center text-xs text-forest underline">
-          {label}
-        </a>
+        {card.unavailable ? (
+          <p className="mt-1 text-xs text-forest">{card.unavailableLabel || unavailableFallback}</p>
+        ) : (
+          <a href={href} className="mt-1 inline-flex min-h-11 items-center text-xs text-forest underline">
+            {label}
+          </a>
+        )}
       </div>
     </div>
   );
 }
 
-export function MessageBody({ body }: { body: string }) {
-  const parts = body.split(/((?:https:\/\/sistersflowers\.vn)?\/(?:vi|en|ru|ko|zh)\/shop\/[a-z0-9-]+)/g);
+export function MessageBody({
+  body,
+  viewLabel,
+}: {
+  body: string;
+  viewLabel: string;
+}) {
+  const parts = body.split(
+    /((?:https:\/\/sistersflowers\.vn)?\/(?:vi|en|ru|ko|zh)\/shop\/[a-z0-9-]+(?:\?[^\s]*)?)/g,
+  );
   return (
     <>
       {parts.map((part, index) => {
         const href = part.startsWith("https://sistersflowers.vn/")
           ? part.replace("https://sistersflowers.vn", "")
           : part;
-        if (/^\/(?:vi|en|ru|ko|zh)\/shop\/[a-z0-9-]+$/.test(href)) {
+        if (/^\/(?:vi|en|ru|ko|zh)\/shop\/[a-z0-9-]+(?:\?[^\s]*)?$/.test(href) && safeHref(href)) {
           return (
-            <a key={`${href}-${index}`} href={href} className="underline">
-              {href}
+            <a
+              key={`${href}-${index}`}
+              href={href}
+              className="mt-1 inline-flex min-h-11 items-center rounded-full border border-forest/15 px-3 text-xs text-forest underline"
+            >
+              {viewLabel}
             </a>
           );
         }
@@ -106,6 +153,27 @@ export function MessageBody({ body }: { body: string }) {
       })}
     </>
   );
+}
+
+function switchSiteLocale(nextLocale: Locale, currentLocale: Locale) {
+  if (nextLocale === currentLocale) {
+    window.sessionStorage.removeItem(SWITCH_KEY);
+    return false;
+  }
+  const pending = window.sessionStorage.getItem(SWITCH_KEY);
+  if (pending === `${currentLocale}->${nextLocale}`) {
+    window.sessionStorage.removeItem(SWITCH_KEY);
+    return false;
+  }
+  window.sessionStorage.setItem(OPEN_KEY, "1");
+  window.sessionStorage.setItem(SWITCH_KEY, `${currentLocale}->${nextLocale}`);
+  const href = localeHref(
+    window.location.pathname,
+    nextLocale,
+    window.location.search,
+  );
+  switchStorefrontLocale(nextLocale, href);
+  return true;
 }
 
 export function IvoryChat({
@@ -126,6 +194,8 @@ export function IvoryChat({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const composingRef = useRef(false);
 
   async function loadThread() {
     const response = await fetch(
@@ -142,11 +212,21 @@ export function IvoryChat({
   }
 
   useEffect(() => {
+    const pending = window.sessionStorage.getItem(SWITCH_KEY);
+    if (pending?.endsWith(`->${locale}`)) {
+      window.sessionStorage.removeItem(SWITCH_KEY);
+    }
     void loadThread();
     const timer = window.setInterval(() => {
       void loadThread();
     }, 4000);
-    return () => window.clearInterval(timer);
+    const focusTimer = window.setTimeout(() => {
+      inputRef.current?.focus({ preventScroll: true });
+    }, 30);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(focusTimer);
+    };
     // City and locale identify the open thread.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale, city]);
@@ -175,12 +255,23 @@ export function IvoryChat({
         setError(t.error);
         return;
       }
+      const data = (await response.json()) as { switchLocale?: string | null };
       setText("");
+      if (
+        data.switchLocale &&
+        isLocale(data.switchLocale) &&
+        switchSiteLocale(data.switchLocale, locale)
+      ) {
+        return;
+      }
       await loadThread();
     } catch {
       setError(t.error);
     } finally {
       setBusy(false);
+      window.setTimeout(() => {
+        inputRef.current?.focus({ preventScroll: true });
+      }, 0);
     }
   }
 
@@ -228,9 +319,9 @@ export function IvoryChat({
                 }`}
               >
                 {message.payload?.kind === "catalog" ? (
-                  <ProductCards payload={message.payload} />
+                  <ProductCards payload={message.payload} unavailableFallback={t.unavailable} />
                 ) : (
-                  <MessageBody body={message.body} />
+                  <MessageBody body={message.body} viewLabel={t.viewProduct} />
                 )}
               </div>
             </div>
@@ -263,9 +354,24 @@ export function IvoryChat({
             {t.placeholder}
           </label>
           <textarea
+            ref={inputRef}
             id="ivory-message"
             value={text}
             onChange={(event) => setText(event.target.value)}
+            onCompositionStart={() => {
+              composingRef.current = true;
+            }}
+            onCompositionEnd={() => {
+              composingRef.current = false;
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.shiftKey) return;
+              if (composingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) {
+                return;
+              }
+              event.preventDefault();
+              void send(false);
+            }}
             rows={2}
             maxLength={1000}
             placeholder={t.placeholder}

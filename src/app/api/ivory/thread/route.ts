@@ -6,6 +6,9 @@ import {
   newIvoryVisitorId,
 } from "@/features/ivory/converse";
 import { prisma } from "@/lib/db";
+import { isLocale } from "@/i18n/config";
+import { legacyCatalogPayload } from "@/features/ivory/legacy";
+import { isIvoryCity } from "@/features/ivory/types";
 
 export const dynamic = "force-dynamic";
 
@@ -19,10 +22,16 @@ function cookieOptions() {
   };
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const jar = await cookies();
   let visitorId = jar.get(IVORY_COOKIE)?.value?.trim() || "";
   if (!visitorId || visitorId.length > 80) visitorId = newIvoryVisitorId();
+
+  const url = new URL(request.url);
+  const localeParam = url.searchParams.get("locale") || "";
+  const cityParam = url.searchParams.get("city");
+  const locale = isLocale(localeParam) ? localeParam : "vi";
+  const city = isIvoryCity(cityParam) ? cityParam : "danang";
 
   const conversation = await prisma.ivoryConversation.findUnique({
     where: {
@@ -33,15 +42,27 @@ export async function GET() {
     },
   });
   const messages = conversation ? await listIvoryMessages(conversation.id) : [];
-  const response = NextResponse.json({
-    status: conversation?.status || "bot",
-    messages: messages.map((message) => ({
+  const enriched = [];
+  for (const message of messages) {
+    const payload =
+      message.payload && typeof message.payload === "object"
+        ? message.payload
+        : await legacyCatalogPayload({
+            body: message.body,
+            locale,
+            city: isIvoryCity(conversation?.citySlug) ? conversation.citySlug : city,
+          });
+    enriched.push({
       id: message.id,
       role: message.role,
       body: message.body,
-      payload: message.payload,
+      payload,
       createdAt: message.createdAt.toISOString(),
-    })),
+    });
+  }
+  const response = NextResponse.json({
+    status: conversation?.status || "bot",
+    messages: enriched,
   });
   response.cookies.set(IVORY_COOKIE, visitorId, cookieOptions());
   return response;

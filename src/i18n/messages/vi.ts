@@ -1070,6 +1070,8 @@ export const vi = {
     handoff: "Nhắn studio",
     waiting: "Studio đã nhận cuộc trò chuyện này.",
     error: "Ivory chưa gửi được. Bạn thử lại nhé.",
+    unavailable: "Sản phẩm này hiện không còn bán.",
+    viewProduct: "Xem sản phẩm",
     pageTitle: "Trò chuyện với Ivory.",
     pageIntro: "Ivory gợi ý hoa thật và phí giao hiện tại. Nhân viên studio có thể tiếp quản.",
     pageFallback: "Muốn xem hết? Mở cửa hàng.",
