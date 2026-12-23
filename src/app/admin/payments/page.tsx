@@ -37,7 +37,11 @@ export default async function AdminPaymentsPage({
   await ensurePaymentMethodSettings();
   const [methods, accounts, cities, branches, sellers, checkoutTest] = await Promise.all([
     listPaymentMethodsForDisplay(),
-    prisma.paymentAccount.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.paymentAccount.findMany({
+      where:
+        staff.cityScope === "both" ? undefined : { citySlug: staff.cityScope },
+      orderBy: { createdAt: "desc" },
+    }),
     prisma.city.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.branch.findMany({
       include: { city: true },

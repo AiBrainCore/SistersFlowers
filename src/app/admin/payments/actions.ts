@@ -103,6 +103,9 @@ export async function savePaymentAccountAction(formData: FormData) {
   if (!label || !bankCode || !bankName || !accountNumber || !accountName || !sellerId) {
     redirect("/admin/payments?error=account");
   }
+  if (staff.cityScope !== "both" && citySlug !== staff.cityScope) {
+    redirect("/admin/payments?error=city");
+  }
 
   const active = owner ? requestedActive : false;
   const verified = owner ? markVerified : false;
@@ -119,6 +122,9 @@ export async function savePaymentAccountAction(formData: FormData) {
   if (id) {
     const existing = await prisma.paymentAccount.findUnique({ where: { id } });
     if (!existing) redirect("/admin/payments?error=account");
+    if (staff.cityScope !== "both" && existing.citySlug !== staff.cityScope) {
+      redirect("/admin/payments?error=city");
+    }
     if (!owner && (existing.verifiedAt || existing.active)) {
       redirect("/admin/payments?error=owner");
     }
@@ -240,6 +246,9 @@ export async function deletePaymentAccountAction(formData: FormData) {
   await requireOwnerPassword(staff.id, password);
   if (id) {
     const existing = await prisma.paymentAccount.findUnique({ where: { id } });
+    if (staff.cityScope !== "both" && existing?.citySlug !== staff.cityScope) {
+      redirect("/admin/payments?error=city");
+    }
     await prisma.paymentAccount.update({
       where: { id },
       data: { active: false, isDefault: false },
@@ -270,6 +279,29 @@ export async function confirmShopPaymentAction(formData: FormData) {
   let paidAmount = 0;
 
   if (intentId) {
+    const intent = await prisma.paymentIntent.findUnique({
+      where: { id: intentId },
+      select: { id: true, orderId: true, accountSnapshot: true },
+    });
+    if (!intent || intent.orderId !== orderId) {
+      redirect("/admin/orders?denied=city");
+    }
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      select: { sellerId: true },
+    });
+    let snapshotSellerId: string | null = null;
+    if (intent.accountSnapshot) {
+      try {
+        const snap = JSON.parse(intent.accountSnapshot) as { sellerId?: string | null };
+        snapshotSellerId = snap.sellerId || null;
+      } catch {
+        snapshotSellerId = null;
+      }
+    }
+    if (order?.sellerId && snapshotSellerId && order.sellerId !== snapshotSellerId) {
+      redirect(`/admin/orders/${orderId}?error=seller_mismatch`);
+    }
     const result = await markIntentPaidAndAdvance({
       intentId,
       actor: staffActor(staff),

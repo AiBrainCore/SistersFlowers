@@ -37,6 +37,8 @@ export default async function CheckoutSuccessPage({
       : null;
 
   const citySlug = order?.branch?.city.slug || null;
+  const { parseSellerSnapshot } = await import("@/lib/sellers");
+  const sellerSlug = parseSellerSnapshot(order?.sellerSnapshot)?.slug;
   const purchaseItems = order ? await analyticsItemsForOrder(order.items) : [];
   const studio =
     STUDIO_CONTACTS.find((s) => s.slug === citySlug) || STUDIO_CONTACTS[0]!;
@@ -63,6 +65,7 @@ export default async function CheckoutSuccessPage({
           paid={order.paymentStatus === "paid"}
           locale={locale}
           city={citySlug || undefined}
+          sellerId={sellerSlug}
           transactionId={order.reference}
           value={order.deliveryTotal}
           items={purchaseItems}

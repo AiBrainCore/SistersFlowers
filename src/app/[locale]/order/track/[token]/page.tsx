@@ -154,6 +154,8 @@ export default async function OrderTrackPage({
 
   const showRecipient = !order.anonymousSender;
   const purchaseItems = await analyticsItemsForOrder(order.items);
+  const { parseSellerSnapshot } = await import("@/lib/sellers");
+  const sellerSlug = parseSellerSnapshot(order.sellerSnapshot)?.slug;
 
   return (
     <div className="mx-auto max-w-lg px-5 py-16">
@@ -161,6 +163,7 @@ export default async function OrderTrackPage({
         paid={order.paymentStatus === "paid"}
         locale={locale}
         city={order.branch?.city.slug}
+        sellerId={sellerSlug}
         transactionId={order.reference}
         value={order.deliveryTotal}
         items={purchaseItems}
