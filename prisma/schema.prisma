@@ -2254,6 +2254,8 @@ model IvoryMessage {
   staffId        String?
   /// Provider message id for webhook dedupe. Null for website messages.
   externalId     String?
+  /// Structured catalog cards for the website. Social channels use body text.
+  payload        Json?
   createdAt      DateTime          @default(now())
 
   @@unique([conversationId, externalId])

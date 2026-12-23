@@ -39,6 +39,7 @@ export async function GET() {
       id: message.id,
       role: message.role,
       body: message.body,
+      payload: message.payload,
       createdAt: message.createdAt.toISOString(),
     })),
   });

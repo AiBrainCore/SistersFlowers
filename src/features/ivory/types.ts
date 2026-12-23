@@ -21,6 +21,28 @@ export type IvoryCity = "danang" | "dalat";
 
 export type IvoryIntent = "handoff" | "delivery" | "catalog" | "greeting" | "unknown";
 
+export type IvoryProductCard = {
+  slug: string;
+  sku: string;
+  name: string;
+  priceVnd: number;
+  priceLabel: string;
+  imageUrl: string;
+  href: string;
+  ratingLabel?: string;
+};
+
+export type IvoryCatalogPayload = {
+  kind: "catalog";
+  intro: string;
+  exact: IvoryProductCard[];
+  alternativesIntro?: string;
+  alternatives: IvoryProductCard[];
+  viewAllHref: string;
+  viewAllLabel: string;
+  viewProductLabel: string;
+};
+
 export type IvoryProductHit = {
   name: string;
   priceVnd: number;
