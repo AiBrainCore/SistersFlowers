@@ -39,6 +39,8 @@ export const zh = {
     cityDaNang: "岘港",
     cityDaLat: "大叻",
     cityBoth: "两城",
+    cityViewAll: "全部",
+    cityViewHint: "全网视图。各销售方账簿仍然分开。",
     roleOwner: "店主",
     roleManager: "经理",
     roleFlorist: "花艺师",
@@ -729,6 +731,10 @@ export const zh = {
     noBranch: "无特定分店",
     seller: "法定销售方",
     noSeller: "未关联销售方",
+    sellerRequired: "请选择法定销售方",
+    ownerPassword: "确认用的店主密码",
+    managerDraftNote:
+      "经理可以保存关联销售方的账户草稿。只有店主可以验证、启用或停用。",
     sellersTitle: "法定销售方",
     sellersIntro:
       "岘港使用已公布的 TNHH 资料。大叻使用 Hộ kinh doanh Sister Flower。每个销售方只使用自己已确认的银行账户。",

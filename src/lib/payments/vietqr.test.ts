@@ -20,6 +20,16 @@ describe("vietqr", () => {
     });
     assert.match(url, /amount=350001/);
     assert.match(url, /970415-0123456789/);
+    const acb = buildVietQrImageUrl({
+      account: {
+        bankCode: "970416",
+        accountNumber: "000111222",
+        accountName: "CONG TY TNHH SISTERS FLOWERS",
+      },
+      amount: 1000,
+      addInfo: "SFTEST",
+    });
+    assert.match(acb, /970416-000111222/);
     assert.doesNotMatch(url, /bouquet|address|recipient/i);
   });
 

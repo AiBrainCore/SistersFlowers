@@ -417,6 +417,10 @@ export const ko = {
     title: "꽃다발을 어디로 보내드릴까요?",
     intro:
       "아래 정보를 입력해 주세요. 꽃다발을 만들기 전에 VietQR(은행 & MoMo)로 결제합니다. 꽃과 배송 시간은 함께 확인합니다.",
+    introNoPayment:
+      "아래 정보를 입력해 주세요. 이 도시는 아직 온라인 결제를 받을 수 없습니다. 장바구니는 유지됩니다.",
+    paymentUnavailable:
+      "이 도시는 아직 온라인 결제를 받을 수 없습니다. 장바구니는 저장되어 있습니다. 결제를 시도하기 전에 스튜디오에 문의해 주세요.",
     name: "성함",
     phone: "전화 / Zalo / WhatsApp",
     email: "이메일",
@@ -446,6 +450,8 @@ export const ko = {
     sending: "전송 중…",
     payNote:
       "스튜디오가 꽃다발을 만들기 전에 VietQR(은행 & MoMo)로 결제해 주세요. 배송비와 최종 합계는 결제 전에 확인됩니다. 궁금한 점이 있으시면 Zalo나 WhatsApp으로 스튜디오에 메시지 주세요.",
+    payNoteNoPayment:
+      "이 도시는 아직 온라인 결제를 받을 수 없습니다. 장바구니는 유지됩니다.",
     acceptTerms: "다음에 동의합니다",
     acceptTermsError: "주문을 하려면 약관에 동의해 주세요.",
     priceUpdated:

@@ -4,6 +4,7 @@ export type PaymentsReportRow = {
   reference: string;
   source: string;
   city: string;
+  seller: string;
   branch: string;
   createdAt: string;
   paymentStatus: string;
@@ -35,6 +36,7 @@ export async function buildPaymentsReport(input?: {
     },
     include: {
       branch: { include: { city: true } },
+      seller: true,
       paymentIntents: { orderBy: { createdAt: "desc" }, take: 1 },
     },
     orderBy: { createdAt: "desc" },
@@ -62,6 +64,7 @@ export async function buildPaymentsReport(input?: {
       reference: o.reference,
       source: o.source,
       city: o.branch?.city.nameEn || "",
+      seller: o.seller?.legalNameVi || "",
       branch: o.branch?.nameEn || "",
       createdAt: o.createdAt.toISOString(),
       paymentStatus: o.paymentStatus,
@@ -79,6 +82,7 @@ export function paymentsReportToCsv(rows: PaymentsReportRow[]) {
     "reference",
     "source",
     "city",
+    "seller",
     "branch",
     "createdAt",
     "paymentStatus",
@@ -95,6 +99,7 @@ export function paymentsReportToCsv(rows: PaymentsReportRow[]) {
         r.reference,
         r.source,
         r.city,
+        r.seller,
         r.branch,
         r.createdAt,
         r.paymentStatus,

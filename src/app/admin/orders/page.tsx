@@ -95,7 +95,12 @@ export default async function AdminOrdersPage({
     err,
   } = await searchParams;
 
-  const cityFilter = resolveCityFilter(cityRaw, staff.cityScope);
+  const { readAdminCityView } = await import("@/lib/admin-city-context");
+  const cityView = await readAdminCityView(staff.cityScope);
+  const cityFilter = resolveCityFilter(
+    cityRaw || (cityView === "all" ? undefined : cityView),
+    staff.cityScope,
+  );
   const statusFilter = resolveStatusFilter(statusRaw || viewRaw);
   const canCancel = roleAtLeast(staff.role, "florist");
   const canOps = roleAtLeast(staff.role, "florist");

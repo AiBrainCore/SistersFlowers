@@ -146,8 +146,8 @@ export async function renderOrderBillPdf(bill: OrderBill): Promise<Uint8Array> {
     .filter(Boolean)
     .join(" · ");
   const sellerRuns: TextRun[] = [
-    { text: bill.sellerName, bold: true },
-    { text: `${copy.taxCode}: ${bill.sellerTaxCode}` },
+    { text: bill.sellerName || copy.sellerPending, bold: true },
+    { text: `${copy.taxCode}: ${bill.sellerTaxCode || "—"}` },
     { text: billPlaceText(bill.sellerAddress) },
     { text: `${bill.sellerPhone} · ${bill.sellerEmail}` },
   ];

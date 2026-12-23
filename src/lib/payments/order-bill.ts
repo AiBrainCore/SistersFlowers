@@ -132,17 +132,16 @@ function billFromOrder(order: {
     (row) => row.slug === order.branch?.city?.slug,
   );
   const frozen = parseSellerSnapshot(order.sellerSnapshot);
-  const sellerName = frozen
-    ? sellerDisplayName(frozen, locale)
-    : LEGAL_SELLER.legalNameVi;
-  const sellerTaxCode = frozen?.taxCode || (frozen ? "" : LEGAL_SELLER.taxCode);
+  // Historical orders without a frozen seller stay unmarked. Do not invent TNHH.
+  const sellerName = frozen ? sellerDisplayName(frozen, locale) : "";
+  const sellerTaxCode = frozen?.taxCode || "";
   const sellerAddress = frozen
     ? locale === "vi"
       ? frozen.addressVi
       : frozen.addressEn || frozen.addressVi
-    : LEGAL_SELLER.addressVi;
-  const sellerPhone = frozen?.phoneDisplay || (frozen ? "" : LEGAL_SELLER.phoneDisplay);
-  const sellerEmail = frozen?.email || (frozen ? "" : LEGAL_SELLER.email);
+    : "";
+  const sellerPhone = frozen?.phoneDisplay || "";
+  const sellerEmail = frozen?.email || "";
   return {
     orderId: order.id,
     locale,
@@ -181,7 +180,7 @@ function billFromOrder(order: {
       locale === "vi"
         ? studio?.addressVi || order.branch?.addressVi || LEGAL_SELLER.addressVi
         : studio?.addressEn || order.branch?.addressEn || LEGAL_SELLER.addressEn,
-    branchPhone: sellerPhone || LEGAL_SELLER.phoneDisplay,
+    branchPhone: sellerPhone,
     trackingToken: order.trackingToken,
     citySlug: order.branch?.city?.slug || null,
     sellerName,

@@ -296,7 +296,7 @@ export async function submitOrderAction(
       ? "unpaid"
       : "pending";
 
-  if (!needsDeliveryQuote && paymentMethod !== "whatsapp") {
+  if (paymentMethod !== "whatsapp") {
     const { isMethodSelectable } = await import("@/lib/payments/catalog");
     const ok = await isMethodSelectable(paymentMethod, payload.citySlug);
     if (!ok) {

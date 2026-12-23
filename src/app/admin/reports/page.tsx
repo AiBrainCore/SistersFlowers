@@ -10,6 +10,11 @@ import {
   summarizePaidRevenue,
 } from "@/lib/payments/reporting";
 import { prisma } from "@/lib/db";
+import {
+  citySlugForAdminView,
+  readAdminCityView,
+  resolveAdminCityView,
+} from "@/lib/admin-city-context";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +29,12 @@ export default async function AdminReportsPage({
   const cities = await prisma.city.findMany({ orderBy: { sortOrder: "asc" } });
   const from = q.from ? new Date(q.from) : null;
   const to = q.to ? new Date(q.to) : null;
+  const view = resolveAdminCityView(
+    staff.cityScope,
+    q.city || (await readAdminCityView(staff.cityScope)),
+  );
   const rows = await buildPaymentsReport({
-    citySlug: q.city || null,
+    citySlug: citySlugForAdminView(view),
     from: from && !Number.isNaN(from.getTime()) ? from : null,
     to: to && !Number.isNaN(to.getTime()) ? to : null,
   });
@@ -33,7 +42,8 @@ export default async function AdminReportsPage({
   const r = t.orders;
 
   const csvParams = new URLSearchParams();
-  if (q.city) csvParams.set("city", q.city);
+  if (view !== "all") csvParams.set("city", view);
+  else if (staff.cityScope !== "both") csvParams.set("city", staff.cityScope);
   if (q.from) csvParams.set("from", q.from);
   if (q.to) csvParams.set("to", q.to);
 

@@ -39,6 +39,8 @@ export const ko = {
     cityDaNang: "다낭",
     cityDaLat: "다랏",
     cityBoth: "두 도시",
+    cityViewAll: "전체",
+    cityViewHint: "네트워크 보기입니다. 판매자 장부는 따로 유지됩니다.",
     roleOwner: "오너",
     roleManager: "매니저",
     roleFlorist: "플로리스트",
@@ -706,6 +708,10 @@ export const ko = {
     noBranch: "특정 지점 없음",
     seller: "법적 판매자",
     noSeller: "판매자 미연결",
+    sellerRequired: "법적 판매자를 선택하세요",
+    ownerPassword: "확인용 오너 비밀번호",
+    managerDraftNote:
+      "매니저는 판매자에 연결된 초안 계좌를 저장할 수 있습니다. 인증, 활성화, 비활성화는 오너만 할 수 있습니다.",
     sellersTitle: "법적 판매자",
     sellersIntro:
       "다낭은 공개된 TNHH 정보를 사용합니다. 달랏은 Hộ kinh doanh Sister Flower를 사용합니다. 판매자마다 확인된 자기 은행 계좌를 유지합니다.",

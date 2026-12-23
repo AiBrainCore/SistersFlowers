@@ -41,10 +41,10 @@ export function OrderBillDocument({ bill }: { bill: OrderBill }) {
         <section>
           <h2>{copy.seller}</h2>
           <p>
-            <strong>{bill.sellerName}</strong>
+            <strong>{bill.sellerName || copy.sellerPending}</strong>
           </p>
           <p>
-            {copy.taxCode}: {bill.sellerTaxCode}
+            {copy.taxCode}: {bill.sellerTaxCode || "—"}
           </p>
           <p>{billPlaceText(bill.sellerAddress)}</p>
           <p>

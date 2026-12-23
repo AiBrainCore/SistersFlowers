@@ -91,6 +91,8 @@ export function trackPurchaseOnce(input: {
   items: AnalyticsItem[];
   locale?: string;
   city?: string;
+  sellerId?: string;
+  storeCode?: string;
 }) {
   if (typeof window === "undefined" || staffVisit()) return;
   const key = `sf_purchase_${input.transactionId}`;
@@ -104,6 +106,8 @@ export function trackPurchaseOnce(input: {
       value: input.value,
       items: input.items,
       city: input.city,
+      seller_id: input.sellerId,
+      store_code: input.storeCode,
     },
     input.locale,
   );

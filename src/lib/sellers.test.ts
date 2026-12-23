@@ -80,8 +80,29 @@ describe("seller separation", () => {
       pickSellerPaymentAccount(accounts, {
         sellerId: "seller-dn",
         citySlug: "danang",
-      })?.id,
-      "danang",
+      }),
+      null,
+    );
+    assert.equal(
+      pickSellerPaymentAccount(
+        [
+          ...accounts,
+          {
+            id: "danang-owned",
+            sellerId: "seller-dn",
+            branchId: null,
+            citySlug: "danang",
+            isDefault: false,
+            active: true,
+            verifiedAt: new Date(),
+          },
+        ],
+        {
+          sellerId: "seller-dn",
+          citySlug: "danang",
+        },
+      )?.id,
+      "danang-owned",
     );
     assert.equal(
       pickSellerPaymentAccount(accounts, {

@@ -32,6 +32,7 @@ export default async function AdminPaymentsPage({
   const { locale, t } = await getAdminT();
   const staff = await requireStaff({ minRole: "manager", pathname: "/admin/payments" });
   const canEditSellers = roleAtLeast(staff.role, "owner");
+  const canActivateAccounts = canEditSellers;
   const { saved, error } = await searchParams;
   await ensurePaymentMethodSettings();
   const [methods, accounts, cities, branches, sellers, checkoutTest] = await Promise.all([
@@ -271,18 +272,21 @@ export default async function AdminPaymentsPage({
               branches={branches}
               sellers={sellers}
               defaults={a}
+              canActivate={canActivateAccounts}
             />
             <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
               <button type="submit" className="admin-btn">
                 {t.common.save}
               </button>
-              <button
-                type="submit"
-                formAction={deletePaymentAccountAction}
-                className="admin-btn secondary"
-              >
-                {t.payments.deactivate}
-              </button>
+              {canActivateAccounts ? (
+                <button
+                  type="submit"
+                  formAction={deletePaymentAccountAction}
+                  className="admin-btn secondary"
+                >
+                  {t.payments.deactivate}
+                </button>
+              ) : null}
             </div>
           </form>
         ))}
@@ -294,7 +298,13 @@ export default async function AdminPaymentsPage({
         style={{ maxWidth: 820 }}
       >
         <h3 style={{ marginTop: 0 }}>{t.payments.addAccount}</h3>
-        <AccountFields t={t} cities={cities} branches={branches} sellers={sellers} />
+        <AccountFields
+          t={t}
+          cities={cities}
+          branches={branches}
+          sellers={sellers}
+          canActivate={canActivateAccounts}
+        />
         <button type="submit" className="admin-btn" style={{ marginTop: 12 }}>
           {t.common.add}
         </button>
@@ -309,11 +319,13 @@ function AccountFields({
   branches,
   sellers,
   defaults,
+  canActivate,
 }: {
   t: Awaited<ReturnType<typeof getAdminT>>["t"];
   cities: Array<{ slug: string; nameEn: string }>;
   branches: Array<{ id: string; nameEn: string; city: { nameEn: string } }>;
   sellers: Array<{ id: string; slug: string; legalNameVi: string }>;
+  canActivate: boolean;
   defaults?: {
     label: string;
     bankCode: string;
@@ -341,7 +353,7 @@ function AccountFields({
         <input
           name="bankCode"
           required
-          placeholder="970415"
+          placeholder="970415 or ACB 970416"
           defaultValue={defaults?.bankCode || ""}
         />
       </label>
@@ -392,7 +404,7 @@ function AccountFields({
       <label className="admin-field">
         <span>{t.payments.seller}</span>
         <select name="sellerId" defaultValue={defaults?.sellerId || ""}>
-          <option value="">{t.payments.noSeller}</option>
+          <option value="">{t.payments.sellerRequired}</option>
           {sellers.map((seller) => (
             <option key={seller.id} value={seller.id}>
               {seller.legalNameVi || seller.slug}
@@ -425,22 +437,34 @@ function AccountFields({
           {t.payments.isDefault}
         </span>
       </label>
-      <label className="admin-field">
-        <span>
-          <input type="checkbox" name="active" defaultChecked={defaults?.active ?? true} />{" "}
-          {t.common.active}
-        </span>
-      </label>
-      <label className="admin-field">
-        <span>
-          <input
-            type="checkbox"
-            name="verified"
-            defaultChecked={Boolean(defaults?.verifiedAt)}
-          />{" "}
-          {t.payments.verified}
-        </span>
-      </label>
+      {canActivate ? (
+        <>
+          <label className="admin-field">
+            <span>
+              <input type="checkbox" name="active" defaultChecked={defaults?.active ?? false} />{" "}
+              {t.common.active}
+            </span>
+          </label>
+          <label className="admin-field">
+            <span>
+              <input
+                type="checkbox"
+                name="verified"
+                defaultChecked={Boolean(defaults?.verifiedAt)}
+              />{" "}
+              {t.payments.verified}
+            </span>
+          </label>
+          <label className="admin-field">
+            <span>{t.payments.ownerPassword}</span>
+            <input name="ownerPassword" type="password" autoComplete="current-password" />
+          </label>
+        </>
+      ) : (
+        <p style={{ gridColumn: "1 / -1", fontSize: 13, opacity: 0.75 }}>
+          {t.payments.managerDraftNote}
+        </p>
+      )}
     </div>
   );
 }

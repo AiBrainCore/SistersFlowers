@@ -39,6 +39,8 @@ export const vi = {
     cityDaNang: "Đà Nẵng",
     cityDaLat: "Đà Lạt",
     cityBoth: "Cả hai thành phố",
+    cityViewAll: "Tất cả",
+    cityViewHint: "Góc nhìn toàn mạng. Sổ từng người bán vẫn tách.",
     roleOwner: "Chủ",
     roleManager: "Quản lý",
     roleFlorist: "Florist",
@@ -731,6 +733,10 @@ export const vi = {
     allCities: "Mọi thành phố",
     noBranch: "Không gắn chi nhánh",
     seller: "Người bán pháp lý",
+    sellerRequired: "Chọn người bán pháp lý",
+    ownerPassword: "Mật khẩu chủ để xác nhận",
+    managerDraftNote:
+      "Quản lý có thể lưu bản nháp gắn với người bán. Chỉ chủ mới xác minh, kích hoạt hoặc tắt tài khoản.",
     noSeller: "Chưa gắn người bán",
     sellersTitle: "Người bán pháp lý",
     sellersIntro:
