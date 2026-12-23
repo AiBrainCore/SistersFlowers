@@ -147,6 +147,8 @@ export function PurchaseTracker({
       value,
       locale,
       city,
+      sellerId: city === "dalat" ? "hkd-da-lat" : city === "danang" ? "tnhh-da-nang" : undefined,
+      storeCode: city === "dalat" ? "SF-DALAT" : city === "danang" ? "SF-DANANG" : undefined,
       items: cartItems(items),
     });
   }, [city, itemKey, items, locale, paid, transactionId, value]);

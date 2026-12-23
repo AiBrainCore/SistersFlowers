@@ -421,6 +421,10 @@ export const en = {
     title: "Where should the bouquet go?",
     intro:
       "Fill in the details below. Pay by VietQR (banks & MoMo) before we make the bouquet. We’ll confirm flowers and delivery timing with you.",
+    introNoPayment:
+      "Fill in the details below. Online payment is not available for this city yet. Your cart stays saved.",
+    paymentUnavailable:
+      "Online payment is not available for this city yet. Your cart is saved. Please message the studio before trying to pay.",
     name: "Your name",
     phone: "Phone / Zalo / WhatsApp",
     email: "Email",
@@ -450,6 +454,8 @@ export const en = {
     sending: "Sending…",
     payNote:
       "Pay by VietQR (banks & MoMo) before the studio makes your bouquet. Delivery fee and final total are confirmed before you pay. Questions? Message the studio on Zalo or WhatsApp.",
+    payNoteNoPayment:
+      "Online payment is not available for this city yet. Your cart stays saved.",
     acceptTerms: "I have read and accept the",
     acceptTermsError: "Please accept the policies to place your order.",
     priceUpdated:

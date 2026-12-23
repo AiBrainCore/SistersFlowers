@@ -420,6 +420,10 @@ export const vi = {
     title: "Bó hoa giao tới đâu?",
     intro:
       "Điền thông tin bên dưới. Thanh toán VietQR (ngân hàng & MoMo) trước khi chúng tôi làm bó hoa. Chúng tôi sẽ xác nhận hoa và giờ giao với bạn.",
+    introNoPayment:
+      "Điền thông tin bên dưới. Thành phố này hiện chưa thanh toán online được. Giỏ hàng vẫn được giữ.",
+    paymentUnavailable:
+      "Thành phố này hiện chưa thanh toán online được. Giỏ hàng vẫn được giữ. Hãy nhắn studio trước khi thử thanh toán.",
     name: "Tên của bạn",
     phone: "Điện thoại / Zalo / WhatsApp",
     email: "Email",
@@ -449,6 +453,8 @@ export const vi = {
     sending: "Đang gửi…",
     payNote:
       "Thanh toán VietQR (ngân hàng & MoMo) trước khi studio làm bó hoa. Phí giao và tổng cuối được xác nhận trước khi bạn trả. Cần hỏi thêm? Nhắn studio qua Zalo hoặc WhatsApp.",
+    payNoteNoPayment:
+      "Thành phố này hiện chưa thanh toán online được. Giỏ hàng vẫn được giữ.",
     acceptTerms: "Tôi đã đọc và đồng ý với",
     acceptTermsError: "Vui lòng đồng ý với các chính sách để gửi đơn.",
     priceUpdated:

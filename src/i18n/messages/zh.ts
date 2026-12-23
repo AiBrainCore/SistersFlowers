@@ -414,6 +414,10 @@ export const zh = {
     title: "花束送到哪里？",
     intro:
       "请填写以下信息。在我们制作花束前，请通过 VietQR（银行与 MoMo）付款。我们会与您确认花材与配送时间。",
+    introNoPayment:
+      "请填写以下信息。该城市暂时无法在线付款。购物车会保留。",
+    paymentUnavailable:
+      "该城市暂时无法在线付款。购物车已保留。付款前请先联系工作室。",
     name: "您的姓名",
     phone: "电话 / Zalo / WhatsApp",
     email: "邮箱",
@@ -443,6 +447,8 @@ export const zh = {
     sending: "提交中…",
     payNote:
       "在工作室制作花束前，请通过 VietQR（银行与 MoMo）付款。配送费与最终总额将在付款前确认。有问题？通过 Zalo 或 WhatsApp 联系工作室。",
+    payNoteNoPayment:
+      "该城市暂时无法在线付款。购物车会保留。",
     acceptTerms: "我已阅读并接受",
     acceptTermsError: "请接受相关政策后再下单。",
     priceUpdated: "价格已更新。请核对新合计后再次下单确认。",

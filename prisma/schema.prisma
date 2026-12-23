@@ -650,6 +650,20 @@ model Seller {
   branches     Branch[]
   orders       Order[]
   paymentAccounts PaymentAccount[]
+  invoiceConfig SellerInvoiceConfig?
+}
+
+/// Per-seller e-invoice adapter settings. No provider is live until Albert confirms one.
+model SellerInvoiceConfig {
+  id              String   @id @default(cuid())
+  sellerId        String   @unique
+  seller          Seller   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  provider        String   @default("")
+  /// draft | ready | disabled
+  status          String   @default("disabled")
+  externalAccount String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 /// Physical Sisters studio / point of fulfilment within a city.

@@ -34,6 +34,7 @@ export function CheckoutForm({
   defaults,
   signedIn = false,
   deliveryV2 = false,
+  paymentReady = true,
 }: {
   locale: Locale;
   dictionary: Dictionary;
@@ -48,6 +49,7 @@ export function CheckoutForm({
   };
   signedIn?: boolean;
   deliveryV2?: boolean;
+  paymentReady?: boolean;
 }) {
   const router = useRouter();
   const { items, subtotal, clear, hydrated, applyServerPrices } = useCart();
@@ -126,16 +128,8 @@ export function CheckoutForm({
       })
       .catch(() => {
         if (!cancelled) {
-          setPayMethods([
-            {
-              id: "vietqr",
-              nameEn: "VietQR — banks & MoMo",
-              nameVi: "VietQR — ngân hàng & MoMo",
-              selectable: true,
-              comingSoon: false,
-            },
-          ]);
-          setPaymentMethod("vietqr");
+          setPayMethods([]);
+          setPaymentMethod("");
         }
       });
     return () => {
@@ -483,6 +477,11 @@ export function CheckoutForm({
             {dictionary.checkout.paymentMethod}
           </legend>
           <div className="grid gap-2">
+            {!paymentReady || payMethods.length === 0 ? (
+              <p className="mt-2 text-sm leading-6 text-moss">
+                {dictionary.checkout.paymentUnavailable}
+              </p>
+            ) : null}
             {payMethods.map((m) => {
               const label = locale === "vi" ? m.nameVi : m.nameEn;
               const disabled = !m.selectable;
@@ -583,7 +582,9 @@ export function CheckoutForm({
             </span>
           </div>
         </div>
-        <p className="mt-4 text-xs leading-6 text-moss">{dictionary.checkout.payNote}</p>
+        <p className="mt-4 text-xs leading-6 text-moss">
+          {paymentReady ? dictionary.checkout.payNote : dictionary.checkout.payNoteNoPayment}
+        </p>
         <label className="mt-4 flex items-start gap-3 text-xs leading-6 text-forest/85">
           <input
             type="checkbox"
@@ -632,7 +633,7 @@ export function CheckoutForm({
         <button
           type="submit"
           form="checkout-form"
-          disabled={status === "sending" || !acceptedPolicies}
+          disabled={status === "sending" || !acceptedPolicies || !paymentReady || payMethods.length === 0}
           className="mt-5 w-full rounded-full bg-citrus px-8 py-3 text-[12px] tracking-[0.18em] text-ivory uppercase transition hover:bg-citrus/90 disabled:opacity-60"
         >
           {submitLabel}

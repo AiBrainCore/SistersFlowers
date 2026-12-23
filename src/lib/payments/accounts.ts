@@ -12,8 +12,8 @@ export type PaymentAccountCandidate = {
 };
 
 /**
- * Pick a receiving account for one seller.
- * A global account, or an account for another city or seller, is never used.
+ * Pick a receiving account for one legal seller.
+ * City or branch match is not enough: the account must belong to that seller.
  */
 export function pickSellerPaymentAccount<T extends PaymentAccountCandidate>(
   accounts: T[],
@@ -24,17 +24,18 @@ export function pickSellerPaymentAccount<T extends PaymentAccountCandidate>(
   },
 ): T | null {
   const eligible = accounts.filter((account) => {
-    if (!account.active) return false;
-    if (account.sellerId && account.sellerId !== input.sellerId) return false;
-    if (account.sellerId === input.sellerId) return true;
-    if (input.branchId && account.branchId === input.branchId) return true;
-    if (input.citySlug && account.citySlug === input.citySlug) return true;
-    return false;
+    if (!account.active || !account.verifiedAt) return false;
+    if (!account.sellerId || account.sellerId !== input.sellerId) return false;
+    if (account.citySlug && input.citySlug && account.citySlug !== input.citySlug) {
+      return false;
+    }
+    if (account.branchId && input.branchId && account.branchId !== input.branchId) {
+      return false;
+    }
+    return true;
   });
   if (!eligible.length) return null;
   return (
-    eligible.find((account) => account.sellerId === input.sellerId && account.isDefault) ||
-    eligible.find((account) => account.sellerId === input.sellerId) ||
     eligible.find((account) => account.isDefault) ||
     eligible[0] ||
     null
@@ -50,12 +51,15 @@ export async function resolvePaymentAccount(input?: {
   const branchId = input?.branchId || null;
   let sellerId = input?.sellerId || null;
 
-  if ((!citySlug || !sellerId) && branchId) {
+  if (branchId) {
     const branch = await prisma.branch.findUnique({
       where: { id: branchId },
       select: { sellerId: true, city: { select: { slug: true } } },
     });
     citySlug = citySlug || branch?.city.slug || null;
+    if (sellerId && branch?.sellerId && sellerId !== branch.sellerId) {
+      return null;
+    }
     sellerId = sellerId || branch?.sellerId || null;
   }
 
@@ -71,7 +75,7 @@ export async function resolvePaymentAccount(input?: {
   }
 
   const accounts = await prisma.paymentAccount.findMany({
-    where: { active: true },
+    where: { active: true, sellerId },
     orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
   });
 
@@ -85,8 +89,9 @@ export async function resolvePaymentAccount(input?: {
 export function accountIsLive(account: {
   active: boolean;
   verifiedAt: Date | null;
+  sellerId?: string | null;
 }) {
-  return Boolean(account.active && account.verifiedAt);
+  return Boolean(account.active && account.verifiedAt && account.sellerId);
 }
 
 export function snapshotAccount(account: {

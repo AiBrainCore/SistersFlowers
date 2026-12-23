@@ -7,6 +7,8 @@ import {
 import { canEnableStaffPush } from "@/lib/staff-push";
 import { getAdminT } from "@/lib/admin-locale";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { AdminCityBar } from "@/components/admin/admin-city-bar";
+import { readAdminCityView } from "@/lib/admin-city-context";
 
 export async function AdminShell({
   children,
@@ -27,6 +29,7 @@ export async function AdminShell({
 
   const { locale, t } = await getAdminT();
   const showPush = canEnableStaffPush(staff.role);
+  const cityView = await readAdminCityView(staff.cityScope);
   // Skip DB push lookup — StaffPushToggle reads the live browser subscription.
 
   return (
@@ -107,6 +110,17 @@ export async function AdminShell({
       />
       <main className="admin-main">
         <h1 className="admin-page-title">{title}</h1>
+        <AdminCityBar
+          view={cityView}
+          canSwitch={staff.cityScope === "both"}
+          nextPath="/admin"
+          labels={{
+            all: t.nav.cityViewAll,
+            danang: t.nav.cityDaNang,
+            dalat: t.nav.cityDaLat,
+            hint: t.nav.cityViewHint,
+          }}
+        />
         {children}
       </main>
     </div>

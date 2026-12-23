@@ -39,6 +39,8 @@ export const en = {
     cityDaNang: "Da Nang",
     cityDaLat: "Da Lat",
     cityBoth: "Both cities",
+    cityViewAll: "All",
+    cityViewHint: "Network view. Seller books stay separate.",
     roleOwner: "Owner",
     roleManager: "Manager",
     roleFlorist: "Florist",
@@ -735,6 +737,10 @@ export const en = {
     noBranch: "No specific branch",
     seller: "Legal seller",
     noSeller: "No seller linked",
+    sellerRequired: "Select the legal seller",
+    ownerPassword: "Owner password to confirm",
+    managerDraftNote:
+      "Managers can save a draft account linked to a seller. Only the owner can verify, activate, or deactivate it.",
     sellersTitle: "Legal sellers",
     sellersIntro:
       "Da Nang uses the published TNHH details. Da Lat uses Hộ kinh doanh Sister Flower. Each seller must keep its own verified bank account.",

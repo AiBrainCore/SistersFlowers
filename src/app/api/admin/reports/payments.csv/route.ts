@@ -14,7 +14,12 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const url = new URL(req.url);
-  const city = url.searchParams.get("city");
+  const { resolveAdminCityView, citySlugForAdminView } = await import(
+    "@/lib/admin-city-context"
+  );
+  const city = citySlugForAdminView(
+    resolveAdminCityView(staff.cityScope, url.searchParams.get("city")),
+  );
   const fromRaw = url.searchParams.get("from");
   const toRaw = url.searchParams.get("to");
   const from = fromRaw ? new Date(fromRaw) : null;

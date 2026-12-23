@@ -36,6 +36,10 @@ export default async function CheckoutPage({
     "@/lib/sellers"
   );
   const sellerReady = sellerIsReady(seller);
+  const { listPaymentMethodsForDisplay } = await import("@/lib/payments/catalog");
+  const paymentReady = (await listPaymentMethodsForDisplay({ citySlug: city.slug })).some(
+    (method) => method.selectable && method.id === "vietqr",
+  );
   const sellerView =
     seller && sellerReady
       ? snapshotSeller(seller, { id: "", citySlug: city.slug })
@@ -47,7 +51,9 @@ export default async function CheckoutPage({
         {t.checkout.kicker}
       </p>
       <h1 className="serif mt-3 max-w-2xl text-5xl text-forest">{t.checkout.title}</h1>
-      <p className="mt-5 max-w-xl text-sm leading-7 text-moss">{t.checkout.intro}</p>
+      <p className="mt-5 max-w-xl text-sm leading-7 text-moss">
+        {paymentReady ? t.checkout.intro : t.checkout.introNoPayment}
+      </p>
       <div className="mt-6 max-w-xl rounded-2xl border border-forest/10 bg-white/70 px-4 py-3 text-sm leading-6 text-forest">
         <p className="text-[11px] tracking-[0.16em] text-moss uppercase">
           {t.seller.orderSeller}
@@ -75,6 +81,7 @@ export default async function CheckoutPage({
           deliveryConfig={deliveryConfig}
           zones={zones}
           deliveryV2
+          paymentReady={paymentReady}
           signedIn={Boolean(customer)}
           defaults={{
             name: customer?.name || undefined,

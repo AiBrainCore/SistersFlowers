@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { requireStaff } from "@/lib/admin-auth";
+import { requireStaff, verifyStaffPassword } from "@/lib/admin-auth";
+import { roleAtLeast } from "@/lib/staff-roles";
 import { setCheckoutTestProductEnabled } from "@/lib/checkout-test-product";
 import { ensurePaymentMethodSettings } from "@/lib/payments/catalog";
 import { markIntentPaidAndAdvance } from "@/lib/payments/confirm-flow";
@@ -73,8 +74,16 @@ export async function savePaymentMethodSettingsAction(formData: FormData) {
   redirect("/admin/payments?saved=methods");
 }
 
+async function requireOwnerPassword(staffId: string, password: string) {
+  const row = await prisma.staffUser.findUnique({ where: { id: staffId } });
+  if (!row || !verifyStaffPassword(password, row.passwordHash)) {
+    redirect("/admin/payments?error=reauth");
+  }
+}
+
 export async function savePaymentAccountAction(formData: FormData) {
-  await requireAdmin("manager");
+  const staff = await requireAdmin("manager");
+  const owner = roleAtLeast(staff.role, "owner");
   const id = String(formData.get("id") || "");
   const label = String(formData.get("label") || "").trim();
   const bankCode = String(formData.get("bankCode") || "").trim();
@@ -86,12 +95,19 @@ export async function savePaymentAccountAction(formData: FormData) {
   const branchId = String(formData.get("branchId") || "").trim() || null;
   const sellerId = String(formData.get("sellerId") || "").trim() || null;
   const isDefault = formData.get("isDefault") === "on";
-  const active = formData.get("active") === "on";
+  const requestedActive = formData.get("active") === "on";
   const markVerified = formData.get("verified") === "on";
+  const password = String(formData.get("ownerPassword") || "");
   const internalNote = String(formData.get("internalNote") || "").trim() || null;
 
-  if (!label || !bankCode || !bankName || !accountNumber || !accountName) {
+  if (!label || !bankCode || !bankName || !accountNumber || !accountName || !sellerId) {
     redirect("/admin/payments?error=account");
+  }
+
+  const active = owner ? requestedActive : false;
+  const verified = owner ? markVerified : false;
+  if (owner && (verified || active || Boolean(id))) {
+    await requireOwnerPassword(staff.id, password);
   }
 
   if (isDefault) {
@@ -100,11 +116,13 @@ export async function savePaymentAccountAction(formData: FormData) {
     });
   }
 
-  const verifiedAt = markVerified ? new Date() : null;
-
   if (id) {
     const existing = await prisma.paymentAccount.findUnique({ where: { id } });
-    await prisma.paymentAccount.update({
+    if (!existing) redirect("/admin/payments?error=account");
+    if (!owner && (existing.verifiedAt || existing.active)) {
+      redirect("/admin/payments?error=owner");
+    }
+    const updated = await prisma.paymentAccount.update({
       where: { id },
       data: {
         label,
@@ -116,16 +134,39 @@ export async function savePaymentAccountAction(formData: FormData) {
         citySlug,
         branchId,
         sellerId,
-        isDefault,
+        isDefault: owner ? isDefault : existing.isDefault,
         active,
         internalNote,
-        verifiedAt: markVerified
-          ? existing?.verifiedAt || new Date()
-          : null,
+        verifiedAt: verified ? existing.verifiedAt || new Date() : null,
+      },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "payment_account.update",
+      entityType: "payment_account",
+      entityId: id,
+      summary: `Updated receiving account ${updated.label}`,
+      meta: {
+        before: {
+          bankCode: existing.bankCode,
+          accountName: existing.accountName,
+          sellerId: existing.sellerId,
+          citySlug: existing.citySlug,
+          active: existing.active,
+          verified: Boolean(existing.verifiedAt),
+        },
+        after: {
+          bankCode: updated.bankCode,
+          accountName: updated.accountName,
+          sellerId: updated.sellerId,
+          citySlug: updated.citySlug,
+          active: updated.active,
+          verified: Boolean(updated.verifiedAt),
+        },
       },
     });
   } else {
-    await prisma.paymentAccount.create({
+    const created = await prisma.paymentAccount.create({
       data: {
         label,
         bankCode,
@@ -136,10 +177,23 @@ export async function savePaymentAccountAction(formData: FormData) {
         citySlug,
         branchId,
         sellerId,
-        isDefault,
+        isDefault: owner ? isDefault : false,
         active,
-        verifiedAt,
+        verifiedAt: verified ? new Date() : null,
         internalNote,
+      },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "payment_account.create",
+      entityType: "payment_account",
+      entityId: created.id,
+      summary: `Created receiving account ${created.label}`,
+      meta: {
+        sellerId: created.sellerId,
+        citySlug: created.citySlug,
+        active: created.active,
+        verified: Boolean(created.verifiedAt),
       },
     });
   }
@@ -180,12 +234,23 @@ export async function saveSellerAction(formData: FormData) {
 }
 
 export async function deletePaymentAccountAction(formData: FormData) {
-  await requireAdmin();
+  const staff = await requireAdmin("owner");
   const id = String(formData.get("id") || "");
+  const password = String(formData.get("ownerPassword") || "");
+  await requireOwnerPassword(staff.id, password);
   if (id) {
+    const existing = await prisma.paymentAccount.findUnique({ where: { id } });
     await prisma.paymentAccount.update({
       where: { id },
       data: { active: false, isDefault: false },
+    });
+    await writeStaffAudit({
+      staff,
+      action: "payment_account.deactivate",
+      entityType: "payment_account",
+      entityId: id,
+      summary: `Deactivated receiving account ${existing?.label || id}`,
+      meta: { sellerId: existing?.sellerId || null, citySlug: existing?.citySlug || null },
     });
   }
   revalidatePath("/admin/payments");
@@ -572,6 +637,14 @@ export async function setDeliveryQuoteAction(formData: FormData) {
   const payableTotal = order.subtotal + fee;
   const method = order.paymentMethod || "vietqr";
   const citySlug = order.branch?.city.slug || null;
+
+  if (method !== "whatsapp") {
+    const { isMethodSelectable } = await import("@/lib/payments/catalog");
+    const payable = await isMethodSelectable(method, citySlug);
+    if (!payable) {
+      redirect(`/admin/orders/${orderId}?error=payment_unavailable`);
+    }
+  }
 
   await prisma.$transaction([
     prisma.order.update({

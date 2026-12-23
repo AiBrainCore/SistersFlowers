@@ -57,7 +57,9 @@ export default async function AdminDashboardPage({
   const showFinance = canSeeFinancialDashboard(staff.role);
   const canOps = roleAtLeast(staff.role, "florist");
 
-  const city = resolveDashCity(q.city, staff.cityScope);
+  const { readAdminCityView } = await import("@/lib/admin-city-context");
+  const cityView = await readAdminCityView(staff.cityScope);
+  const city = resolveDashCity(q.city || cityView, staff.cityScope);
   const cityLabel =
     staff.cityScope === "dalat"
       ? t.nav.cityDaLat
@@ -370,6 +372,9 @@ export default async function AdminDashboardPage({
             {formatVnd(stats.revenue, locale)}
           </p>
           <p className="admin-dash-hint">{t.dashboard.withoutDelivery}</p>
+          {city === "all" ? (
+            <p className="admin-dash-hint">{t.nav.cityViewHint}</p>
+          ) : null}
         </div>
         <div className="admin-card admin-dash-tile">
           <p className="admin-dash-label">{t.dashboard.deliveryFees}</p>

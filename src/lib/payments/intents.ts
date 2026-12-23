@@ -40,8 +40,11 @@ export async function createPaymentIntentForOrder(input: {
 
   const orderSeller = await prisma.order.findUnique({
     where: { id: input.orderId },
-    select: { sellerId: true },
+    select: { sellerId: true, branchId: true },
   });
+  if (!orderSeller?.sellerId) {
+    throw new Error("seller_not_ready");
+  }
 
   const idempotencyKey = `order:${input.orderId}:method:${method}:amt:${amount}:v1`;
   const existing = await prisma.paymentIntent.findUnique({
@@ -65,7 +68,11 @@ export async function createPaymentIntentForOrder(input: {
       branchId: input.branchId,
       sellerId: orderSeller?.sellerId,
     });
-    if (!account || !accountIsLive(account)) {
+    if (
+      !account ||
+      !accountIsLive(account) ||
+      account.sellerId !== orderSeller.sellerId
+    ) {
       throw new Error("vietqr_account_unavailable");
     }
     const reference = vietQrTransferContent(input.orderReference);

@@ -4,6 +4,7 @@ export type BillCopy = {
   title: string;
   notVat: string;
   seller: string;
+  sellerPending: string;
   taxCode: string;
   hq: string;
   branch: string;
@@ -36,6 +37,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     title: "Biên nhận đơn hàng",
     notVat: "Đây là biên nhận đơn hàng, không phải hóa đơn GTGT điện tử.",
     seller: "Đơn vị bán",
+    sellerPending: "Người bán của đơn này chưa được xác nhận trên biên nhận lịch sử.",
     taxCode: "MST",
     hq: "Trụ sở",
     branch: "Chi nhánh",
@@ -69,6 +71,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     title: "Order receipt",
     notVat: "This is an order receipt, not a VAT e-invoice.",
     seller: "Seller",
+    sellerPending: "The seller for this historical receipt is not confirmed.",
     taxCode: "Tax code",
     hq: "Head office",
     branch: "Branch",
@@ -102,6 +105,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     title: "Квитанция заказа",
     notVat: "Это квитанция заказа, а не электронный счёт НДС.",
     seller: "Продавец",
+    sellerPending: "Продавец для этой исторической квитанции не подтверждён.",
     taxCode: "ИНН",
     hq: "Юридический адрес",
     branch: "Филиал",
@@ -135,6 +139,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     title: "주문 영수증",
     notVat: "이 문서는 주문 영수증이며 부가세 전자세금계산서가 아닙니다.",
     seller: "판매자",
+    sellerPending: "이 과거 영수증의 판매자가 확인되지 않았습니다.",
     taxCode: "세금코드",
     hq: "본사",
     branch: "지점",
@@ -168,6 +173,7 @@ export const billCopy: Record<Locale, BillCopy> = {
     title: "订单收据",
     notVat: "此为订单收据，不是增值税电子发票。",
     seller: "卖方",
+    sellerPending: "此历史收据的销售方尚未确认。",
     taxCode: "税号",
     hq: "总部",
     branch: "门店",
