@@ -4,9 +4,12 @@ import {
   deletePaymentAccountAction,
   savePaymentAccountAction,
   savePaymentMethodSettingsAction,
+  saveSellerAction,
   setCheckoutTestProductAction,
 } from "@/app/admin/payments/actions";
 import { getAdminT } from "@/lib/admin-locale";
+import { requireStaff } from "@/lib/admin-auth";
+import { roleAtLeast } from "@/lib/staff-roles";
 import {
   CHECKOUT_TEST_PRODUCT_PRICE_VND,
   getCheckoutTestProductStatus,
@@ -27,9 +30,11 @@ export default async function AdminPaymentsPage({
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const { locale, t } = await getAdminT();
+  const staff = await requireStaff({ minRole: "manager", pathname: "/admin/payments" });
+  const canEditSellers = roleAtLeast(staff.role, "owner");
   const { saved, error } = await searchParams;
   await ensurePaymentMethodSettings();
-  const [methods, accounts, cities, branches, checkoutTest] = await Promise.all([
+  const [methods, accounts, cities, branches, sellers, checkoutTest] = await Promise.all([
     listPaymentMethodsForDisplay(),
     prisma.paymentAccount.findMany({ orderBy: { createdAt: "desc" } }),
     prisma.city.findMany({ orderBy: { sortOrder: "asc" } }),
@@ -37,6 +42,7 @@ export default async function AdminPaymentsPage({
       include: { city: true },
       orderBy: { nameEn: "asc" },
     }),
+    prisma.seller.findMany({ orderBy: { slug: "asc" } }),
     getCheckoutTestProductStatus(),
   ]);
   const payosReady = payosConfigured();
@@ -187,6 +193,63 @@ export default async function AdminPaymentsPage({
       </div>
 
       <h2 style={{ fontFamily: "serif", fontSize: 28, marginBottom: 12 }}>
+        {t.payments.sellersTitle}
+      </h2>
+      <p style={{ fontSize: 14, opacity: 0.75, maxWidth: 640, marginBottom: 16 }}>
+        {t.payments.sellersIntro}
+      </p>
+      <div style={{ display: "grid", gap: 16, marginBottom: 28 }}>
+        {canEditSellers ? sellers.map((seller) => (
+          <form
+            key={seller.id}
+            action={saveSellerAction}
+            className="admin-card"
+            style={{ maxWidth: 820 }}
+          >
+            <input type="hidden" name="id" value={seller.id} />
+            <p style={{ marginTop: 0, fontSize: 13, opacity: 0.7 }}>{seller.slug}</p>
+            <div className="admin-grid-2">
+              <label className="admin-field">
+                <span>{t.payments.legalNameVi}</span>
+                <input name="legalNameVi" required defaultValue={seller.legalNameVi} />
+              </label>
+              <label className="admin-field">
+                <span>{t.payments.legalNameEn}</span>
+                <input name="legalNameEn" defaultValue={seller.legalNameEn} />
+              </label>
+              <label className="admin-field">
+                <span>{t.payments.taxCode}</span>
+                <input name="taxCode" required defaultValue={seller.taxCode} />
+              </label>
+              <label className="admin-field">
+                <span>{t.payments.sellerPhone}</span>
+                <input name="phoneDisplay" defaultValue={seller.phoneDisplay} />
+              </label>
+              <label className="admin-field">
+                <span>{t.payments.addressVi}</span>
+                <input name="addressVi" required defaultValue={seller.addressVi} />
+              </label>
+              <label className="admin-field">
+                <span>{t.payments.addressEn}</span>
+                <input name="addressEn" defaultValue={seller.addressEn} />
+              </label>
+              <label className="admin-field">
+                <span>{t.payments.sellerEmail}</span>
+                <input name="email" defaultValue={seller.email} />
+              </label>
+            </div>
+            <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12 }}>
+              <input type="checkbox" name="verified" defaultChecked={Boolean(seller.verifiedAt)} />
+              <span>{t.payments.sellerVerified}</span>
+            </label>
+            <button type="submit" className="admin-btn" style={{ marginTop: 12 }}>
+              {t.common.save}
+            </button>
+          </form>
+        )) : null}
+      </div>
+
+      <h2 style={{ fontFamily: "serif", fontSize: 28, marginBottom: 12 }}>
         {t.payments.accountsTitle}
       </h2>
       <p style={{ fontSize: 14, opacity: 0.75, maxWidth: 640, marginBottom: 16 }}>
@@ -206,6 +269,7 @@ export default async function AdminPaymentsPage({
               t={t}
               cities={cities}
               branches={branches}
+              sellers={sellers}
               defaults={a}
             />
             <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
@@ -230,7 +294,7 @@ export default async function AdminPaymentsPage({
         style={{ maxWidth: 820 }}
       >
         <h3 style={{ marginTop: 0 }}>{t.payments.addAccount}</h3>
-        <AccountFields t={t} cities={cities} branches={branches} />
+        <AccountFields t={t} cities={cities} branches={branches} sellers={sellers} />
         <button type="submit" className="admin-btn" style={{ marginTop: 12 }}>
           {t.common.add}
         </button>
@@ -243,11 +307,13 @@ function AccountFields({
   t,
   cities,
   branches,
+  sellers,
   defaults,
 }: {
   t: Awaited<ReturnType<typeof getAdminT>>["t"];
   cities: Array<{ slug: string; nameEn: string }>;
   branches: Array<{ id: string; nameEn: string; city: { nameEn: string } }>;
+  sellers: Array<{ id: string; slug: string; legalNameVi: string }>;
   defaults?: {
     label: string;
     bankCode: string;
@@ -257,6 +323,7 @@ function AccountFields({
     holderType: string;
     citySlug: string | null;
     branchId: string | null;
+    sellerId: string | null;
     isDefault: boolean;
     active: boolean;
     verifiedAt: Date | null;
@@ -318,6 +385,17 @@ function AccountFields({
           {cities.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.nameEn}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="admin-field">
+        <span>{t.payments.seller}</span>
+        <select name="sellerId" defaultValue={defaults?.sellerId || ""}>
+          <option value="">{t.payments.noSeller}</option>
+          {sellers.map((seller) => (
+            <option key={seller.id} value={seller.id}>
+              {seller.legalNameVi || seller.slug}
             </option>
           ))}
         </select>

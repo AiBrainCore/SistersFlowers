@@ -828,7 +828,10 @@ export const ru = {
     address: "Юридический адрес",
     phone: "Контакт",
     email: "Эл. почта",
-    studiosNote: "Студии исполнения (тот же продавец):",
+    studiosNote: "Наши адреса:",
+    orderSeller: "Продавец этого заказа",
+    orderSellerPending:
+      "Продавец для этого города ещё не подтверждён. Напишите студии до оплаты.",
   },
   payments: {
     methodsTitle: "Способы оплаты",

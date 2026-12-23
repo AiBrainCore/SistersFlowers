@@ -26,11 +26,20 @@ export default async function CheckoutPage({
   if (!isLocale(locale)) notFound();
   const { dictionary: t } = await getStorefrontDictionary(locale);
   const city = await getActiveCity();
-  const [deliveryConfig, zones, customer] = await Promise.all([
+  const [deliveryConfig, zones, customer, seller] = await Promise.all([
     getDeliveryConfig(city.slug),
     listActiveDeliveryZones(city.slug),
     getCurrentCustomer().catch(() => null),
+    import("@/lib/sellers").then((mod) => mod.sellerForCity(city.slug)),
   ]);
+  const { sellerIsReady, sellerDisplayName, snapshotSeller } = await import(
+    "@/lib/sellers"
+  );
+  const sellerReady = sellerIsReady(seller);
+  const sellerView =
+    seller && sellerReady
+      ? snapshotSeller(seller, { id: "", citySlug: city.slug })
+      : null;
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-16">
@@ -39,6 +48,24 @@ export default async function CheckoutPage({
       </p>
       <h1 className="serif mt-3 max-w-2xl text-5xl text-forest">{t.checkout.title}</h1>
       <p className="mt-5 max-w-xl text-sm leading-7 text-moss">{t.checkout.intro}</p>
+      <div className="mt-6 max-w-xl rounded-2xl border border-forest/10 bg-white/70 px-4 py-3 text-sm leading-6 text-forest">
+        <p className="text-[11px] tracking-[0.16em] text-moss uppercase">
+          {t.seller.orderSeller}
+        </p>
+        {sellerView ? (
+          <>
+            <p className="mt-1 font-medium">{sellerDisplayName(sellerView, locale)}</p>
+            <p className="text-moss">
+              {t.seller.taxCode}: {sellerView.taxCode}
+            </p>
+            <p className="text-moss">
+              {locale === "vi" ? sellerView.addressVi : sellerView.addressEn || sellerView.addressVi}
+            </p>
+          </>
+        ) : (
+          <p className="mt-1 text-moss">{t.seller.orderSellerPending}</p>
+        )}
+      </div>
       <div className="mt-12">
         <CheckoutForm
           key={city.slug}

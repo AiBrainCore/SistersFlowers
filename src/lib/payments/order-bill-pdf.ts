@@ -3,7 +3,6 @@ import path from "node:path";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont } from "pdf-lib";
 import { BRAND } from "@/lib/brand";
-import { LEGAL_SELLER } from "@/lib/legal-seller";
 import { formatVnd } from "@/lib/mail/copy";
 import { billCopy } from "@/lib/payments/order-bill-copy";
 import { qualifiesForFreeDelivery } from "@/lib/free-delivery";
@@ -147,10 +146,10 @@ export async function renderOrderBillPdf(bill: OrderBill): Promise<Uint8Array> {
     .filter(Boolean)
     .join(" · ");
   const sellerRuns: TextRun[] = [
-    { text: LEGAL_SELLER.legalNameVi, bold: true },
-    { text: `${copy.taxCode}: ${LEGAL_SELLER.taxCode}` },
-    { text: billPlaceText(LEGAL_SELLER.addressVi) },
-    { text: `${LEGAL_SELLER.phoneDisplay} · ${LEGAL_SELLER.email}` },
+    { text: bill.sellerName, bold: true },
+    { text: `${copy.taxCode}: ${bill.sellerTaxCode}` },
+    { text: billPlaceText(bill.sellerAddress) },
+    { text: `${bill.sellerPhone} · ${bill.sellerEmail}` },
   ];
   const customerRuns: TextRun[] = [
     { text: bill.customerName, bold: true },

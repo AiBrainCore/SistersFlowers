@@ -102,6 +102,12 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
   const lineName = `${workshopTitle} · ${packageName}`;
   const sessionDay = session.sessionDate.toISOString().slice(0, 10);
 
+  const { sellerAssignmentForCity } = await import("@/lib/sellers");
+  const sellerAssignment = await sellerAssignmentForCity(workshop.citySlug);
+  if (!sellerAssignment) {
+    return { ok: false as const, error: "seller_not_ready" };
+  }
+
   try {
     const result = await prisma.$transaction(async (tx) => {
       // Re-check inside transaction
@@ -127,6 +133,8 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
         data: {
           reference,
           source: "workshop",
+          sellerId: sellerAssignment.sellerId,
+          sellerSnapshot: sellerAssignment.sellerSnapshot,
           locale: input.locale === "en" ? "en" : "vi",
           customerName: name,
           phone,

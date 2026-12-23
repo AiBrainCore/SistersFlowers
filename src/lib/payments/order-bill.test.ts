@@ -32,6 +32,11 @@ const sample: OrderBill = {
   branchPhone: "0327 453 536",
   trackingToken: "token",
   citySlug: "dalat",
+  sellerName: "CÔNG TY TNHH SISTERS FLOWERS",
+  sellerTaxCode: "0402369164",
+  sellerAddress: "Đà Nẵng",
+  sellerPhone: "0327 453 536",
+  sellerEmail: "info@sistersflowers.vn",
 };
 
 describe("order bill", () => {

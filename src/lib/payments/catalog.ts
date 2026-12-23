@@ -82,9 +82,27 @@ export async function listPaymentMethodsForDisplay(input?: {
 }): Promise<PaymentMethodView[]> {
   await ensurePaymentMethodSettings();
   const settings = await settingsMap();
-  const account = await resolvePaymentAccount({ citySlug: input?.citySlug });
-  const vietqrReady = account ? accountIsLive(account) : false;
-  const payosReady = payosConfigured();
+  const account = input?.citySlug
+    ? await resolvePaymentAccount({ citySlug: input.citySlug })
+    : null;
+  const vietqrReady = input?.citySlug
+    ? Boolean(account && accountIsLive(account))
+    : (
+        await prisma.paymentAccount.count({
+          where: {
+            active: true,
+            verifiedAt: { not: null },
+            OR: [
+              { sellerId: { not: null } },
+              { citySlug: { not: null } },
+              { branchId: { not: null } },
+            ],
+          },
+        })
+      ) > 0;
+  const { sellerForCity, sellerIsReady } = await import("@/lib/sellers");
+  const sellerReady = sellerIsReady(await sellerForCity(input?.citySlug));
+  const payosReady = payosConfigured() && sellerReady;
 
   return PAYMENT_METHODS.map((m) => {
     const s = settings.get(m.id);

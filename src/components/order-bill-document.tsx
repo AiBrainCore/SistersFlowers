@@ -1,5 +1,4 @@
 import { formatVnd } from "@/data/products";
-import { LEGAL_SELLER } from "@/lib/legal-seller";
 import { billCopy } from "@/lib/payments/order-bill-copy";
 import {
   billDisplayDate,
@@ -42,14 +41,14 @@ export function OrderBillDocument({ bill }: { bill: OrderBill }) {
         <section>
           <h2>{copy.seller}</h2>
           <p>
-            <strong>{LEGAL_SELLER.legalNameVi}</strong>
+            <strong>{bill.sellerName}</strong>
           </p>
           <p>
-            {copy.taxCode}: {LEGAL_SELLER.taxCode}
+            {copy.taxCode}: {bill.sellerTaxCode}
           </p>
-          <p>{billPlaceText(LEGAL_SELLER.addressVi)}</p>
+          <p>{billPlaceText(bill.sellerAddress)}</p>
           <p>
-            {LEGAL_SELLER.phoneDisplay} · {LEGAL_SELLER.email}
+            {bill.sellerPhone} · {bill.sellerEmail}
           </p>
         </section>
         <section>

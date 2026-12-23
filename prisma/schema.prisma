@@ -322,6 +322,10 @@ model Order {
   saleCode       String?     @unique
   branchId       String?
   branch         Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  sellerId       String?
+  seller         Seller?     @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  /// Frozen legal seller at order creation. Later setting changes must not rewrite it.
+  sellerSnapshot String?
   locale         String
   customerName   String
   phone          String
@@ -392,6 +396,7 @@ model Order {
   @@index([branchId, deliveryDate])
   @@index([productionDate])
   @@index([branchId, productionDate])
+  @@index([sellerId])
 }
 
 /// Reference photos — preferably per order line item.
@@ -625,11 +630,35 @@ model City {
   promotions  Promotion[]
 }
 
+/// Legal seller for one or more studios. Website operator stays TNHH.
+model Seller {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  /// company | household
+  entityKind   String    @default("company")
+  legalNameVi  String    @default("")
+  legalNameEn  String    @default("")
+  taxCode      String    @default("")
+  addressVi    String    @default("")
+  addressEn    String    @default("")
+  phoneDisplay String    @default("")
+  email        String    @default("")
+  verifiedAt   DateTime?
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  branches     Branch[]
+  orders       Order[]
+  paymentAccounts PaymentAccount[]
+}
+
 /// Physical Sisters studio / point of fulfilment within a city.
 model Branch {
   id        String   @id @default(cuid())
   cityId    String
   city      City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  sellerId  String?
+  seller    Seller?  @relation(fields: [sellerId], references: [id], onDelete: SetNull)
   slug      String
   nameEn    String
   nameVi    String
@@ -665,7 +694,9 @@ model PaymentAccount {
   currency      String    @default("VND")
   branchId      String?
   branch        Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  /// When null + no branch → all studios
+  sellerId      String?
+  seller        Seller?   @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  /// When null + no branch → all studios. New payments never use a global fallback.
   citySlug      String?
   isDefault     Boolean   @default(false)
   active        Boolean   @default(true)

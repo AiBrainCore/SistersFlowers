@@ -84,6 +84,7 @@ export async function savePaymentAccountAction(formData: FormData) {
   const holderType = String(formData.get("holderType") || "household").trim();
   const citySlug = String(formData.get("citySlug") || "").trim() || null;
   const branchId = String(formData.get("branchId") || "").trim() || null;
+  const sellerId = String(formData.get("sellerId") || "").trim() || null;
   const isDefault = formData.get("isDefault") === "on";
   const active = formData.get("active") === "on";
   const markVerified = formData.get("verified") === "on";
@@ -114,6 +115,7 @@ export async function savePaymentAccountAction(formData: FormData) {
         holderType,
         citySlug,
         branchId,
+        sellerId,
         isDefault,
         active,
         internalNote,
@@ -133,6 +135,7 @@ export async function savePaymentAccountAction(formData: FormData) {
         holderType,
         citySlug,
         branchId,
+        sellerId,
         isDefault,
         active,
         verifiedAt,
@@ -143,6 +146,37 @@ export async function savePaymentAccountAction(formData: FormData) {
 
   revalidatePath("/admin/payments");
   redirect("/admin/payments?saved=account");
+}
+
+export async function saveSellerAction(formData: FormData) {
+  await requireAdmin("owner");
+  const id = String(formData.get("id") || "");
+  const legalNameVi = String(formData.get("legalNameVi") || "").trim();
+  const legalNameEn = String(formData.get("legalNameEn") || "").trim();
+  const taxCode = String(formData.get("taxCode") || "").trim();
+  const addressVi = String(formData.get("addressVi") || "").trim();
+  const addressEn = String(formData.get("addressEn") || "").trim();
+  const phoneDisplay = String(formData.get("phoneDisplay") || "").trim();
+  const email = String(formData.get("email") || "").trim();
+  const verified = formData.get("verified") === "on";
+  if (!id || !legalNameVi || !taxCode || !addressVi) {
+    redirect("/admin/payments?error=seller");
+  }
+  await prisma.seller.update({
+    where: { id },
+    data: {
+      legalNameVi,
+      legalNameEn: legalNameEn || legalNameVi,
+      taxCode,
+      addressVi,
+      addressEn: addressEn || addressVi,
+      phoneDisplay,
+      email,
+      verifiedAt: verified ? new Date() : null,
+    },
+  });
+  revalidatePath("/admin/payments");
+  redirect("/admin/payments?saved=seller");
 }
 
 export async function deletePaymentAccountAction(formData: FormData) {

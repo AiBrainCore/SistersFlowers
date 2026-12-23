@@ -21,6 +21,7 @@ type OrderCustomerCopy = {
   intro: (name: string, branch?: string | null) => string;
   statusNote: string;
   branchLabel: string;
+  sellerLabel: string;
   statusLabel: string;
   itemsLabel: string;
   totalLabel: string;
@@ -139,6 +140,7 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     statusNote:
       "Thanh toán đủ bằng VietQR trên trang thanh toán. Khi studio thấy tiền vào tài khoản, họ xác nhận và bắt đầu làm hoa — đơn online không nhận trả trước một phần. Nếu cần gấp — nhắn Zalo hoặc WhatsApp.",
     branchLabel: "Chi nhánh",
+    sellerLabel: "Người bán",
     statusLabel: "Trạng thái",
     itemsLabel: "Sản phẩm",
     totalLabel: "Tạm tính",
@@ -165,6 +167,7 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     statusNote:
       "Pay the full amount with the VietQR on your pay page. When the studio sees the transfer in their bank, they confirm and start your bouquet — no deposit / partial pay for online shop orders. For anything urgent, message Zalo or WhatsApp.",
     branchLabel: "Branch",
+    sellerLabel: "Seller",
     statusLabel: "Status",
     itemsLabel: "Items",
     totalLabel: "Subtotal",
@@ -191,6 +194,7 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     statusNote:
       "Оплатите полную сумму через VietQR на странице оплаты. Когда студия увидит перевод, она подтвердит заказ и начнёт собирать букет — для онлайн-заказов частичная предоплата не принимается. Срочно — напишите в Zalo или WhatsApp.",
     branchLabel: "Филиал",
+    sellerLabel: "Продавец",
     statusLabel: "Статус",
     itemsLabel: "Товары",
     totalLabel: "Итого",
@@ -217,6 +221,7 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     statusNote:
       "결제 페이지의 VietQR로 전액을 결제해 주세요. 스튜디오가 입금을 확인하면 주문을 확정하고 꽃다발을 만들기 시작합니다 — 온라인 주문은 부분 선결제를 받지 않습니다. 급한 일은 Zalo 또는 WhatsApp으로 메시지 주세요.",
     branchLabel: "지점",
+    sellerLabel: "판매자",
     statusLabel: "상태",
     itemsLabel: "상품",
     totalLabel: "소계",
@@ -243,6 +248,7 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     statusNote:
       "请在付款页用 VietQR 支付全款。工作室看到到账后会确认并开始制作花束 — 线上订单不接受部分预付。如有急事，请通过 Zalo 或 WhatsApp 联系我们。",
     branchLabel: "门店",
+    sellerLabel: "销售方",
     statusLabel: "状态",
     itemsLabel: "商品",
     totalLabel: "小计",

@@ -824,7 +824,10 @@ export const ko = {
     address: "등록 주소",
     phone: "연락처",
     email: "이메일",
-    studiosNote: "이행 스튜디오 (동일 판매자):",
+    studiosNote: "매장 위치:",
+    orderSeller: "이 주문의 판매자",
+    orderSellerPending:
+      "이 도시의 판매자가 아직 확인되지 않았습니다. 결제 전에 스튜디오에 문의해 주세요.",
   },
   payments: {
     methodsTitle: "결제 옵션",
