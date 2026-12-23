@@ -5,6 +5,10 @@ export type IvoryCopy = {
   delivery: string;
   catalogIntro: string;
   catalogEmpty: string;
+  catalogNoExact: string;
+  catalogAlternatives: string;
+  viewProduct: string;
+  viewAll: string;
   handoff: string;
   waiting: string;
   unknown: string;
@@ -22,6 +26,11 @@ export const ivoryCopy: Record<Locale, IvoryCopy> = {
     catalogIntro: "Đây là hoa thật tại {city}, giá lấy từ cửa hàng:",
     catalogEmpty:
       "Mình chưa thấy mẫu phù hợp trong ngân sách này tại {city}. Bạn thử mức khác, hoặc nhắn studio.",
+    catalogNoExact:
+      "Không có mẫu khớp đúng yêu cầu tại {city}.",
+    catalogAlternatives: "Một vài mẫu gần với yêu cầu, không phải kết quả khớp chính xác:",
+    viewProduct: "Xem sản phẩm",
+    viewAll: "Xem tất cả hoa",
     handoff:
       "Mình chuyển cuộc trò chuyện cho studio. Nhân viên sẽ trả lời tại đây.",
     waiting: "Studio đã nhận tin. Ivory tạm dừng trả lời tự động cho đến khi nhân viên xong.",
@@ -39,6 +48,10 @@ export const ivoryCopy: Record<Locale, IvoryCopy> = {
     catalogIntro: "These are real {city} bouquets, with shop prices:",
     catalogEmpty:
       "I could not find a matching bouquet in that budget for {city}. Try another amount, or ask the studio.",
+    catalogNoExact: "There is no exact match for that request in {city}.",
+    catalogAlternatives: "These are nearby alternatives, not exact matches:",
+    viewProduct: "View product",
+    viewAll: "View all flowers",
     handoff: "I'm passing this chat to the studio. A person will reply here.",
     waiting:
       "The studio has this chat. Ivory will pause automatic replies until staff finish.",
@@ -56,6 +69,10 @@ export const ivoryCopy: Record<Locale, IvoryCopy> = {
     catalogIntro: "Это настоящие букеты {city} с ценами магазина:",
     catalogEmpty:
       "В этом бюджете для {city} подходящего букета нет. Попробуйте другую сумму или напишите студии.",
+    catalogNoExact: "В {city} нет точного совпадения с этим запросом.",
+    catalogAlternatives: "Это близкие варианты, а не точные совпадения:",
+    viewProduct: "Смотреть товар",
+    viewAll: "Все цветы",
     handoff: "Передаю чат студии. Сотрудник ответит здесь.",
     waiting:
       "Студия уже видит этот чат. Ivory не отвечает автоматически, пока сотрудник не закончит.",
@@ -73,6 +90,10 @@ export const ivoryCopy: Record<Locale, IvoryCopy> = {
     catalogIntro: "실제 {city} 꽃다발과 샵 가격입니다:",
     catalogEmpty:
       "{city}에서 그 예산에 맞는 꽃다발을 찾지 못했습니다. 다른 금액을 알려 주시거나 스튜디오에 문의해 주세요.",
+    catalogNoExact: "{city}에서 그 요청과 정확히 맞는 상품이 없습니다.",
+    catalogAlternatives: "정확한 결과가 아니라 가까운 대안입니다:",
+    viewProduct: "상품 보기",
+    viewAll: "모든 꽃 보기",
     handoff: "대화를 스튜디오에 넘깁니다. 직원이 여기서 답합니다.",
     waiting:
       "스튜디오가 이 대화를 받았습니다. 직원이 마칠 때까지 Ivory는 자동 답변을 멈춥니다.",
@@ -90,6 +111,10 @@ export const ivoryCopy: Record<Locale, IvoryCopy> = {
     catalogIntro: "这些是 {city} 的真实花束和商店价格：",
     catalogEmpty:
       "在 {city} 这个预算里暂时没有合适的花束。可以换一个金额，或请店员帮忙。",
+    catalogNoExact: "在 {city} 没有完全符合该要求的商品。",
+    catalogAlternatives: "这些是相近备选，不是精确匹配：",
+    viewProduct: "查看商品",
+    viewAll: "查看全部鲜花",
     handoff: "我把对话转给工作室，店员会在这里回复。",
     waiting: "工作室已收到。店员处理完之前，Ivory 会暂停自动回复。",
     unknown:

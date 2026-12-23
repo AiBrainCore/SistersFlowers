@@ -78,6 +78,7 @@ export async function listIvoryMessages(conversationId: string) {
       id: true,
       role: true,
       body: true,
+      payload: true,
       createdAt: true,
     },
   });
@@ -89,6 +90,7 @@ async function appendMessage(input: {
   body: string;
   staffId?: string;
   externalId?: string;
+  payload?: unknown;
 }) {
   if (input.externalId) {
     const duplicate = await prisma.ivoryMessage.findUnique({
@@ -108,6 +110,7 @@ async function appendMessage(input: {
       body: input.body,
       staffId: input.staffId,
       externalId: input.externalId,
+      payload: input.payload as object | undefined,
     },
   });
   await prisma.ivoryConversation.update({
@@ -175,6 +178,7 @@ export async function receiveIvoryCustomerMessage(input: {
     conversationId: conversation.id,
     role: "assistant",
     body: planned.body,
+    payload: planned.payload,
   });
   if (planned.handoff) {
     await prisma.ivoryConversation.update({

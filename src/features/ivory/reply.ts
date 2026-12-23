@@ -3,16 +3,19 @@ import type { Locale } from "@/i18n/config";
 import { isLocale } from "@/i18n/config";
 import { getCityBySlug } from "@/lib/locations";
 import { listPublishedProducts } from "@/lib/products";
-import { pickLocaleText } from "@/lib/locale-text";
 import { getDeliveryEngineSettings } from "@/lib/delivery-engine/settings";
-import { PUBLIC_SITE_ORIGIN } from "@/lib/seo";
+import { storeCodeForCitySlug } from "@/lib/local-stores";
+import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
 import { ivoryCityName, ivoryCopy } from "./copy";
+import { detectIvoryIntent } from "./intent";
 import {
-  detectIvoryIntent,
-  ivorySearchQuery,
-  parseIvoryBudget,
-} from "./intent";
-import type { IvoryCity, IvoryProductHit } from "./types";
+  ivoryLocaleName,
+  parseIvorySearch,
+  productMatchesSearch,
+  productMatchesExactSearch,
+  rankIvoryProducts,
+} from "./search";
+import type { IvoryCatalogPayload, IvoryCity, IvoryProductCard } from "./types";
 
 function localeOf(value: string): Locale {
   return isLocale(value) ? value : "vi";
@@ -22,35 +25,81 @@ function fill(template: string, vars: Record<string, string>) {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => vars[key] ?? "");
 }
 
-export async function searchIvoryProducts(input: {
-  locale: Locale;
-  city: IvoryCity;
-  text: string;
-  absoluteLinks?: boolean;
-}): Promise<IvoryProductHit[]> {
-  const city = await getCityBySlug(input.city);
-  const budget = parseIvoryBudget(input.text);
-  const q = ivorySearchQuery(input.text);
-  const load = (query?: string) =>
-    listPublishedProducts({
-      cityId: city?.id,
-      citySlug: input.city,
-      q: query || undefined,
-      maxPrice: budget,
-      sort: "featured",
-    });
-  let products = await load(q || undefined);
-  if (products.length === 0 && q) products = await load();
-  const pool = products.filter((product) => product.published !== false && product.price > 0);
-  const limited = (budget ? pool.filter((product) => product.price <= budget) : pool).slice(0, 3);
-  return limited.map((product) => ({
+function safeImage(url: string | null | undefined) {
+  if (!url) return "";
+  if (url.startsWith("/")) return url;
+  if (url.startsWith("https://vztzjqodazcolxfcljsf.supabase.co/")) return url;
+  return "";
+}
+
+function toCard(
+  product: Awaited<ReturnType<typeof listPublishedProducts>>[number],
+  locale: Locale,
+  city: IvoryCity,
+): IvoryProductCard {
+  const store = storeCodeForCitySlug(city);
+  const ratingCount = product.ratingCount || 0;
+  const rating =
+    ratingCount > 0
+      ? `${((product.ratingSum || 0) / ratingCount).toFixed(1)} (${ratingCount})`
+      : undefined;
+  return {
     slug: product.slug,
-    name: pickLocaleText(product.names, input.locale),
+    sku: product.sku || "",
+    name: ivoryLocaleName(product, locale) || product.slug,
     priceVnd: product.price,
-    url: input.absoluteLinks
-      ? `${PUBLIC_SITE_ORIGIN}/${input.locale}/shop/${product.slug}`
-      : `/${input.locale}/shop/${product.slug}`,
-  }));
+    priceLabel: formatVnd(product.price, locale),
+    imageUrl: safeImage(product.image),
+    href: `/${locale}/shop/${product.slug}?store_code=${store || ""}`,
+    ratingLabel: rating,
+  };
+}
+
+function cardText(card: IvoryProductCard, absolute: boolean) {
+  const href = absolute ? `https://sistersflowers.vn${card.href}` : card.href;
+  const sku = card.sku ? ` · ${card.sku}` : "";
+  return `• ${card.name}${sku} — ${card.priceLabel}\n${href}`;
+}
+
+export function catalogPayloadText(payload: IvoryCatalogPayload, absolute: boolean) {
+  const lines = [payload.intro, ...payload.exact.map((card) => cardText(card, absolute))];
+  if (payload.alternatives.length) {
+    lines.push(payload.alternativesIntro || "");
+    lines.push(...payload.alternatives.map((card) => cardText(card, absolute)));
+  }
+  lines.push(payload.viewAllHref);
+  return lines.filter(Boolean).join("\n");
+}
+
+function pageReply(locale: Locale, city: IvoryCity, text: string) {
+  const folded = text.toLowerCase();
+  const studio = STUDIO_CONTACTS.find((item) => item.slug === city);
+  if (!studio) return null;
+  const wantsStudio =
+    folded.includes("address") ||
+    folded.includes("dia chi") ||
+    folded.includes("địa chỉ") ||
+    folded.includes("адрес") ||
+    folded.includes("주소") ||
+    folded.includes("地址") ||
+    folded.includes("contact") ||
+    folded.includes("lien he") ||
+    folded.includes("liên hệ");
+  if (wantsStudio) {
+    const address = locale === "vi" ? studio.addressVi : studio.addressEn;
+    return `${ivoryCityName(locale, city)}: ${address}\n/${locale}/contact`;
+  }
+  const pages: Array<[string[], string]> = [
+    [["wedding", "cuoi", "cưới", "свадьб", "결혼", "婚礼"], `/${locale}/weddings`],
+    [["hotel", "khach san", "khách sạn", "отел", "호텔", "酒店"], `/${locale}/hotels`],
+    [["custom", "theo yeu cau", "theo yêu cầu"], `/${locale}/custom`],
+    [["workshop", "воркшоп", "워크숍", "工作坊"], `/${locale}/workshops`],
+    [["about", "gioi thieu", "giới thiệu"], `/${locale}/about`],
+  ];
+  for (const [needles, href] of pages) {
+    if (needles.some((needle) => folded.includes(needle))) return href;
+  }
+  return null;
 }
 
 export async function buildIvoryReply(input: {
@@ -58,10 +107,17 @@ export async function buildIvoryReply(input: {
   city: IvoryCity;
   text: string;
   absoluteLinks?: boolean;
-}): Promise<{ intent: ReturnType<typeof detectIvoryIntent>; body: string; handoff: boolean }> {
+}): Promise<{
+  intent: ReturnType<typeof detectIvoryIntent>;
+  body: string;
+  handoff: boolean;
+  payload?: IvoryCatalogPayload;
+}> {
   const locale = localeOf(input.locale);
   const copy = ivoryCopy[locale];
-  const cityName = ivoryCityName(locale, input.city);
+  const request = parseIvorySearch(input.text);
+  const city = request.city || input.city;
+  const cityName = ivoryCityName(locale, city);
   const intent = detectIvoryIntent(input.text);
 
   if (intent === "handoff") {
@@ -80,30 +136,66 @@ export async function buildIvoryReply(input: {
       extra: formatVnd(settings.additionalKmFeeVnd, locale),
       freeFrom: formatVnd(settings.freeDeliveryThresholdVnd, locale),
     });
-    return { intent, body, handoff: false };
+    return { intent, body: `${body}\n/${locale}/delivery?city=${city}`, handoff: false };
   }
-  if (intent === "catalog") {
-    const hits = await searchIvoryProducts({
-      locale,
-      city: input.city,
-      text: input.text,
-      absoluteLinks: input.absoluteLinks,
+
+  const page = pageReply(locale, city, input.text);
+  if (page && intent !== "catalog") {
+    return { intent: "unknown", body: page, handoff: false };
+  }
+
+  if (intent === "catalog" || request.sku) {
+    const cityRow = await getCityBySlug(city);
+    const products = await listPublishedProducts({
+      cityId: cityRow?.id,
+      citySlug: city,
+      sort: "featured",
     });
-    if (hits.length === 0) {
+    const exact = rankIvoryProducts(products, request).slice(0, 5);
+    const askedForSpecific =
+      Boolean(request.sku || request.flower || request.color || request.occasion || request.style || request.productType || request.budgetMaxVnd);
+    const alternatives =
+      exact.length === 0 && askedForSpecific
+        ? products
+            .filter((product) => {
+              if (product.published === false || product.price <= 0) return false;
+              if (request.sku) return false;
+              return productMatchesExactSearch(product, { ...request, budgetMaxVnd: undefined })
+                || productMatchesSearch(product, { ...request, budgetMaxVnd: undefined });
+            })
+            .sort((a, b) => a.price - b.price)
+            .slice(0, 5)
+        : [];
+    const viewAllHref = `/${locale}/shop?city=${city}`;
+    if (exact.length === 0 && alternatives.length === 0) {
       return {
-        intent,
-        body: fill(copy.catalogEmpty, { city: cityName }),
+        intent: "catalog",
+        body: askedForSpecific
+          ? fill(copy.catalogNoExact, { city: cityName })
+          : fill(copy.catalogEmpty, { city: cityName }),
         handoff: false,
       };
     }
-    const lines = hits.map(
-      (hit) => `• ${hit.name} — ${formatVnd(hit.priceVnd, locale)}\n${hit.url}`,
-    );
+    const payload: IvoryCatalogPayload = {
+      kind: "catalog",
+      intro:
+        exact.length > 0
+          ? fill(copy.catalogIntro, { city: cityName })
+          : fill(copy.catalogNoExact, { city: cityName }),
+      exact: exact.map((product) => toCard(product, locale, city)),
+      alternativesIntro: alternatives.length ? copy.catalogAlternatives : undefined,
+      alternatives: alternatives.map((product) => toCard(product, locale, city)),
+      viewAllHref,
+      viewAllLabel: copy.viewAll,
+      viewProductLabel: copy.viewProduct,
+    };
     return {
-      intent,
-      body: `${fill(copy.catalogIntro, { city: cityName })}\n${lines.join("\n")}`,
+      intent: "catalog",
+      body: catalogPayloadText(payload, Boolean(input.absoluteLinks)),
       handoff: false,
+      payload,
     };
   }
+
   return { intent, body: copy.unknown, handoff: false };
 }

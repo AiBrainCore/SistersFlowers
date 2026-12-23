@@ -115,7 +115,24 @@ export function detectIvoryIntent(text: string): IvoryIntent {
   if (!folded) return "unknown";
   if (hasAny(text, HANDOFF)) return "handoff";
   if (hasAny(text, DELIVERY)) return "delivery";
-  if (parseIvoryBudget(text) || hasAny(text, CATALOG)) return "catalog";
+  if (
+    parseIvoryBudget(text) ||
+    /\bSF-[A-Z0-9-]{2,40}\b/i.test(text) ||
+    hasAny(text, CATALOG) ||
+    hasAny(text, [
+      "hong",
+      "hồng",
+      "lily",
+      "tulip",
+      "birthday",
+      "sinh nhat",
+      "pink",
+      "red",
+      "white",
+    ])
+  ) {
+    return "catalog";
+  }
   if (folded.length <= 24 && hasAny(text, GREETING)) return "greeting";
   return "unknown";
 }

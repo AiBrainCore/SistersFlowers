@@ -1,0 +1,236 @@
+import type { Locale } from "@/i18n/config";
+import type { Product } from "@/data/products";
+import { foldIvoryText, parseIvoryBudget } from "./intent";
+import type { IvoryCity } from "./types";
+
+export type IvorySearchRequest = {
+  sku?: string;
+  budgetMaxVnd?: number;
+  city?: IvoryCity;
+  flower?: string;
+  color?: string;
+  occasion?: string;
+  style?: string;
+  productType?: string;
+  text: string;
+};
+
+const FLOWER_SYNONYMS: Record<string, string[]> = {
+  rose: ["rose", "roses", "hong", "hoa hong", "роза", "розы", "장미", "玫瑰"],
+  lily: ["lily", "lilies", "lily", "loa ken", "лилия", "백합", "百合"],
+  tulip: ["tulip", "tulips", "hoa tulip", "тюльпан", "튤립", "郁金香"],
+  sunflower: ["sunflower", "huong duong", "подсолнух", "해바라기", "向日葵"],
+  orchid: ["orchid", "lan", "hoa lan", "орхидея", "난초", "兰花"],
+  carnation: ["carnation", "cam chuong", "гвоздика", "카네이션", "康乃馨"],
+  hydrangea: ["hydrangea", "cam tu cau", "гортензия", "수국", "绣球"],
+};
+
+const COLOR_SYNONYMS: Record<string, string[]> = {
+  red: ["red", "do", "đỏ", "красн", "빨간", "红"],
+  pink: ["pink", "mau hong", "màu hồng", "розов", "분홍", "粉色"],
+  white: ["white", "trang", "trắng", "бел", "흰", "白"],
+  yellow: ["yellow", "vang", "vàng", "желт", "노란", "黄"],
+  blue: ["blue", "xanh duong", "син", "파란", "蓝"],
+  purple: ["purple", "tim", "фиолет", "보라", "紫"],
+};
+
+const OCCASION_SYNONYMS: Record<string, string[]> = {
+  birthday: ["birthday", "sinh nhat", "sinh nhật", "день рождения", "생일", "生日"],
+  anniversary: ["anniversary", "ky niem", "kỷ niệm", "годовщина", "기념일", "周年"],
+  romance: ["romance", "love", "lang man", "lãng mạn", "любов", "사랑", "爱情"],
+  congratulations: ["congratulations", "chuc mung", "chúc mừng", "поздрав", "축하", "祝贺"],
+  graduation: ["graduation", "tot nghiep", "tốt nghiệp", "выпуск", "졸업", "毕业"],
+  wedding: ["wedding", "cuoi", "cưới", "свадьб", "결혼", "婚礼"],
+  condolences: ["condolence", "funeral", "chia buon", "chia buồn", "соболезн", "조의", "慰问"],
+  christmas: ["christmas", "giang sinh", "giáng sinh", "рождеств", "크리스마스", "圣诞"],
+};
+
+const STYLE_SYNONYMS: Record<string, string[]> = {
+  wrapped: ["wrapped", "wrap", "goi", "gói"],
+  ribbon: ["ribbon", "no", "nơ"],
+  garden: ["garden", "vuon", "vườn"],
+};
+
+const TYPE_SYNONYMS: Record<string, string[]> = {
+  bouquet: ["bouquet", "bo hoa", "bó hoa", "букет", "꽃다발", "花束"],
+  "flower-basket": ["basket", "gio hoa", "giỏ hoa", "корзин", "바구니", "花篮"],
+  "christmas-tree": ["christmas tree", "cay thong", "cây thông", "ёлка", "트리", "圣诞树"],
+};
+
+const CITY_SYNONYMS: Record<IvoryCity, string[]> = {
+  danang: ["da nang", "danang", "đà nẵng", "дананг", "다낭", "岘港"],
+  dalat: ["da lat", "dalat", "đà lạt", "далат", "달랏", "大叻"],
+};
+
+function includesPhrase(text: string, phrase: string) {
+  const foldedPhrase = foldIvoryText(phrase);
+  if (!foldedPhrase) return false;
+  const escaped = foldedPhrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const bounded = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}(?:$|[^\\p{L}\\p{N}])`, "u");
+  return bounded.test(text) || bounded.test(foldIvoryText(text));
+}
+
+function findSynonym(text: string, table: Record<string, string[]>) {
+  const folded = foldIvoryText(text);
+  const plain = text.toLowerCase();
+  for (const [slug, phrases] of Object.entries(table)) {
+    if (phrases.some((phrase) => includesPhrase(folded, phrase) || includesPhrase(plain, phrase))) {
+      return slug;
+    }
+  }
+  return undefined;
+}
+
+export function parseIvorySku(text: string) {
+  const match = text.toUpperCase().match(/\bSF-[A-Z0-9-]{2,40}\b/);
+  return match?.[0];
+}
+
+export function parseIvorySearch(text: string): IvorySearchRequest {
+  const folded = foldIvoryText(text);
+  const city = (Object.keys(CITY_SYNONYMS) as IvoryCity[]).find((slug) =>
+    CITY_SYNONYMS[slug].some((phrase) => includesPhrase(folded, phrase) || includesPhrase(text.toLowerCase(), phrase)),
+  );
+  const flower = findSynonym(text, FLOWER_SYNONYMS);
+  let color = findSynonym(text, COLOR_SYNONYMS);
+  if (flower === "rose" && color === "pink" && !includesPhrase(text.toLowerCase(), "pink") && !includesPhrase(folded, "mau hong")) {
+    color = undefined;
+  }
+  return {
+    sku: parseIvorySku(text),
+    budgetMaxVnd: parseIvoryBudget(text),
+    city,
+    flower,
+    color,
+    occasion: findSynonym(text, OCCASION_SYNONYMS),
+    style: findSynonym(text, STYLE_SYNONYMS),
+    productType: findSynonym(text, TYPE_SYNONYMS),
+    text,
+  };
+}
+
+function productHaystack(product: Product) {
+  const attributeText = (product.attributes || [])
+    .map((attribute) => `${attribute.slug} ${attribute.nameEn} ${attribute.nameVi} ${attribute.kind}`)
+    .join(" ");
+  const categoryText = (product.categories || [])
+    .map((category) => `${category.slug} ${category.nameEn} ${category.nameVi}`)
+    .join(" ");
+  return foldIvoryText(
+    [
+      product.sku || "",
+      product.slug,
+      product.productType || "",
+      product.accent || "",
+      product.names.en,
+      product.names.vi,
+      product.names.ru || "",
+      product.names.ko || "",
+      product.names.zh || "",
+      product.blurb.en,
+      product.blurb.vi,
+      product.blurb.ru || "",
+      product.blurb.ko || "",
+      product.blurb.zh || "",
+      product.story.en,
+      product.story.vi,
+      product.tags.en,
+      product.tags.vi,
+      attributeText,
+      categoryText,
+    ].join(" "),
+  );
+}
+
+function hasAttribute(product: Product, kind: string, slug: string) {
+  return (product.attributes || []).some(
+    (attribute) => attribute.kind === kind && attribute.slug === slug,
+  );
+}
+
+function flowerNameHit(product: Product, flower: string) {
+  if (hasAttribute(product, "flower", flower)) return true;
+  const name = foldIvoryText(
+    `${product.names.en} ${product.names.vi} ${product.names.ru || ""} ${product.names.ko || ""} ${product.names.zh || ""} ${product.tags.en} ${product.tags.vi}`,
+  );
+  return (FLOWER_SYNONYMS[flower] || [flower]).some((phrase) => includesPhrase(name, phrase));
+}
+
+function matchesFlower(product: Product, flower: string) {
+  if (flowerNameHit(product, flower)) return true;
+  const hay = productHaystack(product);
+  return (FLOWER_SYNONYMS[flower] || [flower]).some((phrase) => includesPhrase(hay, phrase));
+}
+
+function matchesColor(product: Product, color: string) {
+  if (hasAttribute(product, "color", color)) return true;
+  if (product.accent && foldIvoryText(product.accent) === color) return true;
+  const hay = productHaystack(product);
+  return (COLOR_SYNONYMS[color] || [color]).some((phrase) => includesPhrase(hay, phrase));
+}
+
+function matchesOccasion(product: Product, occasion: string) {
+  if ((product.categories || []).some((category) => category.slug === occasion)) return true;
+  const hay = productHaystack(product);
+  return (OCCASION_SYNONYMS[occasion] || [occasion]).some((phrase) => includesPhrase(hay, phrase));
+}
+
+function matchesStyle(product: Product, style: string) {
+  if (hasAttribute(product, "style", style)) return true;
+  const hay = productHaystack(product);
+  return (STYLE_SYNONYMS[style] || [style]).some((phrase) => includesPhrase(hay, phrase));
+}
+
+function withinBudget(product: Product, budget?: number) {
+  if (budget == null) return true;
+  const prices = [
+    product.price,
+    product.sizePrices?.sm,
+    product.sizePrices?.md,
+    product.sizePrices?.lg,
+  ].filter((price): price is number => typeof price === "number" && price > 0);
+  return prices.some((price) => price <= budget);
+}
+
+export function productMatchesSearch(
+  product: Product,
+  request: IvorySearchRequest,
+  options?: { ignoreBudget?: boolean },
+) {
+  if (product.published === false || product.price <= 0) return false;
+  if (request.sku && (product.sku || "").toUpperCase() !== request.sku) return false;
+  if (request.flower && !matchesFlower(product, request.flower)) return false;
+  if (request.color && !matchesColor(product, request.color)) return false;
+  if (request.occasion && !matchesOccasion(product, request.occasion)) return false;
+  if (request.style && !matchesStyle(product, request.style)) return false;
+  if (request.productType && product.productType !== request.productType) return false;
+  if (!options?.ignoreBudget && !withinBudget(product, request.budgetMaxVnd)) return false;
+  return true;
+}
+
+export function productMatchesExactSearch(product: Product, request: IvorySearchRequest) {
+  if (!productMatchesSearch(product, request)) return false;
+  if (request.flower && !flowerNameHit(product, request.flower)) return false;
+  return true;
+}
+
+export function rankIvoryProducts(products: Product[], request: IvorySearchRequest) {
+  return products
+    .filter((product) => productMatchesExactSearch(product, request))
+    .sort((a, b) => {
+      const nameHit = (product: Product) => {
+        if (!request.flower) return 0;
+        const name = foldIvoryText(`${product.names.en} ${product.names.vi} ${product.names.ru || ""} ${product.names.ko || ""} ${product.names.zh || ""}`);
+        return (FLOWER_SYNONYMS[request.flower] || []).some((phrase) => includesPhrase(name, phrase)) ? 1 : 0;
+      };
+      if (nameHit(b) !== nameHit(a)) return nameHit(b) - nameHit(a);
+      const ratingA = a.ratingCount ? (a.ratingSum || 0) / a.ratingCount : 0;
+      const ratingB = b.ratingCount ? (b.ratingSum || 0) / b.ratingCount : 0;
+      if (ratingB !== ratingA) return ratingB - ratingA;
+      return a.price - b.price;
+    });
+}
+
+export function ivoryLocaleName(product: Product, locale: Locale) {
+  return product.names[locale] || product.names.en || product.names.vi;
+}

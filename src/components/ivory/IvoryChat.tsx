@@ -6,12 +6,86 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { useLocation } from "@/context/location-context";
 
+type IvoryCard = {
+  slug: string;
+  sku: string;
+  name: string;
+  priceLabel: string;
+  imageUrl: string;
+  href: string;
+  ratingLabel?: string;
+};
+
+type IvoryPayload = {
+  kind?: string;
+  intro?: string;
+  exact?: IvoryCard[];
+  alternativesIntro?: string;
+  alternatives?: IvoryCard[];
+  viewAllHref?: string;
+  viewAllLabel?: string;
+  viewProductLabel?: string;
+};
+
 type IvoryMessage = {
   id: string;
   role: string;
   body: string;
+  payload?: IvoryPayload | null;
   createdAt: string;
 };
+
+function safeHref(href: string) {
+  return /^\/(vi|en|ru|ko|zh)\/(shop|delivery|contact|weddings|hotels|custom|workshops|about)(\/|\?|$)/.test(href)
+    ? href
+    : "";
+}
+
+function ProductCards({ payload }: { payload: IvoryPayload }) {
+  const cards = [...(payload.exact || []), ...(payload.alternatives || [])];
+  if (!cards.length) return null;
+  return (
+    <div className="mt-2 space-y-2">
+      {payload.intro ? <p>{payload.intro}</p> : null}
+      {(payload.exact || []).map((card) => (
+        <Card key={card.slug} card={card} label={payload.viewProductLabel || "View product"} />
+      ))}
+      {payload.alternatives?.length ? (
+        <p className="text-xs text-moss">{payload.alternativesIntro}</p>
+      ) : null}
+      {(payload.alternatives || []).map((card) => (
+        <Card key={`alt-${card.slug}`} card={card} label={payload.viewProductLabel || "View product"} />
+      ))}
+      {payload.viewAllHref && safeHref(payload.viewAllHref) ? (
+        <a href={payload.viewAllHref} className="inline-flex min-h-11 items-center text-sm text-citrus underline">
+          {payload.viewAllLabel || "View all flowers"}
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+function Card({ card, label }: { card: IvoryCard; label: string }) {
+  const href = safeHref(card.href);
+  if (!href) return null;
+  return (
+    <div className="flex gap-2 rounded-2xl border border-forest/10 bg-white p-2">
+      {card.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={card.imageUrl} alt="" className="h-16 w-16 rounded-xl object-cover" />
+      ) : null}
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-forest">{card.name}</p>
+        <p className="text-sm text-citrus">{card.priceLabel}</p>
+        {card.sku ? <p className="text-[11px] text-moss">{card.sku}</p> : null}
+        {card.ratingLabel ? <p className="text-[11px] text-moss">{card.ratingLabel}</p> : null}
+        <a href={href} className="mt-1 inline-flex min-h-11 items-center text-xs text-forest underline">
+          {label}
+        </a>
+      </div>
+    </div>
+  );
+}
 
 export function MessageBody({ body }: { body: string }) {
   const parts = body.split(/((?:https:\/\/sistersflowers\.vn)?\/(?:vi|en|ru|ko|zh)\/shop\/[a-z0-9-]+)/g);
@@ -146,15 +220,19 @@ export function IvoryChat({
               key={message.id}
               className={`flex ${mine ? "justify-end" : "justify-start"}`}
             >
-              <p
-                className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm leading-6 ${
+              <div
+                className={`max-w-[92%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm leading-6 ${
                   mine
                     ? "bg-citrus text-white"
                     : "bg-cream text-forest"
                 }`}
               >
-                <MessageBody body={message.body} />
-              </p>
+                {message.payload?.kind === "catalog" ? (
+                  <ProductCards payload={message.payload} />
+                ) : (
+                  <MessageBody body={message.body} />
+                )}
+              </div>
             </div>
           );
         })}
