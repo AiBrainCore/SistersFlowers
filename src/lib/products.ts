@@ -13,6 +13,13 @@ import {
   type CatalogStyle,
 } from "@/lib/catalog-query";
 import { SHOP_CATALOG_TAG } from "@/lib/shop-cache";
+import {
+  RELATED_POOL_MAX,
+  rankRelatedPool,
+  relatedRotationOffset,
+  rotateRelatedPick,
+  type RelatedSignals,
+} from "@/lib/related-products";
 
 export type {
   CatalogQuery,
@@ -691,22 +698,79 @@ export const getProductBySlug = cache(async function getProductBySlug(
   )();
 });
 
-/** Lean “More bouquets” row — same type first, DB `take` (never load full catalog). */
+const RELATED_CANDIDATE_TAKE = 36;
+
+function relatedSelect(citySlug?: string) {
+  return {
+    ...shopCardSelect(citySlug),
+    attributes: {
+      select: {
+        attribute: {
+          select: {
+            slug: true,
+            kind: true,
+            nameEn: true,
+            nameVi: true,
+          },
+        },
+      },
+    },
+  };
+}
+
+function relatedSignals(product: Product): RelatedSignals {
+  const attributes = product.attributes || [];
+  return {
+    slug: product.slug,
+    sku: product.sku,
+    productType: product.productType,
+    price: product.price,
+    accent: product.accent,
+    categorySlugs: (product.categories || []).map((category) => category.slug),
+    flowerSlugs: attributes
+      .filter((attribute) => attribute.kind === "flower")
+      .map((attribute) => attribute.slug),
+    colorSlugs: attributes
+      .filter((attribute) => attribute.kind === "color")
+      .map((attribute) => attribute.slug),
+    ratingSum: product.ratingSum,
+    ratingCount: product.ratingCount,
+  };
+}
+
+/** Lean related row: bounded city query, ranked pool cached, four cards rotated per request. */
 export async function listRelatedProducts(input: {
   excludeSlug: string;
+  excludeSku?: string | null;
   productType?: string | null;
+  price?: number;
+  accent?: string | null;
+  categorySlugs?: string[];
+  flowerSlugs?: string[];
+  colorSlugs?: string[];
   cityId?: string;
   citySlug?: string;
   take?: number;
 }): Promise<Product[]> {
-  const take = Math.max(1, Math.min(input.take ?? 4, 12));
+  const take = Math.max(1, Math.min(input.take ?? 4, 8));
   const type = input.productType?.trim() || "";
   const cityId = input.cityId || "";
   const citySlug = input.citySlug || "";
+  const price = Number.isFinite(input.price) ? Math.round(input.price || 0) : 0;
+  const seed: RelatedSignals = {
+    slug: input.excludeSlug,
+    sku: input.excludeSku,
+    productType: type,
+    price,
+    accent: input.accent,
+    categorySlugs: input.categorySlugs || [],
+    flowerSlugs: input.flowerSlugs || [],
+    colorSlugs: input.colorSlugs || [],
+  };
 
-  return unstable_cache(
+  const pool = await unstable_cache(
     async () => {
-      const select = shopCardSelect(citySlug || undefined);
+      const select = relatedSelect(citySlug || undefined);
       const cityBlock = cityId
         ? {
             NOT: {
@@ -716,52 +780,86 @@ export async function listRelatedProducts(input: {
             },
           }
         : {};
-      const orderBy = [
-        { sortOrder: "asc" as const },
-        { createdAt: "asc" as const },
-      ];
+      const priceBand =
+        price > 0
+          ? {
+              price: {
+                gte: Math.max(1, Math.round(price * 0.55)),
+                lte: Math.round(price * 1.7),
+              },
+            }
+          : {};
 
-      let rows = await prisma.product.findMany({
-        where: {
-          published: true,
-          slug: { not: input.excludeSlug },
-          ...(type ? { productType: type } : {}),
-          ...cityBlock,
+      const load = (
+        extra: {
+          productType?: string;
+          price?: { gte: number; lte: number };
         },
-        select,
-        orderBy,
-        take,
-      });
-
-      if (rows.length < take && type) {
-        const have = new Set(rows.map((r) => r.slug));
-        const extra = await prisma.product.findMany({
+        skipSlugs: string[],
+        takeCount: number,
+      ) =>
+        prisma.product.findMany({
           where: {
             published: true,
-            slug: {
-              notIn: [input.excludeSlug, ...have],
-            },
+            slug: { notIn: [input.excludeSlug, ...skipSlugs] },
+            ...extra,
             ...cityBlock,
           },
           select,
-          orderBy,
-          take: take - rows.length,
+          take: takeCount,
         });
+
+      let rows = await load(
+        { ...(type ? { productType: type } : {}), ...priceBand },
+        [],
+        RELATED_CANDIDATE_TAKE,
+      );
+      if (rows.length < RELATED_POOL_MAX && type) {
+        const more = await load(
+          { productType: type },
+          rows.map((row) => row.slug),
+          RELATED_CANDIDATE_TAKE,
+        );
+        rows = [...rows, ...more];
+      }
+      if (rows.length < RELATED_POOL_MAX) {
+        const extra = await load(
+          {},
+          rows.map((row) => row.slug),
+          RELATED_CANDIDATE_TAKE,
+        );
         rows = [...rows, ...extra];
       }
 
-      return rows.map((row) => toShopCardProduct(row, citySlug || undefined));
+      const products = rows.map((row) =>
+        toShopCardProduct(row, citySlug || undefined),
+      );
+      const bySlug = new Map(products.map((product) => [product.slug, product]));
+      return rankRelatedPool(
+        seed,
+        products.map((product) => ({ ...relatedSignals(product), product })),
+        RELATED_POOL_MAX,
+      )
+        .map((row) => bySlug.get(row.slug))
+        .filter((product): product is Product => Boolean(product));
     },
     [
-      "related-products-v2",
+      "related-products-v4",
       input.excludeSlug,
+      input.excludeSku || "",
       type,
+      String(price),
+      input.accent || "",
+      (input.categorySlugs || []).slice().sort().join(","),
+      (input.flowerSlugs || []).slice().sort().join(","),
+      (input.colorSlugs || []).slice().sort().join(","),
       cityId,
       citySlug,
-      String(take),
     ],
     { revalidate: 60, tags: [SHOP_CATALOG_TAG] },
   )();
+
+  return rotateRelatedPick(pool, take, relatedRotationOffset());
 }
 
 export async function getProductById(id: string): Promise<Product | null> {
