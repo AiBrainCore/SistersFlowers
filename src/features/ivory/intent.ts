@@ -89,8 +89,48 @@ function hasAny(text: string, needles: string[]) {
   return needles.some((needle) => plain.includes(needle) || folded.includes(needle));
 }
 
+export type IvoryBudgetMode = "about" | "max";
+
+const ABOUT_BUDGET = [
+  "about",
+  "around",
+  "approx",
+  "approximately",
+  "khoang",
+  "tam",
+  "около",
+  "примерно",
+  "정도",
+  "大约",
+  "左右",
+];
+
+const MAX_BUDGET = [
+  "under",
+  "below",
+  "max",
+  "maximum",
+  "up to",
+  "less than",
+  "duoi",
+  "toi da",
+  "khong qua",
+  "до",
+  "максимум",
+  "이하",
+  "不超过",
+  "以下",
+  "最多",
+];
+
 /** Pull a VND budget from free text. 300k and 300.000 both become 300000. */
 export function parseIvoryBudget(text: string): number | undefined {
+  return parseIvoryBudgetRequest(text)?.amount;
+}
+
+export function parseIvoryBudgetRequest(
+  text: string,
+): { amount: number; mode: IvoryBudgetMode } | undefined {
   const folded = foldIvoryText(text).replace(/,/g, "");
   const match = folded.match(/(\d+(?:\.\d+)?)(\s*)(k|nghin|ngan|trieu)?/);
   if (!match) return undefined;
@@ -107,7 +147,12 @@ export function parseIvoryBudget(text: string): number | undefined {
   if (unit === "trieu") amount *= 1_000_000;
   if (amount < 1000 && !unit) amount *= 1000;
   if (amount < 50_000 || amount > 20_000_000) return undefined;
-  return Math.round(amount);
+  const mode: IvoryBudgetMode = MAX_BUDGET.some((cue) => folded.includes(cue))
+    ? "max"
+    : ABOUT_BUDGET.some((cue) => folded.includes(cue))
+      ? "about"
+      : "max";
+  return { amount: Math.round(amount), mode };
 }
 
 export function detectIvoryIntent(text: string): IvoryIntent {

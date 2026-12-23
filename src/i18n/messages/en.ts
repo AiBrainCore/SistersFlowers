@@ -1071,6 +1071,8 @@ export const en = {
     handoff: "Talk to the studio",
     waiting: "The studio has this chat.",
     error: "Ivory could not send that. Please try again.",
+    unavailable: "This product is no longer available.",
+    viewProduct: "View product",
     pageTitle: "Chat with Ivory.",
     pageIntro: "Ivory suggests real bouquets and the current delivery rules. A person from the studio can take over.",
     pageFallback: "Prefer browsing? Open the full shop.",

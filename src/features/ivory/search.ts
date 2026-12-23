@@ -1,11 +1,18 @@
 import type { Locale } from "@/i18n/config";
 import type { Product } from "@/data/products";
-import { foldIvoryText, parseIvoryBudget } from "./intent";
+import { foldIvoryText, parseIvoryBudgetRequest, type IvoryBudgetMode } from "./intent";
+import {
+  defaultNetworkSize,
+  getNetworkSellPrice,
+  offeredNetworkSizes,
+} from "@/lib/network-pricing";
+import { productUsesSizeLadder, type ProductSizeId } from "@/lib/product-sizes";
 import type { IvoryCity } from "./types";
 
 export type IvorySearchRequest = {
   sku?: string;
   budgetMaxVnd?: number;
+  budgetMode?: IvoryBudgetMode;
   city?: IvoryCity;
   flower?: string;
   color?: string;
@@ -96,9 +103,11 @@ export function parseIvorySearch(text: string): IvorySearchRequest {
   if (flower === "rose" && color === "pink" && !includesPhrase(text.toLowerCase(), "pink") && !includesPhrase(folded, "mau hong")) {
     color = undefined;
   }
+  const budget = parseIvoryBudgetRequest(text);
   return {
     sku: parseIvorySku(text),
-    budgetMaxVnd: parseIvoryBudget(text),
+    budgetMaxVnd: budget?.amount,
+    budgetMode: budget?.mode,
     city,
     flower,
     color,
@@ -162,11 +171,109 @@ function matchesFlower(product: Product, flower: string) {
   return (FLOWER_SYNONYMS[flower] || [flower]).some((phrase) => includesPhrase(hay, phrase));
 }
 
+const COLOR_SLUGS = Object.keys(COLOR_SYNONYMS);
+
+function colorMentioned(text: string, color: string) {
+  return (COLOR_SYNONYMS[color] || [color]).some((phrase) => includesPhrase(text, phrase));
+}
+
+function productNameText(product: Product) {
+  return [
+    product.names.en,
+    product.names.vi,
+    product.names.ru || "",
+    product.names.ko || "",
+    product.names.zh || "",
+  ].join(" ");
+}
+
+function colorsInText(text: string) {
+  return COLOR_SLUGS.filter((color) => colorMentioned(text, color));
+}
+
+function attributeColors(product: Product) {
+  const found = new Set<string>();
+  for (const attribute of product.attributes || []) {
+    if (attribute.kind !== "color") continue;
+    const slug = foldIvoryText(attribute.slug);
+    if (COLOR_SYNONYMS[slug]) found.add(slug);
+    const label = `${attribute.slug} ${attribute.nameEn} ${attribute.nameVi}`;
+    for (const color of colorsInText(label)) found.add(color);
+  }
+  return found;
+}
+
+function accentColor(product: Product) {
+  const accent = foldIvoryText(product.accent || "");
+  return COLOR_SYNONYMS[accent] ? accent : undefined;
+}
+
+/**
+ * Color comes from catalog color attributes, a color accent, and the product name.
+ * Blurb and story are ignored, so a description word cannot override the name.
+ */
 function matchesColor(product: Product, color: string) {
-  if (hasAttribute(product, "color", color)) return true;
-  if (product.accent && foldIvoryText(product.accent) === color) return true;
-  const hay = productHaystack(product);
-  return (COLOR_SYNONYMS[color] || [color]).some((phrase) => includesPhrase(hay, phrase));
+  const nameColors = colorsInText(productNameText(product));
+  if (nameColors.length > 0 && !nameColors.includes(color)) return false;
+  if (nameColors.includes(color)) return true;
+  if (attributeColors(product).has(color)) return true;
+  if (accentColor(product) === color) return true;
+  return false;
+}
+
+export type IvoryOffer = {
+  size?: ProductSizeId;
+  priceVnd: number;
+};
+
+function offeredPrices(product: Product): IvoryOffer[] {
+  if (!productUsesSizeLadder(product.productType)) {
+    return product.price > 0 ? [{ priceVnd: product.price }] : [];
+  }
+  const sizes = offeredNetworkSizes(product);
+  if (!sizes.length) {
+    return product.price > 0 ? [{ priceVnd: product.price }] : [];
+  }
+  const offers: IvoryOffer[] = [];
+  for (const size of sizes) {
+    const price = getNetworkSellPrice(product, size);
+    if (price) offers.push({ size, priceVnd: price });
+  }
+  return offers;
+}
+
+/** Size and price that satisfy the budget. About picks the closest price at or under the amount. */
+export function chooseIvoryOffer(
+  product: Product,
+  request: Pick<IvorySearchRequest, "budgetMaxVnd" | "budgetMode">,
+): IvoryOffer | null {
+  const offers = offeredPrices(product);
+  if (!offers.length) return null;
+  const budget = request.budgetMaxVnd;
+  if (budget == null) {
+    const fallback = defaultNetworkSize(product);
+    const preferred =
+      (fallback && offers.find((offer) => offer.size === fallback)) ||
+      offers.reduce((best, offer) => (offer.priceVnd < best.priceVnd ? offer : best));
+    return preferred;
+  }
+  const fitting = offers.filter((offer) => offer.priceVnd <= budget);
+  if (!fitting.length) return null;
+  if (request.budgetMode === "about") {
+    return fitting.reduce((best, offer) => {
+      const bestGap = Math.abs(best.priceVnd - budget);
+      const gap = Math.abs(offer.priceVnd - budget);
+      if (gap !== bestGap) return gap < bestGap ? offer : best;
+      return offer.priceVnd > best.priceVnd ? offer : best;
+    });
+  }
+  const listed = offers.reduce((best, offer) =>
+    offer.priceVnd < best.priceVnd ? offer : best,
+  );
+  if (listed.priceVnd <= budget) return listed;
+  return fitting.reduce((best, offer) =>
+    offer.priceVnd > best.priceVnd ? offer : best,
+  );
 }
 
 function matchesOccasion(product: Product, occasion: string) {
@@ -181,15 +288,9 @@ function matchesStyle(product: Product, style: string) {
   return (STYLE_SYNONYMS[style] || [style]).some((phrase) => includesPhrase(hay, phrase));
 }
 
-function withinBudget(product: Product, budget?: number) {
-  if (budget == null) return true;
-  const prices = [
-    product.price,
-    product.sizePrices?.sm,
-    product.sizePrices?.md,
-    product.sizePrices?.lg,
-  ].filter((price): price is number => typeof price === "number" && price > 0);
-  return prices.some((price) => price <= budget);
+function withinBudget(product: Product, request: IvorySearchRequest) {
+  if (request.budgetMaxVnd == null) return true;
+  return chooseIvoryOffer(product, request) != null;
 }
 
 export function productMatchesSearch(
@@ -204,7 +305,7 @@ export function productMatchesSearch(
   if (request.occasion && !matchesOccasion(product, request.occasion)) return false;
   if (request.style && !matchesStyle(product, request.style)) return false;
   if (request.productType && product.productType !== request.productType) return false;
-  if (!options?.ignoreBudget && !withinBudget(product, request.budgetMaxVnd)) return false;
+  if (!options?.ignoreBudget && !withinBudget(product, request)) return false;
   return true;
 }
 
@@ -226,6 +327,13 @@ export function rankIvoryProducts(products: Product[], request: IvorySearchReque
       if (nameHit(b) !== nameHit(a)) return nameHit(b) - nameHit(a);
       const ratingA = a.ratingCount ? (a.ratingSum || 0) / a.ratingCount : 0;
       const ratingB = b.ratingCount ? (b.ratingSum || 0) / b.ratingCount : 0;
+      if (request.budgetMode === "about" && request.budgetMaxVnd != null) {
+        const priceOf = (product: Product) =>
+          chooseIvoryOffer(product, request)?.priceVnd ?? product.price;
+        const gapA = Math.abs(priceOf(a) - request.budgetMaxVnd);
+        const gapB = Math.abs(priceOf(b) - request.budgetMaxVnd);
+        if (gapA !== gapB) return gapA - gapB;
+      }
       if (ratingB !== ratingA) return ratingB - ratingA;
       return a.price - b.price;
     });

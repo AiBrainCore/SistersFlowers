@@ -1066,6 +1066,8 @@ export const ko = {
     handoff: "스튜디오에 연결",
     waiting: "스튜디오가 이 대화를 받았습니다.",
     error: "Ivory가 보내지 못했습니다. 다시 시도해 주세요.",
+    unavailable: "이 상품은 지금 판매하지 않습니다.",
+    viewProduct: "상품 보기",
     pageTitle: "Ivory와 대화하기.",
     pageIntro: "Ivory는 실제 꽃다발과 현재 배송 기준을 안내합니다. 스튜디오 직원이 대화를 이어받을 수 있습니다.",
     pageFallback: "직접 둘러보시겠어요? 전체 샵을 열어 보세요.",

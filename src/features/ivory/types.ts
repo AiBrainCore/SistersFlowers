@@ -27,9 +27,12 @@ export type IvoryProductCard = {
   name: string;
   priceVnd: number;
   priceLabel: string;
+  sizeLabel?: string;
   imageUrl: string;
   href: string;
   ratingLabel?: string;
+  unavailable?: boolean;
+  unavailableLabel?: string;
 };
 
 export type IvoryCatalogPayload = {

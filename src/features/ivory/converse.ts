@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { isLocale, type Locale } from "@/i18n/config";
 import { ivoryCopy } from "./copy";
+import { detectIvoryLanguage } from "./language";
 import { buildIvoryReply } from "./reply";
 import {
   isIvoryCity,
@@ -18,7 +19,12 @@ export function newIvoryVisitorId() {
 
 export function cleanIvoryBody(value: unknown) {
   if (typeof value !== "string") return "";
-  return value.replace(/\s+/g, " ").trim().slice(0, IVORY_MAX_BODY);
+  return value
+    .replace(/\r\n/g, "\n")
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, IVORY_MAX_BODY);
 }
 
 function localeOf(value: string): Locale {
@@ -44,13 +50,11 @@ export async function getOrCreateIvoryConversation(input: {
   if (existing) {
     if (
       (citySlug && existing.citySlug !== citySlug) ||
-      existing.locale !== locale ||
       existing.status === "closed"
     ) {
       return prisma.ivoryConversation.update({
         where: { id: existing.id },
         data: {
-          locale,
           citySlug: citySlug ?? existing.citySlug,
           status: existing.status === "closed" ? "bot" : existing.status,
         },
@@ -131,13 +135,27 @@ export async function receiveIvoryCustomerMessage(input: {
   const text = cleanIvoryBody(input.text);
   if (!text) return { ok: false as const, error: "empty" };
 
-  const conversation = await getOrCreateIvoryConversation(input);
+  const opened = await getOrCreateIvoryConversation(input);
+  const detected = detectIvoryLanguage(text, opened.locale || input.locale);
+  const conversation =
+    detected.locale !== opened.locale
+      ? await prisma.ivoryConversation.update({
+          where: { id: opened.id },
+          data: { locale: detected.locale },
+        })
+      : opened;
   await appendMessage({
     conversationId: conversation.id,
     role: "customer",
     body: text,
     externalId: input.externalId,
   });
+
+  const siteLocale = localeOf(input.locale);
+  const switchLocale =
+    input.channel === "web" && detected.clear && detected.locale !== siteLocale
+      ? detected.locale
+      : null;
 
   if (conversation.status === "staff" || conversation.status === "waiting_staff") {
     const locale = localeOf(conversation.locale);
@@ -159,6 +177,8 @@ export async function receiveIvoryCustomerMessage(input: {
       conversationId: conversation.id,
       status: conversation.status,
       reply: null as string | null,
+      locale: localeOf(conversation.locale),
+      switchLocale,
     };
   }
 
@@ -191,6 +211,8 @@ export async function receiveIvoryCustomerMessage(input: {
     conversationId: conversation.id,
     status: planned.handoff ? "waiting_staff" : conversation.status,
     reply: planned.body,
+    locale: localeOf(conversation.locale),
+    switchLocale,
   };
 }
 

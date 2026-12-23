@@ -26,6 +26,7 @@ import {
 import { applyPercentOff } from "@/lib/promotions-core";
 import {
   isOnSale,
+  isProductSizeId,
   productUsesSizeLadder,
   sizeLabel,
   type ProductSizeId,
@@ -39,6 +40,7 @@ export function ProductPurchase({
   publicProductUrl,
   contactSettings,
   cityLabel,
+  initialSize,
 }: {
   product: Product;
   locale: Locale;
@@ -47,6 +49,7 @@ export function ProductPurchase({
   publicProductUrl: string;
   contactSettings: ContactSettings;
   cityLabel: string;
+  initialSize?: string;
 }) {
   const { addProduct } = useCart();
   const [selected, setSelected] = useState<Record<string, boolean>>({});
@@ -65,8 +68,12 @@ export function ProductPurchase({
   const allowLadder = productUsesSizeLadder(product.productType);
   const sizes = allowLadder ? offeredNetworkSizes(product) : [];
   const sized = allowLadder && sizes.length > 0;
+  const requestedSize =
+    initialSize && isProductSizeId(initialSize) && sizes.includes(initialSize)
+      ? initialSize
+      : null;
   const [size, setSize] = useState<ProductSizeId | null>(
-    allowLadder ? defaultNetworkSize(product) : null,
+    allowLadder ? requestedSize || defaultNetworkSize(product) : null,
   );
 
   const networkUnit =

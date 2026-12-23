@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -21,6 +21,20 @@ export function IvoryLauncher({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (window.sessionStorage.getItem("sf_ivory_open") === "1") setOpen(true);
+  }, []);
+
+  function openPanel() {
+    window.sessionStorage.setItem("sf_ivory_open", "1");
+    setOpen(true);
+  }
+
+  function closePanel() {
+    window.sessionStorage.removeItem("sf_ivory_open");
+    setOpen(false);
+  }
   const hide =
     Boolean(pathname?.includes("/assistant")) ||
     Boolean(pathname?.includes("/custom")) ||
@@ -33,7 +47,7 @@ export function IvoryLauncher({
       <button
         type="button"
         aria-label={dictionary.ivory.open}
-        onClick={() => setOpen(true)}
+        onClick={openPanel}
         className="fixed right-4 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-citrus pl-2 pr-4 text-white shadow-[0_14px_32px_rgba(176,84,44,0.38)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-citrus sm:right-6"
         style={{ bottom: "max(16px, env(safe-area-inset-bottom, 0px))" }}
       >
@@ -52,7 +66,7 @@ export function IvoryLauncher({
             type="button"
             aria-label={dictionary.ivory.close}
             className="absolute inset-0 bg-forest/35"
-            onClick={() => setOpen(false)}
+            onClick={closePanel}
           />
           <div
             role="dialog"
@@ -63,7 +77,7 @@ export function IvoryLauncher({
             <IvoryChat
               locale={locale}
               dictionary={dictionary}
-              onClose={() => setOpen(false)}
+              onClose={closePanel}
             />
           </div>
         </div>

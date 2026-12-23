@@ -1050,6 +1050,8 @@ export const zh = {
     handoff: "转给工作室",
     waiting: "工作室已接手此对话。",
     error: "Ivory 未能发送，请再试一次。",
+    unavailable: "这件商品目前无法购买。",
+    viewProduct: "查看商品",
     pageTitle: "与 Ivory 对话。",
     pageIntro: "Ivory 会推荐真实花束并说明当前运费规则。工作室店员可以接手对话。",
     pageFallback: "更想自己逛？打开完整商店。",
