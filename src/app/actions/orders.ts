@@ -326,6 +326,14 @@ export async function submitOrderAction(
         select: { id: true, slug: true },
       })
     : null;
+  const { sellerAssignmentForBranch } = await import("@/lib/sellers");
+  const sellerAssignment = await sellerAssignmentForBranch(primaryBranch?.id);
+  if (!sellerAssignment) {
+    return {
+      ok: false,
+      error: "The seller for this city is not confirmed yet",
+    };
+  }
 
   // Same city/day sequence as studio (DN/DL-YYMMDD-NNN) so channels share one counter.
   let saleCode: string | null = null;
@@ -346,6 +354,8 @@ export async function submitOrderAction(
       email,
       customerId: customerId || undefined,
       branchId: primaryBranch?.id || undefined,
+      sellerId: sellerAssignment.sellerId,
+      sellerSnapshot: sellerAssignment.sellerSnapshot,
       zone:
         fulfillment === "pickup"
           ? `pickup:${payload.citySlug || "studio"}`
@@ -452,6 +462,8 @@ export async function submitOrderAction(
           : "vi",
       reference,
       orderId: order.id,
+      sellerName: sellerAssignment.snapshot.legalNameVi,
+      sellerTaxCode: sellerAssignment.snapshot.taxCode,
       customerName: payload.customerName.trim(),
       phone: payload.phone.trim(),
       email,

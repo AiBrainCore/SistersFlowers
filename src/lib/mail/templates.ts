@@ -74,6 +74,8 @@ export type OrderMailPayload = {
   deliveryTotal: number;
   items: OrderMailItem[];
   source?: string | null;
+  sellerName?: string | null;
+  sellerTaxCode?: string | null;
   paymentStatus?: string | null;
   depositAmount?: number | null;
   productionDate?: string | null;
@@ -149,6 +151,16 @@ export function buildOrderCustomerEmail(payload: OrderMailPayload) {
   const rows: Array<[string, string]> = [
     ...cityRow(payload.locale, payload.citySlug, c.branchLabel),
     ["Ref", escapeHtml(payload.reference)],
+    ...(payload.sellerName
+      ? ([[
+          c.sellerLabel,
+          escapeHtml(
+            payload.sellerTaxCode
+              ? `${payload.sellerName} · ${payload.sellerTaxCode}`
+              : payload.sellerName,
+          ),
+        ]] as Array<[string, string]>)
+      : []),
     [c.phoneLabel, escapeHtml(payload.phone)],
     [c.addressLabel, escapeHtml(payload.address)],
   ];

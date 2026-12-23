@@ -829,7 +829,10 @@ export const en = {
     address: "Registered address",
     phone: "Contact",
     email: "Email",
-    studiosNote: "Fulfilment studios (same seller):",
+    studiosNote: "Our locations:",
+    orderSeller: "Seller for this order",
+    orderSellerPending:
+      "The seller for this city is not confirmed yet. Please message the studio before paying.",
   },
   payments: {
     methodsTitle: "Payment options",

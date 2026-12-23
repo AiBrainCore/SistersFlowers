@@ -38,6 +38,11 @@ export async function createPaymentIntentForOrder(input: {
     throw new Error("payment_method_unavailable");
   }
 
+  const orderSeller = await prisma.order.findUnique({
+    where: { id: input.orderId },
+    select: { sellerId: true },
+  });
+
   const idempotencyKey = `order:${input.orderId}:method:${method}:amt:${amount}:v1`;
   const existing = await prisma.paymentIntent.findUnique({
     where: { idempotencyKey },
@@ -58,6 +63,7 @@ export async function createPaymentIntentForOrder(input: {
     const account = await resolvePaymentAccount({
       citySlug: input.citySlug,
       branchId: input.branchId,
+      sellerId: orderSeller?.sellerId,
     });
     if (!account || !accountIsLive(account)) {
       throw new Error("vietqr_account_unavailable");
@@ -92,6 +98,9 @@ export async function createPaymentIntentForOrder(input: {
   }
 
   if (method === "payos") {
+    if (!orderSeller?.sellerId) {
+      throw new Error("seller_not_ready");
+    }
     const orderCode = Number.parseInt(
       Date.now().toString().slice(-9),
       10,

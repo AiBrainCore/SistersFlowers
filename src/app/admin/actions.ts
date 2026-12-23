@@ -993,6 +993,11 @@ export async function createStudioOrderAction(formData: FormData) {
       `/admin/orders/new?error=${encodeURIComponent(paymentOk.reason)}`,
     );
   }
+  const { sellerAssignmentForBranch } = await import("@/lib/sellers");
+  const sellerAssignment = await sellerAssignmentForBranch(branch.id);
+  if (!sellerAssignment) {
+    redirect("/admin/orders/new?error=seller_not_ready");
+  }
   const saleCode = await allocateSaleCode(branch.slug);
   const reference = makeOrderReference();
   const zone =
@@ -1022,6 +1027,8 @@ export async function createStudioOrderAction(formData: FormData) {
         saleCode,
         source: "studio",
         branchId: branch.id,
+        sellerId: sellerAssignment.sellerId,
+        sellerSnapshot: sellerAssignment.sellerSnapshot,
         locale: "vi",
         customerName,
         phone: phone || "—",

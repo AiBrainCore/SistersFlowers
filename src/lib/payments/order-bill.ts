@@ -1,4 +1,5 @@
 import { LEGAL_SELLER } from "@/lib/legal-seller";
+import { parseSellerSnapshot, sellerDisplayName } from "@/lib/sellers";
 import { prisma } from "@/lib/db";
 import { isLocale, type Locale } from "@/i18n/config";
 import { remainAmount } from "@/lib/studio-orders";
@@ -36,6 +37,11 @@ export type OrderBill = {
   branchPhone: string;
   trackingToken: string | null;
   citySlug: string | null;
+  sellerName: string;
+  sellerTaxCode: string;
+  sellerAddress: string;
+  sellerPhone: string;
+  sellerEmail: string;
 };
 
 export function billLocale(locale?: string | null): Locale {
@@ -119,11 +125,24 @@ function billFromOrder(order: {
     addressEn: string | null;
     city: { slug: string; nameVi: string; nameEn: string } | null;
   } | null;
+  sellerSnapshot?: string | null;
 }): OrderBill {
   const locale = billLocale(order.locale);
   const studio = LEGAL_SELLER.studios.find(
     (row) => row.slug === order.branch?.city?.slug,
   );
+  const frozen = parseSellerSnapshot(order.sellerSnapshot);
+  const sellerName = frozen
+    ? sellerDisplayName(frozen, locale)
+    : LEGAL_SELLER.legalNameVi;
+  const sellerTaxCode = frozen?.taxCode || (frozen ? "" : LEGAL_SELLER.taxCode);
+  const sellerAddress = frozen
+    ? locale === "vi"
+      ? frozen.addressVi
+      : frozen.addressEn || frozen.addressVi
+    : LEGAL_SELLER.addressVi;
+  const sellerPhone = frozen?.phoneDisplay || (frozen ? "" : LEGAL_SELLER.phoneDisplay);
+  const sellerEmail = frozen?.email || (frozen ? "" : LEGAL_SELLER.email);
   return {
     orderId: order.id,
     locale,
@@ -162,9 +181,14 @@ function billFromOrder(order: {
       locale === "vi"
         ? studio?.addressVi || order.branch?.addressVi || LEGAL_SELLER.addressVi
         : studio?.addressEn || order.branch?.addressEn || LEGAL_SELLER.addressEn,
-    branchPhone: LEGAL_SELLER.phoneDisplay,
+    branchPhone: sellerPhone || LEGAL_SELLER.phoneDisplay,
     trackingToken: order.trackingToken,
     citySlug: order.branch?.city?.slug || null,
+    sellerName,
+    sellerTaxCode,
+    sellerAddress,
+    sellerPhone,
+    sellerEmail,
   };
 }
 

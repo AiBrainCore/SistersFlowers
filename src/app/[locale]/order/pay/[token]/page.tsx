@@ -37,6 +37,8 @@ export default async function OrderPayPage({
   const paid =
     order.paymentStatus === "paid" || intent?.status === "paid";
   const purchaseItems = await analyticsItemsForOrder(order.items);
+  const { parseSellerSnapshot, sellerDisplayName } = await import("@/lib/sellers");
+  const seller = parseSellerSnapshot(order.sellerSnapshot);
   const snapshot = intent?.accountSnapshot
     ? (JSON.parse(intent.accountSnapshot) as {
         bankName?: string;
@@ -60,6 +62,14 @@ export default async function OrderPayPage({
         {order.reference}
       </p>
       <h1 className="serif mt-3 text-4xl text-forest">{t.payments.payTitle}</h1>
+      {seller ? (
+        <p className="mt-3 text-sm leading-6 text-forest">
+          {t.seller.orderSeller}: {sellerDisplayName(seller, locale)} · {t.seller.taxCode}{" "}
+          {seller.taxCode}
+        </p>
+      ) : (
+        <p className="mt-3 text-sm leading-6 text-moss">{t.seller.orderSellerPending}</p>
+      )}
       <p className="mt-3 text-sm text-moss">
         {paid ? t.payments.paid : t.payments.awaiting}
       </p>

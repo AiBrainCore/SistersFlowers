@@ -813,7 +813,9 @@ export const zh = {
     address: "注册地址",
     phone: "联系方式",
     email: "电子邮箱",
-    studiosNote: "履约工作室（同一卖家）：",
+    studiosNote: "我们的门店：",
+    orderSeller: "本订单的销售方",
+    orderSellerPending: "该城市的销售方尚未确认。付款前请先联系工作室。",
   },
   payments: {
     methodsTitle: "支付方式",

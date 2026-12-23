@@ -828,7 +828,10 @@ export const vi = {
     address: "Địa chỉ đăng ký",
     phone: "Liên hệ",
     email: "Email",
-    studiosNote: "Studio thực hiện đơn (cùng người bán):",
+    studiosNote: "Địa điểm của chúng tôi:",
+    orderSeller: "Người bán của đơn này",
+    orderSellerPending:
+      "Người bán của thành phố này chưa được xác nhận. Bạn nhắn studio trước khi thanh toán.",
   },
   payments: {
     methodsTitle: "Phương thức thanh toán",
