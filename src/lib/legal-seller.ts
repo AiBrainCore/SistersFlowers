@@ -93,6 +93,16 @@ export const LEGAL_SELLER: LegalSeller = {
   ],
 };
 
+/**
+ * Da Lat order seller. Distinct from the website operator (TNHH).
+ * Values match the verified household seller record — do not invent others.
+ */
+export const DALAT_ORDER_SELLER = {
+  legalNameVi: "Hộ kinh doanh Sister Flower",
+  taxCode: "044192008767",
+  addressVi: "27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng",
+} as const;
+
 export function sellerLegalName(locale: string) {
   if (locale === "en") return LEGAL_SELLER.legalNameEn;
   return LEGAL_SELLER.legalNameVi;

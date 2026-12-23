@@ -867,12 +867,22 @@ export const en = {
   },
   contact: {
     kicker: "Contact",
-    title: "Talk to the studio.",
-    seoTitle: "Contact Sisters Flowers | Da Nang & Da Lat Studios",
+    title: "Florists in Da Nang and Da Lat",
+    seoTitle: "Contact Sisters Flowers | Florist in Da Nang & Da Lat",
     seoDescription:
-      "Contact Sisters Flowers in Da Nang and Da Lat — Zalo for guests in Vietnam, WhatsApp overseas, phone, Facebook and TikTok. Vietnamese and English welcome.",
+      "Contact the Sisters Flowers flower shop in Da Nang and Da Lat, Vietnam. Studio addresses, phones, and flower delivery contacts for both cities.",
     intro:
-      "Two Sisters Flowers studios in Da Nang and Da Lat — call or chat on Zalo (main for guests in Vietnam), WhatsApp for overseas, or follow us on Facebook and TikTok. Vietnamese and English welcome.",
+      "Sisters Flowers is a florist and flower shop with studios in Da Nang and Da Lat, Vietnam. Write or call the studio that will prepare your bouquet, or start with the shop and flower delivery pages.",
+    studioLead:
+      "Flower shop and flower delivery for {studio}. Visit the studio, or message the team before you order.",
+    nameLabel: "Studio name",
+    addressLabel: "Address",
+    hoursLabel: "Opening hours",
+    hoursNote:
+      "Current opening hours are listed on the studio Google Maps page.",
+    sellerLabel: "Order seller",
+    operatorNote:
+      "sistersflowers.vn is operated by CÔNG TY TNHH SISTERS FLOWERS. The seller of an order is the legal seller of the studio that fulfils it: CÔNG TY TNHH SISTERS FLOWERS for Da Nang, or Hộ kinh doanh Sister Flower for Da Lat.",
     phonesLabel: "Phone",
     socialLabel: "Chat with us",
     facebook: "Facebook",

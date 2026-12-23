@@ -1,5 +1,8 @@
 /** Client-safe studio contact cards (no cookies / Prisma). */
 
+/** Google Business Profile listing name for both studios. */
+export const STUDIO_GBP_NAME = "Sisters Flowers Shop";
+
 export const STUDIO_PHONE_E164 = "+84327453536";
 export const STUDIO_PHONE_DISPLAY = "032 745 3536";
 /** Digits only for wa.me / tel links (primary Da Nang WhatsApp / Zalo) */
