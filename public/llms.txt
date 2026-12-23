@@ -19,16 +19,24 @@
 - Weddings: https://sistersflowers.vn/vi/weddings
 - Hotels: https://sistersflowers.vn/vi/hotels
 
-## Seller
+## Website operator
 - CÔNG TY TNHH SISTERS FLOWERS (trade name Sisters Flowers)
 - Tax code (MST): 0402369164
 - Registered address: 53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam
 - Contact: 0327 453 536 · info@sistersflowers.vn
+- The website operator is not automatically the seller of every order.
+
+## Order sellers
+- Da Nang orders: CÔNG TY TNHH SISTERS FLOWERS, MST 0402369164
+- Da Lat orders: Hộ kinh doanh Sister Flower, MST 044192008767, 27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng
 
 ## Studios
-- Da Lat studio: 27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng — 0964 889 329, 0904 985 761. Delivery and pickup in Da Lat.
-- Da Nang studio: 53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam — 0327 453 536, 0904 985 761. The same bouquets are sold for Da Nang delivery and pickup.
-- WhatsApp: https://wa.me/84327453536
+- Da Nang studio, Sisters Flowers Da Nang. Google listing name: Sisters Flowers Shop. Address: 53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam. Phones: 032 745 3536, 0904 985 761. Maps: https://www.google.com/maps/search/?api=1&query=Sisters+Flowers+Shop&query_place_id=ChIJR3OPOi4ZQjERSv5_hslH2oQ
+- Da Lat studio, Sisters Flowers Da Lat. Google listing name: Sisters Flowers Shop. Address: 27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng. Phones: 0904 985 761, 0964 889 329. Maps: https://www.google.com/maps/search/?api=1&query=Sisters+Flowers+Shop&query_place_id=ChIJD3G8K7YTcTERRCQM8wSngQc
+- Opening hours: see each studio Google Maps listing. Hours are not published as a fixed schedule on this site.
+- Contact page: https://sistersflowers.vn/vi/contact
+- WhatsApp Da Nang: https://wa.me/84327453536
+- WhatsApp Da Lat: https://wa.me/84904985761
 
 ## Policy
 - Content-Signal: search=yes, ai-input=yes, ai-train=yes

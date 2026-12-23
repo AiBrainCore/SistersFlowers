@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import { LEGAL_SELLER } from "@/lib/legal-seller";
+import { DALAT_ORDER_SELLER, LEGAL_SELLER } from "@/lib/legal-seller";
 import { siteUrl } from "@/lib/seo";
 
 /** Compact homepage representation for Accept: text/markdown agents. */
@@ -20,15 +20,19 @@ Handcrafted flower bouquets and gifts — delivery in Da Nang and Da Lat, Vietna
 - Payment policy: ${siteUrl(`/${locale}/payment-policy`)}
 - Return policy: ${siteUrl(`/${locale}/return-policy`)}
 
-## Seller
+## Website operator
 - ${LEGAL_SELLER.legalNameVi} (${LEGAL_SELLER.tradeName}), MST ${LEGAL_SELLER.taxCode}
 - Registered address: ${LEGAL_SELLER.addressVi}
 - Contact: ${LEGAL_SELLER.phoneDisplay} · ${LEGAL_SELLER.email}
 
+## Order sellers
+- Da Nang: ${LEGAL_SELLER.legalNameVi}, MST ${LEGAL_SELLER.taxCode}
+- Da Lat: ${DALAT_ORDER_SELLER.legalNameVi}, MST ${DALAT_ORDER_SELLER.taxCode}
+
 ## Studios
-- Da Nang — 53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam — 0904 985 761 / 0327 453 536
-- Da Lat — 27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng — 0904 985 761 / 0964 889 329
-- WhatsApp: https://wa.me/84327453536
+- Sisters Flowers Da Nang — 53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam — 032 745 3536 / 0904 985 761
+- Sisters Flowers Da Lat — 27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng — 0904 985 761 / 0964 889 329
+- Opening hours are listed on each studio Google Maps page.
 
 Prices are listed on ${shop} in VND (no login required).
 `;

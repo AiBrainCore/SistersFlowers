@@ -866,12 +866,22 @@ export const vi = {
   },
   contact: {
     kicker: "Liên hệ",
-    title: "Nhắn studio.",
-    seoTitle: "Liên hệ Sisters Flowers | Studio Đà Nẵng & Đà Lạt",
+    title: "Florist tại Đà Nẵng và Đà Lạt",
+    seoTitle: "Liên hệ Sisters Flowers | Tiệm hoa Đà Nẵng & Đà Lạt",
     seoDescription:
-      "Liên hệ Sisters Flowers Đà Nẵng và Đà Lạt — Zalo cho khách Việt, WhatsApp cho khách nước ngoài, điện thoại, Facebook và TikTok.",
+      "Liên hệ tiệm hoa Sisters Flowers tại Đà Nẵng và Đà Lạt, Việt Nam. Địa chỉ studio, điện thoại và liên hệ giao hoa của cả hai thành phố.",
     intro:
-      "Hai studio Sisters Flowers tại Đà Nẵng và Đà Lạt — gọi điện hoặc nhắn Zalo (chính cho khách Việt), WhatsApp cho khách nước ngoài, hoặc theo dõi Facebook và TikTok. Tiếng Việt và English đều được chào đón.",
+      "Sisters Flowers là florist và tiệm hoa với studio tại Đà Nẵng và Đà Lạt, Việt Nam. Hãy nhắn hoặc gọi studio sẽ làm bó hoa của bạn, hoặc bắt đầu từ trang cửa hàng và giao hoa.",
+    studioLead:
+      "Tiệm hoa và giao hoa tại {studio}. Bạn có thể ghé studio, hoặc nhắn đội ngũ trước khi đặt.",
+    nameLabel: "Tên studio",
+    addressLabel: "Địa chỉ",
+    hoursLabel: "Giờ mở cửa",
+    hoursNote:
+      "Giờ mở cửa hiện tại được ghi trên trang Google Maps của studio.",
+    sellerLabel: "Người bán của đơn",
+    operatorNote:
+      "sistersflowers.vn do CÔNG TY TNHH SISTERS FLOWERS vận hành. Người bán của đơn là người bán pháp lý của studio thực hiện đơn: CÔNG TY TNHH SISTERS FLOWERS với Đà Nẵng, hoặc Hộ kinh doanh Sister Flower với Đà Lạt.",
     phonesLabel: "Điện thoại",
     socialLabel: "Nhắn tin cho chúng tôi",
     facebook: "Facebook",

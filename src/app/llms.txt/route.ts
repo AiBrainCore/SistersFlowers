@@ -1,5 +1,6 @@
-import { LEGAL_SELLER } from "@/lib/legal-seller";
+import { DALAT_ORDER_SELLER, LEGAL_SELLER } from "@/lib/legal-seller";
 import { siteUrl } from "@/lib/seo";
+import { STUDIO_CONTACTS, STUDIO_GBP_NAME, studioMapsUrl } from "@/lib/studio-contacts";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +9,7 @@ export function GET() {
   const body = `# Sisters Flowers
 
 > Handcrafted flower bouquets and gifts with delivery in Da Nang and Da Lat, Vietnam.
-> English and Vietnamese. Studios since 2020.
+> The website is published in Vietnamese, English, Russian, Korean, and Chinese. Studios since 2020.
 
 ## Primary
 - Home (EN): ${siteUrl("/en")}
@@ -23,11 +24,16 @@ export function GET() {
 - Payment policy: ${siteUrl("/en/payment-policy")}
 - Return policy: ${siteUrl("/en/return-policy")}
 
-## Seller
+## Website operator
 - ${LEGAL_SELLER.legalNameVi} (trade name ${LEGAL_SELLER.tradeName})
 - Tax / enterprise code (MST): ${LEGAL_SELLER.taxCode}
 - Registered address: ${LEGAL_SELLER.addressVi}
 - Contact: ${LEGAL_SELLER.phoneDisplay} · ${LEGAL_SELLER.email}
+- The website operator is not automatically the seller of every order.
+
+## Order sellers
+- Da Nang orders: ${LEGAL_SELLER.legalNameVi}, MST ${LEGAL_SELLER.taxCode}
+- Da Lat orders: ${DALAT_ORDER_SELLER.legalNameVi}, MST ${DALAT_ORDER_SELLER.taxCode}, ${DALAT_ORDER_SELLER.addressVi}
 
 ## Services
 - Weddings & events: ${siteUrl("/en/weddings")}
@@ -35,10 +41,13 @@ export function GET() {
 - Flower assistant: ${siteUrl("/en/assistant")}
 
 ## Studios
-- Public contact: ${LEGAL_SELLER.phoneDisplay}
-- Da Lat: 27T Đường Thi Sách, Cam Ly - Đà Lạt, Lâm Đồng — 0964 889 329, 0904 985 761
-- Da Nang: 53 Lương Nhữ Hộc, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam — 0327 453 536, 0904 985 761. Products sold for Da Lat are also sold for Da Nang.
-- WhatsApp: https://wa.me/84327453536
+${STUDIO_CONTACTS.map((studio) => {
+  const city = studio.slug === "dalat" ? "Da Lat" : "Da Nang";
+  const phones = studio.phones.map((phone) => phone.display).join(", ");
+  return `- Sisters Flowers ${city}. Google listing name: ${STUDIO_GBP_NAME}. ${studio.addressVi} — ${phones}. Maps: ${studioMapsUrl(studio)}`;
+}).join("\n")}
+- Opening hours: see each studio Google Maps listing.
+- Contact: ${siteUrl("/en/contact")}
 
 ## Policy
 - Content-Signal: search=yes, ai-input=yes, ai-train=yes

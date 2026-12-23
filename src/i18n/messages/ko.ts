@@ -862,12 +862,21 @@ export const ko = {
   },
   contact: {
     kicker: "문의",
-    title: "스튜디오와 대화하세요.",
-    seoTitle: "Sisters Flowers 문의 | 다낭·달랏 스튜디오",
+    title: "다낭과 달랏의 플로리스트",
+    seoTitle: "Sisters Flowers 문의 | 다낭·달랏 꽃집",
     seoDescription:
-      "다낭·달랏 Sisters Flowers에 문의하세요 — 베트남 고객은 Zalo, 해외는 WhatsApp, 전화·Facebook·TikTok.",
+      "베트남 다낭과 달랏의 Sisters Flowers 꽃집에 문의하세요. 두 도시의 스튜디오 주소, 전화, 꽃 배송 연락처를 안내합니다.",
     intro:
-      "다낭과 달랏의 Sisters Flowers 스튜디오 두 곳 — 전화 또는 Zalo(베트남 손님 주요 채널), 해외는 WhatsApp, Facebook과 TikTok도 팔로우하세요. 베트남어와 영어 환영합니다.",
+      "Sisters Flowers는 베트남 다낭과 달랏에 스튜디오를 둔 플로리스트이자 꽃집입니다. 꽃다발을 준비할 스튜디오에 연락하거나, 쇼핑과 꽃 배송 페이지에서 시작하세요.",
+    studioLead:
+      "{studio}의 꽃집과 꽃 배송입니다. 스튜디오에 방문하거나, 주문 전에 팀에 메시지를 남겨 주세요.",
+    nameLabel: "스튜디오 이름",
+    addressLabel: "주소",
+    hoursLabel: "영업시간",
+    hoursNote: "현재 영업시간은 스튜디오 Google Maps 페이지에 안내되어 있습니다.",
+    sellerLabel: "주문 판매자",
+    operatorNote:
+      "sistersflowers.vn은 CÔNG TY TNHH SISTERS FLOWERS가 운영합니다. 주문 판매자는 주문을 이행하는 스튜디오의 법적 판매자입니다. 다낭은 CÔNG TY TNHH SISTERS FLOWERS, 달랏은 Hộ kinh doanh Sister Flower입니다.",
     phonesLabel: "전화",
     socialLabel: "채팅하기",
     facebook: "Facebook",

@@ -850,12 +850,21 @@ export const zh = {
   },
   contact: {
     kicker: "联系",
-    title: "与工作室聊聊。",
-    seoTitle: "联系 Sisters Flowers | 岘港与大叻工作室",
+    title: "岘港与大叻的花艺师",
+    seoTitle: "联系 Sisters Flowers | 岘港与大叻花店",
     seoDescription:
-      "联系 Sisters Flowers 岘港与大叻——越南客人用 Zalo，海外用 WhatsApp，以及电话、Facebook 与 TikTok。",
+      "联系越南岘港与大叻的 Sisters Flowers 花店。查看两座城市的工作室地址、电话与鲜花配送联系方式。",
     intro:
-      "Sisters Flowers 在岘港与大叻有两家工作室——致电或通过 Zalo 聊天（越南客人首选），海外用 WhatsApp，或在 Facebook 与 TikTok 关注我们。欢迎使用越南语与英语。",
+      "Sisters Flowers 是在越南岘港与大叻设有工作室的花艺师与花店。请联系将为您制作花束的工作室，或先浏览商店与鲜花配送页面。",
+    studioLead:
+      "{studio}的花店与鲜花配送。欢迎到店，或在下单前给工作室留言。",
+    nameLabel: "工作室名称",
+    addressLabel: "地址",
+    hoursLabel: "营业时间",
+    hoursNote: "当前营业时间请查看该工作室的 Google Maps 页面。",
+    sellerLabel: "订单销售方",
+    operatorNote:
+      "sistersflowers.vn 由 CÔNG TY TNHH SISTERS FLOWERS 运营。订单销售方是履约工作室的法定销售方：岘港为 CÔNG TY TNHH SISTERS FLOWERS，大叻为 Hộ kinh doanh Sister Flower。",
     phonesLabel: "电话",
     socialLabel: "与我们聊天",
     facebook: "Facebook",

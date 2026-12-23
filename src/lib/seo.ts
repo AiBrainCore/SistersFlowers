@@ -2,9 +2,75 @@ import type { Metadata } from "next";
 import { localeHtmlLang, locales, type Locale } from "@/i18n/config";
 import { BRAND } from "@/lib/brand";
 import { LEGAL_SELLER } from "@/lib/legal-seller";
+import {
+  STUDIO_CONTACTS,
+  STUDIO_GBP_NAME,
+  studioMapsUrl,
+  type StudioContact,
+} from "@/lib/studio-contacts";
+
+function studioTelephone(studio: StudioContact) {
+  return studio.phones.map((phone) => `+${phone.digits}`);
+}
+
+function floristJsonLd(studio: StudioContact) {
+  const id =
+    studio.slug === "dalat" ? BRAND_ENTITY_IDS.dalat : BRAND_ENTITY_IDS.danang;
+  const locality = studio.slug === "dalat" ? "Da Lat" : "Da Nang";
+  const street =
+    studio.slug === "dalat"
+      ? "27T Đường Thi Sách, Cam Ly"
+      : "53 Lương Nhữ Hộc, Phường Hòa Cường";
+  return {
+    "@type": "Florist" as const,
+    "@id": id,
+    name: `Sisters Flowers ${locality}`,
+    alternateName: STUDIO_GBP_NAME,
+    parentOrganization: { "@id": BRAND_ENTITY_IDS.organization },
+    url: seoPublicUrl("/"),
+    image: seoPublicUrl(studio.image),
+    telephone: studioTelephone(studio),
+    address: {
+      "@type": "PostalAddress" as const,
+      streetAddress: street,
+      addressLocality: locality,
+      ...(studio.slug === "dalat"
+        ? { addressRegion: "Lam Dong", postalCode: "67000" }
+        : {}),
+      addressCountry: "VN",
+    },
+    geo: {
+      "@type": "GeoCoordinates" as const,
+      latitude: studio.lat,
+      longitude: studio.lng,
+    },
+    hasMap: studioMapsUrl(studio),
+    areaServed: {
+      "@type": "City" as const,
+      name: locality,
+    },
+    priceRange: "₫₫",
+    sameAs: [
+      studio.socials.facebook,
+      studio.socials.tiktok,
+      `https://wa.me/${studio.primaryDigits}`,
+    ],
+  };
+}
 
 /** Canonical production origin — never use localhost in live auth/email links. */
 export const PUBLIC_SITE_ORIGIN = "https://sistersflowers.vn";
+
+/**
+ * Stable brand entity ids — not locale-prefixed — so Contact, Home, and
+ * other pages refer to the same Organization and Florist nodes.
+ */
+export const BRAND_ENTITY_IDS = {
+  organization: `${PUBLIC_SITE_ORIGIN}/#organization`,
+  website: `${PUBLIC_SITE_ORIGIN}/#website`,
+  danang: `${PUBLIC_SITE_ORIGIN}/#danang`,
+  dalat: `${PUBLIC_SITE_ORIGIN}/#dalat`,
+} as const;
 
 function resolveSiteOrigin(): string {
   const candidates = [
@@ -353,19 +419,21 @@ export function productJsonLd(input: {
 }
 
 export function organizationJsonLd(locale: Locale) {
-  const home = siteUrl(`/${locale}`);
+  const home = seoPublicUrl(`/${locale}`);
+  const danang = STUDIO_CONTACTS.find((studio) => studio.slug === "danang")!;
+  const dalat = STUDIO_CONTACTS.find((studio) => studio.slug === "dalat")!;
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Organization",
-        "@id": `${home}#organization`,
+        "@id": BRAND_ENTITY_IDS.organization,
         name: BRAND.name,
         legalName: LEGAL_SELLER.legalNameVi,
         taxID: LEGAL_SELLER.taxCode,
         email: LEGAL_SELLER.email,
-        url: home,
-        logo: siteUrl(BRAND.icon512),
+        url: seoPublicUrl("/"),
+        logo: seoPublicUrl(BRAND.icon512),
         foundingDate: "2020",
         address: {
           "@type": "PostalAddress",
@@ -374,12 +442,10 @@ export function organizationJsonLd(locale: Locale) {
           addressCountry: "VN",
         },
         sameAs: [
-          "https://wa.me/84327453536",
-          siteUrl("/vi"),
-          siteUrl("/en"),
-          siteUrl("/ru"),
-          siteUrl("/ko"),
-          siteUrl("/zh"),
+          danang.socials.facebook,
+          dalat.socials.facebook,
+          danang.socials.tiktok,
+          dalat.socials.tiktok,
         ],
         hasMerchantReturnPolicy: freshFlowerReturnPolicyJsonLd(locale),
         areaServed: [
@@ -392,66 +458,18 @@ export function organizationJsonLd(locale: Locale) {
             telephone: "+84-327-453-536",
             contactType: "customer service",
             areaServed: ["Da Lat", "Da Nang", "VN"],
-            availableLanguage: [
-              "Vietnamese",
-              "English",
-              "Russian",
-              "Korean",
-              "Chinese",
-            ],
+            url: seoPublicUrl(`/${locale}/contact`),
           },
         ],
       },
-      {
-        "@type": "Florist",
-        "@id": `${home}#danang`,
-        name: "Sisters Flowers Da Nang",
-        parentOrganization: { "@id": `${home}#organization` },
-        url: home,
-        image: siteUrl("/bouquets/shown/w-01.jpg"),
-        telephone: ["+84-904-985-761", "+84-327-453-536"],
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "53 Lương Nhữ Hộc, Hòa Cường, Đà Nẵng",
-          addressLocality: "Da Nang",
-          addressCountry: "VN",
-        },
-        areaServed: {
-          "@type": "City",
-          name: "Da Nang",
-        },
-        priceRange: "₫₫",
-        sameAs: ["https://wa.me/84327453536"],
-      },
-      {
-        "@type": "Florist",
-        "@id": `${home}#dalat`,
-        name: "Sisters Flowers Da Lat",
-        parentOrganization: { "@id": `${home}#organization` },
-        url: home,
-        image: siteUrl("/bouquets/shown/w-06.jpg"),
-        telephone: ["+84-964-889-329", "+84-904-985-761"],
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "27T Đường Thi Sách, Cam Ly",
-          addressLocality: "Da Lat",
-          addressRegion: "Lam Dong",
-          postalCode: "67000",
-          addressCountry: "VN",
-        },
-        areaServed: {
-          "@type": "City",
-          name: "Da Lat",
-        },
-        priceRange: "₫₫",
-        sameAs: ["https://wa.me/84327453536"],
-      },
+      floristJsonLd(danang),
+      floristJsonLd(dalat),
       {
         "@type": "WebSite",
-        "@id": `${home}#website`,
+        "@id": BRAND_ENTITY_IDS.website,
         url: home,
         name: "Sisters Flowers",
-        publisher: { "@id": `${home}#organization` },
+        publisher: { "@id": BRAND_ENTITY_IDS.organization },
         inLanguage: [
           (
             {
@@ -470,10 +488,48 @@ export function organizationJsonLd(locale: Locale) {
         ],
         potentialAction: {
           "@type": "SearchAction",
-          target: `${siteUrl(`/${locale}/shop`)}?q={search_term_string}`,
+          target: `${seoPublicUrl(`/${locale}/shop`)}?q={search_term_string}`,
           "query-input": "required name=search_term_string",
         },
       },
+    ],
+  };
+}
+
+/** Contact page schema. Reuses the brand Organization and Florist @ids. */
+export function contactPageJsonLd(
+  locale: Locale,
+  input: { name: string; description: string },
+) {
+  const url = seoPublicUrl(`/${locale}/contact`);
+  const brand = organizationJsonLd(locale);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "@id": `${url}#contactpage`,
+        url,
+        name: input.name,
+        description: input.description,
+        inLanguage:
+          (
+            {
+              vi: "vi-VN",
+              en: "en-US",
+              ru: "ru-RU",
+              ko: "ko-KR",
+              zh: "zh-CN",
+            } as const
+          )[locale] ?? "en-US",
+        isPartOf: { "@id": BRAND_ENTITY_IDS.website },
+        about: { "@id": BRAND_ENTITY_IDS.organization },
+        mainEntity: [
+          { "@id": BRAND_ENTITY_IDS.danang },
+          { "@id": BRAND_ENTITY_IDS.dalat },
+        ],
+      },
+      ...brand["@graph"],
     ],
   };
 }

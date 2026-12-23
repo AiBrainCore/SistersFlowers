@@ -5,6 +5,8 @@ import {
   freshFlowerReturnPolicyJsonLd,
   homepageProductListJsonLd,
   localeAlternates,
+  BRAND_ENTITY_IDS,
+  contactPageJsonLd,
   organizationJsonLd,
   storefrontTitle,
   productBrandJsonLd,
@@ -225,7 +227,7 @@ describe("organization contact", () => {
       legalName?: string;
       taxID?: string;
       areaServed: Array<{ name: string }>;
-      contactPoint: Array<{ telephone: string }>;
+      contactPoint: Array<{ telephone: string; availableLanguage?: string[] }>;
     };
     assert.equal(org.legalName, "CÔNG TY TNHH SISTERS FLOWERS");
     assert.equal(org.taxID, "0402369164");
@@ -235,13 +237,54 @@ describe("organization contact", () => {
       ["Da Lat", "Da Nang"],
     );
     const dalat = data["@graph"].find(
-      (node) => (node as { "@id"?: string })["@id"]?.endsWith("#dalat"),
-    ) as { telephone: string[]; address: { streetAddress: string } };
-    assert.equal(dalat.telephone[0], "+84-964-889-329");
+      (node) => (node as { "@id"?: string })["@id"] === BRAND_ENTITY_IDS.dalat,
+    ) as {
+      telephone: string[];
+      address: { streetAddress: string };
+      sameAs: string[];
+      parentOrganization: { "@id": string };
+    };
+    assert.equal(dalat.telephone[0], "+84904985761");
+    assert.ok(dalat.telephone.includes("+84964889329"));
     assert.match(dalat.address.streetAddress, /Thi Sách|Thi Sach/);
+    assert.equal(dalat.parentOrganization["@id"], BRAND_ENTITY_IDS.organization);
+    assert.ok(dalat.sameAs.includes("https://wa.me/84904985761"));
+    assert.equal(
+      dalat.sameAs.includes("https://wa.me/84327453536"),
+      false,
+    );
     const danang = data["@graph"].find(
-      (node) => (node as { "@id"?: string })["@id"]?.endsWith("#danang"),
-    ) as { name: string };
+      (node) => (node as { "@id"?: string })["@id"] === BRAND_ENTITY_IDS.danang,
+    ) as { name: string; alternateName: string };
     assert.equal(danang.name, "Sisters Flowers Da Nang");
+    assert.equal(danang.alternateName, "Sisters Flowers Shop");
+    assert.equal(org.contactPoint[0]?.availableLanguage, undefined);
+  });
+
+  it("keeps contact page entities on the same stable studio ids", () => {
+    const data = contactPageJsonLd("en", {
+      name: "Contact Sisters Flowers",
+      description: "Studio contacts",
+    });
+    const page = data["@graph"].find(
+      (node) => (node as { "@type"?: string })["@type"] === "ContactPage",
+    ) as {
+      url: string;
+      mainEntity: Array<{ "@id": string }>;
+      about: { "@id": string };
+    };
+    assert.equal(page.url, "https://sistersflowers.vn/en/contact");
+    assert.equal(page.about["@id"], BRAND_ENTITY_IDS.organization);
+    assert.deepEqual(
+      page.mainEntity.map((item) => item["@id"]),
+      [BRAND_ENTITY_IDS.danang, BRAND_ENTITY_IDS.dalat],
+    );
+    const floristIds = data["@graph"]
+      .filter((node) => (node as { "@type"?: string })["@type"] === "Florist")
+      .map((node) => (node as { "@id": string })["@id"]);
+    assert.deepEqual(floristIds, [
+      BRAND_ENTITY_IDS.danang,
+      BRAND_ENTITY_IDS.dalat,
+    ]);
   });
 });

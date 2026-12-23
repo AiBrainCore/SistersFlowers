@@ -866,12 +866,22 @@ export const ru = {
   },
   contact: {
     kicker: "Контакты",
-    title: "Свяжитесь со студией.",
-    seoTitle: "Контакты Sisters Flowers | Студии Da Nang & Da Lat",
+    title: "Флористы в Дананге и Далате",
+    seoTitle: "Контакты Sisters Flowers | Цветочный магазин в Дананге и Далате",
     seoDescription:
-      "Свяжитесь с Sisters Flowers в Da Nang и Da Lat — Zalo для гостей во Вьетнаме, WhatsApp для зарубежных, телефон, Facebook и TikTok.",
+      "Свяжитесь с цветочным магазином Sisters Flowers в Дананге и Далате, Вьетнам. Адреса студий, телефоны и контакты для доставки цветов в обоих городах.",
     intro:
-      "Две студии Sisters Flowers в Da Nang и Da Lat — звоните или пишите в Zalo (основной канал для гостей во Вьетнаме), WhatsApp для зарубежных гостей, или следите за нами в Facebook и TikTok. Добро пожаловать на вьетнамском и английском.",
+      "Sisters Flowers — флорист и цветочный магазин со студиями в Дананге и Далате, Вьетнам. Напишите или позвоните в студию, которая соберёт букет, либо начните со страниц магазина и доставки цветов.",
+    studioLead:
+      "Цветочный магазин и доставка цветов: {studio}. Можно зайти в студию или написать команде до заказа.",
+    nameLabel: "Название студии",
+    addressLabel: "Адрес",
+    hoursLabel: "Часы работы",
+    hoursNote:
+      "Актуальные часы работы указаны на странице студии в Google Maps.",
+    sellerLabel: "Продавец заказа",
+    operatorNote:
+      "Сайтом sistersflowers.vn управляет CÔNG TY TNHH SISTERS FLOWERS. Продавец заказа — юридический продавец студии, которая его выполняет: CÔNG TY TNHH SISTERS FLOWERS для Дананга или Hộ kinh doanh Sister Flower для Далата.",
     phonesLabel: "Телефон",
     socialLabel: "Написать нам",
     facebook: "Facebook",
