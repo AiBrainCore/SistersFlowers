@@ -24,6 +24,7 @@ export function ProductCard({
   product,
   locale,
   citySlug: _citySlug,
+  storeCode,
   priority = false,
   dictionary,
   myVote = null,
@@ -31,6 +32,8 @@ export function ProductCard({
   product: Product;
   locale: Locale;
   citySlug?: string;
+  /** Keep the studio on the next product URL when the current page has one. */
+  storeCode?: string | null;
   /** First-row cards — improves LCP on shop. */
   priority?: boolean;
   dictionary?: Dictionary;
@@ -59,7 +62,9 @@ export function ProductCard({
     dictionary?.product?.fromPrice ||
     ({ vi: "Từ", en: "From", ru: "От", ko: "부터", zh: "起" }[locale] ??
       "From");
-  const href = `/${locale}/shop/${product.slug}`;
+  const href = storeCode
+    ? `/${locale}/shop/${product.slug}?store_code=${encodeURIComponent(storeCode)}`
+    : `/${locale}/shop/${product.slug}`;
 
   return (
     // Article shell — Link must NOT wrap star buttons (nested interactive /

@@ -147,7 +147,17 @@ export default async function ProductPage({
     withActivePromotion(product, activeCity.slug),
     listRelatedProducts({
       excludeSlug: slug,
+      excludeSku: product.sku,
       productType: product.productType,
+      price: product.price,
+      accent: product.accent,
+      categorySlugs: (product.categories || []).map((category) => category.slug),
+      flowerSlugs: (product.attributes || [])
+        .filter((attribute) => attribute.kind === "flower")
+        .map((attribute) => attribute.slug),
+      colorSlugs: (product.attributes || [])
+        .filter((attribute) => attribute.kind === "color")
+        .map((attribute) => attribute.slug),
       cityId: activeCity.id,
       citySlug: activeCity.slug,
       take: 4,
@@ -387,6 +397,7 @@ export default async function ProductPage({
                 product={item}
                 locale={locale}
                 citySlug={activeCity.slug}
+                storeCode={storeCodeForCitySlug(activeCity.slug)}
                 dictionary={t}
                 myVote={item.id ? relatedVotes.get(item.id) ?? null : null}
               />
