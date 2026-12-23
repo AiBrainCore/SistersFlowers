@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   chooseIvoryOffer,
+  detectIvoryCityMention,
   parseIvorySearch,
   productMatchesSearch,
   rankIvoryProducts,
@@ -152,5 +153,12 @@ describe("ivory search", () => {
     assert.equal(detectIvoryLanguage("900k", "ru").locale, "ru");
     assert.equal(detectIvoryLanguage("ok", "ko").locale, "ko");
     assert.equal(detectIvoryLanguage("ok", "ko").clear, false);
+  });
+
+  it("reads one studio name and ignores a reply that names both", () => {
+    assert.equal(detectIvoryCityMention("Da Lat"), "dalat");
+    assert.equal(detectIvoryCityMention("Đà Nẵng"), "danang");
+    assert.equal(detectIvoryCityMention("달랏"), "dalat");
+    assert.equal(detectIvoryCityMention("Da Nang or Da Lat"), null);
   });
 });

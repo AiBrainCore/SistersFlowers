@@ -69,6 +69,15 @@ const CITY_SYNONYMS: Record<IvoryCity, string[]> = {
   dalat: ["da lat", "dalat", "đà lạt", "далат", "달랏", "大叻"],
 };
 
+/** City named in a short reply. Null when both or neither city is named. */
+export function detectIvoryCityMention(text: string): IvoryCity | null {
+  const folded = foldIvoryText(text);
+  const hits = (Object.keys(CITY_SYNONYMS) as IvoryCity[]).filter((city) =>
+    CITY_SYNONYMS[city].some((phrase) => includesPhrase(folded, phrase)),
+  );
+  return hits.length === 1 ? hits[0]! : null;
+}
+
 function includesPhrase(text: string, phrase: string) {
   const foldedPhrase = foldIvoryText(phrase);
   if (!foldedPhrase) return false;

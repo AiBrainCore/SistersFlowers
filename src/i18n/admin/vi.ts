@@ -977,6 +977,8 @@ export const vi = {
     release: "Trả lại Ivory",
     reply: "Trả lời",
     send: "Gửi trả lời",
+    assignCity: "Gán studio",
+    unassigned: "Chưa có studio",
   },
   cards: {
     title: "Thiệp dài",

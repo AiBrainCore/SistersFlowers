@@ -176,12 +176,17 @@ export function inquiryWhereForCityScope(cityScope: CityScope) {
 
 /**
  * Ivory chats follow the same city wall as inquiries.
- * A social thread with no city yet stays visible to city-scoped managers,
- * otherwise neither studio could pick it up.
+ * A thread with no city yet stays visible to city-scoped managers so a
+ * studio can still see it, but a waiting handoff without a city is owner-only.
  */
 export function ivoryConversationWhereForCityScope(cityScope: CityScope) {
   if (cityScope === "both") return {};
-  return { OR: [{ citySlug: cityScope }, { citySlug: null }] };
+  return {
+    OR: [
+      { citySlug: cityScope },
+      { citySlug: null, status: { not: "waiting_staff" } },
+    ],
+  };
 }
 
 /**

@@ -4,6 +4,7 @@ import {
   canAccessSection,
   canSeeFinancialDashboard,
   inquiryWhereForCityScope,
+  ivoryConversationWhereForCityScope,
   orderCitySlug,
   orderMatchesCityScope,
   orderWhereForCityScope,
@@ -91,5 +92,15 @@ describe("staff roles", () => {
   it("does not show unscoped inquiries to city-scoped staff", () => {
     assert.deepEqual(inquiryWhereForCityScope("dalat"), { citySlug: "dalat" });
     assert.deepEqual(inquiryWhereForCityScope("both"), {});
+  });
+
+  it("hides a waiting Ivory chat with no city from city-scoped managers", () => {
+    assert.deepEqual(ivoryConversationWhereForCityScope("dalat"), {
+      OR: [
+        { citySlug: "dalat" },
+        { citySlug: null, status: { not: "waiting_staff" } },
+      ],
+    });
+    assert.deepEqual(ivoryConversationWhereForCityScope("both"), {});
   });
 });

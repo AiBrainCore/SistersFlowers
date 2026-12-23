@@ -942,6 +942,8 @@ export const ru = {
     release: "Вернуть Ivory",
     reply: "Ответ",
     send: "Отправить ответ",
+    assignCity: "Назначить студию",
+    unassigned: "Студия ещё не выбрана",
   },
   cards: {
     title: "Длинные подарочные открытки",

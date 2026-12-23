@@ -137,7 +137,7 @@ export async function buildIvoryReply(input: {
   const intent = detectIvoryIntent(input.text);
 
   if (intent === "handoff") {
-    return { intent, body: copy.handoff, handoff: true };
+    return { intent, body: copy.askCity, handoff: false };
   }
   if (intent === "greeting") {
     return { intent, body: copy.greeting, handoff: false };

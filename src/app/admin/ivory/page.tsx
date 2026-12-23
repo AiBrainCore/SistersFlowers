@@ -58,7 +58,7 @@ export default async function AdminIvoryPage() {
                     </Link>
                   </td>
                   <td>{row.channel}</td>
-                  <td>{row.citySlug || "—"}</td>
+                  <td>{row.citySlug || t.ivory.unassigned}</td>
                   <td>{row.status}</td>
                   <td>{row.messages[0]?.body || "—"}</td>
                 </tr>

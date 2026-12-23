@@ -190,6 +190,8 @@ export function IvoryChat({
   const city = activeCity.slug === "dalat" ? "dalat" : "danang";
   const [messages, setMessages] = useState<IvoryMessage[]>([]);
   const [status, setStatus] = useState("bot");
+  const [needsCity, setNeedsCity] = useState(false);
+  const [pickingCity, setPickingCity] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -205,9 +207,11 @@ export function IvoryChat({
     if (!response.ok) return;
     const data = (await response.json()) as {
       status?: string;
+      needsCity?: boolean;
       messages?: IvoryMessage[];
     };
     setStatus(data.status || "bot");
+    setNeedsCity(Boolean(data.needsCity));
     setMessages(data.messages || []);
   }
 
@@ -235,9 +239,9 @@ export function IvoryChat({
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length]);
 
-  async function send(handoff = false) {
+  async function send(handoffCity?: "danang" | "dalat") {
     const body = text.trim();
-    if (!handoff && !body) return;
+    if (!handoffCity && !body) return;
     setBusy(true);
     setError("");
     try {
@@ -247,8 +251,8 @@ export function IvoryChat({
         body: JSON.stringify({
           text: body,
           locale,
-          city,
-          handoff,
+          city: handoffCity || city,
+          handoff: Boolean(handoffCity),
         }),
       });
       if (!response.ok) {
@@ -264,6 +268,7 @@ export function IvoryChat({
       ) {
         return;
       }
+      setPickingCity(false);
       await loadThread();
     } catch {
       setError(t.error);
@@ -333,10 +338,31 @@ export function IvoryChat({
       <div className="border-t border-forest/10 px-4 py-3">
         {status === "waiting_staff" || status === "staff" ? (
           <p className="mb-2 text-xs leading-5 text-moss">{t.waiting}</p>
+        ) : pickingCity || needsCity ? (
+          <div className="mb-2">
+            <p className="mb-2 text-xs leading-5 text-moss">{t.chooseStudio}</p>
+            <div className="flex flex-wrap gap-2">
+              {(["danang", "dalat"] as const).map((studio) => (
+                <button
+                  key={studio}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void send(studio)}
+                  className={`inline-flex min-h-11 items-center rounded-full px-4 text-xs tracking-[0.12em] uppercase ${
+                    studio === city
+                      ? "bg-citrus text-white"
+                      : "border border-forest/20 bg-white text-forest"
+                  }`}
+                >
+                  {studio === "dalat" ? t.studioDalat : t.studioDanang}
+                </button>
+              ))}
+            </div>
+          </div>
         ) : (
           <button
             type="button"
-            onClick={() => void send(true)}
+            onClick={() => setPickingCity(true)}
             disabled={busy}
             className="mb-2 inline-flex min-h-11 items-center text-xs tracking-[0.12em] text-citrus uppercase"
           >
@@ -347,7 +373,7 @@ export function IvoryChat({
           className="flex items-end gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            void send(false);
+            void send();
           }}
         >
           <label className="sr-only" htmlFor="ivory-message">
@@ -370,7 +396,7 @@ export function IvoryChat({
                 return;
               }
               event.preventDefault();
-              void send(false);
+              void send();
             }}
             rows={2}
             maxLength={1000}
