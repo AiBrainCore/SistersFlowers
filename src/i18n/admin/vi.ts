@@ -734,7 +734,7 @@ export const vi = {
     noSeller: "Chưa gắn người bán",
     sellersTitle: "Người bán pháp lý",
     sellersIntro:
-      "Đà Nẵng dùng thông tin TNHH đã công bố. Nhập và xác minh thông tin hộ kinh doanh Đà Lạt trước khi thành phố đó nhận thanh toán. Không dùng lại tài khoản ngân hàng của người bán kia.",
+      "Đà Nẵng dùng thông tin TNHH đã công bố. Đà Lạt dùng Hộ kinh doanh Sister Flower. Mỗi người bán giữ tài khoản ngân hàng đã xác minh của mình.",
     legalNameVi: "Tên pháp lý (VI)",
     legalNameEn: "Tên pháp lý (EN)",
     taxCode: "Mã số thuế",

@@ -708,7 +708,7 @@ export const ko = {
     noSeller: "판매자 미연결",
     sellersTitle: "법적 판매자",
     sellersIntro:
-      "다낭은 공개된 TNHH 정보를 사용합니다. 달랏 결제를 받기 전에 달랏 사업자 정보를 입력하고 확인하세요. 다른 판매자의 은행 계좌를 다시 쓰지 마세요.",
+      "다낭은 공개된 TNHH 정보를 사용합니다. 달랏은 Hộ kinh doanh Sister Flower를 사용합니다. 판매자마다 확인된 자기 은행 계좌를 유지합니다.",
     legalNameVi: "법적 이름 (VI)",
     legalNameEn: "법적 이름 (EN)",
     taxCode: "세금 코드",

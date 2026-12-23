@@ -731,7 +731,7 @@ export const zh = {
     noSeller: "未关联销售方",
     sellersTitle: "法定销售方",
     sellersIntro:
-      "岘港使用已公布的 TNHH 资料。大叻开始收款前，请填写并确认大叻个体户资料。不要复用另一销售方的银行账户。",
+      "岘港使用已公布的 TNHH 资料。大叻使用 Hộ kinh doanh Sister Flower。每个销售方只使用自己已确认的银行账户。",
     legalNameVi: "法定名称（越南语）",
     legalNameEn: "法定名称（英语）",
     taxCode: "税号",

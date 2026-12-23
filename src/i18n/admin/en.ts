@@ -737,7 +737,7 @@ export const en = {
     noSeller: "No seller linked",
     sellersTitle: "Legal sellers",
     sellersIntro:
-      "Da Nang uses the published TNHH details. Enter and verify the Da Lat household details before that city can take payment. Do not reuse the other seller's bank account.",
+      "Da Nang uses the published TNHH details. Da Lat uses Hộ kinh doanh Sister Flower. Each seller must keep its own verified bank account.",
     legalNameVi: "Legal name (VI)",
     legalNameEn: "Legal name (EN)",
     taxCode: "Tax code",
