@@ -9,6 +9,7 @@ import { prisma } from "@/lib/db";
 import { isLocale } from "@/i18n/config";
 import { legacyCatalogPayload } from "@/features/ivory/legacy";
 import { isIvoryCity } from "@/features/ivory/types";
+import { ivoryCopy } from "@/features/ivory/copy";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +63,12 @@ export async function GET(request: Request) {
   }
   const response = NextResponse.json({
     status: conversation?.status || "bot",
+    citySlug: conversation?.citySlug || null,
+    needsCity:
+      conversation?.status !== "waiting_staff" &&
+      conversation?.status !== "staff" &&
+      messages.at(-1)?.role === "assistant" &&
+      messages.at(-1)?.body === ivoryCopy[locale].askCity,
     messages: enriched,
   });
   response.cookies.set(IVORY_COOKIE, visitorId, cookieOptions());

@@ -972,6 +972,8 @@ export const zh = {
     release: "交还 Ivory",
     reply: "回复",
     send: "发送回复",
+    assignCity: "指定工作室",
+    unassigned: "尚未指定工作室",
   },
   cards: {
     title: "长贺卡",

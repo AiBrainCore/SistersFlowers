@@ -43,13 +43,19 @@ export async function POST(request: Request) {
   const city = isIvoryCity(body?.city) ? body!.city : null;
 
   if (body?.handoff) {
+    if (!city) {
+      return NextResponse.json({ ok: false, error: "city_required" }, { status: 400 });
+    }
     const conversation = await getOrCreateIvoryConversation({
       channel: "web",
       externalUserId: visitorId,
       locale,
       citySlug: city,
     });
-    await requestIvoryHandoff(conversation.id);
+    const handed = await requestIvoryHandoff(conversation.id, city);
+    if (!handed) {
+      return NextResponse.json({ ok: false, error: "city_required" }, { status: 400 });
+    }
     const response = NextResponse.json({ ok: true, status: "waiting_staff" });
     response.cookies.set(IVORY_COOKIE, visitorId, cookieOptions());
     return response;

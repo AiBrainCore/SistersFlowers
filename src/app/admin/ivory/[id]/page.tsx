@@ -5,6 +5,7 @@ import { getAdminT } from "@/lib/admin-locale";
 import { prisma } from "@/lib/db";
 import { ivoryConversationWhereForCityScope } from "@/lib/staff-roles";
 import {
+  assignIvoryCityAction,
   releaseIvoryConversationAction,
   replyIvoryConversationAction,
   takeIvoryConversationAction,
@@ -29,8 +30,21 @@ export default async function AdminIvoryThreadPage({
   return (
     <AdminShell title={t.ivory.thread} section="ivory">
       <p className="mb-3 text-sm">
-        {conversation.channel} · {conversation.citySlug || "—"} · {conversation.status}
+        {conversation.channel} · {conversation.citySlug || t.ivory.unassigned} · {conversation.status}
       </p>
+      {!conversation.citySlug && staff.cityScope === "both" ? (
+        <div className="mb-4 flex flex-wrap gap-2">
+          {(["danang", "dalat"] as const).map((city) => (
+            <form key={city} action={assignIvoryCityAction}>
+              <input type="hidden" name="id" value={conversation.id} />
+              <input type="hidden" name="city" value={city} />
+              <button className="admin-btn secondary" type="submit">
+                {t.ivory.assignCity}: {city === "dalat" ? t.nav.cityDaLat : t.nav.cityDaNang}
+              </button>
+            </form>
+          ))}
+        </div>
+      ) : null}
       <div className="mb-4 flex flex-wrap gap-2">
         <form action={takeIvoryConversationAction}>
           <input type="hidden" name="id" value={conversation.id} />

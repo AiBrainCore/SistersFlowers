@@ -6,7 +6,8 @@ import { prisma } from "@/lib/db";
 import { ivoryConversationWhereForCityScope } from "@/lib/staff-roles";
 import { cleanIvoryBody } from "@/features/ivory/converse";
 import { sendIvoryChannelText } from "@/features/ivory/outbound";
-import { isIvoryChannel } from "@/features/ivory/types";
+import { isIvoryChannel, isIvoryCity } from "@/features/ivory/types";
+import { requestIvoryHandoff } from "@/features/ivory/converse";
 
 async function staffConversation(id: string) {
   const staff = await requireStaff({ minRole: "manager" });
@@ -14,6 +15,23 @@ async function staffConversation(id: string) {
     where: { id, ...ivoryConversationWhereForCityScope(staff.cityScope) },
   });
   return { staff, conversation };
+}
+
+export async function assignIvoryCityAction(formData: FormData) {
+  const id = String(formData.get("id") || "");
+  const city = String(formData.get("city") || "");
+  const { staff, conversation } = await staffConversation(id);
+  if (!conversation || staff.cityScope !== "both" || !isIvoryCity(city)) return;
+  if (conversation.status === "waiting_staff" || conversation.status === "staff") {
+    await prisma.ivoryConversation.update({
+      where: { id: conversation.id },
+      data: { citySlug: city },
+    });
+  } else {
+    await requestIvoryHandoff(conversation.id, city);
+  }
+  revalidatePath("/admin/ivory");
+  revalidatePath(`/admin/ivory/${conversation.id}`);
 }
 
 export async function takeIvoryConversationAction(formData: FormData) {

@@ -1,9 +1,10 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { isLocale, type Locale } from "@/i18n/config";
-import { ivoryCopy } from "./copy";
+import { ivoryCopy, ivoryHandoffMessage } from "./copy";
 import { detectIvoryLanguage } from "./language";
 import { buildIvoryReply } from "./reply";
+import { detectIvoryCityMention } from "./search";
 import {
   isIvoryCity,
   type IvoryChannel,
@@ -48,14 +49,16 @@ export async function getOrCreateIvoryConversation(input: {
     },
   });
   if (existing) {
+    const cityLocked =
+      existing.status === "waiting_staff" || existing.status === "staff";
     if (
-      (citySlug && existing.citySlug !== citySlug) ||
+      (!cityLocked && citySlug && existing.citySlug !== citySlug) ||
       existing.status === "closed"
     ) {
       return prisma.ivoryConversation.update({
         where: { id: existing.id },
         data: {
-          citySlug: citySlug ?? existing.citySlug,
+          citySlug: cityLocked ? existing.citySlug : (citySlug ?? existing.citySlug),
           status: existing.status === "closed" ? "bot" : existing.status,
         },
       });
@@ -182,6 +185,23 @@ export async function receiveIvoryCustomerMessage(input: {
     };
   }
 
+  const askedCity = await lastAssistantAskedCity(
+    conversation.id,
+    conversation.locale,
+  );
+  const namedCity = askedCity ? detectIvoryCityMention(text) : null;
+  if (namedCity) {
+    await requestIvoryHandoff(conversation.id, namedCity);
+    return {
+      ok: true as const,
+      conversationId: conversation.id,
+      status: "waiting_staff",
+      reply: ivoryHandoffMessage(localeOf(conversation.locale), namedCity),
+      locale: localeOf(conversation.locale),
+      switchLocale,
+    };
+  }
+
   const city: IvoryCity = isIvoryCity(conversation.citySlug)
     ? conversation.citySlug
     : isIvoryCity(input.citySlug)
@@ -200,36 +220,67 @@ export async function receiveIvoryCustomerMessage(input: {
     body: planned.body,
     payload: planned.payload,
   });
-  if (planned.handoff) {
-    await prisma.ivoryConversation.update({
-      where: { id: conversation.id },
-      data: { status: "waiting_staff" },
-    });
+  if (planned.intent === "handoff") {
+    return {
+      ok: true as const,
+      conversationId: conversation.id,
+      status: conversation.status,
+      reply: planned.body,
+      locale: localeOf(conversation.locale),
+      switchLocale,
+      needsCity: true,
+    };
   }
+
   return {
     ok: true as const,
     conversationId: conversation.id,
-    status: planned.handoff ? "waiting_staff" : conversation.status,
+    status: conversation.status,
     reply: planned.body,
     locale: localeOf(conversation.locale),
     switchLocale,
   };
 }
 
-export async function requestIvoryHandoff(conversationId: string) {
+async function lastAssistantAskedCity(conversationId: string, locale: string) {
+  const last = await prisma.ivoryMessage.findFirst({
+    where: { conversationId, role: "assistant" },
+    orderBy: { createdAt: "desc" },
+    select: { body: true },
+  });
+  return last?.body === ivoryCopy[localeOf(locale)].askCity;
+}
+
+export async function requestIvoryHandoff(
+  conversationId: string,
+  citySlug: string | null | undefined,
+) {
+  if (!isIvoryCity(citySlug)) return null;
   const conversation = await prisma.ivoryConversation.findUnique({
     where: { id: conversationId },
   });
   if (!conversation) return null;
   const locale = localeOf(conversation.locale);
+  const alreadyWaiting =
+    conversation.status === "waiting_staff" && conversation.citySlug === citySlug;
   await prisma.ivoryConversation.update({
     where: { id: conversationId },
-    data: { status: "waiting_staff" },
+    data: { status: "waiting_staff", citySlug },
   });
-  await appendMessage({
-    conversationId,
-    role: "assistant",
-    body: ivoryCopy[locale].handoff,
-  });
+  if (!alreadyWaiting) {
+    await appendMessage({
+      conversationId,
+      role: "assistant",
+      body: ivoryHandoffMessage(locale, citySlug),
+    });
+    const { notifyStaffIvoryHandoffPush } = await import("@/lib/staff-push");
+    await notifyStaffIvoryHandoffPush({
+      conversationId,
+      citySlug,
+      channel: conversation.channel,
+    }).catch((error) => {
+      console.error("[ivory] handoff push failed", error);
+    });
+  }
   return conversationId;
 }

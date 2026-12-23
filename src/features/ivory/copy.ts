@@ -10,6 +10,7 @@ export type IvoryCopy = {
   viewProduct: string;
   viewAll: string;
   handoff: string;
+  askCity: string;
   waiting: string;
   unknown: string;
   cityDaNang: string;
@@ -32,7 +33,9 @@ export const ivoryCopy: Record<Locale, IvoryCopy> = {
     viewProduct: "Xem sản phẩm",
     viewAll: "Xem tất cả hoa",
     handoff:
-      "Mình chuyển cuộc trò chuyện cho studio. Nhân viên sẽ trả lời tại đây.",
+      "Mình chuyển cuộc trò chuyện cho studio {city}. Nhân viên sẽ trả lời tại đây.",
+    askCity:
+      "Bạn muốn nhắn studio Đà Nẵng hay Đà Lạt? Hãy chọn một studio.",
     waiting: "Studio đã nhận tin. Ivory tạm dừng trả lời tự động cho đến khi nhân viên xong.",
     unknown:
       "Mình có thể gợi ý hoa theo ngân sách, nói phí giao hiện tại, hoặc chuyển bạn cho studio. Bạn cần gì?",
@@ -52,7 +55,8 @@ export const ivoryCopy: Record<Locale, IvoryCopy> = {
     catalogAlternatives: "These are nearby alternatives, not exact matches:",
     viewProduct: "View product",
     viewAll: "View all flowers",
-    handoff: "I'm passing this chat to the studio. A person will reply here.",
+    handoff: "I'm passing this chat to the {city} studio. A person will reply here.",
+    askCity: "Which studio should take this chat, Da Nang or Da Lat?",
     waiting:
       "The studio has this chat. Ivory will pause automatic replies until staff finish.",
     unknown:
@@ -73,7 +77,8 @@ export const ivoryCopy: Record<Locale, IvoryCopy> = {
     catalogAlternatives: "Это близкие варианты, а не точные совпадения:",
     viewProduct: "Смотреть товар",
     viewAll: "Все цветы",
-    handoff: "Передаю чат студии. Сотрудник ответит здесь.",
+    handoff: "Передаю чат студии {city}. Сотрудник ответит здесь.",
+    askCity: "Какой студии передать чат: Дананг или Далат?",
     waiting:
       "Студия уже видит этот чат. Ivory не отвечает автоматически, пока сотрудник не закончит.",
     unknown:
@@ -94,7 +99,8 @@ export const ivoryCopy: Record<Locale, IvoryCopy> = {
     catalogAlternatives: "정확한 결과가 아니라 가까운 대안입니다:",
     viewProduct: "상품 보기",
     viewAll: "모든 꽃 보기",
-    handoff: "대화를 스튜디오에 넘깁니다. 직원이 여기서 답합니다.",
+    handoff: "대화를 {city} 스튜디오에 넘깁니다. 직원이 여기서 답합니다.",
+    askCity: "어느 스튜디오에 연결할까요? 다낭 또는 달랏을 선택해 주세요.",
     waiting:
       "스튜디오가 이 대화를 받았습니다. 직원이 마칠 때까지 Ivory는 자동 답변을 멈춥니다.",
     unknown:
@@ -115,7 +121,8 @@ export const ivoryCopy: Record<Locale, IvoryCopy> = {
     catalogAlternatives: "这些是相近备选，不是精确匹配：",
     viewProduct: "查看商品",
     viewAll: "查看全部鲜花",
-    handoff: "我把对话转给工作室，店员会在这里回复。",
+    handoff: "我把对话转给{city}工作室，店员会在这里回复。",
+    askCity: "要把对话转给哪一家工作室？请选择岘港或大叻。",
     waiting: "工作室已收到。店员处理完之前，Ivory 会暂停自动回复。",
     unknown:
       "我可以按预算推荐花束、说明当前运费，或转给工作室。你需要哪一项？",
@@ -128,4 +135,8 @@ export const ivoryCopy: Record<Locale, IvoryCopy> = {
 export function ivoryCityName(locale: Locale, city: "danang" | "dalat") {
   const copy = ivoryCopy[locale];
   return city === "dalat" ? copy.cityDaLat : copy.cityDaNang;
+}
+
+export function ivoryHandoffMessage(locale: Locale, city: "danang" | "dalat") {
+  return ivoryCopy[locale].handoff.replace("{city}", ivoryCityName(locale, city));
 }

@@ -33,6 +33,19 @@ export function canEnableStaffPush(role: StaffRole | string): boolean {
   return role === "owner" || role === "manager" || role === "florist";
 }
 
+/** Ivory inbox is manager+. Florists cannot open the chat, so they are not pushed. */
+export function staffShouldReceiveIvoryHandoffPush(
+  staff: StaffPushTarget,
+  citySlug: string | null | undefined,
+): boolean {
+  if (!staff.active) return false;
+  if (staff.role === "owner") return true;
+  if (staff.role !== "manager") return false;
+  if (!citySlug) return staff.cityScope === "both";
+  if (staff.cityScope === "both") return true;
+  return staff.cityScope === citySlug;
+}
+
 function stripEnvValue(raw: string | undefined | null) {
   let value = String(raw || "").trim();
   if (
@@ -383,6 +396,88 @@ export async function notifyStaffNewOrderPush(input: NewOrderPushInput) {
     orderId: input.orderId,
     code: input.saleCode || input.reference,
     build: (locale) => buildPushPayload(input, locale),
+  });
+}
+
+export type IvoryHandoffPushInput = {
+  conversationId: string;
+  citySlug: string;
+  channel: string;
+};
+
+export function buildIvoryHandoffPushPayload(
+  input: IvoryHandoffPushInput,
+  locale: StaffNotifyLocale = "vi",
+) {
+  const en = locale === "en";
+  const city =
+    input.citySlug === "dalat"
+      ? en
+        ? "Da Lat"
+        : "Đà Lạt"
+      : input.citySlug === "danang"
+        ? en
+          ? "Da Nang"
+          : "Đà Nẵng"
+        : "";
+  return {
+    title: en ? "Ivory wants the studio" : "Ivory cần studio",
+    body: en
+      ? `A customer wants to talk to ${city || "the studio"}.`
+      : `Khách muốn nói chuyện với ${city || "studio"}.`,
+    url: `/admin/ivory/${input.conversationId}`,
+    tag: `ivory-${input.conversationId}`,
+  };
+}
+
+export async function notifyStaffIvoryHandoffPush(input: IvoryHandoffPushInput) {
+  if (!ensureWebPushConfigured()) {
+    console.warn("[staff-push] ivory skipped — missing VAPID on this server");
+    return {
+      sent: 0,
+      failed: 0,
+      skipped: "missing_vapid" as const,
+      devices: 0,
+      staffTargeted: 0,
+      staffWithDevices: 0,
+      staffReached: 0,
+      lastStatusCode: 0,
+    };
+  }
+
+  const citySlug = input.citySlug.trim();
+  const staffRows = await prisma.staffUser.findMany({
+    where: {
+      active: true,
+      OR: [
+        { role: "owner" },
+        {
+          role: "manager",
+          OR: [{ cityScope: citySlug }, { cityScope: "both" }],
+        },
+      ],
+    },
+    select: {
+      id: true,
+      role: true,
+      cityScope: true,
+      active: true,
+      notifyLocale: true,
+      pushSubscriptions: {
+        select: { id: true, endpoint: true, p256dh: true, auth: true },
+      },
+    },
+  });
+
+  const targets = staffRows.filter((row) =>
+    staffShouldReceiveIvoryHandoffPush(row, citySlug),
+  );
+  return sendLocalizedPush({
+    targets,
+    citySlug,
+    orderId: input.conversationId,
+    code: input.channel,
+    build: (locale) => buildIvoryHandoffPushPayload(input, locale),
   });
 }
 

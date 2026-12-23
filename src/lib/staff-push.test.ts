@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  buildIvoryHandoffPushPayload,
   buildPushPayload,
   canEnableStaffPush,
+  staffShouldReceiveIvoryHandoffPush,
   staffShouldReceiveOrderPush,
 } from "./staff-push";
 
@@ -77,6 +79,43 @@ describe("staff push recipients", () => {
     assert.equal(canEnableStaffPush("manager"), true);
     assert.equal(canEnableStaffPush("florist"), true);
     assert.equal(canEnableStaffPush("viewer"), false);
+  });
+
+  it("pushes an Ivory handoff to the city manager and owners, not florists", () => {
+    assert.equal(
+      staffShouldReceiveIvoryHandoffPush(
+        { role: "manager", cityScope: "dalat", active: true },
+        "dalat",
+      ),
+      true,
+    );
+    assert.equal(
+      staffShouldReceiveIvoryHandoffPush(
+        { role: "manager", cityScope: "danang", active: true },
+        "dalat",
+      ),
+      false,
+    );
+    assert.equal(
+      staffShouldReceiveIvoryHandoffPush(
+        { role: "florist", cityScope: "dalat", active: true },
+        "dalat",
+      ),
+      false,
+    );
+    assert.equal(
+      staffShouldReceiveIvoryHandoffPush(
+        { role: "owner", cityScope: "danang", active: true },
+        "dalat",
+      ),
+      true,
+    );
+    const payload = buildIvoryHandoffPushPayload(
+      { conversationId: "chat1", citySlug: "dalat", channel: "web" },
+      "en",
+    );
+    assert.equal(payload.url, "/admin/ivory/chat1");
+    assert.match(payload.body, /Da Lat|Đà Lạt/);
   });
 
   it("builds body with code, total, and delivery when", () => {

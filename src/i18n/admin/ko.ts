@@ -940,6 +940,8 @@ export const ko = {
     release: "Ivory에게 돌려주기",
     reply: "답장",
     send: "답장 보내기",
+    assignCity: "스튜디오 지정",
+    unassigned: "스튜디오 미지정",
   },
   cards: {
     title: "긴 선물 카드",

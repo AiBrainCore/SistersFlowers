@@ -980,6 +980,8 @@ export const en = {
     release: "Return to Ivory",
     reply: "Reply",
     send: "Send reply",
+    assignCity: "Assign studio",
+    unassigned: "No studio yet",
   },
   cards: {
     title: "Long gift cards",
