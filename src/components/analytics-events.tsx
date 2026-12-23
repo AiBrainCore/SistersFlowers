@@ -119,6 +119,7 @@ export function PurchaseTracker({
   paid,
   locale,
   city,
+  sellerId,
   transactionId,
   value,
   items,
@@ -126,6 +127,7 @@ export function PurchaseTracker({
   paid: boolean;
   locale: string;
   city?: string;
+  sellerId?: string;
   transactionId: string;
   value: number;
   items: Array<{
@@ -147,10 +149,10 @@ export function PurchaseTracker({
       value,
       locale,
       city,
-      sellerId: city === "dalat" ? "hkd-da-lat" : city === "danang" ? "tnhh-da-nang" : undefined,
+      sellerId,
       storeCode: city === "dalat" ? "SF-DALAT" : city === "danang" ? "SF-DANANG" : undefined,
       items: cartItems(items),
     });
-  }, [city, itemKey, items, locale, paid, transactionId, value]);
+  }, [city, itemKey, items, locale, paid, sellerId, transactionId, value]);
   return null;
 }

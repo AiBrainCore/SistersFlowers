@@ -24,6 +24,29 @@ Privacy, payment, and refund pages still need a reviewed draft that names both s
 
 Existing VietQR accepts an ACB account when the bank BIN is `970416`. No ACB account number is stored in this repository. Activation requires an owner, a password confirmation, a TNHH `sellerId`, and verification.
 
+## Historical order audit — 2026-12-23
+
+Read-only. No order was backfilled.
+
+| Group | Count | Evidence |
+|---|---:|---|
+| All orders before seller snapshots | 58 | `sellerId` and `sellerSnapshot` empty |
+| Da Lat shop VietQR with receiving-account snapshot | 2 | Payee on the frozen payment snapshot is the Da Lat household account |
+| Da Nang studio orders | 3 | COD or deposit, no bank intent |
+| Da Lat studio orders | 53 | Studio cash, COD, or marked paid, no bank payee |
+
+A sale-code prefix is not enough to assign a legal seller. The two VietQR payee snapshots are payment evidence, not a final accounting decision. Leave all 58 unmarked until the accountant confirms the date each seller started trading.
+
+Historical receipts without `sellerSnapshot` show “seller not confirmed” and `MST: —`. They do not print TNHH as the order seller. The site footer may still name TNHH as the website operator.
+
+## Post-merge security notes
+
+- Manual payment confirmation now requires the payment intent to belong to the same order, and refuses a seller mismatch when both the order and the account snapshot name a seller.
+- A city-scoped manager can only see and edit receiving accounts for that city.
+- payOS webhook is inactive: missing credentials return 503, and signature verification currently always fails closed.
+- Refunds are not an online payment flow. The published policy is no refunds for confirmed fresh flowers.
+- `SellerInvoiceConfig` has RLS enabled, no public policies, and anon/authenticated roles cannot SELECT it. The table stores no provider secrets.
+
 ## Rollback
 
 Do not roll production back to the pre-#431 payment fallback. That code can send Da Nang payments to the Da Lat household account. If a rollback is required, keep seller-matched payment selection or disable VietQR until that rule is restored.

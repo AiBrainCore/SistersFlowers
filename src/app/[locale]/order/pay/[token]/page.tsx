@@ -54,6 +54,7 @@ export default async function OrderPayPage({
         paid={paid}
         locale={locale}
         city={order.branch?.city.slug}
+        sellerId={seller?.slug}
         transactionId={order.reference}
         value={intent?.amount ?? order.deliveryTotal}
         items={purchaseItems}
