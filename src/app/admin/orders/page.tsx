@@ -423,6 +423,20 @@ export default async function AdminOrdersPage({
                 paymentStatus: order.paymentStatus,
                 depositAmount: order.depositAmount,
               });
+              const paidAmount =
+                order.paymentStatus === "paid"
+                  ? order.deliveryTotal
+                  : order.paymentStatus === "deposit"
+                    ? Math.max(0, order.depositAmount)
+                    : 0;
+              const payState =
+                order.paymentStatus === "paid" || remain <= 0
+                  ? t.orders.fullyPaid
+                  : order.paymentStatus === "cod"
+                    ? t.studio.cod
+                    : paidAmount > 0
+                      ? `${t.orders.paidShort} ${formatVnd(paidAmount, locale)} · ${t.orders.amountDue} ${formatVnd(remain, locale)}`
+                      : t.orders.awaitingPayment;
               const when = boardWhenParts({
                 deliveryDate: order.deliveryDate,
                 deliveryTime: order.deliveryTime,
@@ -495,18 +509,64 @@ export default async function AdminOrdersPage({
                     alertSev ? ` alert-${alertSev}` : ""
                   }`}
                 >
-                  <div className="admin-order-card-top">
-                    <div className="admin-order-when">
-                      <span className="admin-order-when-day">{when.day}</span>
-                      <span className="admin-order-when-time">{when.time}</span>
-                      <Link
-                        href={`/admin/orders/${order.id}`}
-                        className="admin-order-code"
-                        prefetch={false}
-                      >
-                        {code}
-                      </Link>
+                  <div className="admin-order-card-main">
+                    <div className="admin-order-card-top">
+                      <div className="admin-order-when">
+                        <span className="admin-order-when-day">{when.day}</span>
+                        <span className="admin-order-when-time">{when.time}</span>
+                        <Link
+                          href={`/admin/orders/${order.id}`}
+                          className="admin-order-code"
+                          prefetch={false}
+                        >
+                          {code}
+                        </Link>
+                      </div>
+                      <div className="admin-order-card-pay">
+                        <strong className="admin-order-card-total">
+                          {formatVnd(order.deliveryTotal, locale)}
+                        </strong>
+                        <span
+                          className={`admin-order-card-paystate${
+                            remain <= 0 || order.paymentStatus === "paid"
+                              ? " is-paid"
+                              : paidAmount > 0
+                                ? " is-partial"
+                                : " is-due"
+                          }`}
+                        >
+                          {payState}
+                        </span>
+                      </div>
                     </div>
+
+                    <div className="admin-order-card-body">
+                      <div className="admin-order-card-copy">
+                        <p className="admin-order-item-text">
+                          {itemSummary ? (
+                            <strong>
+                              {itemSummary}
+                              {moreItems}
+                            </strong>
+                          ) : null}
+                          <span className="admin-order-customer">
+                            {order.customerName}
+                          </span>
+                          {order.phone && order.phone !== "—" ? (
+                            <a
+                              className="admin-order-phone"
+                              href={`tel:${order.phone}`}
+                            >
+                              {order.phone}
+                            </a>
+                          ) : null}
+                        </p>
+                        {order.fulfillment !== "pickup" && order.address ? (
+                          <p className="admin-order-fulfill">{order.address}</p>
+                        ) : null}
+                      </div>
+                    </div>
+
                     <div className="admin-order-badges">
                       {canOps && stage !== "new" && stage !== "cancelled" ? (
                         <OrderCardStatus
@@ -556,7 +616,7 @@ export default async function AdminOrdersPage({
                       </span>
                       <Link
                         href={`/admin/orders/${order.id}`}
-                        className="admin-order-icon-btn"
+                        className="admin-order-icon-btn admin-order-icon-view"
                         aria-label={t.orders.open}
                         title={t.orders.open}
                         prefetch={false}
@@ -585,50 +645,11 @@ export default async function AdminOrdersPage({
                         />
                       ) : null}
                     </div>
-                  </div>
 
-                  <div className="admin-order-card-body">
-                    <div className="admin-order-card-copy">
-                      <div className="admin-order-summary-row">
-                        <p className="admin-order-item-text">
-                          {itemSummary ? (
-                            <strong>
-                              {itemSummary}
-                              {moreItems}
-                            </strong>
-                          ) : null}
-                          <span className="admin-order-customer">
-                            {order.customerName}
-                          </span>
-                          {order.phone && order.phone !== "—" ? (
-                            <a
-                              className="admin-order-phone"
-                              href={`tel:${order.phone}`}
-                            >
-                              {order.phone}
-                            </a>
-                          ) : null}
-                        </p>
-                        <p className="admin-order-money-line">
-                          {remain > 0 ? (
-                            <>
-                              {t.orders.remainCollect}{" "}
-                              <strong>{formatVnd(remain, locale)}</strong>
-                            </>
-                          ) : (
-                            <>
-                              {t.orders.paidShort}{" "}
-                              <strong>
-                                {formatVnd(order.deliveryTotal, locale)}
-                              </strong>
-                            </>
-                          )}
-                        </p>
-                      </div>
-                      {order.fulfillment !== "pickup" && order.address ? (
-                        <p className="admin-order-fulfill">{order.address}</p>
-                      ) : null}
-                    </div>
+                    <OrderBoardProgress
+                      stage={stage}
+                      labels={progressLabels}
+                    />
                   </div>
 
                   {thumb ? (
@@ -640,8 +661,8 @@ export default async function AdminOrdersPage({
                       <Image
                         src={thumb}
                         alt=""
-                        width={64}
-                        height={64}
+                        width={140}
+                        height={160}
                         className="admin-order-thumb"
                         unoptimized={
                           thumb.startsWith("/studio-orders/") ||
@@ -652,11 +673,6 @@ export default async function AdminOrdersPage({
                   ) : (
                     <div className="admin-order-photo admin-order-photo-empty" />
                   )}
-
-                  <OrderBoardProgress
-                    stage={stage}
-                    labels={progressLabels}
-                  />
                 </article>
               );
             })}
