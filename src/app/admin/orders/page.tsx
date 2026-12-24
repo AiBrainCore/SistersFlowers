@@ -499,6 +499,13 @@ export default async function AdminOrdersPage({
                     <div className="admin-order-when">
                       <span className="admin-order-when-day">{when.day}</span>
                       <span className="admin-order-when-time">{when.time}</span>
+                      <Link
+                        href={`/admin/orders/${order.id}`}
+                        className="admin-order-code"
+                        prefetch={false}
+                      >
+                        {code}
+                      </Link>
                     </div>
                     <div className="admin-order-badges">
                       {canOps && stage !== "new" && stage !== "cancelled" ? (
@@ -582,76 +589,69 @@ export default async function AdminOrdersPage({
 
                   <div className="admin-order-card-body">
                     <div className="admin-order-card-copy">
-                      <Link
-                        href={`/admin/orders/${order.id}`}
-                        className="admin-order-code"
-                        prefetch={false}
-                      >
-                        {code}
-                      </Link>
-                      {itemSummary ? (
+                      <div className="admin-order-summary-row">
                         <p className="admin-order-item-text">
-                          <strong>
-                            {itemSummary}
-                            {moreItems}
-                          </strong>
+                          {itemSummary ? (
+                            <strong>
+                              {itemSummary}
+                              {moreItems}
+                            </strong>
+                          ) : null}
+                          <span className="admin-order-customer">
+                            {order.customerName}
+                          </span>
+                          {order.phone && order.phone !== "—" ? (
+                            <a
+                              className="admin-order-phone"
+                              href={`tel:${order.phone}`}
+                            >
+                              {order.phone}
+                            </a>
+                          ) : null}
                         </p>
-                      ) : null}
+                        <p className="admin-order-money-line">
+                          {remain > 0 ? (
+                            <>
+                              {t.orders.remainCollect}{" "}
+                              <strong>{formatVnd(remain, locale)}</strong>
+                            </>
+                          ) : (
+                            <>
+                              {t.orders.paidShort}{" "}
+                              <strong>
+                                {formatVnd(order.deliveryTotal, locale)}
+                              </strong>
+                            </>
+                          )}
+                        </p>
+                      </div>
                       {order.fulfillment !== "pickup" && order.address ? (
                         <p className="admin-order-fulfill">{order.address}</p>
                       ) : null}
-                      <p className="admin-order-customer">
-                        <strong>{order.customerName}</strong>
-                        {order.phone && order.phone !== "—" ? (
-                          <>
-                            {" · "}
-                            <a href={`tel:${order.phone}`}>{order.phone}</a>
-                          </>
-                        ) : null}
-                      </p>
-                      <p className="admin-order-money-line">
-                        {remain > 0 ? (
-                          <>
-                            {t.orders.remainCollect}{" "}
-                            <strong>{formatVnd(remain, locale)}</strong>
-                          </>
-                        ) : (
-                          <>
-                            {t.orders.paidShort}{" "}
-                            <strong>
-                              {formatVnd(order.deliveryTotal, locale)}
-                            </strong>
-                          </>
-                        )}
-                        <span className="admin-order-pay">
-                          {" "}
-                          · {order.paymentStatus}
-                        </span>
-                      </p>
                     </div>
-
-                    {thumb ? (
-                      <Link
-                        href={`/admin/orders/${order.id}`}
-                        className="admin-order-photo"
-                        prefetch={false}
-                      >
-                        <Image
-                          src={thumb}
-                          alt=""
-                          width={72}
-                          height={72}
-                          className="admin-order-thumb"
-                          unoptimized={
-                            thumb.startsWith("/studio-orders/") ||
-                            thumb.includes("supabase")
-                          }
-                        />
-                      </Link>
-                    ) : (
-                      <div className="admin-order-photo admin-order-photo-empty" />
-                    )}
                   </div>
+
+                  {thumb ? (
+                    <Link
+                      href={`/admin/orders/${order.id}`}
+                      className="admin-order-photo"
+                      prefetch={false}
+                    >
+                      <Image
+                        src={thumb}
+                        alt=""
+                        width={64}
+                        height={64}
+                        className="admin-order-thumb"
+                        unoptimized={
+                          thumb.startsWith("/studio-orders/") ||
+                          thumb.includes("supabase")
+                        }
+                      />
+                    </Link>
+                  ) : (
+                    <div className="admin-order-photo admin-order-photo-empty" />
+                  )}
 
                   <OrderBoardProgress
                     stage={stage}
