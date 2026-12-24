@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
+import { AdminCityBar } from "@/components/admin/admin-city-bar";
+import { readAdminCityView } from "@/lib/admin-city-context";
 import {
   markStudioPaymentAction,
   setStudioBalanceMethodAction,
@@ -177,20 +179,39 @@ export default async function AdminOrderDetailPage({
         ];
 
   return (
-    <AdminShell title={`${t.orders.ref} ${titleCode}`} section="orders">
+    <AdminShell
+      title={`${t.orders.ref} ${titleCode}`}
+      section="orders"
+      hideCityBar
+    >
       <div className="admin-order-detail">
-        <p className="admin-order-detail-nav">
+        <div className="admin-order-detail-nav">
           <Link href="/admin/orders">← {t.common.backToList}</Link>
-          {canEdit ? (
-            <Link href={`/admin/orders/${order.id}/edit`}>
-              {t.orders.editDetails}
-            </Link>
-          ) : null}
           <span style={{ opacity: 0.65 }}>
             {isStudio ? t.orders.sourceStudio : t.orders.sourceWeb} ·{" "}
             {fulfillLabel}
           </span>
-        </p>
+          {canEdit ? (
+            <Link
+              href={`/admin/orders/${order.id}/edit`}
+              className="admin-btn admin-btn-sm"
+            >
+              {t.orders.editDetails}
+            </Link>
+          ) : null}
+        </div>
+        {staff.cityScope === "both" ? (
+          <AdminCityBar
+            view={await readAdminCityView(staff.cityScope)}
+            canSwitch
+            labels={{
+              all: t.nav.cityViewAll,
+              danang: t.nav.cityDaNang,
+              dalat: t.nav.cityDaLat,
+              hint: t.nav.cityViewHint,
+            }}
+          />
+        ) : null}
 
         {saved ? (
           <p className="admin-orders-flash">{t.common.saved}</p>

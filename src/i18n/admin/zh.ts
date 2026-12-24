@@ -623,6 +623,9 @@ export const zh = {
     alertReminder: "提醒",
     alertUrgent: "紧急",
     alertCritical: "严重",
+    alertsDeliver: "送达",
+    alertsTimeLeft: "剩余 {time}",
+    alertsTimeOverdue: "超时 {time}",
     alertsEmptyMuted: "此设备上的提醒已暂时静音。",
     alertsSoundHint:
       "仅在管理后台标签页打开时播放声音。静音不会改变状态 — 花束完成后请标记 Ready。",

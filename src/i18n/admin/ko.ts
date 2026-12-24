@@ -603,6 +603,9 @@ export const ko = {
     alertReminder: "알림",
     alertUrgent: "긴급",
     alertCritical: "위험",
+    alertsDeliver: "배송",
+    alertsTimeLeft: "{time} 남음",
+    alertsTimeOverdue: "{time} 지남",
     alertsEmptyMuted: "이 기기에서 알림이 일시적으로 음소거되었습니다.",
     alertsSoundHint:
       "소리는 관리자 탭이 열려 있을 때만 재생됩니다. 음소거는 상태를 바꾸지 않습니다 — 꽃이 완성되면 Ready로 표시하세요.",

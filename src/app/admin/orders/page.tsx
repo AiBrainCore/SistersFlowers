@@ -104,7 +104,6 @@ export default async function AdminOrdersPage({
   const statusFilter = resolveStatusFilter(statusRaw || viewRaw);
   const canCancel = roleAtLeast(staff.role, "florist");
   const canOps = roleAtLeast(staff.role, "florist");
-  const canSwitchCity = staff.cityScope === "both";
   const calendarMode: OrdersCalendarMode =
     calendarRaw === "delivery" ? "delivery" : "work";
 
@@ -204,7 +203,10 @@ export default async function AdminOrdersPage({
     }),
     listProductionAlerts({
       limit: 20,
-      cityScope: staff.cityScope,
+      cityScope:
+        staff.cityScope === "both" && cityFilter !== "all"
+          ? cityFilter
+          : staff.cityScope,
     }),
   ]);
 
@@ -308,6 +310,9 @@ export default async function AdminOrdersPage({
             critical: t.orders.alertCritical,
             empty: t.orders.alertsEmptyMuted,
             soundHint: t.orders.alertsSoundHint,
+            deliver: t.orders.alertsDeliver,
+            timeLeft: t.orders.alertsTimeLeft,
+            timeOverdue: t.orders.alertsTimeOverdue,
           }}
         />
 
@@ -318,61 +323,36 @@ export default async function AdminOrdersPage({
           >
             + {t.orders.newOrder}
           </Link>
-          {canSwitchCity ? (
-            <div className="admin-orders-city-select">
-              {(
-                [
-                  { id: "all" as const, label: t.orders.cityAll },
-                  { id: "danang" as const, label: t.nav.cityDaNang },
-                  { id: "dalat" as const, label: t.nav.cityDaLat },
-                ] as const
-              ).map((chip) => (
-                <Link
-                  key={chip.id}
-                  href={listHref({ city: chip.id })}
-                  className={
-                    cityFilter === chip.id
-                      ? "admin-orders-mini-chip on"
-                      : "admin-orders-mini-chip"
-                  }
-                >
-                  {chip.label}
-                </Link>
-              ))}
-            </div>
-          ) : null}
-        </div>
-
-        <div
-          className="admin-orders-city-select"
-          style={{ marginBottom: 10 }}
-          role="tablist"
-          aria-label={t.orders.calendarMode}
-        >
-          <Link
-            href={listHref({ calendar: "work" })}
-            className={
-              calendarMode === "work"
-                ? "admin-orders-mini-chip on"
-                : "admin-orders-mini-chip"
-            }
-            role="tab"
-            aria-selected={calendarMode === "work"}
+          <div
+            className="admin-orders-city-select"
+            role="tablist"
+            aria-label={t.orders.calendarMode}
           >
-            {t.orders.calendarWork}
-          </Link>
-          <Link
-            href={listHref({ calendar: "delivery" })}
-            className={
-              calendarMode === "delivery"
-                ? "admin-orders-mini-chip on"
-                : "admin-orders-mini-chip"
-            }
-            role="tab"
-            aria-selected={calendarMode === "delivery"}
-          >
-            {t.orders.calendarDelivery}
-          </Link>
+            <Link
+              href={listHref({ calendar: "work" })}
+              className={
+                calendarMode === "work"
+                  ? "admin-orders-mini-chip on"
+                  : "admin-orders-mini-chip"
+              }
+              role="tab"
+              aria-selected={calendarMode === "work"}
+            >
+              {t.orders.calendarWork}
+            </Link>
+            <Link
+              href={listHref({ calendar: "delivery" })}
+              className={
+                calendarMode === "delivery"
+                  ? "admin-orders-mini-chip on"
+                  : "admin-orders-mini-chip"
+              }
+              role="tab"
+              aria-selected={calendarMode === "delivery"}
+            >
+              {t.orders.calendarDelivery}
+            </Link>
+          </div>
         </div>
 
         <OrderDayNav
@@ -519,6 +499,13 @@ export default async function AdminOrdersPage({
                     <div className="admin-order-when">
                       <span className="admin-order-when-day">{when.day}</span>
                       <span className="admin-order-when-time">{when.time}</span>
+                      <Link
+                        href={`/admin/orders/${order.id}`}
+                        className="admin-order-code"
+                        prefetch={false}
+                      >
+                        {code}
+                      </Link>
                     </div>
                     <div className="admin-order-badges">
                       {canOps && stage !== "new" && stage !== "cancelled" ? (
@@ -567,121 +554,109 @@ export default async function AdminOrdersPage({
                       >
                         {fulfillLabel}
                       </span>
+                      <Link
+                        href={`/admin/orders/${order.id}`}
+                        className="admin-order-icon-btn"
+                        aria-label={t.orders.open}
+                        title={t.orders.open}
+                        prefetch={false}
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </Link>
+                      {canCancel && stage !== "cancelled" ? (
+                        <OrderCancelButton
+                          orderId={order.id}
+                          label={t.orders.cancel}
+                          confirmLabel={t.orders.cancelConfirm}
+                          icon
+                        />
+                      ) : null}
                     </div>
                   </div>
 
                   <div className="admin-order-card-body">
                     <div className="admin-order-card-copy">
-                      <Link
-                        href={`/admin/orders/${order.id}`}
-                        className="admin-order-code"
-                        prefetch={false}
-                      >
-                        {code}
-                      </Link>
-                      {itemSummary ? (
+                      <div className="admin-order-summary-row">
                         <p className="admin-order-item-text">
-                          <strong>
-                            {itemSummary}
-                            {moreItems}
-                          </strong>
+                          {itemSummary ? (
+                            <strong>
+                              {itemSummary}
+                              {moreItems}
+                            </strong>
+                          ) : null}
+                          <span className="admin-order-customer">
+                            {order.customerName}
+                          </span>
+                          {order.phone && order.phone !== "—" ? (
+                            <a
+                              className="admin-order-phone"
+                              href={`tel:${order.phone}`}
+                            >
+                              {order.phone}
+                            </a>
+                          ) : null}
                         </p>
-                      ) : null}
+                        <p className="admin-order-money-line">
+                          {remain > 0 ? (
+                            <>
+                              {t.orders.remainCollect}{" "}
+                              <strong>{formatVnd(remain, locale)}</strong>
+                            </>
+                          ) : (
+                            <>
+                              {t.orders.paidShort}{" "}
+                              <strong>
+                                {formatVnd(order.deliveryTotal, locale)}
+                              </strong>
+                            </>
+                          )}
+                        </p>
+                      </div>
                       {order.fulfillment !== "pickup" && order.address ? (
                         <p className="admin-order-fulfill">{order.address}</p>
-                      ) : order.fulfillment === "pickup" ? (
-                        <p className="admin-order-fulfill">{fulfillLabel}</p>
                       ) : null}
-                      <p className="admin-order-customer">
-                        <strong>{order.customerName}</strong>
-                        {order.phone && order.phone !== "—" ? (
-                          <>
-                            {" · "}
-                            <a href={`tel:${order.phone}`}>{order.phone}</a>
-                          </>
-                        ) : null}
-                      </p>
-                      <p className="admin-order-money-line">
-                        {remain > 0 ? (
-                          <>
-                            {t.orders.remainCollect}{" "}
-                            <strong>{formatVnd(remain, locale)}</strong>
-                          </>
-                        ) : (
-                          <>
-                            {t.orders.paidShort}{" "}
-                            <strong>
-                              {formatVnd(order.deliveryTotal, locale)}
-                            </strong>
-                          </>
-                        )}
-                        <span className="admin-order-pay">
-                          {" "}
-                          · {order.paymentStatus}
-                        </span>
-                      </p>
                     </div>
-
-                    {thumb ? (
-                      <Link
-                        href={`/admin/orders/${order.id}`}
-                        className="admin-order-photo"
-                        prefetch={false}
-                      >
-                        <Image
-                          src={thumb}
-                          alt=""
-                          width={72}
-                          height={72}
-                          className="admin-order-thumb"
-                          unoptimized={
-                            thumb.startsWith("/studio-orders/") ||
-                            thumb.includes("supabase")
-                          }
-                        />
-                      </Link>
-                    ) : (
-                      <div className="admin-order-photo admin-order-photo-empty" />
-                    )}
                   </div>
+
+                  {thumb ? (
+                    <Link
+                      href={`/admin/orders/${order.id}`}
+                      className="admin-order-photo"
+                      prefetch={false}
+                    >
+                      <Image
+                        src={thumb}
+                        alt=""
+                        width={64}
+                        height={64}
+                        className="admin-order-thumb"
+                        unoptimized={
+                          thumb.startsWith("/studio-orders/") ||
+                          thumb.includes("supabase")
+                        }
+                      />
+                    </Link>
+                  ) : (
+                    <div className="admin-order-photo admin-order-photo-empty" />
+                  )}
 
                   <OrderBoardProgress
                     stage={stage}
                     labels={progressLabels}
                   />
-
-                  <div className="admin-order-card-actions">
-                    <Link
-                      href={`/admin/orders/${order.id}`}
-                      className="admin-order-icon-btn"
-                      aria-label={t.orders.open}
-                      title={t.orders.open}
-                      prefetch={false}
-                    >
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                        <circle cx="12" cy="12" r="3" />
-                      </svg>
-                    </Link>
-                    {canCancel && stage !== "cancelled" ? (
-                      <OrderCancelButton
-                        orderId={order.id}
-                        label={t.orders.cancel}
-                        confirmLabel={t.orders.cancelConfirm}
-                        icon
-                      />
-                    ) : null}
-                  </div>
                 </article>
               );
             })}

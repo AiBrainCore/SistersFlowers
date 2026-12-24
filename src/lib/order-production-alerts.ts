@@ -49,6 +49,8 @@ export type ProductionAlert = {
   messageVi: string;
   /** Epoch ms when this severity became active (for sorting). */
   dueAt: number;
+  /** Delivery deadline used for the visible time-left / overdue clock. */
+  deliveryDueAt: number | null;
 };
 
 function saigonParts(now: Date) {
@@ -166,8 +168,8 @@ function messages(input: {
   const date = input.deliveryDate || "—";
   if (input.kind === "delivery") {
     return {
-      en: `Delivery ${date} ${time} — confirm dispatch / handover.`,
-      vi: `Giao ${date} ${time} — xác nhận xuất / bàn giao.`,
+      en: `Delivery ${date} ${time} — Deliver.`,
+      vi: `Giao ${date} ${time} — Giao hàng.`,
     };
   }
   if (input.severity === "critical") {
@@ -265,6 +267,7 @@ export function evaluateOrderProductionAlert(
       messageEn: `Deposit still unpaid for ${code}.`,
       messageVi: `Đơn ${code} vẫn chưa nhận cọc.`,
       dueAt: deadline,
+      deliveryDueAt: deliveryMs,
     };
   }
 
@@ -299,6 +302,7 @@ export function evaluateOrderProductionAlert(
         messageEn: msg.en,
         messageVi: msg.vi,
         dueAt: deliveryMs || nowMs,
+        deliveryDueAt: deliveryMs,
       };
     }
 
@@ -328,6 +332,7 @@ export function evaluateOrderProductionAlert(
         messageEn: msg.en,
         messageVi: msg.vi,
         dueAt: deliveryMs || productionDeadlineMs(productionYmd, cfg.productionDayEndHour),
+        deliveryDueAt: deliveryMs,
       };
     }
 
@@ -362,6 +367,7 @@ export function evaluateOrderProductionAlert(
       messageEn: msg.en,
       messageVi: msg.vi,
       dueAt: productionDeadlineMs(productionYmd, cfg.productionDayEndHour),
+      deliveryDueAt: deliveryMs,
     };
   }
 
@@ -395,6 +401,7 @@ export function evaluateOrderProductionAlert(
       messageEn: msg.en,
       messageVi: msg.vi,
       dueAt: deliveryMs,
+      deliveryDueAt: deliveryMs,
     };
   }
 

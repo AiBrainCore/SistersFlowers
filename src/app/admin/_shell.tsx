@@ -16,11 +16,13 @@ export async function AdminShell({
   /** Section key from staff-roles (products, shopping, …). */
   section,
   minRole,
+  hideCityBar = false,
 }: {
   children: React.ReactNode;
   title: string;
   section?: string;
   minRole?: StaffRole;
+  hideCityBar?: boolean;
 }) {
   const staff = await requireStaff(minRole ? { minRole } : undefined);
   if (section && !canAccessSection(staff.role, section)) {
@@ -110,16 +112,18 @@ export async function AdminShell({
       />
       <main className="admin-main">
         <h1 className="admin-page-title">{title}</h1>
-        <AdminCityBar
-          view={cityView}
-          canSwitch={staff.cityScope === "both"}
-          labels={{
-            all: t.nav.cityViewAll,
-            danang: t.nav.cityDaNang,
-            dalat: t.nav.cityDaLat,
-            hint: t.nav.cityViewHint,
-          }}
-        />
+        {hideCityBar ? null : (
+          <AdminCityBar
+            view={cityView}
+            canSwitch={staff.cityScope === "both"}
+            labels={{
+              all: t.nav.cityViewAll,
+              danang: t.nav.cityDaNang,
+              dalat: t.nav.cityDaLat,
+              hint: t.nav.cityViewHint,
+            }}
+          />
+        )}
         {children}
       </main>
     </div>

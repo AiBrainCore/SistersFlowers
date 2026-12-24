@@ -136,6 +136,9 @@ export default async function AdminDashboardPage({
             critical: t.orders.alertCritical,
             empty: t.orders.alertsEmptyMuted,
             soundHint: t.orders.alertsSoundHint,
+            deliver: t.orders.alertsDeliver,
+            timeLeft: t.orders.alertsTimeLeft,
+            timeOverdue: t.orders.alertsTimeOverdue,
           }}
         />
 

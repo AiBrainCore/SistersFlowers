@@ -625,6 +625,9 @@ export const vi = {
     alertReminder: "Nhắc nhở",
     alertUrgent: "Khẩn",
     alertCritical: "Nghiêm trọng",
+    alertsDeliver: "Giao hàng",
+    alertsTimeLeft: "còn {time}",
+    alertsTimeOverdue: "trễ {time}",
     alertsEmptyMuted: "Cảnh báo đang tạm tắt trên thiết bị này.",
     alertsSoundHint:
       "Âm thanh chỉ khi tab admin đang mở. Tắt tiếng không đổi trạng thái — hãy Mark Ready khi hoa xong.",
