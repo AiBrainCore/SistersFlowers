@@ -4037,6 +4037,8 @@
 @media (max-width: 900px) {
   .admin-shell {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-content: start;
   }
 
   .admin-nav-desktop {
