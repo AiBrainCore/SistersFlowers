@@ -31,7 +31,7 @@ function hrefFor(opts: {
 }) {
   const q = new URLSearchParams();
   q.set("range", opts.range);
-  if (opts.city !== "all") q.set("city", opts.city);
+  q.set("city", opts.city);
   if (opts.range === "custom") {
     if (opts.from) q.set("from", opts.from);
     if (opts.to) q.set("to", opts.to);
@@ -316,9 +316,7 @@ export default async function AdminDashboardPage({
         {resolved.range === "custom" ? (
           <form method="get" className="admin-dash-custom">
             <input type="hidden" name="range" value="custom" />
-            {city !== "all" ? (
-              <input type="hidden" name="city" value={city} />
-            ) : null}
+            <input type="hidden" name="city" value={city} />
             <label className="admin-field">
               <span>{t.dashboard.from}</span>
               <input

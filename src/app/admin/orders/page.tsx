@@ -220,7 +220,7 @@ export default async function AdminOrdersPage({
     const status = opts.status ?? statusFilter;
     const dayValue = opts.day ?? day;
     const calendar = opts.calendar ?? calendarMode;
-    if (city !== "all") q.set("city", city);
+    q.set("city", city);
     if (status !== "all") q.set("status", status);
     if (dayValue !== todayYmd) q.set("day", dayValue);
     if (calendar !== "work") q.set("calendar", calendar);

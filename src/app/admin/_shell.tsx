@@ -113,7 +113,6 @@ export async function AdminShell({
         <AdminCityBar
           view={cityView}
           canSwitch={staff.cityScope === "both"}
-          nextPath="/admin"
           labels={{
             all: t.nav.cityViewAll,
             danang: t.nav.cityDaNang,
