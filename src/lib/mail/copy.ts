@@ -32,6 +32,7 @@ type OrderCustomerCopy = {
   dateLabel: string;
   notesLabel: string;
   cta: string;
+  payCta: string;
   shopCta: string;
   accountCta: string;
   footer: string;
@@ -152,6 +153,7 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     dateLabel: "Ngày / giờ giao",
     notesLabel: "Ghi chú",
     cta: "Xem đơn hàng",
+    payCta: "Thanh toán VietQR",
     shopCta: "Xem cửa hàng",
     accountCta: "Vào tài khoản",
     footer: "Đà Nẵng & Đà Lạt · sistersflowers.vn",
@@ -179,6 +181,7 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     dateLabel: "Delivery date / time",
     notesLabel: "Notes",
     cta: "View your order",
+    payCta: "Pay with VietQR",
     shopCta: "Browse shop",
     accountCta: "Open account",
     footer: "Da Nang & Da Lat · sistersflowers.vn",
@@ -206,6 +209,7 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     dateLabel: "Дата / время доставки",
     notesLabel: "Заметки",
     cta: "Смотреть заказ",
+    payCta: "Оплатить через VietQR",
     shopCta: "В магазин",
     accountCta: "Открыть аккаунт",
     footer: "Дананг и Далат · sistersflowers.vn",
@@ -233,6 +237,7 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     dateLabel: "배송 날짜 / 시간",
     notesLabel: "메모",
     cta: "주문 보기",
+    payCta: "VietQR로 결제",
     shopCta: "샵 보기",
     accountCta: "계정 열기",
     footer: "다낭 & 다랏 · sistersflowers.vn",
@@ -260,6 +265,7 @@ const orderCustomer: Record<Locale, OrderCustomerCopy> = {
     dateLabel: "配送日期 / 时间",
     notesLabel: "备注",
     cta: "查看订单",
+    payCta: "使用 VietQR 付款",
     shopCta: "浏览商店",
     accountCta: "打开账户",
     footer: "岘港与大叻 · sistersflowers.vn",

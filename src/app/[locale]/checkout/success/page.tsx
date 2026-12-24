@@ -146,6 +146,17 @@ export default async function CheckoutSuccessPage({
         >
           {t.checkout.openWhatsapp}
         </a>
+        {trackToken &&
+        order &&
+        order.paymentStatus !== "paid" &&
+        order.status !== "awaiting_delivery_quote" ? (
+          <Link
+            href={`/${locale}/order/pay/${trackToken}`}
+            className="rounded-full bg-citrus px-8 py-3 text-[12px] tracking-[0.18em] text-white uppercase"
+          >
+            {t.payments.payTitle}
+          </Link>
+        ) : null}
         {trackToken ? (
           <Link
             href={`/${locale}/order/track/${trackToken}`}

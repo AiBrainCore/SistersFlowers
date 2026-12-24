@@ -107,14 +107,44 @@ export async function savePaymentAccountAction(formData: FormData) {
     redirect("/admin/payments?error=city");
   }
 
+  const seller = await prisma.seller.findUnique({ where: { id: sellerId } });
+  const branch = branchId
+    ? await prisma.branch.findUnique({
+        where: { id: branchId },
+        include: { city: true },
+      })
+    : null;
+  const { paymentAccountScopeError } = await import(
+    "@/lib/payments/account-scope"
+  );
+  if (
+    !seller ||
+    paymentAccountScopeError({
+      sellerId,
+      sellerSlug: seller.slug,
+      citySlug,
+      branchId,
+      branch: branch
+        ? {
+            id: branch.id,
+            sellerId: branch.sellerId,
+            citySlug: branch.city.slug,
+          }
+        : null,
+    })
+  ) {
+    redirect("/admin/payments?error=scope");
+  }
+
   const active = owner ? requestedActive : false;
   const verified = owner ? markVerified : false;
   if (owner && (verified || active || Boolean(id))) {
     await requireOwnerPassword(staff.id, password);
   }
 
-  if (isDefault) {
+  if (isDefault && owner) {
     await prisma.paymentAccount.updateMany({
+      where: { sellerId },
       data: { isDefault: false },
     });
   }
@@ -134,9 +164,10 @@ export async function savePaymentAccountAction(formData: FormData) {
         label,
         bankCode,
         bankName,
-        accountNumber,
+        accountNumber: accountNumber.replace(/\s/g, ""),
         accountName,
         holderType,
+        currency: "VND",
         citySlug,
         branchId,
         sellerId,
@@ -177,9 +208,10 @@ export async function savePaymentAccountAction(formData: FormData) {
         label,
         bankCode,
         bankName,
-        accountNumber,
+        accountNumber: accountNumber.replace(/\s/g, ""),
         accountName,
         holderType,
+        currency: "VND",
         citySlug,
         branchId,
         sellerId,

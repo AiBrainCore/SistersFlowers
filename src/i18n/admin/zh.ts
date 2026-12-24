@@ -632,6 +632,23 @@ export const zh = {
     acceptNew: "接单",
     awaitingPaymentHint:
       "网站订单等待已核实付款。确认后自动进入 Waiting。",
+    payShareTitle: "此订单的付款二维码",
+    payShareHint:
+      "保存或复制此二维码和付款链接，再发给顾客。二维码只会付到此订单冻结的销售方账户。",
+    payShareLink: "付款链接",
+    payShareCopy: "复制",
+    payShareCopied: "已复制",
+    payShareSaveQr: "保存或分享二维码",
+    payShareSavingQr: "正在保存…",
+    payShareSaveQrError: "无法保存二维码。请长按图片并保存。",
+    payShareBank: "银行",
+    payShareAccountName: "账户名",
+    payShareAccountNumber: "账号",
+    payShareTransferRef: "转账备注",
+    payShareAmount: "金额",
+    payShareSeller: "订单销售方",
+    payShareMissing:
+      "此订单还没有付款二维码。销售方需要已验证的收款账户后才能生成二维码。",
     remainCollect: "待收",
     paidShort: "已付",
     statusNew: "新单",
@@ -706,8 +723,10 @@ export const zh = {
   payments: {
     title: "支付",
     intro:
-      "店铺订单：VietQR 全额付款 → 确认已付 → 制作（无在线定金）。按城市添加已验证银行账户（例如 City = Da Lat），以便 Da Lat 结账显示正确 QR。在下方启用 VietQR 方式。在服务器凭据就绪前 payOS 保持关闭。",
+      "店铺订单：VietQR 全额付款 → 确认已付 → 制作（无在线定金）。每个法定销售方都需要自己的已验证收款账户。岘港付到 TNHH 账户，大叻付到个体户账户。在下方启用 VietQR 方式。在服务器凭据就绪前 payOS 保持关闭。",
     error: "无法保存 — 请检查必填项。",
+    scopeError:
+      "账户必须匹配一个法定销售方、该销售方的城市以及该城市的工作室。岘港账户不能保存到大叻。",
     providers: "提供商就绪情况",
     needsVerifiedAccount: "需要已验证银行账户 + 启用支付方式",
     payosConfigured: "已有 env 凭据（正式启用仍受限制）",
@@ -717,7 +736,7 @@ export const zh = {
     methodsTitle: "支付方式",
     accountsTitle: "银行账户",
     accountsIntro:
-      "Da Lat 在线 QR：添加账户 → City = Da Lat → 填写 BIN / 账号 / 户名 → 勾选 Verified + Active → 启用 VietQR。即使稍后更改默认账户，每笔订单仍冻结当时快照。",
+      "先把账户存为未启用草稿，并关联法定销售方、城市和工作室。只有所有者可以验证并启用。草稿不会打开结账二维码。即使稍后更改默认账户，每笔订单仍冻结当时快照。",
     addAccount: "添加收款账户",
     label: "标签",
     bankCode: "银行 BIN / 代码",

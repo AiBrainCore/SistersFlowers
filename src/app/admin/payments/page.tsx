@@ -58,7 +58,9 @@ export default async function AdminPaymentsPage({
         <p style={{ marginBottom: 16, color: "#5c6b52" }}>{t.common.saved}</p>
       ) : null}
       {error ? (
-        <p style={{ marginBottom: 16, color: "#8b3a3a" }}>{t.payments.error}</p>
+        <p style={{ marginBottom: 16, color: "#8b3a3a" }}>
+          {error === "scope" ? t.payments.scopeError : t.payments.error}
+        </p>
       ) : null}
 
       <p style={{ maxWidth: 720, lineHeight: 1.6, opacity: 0.8, marginBottom: 24 }}>

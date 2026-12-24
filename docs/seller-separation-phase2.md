@@ -22,7 +22,19 @@ Privacy, payment, and refund pages still need a reviewed draft that names both s
 
 ## ACB readiness
 
-Existing VietQR accepts an ACB account when the bank BIN is `970416`. No ACB account number is stored in this repository. Activation requires an owner, a password confirmation, a TNHH `sellerId`, and verification.
+Audit on 2026-12-24, after seller PRs #431, #432, and #433 were on production `main`:
+
+- Seller migrations `20261223080000_seller_separation`, `20261223090000_dalat_hkd_seller`, and `20261223100000_seller_invoice_config` are applied.
+- Both sellers are active and verified. `danang-studio` is linked to `tnhh-da-nang`. `dalat-studio` is linked to `hkd-da-lat`.
+- Production has one receiving account: the Da Lat household VietinBank account, seller-linked, active, and verified. No TNHH / ACB account exists yet.
+- Live `GET /api/payments/methods?city=danang` keeps VietQR not selectable. Da Lat VietQR stays selectable.
+- 58 historical orders still have no seller snapshot. Later orders keep the seller frozen at creation. No backfill.
+
+NAPAS / VietQR lists ACB as BIN `970416`. SWIFT `ASCBVNVX` is the bank identifier; VietQR uses the BIN, not the SWIFT code. The ACB account number is not stored in this repository.
+
+A TNHH account must be saved as an inactive, unverified draft linked to `tnhh-da-nang`, city `danang`, and `danang-studio`. Only the owner can verify and activate it, with the owner password. A draft does not make Da Nang VietQR selectable. Do not activate it, and do not send a real transfer, until Albert confirms.
+
+Dynamic order QR uses the frozen payment snapshot: seller account, order amount, and short transfer content. The static QR from the bank app is not the order QR.
 
 ## Historical order audit — 2026-12-23
 

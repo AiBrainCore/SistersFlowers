@@ -8,6 +8,7 @@ import {
 } from "@/lib/mail/ops-labels";
 import { citySubjectTag } from "@/lib/mail/studio";
 import {
+  buildOrderCustomerEmail,
   buildOrderStudioEmail,
   buildStudioPaymentConfirmedEmail,
 } from "@/lib/mail/templates";
@@ -88,5 +89,19 @@ describe("operational mail routing and Vietnamese labels", () => {
     assert.match(mail.html, /nhận tại cửa hàng/i);
     assert.match(mail.html, /cid:sf-social-zalo/);
     assert.match(mail.html, /max-width:36px/);
+  });
+
+  it("sends the customer to the order pay link without embedding bank numbers", () => {
+    const mail = buildOrderCustomerEmail({
+      ...sample,
+      locale: "en",
+      sellerName: "Hộ kinh doanh Sister Flower",
+      sellerTaxCode: "044192008767",
+      payUrl: "https://sistersflowers.vn/en/order/pay/token-1",
+    });
+    assert.match(mail.html, /https:\/\/sistersflowers\.vn\/en\/order\/pay\/token-1/);
+    assert.match(mail.html, /Pay with VietQR/);
+    assert.match(mail.html, /Hộ kinh doanh Sister Flower/);
+    assert.doesNotMatch(mail.html, /account number|số tài khoản/i);
   });
 });

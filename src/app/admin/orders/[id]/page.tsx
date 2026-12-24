@@ -13,6 +13,7 @@ import {
 } from "@/app/admin/payments/actions";
 import { OrderActivityHistory } from "@/components/admin/order-activity-history";
 import { OrderBoardProgress } from "@/components/admin/order-board-progress";
+import { OrderPaymentShare } from "@/components/admin/order-payment-share";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
 import { buildOrderActivityFeed } from "@/lib/order-activity";
@@ -69,6 +70,29 @@ export default async function AdminOrderDetailPage({
   const canEdit = roleAtLeast(staff.role, "manager");
   const canOps = roleAtLeast(staff.role, "florist");
   const intent = order.paymentIntents[0];
+  const { parseAccountSnapshot } = await import("@/lib/payments/account-scope");
+  const { parseSellerSnapshot, sellerDisplayName } = await import("@/lib/sellers");
+  const { mailPublicSiteUrl } = await import("@/lib/mail/config");
+  const accountSnapshot = parseAccountSnapshot(intent?.accountSnapshot);
+  const sellerSnapshot = parseSellerSnapshot(order.sellerSnapshot);
+  const payLocale =
+    order.locale === "en" ||
+    order.locale === "ru" ||
+    order.locale === "ko" ||
+    order.locale === "zh"
+      ? order.locale
+      : "vi";
+  const payUrl =
+    order.trackingToken && intent?.qrImageUrl
+      ? mailPublicSiteUrl(`/${payLocale}/order/pay/${order.trackingToken}`)
+      : null;
+  const showPaymentShare = Boolean(
+    canOps &&
+      intent?.qrImageUrl &&
+      payUrl &&
+      order.paymentStatus !== "paid" &&
+      intent.status !== "paid",
+  );
   const hasSeparateReceiver = Boolean(
     order.recipientName || order.recipientPhone,
   );
@@ -360,6 +384,44 @@ export default async function AdminOrderDetailPage({
                     : ""}
                 </div>
               </div>
+              {showPaymentShare && intent?.qrImageUrl && payUrl ? (
+                <OrderPaymentShare
+                  qrImageUrl={intent.qrImageUrl}
+                  payUrl={payUrl}
+                  fileName={`sf-${titleCode}-qr.png`}
+                  amountLabel={formatVnd(intent.amount, locale)}
+                  bankName={accountSnapshot?.bankName || ""}
+                  accountName={accountSnapshot?.accountName || ""}
+                  accountNumber={accountSnapshot?.accountNumber || ""}
+                  transferRef={intent.reference}
+                  sellerLabel={
+                    sellerSnapshot
+                      ? `${sellerDisplayName(sellerSnapshot, locale)} · ${sellerSnapshot.taxCode}`
+                      : ""
+                  }
+                  labels={{
+                    title: t.orders.payShareTitle,
+                    hint: t.orders.payShareHint,
+                    payLink: t.orders.payShareLink,
+                    copy: t.orders.payShareCopy,
+                    copied: t.orders.payShareCopied,
+                    saveQr: t.orders.payShareSaveQr,
+                    savingQr: t.orders.payShareSavingQr,
+                    saveQrError: t.orders.payShareSaveQrError,
+                    bank: t.orders.payShareBank,
+                    accountName: t.orders.payShareAccountName,
+                    accountNumber: t.orders.payShareAccountNumber,
+                    transferRef: t.orders.payShareTransferRef,
+                    amount: t.orders.payShareAmount,
+                    seller: t.orders.payShareSeller,
+                  }}
+                />
+              ) : canOps &&
+                !isStudio &&
+                order.paymentStatus !== "paid" &&
+                order.paymentMethod === "vietqr" ? (
+                <p className="admin-order-detail-hint">{t.orders.payShareMissing}</p>
+              ) : null}
               {canOps ? (
                 <div className="admin-order-detail-actions">
                   {isStudio ? (

@@ -634,6 +634,23 @@ export const vi = {
     acceptNew: "Nhận đơn",
     awaitingPaymentHint:
       "Đơn web đang chờ thanh toán xác nhận. Khi thanh toán OK, đơn tự vào Waiting.",
+    payShareTitle: "QR thanh toán của đơn này",
+    payShareHint:
+      "Lưu hoặc sao chép QR và liên kết thanh toán, rồi dán cho khách. QR chỉ chuyển vào tài khoản người bán đã gắn với đơn.",
+    payShareLink: "Liên kết thanh toán",
+    payShareCopy: "Sao chép",
+    payShareCopied: "Đã sao chép",
+    payShareSaveQr: "Lưu hoặc chia sẻ QR",
+    payShareSavingQr: "Đang lưu…",
+    payShareSaveQrError: "Không lưu được QR. Nhấn giữ ảnh và lưu lại.",
+    payShareBank: "Ngân hàng",
+    payShareAccountName: "Chủ tài khoản",
+    payShareAccountNumber: "Số tài khoản",
+    payShareTransferRef: "Nội dung chuyển khoản",
+    payShareAmount: "Số tiền",
+    payShareSeller: "Người bán của đơn",
+    payShareMissing:
+      "Đơn này chưa có QR thanh toán. Người bán cần tài khoản nhận đã xác minh trước khi tạo QR.",
     remainCollect: "Còn thu",
     paidShort: "Đã thu",
     statusNew: "Mới",
@@ -709,8 +726,10 @@ export const vi = {
   payments: {
     title: "Thanh toán",
     intro:
-      "Đơn shop: thanh toán VietQR đủ → Confirm paid → làm hoa (không nhận cọc online). Thêm tài khoản đã xác minh theo thành phố (vd. City = Đà Lạt) để checkout Đà Lạt ra đúng QR. Bật phương thức VietQR bên dưới. payOS tắt đến khi có credentials server.",
+      "Đơn shop: thanh toán VietQR đủ → Confirm paid → làm hoa (không nhận cọc online). Mỗi người bán pháp lý cần tài khoản nhận đã xác minh của mình. Đà Nẵng vào TK TNHH; Đà Lạt vào TK hộ kinh doanh. Bật phương thức VietQR bên dưới. payOS tắt đến khi có credentials server.",
     error: "Không lưu được — kiểm tra trường bắt buộc.",
+    scopeError:
+      "Tài khoản phải khớp một người bán, thành phố của người bán đó và studio của thành phố. Không lưu TK Đà Nẵng cho Đà Lạt.",
     providers: "Sẵn sàng nhà cung cấp",
     needsVerifiedAccount: "cần tài khoản ngân hàng đã xác minh + bật phương thức",
     payosConfigured: "đã có env (kích hoạt live vẫn bị khóa)",
@@ -720,7 +739,7 @@ export const vi = {
     methodsTitle: "Phương thức thanh toán",
     accountsTitle: "Tài khoản ngân hàng",
     accountsIntro:
-      "QR Đà Lạt online: thêm TK → City = Đà Lạt → điền BIN / số / chủ TK → Verified + Active → bật VietQR. Mỗi đơn giữ snapshot TK dù sau đổi mặc định.",
+      "Thêm tài khoản dưới dạng nháp chưa kích hoạt, gắn người bán pháp lý, thành phố và studio. Chỉ chủ mới xác minh và kích hoạt. Nháp không bật QR checkout. Mỗi đơn giữ snapshot TK dù sau đổi mặc định.",
     addAccount: "Thêm tài khoản nhận",
     label: "Nhãn",
     bankCode: "Mã BIN ngân hàng",
