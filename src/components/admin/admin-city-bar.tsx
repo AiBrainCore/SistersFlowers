@@ -36,9 +36,9 @@ export function AdminCityBar({
     { id: "dalat", label: labels.dalat },
   ];
   return (
-    <div className="admin-card" style={{ marginBottom: 16 }}>
-      <p style={{ margin: "0 0 8px", fontSize: 13, opacity: 0.75 }}>{labels.hint}</p>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+    <div className="admin-city-bar">
+      <p>{labels.hint}</p>
+      <div>
         {options.map((option) => (
           <form key={option.id} action={setAdminCityViewAction}>
             <input type="hidden" name="city" value={option.id} />

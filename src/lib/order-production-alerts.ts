@@ -166,8 +166,8 @@ function messages(input: {
   const date = input.deliveryDate || "—";
   if (input.kind === "delivery") {
     return {
-      en: `Delivery ${date} ${time} — confirm dispatch / handover.`,
-      vi: `Giao ${date} ${time} — xác nhận xuất / bàn giao.`,
+      en: `Delivery ${date} ${time} — Deliver.`,
+      vi: `Giao ${date} ${time} — Giao hàng.`,
     };
   }
   if (input.severity === "critical") {

@@ -21,7 +21,25 @@ type Labels = {
   critical: string;
   empty: string;
   soundHint: string;
+  deliver: string;
+  timeLeft: string;
+  timeOverdue: string;
 };
+
+function clockLabel(
+  dueAt: number,
+  labels: Pick<Labels, "timeLeft" | "timeOverdue">,
+) {
+  const deltaMin = Math.round((dueAt - Date.now()) / 60_000);
+  const abs = Math.abs(deltaMin);
+  const hours = Math.floor(abs / 60);
+  const minutes = abs % 60;
+  const clock = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+  return (deltaMin < 0 ? labels.timeOverdue : labels.timeLeft).replace(
+    "{time}",
+    clock,
+  );
+}
 
 const MUTE_KEY = "sf-prod-alert-mute";
 const SOUND_KEY = "sf-prod-alert-sound";
@@ -210,17 +228,16 @@ export function OrderProductionAlertsPanel({
                   {a.code}
                 </Link>
                 <span className="admin-prod-alert-stage">{a.stage}</span>
+                {a.kind === "delivery" ? (
+                  <span className="admin-prod-alert-action">{labels.deliver}</span>
+                ) : null}
+                <span className="admin-prod-alert-time">
+                  {a.deliveryTime || a.deliveryDate || ""}
+                </span>
+                <span className="admin-prod-alert-clock">
+                  {clockLabel(a.dueAt, labels)}
+                </span>
               </div>
-              <p className="admin-prod-alert-msg">
-                {locale === "vi" ? a.messageVi : a.messageEn}
-              </p>
-              <p className="admin-prod-alert-meta">
-                {a.itemSummary}
-                {a.productionDate ? ` · prod ${a.productionDate}` : ""}
-                {a.deliveryDate
-                  ? ` · ${a.deliveryDate}${a.deliveryTime ? ` ${a.deliveryTime}` : ""}`
-                  : ""}
-              </p>
               <div className="admin-prod-alert-actions">
                 <Link
                   href={`/admin/orders/${a.orderId}`}

@@ -631,6 +631,9 @@ export const en = {
     alertsEmptyMuted: "Active alerts are temporarily muted on this device.",
     alertsSoundHint:
       "Sound works only while this admin tab is open. Mute stops sound only — update Ready when flowers are done.",
+    alertsDeliver: "Deliver",
+    alertsTimeLeft: "{time} left",
+    alertsTimeOverdue: "{time} overdue",
     pickupShort: "Pickup",
     deliveryShort: "Delivery",
     filterAll: "All",

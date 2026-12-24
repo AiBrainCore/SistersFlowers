@@ -104,7 +104,6 @@ export default async function AdminOrdersPage({
   const statusFilter = resolveStatusFilter(statusRaw || viewRaw);
   const canCancel = roleAtLeast(staff.role, "florist");
   const canOps = roleAtLeast(staff.role, "florist");
-  const canSwitchCity = staff.cityScope === "both";
   const calendarMode: OrdersCalendarMode =
     calendarRaw === "delivery" ? "delivery" : "work";
 
@@ -204,7 +203,10 @@ export default async function AdminOrdersPage({
     }),
     listProductionAlerts({
       limit: 20,
-      cityScope: staff.cityScope,
+      cityScope:
+        staff.cityScope === "both" && cityFilter !== "all"
+          ? cityFilter
+          : staff.cityScope,
     }),
   ]);
 
@@ -308,6 +310,9 @@ export default async function AdminOrdersPage({
             critical: t.orders.alertCritical,
             empty: t.orders.alertsEmptyMuted,
             soundHint: t.orders.alertsSoundHint,
+            deliver: t.orders.alertsDeliver,
+            timeLeft: t.orders.alertsTimeLeft,
+            timeOverdue: t.orders.alertsTimeOverdue,
           }}
         />
 
@@ -318,29 +323,6 @@ export default async function AdminOrdersPage({
           >
             + {t.orders.newOrder}
           </Link>
-          {canSwitchCity ? (
-            <div className="admin-orders-city-select">
-              {(
-                [
-                  { id: "all" as const, label: t.orders.cityAll },
-                  { id: "danang" as const, label: t.nav.cityDaNang },
-                  { id: "dalat" as const, label: t.nav.cityDaLat },
-                ] as const
-              ).map((chip) => (
-                <Link
-                  key={chip.id}
-                  href={listHref({ city: chip.id })}
-                  className={
-                    cityFilter === chip.id
-                      ? "admin-orders-mini-chip on"
-                      : "admin-orders-mini-chip"
-                  }
-                >
-                  {chip.label}
-                </Link>
-              ))}
-            </div>
-          ) : null}
         </div>
 
         <div

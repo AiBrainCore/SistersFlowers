@@ -603,6 +603,9 @@ export const ru = {
     alertReminder: "Напоминание",
     alertUrgent: "Срочно",
     alertCritical: "Критично",
+    alertsDeliver: "Доставить",
+    alertsTimeLeft: "осталось {time}",
+    alertsTimeOverdue: "просрочено {time}",
     alertsEmptyMuted: "Активные оповещения временно скрыты на этом устройстве.",
     alertsSoundHint:
       "Звук работает только при открытой вкладке admin. Отключение звука не меняет статус — отметьте Ready, когда букет готов.",
