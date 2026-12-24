@@ -1293,6 +1293,68 @@
   font-size: 12px;
 }
 
+.admin-order-pay-share {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(31, 42, 36, 0.1);
+}
+
+.admin-order-pay-share h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.admin-order-pay-share p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+.admin-order-pay-share-grid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+.admin-order-pay-share img {
+  width: min(220px, 100%);
+  height: auto;
+  border-radius: 16px;
+  border: 1px solid rgba(31, 42, 36, 0.1);
+  background: #fff;
+}
+
+.admin-order-pay-share dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.admin-order-pay-share dt {
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.admin-order-pay-share dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.admin-order-pay-share a {
+  word-break: break-all;
+}
+
+@media (min-width: 768px) {
+  .admin-order-pay-share-grid {
+    grid-template-columns: 220px 1fr;
+  }
+}
+
 .admin-order-detail-actions {
   display: flex;
   flex-wrap: wrap;

@@ -462,8 +462,16 @@ export async function submitOrderAction(
           : "vi",
       reference,
       orderId: order.id,
-      sellerName: sellerAssignment.snapshot.legalNameVi,
+      sellerName:
+        payload.locale === "vi"
+          ? sellerAssignment.snapshot.legalNameVi
+          : sellerAssignment.snapshot.legalNameEn ||
+            sellerAssignment.snapshot.legalNameVi,
       sellerTaxCode: sellerAssignment.snapshot.taxCode,
+      payUrl:
+        paymentPath?.includes("/order/pay/")
+          ? `${(process.env.NEXT_PUBLIC_SITE_URL || process.env.MAIL_PUBLIC_SITE_URL || "https://sistersflowers.vn").replace(/\/$/, "")}${paymentPath}`
+          : null,
       customerName: payload.customerName.trim(),
       phone: payload.phone.trim(),
       email,

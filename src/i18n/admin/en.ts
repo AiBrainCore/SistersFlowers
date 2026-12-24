@@ -637,6 +637,23 @@ export const en = {
     acceptNew: "Accept",
     awaitingPaymentHint:
       "Web order awaiting verified payment. Confirmed payment moves it to Waiting automatically.",
+    payShareTitle: "Payment QR for this order",
+    payShareHint:
+      "Save or copy this QR and the pay link, then paste them to the customer. The QR pays only the seller frozen on this order.",
+    payShareLink: "Pay link",
+    payShareCopy: "Copy",
+    payShareCopied: "Copied",
+    payShareSaveQr: "Save or share QR",
+    payShareSavingQr: "Saving…",
+    payShareSaveQrError: "Could not save the QR. Long-press the image and save it.",
+    payShareBank: "Bank",
+    payShareAccountName: "Account holder",
+    payShareAccountNumber: "Account number",
+    payShareTransferRef: "Transfer content",
+    payShareAmount: "Amount",
+    payShareSeller: "Order seller",
+    payShareMissing:
+      "This order has no payment QR yet. The seller needs a verified receiving account before a QR can be created.",
     remainCollect: "Remain",
     paidShort: "Paid",
     statusNew: "New",
@@ -712,8 +729,10 @@ export const en = {
   payments: {
     title: "Payments",
     intro:
-      "Shop orders: full VietQR payment → Confirm paid → production (no online deposit). Add a verified bank account per city (e.g. City = Da Lat) so Da Lat checkouts show the right QR. Enable the VietQR method below. payOS stays off until server credentials exist.",
+      "Shop orders: full VietQR payment → Confirm paid → production (no online deposit). Each legal seller needs its own verified receiving account. Da Nang pays the TNHH account; Da Lat pays the household account. Enable the VietQR method below. payOS stays off until server credentials exist.",
     error: "Could not save — check required fields.",
+    scopeError:
+      "The account must match one legal seller, that seller’s city, and that city’s studio. A Da Nang account cannot be saved for Da Lat.",
     providers: "Provider readiness",
     needsVerifiedAccount: "needs a verified bank account + method enabled",
     payosConfigured: "env credentials present (live activation still gated)",
@@ -723,7 +742,7 @@ export const en = {
     methodsTitle: "Payment methods",
     accountsTitle: "Bank accounts",
     accountsIntro:
-      "Da Lat online QR: add account → City = Da Lat → fill BIN / number / holder → check Verified + Active → enable VietQR method. Snapshot is frozen per order even if you change the default later.",
+      "Add the account as an inactive draft, linked to the legal seller, city, and studio. Only the owner can verify and activate it. A draft does not turn checkout QR on. Each order freezes the account snapshot even if the default later changes.",
     addAccount: "Add receiving account",
     label: "Label",
     bankCode: "Bank BIN / code",

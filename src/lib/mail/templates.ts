@@ -76,6 +76,7 @@ export type OrderMailPayload = {
   source?: string | null;
   sellerName?: string | null;
   sellerTaxCode?: string | null;
+  payUrl?: string | null;
   paymentStatus?: string | null;
   depositAmount?: number | null;
   productionDate?: string | null;
@@ -191,10 +192,12 @@ export function buildOrderCustomerEmail(payload: OrderMailPayload) {
     freeDelivery ? mailMuted(escapeHtml(c.freeDeliveryNote)) : "",
     `<p style="margin:16px 0 6px;font-size:13px;color:#6b635c;text-align:center;">${escapeHtml(c.itemsLabel)}</p>`,
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${itemsHtml(payload.items, payload.locale)}</table>`,
-    mailButton(
-      customerOrderUrl(payload.locale, payload.reference),
-      c.cta,
-    ),
+    payload.payUrl
+      ? mailButton(payload.payUrl, c.payCta)
+      : mailButton(
+          customerOrderUrl(payload.locale, payload.reference),
+          c.cta,
+        ),
   ].join("\n");
 
   return {

@@ -1,5 +1,8 @@
 import { prisma } from "@/lib/db";
-import { createPaymentIntentForOrder } from "@/lib/payments/intents";
+import {
+  createPaymentIntentForOrder,
+  makeTrackingToken,
+} from "@/lib/payments/intents";
 import {
   expireStaleHolds,
   markChronologicallyPastWorkshops,
@@ -159,6 +162,7 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
           paymentStatus: "unpaid",
           status: "new",
           paymentMethod: "vietqr",
+          trackingToken: makeTrackingToken(),
           items: {
             create: [
               {
@@ -239,6 +243,11 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
             : "vi",
         reference,
         orderId: result.order.id,
+        sellerName: sellerAssignment.snapshot.legalNameVi,
+        sellerTaxCode: sellerAssignment.snapshot.taxCode,
+        payUrl: result.order.trackingToken
+          ? `${(process.env.NEXT_PUBLIC_SITE_URL || process.env.MAIL_PUBLIC_SITE_URL || "https://sistersflowers.vn").replace(/\/$/, "")}/${input.locale === "en" ? "en" : "vi"}/order/pay/${result.order.trackingToken}`
+          : null,
         customerName: name,
         phone,
         email: input.email?.trim() || null,
