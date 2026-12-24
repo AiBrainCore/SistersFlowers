@@ -39,7 +39,7 @@ export type ProductionAlert = {
   source: string;
   fulfillment: string;
   severity: AlertSeverity;
-  kind: "production" | "delivery";
+  kind: "production" | "delivery" | "deposit";
   stage: BoardStage;
   productionDate: string | null;
   deliveryDate: string | null;
@@ -200,6 +200,9 @@ export function evaluateOrderProductionAlert(
     source: string;
     fulfillment: string;
     acknowledgedAt?: Date | string | null;
+    paymentStatus?: string | null;
+    depositRequired?: number | null;
+    depositAmount?: number | null;
     productionDate?: string | null;
     deliveryDate?: string | null;
     deliveryTime?: string | null;
@@ -209,7 +212,15 @@ export function evaluateOrderProductionAlert(
   cfg: typeof PRODUCTION_ALERT_CONFIG = PRODUCTION_ALERT_CONFIG,
 ): ProductionAlert | null {
   const stage = orderBoardStage(order);
-  if (stage === "cancelled" || stage === "done" || stage === "new") {
+  if (stage === "cancelled" || stage === "done") {
+    return null;
+  }
+  const depositWaiting =
+    order.source === "studio" &&
+    stage === "new" &&
+    Math.max(0, order.depositRequired || 0) > 0 &&
+    Math.max(0, order.depositAmount || 0) < Math.max(0, order.depositRequired || 0);
+  if (stage === "new" && !depositWaiting) {
     return null;
   }
 
@@ -226,6 +237,36 @@ export function evaluateOrderProductionAlert(
     order.deliveryTime ?? null,
   );
   const code = order.saleCode || order.reference;
+
+  if (depositWaiting) {
+    const deadline = deliveryMs ?? (productionYmd
+      ? productionDeadlineMs(productionYmd, cfg.productionDayEndHour)
+      : null);
+    if (deadline == null) return null;
+    const hoursLeft = (deadline - nowMs) / (60 * 60 * 1000);
+    let sev: AlertSeverity | null = null;
+    if (hoursLeft <= 0) sev = "critical";
+    else if (hoursLeft <= cfg.deliveryUrgentHours) sev = "urgent";
+    else if (hoursLeft <= cfg.reminderHoursBeforeEnd) sev = "reminder";
+    if (!sev) return null;
+    return {
+      id: `deposit:${order.id}`,
+      orderId: order.id,
+      code,
+      source: order.source,
+      fulfillment: order.fulfillment,
+      severity: sev,
+      kind: "deposit",
+      stage,
+      productionDate: productionYmd,
+      deliveryDate: order.deliveryDate || null,
+      deliveryTime: order.deliveryTime || null,
+      itemSummary: itemSummary(order.items || []),
+      messageEn: `Deposit still unpaid for ${code}.`,
+      messageVi: `Đơn ${code} vẫn chưa nhận cọc.`,
+      dueAt: deadline,
+    };
+  }
 
   if (stage === "waiting" || stage === "making") {
     if (!productionYmd) {
@@ -404,6 +445,9 @@ export async function listProductionAlerts(input?: {
       source: true,
       fulfillment: true,
       acknowledgedAt: true,
+      paymentStatus: true,
+      depositRequired: true,
+      depositAmount: true,
       productionDate: true,
       deliveryDate: true,
       deliveryTime: true,

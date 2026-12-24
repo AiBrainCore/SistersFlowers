@@ -18,6 +18,7 @@ export default async function AdminNewOrderPage({
     errorRaw === "1" ||
     errorRaw === "payment_required" ||
     errorRaw === "deposit_required" ||
+    errorRaw === "deposit_permission" ||
     errorRaw === "quote_required"
       ? errorRaw
       : undefined;
@@ -48,6 +49,7 @@ export default async function AdminNewOrderPage({
         locale={locale}
         t={t}
         error={error}
+        canWaiveDeposit={staff.role === "manager" || staff.role === "owner"}
         branches={branches.map((b) => ({
           id: b.id,
           nameEn: b.city.nameEn,

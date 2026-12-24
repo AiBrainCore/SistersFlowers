@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
 import {
   markStudioPaymentAction,
+  setStudioBalanceMethodAction,
   setStudioOrderStatusAction,
 } from "@/app/admin/actions";
 import {
@@ -56,7 +57,7 @@ export default async function AdminOrderDetailPage({
       items: { include: { media: true } },
       statusHistory: { orderBy: { createdAt: "desc" }, take: 30 },
       payments: { orderBy: { createdAt: "desc" } },
-      paymentIntents: { orderBy: { createdAt: "desc" }, take: 3 },
+      paymentIntents: { orderBy: { createdAt: "desc" }, take: 12 },
       branch: { include: { city: true } },
       media: true,
     },
@@ -69,7 +70,27 @@ export default async function AdminOrderDetailPage({
   const isStudio = order.source === "studio";
   const canEdit = roleAtLeast(staff.role, "manager");
   const canOps = roleAtLeast(staff.role, "florist");
-  const intent = order.paymentIntents[0];
+  if (order.source === "studio" && order.paymentStatus !== "paid") {
+    const { syncStudioPaymentIntents } = await import(
+      "@/lib/payments/studio-intents"
+    );
+    await syncStudioPaymentIntents(order.id);
+    order.paymentIntents = await prisma.paymentIntent.findMany({
+      where: { orderId: order.id },
+      orderBy: { createdAt: "desc" },
+      take: 12,
+    });
+    const refreshed = await prisma.order.findUnique({
+      where: { id: order.id },
+      select: { paymentSetupError: true },
+    });
+    order.paymentSetupError = refreshed?.paymentSetupError || null;
+  }
+  const { activeStudioIntent } = await import("@/lib/payments/studio-intents");
+  const intent =
+    order.source === "studio"
+      ? activeStudioIntent(order, order.paymentIntents)
+      : order.paymentIntents[0];
   const { parseAccountSnapshot } = await import("@/lib/payments/account-scope");
   const { parseSellerSnapshot, sellerDisplayName } = await import("@/lib/sellers");
   const { mailPublicSiteUrl } = await import("@/lib/mail/config");
@@ -210,11 +231,21 @@ export default async function AdminOrderDetailPage({
               ) : null}
             </div>
             <div className="admin-order-badges">
-              <span className={`admin-order-badge stage-${stage}`}>
+              <span
+                className={`admin-order-badge ${
+                  isStudio && stage === "new" && order.depositRequired > 0
+                    ? order.depositAmount >= order.depositRequired
+                      ? "stage-deposit-received"
+                      : "stage-deposit"
+                    : `stage-${stage}`
+                }`}
+              >
                 {stage === "done"
                   ? doneLabel
                   : stage === "new"
-                    ? t.orders.statusNew
+                    ? isStudio && order.depositRequired > 0
+                      ? t.orders.statusDeposit
+                      : t.orders.statusNew
                     : stage === "waiting"
                       ? t.orders.statusWaiting
                       : stage === "making"
@@ -384,7 +415,71 @@ export default async function AdminOrderDetailPage({
                     : ""}
                 </div>
               </div>
-              {showPaymentShare && intent?.qrImageUrl && payUrl ? (
+              {isStudio && order.paymentSetupError ? (
+                <p className="admin-banner-err">{order.paymentSetupError}</p>
+              ) : null}
+              {isStudio
+                ? order.paymentIntents
+                    .filter(
+                      (row) =>
+                        row.status === "pending" &&
+                        row.qrImageUrl &&
+                        (!row.expiresAt || row.expiresAt.getTime() > Date.now()),
+                    )
+                    .sort((a, b) => {
+                      const rank = (purpose: string) =>
+                        purpose === "deposit" || purpose === "full" ? 0 : 1;
+                      return rank(a.purpose) - rank(b.purpose);
+                    })
+                    .map((row) => {
+                      const snap = parseAccountSnapshot(row.accountSnapshot);
+                      const rowPayUrl = order.trackingToken
+                        ? mailPublicSiteUrl(
+                            `/${payLocale}/order/pay/${order.trackingToken}`,
+                          )
+                        : null;
+                      if (!canOps || !row.qrImageUrl || !rowPayUrl) return null;
+                      return (
+                        <OrderPaymentShare
+                          key={row.id}
+                          qrImageUrl={row.qrImageUrl}
+                          payUrl={rowPayUrl}
+                          fileName={`sf-${titleCode}-${row.purpose}-qr.png`}
+                          amountLabel={formatVnd(row.amount, locale)}
+                          bankName={snap?.bankName || ""}
+                          accountName={snap?.accountName || ""}
+                          accountNumber={snap?.accountNumber || ""}
+                          transferRef={row.reference}
+                          sellerLabel={
+                            sellerSnapshot
+                              ? `${sellerDisplayName(sellerSnapshot, locale)} · ${sellerSnapshot.taxCode}`
+                              : ""
+                          }
+                          labels={{
+                            title:
+                              row.purpose === "deposit"
+                                ? t.orders.payShareDeposit
+                                : row.purpose === "balance"
+                                  ? t.orders.payShareBalance
+                                  : t.orders.payShareTitle,
+                            hint: t.orders.payShareHint,
+                            payLink: t.orders.payShareLink,
+                            copy: t.orders.payShareCopy,
+                            copied: t.orders.payShareCopied,
+                            saveQr: t.orders.payShareDownloadQr,
+                            savingQr: t.orders.payShareSavingQr,
+                            saveQrError: t.orders.payShareSaveQrError,
+                            bank: t.orders.payShareBank,
+                            accountName: t.orders.payShareAccountName,
+                            accountNumber: t.orders.payShareAccountNumber,
+                            transferRef: t.orders.payShareTransferRef,
+                            amount: t.orders.payShareAmount,
+                            seller: t.orders.payShareSeller,
+                          }}
+                        />
+                      );
+                    })
+                : showPaymentShare && intent?.qrImageUrl && payUrl ? (
                 <OrderPaymentShare
                   qrImageUrl={intent.qrImageUrl}
                   payUrl={payUrl}
@@ -416,67 +511,107 @@ export default async function AdminOrderDetailPage({
                     seller: t.orders.payShareSeller,
                   }}
                 />
-              ) : canOps &&
-                !isStudio &&
-                order.paymentStatus !== "paid" &&
-                order.paymentMethod === "vietqr" ? (
+              ) : null}
+              {canOps &&
+              order.paymentStatus !== "paid" &&
+              order.paymentMethod === "vietqr" &&
+              !intent?.qrImageUrl &&
+              !order.paymentSetupError ? (
                 <p className="admin-order-detail-hint">{t.orders.payShareMissing}</p>
               ) : null}
               {canOps ? (
                 <div className="admin-order-detail-actions">
                   {isStudio ? (
                     <>
-                      {order.paymentStatus !== "paid" ? (
-                        <form
-                          action={markStudioPaymentAction}
-                          className="admin-order-pay-form"
-                        >
-                          <input type="hidden" name="id" value={order.id} />
-                          <input
-                            type="hidden"
-                            name="returnTo"
-                            value={`/admin/orders/${order.id}`}
-                          />
-                          <div className="admin-order-pay-row">
-                            <label className="admin-field admin-order-pay-field">
-                              <span>{t.studio.amountReceived}</span>
+                      {order.paymentStatus !== "paid" &&
+                      order.paymentStatus !== "cod" ? (
+                        <>
+                          {order.depositRequired > 0 &&
+                          order.depositAmount < order.depositRequired &&
+                          intent ? (
+                            <form action={markStudioPaymentAction}>
+                              <input type="hidden" name="id" value={order.id} />
+                              <input type="hidden" name="intentId" value={intent.id} />
+                              <input type="hidden" name="method" value="vietqr" />
                               <input
-                                name="amount"
-                                type="number"
-                                required
-                                min={1000}
-                                step={1000}
-                                defaultValue={
-                                  remain > 0 ? remain : order.deliveryTotal
-                                }
-                                inputMode="numeric"
+                                type="hidden"
+                                name="returnTo"
+                                value={`/admin/orders/${order.id}`}
                               />
-                            </label>
-                            <button
-                              type="submit"
-                              className="admin-btn admin-btn-sm"
-                            >
-                              {t.studio.recordPayment}
-                            </button>
-                          </div>
-                          <p className="admin-order-pay-hint">
-                            {t.studio.payHint
-                              .replace(
-                                "{received}",
-                                formatVnd(
-                                  order.paymentStatus === "deposit"
-                                    ? order.depositAmount
-                                    : 0,
-                                  locale,
-                                ),
-                              )
-                              .replace(
-                                "{total}",
-                                formatVnd(order.deliveryTotal, locale),
-                              )
-                              .replace("{remain}", formatVnd(remain, locale))}
-                          </p>
-                        </form>
+                              <button type="submit" className="admin-btn admin-btn-sm">
+                                {t.studio.depositReceived}
+                              </button>
+                            </form>
+                          ) : null}
+                          {remain > 0 &&
+                          (order.depositRequired <= 0 ||
+                            order.depositAmount >= order.depositRequired) ? (
+                            <>
+                              <form
+                                action={setStudioBalanceMethodAction}
+                                className="admin-order-pay-row"
+                              >
+                                <input type="hidden" name="id" value={order.id} />
+                                <label className="admin-field admin-order-pay-field">
+                                  <span>{t.studio.balanceMethod}</span>
+                                  <select
+                                    name="balanceMethod"
+                                    defaultValue={order.balanceMethod || "vietqr"}
+                                  >
+                                    <option value="vietqr">VietQR</option>
+                                    <option value="cash">{t.studio.cash}</option>
+                                  </select>
+                                </label>
+                                <button
+                                  type="submit"
+                                  className="admin-btn secondary admin-btn-sm"
+                                >
+                                  {t.studio.saveBalanceMethod}
+                                </button>
+                              </form>
+                              <form action={markStudioPaymentAction}>
+                                <input type="hidden" name="id" value={order.id} />
+                                {order.balanceMethod !== "cash" && intent ? (
+                                  <input
+                                    type="hidden"
+                                    name="intentId"
+                                    value={intent.id}
+                                  />
+                                ) : null}
+                                <input
+                                  type="hidden"
+                                  name="method"
+                                  value={
+                                    order.balanceMethod === "cash" ? "cash" : "vietqr"
+                                  }
+                                />
+                                <input
+                                  type="hidden"
+                                  name="returnTo"
+                                  value={`/admin/orders/${order.id}`}
+                                />
+                                <p className="admin-order-pay-hint">
+                                  {t.studio.payHint
+                                    .replace(
+                                      "{received}",
+                                      formatVnd(order.depositAmount, locale),
+                                    )
+                                    .replace(
+                                      "{total}",
+                                      formatVnd(order.deliveryTotal, locale),
+                                    )
+                                    .replace("{remain}", formatVnd(remain, locale))}
+                                </p>
+                                <button
+                                  type="submit"
+                                  className="admin-btn admin-btn-sm"
+                                >
+                                  {t.studio.balanceReceived}
+                                </button>
+                              </form>
+                            </>
+                          ) : null}
+                        </>
                       ) : null}
                     </>
                   ) : (

@@ -26,16 +26,22 @@ export default async function OrderPayPage({
   const order = await prisma.order.findFirst({
     where: { trackingToken: token },
     include: {
-      paymentIntents: { orderBy: { createdAt: "desc" }, take: 1 },
+      paymentIntents: { orderBy: { createdAt: "desc" }, take: 12 },
       items: true,
       branch: { include: { city: true } },
     },
   });
   if (!order) notFound();
 
-  const intent = order.paymentIntents[0] || null;
+  const { activeStudioIntent } = await import("@/lib/payments/studio-intents");
+  const intent =
+    order.source === "studio"
+      ? activeStudioIntent(order, order.paymentIntents)
+      : order.paymentIntents[0] || null;
   const paid =
-    order.paymentStatus === "paid" || intent?.status === "paid";
+    order.source === "studio"
+      ? order.paymentStatus === "paid"
+      : order.paymentStatus === "paid" || intent?.status === "paid";
   const purchaseItems = await analyticsItemsForOrder(order.items);
   const { parseSellerSnapshot, sellerDisplayName } = await import("@/lib/sellers");
   const seller = parseSellerSnapshot(order.sellerSnapshot);

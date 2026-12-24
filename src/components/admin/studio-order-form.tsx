@@ -72,22 +72,26 @@ export function StudioOrderForm({
   t,
   branches,
   error,
+  canWaiveDeposit = false,
 }: {
   locale: AdminLocale;
   t: AdminDictionary;
   branches: BranchOption[];
   error?: boolean | string;
+  canWaiveDeposit?: boolean;
 }) {
   const createErrorMessage =
     error === "payment_required"
       ? t.studio.errPaymentRequired
       : error === "deposit_required"
         ? t.studio.errDepositRequired
-        : error === "quote_required"
-          ? t.studio.quoteRequired
-          : error
-            ? t.studio.error
-            : null;
+        : error === "deposit_permission"
+          ? t.studio.errDepositPermission
+          : error === "quote_required"
+            ? t.studio.quoteRequired
+            : error
+              ? t.studio.error
+              : null;
   const [branchId, setBranchId] = useState(branches[0]?.id || "");
   const [lines, setLines] = useState<Line[]>([
     { key: "l1", name: "", qty: "1", price: "", photos: [], previews: [] },
@@ -95,8 +99,9 @@ export function StudioOrderForm({
   const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">(
     "delivery",
   );
-  // Default deposit — unpaid is web-only; COD covers trusted / pay-later.
+  // Deposit can be agreed before the money arrives. COD stays for trusted pay-later.
   const [paymentStatus, setPaymentStatus] = useState("deposit");
+  const [depositReceived, setDepositReceived] = useState(false);
   const [deliveryDate, setDeliveryDate] = useState(ymd(new Date()));
   const [deliveryTime, setDeliveryTime] = useState(nearestSlot());
   const [quote, setQuote] = useState<AdminDeliveryQuoteView | null>(null);
@@ -126,12 +131,13 @@ export function StudioOrderForm({
     fulfillment === "delivery" ? Math.max(0, quote?.feeVnd || 0) : 0;
   const deliveryReady = fulfillment !== "delivery" || Boolean(quote);
   const total = subtotal + feeNum;
+  const depositRequired =
+    paymentStatus === "cod" ? 0 : Math.max(0, Number(deposit) || 0);
+  const receivedNow = depositReceived ? depositRequired : 0;
   const remain =
-    paymentStatus === "paid"
-      ? 0
-      : paymentStatus === "deposit"
-        ? Math.max(0, total - Math.max(0, Number(deposit) || 0))
-        : total;
+    paymentStatus === "cod"
+      ? total
+      : Math.max(0, total - receivedNow);
 
   function addLine() {
     setLines((prev) => [
@@ -631,8 +637,7 @@ export function StudioOrderForm({
         <div className="admin-choice-row" style={{ marginBottom: 14 }}>
           {(
             [
-              ["deposit", t.studio.deposit],
-              ["paid", t.studio.paid],
+              ["deposit", t.studio.depositRequired],
               ["cod", t.studio.codTrusted],
             ] as const
           ).map(([value, label]) => (
@@ -652,21 +657,45 @@ export function StudioOrderForm({
           ))}
         </div>
         {paymentStatus === "deposit" ? (
-          <label className="admin-field">
-            <span>{t.studio.depositAmount}</span>
+          <>
+            <label className="admin-field">
+              <span>{t.studio.depositRequiredAmount}</span>
+              <input
+                type="number"
+                name="depositRequired"
+                min={canWaiveDeposit ? 0 : 1000}
+                step={1000}
+                required
+                value={deposit}
+                onChange={(e) => setDeposit(e.target.value)}
+                placeholder="200000"
+              />
+            </label>
+            <p style={{ fontSize: 12, opacity: 0.7, marginTop: 8 }}>
+              {canWaiveDeposit
+                ? t.studio.depositZeroHint
+                : t.studio.depositRequiredHint}
+            </p>
+            <label className="admin-choice" style={{ marginTop: 10 }}>
+              <input
+                type="checkbox"
+                name="depositReceived"
+                checked={depositReceived}
+                onChange={(e) => setDepositReceived(e.target.checked)}
+              />
+              {t.studio.depositAlreadyCash}
+            </label>
             <input
-              type="number"
+              type="hidden"
               name="depositAmount"
-              min={1000}
-              step={1000}
-              required
-              value={deposit}
-              onChange={(e) => setDeposit(e.target.value)}
-              placeholder="300000"
+              value={depositReceived ? deposit || "0" : "0"}
             />
-          </label>
+          </>
         ) : (
-          <input type="hidden" name="depositAmount" value="0" />
+          <>
+            <input type="hidden" name="depositRequired" value="0" />
+            <input type="hidden" name="depositAmount" value="0" />
+          </>
         )}
         {paymentStatus === "cod" ? (
           <p style={{ fontSize: 12, opacity: 0.7, marginTop: 8 }}>

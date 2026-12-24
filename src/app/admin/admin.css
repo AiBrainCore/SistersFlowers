@@ -791,6 +791,17 @@
   color: #c24712;
 }
 
+.admin-order-badge.stage-deposit {
+  background: #fff;
+  color: #5c574f;
+  border: 1px solid rgba(92, 87, 79, 0.28);
+}
+
+.admin-order-badge.stage-deposit-received {
+  background: rgba(47, 125, 74, 0.16);
+  color: #2f7d4a;
+}
+
 .admin-order-badge.stage-waiting {
   background: rgba(47, 125, 74, 0.16);
   color: #2f7d4a;
@@ -1210,9 +1221,25 @@
 
 .admin-order-detail-commerce {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 440px);
   gap: 8px 12px;
-  align-items: center;
+  align-items: start;
+}
+
+.admin-order-detail-money .admin-order-pay-share-grid {
+  grid-template-columns: 1fr;
+}
+
+.admin-order-detail-money .admin-order-pay-share,
+.admin-order-detail-money .admin-order-pay-share a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .admin-order-detail-commerce {
+    grid-template-columns: 1fr;
+  }
 }
 
 .admin-order-detail-items {
