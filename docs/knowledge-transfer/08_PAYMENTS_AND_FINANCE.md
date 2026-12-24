@@ -9,7 +9,9 @@ Distinguish implemented, configured, enabled, and live-verified.
 | City | vietqr selectable | Reason |
 | --- | --- | --- |
 | dalat | true | Da Lat household VietinBank account is active, verified, and seller-linked |
-| danang | false | No TNHH receiving account yet. Checkout must not fall back to the Da Lat account |
+| danang | true | TNHH ACB account is active, verified, and seller-linked. Checkout must not fall back to the Da Lat account |
+
+The Da Nang row was false earlier on 2026-12-24, before the TNHH ACB account was activated. A real transfer and staff confirmation were not executed in that activation step.
 
 Earlier 2026-12-12 probe, before seller isolation, reported VietQR selectable for both cities. That older result is no longer the live rule.
 

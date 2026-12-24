@@ -30,9 +30,18 @@ Audit on 2026-12-24, after seller PRs #431, #432, and #433 were on production `m
 - Live `GET /api/payments/methods?city=danang` keeps VietQR not selectable. Da Lat VietQR stays selectable.
 - 58 historical orders still have no seller snapshot. Later orders keep the seller frozen at creation. No backfill.
 
-NAPAS / VietQR lists ACB as BIN `970416`. SWIFT `ASCBVNVX` is the bank identifier; VietQR uses the BIN, not the SWIFT code. The ACB account number is not stored in this repository.
+## Live ACB activation — 2026-12-24
 
-A TNHH account must be saved as an inactive, unverified draft linked to `tnhh-da-nang`, city `danang`, and `danang-studio`. Only the owner can verify and activate it, with the owner password. A draft does not make Da Nang VietQR selectable. Do not activate it, and do not send a real transfer, until Albert confirms.
+After the owner asked for both cities to accept VietQR, production received the TNHH ACB account:
+
+- Seller `tnhh-da-nang`, city `danang`, branch `danang-studio`
+- Bank ACB, BIN `970416`, holder `CONG TY TNHH SISTERS FLOWERS`
+- Active and verified
+- Da Lat VietinBank account unchanged
+
+Live checkout then showed VietQR selectable for both cities. Da Nang checkout names CÔNG TY TNHH SISTERS FLOWERS, MST 0402369164. Da Lat checkout names Hộ kinh doanh Sister Flower, MST 044192008767. A real bank transfer was not executed in this step.
+
+NAPAS / VietQR lists ACB as BIN `970416`. SWIFT `ASCBVNVX` is the bank identifier; VietQR uses the BIN, not the SWIFT code. The ACB account number stays in the payment account record, not in this repository.
 
 Dynamic order QR uses the frozen payment snapshot: seller account, order amount, and short transfer content. The static QR from the bank app is not the order QR.
 
