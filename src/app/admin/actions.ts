@@ -905,23 +905,9 @@ export async function createStudioOrderAction(formData: FormData) {
   const emailRaw = String(formData.get("email") || "").trim().toLowerCase();
   const email =
     emailRaw && emailRaw.includes("@") ? emailRaw : null;
-  const paymentStatusRaw = String(formData.get("paymentStatus") || "deposit");
-  const depositRequired = Math.max(
-    0,
-    Math.round(
-      Number(formData.get("depositRequired") || formData.get("depositAmount") || 0) ||
-        0,
-    ),
-  );
+  const paymentStatusRaw = String(formData.get("paymentStatus") || "full");
+  const fullPayment = paymentStatusRaw === "full" || paymentStatusRaw === "paid";
   const depositAlreadyReceived = formData.get("depositReceived") === "on";
-  const receivedNow = depositAlreadyReceived
-    ? Math.max(
-        0,
-        Math.round(Number(formData.get("depositAmount") || depositRequired) || 0),
-      )
-    : 0;
-  const { roleAtLeast } = await import("@/lib/staff-roles");
-  const depositAmount = receivedNow;
   const deliveryQuoteToken = String(
     formData.get("deliveryQuoteToken") || "",
   ).trim();
@@ -990,6 +976,24 @@ export async function createStudioOrderAction(formData: FormData) {
     deliveryLng = resolved.snapshot.lng;
   }
   const deliveryTotal = subtotal + fee;
+  const depositRequired =
+    paymentStatusRaw === "cod"
+      ? 0
+      : fullPayment
+        ? deliveryTotal
+        : Math.max(
+            0,
+            Math.round(Number(formData.get("depositRequired") || 0) || 0),
+          );
+  const receivedNow = depositAlreadyReceived ? depositRequired : 0;
+  const { roleAtLeast } = await import("@/lib/staff-roles");
+  const depositAmount = receivedNow;
+  if (
+    paymentStatusRaw === "deposit" &&
+    (depositRequired <= 0 || depositRequired >= deliveryTotal)
+  ) {
+    redirect("/admin/orders/new?error=deposit_required");
+  }
   const paymentStatus =
     paymentStatusRaw === "cod"
       ? "cod"
@@ -1006,14 +1010,6 @@ export async function createStudioOrderAction(formData: FormData) {
     allowNoDeposit: roleAtLeast(staff.role, "manager"),
   });
   if (receivedNow > deliveryTotal) {
-    redirect("/admin/orders/new?error=deposit_required");
-  }
-  if (
-    paymentStatus !== "cod" &&
-    depositRequired > 0 &&
-    receivedNow > 0 &&
-    receivedNow < depositRequired
-  ) {
     redirect("/admin/orders/new?error=deposit_required");
   }
   if (!paymentOk.ok) {

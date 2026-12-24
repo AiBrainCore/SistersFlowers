@@ -72,13 +72,11 @@ export function StudioOrderForm({
   t,
   branches,
   error,
-  canWaiveDeposit = false,
 }: {
   locale: AdminLocale;
   t: AdminDictionary;
   branches: BranchOption[];
   error?: boolean | string;
-  canWaiveDeposit?: boolean;
 }) {
   const createErrorMessage =
     error === "payment_required"
@@ -99,9 +97,10 @@ export function StudioOrderForm({
   const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">(
     "delivery",
   );
-  // Deposit can be agreed before the money arrives. COD stays for trusted pay-later.
-  const [paymentStatus, setPaymentStatus] = useState("deposit");
-  const [depositReceived, setDepositReceived] = useState(false);
+  const [paymentStatus, setPaymentStatus] = useState<"full" | "deposit" | "cod">(
+    "full",
+  );
+  const [cashReceived, setCashReceived] = useState(false);
   const [deliveryDate, setDeliveryDate] = useState(ymd(new Date()));
   const [deliveryTime, setDeliveryTime] = useState(nearestSlot());
   const [quote, setQuote] = useState<AdminDeliveryQuoteView | null>(null);
@@ -132,12 +131,16 @@ export function StudioOrderForm({
   const deliveryReady = fulfillment !== "delivery" || Boolean(quote);
   const total = subtotal + feeNum;
   const depositRequired =
-    paymentStatus === "cod" ? 0 : Math.max(0, Number(deposit) || 0);
-  const receivedNow = depositReceived ? depositRequired : 0;
-  const remain =
     paymentStatus === "cod"
-      ? total
-      : Math.max(0, total - receivedNow);
+      ? 0
+      : paymentStatus === "full"
+        ? total
+        : Math.max(0, Number(deposit) || 0);
+  const receivedNow = cashReceived ? depositRequired : 0;
+  const remain =
+    paymentStatus === "cod" ? total : Math.max(0, total - receivedNow);
+  const balanceDue =
+    paymentStatus === "deposit" ? Math.max(0, total - depositRequired) : 0;
 
   function addLine() {
     setLines((prev) => [
@@ -631,12 +634,10 @@ export function StudioOrderForm({
 
       <section className="admin-section">
         <h2>4. {t.studio.payment}</h2>
-        <p style={{ fontSize: 13, opacity: 0.75, marginBottom: 12, maxWidth: 560 }}>
-          {t.studio.paymentCommitmentHint}
-        </p>
         <div className="admin-choice-row" style={{ marginBottom: 14 }}>
           {(
             [
+              ["full", t.studio.fullPay],
               ["deposit", t.studio.depositRequired],
               ["cod", t.studio.codTrusted],
             ] as const
@@ -650,12 +651,38 @@ export function StudioOrderForm({
                 name="paymentStatus"
                 value={value}
                 checked={paymentStatus === value}
-                onChange={() => setPaymentStatus(value)}
+                onChange={() => {
+                  setPaymentStatus(value);
+                  setCashReceived(false);
+                }}
               />
               {label}
             </label>
           ))}
         </div>
+        {paymentStatus === "full" ? (
+          <>
+            <label className="admin-field">
+              <span>{t.studio.fullAmount}</span>
+              <input type="text" readOnly value={money(total, locale)} />
+            </label>
+            <input type="hidden" name="depositRequired" value={String(total)} />
+            <label className="admin-choice" style={{ marginTop: 10 }}>
+              <input
+                type="checkbox"
+                name="depositReceived"
+                checked={cashReceived}
+                onChange={(e) => setCashReceived(e.target.checked)}
+              />
+              {t.studio.paidAlreadyCash}
+            </label>
+            <input
+              type="hidden"
+              name="depositAmount"
+              value={cashReceived ? String(total) : "0"}
+            />
+          </>
+        ) : null}
         {paymentStatus === "deposit" ? (
           <>
             <label className="admin-field">
@@ -663,7 +690,7 @@ export function StudioOrderForm({
               <input
                 type="number"
                 name="depositRequired"
-                min={canWaiveDeposit ? 0 : 1000}
+                min={1000}
                 step={1000}
                 required
                 value={deposit}
@@ -671,36 +698,32 @@ export function StudioOrderForm({
                 placeholder="200000"
               />
             </label>
-            <p style={{ fontSize: 12, opacity: 0.7, marginTop: 8 }}>
-              {canWaiveDeposit
-                ? t.studio.depositZeroHint
-                : t.studio.depositRequiredHint}
-            </p>
+            {depositRequired > 0 && balanceDue > 0 ? (
+              <p style={{ fontSize: 13, marginTop: 8 }}>
+                {t.studio.balanceNext}: {money(balanceDue, locale)}đ
+              </p>
+            ) : null}
             <label className="admin-choice" style={{ marginTop: 10 }}>
               <input
                 type="checkbox"
                 name="depositReceived"
-                checked={depositReceived}
-                onChange={(e) => setDepositReceived(e.target.checked)}
+                checked={cashReceived}
+                onChange={(e) => setCashReceived(e.target.checked)}
               />
               {t.studio.depositAlreadyCash}
             </label>
             <input
               type="hidden"
               name="depositAmount"
-              value={depositReceived ? deposit || "0" : "0"}
+              value={cashReceived ? deposit || "0" : "0"}
             />
           </>
-        ) : (
+        ) : null}
+        {paymentStatus === "cod" ? (
           <>
             <input type="hidden" name="depositRequired" value="0" />
             <input type="hidden" name="depositAmount" value="0" />
           </>
-        )}
-        {paymentStatus === "cod" ? (
-          <p style={{ fontSize: 12, opacity: 0.7, marginTop: 8 }}>
-            {t.studio.codTrustedHint}
-          </p>
         ) : null}
       </section>
 
