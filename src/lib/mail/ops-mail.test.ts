@@ -56,7 +56,9 @@ describe("operational mail routing and Vietnamese labels", () => {
     assert.match(mail.html, /Nhận tại cửa hàng/);
     assert.match(mail.html, /Thanh toán khi nhận hàng/);
     assert.match(mail.html, /English/);
-    assert.doesNotMatch(mail.html, /unsubscribe|hủy đăng ký|TikTok/i);
+    assert.doesNotMatch(mail.html, /unsubscribe|hủy đăng ký/i);
+    assert.match(mail.html, /cid:sf-social-tiktok/);
+    assert.match(mail.html, /width="36" height="36"/);
     assert.doesNotMatch(mail.html, /\bpickup\b|\bcod\b/);
     assert.match(mail.html, /orders@sistersflowers\.vn/);
   });
@@ -84,5 +86,7 @@ describe("operational mail routing and Vietnamese labels", () => {
     assert.match(mail.html, /Trạng thái thanh toán/);
     assert.doesNotMatch(mail.html, /Grab/i);
     assert.match(mail.html, /nhận tại cửa hàng/i);
+    assert.match(mail.html, /cid:sf-social-zalo/);
+    assert.match(mail.html, /max-width:36px/);
   });
 });
