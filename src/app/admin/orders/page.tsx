@@ -125,8 +125,18 @@ export default async function AdminOrdersPage({
     todayYmd,
   });
 
-  const listWhere = { AND: [cityWhere, stageWhere, dayWhere] };
-  const chipWhere = { AND: [cityWhere, dayWhere] };
+  const floristQueue =
+    staff.role === "florist" || staff.role === "viewer"
+      ? {
+          NOT: {
+            source: "studio",
+            acknowledgedAt: null,
+            depositRequired: { gt: 0 },
+          },
+        }
+      : {};
+  const listWhere = { AND: [cityWhere, stageWhere, dayWhere, floristQueue] };
+  const chipWhere = { AND: [cityWhere, dayWhere, floristQueue] };
 
   const [
     orders,
@@ -157,6 +167,7 @@ export default async function AdminOrdersPage({
         deliveryTotal: true,
         paymentStatus: true,
         depositAmount: true,
+        depositRequired: true,
         items: {
           take: 1,
           select: { name: true, qty: true, image: true },
@@ -533,8 +544,18 @@ export default async function AdminOrdersPage({
                           ariaLabel={t.orders.orderStatus}
                         />
                       ) : (
-                        <span className={`admin-order-badge stage-${stage}`}>
-                          {stageLabels[stage]}
+                        <span
+                          className={`admin-order-badge ${
+                            isStudio &&
+                            stage === "new" &&
+                            order.depositRequired > 0
+                              ? "stage-deposit"
+                              : `stage-${stage}`
+                          }`}
+                        >
+                          {isStudio && stage === "new" && order.depositRequired > 0
+                            ? t.orders.statusDeposit
+                            : stageLabels[stage]}
                         </span>
                       )}
                       <span

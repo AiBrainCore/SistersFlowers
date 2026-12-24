@@ -87,6 +87,11 @@ export async function loadFloristWorkDashboard(input: {
             status: {
               notIn: ["cancelled", "exception", "delivered", "completed"],
             },
+            NOT: {
+              source: "studio",
+              acknowledgedAt: null,
+              depositRequired: { gt: 0 },
+            },
           },
         ],
       },

@@ -25,9 +25,14 @@ export async function createPaymentIntentForOrder(input: {
   branchId?: string | null;
   locale?: string;
   siteUrl?: string;
+  /** Shop checkout stays on the original full-payment key. */
+  purpose?: "full" | "deposit" | "balance";
+  transferReference?: string;
+  expiresInHours?: number;
 }) {
   const amount = Math.max(0, Math.round(input.amount));
   const method = input.method || "whatsapp";
+  const purpose = input.purpose || "full";
 
   if (method === "whatsapp") {
     return null;
@@ -46,17 +51,31 @@ export async function createPaymentIntentForOrder(input: {
     throw new Error("seller_not_ready");
   }
 
-  const idempotencyKey = `order:${input.orderId}:method:${method}:amt:${amount}:v1`;
+  const studioReference = (input.transferReference || "").trim();
+  const idempotencyKey =
+    purpose === "full" && !studioReference
+      ? `order:${input.orderId}:method:${method}:amt:${amount}:v1`
+      : `order:${input.orderId}:method:${method}:purpose:${purpose}:amt:${amount}:ref:${studioReference || "shop"}:v2`;
   const existing = await prisma.paymentIntent.findUnique({
     where: { idempotencyKey },
   });
-  if (existing) return existing;
+  if (existing && purpose === "full" && !studioReference) {
+    return existing;
+  }
+  if (existing && existing.status === "pending") {
+    return existing;
+  }
+  if (existing) {
+    throw new Error("payment_intent_closed");
+  }
 
-  // Cancel older pending intents for this order+method when amount changes (quote flow).
+  // Cancel older pending intents for this order, method, and purpose only.
+  // A deposit QR and a balance QR must be able to stay open together.
   await prisma.paymentIntent.updateMany({
     where: {
       orderId: input.orderId,
       method,
+      purpose,
       status: "pending",
     },
     data: { status: "cancelled" },
@@ -75,7 +94,9 @@ export async function createPaymentIntentForOrder(input: {
     ) {
       throw new Error("vietqr_account_unavailable");
     }
-    const reference = vietQrTransferContent(input.orderReference);
+    const reference = (
+      input.transferReference || vietQrTransferContent(input.orderReference)
+    ).slice(0, 25);
     const qrImageUrl = buildVietQrImageUrl({
       account: {
         bankCode: account.bankCode,
@@ -85,18 +106,21 @@ export async function createPaymentIntentForOrder(input: {
       amount,
       addInfo: reference,
     });
-    const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24);
+    const hours = input.expiresInHours && input.expiresInHours > 0 ? input.expiresInHours : 24;
+    const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * hours);
 
     return prisma.paymentIntent.create({
       data: {
         orderId: input.orderId,
         provider: "vietqr",
         method: "vietqr",
+        purpose,
         amount,
         status: "pending",
         reference,
         idempotencyKey,
         accountId: account.id,
+        sellerId: orderSeller.sellerId,
         accountSnapshot: snapshotAccount(account),
         qrImageUrl,
         expiresAt,

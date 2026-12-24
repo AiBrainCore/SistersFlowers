@@ -906,15 +906,22 @@ export async function createStudioOrderAction(formData: FormData) {
   const email =
     emailRaw && emailRaw.includes("@") ? emailRaw : null;
   const paymentStatusRaw = String(formData.get("paymentStatus") || "deposit");
-  const paymentStatus = ["unpaid", "deposit", "paid", "cod"].includes(
-    paymentStatusRaw,
-  )
-    ? paymentStatusRaw
-    : "deposit";
-  const depositAmount = Math.max(
+  const depositRequired = Math.max(
     0,
-    Math.round(Number(formData.get("depositAmount") || 0) || 0),
+    Math.round(
+      Number(formData.get("depositRequired") || formData.get("depositAmount") || 0) ||
+        0,
+    ),
   );
+  const depositAlreadyReceived = formData.get("depositReceived") === "on";
+  const receivedNow = depositAlreadyReceived
+    ? Math.max(
+        0,
+        Math.round(Number(formData.get("depositAmount") || depositRequired) || 0),
+      )
+    : 0;
+  const { roleAtLeast } = await import("@/lib/staff-roles");
+  const depositAmount = receivedNow;
   const deliveryQuoteToken = String(
     formData.get("deliveryQuoteToken") || "",
   ).trim();
@@ -983,11 +990,32 @@ export async function createStudioOrderAction(formData: FormData) {
     deliveryLng = resolved.snapshot.lng;
   }
   const deliveryTotal = subtotal + fee;
+  const paymentStatus =
+    paymentStatusRaw === "cod"
+      ? "cod"
+      : receivedNow >= deliveryTotal && receivedNow > 0
+        ? "paid"
+        : receivedNow > 0
+          ? "deposit"
+          : "unpaid";
   const paymentOk = validateStudioCreatePayment({
     paymentStatus,
     depositAmount,
+    depositRequired: paymentStatus === "cod" ? 0 : depositRequired,
     deliveryTotal,
+    allowNoDeposit: roleAtLeast(staff.role, "manager"),
   });
+  if (receivedNow > deliveryTotal) {
+    redirect("/admin/orders/new?error=deposit_required");
+  }
+  if (
+    paymentStatus !== "cod" &&
+    depositRequired > 0 &&
+    receivedNow > 0 &&
+    receivedNow < depositRequired
+  ) {
+    redirect("/admin/orders/new?error=deposit_required");
+  }
   if (!paymentOk.ok) {
     redirect(
       `/admin/orders/new?error=${encodeURIComponent(paymentOk.reason)}`,
@@ -1058,10 +1086,20 @@ export async function createStudioOrderAction(formData: FormData) {
         subtotal,
         deliveryTotal,
         paymentStatus,
-        depositAmount: paymentStatus === "deposit" ? depositAmount : 0,
-        // Manual create = commercial commitment → board Waiting (no Accept step).
+        depositAmount:
+          paymentStatus === "paid" ? deliveryTotal : depositAmount,
+        depositRequired: paymentStatus === "cod" ? 0 : depositRequired,
+        balanceMethod: "vietqr",
+        paymentMethod: paymentStatus === "cod" ? "cod" : "vietqr",
+        trackingToken: (await import("@/lib/payments/intents")).makeTrackingToken(),
         status: "new",
-        acknowledgedAt: new Date(),
+        acknowledgedAt:
+          paymentStatus === "cod" ||
+          paymentStatus === "paid" ||
+          (depositRequired <= 0 && roleAtLeast(staff.role, "manager")) ||
+          (depositRequired > 0 && depositAmount >= depositRequired)
+            ? new Date()
+            : null,
         createNonce: createNonce || undefined,
         statusHistory: {
           create: {
@@ -1072,25 +1110,29 @@ export async function createStudioOrderAction(formData: FormData) {
           },
         },
         payments:
-          paymentStatus === "unpaid"
-            ? undefined
+          paymentStatus === "unpaid" || paymentStatus === "cod"
+            ? paymentStatus === "cod"
+              ? {
+                  create: {
+                    kind: "cod",
+                    method: "cash",
+                    amount: deliveryTotal,
+                    sellerId: sellerAssignment.sellerId,
+                    confirmedBy: staffActor(staff),
+                    seenAt: new Date(),
+                    note: "Trusted COD recorded at create",
+                  },
+                }
+              : undefined
             : {
                 create: {
-                  kind:
-                    paymentStatus === "deposit"
-                      ? "deposit"
-                      : paymentStatus === "cod"
-                        ? "cod"
-                        : "full",
-                  method: paymentStatus === "cod" ? "cash" : "other",
-                  amount:
-                    paymentStatus === "deposit"
-                      ? depositAmount
-                      : paymentStatus === "paid"
-                        ? deliveryTotal
-                        : deliveryTotal,
+                  kind: paymentStatus === "paid" ? "full" : "deposit",
+                  method: "cash",
+                  amount: paymentStatus === "paid" ? deliveryTotal : depositAmount,
+                  sellerId: sellerAssignment.sellerId,
+                  confirmedBy: staffActor(staff),
                   seenAt: new Date(),
-                  note: "Recorded at create",
+                  note: "Cash recorded at create",
                 },
               },
       },
@@ -1273,6 +1315,14 @@ export async function createStudioOrderAction(formData: FormData) {
 
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${order.id}`);
+  try {
+    const { syncStudioPaymentIntents } = await import(
+      "@/lib/payments/studio-intents"
+    );
+    await syncStudioPaymentIntents(order.id);
+  } catch (error) {
+    console.error("[studio-order] payment QR setup failed", error);
+  }
   const created = order.saleCode || order.reference;
   if (attachedPhotos > 0 && savedPhotos === 0) {
     redirect(
@@ -1284,7 +1334,7 @@ export async function createStudioOrderAction(formData: FormData) {
       `/admin/orders?created=${encodeURIComponent(created)}&photoPartial=1`,
     );
   }
-  redirect(`/admin/orders?created=${encodeURIComponent(created)}`);
+  redirect(`/admin/orders/${order.id}?saved=1`);
 }
 
 function studioOrdersReturnPath(
@@ -1330,7 +1380,7 @@ export async function advanceStudioOrderAction(formData: FormData) {
     redirect(studioOrdersReturnPath(formData));
   }
 
-  if (next === "making" && !studio.canStartMaking(order.paymentStatus)) {
+  if (next === "making" && !studio.canStartMaking(order.paymentStatus, order)) {
     redirect(studioOrdersReturnPath(formData, { needPayment: "1" }));
   }
 
@@ -1412,16 +1462,46 @@ export async function advanceStudioOrderAction(formData: FormData) {
   redirect(studioOrdersReturnPath(formData));
 }
 
+export async function setStudioBalanceMethodAction(formData: FormData) {
+  const staff = await requireAdmin("florist");
+  const id = String(formData.get("id") || "");
+  const method = String(formData.get("balanceMethod") || "") === "cash" ? "cash" : "vietqr";
+  if (!id) redirect("/admin/orders");
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: { branch: { include: { city: true } } },
+  });
+  if (!order || order.source !== "studio" || !orderMatchesCityScope(staff.cityScope, order)) {
+    redirect("/admin/orders");
+  }
+  if (order.paymentStatus === "paid" || order.status === "cancelled") {
+    redirect(`/admin/orders/${id}?saved=1`);
+  }
+  await prisma.order.update({
+    where: { id },
+    data: { balanceMethod: method, version: { increment: 1 } },
+  });
+  const { syncStudioPaymentIntents } = await import("@/lib/payments/studio-intents");
+  await syncStudioPaymentIntents(id);
+  revalidatePath(`/admin/orders/${id}`);
+  redirect(`/admin/orders/${id}?saved=1`);
+}
+
 export async function markStudioPaymentAction(formData: FormData) {
   const staff = await requireAdmin("florist");
   const id = String(formData.get("id") || "");
-  const amount = Math.max(0, Math.round(Number(formData.get("amount") || 0) || 0));
+  const intentId = String(formData.get("intentId") || "").trim();
+  const method = String(formData.get("method") || "vietqr") === "cash" ? "cash" : "vietqr";
   const returnTo = String(formData.get("returnTo") || "").trim();
 
   if (!id) redirect("/admin/orders");
   const order = await prisma.order.findUnique({
     where: { id },
-    include: { branch: { include: { city: true } } },
+    include: {
+      branch: { include: { city: true } },
+      payments: true,
+      paymentIntents: { orderBy: { createdAt: "desc" } },
+    },
   });
   if (
     !order ||
@@ -1430,50 +1510,111 @@ export async function markStudioPaymentAction(formData: FormData) {
   ) {
     redirect("/admin/orders");
   }
+  if (order.status === "cancelled") {
+    redirect(`/admin/orders/${id}?err=cancelled`);
+  }
   if (order.paymentStatus === "paid") {
     redirect(`/admin/orders/${id}?saved=1`);
   }
 
-  const studio = await import("@/lib/studio-orders");
-  const previousDeposit =
-    order.paymentStatus === "deposit" ? order.depositAmount : 0;
-  const resolved = studio.resolveStudioPayment({
-    deliveryTotal: order.deliveryTotal,
-    amountReceivedNow: amount,
-    previousDeposit,
-  });
-  if (!resolved.ok) {
-    redirect(`/admin/orders/${id}?payError=1`);
+  const intent = intentId
+    ? order.paymentIntents.find((row) => row.id === intentId) || null
+    : null;
+  if (intent && intent.status !== "pending") {
+    const already = order.payments.find(
+      (row) => row.intentId === intent.id && row.status === "confirmed",
+    );
+    if (already) redirect(`/admin/orders/${id}?saved=1`);
+    await prisma.orderPayment.create({
+      data: {
+        orderId: id,
+        kind: "adjustment",
+        method: intent.method,
+        amount: intent.amount,
+        sellerId: order.sellerId,
+        reference: intent.reference,
+        status: "exception",
+        intentId: intent.id,
+        confirmedBy: staffActor(staff),
+        note: `Late or closed QR ${intent.reference} needs reconciliation`,
+      },
+    });
+    redirect(`/admin/orders/${id}?err=pay_exception`);
   }
 
-  const paymentStatus = resolved.paymentStatus;
-  const depositAmount = resolved.depositAmount;
+  const { studioRemainAmount } = await import("@/lib/studio-payment-plan");
+  const remain = studioRemainAmount({
+    deliveryTotal: order.deliveryTotal,
+    paymentStatus: order.paymentStatus,
+    depositAmount: order.depositAmount,
+    payments: order.payments,
+  });
+  const amount = intent?.amount || remain;
+  if (amount <= 0 || amount > remain) {
+    redirect(`/admin/orders/${id}?err=pay_amount`);
+  }
+  if (method === "vietqr" && !intent) {
+    redirect(`/admin/orders/${id}?err=pay_qr`);
+  }
+
+  const previousDeposit = Math.max(0, order.depositAmount || 0);
+  const collected = previousDeposit + amount;
+  const paymentStatus = collected >= order.deliveryTotal ? "paid" : "deposit";
+  const depositAmount = collected;
+  const depositSatisfied =
+    order.depositRequired <= 0 || depositAmount >= order.depositRequired;
 
   await prisma.$transaction([
     prisma.order.update({
       where: { id },
       data: {
         paymentStatus,
-        depositAmount: paymentStatus === "deposit" ? depositAmount : order.depositAmount,
-        // Deposit or paid → production queue (Waiting)
-        acknowledgedAt: order.acknowledgedAt || new Date(),
+        depositAmount,
+        acknowledgedAt:
+          order.acknowledgedAt || (depositSatisfied ? new Date() : null),
         version: { increment: 1 },
       },
     }),
     prisma.orderPayment.create({
       data: {
         orderId: id,
-        kind: paymentStatus === "deposit" ? "deposit" : "full",
-        method: "other",
-        amount: resolved.thisPayment || amount,
+        kind: paymentStatus === "paid" ? (previousDeposit > 0 ? "balance" : "full") : "deposit",
+        method,
+        amount,
+        sellerId: order.sellerId,
+        reference: intent?.reference || null,
+        intentId: intent?.id || null,
+        confirmedBy: staffActor(staff),
         seenAt: new Date(),
         note:
           paymentStatus === "deposit"
-            ? `Deposit received ${resolved.thisPayment}; remain ${resolved.remain}`
+            ? `Deposit received ${amount}; remain ${order.deliveryTotal - collected}`
             : "Marked paid by admin",
       },
     }),
+    ...(intent
+      ? [
+          prisma.paymentIntent.update({
+            where: { id: intent.id },
+            data: {
+              status: "paid",
+              paidAt: new Date(),
+              confirmedBy: staffActor(staff),
+            },
+          }),
+        ]
+      : []),
   ]);
+
+  const { syncStudioPaymentIntents } = await import("@/lib/payments/studio-intents");
+  await syncStudioPaymentIntents(id);
+
+  const resolved = {
+    thisPayment: amount,
+    remain: Math.max(0, order.deliveryTotal - collected),
+    collected,
+  };
+  const studio = { resolveStudioPayment: () => resolved };
 
   await writeStaffAudit({
     staff,
@@ -1606,7 +1747,7 @@ export async function setStudioOrderStatusAction(formData: FormData) {
 
   if (
     status === "making" &&
-    !studio.canStartMaking(order.paymentStatus) &&
+    !studio.canStartMaking(order.paymentStatus, order) &&
     order.status !== "making"
   ) {
     redirect(withQueryFlag(returnTo, "err=payment"));
@@ -1619,7 +1760,8 @@ export async function setStudioOrderStatusAction(formData: FormData) {
         data: {
           status,
           version: { increment: 1 },
-          ...(order.acknowledgedAt
+          ...(order.acknowledgedAt ||
+          !studio.canStartMaking(order.paymentStatus, order)
             ? {}
             : { acknowledgedAt: new Date() }),
         },
@@ -1789,6 +1931,13 @@ export async function cancelOrderAction(formData: FormData) {
       },
     }),
   ]);
+
+  if (order.source === "studio") {
+    const { syncStudioPaymentIntents } = await import(
+      "@/lib/payments/studio-intents"
+    );
+    await syncStudioPaymentIntents(id);
+  }
 
   await writeStaffAudit({
     staff,
@@ -2048,6 +2197,10 @@ export async function updateOrderDetailsAction(formData: FormData) {
   }
 
   const deliveryTotal = subtotal + deliveryFee;
+  const alreadyReceived = Math.max(0, order.depositAmount || 0);
+  if (deliveryTotal < alreadyReceived && order.paymentStatus !== "cod") {
+    redirect(`/admin/orders/${id}/edit?error=total_below_received`);
+  }
   const nextDeposit =
     paymentStatus === "deposit" ? depositAmount : 0;
   const nextAddress =
@@ -2219,6 +2372,13 @@ export async function updateOrderDetailsAction(formData: FormData) {
       paymentStatus,
     },
   });
+
+  if (order.source === "studio") {
+    const { syncStudioPaymentIntents } = await import(
+      "@/lib/payments/studio-intents"
+    );
+    await syncStudioPaymentIntents(id);
+  }
 
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${id}`);

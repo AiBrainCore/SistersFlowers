@@ -362,7 +362,14 @@ model Order {
   deliveryTotal  Int         @default(0)
   /// unpaid | deposit | paid | cod | pending | expired | refunded
   paymentStatus  String      @default("unpaid")
+  /// Amount already received. Waiting for a deposit is not a received payment.
   depositAmount  Int         @default(0)
+  /// Agreed deposit. 0 means no deposit is required.
+  depositRequired Int        @default(0)
+  /// vietqr | cash — how the unpaid remainder will be collected
+  balanceMethod  String      @default("vietqr")
+  /// Last QR setup failure shown to staff. Null when QR setup succeeded.
+  paymentSetupError String?
   status         String      @default("new")
   whatsappUrl    String?
   /// Guest order tracking secret (not sequential)
@@ -436,17 +443,26 @@ model OrderPayment {
   id        String   @id @default(cuid())
   orderId   String
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  /// deposit | full | cod | adjustment
+  /// deposit | full | cod | adjustment | balance
   kind      String
   /// vietqr | momo | gateway | cash | transfer | other
   method    String   @default("other")
   amount    Int
   note      String?
+  sellerId  String?
+  currency  String   @default("VND")
+  reference String?
+  /// confirmed | exception
+  status    String   @default("confirmed")
+  confirmedBy String?
+  bankTxnId String?
+  intentId  String?
   /// When staff confirmed money was seen
   seenAt    DateTime?
   createdAt DateTime @default(now())
 
   @@index([orderId, createdAt])
+  @@index([reference])
 }
 
 model OrderItem {
@@ -740,8 +756,13 @@ model PaymentIntent {
   order             Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
   provider          String
   method            String
+  /// full | deposit | balance
+  purpose           String    @default("full")
   amount            Int
   currency          String    @default("VND")
+  sellerId          String?
+  confirmedBy       String?
+  bankTxnId         String?
   /// pending | paid | failed | expired | cancelled
   /// (legacy rows may still show "processing" from the removed guest “I’ve paid” path)
   status            String    @default("pending")
@@ -761,6 +782,7 @@ model PaymentIntent {
   updatedAt         DateTime  @updatedAt
 
   @@index([orderId, createdAt])
+  @@index([orderId, purpose, status])
   @@index([reference])
   @@index([status])
 }

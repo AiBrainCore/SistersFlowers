@@ -69,4 +69,28 @@ describe("production alerts", () => {
     );
     assert.equal(alert, null);
   });
+
+  it("warns a manager when a studio deposit is still unpaid near delivery", () => {
+    const now = new Date("2026-12-17T14:25:00.000Z");
+    const alert = evaluateOrderProductionAlert(
+      {
+        id: "o3",
+        reference: "SF-DEP",
+        saleCode: "DN-261217-009",
+        status: "new",
+        source: "studio",
+        fulfillment: "delivery",
+        acknowledgedAt: null,
+        paymentStatus: "unpaid",
+        depositRequired: 200_000,
+        depositAmount: 0,
+        productionDate: "2026-12-17",
+        deliveryDate: "2026-12-17",
+        deliveryTime: "18:00",
+      },
+      now,
+    );
+    assert.ok(alert);
+    assert.equal(alert?.kind, "deposit");
+  });
 });

@@ -224,22 +224,35 @@ describe("studio create payment commitment", () => {
     );
   });
 
-  it("rejects unpaid and empty deposit", async () => {
+  it("allows a required deposit before the money arrives", async () => {
     const { validateStudioCreatePayment } = await import("./studio-orders");
-    const unpaid = validateStudioCreatePayment({
+    const waiting = validateStudioCreatePayment({
       paymentStatus: "unpaid",
       depositAmount: 0,
-      deliveryTotal: 1_600_000,
+      depositRequired: 200_000,
+      deliveryTotal: 500_000,
     });
-    assert.equal(unpaid.ok, false);
-    if (!unpaid.ok) assert.equal(unpaid.reason, "payment_required");
+    assert.equal(waiting.ok, true);
+  });
 
-    const emptyDeposit = validateStudioCreatePayment({
-      paymentStatus: "deposit",
+  it("rejects a zero deposit unless a manager allows it", async () => {
+    const { validateStudioCreatePayment } = await import("./studio-orders");
+    const blocked = validateStudioCreatePayment({
+      paymentStatus: "unpaid",
       depositAmount: 0,
-      deliveryTotal: 1_600_000,
+      depositRequired: 0,
+      deliveryTotal: 500_000,
     });
-    assert.equal(emptyDeposit.ok, false);
-    if (!emptyDeposit.ok) assert.equal(emptyDeposit.reason, "deposit_required");
+    assert.equal(blocked.ok, false);
+    if (!blocked.ok) assert.equal(blocked.reason, "deposit_permission");
+
+    const allowed = validateStudioCreatePayment({
+      paymentStatus: "unpaid",
+      depositAmount: 0,
+      depositRequired: 0,
+      deliveryTotal: 500_000,
+      allowNoDeposit: true,
+    });
+    assert.equal(allowed.ok, true);
   });
 });

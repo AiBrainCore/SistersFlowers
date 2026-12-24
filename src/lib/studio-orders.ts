@@ -18,11 +18,25 @@ export const STUDIO_NEXT: Partial<Record<StudioStatus, StudioStatus>> = {
 
 export type PaymentStatus = "unpaid" | "deposit" | "paid" | "cod";
 
-export function canStartMaking(paymentStatus: string) {
-  return (
+export function canStartMaking(
+  paymentStatus: string,
+  order?: {
+    source?: string;
+    depositRequired?: number;
+    depositAmount?: number;
+  },
+) {
+  if (
     paymentStatus === "deposit" ||
     paymentStatus === "paid" ||
     paymentStatus === "cod"
+  ) {
+    return true;
+  }
+  return (
+    order?.source === "studio" &&
+    Math.max(0, order.depositRequired || 0) <= 0 &&
+    paymentStatus !== "paid"
   );
 }
 
@@ -37,15 +51,22 @@ export function validateStudioCreatePayment(input: {
   paymentStatus: string;
   depositAmount: number;
   deliveryTotal: number;
-}): { ok: true } | { ok: false; reason: "payment_required" | "deposit_required" } {
+  depositRequired?: number;
+  allowNoDeposit?: boolean;
+}): { ok: true } | { ok: false; reason: "payment_required" | "deposit_required" | "deposit_permission" } {
   const status = input.paymentStatus;
-  if (status === "paid" || status === "cod") return { ok: true };
-  if (status === "deposit") {
-    const deposit = Math.max(0, Math.round(input.depositAmount || 0));
-    if (deposit <= 0) return { ok: false, reason: "deposit_required" };
-    if (deposit > Math.max(0, input.deliveryTotal)) {
-      return { ok: false, reason: "deposit_required" };
-    }
+  const total = Math.max(0, Math.round(input.deliveryTotal || 0));
+  const required = Math.max(
+    0,
+    Math.round(input.depositRequired ?? input.depositAmount ?? 0),
+  );
+  if (status === "cod") return { ok: true };
+  if (required > total) return { ok: false, reason: "deposit_required" };
+  if (required <= 0 && !input.allowNoDeposit && status !== "paid") {
+    return { ok: false, reason: "deposit_permission" };
+  }
+  if (status === "paid") return { ok: true };
+  if (status === "deposit" || status === "unpaid" || status === "pending") {
     return { ok: true };
   }
   return { ok: false, reason: "payment_required" };
@@ -60,7 +81,10 @@ export function remainAmount(input: {
   if (input.paymentStatus === "deposit") {
     return Math.max(0, input.deliveryTotal - Math.max(0, input.depositAmount));
   }
-  return input.deliveryTotal;
+  if (input.paymentStatus === "cod") {
+    return Math.max(0, input.deliveryTotal - Math.max(0, input.depositAmount));
+  }
+  return Math.max(0, input.deliveryTotal - Math.max(0, input.depositAmount));
 }
 
 /**
