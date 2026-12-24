@@ -235,7 +235,7 @@ export function OrderProductionAlertsPanel({
                   {a.deliveryTime || a.deliveryDate || ""}
                 </span>
                 <span className="admin-prod-alert-clock">
-                  {clockLabel(a.dueAt, labels)}
+                  {clockLabel(a.deliveryDueAt ?? a.dueAt, labels)}
                 </span>
               </div>
               <div className="admin-prod-alert-actions">
