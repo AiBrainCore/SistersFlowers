@@ -926,6 +926,10 @@ export const vi = {
     payment: "Thanh toán",
     paymentCommitmentHint:
       "Lưu đơn trước để tạo QR tiền cọc và QR phần còn lại. Cọc 0 nghĩa là không yêu cầu cọc. COD tin cậy vẫn dùng được.",
+    fullPay: "Trả đủ",
+    fullAmount: "Số tiền đủ (đ)",
+    balanceNext: "Còn lại",
+    paidAlreadyCash: "Đã nhận đủ tiền mặt",
     depositRequired: "Cọc",
     depositRequiredAmount: "Tiền cọc yêu cầu (đ)",
     depositRequiredHint: "Đơn ở trạng thái Cọc cho đến khi xác nhận đã nhận số tiền này.",
@@ -947,7 +951,7 @@ export const vi = {
     depositAmount: "Số tiền cọc (đ)",
     errPaymentRequired:
       "Chọn cọc, trả đủ, hoặc COD tin cậy — chờ thanh toán chỉ cho đơn web.",
-    errDepositRequired: "Nhập số tiền cọc lớn hơn 0.",
+    errDepositRequired: "Nhập tiền cọc nhỏ hơn tổng đơn.",
     lines: "Sản phẩm",
     linesHint: "Bó hoa, chocolate, gấu… thêm từng món bằng +",
     item: "Món",

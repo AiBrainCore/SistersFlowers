@@ -891,6 +891,10 @@ export const ru = {
     payment: "Оплата",
     paymentCommitmentHint:
       "Сначала сохраните заказ, чтобы создать QR депозита и остатка. Депозит 0 значит, что депозит не нужен. Доверенный COD остаётся доступен.",
+    fullPay: "Полная оплата",
+    fullAmount: "Полная сумма (VND)",
+    balanceNext: "Остаток",
+    paidAlreadyCash: "Уже получено наличными",
     depositRequired: "Депозит",
     depositRequiredAmount: "Требуемый депозит (VND)",
     depositRequiredHint: "Заказ остаётся в статусе «Депозит», пока эта сумма не подтверждена.",
@@ -912,7 +916,7 @@ export const ru = {
     depositAmount: "Сумма депозита (VND)",
     errPaymentRequired:
       "Выберите депозит, полную оплату или доверенный COD — «ожидает оплаты» только для веба.",
-    errDepositRequired: "Укажите сумму депозита больше 0.",
+    errDepositRequired: "Укажите депозит меньше суммы заказа.",
     lines: "Позиции",
     linesHint: "Букет, шоколад, мишка… добавляйте через +",
     item: "Позиция",

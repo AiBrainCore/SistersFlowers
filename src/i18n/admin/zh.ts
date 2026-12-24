@@ -921,6 +921,10 @@ export const zh = {
     payment: "支付",
     paymentCommitmentHint:
       "请先保存订单，才能生成定金和余款二维码。定金为 0 表示不需要定金。信任 COD 仍可使用。",
+    fullPay: "全额支付",
+    fullAmount: "全额（VND）",
+    balanceNext: "余款",
+    paidAlreadyCash: "已用现金收齐全款",
     depositRequired: "定金",
     depositRequiredAmount: "应付定金（VND）",
     depositRequiredHint: "确认收到该金额之前，订单保持定金状态。",
@@ -942,7 +946,7 @@ export const zh = {
     depositAmount: "定金金额（VND）",
     errPaymentRequired:
       "请选择定金、全款或信任 COD — 待付款仅用于网站订单。",
-    errDepositRequired: "请输入大于 0 的定金金额。",
+    errDepositRequired: "请输入小于订单总额的定金。",
     lines: "项目",
     linesHint: "花束、巧克力、泰迪熊… 用 + 逐项添加",
     item: "项目",

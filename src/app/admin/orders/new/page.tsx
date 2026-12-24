@@ -49,7 +49,6 @@ export default async function AdminNewOrderPage({
         locale={locale}
         t={t}
         error={error}
-        canWaiveDeposit={staff.role === "manager" || staff.role === "owner"}
         branches={branches.map((b) => ({
           id: b.id,
           nameEn: b.city.nameEn,

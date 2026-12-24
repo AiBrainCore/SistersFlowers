@@ -889,6 +889,10 @@ export const ko = {
     payment: "결제",
     paymentCommitmentHint:
       "먼저 주문을 저장해야 보증금과 잔액 QR을 만들 수 있습니다. 보증금 0은 보증금이 필요 없다는 뜻입니다. 신뢰 COD는 그대로 사용할 수 있습니다.",
+    fullPay: "전액 결제",
+    fullAmount: "전액 (VND)",
+    balanceNext: "잔액",
+    paidAlreadyCash: "이미 현금으로 받음",
     depositRequired: "보증금",
     depositRequiredAmount: "필요 보증금 (VND)",
     depositRequiredHint: "이 금액이 확인될 때까지 주문은 보증금 상태에 머뭅니다.",
@@ -910,7 +914,7 @@ export const ko = {
     depositAmount: "보증금 금액 (VND)",
     errPaymentRequired:
       "보증금, 전액 결제, 또는 신뢰 COD를 선택하세요 — 결제 대기는 웹 전용입니다.",
-    errDepositRequired: "0보다 큰 보증금 금액을 입력하세요.",
+    errDepositRequired: "주문 합계보다 작은 보증금을 입력하세요.",
     lines: "항목",
     linesHint: "꽃다발, 초콜릿, 테디… +로 각각 추가",
     item: "항목",

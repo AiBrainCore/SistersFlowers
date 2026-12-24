@@ -929,6 +929,10 @@ export const en = {
     payment: "Payment",
     paymentCommitmentHint:
       "Save the order first so the deposit and balance QR codes can be created. A deposit of 0 means no deposit is required. Trusted COD stays available.",
+    fullPay: "Full payment",
+    fullAmount: "Full amount (VND)",
+    balanceNext: "Balance",
+    paidAlreadyCash: "Already received in cash",
     depositRequired: "Deposit",
     depositRequiredAmount: "Deposit required (VND)",
     depositRequiredHint: "The order stays on Deposit until this amount is confirmed.",
@@ -950,7 +954,7 @@ export const en = {
     depositAmount: "Deposit amount (VND)",
     errPaymentRequired:
       "Choose deposit, paid in full, or trusted COD — unpaid is for web orders only.",
-    errDepositRequired: "Enter a deposit amount greater than 0.",
+    errDepositRequired: "Enter a deposit smaller than the order total.",
     lines: "Items",
     linesHint: "Bouquet, chocolate, teddy… add each with +",
     item: "Item",
