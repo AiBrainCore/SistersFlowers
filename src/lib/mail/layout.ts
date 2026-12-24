@@ -72,7 +72,7 @@ function socialRow(citySlug?: string | null, useCid = true) {
     .map(
       (item) => `<td align="center" style="padding:0 8px;">
   <a href="${escapeHtml(item.href)}" style="text-decoration:none;" target="_blank">
-    <img src="${assetSrc(item.cid, item.path, useCid)}" width="36" height="36" alt="${escapeHtml(item.label)}" style="display:block;border:0;outline:none;width:36px;height:36px;border-radius:999px;" />
+    <img src="${assetSrc(item.cid, item.path, useCid)}" width="36" height="36" alt="${escapeHtml(item.label)}" style="display:block;border:0;outline:none;width:36px;height:36px;max-width:36px;max-height:36px;border-radius:999px;" />
   </a>
 </td>`,
     )
@@ -176,7 +176,6 @@ export function renderMailLayout(input: MailLayoutInput): string {
   const useCid = input.useCidAssets !== false;
   const locale = input.locale || "en";
   const category = input.category || "CUSTOMER_TRANSACTIONAL";
-  const showSocial = category !== "INTERNAL_OPERATIONAL" && category !== "AUTH_SECURITY";
   const logoSrc = assetSrc(
     "sf-wordmark",
     BRAND.emailWordmarkWhite,
@@ -219,7 +218,7 @@ ${preheader}
         </tr>
         <tr>
           <td align="center" style="padding:26px 28px 28px;background:${COLORS.cream};border-top:1px solid ${COLORS.line};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-            ${showSocial ? socialRow(input.citySlug, useCid) : ""}
+            ${socialRow(input.citySlug, useCid)}
             ${footerLegalBlock({
               locale,
               citySlug: input.citySlug,
