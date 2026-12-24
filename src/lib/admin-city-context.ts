@@ -1,12 +1,13 @@
 import { cookies } from "next/headers";
 import type { CityScope } from "@/lib/staff-roles";
+import {
+  isAdminCityView,
+  type AdminCityView,
+} from "@/lib/admin-city-path";
 
 export const ADMIN_CITY_COOKIE = "sf_admin_city";
-export type AdminCityView = "all" | "danang" | "dalat";
-
-export function isAdminCityView(value: string | null | undefined): value is AdminCityView {
-  return value === "all" || value === "danang" || value === "dalat";
-}
+export type { AdminCityView };
+export { isAdminCityView };
 
 /** Staff cityScope stays the authorization boundary. The cookie is only a view filter. */
 export function resolveAdminCityView(
@@ -29,3 +30,4 @@ export async function readAdminCityView(staffScope: CityScope): Promise<AdminCit
 export function citySlugForAdminView(view: AdminCityView): string | null {
   return view === "all" ? null : view;
 }
+

@@ -1,15 +1,19 @@
+"use client";
+
+import { usePathname, useSearchParams } from "next/navigation";
 import { setAdminCityViewAction } from "@/app/admin/city-context-actions";
-import type { AdminCityView } from "@/lib/admin-city-context";
+import {
+  adminCityReturnPath,
+  type AdminCityView,
+} from "@/lib/admin-city-path";
 
 export function AdminCityBar({
   view,
   canSwitch,
   labels,
-  nextPath,
 }: {
   view: AdminCityView;
   canSwitch: boolean;
-  nextPath: string;
   labels: {
     all: string;
     danang: string;
@@ -17,6 +21,14 @@ export function AdminCityBar({
     hint: string;
   };
 }) {
+  const pathname = usePathname() || "/admin";
+  const searchParams = useSearchParams();
+  const search = searchParams.toString();
+  const queryCity = searchParams.get("city");
+  const selected =
+    queryCity === "all" || queryCity === "danang" || queryCity === "dalat"
+      ? queryCity
+      : view;
   if (!canSwitch) return null;
   const options: Array<{ id: AdminCityView; label: string }> = [
     { id: "all", label: labels.all },
@@ -30,10 +42,14 @@ export function AdminCityBar({
         {options.map((option) => (
           <form key={option.id} action={setAdminCityViewAction}>
             <input type="hidden" name="city" value={option.id} />
-            <input type="hidden" name="next" value={nextPath} />
+            <input
+              type="hidden"
+              name="next"
+              value={adminCityReturnPath(pathname, search, option.id)}
+            />
             <button
               type="submit"
-              className={view === option.id ? "admin-btn" : "admin-btn secondary"}
+              className={selected === option.id ? "admin-btn" : "admin-btn secondary"}
             >
               {option.label}
             </button>

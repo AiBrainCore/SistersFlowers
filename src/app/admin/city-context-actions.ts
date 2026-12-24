@@ -3,10 +3,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/admin-auth";
-import {
-  ADMIN_CITY_COOKIE,
-  isAdminCityView,
-} from "@/lib/admin-city-context";
+import { ADMIN_CITY_COOKIE } from "@/lib/admin-city-context";
+import { isAdminCityView } from "@/lib/admin-city-path";
 
 export async function setAdminCityViewAction(formData: FormData) {
   const staff = await requireStaff();
@@ -24,5 +22,7 @@ export async function setAdminCityViewAction(formData: FormData) {
     maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",
   });
-  redirect(next.startsWith("/admin") ? next : "/admin");
+  const safeNext =
+    next.startsWith("/admin") && !next.startsWith("//") ? next : "/admin";
+  redirect(safeNext);
 }
