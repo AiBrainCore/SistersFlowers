@@ -323,38 +323,36 @@ export default async function AdminOrdersPage({
           >
             + {t.orders.newOrder}
           </Link>
-        </div>
-
-        <div
-          className="admin-orders-city-select"
-          style={{ marginBottom: 10 }}
-          role="tablist"
-          aria-label={t.orders.calendarMode}
-        >
-          <Link
-            href={listHref({ calendar: "work" })}
-            className={
-              calendarMode === "work"
-                ? "admin-orders-mini-chip on"
-                : "admin-orders-mini-chip"
-            }
-            role="tab"
-            aria-selected={calendarMode === "work"}
+          <div
+            className="admin-orders-city-select"
+            role="tablist"
+            aria-label={t.orders.calendarMode}
           >
-            {t.orders.calendarWork}
-          </Link>
-          <Link
-            href={listHref({ calendar: "delivery" })}
-            className={
-              calendarMode === "delivery"
-                ? "admin-orders-mini-chip on"
-                : "admin-orders-mini-chip"
-            }
-            role="tab"
-            aria-selected={calendarMode === "delivery"}
-          >
-            {t.orders.calendarDelivery}
-          </Link>
+            <Link
+              href={listHref({ calendar: "work" })}
+              className={
+                calendarMode === "work"
+                  ? "admin-orders-mini-chip on"
+                  : "admin-orders-mini-chip"
+              }
+              role="tab"
+              aria-selected={calendarMode === "work"}
+            >
+              {t.orders.calendarWork}
+            </Link>
+            <Link
+              href={listHref({ calendar: "delivery" })}
+              className={
+                calendarMode === "delivery"
+                  ? "admin-orders-mini-chip on"
+                  : "admin-orders-mini-chip"
+              }
+              role="tab"
+              aria-selected={calendarMode === "delivery"}
+            >
+              {t.orders.calendarDelivery}
+            </Link>
+          </div>
         </div>
 
         <OrderDayNav
@@ -549,6 +547,36 @@ export default async function AdminOrdersPage({
                       >
                         {fulfillLabel}
                       </span>
+                      <Link
+                        href={`/admin/orders/${order.id}`}
+                        className="admin-order-icon-btn"
+                        aria-label={t.orders.open}
+                        title={t.orders.open}
+                        prefetch={false}
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </Link>
+                      {canCancel && stage !== "cancelled" ? (
+                        <OrderCancelButton
+                          orderId={order.id}
+                          label={t.orders.cancel}
+                          confirmLabel={t.orders.cancelConfirm}
+                          icon
+                        />
+                      ) : null}
                     </div>
                   </div>
 
@@ -571,8 +599,6 @@ export default async function AdminOrdersPage({
                       ) : null}
                       {order.fulfillment !== "pickup" && order.address ? (
                         <p className="admin-order-fulfill">{order.address}</p>
-                      ) : order.fulfillment === "pickup" ? (
-                        <p className="admin-order-fulfill">{fulfillLabel}</p>
                       ) : null}
                       <p className="admin-order-customer">
                         <strong>{order.customerName}</strong>
@@ -631,39 +657,6 @@ export default async function AdminOrdersPage({
                     stage={stage}
                     labels={progressLabels}
                   />
-
-                  <div className="admin-order-card-actions">
-                    <Link
-                      href={`/admin/orders/${order.id}`}
-                      className="admin-order-icon-btn"
-                      aria-label={t.orders.open}
-                      title={t.orders.open}
-                      prefetch={false}
-                    >
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                        <circle cx="12" cy="12" r="3" />
-                      </svg>
-                    </Link>
-                    {canCancel && stage !== "cancelled" ? (
-                      <OrderCancelButton
-                        orderId={order.id}
-                        label={t.orders.cancel}
-                        confirmLabel={t.orders.cancelConfirm}
-                        icon
-                      />
-                    ) : null}
-                  </div>
                 </article>
               );
             })}

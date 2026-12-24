@@ -210,7 +210,6 @@ export function OrderProductionAlertsPanel({
           ) : null}
         </div>
       </div>
-      <p className="admin-prod-alerts-hint">{labels.soundHint}</p>
       {visible.length === 0 ? (
         <p className="admin-prod-alerts-empty">{labels.empty}</p>
       ) : (
