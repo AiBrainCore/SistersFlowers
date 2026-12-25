@@ -92,6 +92,12 @@ TNHH is registered (certificate 16/12/2026). Website legal identity is updated i
 5. Configure shipping / free delivery rules in Merchant Center (or optional flat VND in admin settings)
 6. Fix diagnostics from Admin → Google Shopping → Validation issues
 
+## Google Customer Reviews
+
+Online shop orders use the same Merchant Center account (`5905263409`) for Da Nang and Da Lat. The survey opt-in is rendered on the post-checkout pages (`/checkout/success`, `/order/pay/[token]`, `/order/track/[token]`) only when the order is a website order with a buyer email, a `YYYY-MM-DD` delivery date, and a matching tracking token. Studio orders and the checkout test SKU are excluded. The floating store widget is not added, because it would cover the Ivory launcher.
+
+Enable the Google Customer Reviews add-on and accept the program agreement in Merchant Center before the opt-in can collect ratings.
+
 ## Ops
 
 - Migration: `20261124074006_google_merchant_feed`
