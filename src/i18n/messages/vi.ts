@@ -936,7 +936,7 @@ export const vi = {
       "Dùng để xác nhận và thực hiện đơn, giao hoặc nhận tại studio, xử lý thanh toán, gửi thông báo giao dịch, xử lý khiếu nại và cải thiện cửa hàng. Chúng tôi không bán dữ liệu cá nhân.",
     shareTitle: "Chia sẻ",
     shareBody:
-      "Chỉ chia sẻ với nhà cung cấp cần thiết để vận hành (hosting, email, thanh toán, bản đồ) và khi pháp luật Việt Nam yêu cầu. Nhân viên studio Đà Nẵng và Đà Lạt xem đơn để thực hiện.",
+      "Chỉ chia sẻ với nhà cung cấp cần thiết để vận hành (hosting, email, thanh toán, bản đồ) và khi pháp luật Việt Nam yêu cầu. Nhân viên studio Đà Nẵng và Đà Lạt xem đơn để thực hiện. Sau đơn trên website, Google Customer Reviews có thể nhận email, mã đơn, quốc gia giao hàng và ngày giao dự kiến để Google đề nghị khảo sát mua hàng. Google chỉ gửi khảo sát khi bạn đồng ý.",
     keepTitle: "Lưu trữ",
     keepBody:
       "Hồ sơ đơn và liên hệ được giữ trong thời gian cần thiết cho thực hiện đơn, kế toán và nghĩa vụ pháp lý, rồi xóa hoặc ẩn danh khi không còn cần.",

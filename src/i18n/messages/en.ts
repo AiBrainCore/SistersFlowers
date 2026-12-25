@@ -937,7 +937,7 @@ export const en = {
       "We use your data to confirm and fulfil orders, arrange delivery or pickup, process payment, send transactional messages, handle complaints, and improve the shop. We do not sell personal data.",
     shareTitle: "Sharing",
     shareBody:
-      "We share data only with providers needed to run the service (hosting, email, payment rails, maps) and when Vietnamese law requires disclosure. Studio staff in Da Nang and Da Lat access orders to fulfil them.",
+      "We share data only with providers needed to run the service (hosting, email, payment rails, maps) and when Vietnamese law requires disclosure. Studio staff in Da Nang and Da Lat access orders to fulfil them. After a website order, Google Customer Reviews may receive your email, order number, delivery country, and estimated delivery date so Google can offer a purchase survey. Google sends that survey only if you agree.",
     keepTitle: "Retention",
     keepBody:
       "Order and contact records are kept as long as needed for fulfilment, accounting, and legal obligations, then deleted or anonymised when no longer required.",
