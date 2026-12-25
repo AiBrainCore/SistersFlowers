@@ -83,17 +83,17 @@ export const vi = {
   },
   hero: {
     brand: "Sisters Flowers",
-    kicker: "Hoa thủ công · Việt Nam",
+    kicker: "Shop hoa tươi · Đà Nẵng & Đà Lạt",
     titleBefore: "Hoa thay ",
     titleAccent: "lời yêu thương",
     titleAfter: "",
-    subtitle: "Bó hoa thủ công, giao tại {city}.",
-    subtitleLead: "Bó hoa thủ công, giao tại",
-    body: "Bó hoa thủ công, giao tại {city}.",
+    subtitle: "Shop hoa tươi, giao tại {city}.",
+    subtitleLead: "Shop hoa tươi, giao tại",
+    body: "Shop hoa tươi, giao tại {city}.",
     shop: "Xem bó hoa",
     custom: "Bó theo ý bạn",
     badge: "Gói tay tỉ mỉ",
-    studioLine: "Studio tại Đà Nẵng & Đà Lạt",
+    studioLine: "Cửa hàng tại Đà Nẵng & Đà Lạt",
     interactHint: "Khám phá bó hoa",
     imageAlt: "Bó hoa thủ công từ Sisters Flowers Việt Nam",
     selectBouquet: "Xem bó hoa",
@@ -119,7 +119,7 @@ export const vi = {
   },
   paths: {
     shopTitle: "Sẵn sàng tặng",
-    shopBody: "Bó hoa studio được chụp đúng như khi rời tay chúng tôi.",
+    shopBody: "Bó hoa từ cửa hàng, chụp đúng như khi rời tay chúng tôi.",
     customTitle: "Làm theo ý bạn",
     customBody: "Tone, size, nơ — một bó dành riêng cho một người.",
     occasionTitle: "Cho mọi dịp",
@@ -128,9 +128,9 @@ export const vi = {
   },
   home: {
     seoTitle:
-      "Sisters Flowers | Hoa thay lời yêu thương — Giao hoa Đà Nẵng & Đà Lạt",
+      "Shop hoa tươi Đà Nẵng & Đà Lạt | Giao hoa | Sisters Flowers",
     seoDescription:
-      "Hoa thay lời yêu thương. Đặt bó hoa thủ công tại Sisters Flowers — giao tận nơi hoặc nhận tại studio Đà Nẵng và Đà Lạt. Tiếng Việt, English, русский, 한국어 & 中文.",
+      "Shop hoa tươi ở Đà Nẵng và Đà Lạt: bó hoa, giỏ hoa, lan, hoa sinh nhật, cưới, kỷ niệm, tốt nghiệp, khai trương, chia buồn và hoa viếng. Giao hoa hoặc nhận tại cửa hàng.",
     fieldKicker: "Việt Nam · Đà Nẵng & Đà Lạt",
     occasionsKicker: "Theo dịp",
     occasionsTitle: "Hoa đúng cảm xúc của ngày.",
@@ -202,25 +202,25 @@ export const vi = {
     danangCta: "Xem Đà Nẵng",
   },
   shop: {
-    kicker: "Cửa hàng studio",
-    title: "Hoa cho mọi khoảnh khắc.",
-    seoTitle: "Shop hoa Đà Nẵng & Đà Lạt | Bó hoa thủ công | Sisters Flowers",
+    kicker: "Shop hoa tươi",
+    title: "Shop hoa tươi Đà Nẵng & Đà Lạt",
+    seoTitle: "Shop hoa tươi Đà Nẵng & Đà Lạt | Bó hoa và giao hoa | Sisters Flowers",
     seoDescription:
-      "Xem bó hoa thủ công tại Sisters Flowers. Điện hoa và nhận tại studio Đà Nẵng, Đà Lạt — sinh nhật, lãng mạn, cưới hỏi và quà tặng.",
+      "Bó hoa, giỏ hoa, lan và kệ hoa tại shop hoa tươi Đà Nẵng và Đà Lạt. Giao hoa hoặc nhận tại cửa hàng cho sinh nhật, cưới hỏi, khai trương và chia buồn.",
     seoTitleDalat: "Shop hoa tươi Đà Lạt | Bó hoa và giao tận nơi | Sisters Flowers",
     seoDescriptionDalat:
-      "Đặt bó hoa thủ công tại studio Sisters Flowers Đà Lạt. Nhận tại studio trong ngày hoặc giao hoa tận nơi.",
+      "Shop hoa tươi Sisters Flowers Đà Lạt. Đặt bó hoa, giỏ hoa và lan — nhận tại cửa hàng trong ngày hoặc giao hoa tận nơi.",
     seoTitleDanang: "Shop hoa tươi Đà Nẵng | Bó hoa và giao tận nơi | Sisters Flowers",
     seoDescriptionDanang:
-      "Đặt bó hoa thủ công tại studio Sisters Flowers Đà Nẵng. Nhận tại studio trong ngày hoặc giao hoa tận nơi.",
-    titleDalat: "Hoa từ studio Đà Lạt.",
-    titleDanang: "Hoa từ studio Đà Nẵng.",
+      "Shop hoa tươi Sisters Flowers Đà Nẵng. Đặt bó hoa, giỏ hoa và lan — nhận tại cửa hàng trong ngày hoặc giao hoa tận nơi.",
+    titleDalat: "Shop hoa tươi Đà Lạt",
+    titleDanang: "Shop hoa tươi Đà Nẵng",
     hubs: {
       bouquet: {
         title: "Bó hoa",
         seoTitle: "Bó hoa tươi Đà Nẵng & Đà Lạt | Sisters Flowers",
         seoDescription:
-          "Bó hoa thủ công, nhận tại studio hoặc giao tận nơi ở Đà Nẵng và Đà Lạt.",
+          "Bó hoa tươi tại shop Sisters Flowers, nhận tại cửa hàng hoặc giao tận nơi ở Đà Nẵng và Đà Lạt.",
       },
       "flower-basket": {
         title: "Giỏ hoa",
@@ -232,7 +232,7 @@ export const vi = {
         title: "Kệ và lẵng hoa",
         seoTitle: "Kệ hoa Đà Nẵng & Đà Lạt | Sisters Flowers",
         seoDescription:
-          "Kệ hoa chúc mừng và sự kiện từ studio Sisters Flowers.",
+          "Kệ hoa chúc mừng và sự kiện từ shop hoa tươi Sisters Flowers.",
       },
       "stand-congrats": {
         title: "Kệ hoa khai trương",
@@ -250,13 +250,13 @@ export const vi = {
         title: "Cây thông Noel",
         seoTitle: "Cây thông Noel Đà Nẵng & Đà Lạt | Sisters Flowers",
         seoDescription:
-          "Cây thông trang trí từ studio Sisters Flowers Đà Nẵng và Đà Lạt.",
+          "Cây thông trang trí từ shop hoa Sisters Flowers Đà Nẵng và Đà Lạt.",
       },
       birthday: {
         title: "Hoa sinh nhật",
         seoTitle: "Hoa sinh nhật Đà Nẵng & Đà Lạt | Sisters Flowers",
         seoDescription:
-          "Hoa sinh nhật và bó hoa, nhận tại studio hoặc giao trong ngày tại Đà Nẵng và Đà Lạt.",
+          "Hoa sinh nhật và bó hoa, nhận tại cửa hàng hoặc giao trong ngày tại Đà Nẵng và Đà Lạt.",
       },
       anniversary: {
         title: "Hoa kỷ niệm",
@@ -274,12 +274,12 @@ export const vi = {
         title: "Bó hoa hồng",
         seoTitle: "Bó hoa hồng Đà Nẵng & Đà Lạt | Sisters Flowers",
         seoDescription:
-          "Bó hoa hồng từ Sisters Flowers, nhận tại studio hoặc giao tận nơi.",
+          "Bó hoa hồng từ Sisters Flowers, nhận tại cửa hàng hoặc giao tận nơi.",
       },
     },
     productSeoTitleSuffix: "Điện hoa Đà Nẵng & Đà Lạt | Sisters Flowers",
     intro:
-      "Bó hoa thủ công từ studio {city} — lọc theo màu, hoa, dịp và phong cách.",
+      "Hoa tươi từ shop {city} — lọc theo màu, hoa, dịp và phong cách.",
     search: "Tìm",
     searchPlaceholder: "Hoa, quà, màu, dịp…",
     categories: "Dịp",
@@ -379,19 +379,19 @@ export const vi = {
     reviewErrorGeneric: "Không gửi được nhận xét. Thử lại.",
     reviewGuest: "Khách",
     reviewEmpty: "Chưa có nhận xét bằng chữ.",
-    storeSwitch: "Chọn studio",
-    storeKicker: "Studio này",
-    storeAvailable: "Có tại studio này",
-    storeUnavailable: "Không có tại studio này",
-    storePickup: "Nhận tại studio trong hôm nay",
-    storeDelivery: "Giao từ studio này",
+    storeSwitch: "Chọn cửa hàng",
+    storeKicker: "Cửa hàng này",
+    storeAvailable: "Có tại cửa hàng này",
+    storeUnavailable: "Không có tại cửa hàng này",
+    storePickup: "Nhận tại cửa hàng trong hôm nay",
+    storeDelivery: "Giao từ cửa hàng này",
     storeOther: "Xem bó này tại {store}",
     storeMaps: "Chỉ đường",
     storeUnknownTitle: "Liên kết cửa hàng này không được nhận ra",
     storeUnknownBody:
-      "Chọn một studio Sisters Flowers để xem bó hoa, giá và tình trạng tại địa điểm đó.",
-    storeChooseDanang: "Studio Đà Nẵng",
-    storeChooseDalat: "Studio Đà Lạt",
+      "Chọn một cửa hàng Sisters Flowers để xem bó hoa, giá và tình trạng tại địa điểm đó.",
+    storeChooseDanang: "Cửa hàng Đà Nẵng",
+    storeChooseDalat: "Cửa hàng Đà Lạt",
   },
   cart: {
     title: "Khay của bạn",
@@ -497,7 +497,7 @@ export const vi = {
     title: "Tạo bó hoa theo ý.",
     seoTitle: "Bó hoa theo ý Đà Nẵng & Đà Lạt | Custom bouquet | Sisters Flowers",
     seoDescription:
-      "Thiết kế bó hoa theo ý tại Sisters Flowers — cỡ, màu, giấy gói và nơ. Giao tận nơi hoặc nhận tại studio Đà Nẵng và Đà Lạt.",
+      "Thiết kế bó hoa theo ý tại Sisters Flowers — cỡ, màu, giấy gói và nơ. Giao tận nơi hoặc nhận tại cửa hàng Đà Nẵng và Đà Lạt.",
     intro:
       "Chọn cỡ, tone màu, giấy gói và nơ. Florist chọn hoa theo ngày. Quà kèm và nâng cấp premium có giá rõ ràng.",
   },
@@ -672,13 +672,13 @@ export const vi = {
     heroAlt: "Bó hồng pastel và hoa baby trong giấy gói hồng",
     kicker: "Về Sisters",
     title: "Từ thành phố ngàn hoa, bằng cảm xúc.",
-    seoTitle: "Về Sisters Flowers | Studio hoa Đà Nẵng & Đà Lạt",
+    seoTitle: "Về Sisters Flowers | Shop hoa tươi Đà Nẵng & Đà Lạt",
     seoDescription:
-      "Sisters Flowers là studio hoa thủ công tại Đà Nẵng và Đà Lạt — bó hoa tươi, quà tặng và điện hoa do florist địa phương hoàn thiện.",
+      "Sisters Flowers là shop hoa tươi tại Đà Nẵng và Đà Lạt — bó hoa, giỏ hoa, quà tặng và giao hoa, hoàn thiện bởi florist địa phương.",
     p1: "Văn hóa hoa Việt Nam rất sâu — buổi sớm se lạnh, nhà kính trong sương, lễ hội ven biển, và những bó hoa vẫn còn uống nước khi rời tay chúng tôi.",
     p2: "Sisters Flowers bắt đầu từ đó — một studio hoa địa phương với hai bàn tay, dao, nơ và hoa của ngày. Không phải ảnh catalogue: hoa được chuẩn bị như khách đã biết từ studio.",
     p3: "Chúng tôi làm bó hoa và món quà ý nghĩa cho sinh nhật, lãng mạn, lễ hội, cưới hỏi và khách sạn. Mỗi đơn hàng được hoàn thiện tại {city} trước khi đến tay người nhận.",
-    p4: "Khách Việt và khách quốc tế đều được chào đón. English và Tiếng Việt đứng cạnh nhau. Bạn đang xem studio {city} — đổi thành phố bất cứ lúc nào trên thanh điều hướng.",
+    p4: "Khách Việt và khách quốc tế đều được chào đón. English và Tiếng Việt đứng cạnh nhau. Bạn đang xem shop hoa {city} — đổi thành phố bất cứ lúc nào trên thanh điều hướng.",
   },
   form: {
     name: "Tên của bạn",
@@ -702,7 +702,7 @@ export const vi = {
     title: "Mẹo, câu chuyện & ghi chú từ studio.",
     seoTitle: "Nhật ký hoa | Mẹo & ghi chú studio | Sisters Flowers Đà Nẵng & Đà Lạt",
     seoDescription:
-      "Mẹo chăm sóc hoa, ghi chú giao hàng và câu chuyện studio từ Sisters Flowers tại Đà Nẵng và Đà Lạt.",
+      "Mẹo chăm sóc hoa, ghi chú giao hàng và câu chuyện cửa hàng từ Sisters Flowers tại Đà Nẵng và Đà Lạt.",
     intro:
       "Chăm sóc hoa, giao hàng theo thành phố, hợp tác và tin ngắn từ Sisters Flowers tại Đà Nẵng và Đà Lạt.",
     empty: "Bài viết mới sẽ sớm có mặt.",
@@ -805,22 +805,22 @@ export const vi = {
     capacity: "Tối đa {count} khách mỗi suất",
   },
   footer: {
-    line: "Ghé studio nào cũng được — chúng tôi gói, giao và trả lời từ cả hai thành phố.",
+    line: "Ghé cửa hàng nào cũng được — chúng tôi gói, giao và trả lời từ cả hai thành phố.",
     phone: "Gọi",
     address: "Đến",
     studios: "Ghé thăm",
     directions: "Bản đồ",
     call: "Gọi",
-    seo: "Sisters Flowers là studio hoa tại Đà Nẵng và Đà Lạt, Việt Nam. Tại studio chúng tôi tạo những bó hoa tươi, hoa cưới và món quà đặc biệt — làm vui ngay từ khoảnh khắc đầu tiên.",
+    seo: "Sisters Flowers là shop hoa tươi tại Đà Nẵng và Đà Lạt, Việt Nam. Tại cửa hàng chúng tôi làm bó hoa tươi, hoa cưới và quà tặng — khách có thể mua hoa và đặt giao tận nơi.",
     seoExtra:
-      "Đặt online để giao tận nơi hoặc nhận tại studio Đà Nẵng và Đà Lạt.",
+      "Đặt online để giao tận nơi hoặc nhận tại cửa hàng Đà Nẵng và Đà Lạt.",
     localSeoTitle: "Tìm theo thành phố",
-    flowerShopDanang: "Shop hoa Đà Nẵng",
+    flowerShopDanang: "Shop hoa tươi Đà Nẵng",
     flowerDeliveryDanang: "Điện hoa Đà Nẵng",
-    flowerShopDalat: "Shop hoa Đà Lạt",
+    flowerShopDalat: "Shop hoa tươi Đà Lạt",
     flowerDeliveryDalat: "Điện hoa Đà Lạt",
     colShop: "Cửa hàng",
-    colStudio: "Studio",
+    colStudio: "Ghé thăm",
     colLegal: "Pháp lý",
     legalContact: "Gửi câu hỏi",
     rights: "© {years} Sisters Flowers. Mọi quyền được bảo lưu.",
@@ -869,9 +869,9 @@ export const vi = {
     title: "Florist tại Đà Nẵng và Đà Lạt",
     seoTitle: "Liên hệ Sisters Flowers | Tiệm hoa Đà Nẵng & Đà Lạt",
     seoDescription:
-      "Liên hệ tiệm hoa Sisters Flowers tại Đà Nẵng và Đà Lạt, Việt Nam. Địa chỉ studio, điện thoại và liên hệ giao hoa của cả hai thành phố.",
+      "Liên hệ tiệm hoa Sisters Flowers tại Đà Nẵng và Đà Lạt, Việt Nam. Địa chỉ cửa hàng, điện thoại và liên hệ giao hoa của cả hai thành phố.",
     intro:
-      "Sisters Flowers là florist và tiệm hoa với studio tại Đà Nẵng và Đà Lạt, Việt Nam. Hãy nhắn hoặc gọi studio sẽ làm bó hoa của bạn, hoặc bắt đầu từ trang cửa hàng và giao hoa.",
+      "Sisters Flowers là florist và tiệm hoa tại Đà Nẵng và Đà Lạt, Việt Nam. Hãy nhắn hoặc gọi cửa hàng sẽ làm bó hoa của bạn, hoặc bắt đầu từ trang cửa hàng và giao hoa.",
     studioLead:
       "Tiệm hoa và giao hoa tại {studio}. Bạn có thể ghé studio, hoặc nhắn đội ngũ trước khi đặt.",
     nameLabel: "Tên studio",
@@ -1003,7 +1003,7 @@ export const vi = {
     switchNote:
       "Thành phố đổi cửa hàng và giao hàng. Ngôn ngữ là lựa chọn riêng.",
     heroSwitchHint:
-      "Chọn thành phố — cửa hàng, giao hàng và số studio đổi theo.",
+      "Chọn thành phố — cửa hàng, giao hàng và số điện thoại đổi theo.",
     comingSoonBody:
       "Studio Sisters tại đây chưa nhận đơn. Bạn có thể xem thương hiệu, rồi đặt từ thành phố đang mở.",
     orderFrom: "Đặt từ {city}",
