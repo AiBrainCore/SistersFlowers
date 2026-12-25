@@ -42,11 +42,11 @@ const defaultOgImage = {
 export const metadata: Metadata = {
   metadataBase: new URL(PUBLIC_SITE_ORIGIN),
   title: {
-    default: "Sisters Flowers | Flower Delivery Da Nang & Da Lat, Vietnam",
+    default: "Flower Shop Da Nang & Da Lat | Flower Delivery | Sisters Flowers",
     template: "%s · Sisters Flowers",
   },
   description:
-    "Handcrafted bouquets and gifts from Sisters Flowers. Flower delivery in Da Nang and Da Lat, Vietnam — English & Vietnamese.",
+    "Sisters Flowers flower shop in Da Nang and Da Lat. Bouquets, baskets, orchids and occasion flowers, with delivery or shop pickup.",
   verification: {
     google: "x2A3Uc3EjoMkvBm5FWlpKvh1egvj4pJ0xrIiCIpF2-c",
   },

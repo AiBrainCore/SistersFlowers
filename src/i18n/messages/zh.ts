@@ -80,17 +80,17 @@ export const zh = {
   },
   hero: {
     brand: "Sisters Flowers",
-    kicker: "手工花艺 · 越南",
+    kicker: "花店 · 岘港与大叻",
     titleBefore: "鲜花诉说",
     titleAccent: "爱的语言",
     titleAfter: "。",
-    subtitle: "手工花束，配送至 {city}。",
-    subtitleLead: "手工花束，配送至",
-    body: "手工花束，配送至 {city}。",
+    subtitle: "花店鲜花，配送至 {city}。",
+    subtitleLead: "花店鲜花，配送至",
+    body: "花店鲜花，配送至 {city}。",
     shop: "浏览花束",
     custom: "定制花束",
     badge: "亲手完成",
-    studioLine: "工作室位于岘港与大叻",
+    studioLine: "花店位于岘港与大叻",
     interactHint: "发现这束花",
     imageAlt: "Sisters Flowers 越南手工花束",
     selectBouquet: "展示花束",
@@ -116,7 +116,7 @@ export const zh = {
   },
   paths: {
     shopTitle: "即刻送礼",
-    shopBody: "工作室花束——离开我们双手时的真实拍摄。",
+    shopBody: "花店花束——离开我们双手时的真实拍摄。",
     customTitle: "专属定制",
     customBody: "色调、尺寸、丝带——为特定的人精心包扎。",
     occasionTitle: "每一份心意",
@@ -124,9 +124,9 @@ export const zh = {
       "圣诞、生日、浪漫、祝贺、纪念日、婚礼、毕业、慰问、日常。",
   },
   home: {
-    seoTitle: "Sisters Flowers | 鲜花诉说爱的语言 — 岘港与大叻",
+    seoTitle: "岘港与大叻花店 | 鲜花配送 | Sisters Flowers",
     seoDescription:
-      "鲜花诉说爱的语言。向 Sisters Flowers 订购手工花束——岘港与大叻配送或到店自取。支持越南语、英语、俄语、韩语与中文。",
+      "Sisters Flowers 岘港与大叻花店。花束、花篮、兰花，以及生日、婚礼、周年、毕业、开业、慰问与丧礼用花。可配送或到店自取。",
     fieldKicker: "越南 · 岘港与大叻",
     occasionsKicker: "按场合",
     occasionsTitle: "恰到好处的花，恰到好处的时刻。",
@@ -197,19 +197,19 @@ export const zh = {
     danangCta: "逛岘港店",
   },
   shop: {
-    kicker: "工作室商店",
-    title: "每一刻都有合适的花。",
-    seoTitle: "岘港与大叻花店 | 手工花束 | Sisters Flowers",
+    kicker: "花店",
+    title: "岘港与大叻花店",
+    seoTitle: "岘港与大叻花店 | 花束与配送 | Sisters Flowers",
     seoDescription:
-      "浏览 Sisters Flowers 手工花束。岘港与大叻鲜花配送或到店自取——生日、浪漫、婚礼与礼品。",
+      "在 Sisters Flowers 花店挑选花束、花篮、兰花与花架。岘港与大叻可配送或到店自取——生日、婚礼、开业与慰问。",
     seoTitleDalat: "大叻花店 | 花束与配送 | Sisters Flowers",
     seoDescriptionDalat:
-      "向 Sisters Flowers 大叻工作室订购手工花束。当天自取或大叻鲜花配送。",
+      "Sisters Flowers 大叻花店。订购花束、花篮与兰花，可当天自取或大叻鲜花配送。",
     seoTitleDanang: "岘港花店 | 花束与配送 | Sisters Flowers",
     seoDescriptionDanang:
-      "向 Sisters Flowers 岘港工作室订购手工花束。当天自取或岘港鲜花配送。",
-    titleDalat: "来自大叻工作室的花。",
-    titleDanang: "来自岘港工作室的花。",
+      "Sisters Flowers 岘港花店。订购花束、花篮与兰花，可当天自取或岘港鲜花配送。",
+    titleDalat: "大叻花店",
+    titleDanang: "岘港花店",
     hubs: {
       bouquet: {
         title: "花束",
@@ -227,7 +227,7 @@ export const zh = {
         title: "花架与花托",
         seoTitle: "岘港与大叻花架 | Sisters Flowers",
         seoDescription:
-          "Sisters Flowers 工作室的祝贺与活动花架。",
+          "Sisters Flowers 花店的祝贺与活动花架。",
       },
       "stand-congrats": {
         title: "开业花架",
@@ -245,7 +245,7 @@ export const zh = {
         title: "圣诞树",
         seoTitle: "岘港与大叻圣诞树 | Sisters Flowers",
         seoDescription:
-          "岘港与大叻 Sisters Flowers 工作室装饰圣诞树。",
+          "岘港与大叻 Sisters Flowers 花店装饰圣诞树。",
       },
       birthday: {
         title: "生日花",
@@ -274,7 +274,7 @@ export const zh = {
     },
     productSeoTitleSuffix: "岘港与大叻鲜花配送 | Sisters Flowers",
     intro:
-      "来自我们 {city} 工作室的手工花束——可按颜色、花材、场合与风格筛选。",
+      "来自我们 {city} 花店的鲜花——可按颜色、花材、场合与风格筛选。",
     search: "搜索",
     searchPlaceholder: "花束、礼品、颜色、场合…",
     categories: "场合",
@@ -373,7 +373,7 @@ export const zh = {
     reviewErrorGeneric: "评价未能发送，请重试。",
     reviewGuest: "访客",
     reviewEmpty: "还没有文字评价。",
-    storeSwitch: "选择工作室",
+    storeSwitch: "选择花店",
     storeKicker: "本店",
     storeAvailable: "本店可订",
     storeUnavailable: "本店暂不可订",
@@ -383,9 +383,9 @@ export const zh = {
     storeMaps: "路线",
     storeUnknownTitle: "无法识别此门店链接",
     storeUnknownBody:
-      "请选择一间 Sisters Flowers 工作室，查看该地点的花束、价格和可订情况。",
-    storeChooseDanang: "岘港工作室",
-    storeChooseDalat: "大叻工作室",
+      "请选择一间 Sisters Flowers 花店，查看该地点的花束、价格和可订情况。",
+    storeChooseDanang: "岘港花店",
+    storeChooseDalat: "大叻花店",
   },
   cart: {
     title: "您的托盘",
@@ -660,13 +660,13 @@ export const zh = {
     heroAlt: "粉色包装的粉彩玫瑰与满天星花束",
     kicker: "关于 Sisters",
     title: "来自花城，带着心意。",
-    seoTitle: "关于 Sisters Flowers | 岘港与大叻花艺工作室",
+    seoTitle: "关于 Sisters Flowers | 岘港与大叻花店",
     seoDescription:
-      "Sisters Flowers 是越南岘港与大叻的手工花艺工作室——新鲜花束、礼品与配送，由本地花艺师完成。",
+      "Sisters Flowers 是越南岘港与大叻的花店——新鲜花束、礼品与配送，由本地花艺师完成。",
     p1: "越南的花文化源远流长——清凉的清晨、雾中的温室、海边的庆典，以及离开我们双手时仍在饮水的花束。",
     p2: "Sisters Flowers 由此而生——一家本地花艺工作室，一双手、一把刀、丝带，以及当日采收。不是库存照片：而是按顾客从工作室已知晓的方式准备鲜花。",
     p3: "我们为生日、浪漫、庆祝、婚礼与酒店抵达精心制作花束与贴心礼品。每笔订单都在 {city} 用心完成，再送上门。",
-    p4: "越南与国际客人均受欢迎。英语与越南语并存。您正在浏览我们的 {city} 工作室——可随时在页眉切换城市。",
+    p4: "越南与国际客人均受欢迎。英语与越南语并存。您正在浏览我们的 {city} 花店——可随时在页眉切换城市。",
   },
   form: {
     name: "您的姓名",
@@ -689,7 +689,7 @@ export const zh = {
     title: "技巧、故事与工作室笔记。",
     seoTitle: "花艺手记 | 技巧与工作室笔记 | Sisters Flowers 岘港与大叻",
     seoDescription:
-      "鲜花养护技巧、配送笔记与 Sisters Flowers 岘港、大叻工作室故事。",
+      "鲜花养护技巧、配送笔记与 Sisters Flowers 岘港、大叻花店故事。",
     intro:
       "实用护花技巧、城市配送说明、合作伙伴关系，以及 Sisters Flowers 在岘港与大叻的静静消息。",
     empty: "新文章即将到来。",
@@ -790,13 +790,13 @@ export const zh = {
     capacity: "每场最多 {count} 位客人",
   },
   footer: {
-    line: "欢迎光临任意工作室——两座城市均可包扎、配送与解答。",
+    line: "欢迎光临任意花店——两座城市均可包扎、配送与解答。",
     phone: "致电",
     address: "到访",
     studios: "找到我们",
     directions: "地图",
     call: "致电",
-    seo: "Sisters Flowers 是位于越南岘港与大叻的花艺工作室。在我们的工作室里，我们制作新鲜花束、婚礼花艺与别致礼品，从第一眼起就令人心动。",
+    seo: "Sisters Flowers 是位于越南岘港与大叻的花店。我们制作新鲜花束、婚礼用花与礼品，顾客可以买花并预约配送。",
     seoExtra:
       "在线下单后，可选择岘港与大叻配送或到店自取。",
     localSeoTitle: "按城市找到我们",
@@ -805,7 +805,7 @@ export const zh = {
     flowerShopDalat: "大叻花店",
     flowerDeliveryDalat: "大叻鲜花配送",
     colShop: "商店",
-    colStudio: "工作室",
+    colStudio: "到店",
     colLegal: "法律信息",
     legalContact: "提问",
     rights: "© {years} Sisters Flowers。保留所有权利。",
@@ -853,9 +853,9 @@ export const zh = {
     title: "岘港与大叻的花艺师",
     seoTitle: "联系 Sisters Flowers | 岘港与大叻花店",
     seoDescription:
-      "联系越南岘港与大叻的 Sisters Flowers 花店。查看两座城市的工作室地址、电话与鲜花配送联系方式。",
+      "联系越南岘港与大叻的 Sisters Flowers 花店。查看两座城市的花店地址、电话与鲜花配送联系方式。",
     intro:
-      "Sisters Flowers 是在越南岘港与大叻设有工作室的花艺师与花店。请联系将为您制作花束的工作室，或先浏览商店与鲜花配送页面。",
+      "Sisters Flowers 是越南岘港与大叻的花艺师与花店。请联系将为您制作花束的花店，或先浏览商店与鲜花配送页面。",
     studioLead:
       "{studio}的花店与鲜花配送。欢迎到店，或在下单前给工作室留言。",
     nameLabel: "工作室名称",
@@ -983,7 +983,7 @@ export const zh = {
     comingSoon: "即将开业",
     inactive: "暂不可用",
     switchNote: "切换城市会更改商店货品与配送。语言保持独立。",
-    heroSwitchHint: "选择您的城市——商店、配送与工作室电话随之更新。",
+    heroSwitchHint: "选择您的城市——花店、配送与电话随之更新。",
     comingSoonBody:
       "该 Sisters 工作室尚未开放接单。您可浏览品牌，再从已营业城市下单。",
     orderFrom: "从 {city} 下单",

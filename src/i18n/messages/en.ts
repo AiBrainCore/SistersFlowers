@@ -83,17 +83,17 @@ export const en = {
   },
   hero: {
     brand: "Sisters Flowers",
-    kicker: "Handcrafted floristry · Vietnam",
+    kicker: "Flower shop · Da Nang & Da Lat",
     titleBefore: "Flowers speak the language of ",
     titleAccent: "love",
     titleAfter: ".",
-    subtitle: "Handcrafted bouquets, delivered in {city}.",
-    subtitleLead: "Handcrafted bouquets, delivered in",
-    body: "Handcrafted bouquets, delivered in {city}.",
+    subtitle: "Flower shop delivery in {city}.",
+    subtitleLead: "Flower shop delivery in",
+    body: "Flower shop delivery in {city}.",
     shop: "See bouquets",
     custom: "Custom bouquet",
     badge: "Finished by hand",
-    studioLine: "Studios in Da Nang & Da Lat",
+    studioLine: "Flower shops in Da Nang & Da Lat",
     interactHint: "Discover the bouquet",
     imageAlt: "Handcrafted bouquet from Sisters Flowers Vietnam",
     selectBouquet: "Show bouquet",
@@ -119,7 +119,7 @@ export const en = {
   },
   paths: {
     shopTitle: "Ready to gift",
-    shopBody: "Studio bouquets photographed as they leave our hands.",
+    shopBody: "Bouquets from the flower shop, photographed as they leave our hands.",
     customTitle: "Make it yours",
     customBody: "Tone, size, ribbon — a wrap composed for someone specific.",
     occasionTitle: "For every occasion",
@@ -128,9 +128,9 @@ export const en = {
   },
   home: {
     seoTitle:
-      "Flower Delivery Da Nang & Da Lat | Sisters Flowers",
+      "Flower Shop Da Nang & Da Lat | Flower Delivery | Sisters Flowers",
     seoDescription:
-      "Flowers speak the language of love. Order handcrafted bouquets from Sisters Flowers — delivery and studio pickup in Da Nang and Da Lat. Vietnamese, English, Russian, Korean & Chinese.",
+      "Flower shop in Da Nang and Da Lat: bouquets, baskets, orchids, birthday, wedding, anniversary, graduation, opening, condolence and funeral flowers. Delivery or pickup.",
     fieldKicker: "Vietnam · Da Nang & Da Lat",
     occasionsKicker: "By occasion",
     occasionsTitle: "The right flowers for the moment.",
@@ -147,7 +147,7 @@ export const en = {
     christmasBanner: {
       kicker: "Seasonal · Da Nang & Da Lat",
       title: "Decorated Christmas pine trees",
-      body: "Real pine, studio decorations included — Small from 900.000₫.",
+      body: "Real pine, decorations included — Small from 900.000₫.",
       cta: "Shop Christmas trees",
       dismiss: "Dismiss",
       imageAlt:
@@ -203,25 +203,25 @@ export const en = {
     danangCta: "Shop Da Nang",
   },
   shop: {
-    kicker: "Studio shop",
-    title: "Flowers for every moment.",
-    seoTitle: "Flower Shop Da Nang & Da Lat | Handcrafted Bouquets | Sisters Flowers",
+    kicker: "Flower shop",
+    title: "Flower shop in Da Nang & Da Lat",
+    seoTitle: "Flower Shop Da Nang & Da Lat | Bouquets & Delivery | Sisters Flowers",
     seoDescription:
-      "Browse handcrafted bouquets from Sisters Flowers. Flower delivery and studio pickup in Da Nang and Da Lat — birthdays, romance, weddings and gifts.",
+      "Bouquets, baskets, orchids and flower stands from the Da Nang and Da Lat flower shop. Delivery or pickup for birthdays, weddings, openings and condolences.",
     seoTitleDalat: "Flower Shop Da Lat | Bouquets & Delivery | Sisters Flowers",
     seoDescriptionDalat:
-      "Order handcrafted bouquets from the Sisters Flowers Da Lat studio. Same-day pickup and flower delivery in Da Lat.",
+      "Sisters Flowers flower shop in Da Lat. Order bouquets, baskets and orchids for same-day pickup or flower delivery in Da Lat.",
     seoTitleDanang: "Flower Shop Da Nang | Bouquets & Delivery | Sisters Flowers",
     seoDescriptionDanang:
-      "Order handcrafted bouquets from the Sisters Flowers Da Nang studio. Same-day pickup and flower delivery in Da Nang.",
-    titleDalat: "Flowers from the Da Lat studio.",
-    titleDanang: "Flowers from the Da Nang studio.",
+      "Sisters Flowers flower shop in Da Nang. Order bouquets, baskets and orchids for same-day pickup or flower delivery in Da Nang.",
+    titleDalat: "Flower shop in Da Lat",
+    titleDanang: "Flower shop in Da Nang",
     hubs: {
       bouquet: {
         title: "Flower bouquets",
         seoTitle: "Flower Bouquets Da Nang & Da Lat | Sisters Flowers",
         seoDescription:
-          "Handcrafted flower bouquets with studio pickup or delivery in Da Nang and Da Lat.",
+          "Handcrafted flower bouquets with shop pickup or delivery in Da Nang and Da Lat.",
       },
       "flower-basket": {
         title: "Flower baskets",
@@ -233,7 +233,7 @@ export const en = {
         title: "Flower stands and trays",
         seoTitle: "Flower Stands Da Nang & Da Lat | Sisters Flowers",
         seoDescription:
-          "Congratulatory and ceremony flower stands from the Sisters Flowers studios.",
+          "Congratulatory and ceremony flower stands from the Sisters Flowers shops.",
       },
       "stand-congrats": {
         title: "Opening flower stands",
@@ -251,13 +251,13 @@ export const en = {
         title: "Christmas trees",
         seoTitle: "Christmas Trees Da Nang & Da Lat | Sisters Flowers",
         seoDescription:
-          "Decorated Christmas trees from the Sisters Flowers studios in Da Nang and Da Lat.",
+          "Decorated Christmas trees from the Sisters Flowers shops in Da Nang and Da Lat.",
       },
       birthday: {
         title: "Birthday flowers",
         seoTitle: "Birthday Flowers Da Nang & Da Lat | Sisters Flowers",
         seoDescription:
-          "Birthday flowers and bouquets with same-day studio pickup or delivery in Da Nang and Da Lat.",
+          "Birthday flowers and bouquets with same-day shop pickup or delivery in Da Nang and Da Lat.",
       },
       anniversary: {
         title: "Anniversary flowers",
@@ -280,7 +280,7 @@ export const en = {
     },
     productSeoTitleSuffix: "Flower delivery Da Nang & Da Lat | Sisters Flowers",
     intro:
-      "Handcrafted bouquets from our {city} studio — filter by colour, flower, occasion and style.",
+      "Fresh flowers from our {city} shop — filter by colour, flower, occasion and style.",
     search: "Search",
     searchPlaceholder: "Flowers, gifts, colour, occasion…",
     categories: "Occasion",
@@ -380,19 +380,19 @@ export const en = {
     reviewErrorGeneric: "The review could not be sent. Try again.",
     reviewGuest: "Guest",
     reviewEmpty: "No written reviews yet.",
-    storeSwitch: "Choose studio",
-    storeKicker: "This studio",
-    storeAvailable: "Available at this studio",
-    storeUnavailable: "Not available at this studio",
-    storePickup: "Pickup today at the studio",
-    storeDelivery: "Delivery from this studio",
+    storeSwitch: "Choose shop",
+    storeKicker: "This shop",
+    storeAvailable: "Available at this shop",
+    storeUnavailable: "Not available at this shop",
+    storePickup: "Pickup today at the shop",
+    storeDelivery: "Delivery from this shop",
     storeOther: "See this bouquet in {store}",
     storeMaps: "Directions",
     storeUnknownTitle: "This store link is not recognized",
     storeUnknownBody:
-      "Choose a Sisters Flowers studio to see the bouquet, price, and availability for that location.",
-    storeChooseDanang: "Da Nang studio",
-    storeChooseDalat: "Da Lat studio",
+      "Choose a Sisters Flowers shop to see the bouquet, price, and availability for that location.",
+    storeChooseDanang: "Da Nang shop",
+    storeChooseDalat: "Da Lat shop",
   },
   cart: {
     title: "Your tray",
@@ -498,7 +498,7 @@ export const en = {
     title: "Compose your bouquet.",
     seoTitle: "Custom Bouquet Da Nang & Da Lat | Build Your Own | Sisters Flowers",
     seoDescription:
-      "Design a custom bouquet with Sisters Flowers — size, colour, wrap and ribbon. Delivery or studio pickup in Da Nang and Da Lat.",
+      "Design a custom bouquet with Sisters Flowers — size, colour, wrap and ribbon. Delivery or shop pickup in Da Nang and Da Lat.",
     intro:
       "Choose size, colour mood, wrap and ribbon. Our florist picks the stems from today’s flowers. Optional gifts and premium upgrades are priced clearly.",
   },
@@ -674,13 +674,13 @@ export const en = {
     heroAlt: "Pastel rose bouquet with baby's breath in pink wrapping",
     kicker: "About Sisters",
     title: "From the flower city, with feeling.",
-    seoTitle: "About Sisters Flowers | Flower Studio Da Nang & Da Lat",
+    seoTitle: "About Sisters Flowers | Flower Shop Da Nang & Da Lat",
     seoDescription:
-      "Sisters Flowers is a handcrafted flower studio in Da Nang and Da Lat, Vietnam — fresh bouquets, gifts and delivery finished by local florists.",
+      "Sisters Flowers is a flower shop in Da Nang and Da Lat, Vietnam — fresh bouquets, gifts and delivery finished by local florists.",
     p1: "Vietnam’s flower culture runs deep — cool mornings, greenhouses in the mist, coastal celebrations, and bunches that still drink water when they leave our hands.",
     p2: "Sisters Flowers begins there — a local florist studio with two hands, a knife, ribbon, and the day’s harvest. Not stock photos: flowers prepared the way our customers already know from the studio.",
     p3: "We craft bouquets and thoughtful gifts for birthdays, romance, celebrations, weddings, and hotel arrivals. Every order is finished with care in {city} before it finds its way to the door.",
-    p4: "Vietnamese and international guests are both welcome. English and Tiếng Việt sit side by side. You are shopping our {city} studio — switch city anytime in the header.",
+    p4: "Vietnamese and international guests are both welcome. English and Tiếng Việt sit side by side. You are shopping our {city} flower shop — switch city anytime in the header.",
   },
   form: {
     name: "Your name",
@@ -704,7 +704,7 @@ export const en = {
     title: "Tips, stories & studio notes.",
     seoTitle: "Flower Journal Da Nang & Da Lat | Sisters Flowers",
     seoDescription:
-      "Flower care tips, delivery notes and studio stories from Sisters Flowers in Da Nang and Da Lat, Vietnam.",
+      "Flower care tips, delivery notes and shop stories from Sisters Flowers in Da Nang and Da Lat, Vietnam.",
     intro:
       "Practical flower care, city delivery notes, partnerships, and quiet news from Sisters Flowers in Da Nang and Da Lat.",
     empty: "New posts are on the way.",
@@ -806,22 +806,22 @@ export const en = {
     capacity: "Up to {count} guests per session",
   },
   footer: {
-    line: "Come by either studio — we wrap, deliver, and answer from both cities.",
+    line: "Come by either shop — we wrap, deliver, and answer from both cities.",
     phone: "Call",
     address: "Visit",
     studios: "Find us",
     directions: "Maps",
     call: "Call",
-    seo: "Sisters Flowers is a flower studio in Da Nang and Da Lat, Vietnam. In our studios we craft fresh bouquets, wedding arrangements, and distinctive gifts that delight from the first moment.",
+    seo: "Sisters Flowers is a flower shop in Da Nang and Da Lat, Vietnam. In our shops we make fresh bouquets, wedding flowers, and gifts — customers can buy flowers and order delivery.",
     seoExtra:
-      "Order online for delivery or studio pickup in Da Nang and Da Lat.",
+      "Order online for delivery or shop pickup in Da Nang and Da Lat.",
     localSeoTitle: "Find us by city",
     flowerShopDanang: "Flower shop in Da Nang",
     flowerDeliveryDanang: "Flower delivery in Da Nang",
     flowerShopDalat: "Flower shop in Da Lat",
     flowerDeliveryDalat: "Flower delivery in Da Lat",
     colShop: "Shop",
-    colStudio: "Studio",
+    colStudio: "Visit",
     colLegal: "Legal",
     legalContact: "Ask a question",
     rights: "© {years} Sisters Flowers. All rights reserved.",
@@ -870,9 +870,9 @@ export const en = {
     title: "Florists in Da Nang and Da Lat",
     seoTitle: "Contact Sisters Flowers | Florist in Da Nang & Da Lat",
     seoDescription:
-      "Contact the Sisters Flowers flower shop in Da Nang and Da Lat, Vietnam. Studio addresses, phones, and flower delivery contacts for both cities.",
+      "Contact the Sisters Flowers flower shop in Da Nang and Da Lat, Vietnam. Shop addresses, phones, and flower delivery contacts for both cities.",
     intro:
-      "Sisters Flowers is a florist and flower shop with studios in Da Nang and Da Lat, Vietnam. Write or call the studio that will prepare your bouquet, or start with the shop and flower delivery pages.",
+      "Sisters Flowers is a florist and flower shop in Da Nang and Da Lat, Vietnam. Write or call the shop that will prepare your bouquet, or start with the shop and flower delivery pages.",
     studioLead:
       "Flower shop and flower delivery for {studio}. Visit the studio, or message the team before you order.",
     nameLabel: "Studio name",
@@ -1003,7 +1003,7 @@ export const en = {
     inactive: "Unavailable",
     switchNote:
       "City changes the shop assortment and delivery. Language stays separate.",
-    heroSwitchHint: "Choose your city — shop, delivery and studio phone follow.",
+    heroSwitchHint: "Choose your city — shop, delivery and phone follow.",
     comingSoonBody:
       "This Sisters studio is not open for orders yet. You can browse the brand, then order from an open city.",
     orderFrom: "Order from {city}",

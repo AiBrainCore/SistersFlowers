@@ -82,17 +82,17 @@ export const ko = {
   },
   hero: {
     brand: "Sisters Flowers",
-    kicker: "핸드메이드 플로리스트리 · 베트남",
+    kicker: "꽃집 · 다낭 & 달랏",
     titleBefore: "꽃은 ",
     titleAccent: "사랑의 언어",
     titleAfter: "로 말합니다.",
-    subtitle: "핸드메이드 꽃다발, {city}로 배송합니다.",
-    subtitleLead: "핸드메이드 꽃다발, 배송 지역",
-    body: "핸드메이드 꽃다발, {city}로 배송합니다.",
+    subtitle: "꽃집, {city}로 배달합니다.",
+    subtitleLead: "꽃집, 배달 지역",
+    body: "꽃집, {city}로 배달합니다.",
     shop: "꽃다발 보기",
     custom: "맞춤 꽃다발",
     badge: "손으로 완성",
-    studioLine: "다낭 & 달랏 스튜디오",
+    studioLine: "다낭 & 달랏 꽃집",
     interactHint: "꽃다발을 발견하세요",
     imageAlt: "Sisters Flowers Vietnam의 핸드메이드 꽃다발",
     selectBouquet: "꽃다발 보기",
@@ -118,7 +118,7 @@ export const ko = {
   },
   paths: {
     shopTitle: "바로 선물하기",
-    shopBody: "손을 떠난 그대로 촬영한 스튜디오 꽃다발입니다.",
+    shopBody: "꽃집에서 손을 떠난 그대로 촬영한 꽃다발입니다.",
     customTitle: "나만의 스타일로",
     customBody: "톤, 크기, 리본 — 특별한 사람을 위한 포장.",
     occasionTitle: "모든 순간을 위해",
@@ -126,9 +126,9 @@ export const ko = {
       "크리스마스, 생일, 로맨스, 축하, 기념일, 웨딩, 졸업, 조의, 일상.",
   },
   home: {
-    seoTitle: "Sisters Flowers | 꽃은 사랑의 언어로 말합니다 — 다낭 & 달랏",
+    seoTitle: "다낭·달랏 꽃집 | 꽃 배달 | Sisters Flowers",
     seoDescription:
-      "꽃은 사랑의 언어로 말합니다. Sisters Flowers 핸드메이드 꽃다발 — 다낭·달랏 배송 또는 스튜디오 픽업. 베트남어, 영어, 러시아어, 한국어, 중국어.",
+      "다낭과 달랏 Sisters Flowers 꽃집. 꽃다발, 꽃바구니, 난초와 생일·웨딩·기념일·졸업·개업·조의·장례 꽃. 배달 또는 매장 픽업.",
     fieldKicker: "베트남 · 다낭 & 달랏",
     occasionsKicker: "기념일별",
     occasionsTitle: "순간에 맞는 꽃.",
@@ -199,19 +199,19 @@ export const ko = {
     danangCta: "다낭 쇼핑",
   },
   shop: {
-    kicker: "스튜디오 샵",
-    title: "모든 순간을 위한 꽃.",
-    seoTitle: "다낭·달랏 꽃집 | 핸드메이드 꽃다발 | Sisters Flowers",
+    kicker: "꽃집",
+    title: "다낭·달랏 꽃집",
+    seoTitle: "다낭·달랏 꽃집 | 꽃다발과 배달 | Sisters Flowers",
     seoDescription:
-      "Sisters Flowers 핸드메이드 꽃다발을 둘러보세요. 다낭·달랏 배송 및 스튜디오 픽업 — 생일, 로맨스, 웨딩, 선물.",
+      "Sisters Flowers 꽃집에서 꽃다발, 꽃바구니, 난초, 축하 화환을 고르세요. 다낭·달랏 배달 또는 매장 픽업 — 생일, 웨딩, 개업, 조의.",
     seoTitleDalat: "달랏 꽃집 | 꽃다발과 배송 | Sisters Flowers",
     seoDescriptionDalat:
-      "Sisters Flowers 달랏 스튜디오의 핸드메이드 꽃다발을 주문하세요. 당일 픽업과 달랏 꽃 배송.",
+      "Sisters Flowers 달랏 꽃집. 꽃다발, 꽃바구니, 난초를 주문하고 당일 픽업하거나 달랏으로 배달받으세요.",
     seoTitleDanang: "다낭 꽃집 | 꽃다발과 배송 | Sisters Flowers",
     seoDescriptionDanang:
-      "Sisters Flowers 다낭 스튜디오의 핸드메이드 꽃다발을 주문하세요. 당일 픽업과 다낭 꽃 배송.",
-    titleDalat: "달랏 스튜디오의 꽃.",
-    titleDanang: "다낭 스튜디오의 꽃.",
+      "Sisters Flowers 다낭 꽃집. 꽃다발, 꽃바구니, 난초를 주문하고 당일 픽업하거나 다낭으로 배달받으세요.",
+    titleDalat: "달랏 꽃집",
+    titleDanang: "다낭 꽃집",
     hubs: {
       bouquet: {
         title: "꽃다발",
@@ -229,7 +229,7 @@ export const ko = {
         title: "축하 화환·스탠드",
         seoTitle: "다낭·달랏 꽃 스탠드 | Sisters Flowers",
         seoDescription:
-          "Sisters Flowers 스튜디오의 축하 및 행사 꽃 스탠드.",
+          "Sisters Flowers 꽃집의 축하 및 행사 꽃 스탠드.",
       },
       "stand-congrats": {
         title: "개업 축하 스탠드",
@@ -247,7 +247,7 @@ export const ko = {
         title: "크리스마스 트리",
         seoTitle: "다낭·달랏 크리스마스 트리 | Sisters Flowers",
         seoDescription:
-          "다낭과 달랏 Sisters Flowers 스튜디오의 장식 트리.",
+          "다낭과 달랏 Sisters Flowers 꽃집의 장식 트리.",
       },
       birthday: {
         title: "생일 꽃",
@@ -276,7 +276,7 @@ export const ko = {
     },
     productSeoTitleSuffix: "다낭·달랏 꽃 배송 | Sisters Flowers",
     intro:
-      "{city} 스튜디오의 핸드메이드 꽃다발 — 색상·꽃·기념일·스타일로 찾아보세요.",
+      "{city} 꽃집의 신선한 꽃 — 색상·꽃·기념일·스타일로 찾아보세요.",
     search: "검색",
     searchPlaceholder: "꽃, 선물, 색상, 기념일…",
     categories: "기념일",
@@ -376,19 +376,19 @@ export const ko = {
     reviewErrorGeneric: "리뷰를 보내지 못했습니다. 다시 시도해 주세요.",
     reviewGuest: "손님",
     reviewEmpty: "아직 글로 쓴 리뷰가 없습니다.",
-    storeSwitch: "스튜디오 선택",
-    storeKicker: "이 스튜디오",
-    storeAvailable: "이 스튜디오에서 구매 가능",
-    storeUnavailable: "이 스튜디오에서는 구매할 수 없음",
-    storePickup: "오늘 스튜디오에서 픽업",
-    storeDelivery: "이 스튜디오에서 배송",
+    storeSwitch: "꽃집 선택",
+    storeKicker: "이 꽃집",
+    storeAvailable: "이 꽃집에서 구매 가능",
+    storeUnavailable: "이 꽃집에서는 구매할 수 없음",
+    storePickup: "오늘 꽃집에서 픽업",
+    storeDelivery: "이 꽃집에서 배송",
     storeOther: "{store}에서 이 꽃다발 보기",
     storeMaps: "길찾기",
     storeUnknownTitle: "이 매장 링크를 인식할 수 없습니다",
     storeUnknownBody:
-      "해당 위치의 꽃다발, 가격, 구매 가능 여부를 보려면 Sisters Flowers 스튜디오를 선택하세요.",
-    storeChooseDanang: "다낭 스튜디오",
-    storeChooseDalat: "달랏 스튜디오",
+      "해당 위치의 꽃다발, 가격, 구매 가능 여부를 보려면 Sisters Flowers 꽃집을 선택하세요.",
+    storeChooseDanang: "다낭 꽃집",
+    storeChooseDalat: "달랏 꽃집",
   },
   cart: {
     title: "내 트레이",
@@ -669,13 +669,13 @@ export const ko = {
     heroAlt: "분홍 포장의 파스텔 장미와 안개꽃 꽃다발",
     kicker: "Sisters 소개",
     title: "꽃의 도시에서, 마음으로.",
-    seoTitle: "Sisters Flowers 소개 | 다낭·달랏 꽃 스튜디오",
+    seoTitle: "Sisters Flowers 소개 | 다낭·달랏 꽃집",
     seoDescription:
-      "Sisters Flowers는 베트남 다낭과 달랏의 핸드메이드 꽃 스튜디오입니다 — 신선한 꽃다발, 선물, 배송.",
+      "Sisters Flowers는 베트남 다낭과 달랏의 꽃집입니다 — 신선한 꽃다발, 선물, 배송.",
     p1: "베트남의 꽃 문화는 깊습니다 — 시원한 아침, 안개 속 온실, 해안가의 축하, 그리고 손을 떠날 때까지도 물을 마시는 꽃다발.",
     p2: "Sisters Flowers는 거기서 시작합니다 — 두 손, 칼, 리본, 그리고 그날의 수확을 가진 지역 플로리스트 스튜디오. 스톡 사진이 아니라: 손님들이 이미 스튜디오에서 아는 방식으로 준비된 꽃.",
     p3: "생일, 로맨스, 축하, 웨딩, 호텔 도착을 위한 꽃다발과 정성 어린 선물을 만듭니다. 모든 주문은 {city}에서 정성껏 마감한 뒤 문앞으로 향합니다.",
-    p4: "베트남과 해외 손님 모두 환영합니다. 영어와 베트남어가 나란히 있습니다. {city} 스튜디오에서 쇼핑 중이에요 — 헤더에서 언제든 도시를 바꾸세요.",
+    p4: "베트남과 해외 손님 모두 환영합니다. 영어와 베트남어가 나란히 있습니다. {city} 꽃집에서 쇼핑 중이에요 — 헤더에서 언제든 도시를 바꾸세요.",
   },
   form: {
     name: "성함",
@@ -699,7 +699,7 @@ export const ko = {
     title: "팁, 이야기 & 스튜디오 노트.",
     seoTitle: "플라워 저널 | 팁 & 스튜디오 노트 | Sisters Flowers 다낭·달랏",
     seoDescription:
-      "꽃 관리 팁, 배송 노트, Sisters Flowers 다낭·달랏 스튜디오 이야기.",
+      "꽃 관리 팁, 배송 노트, Sisters Flowers 다낭·달랏 꽃집 이야기.",
     intro:
       "실용적인 꽃 관리, 도시 배송 안내, 파트너십, 그리고 다낭·달랏 Sisters Flowers의 조용한 소식.",
     empty: "새 글이 곧 올라옵니다.",
@@ -801,22 +801,22 @@ export const ko = {
     capacity: "세션당 최대 {count}명",
   },
   footer: {
-    line: "어느 스튜디오든 방문하세요 — 두 도시에서 포장, 배송, 응대합니다.",
+    line: "어느 꽃집이든 방문하세요 — 두 도시에서 포장, 배송, 응대합니다.",
     phone: "전화",
     address: "방문",
     studios: "찾아오시는 길",
     directions: "지도",
     call: "전화",
-    seo: "Sisters Flowers는 베트남 다낭과 달랏의 꽃 스튜디오입니다. 스튜디오에서 신선한 꽃다발, 웨딩 장식, 첫 순간부터 기쁨을 주는 특별한 선물을 만듭니다.",
+    seo: "Sisters Flowers는 베트남 다낭과 달랏의 꽃집입니다. 매장에서 신선한 꽃다발, 웨딩 꽃, 선물을 만들며 꽃을 사고 배달을 주문할 수 있습니다.",
     seoExtra:
-      "온라인으로 주문한 뒤 다낭·달랏에서 배송받거나 스튜디오에서 픽업하세요.",
+      "온라인으로 주문한 뒤 다낭·달랏에서 배송받거나 꽃집에서 픽업하세요.",
     localSeoTitle: "도시별 찾기",
     flowerShopDanang: "다낭 꽃집",
     flowerDeliveryDanang: "다낭 꽃 배송",
     flowerShopDalat: "달랏 꽃집",
     flowerDeliveryDalat: "달랏 꽃 배송",
     colShop: "쇼핑",
-    colStudio: "스튜디오",
+    colStudio: "방문",
     colLegal: "법적 고지",
     legalContact: "문의하기",
     rights: "© {years} Sisters Flowers. 모든 권리 보유.",
@@ -865,9 +865,9 @@ export const ko = {
     title: "다낭과 달랏의 플로리스트",
     seoTitle: "Sisters Flowers 문의 | 다낭·달랏 꽃집",
     seoDescription:
-      "베트남 다낭과 달랏의 Sisters Flowers 꽃집에 문의하세요. 두 도시의 스튜디오 주소, 전화, 꽃 배송 연락처를 안내합니다.",
+      "베트남 다낭과 달랏의 Sisters Flowers 꽃집에 문의하세요. 두 도시의 꽃집 주소, 전화, 꽃 배송 연락처를 안내합니다.",
     intro:
-      "Sisters Flowers는 베트남 다낭과 달랏에 스튜디오를 둔 플로리스트이자 꽃집입니다. 꽃다발을 준비할 스튜디오에 연락하거나, 쇼핑과 꽃 배송 페이지에서 시작하세요.",
+      "Sisters Flowers는 베트남 다낭과 달랏의 플로리스트이자 꽃집입니다. 꽃다발을 준비할 꽃집에 연락하거나, 쇼핑과 꽃 배송 페이지에서 시작하세요.",
     studioLead:
       "{studio}의 꽃집과 꽃 배송입니다. 스튜디오에 방문하거나, 주문 전에 팀에 메시지를 남겨 주세요.",
     nameLabel: "스튜디오 이름",
@@ -997,7 +997,7 @@ export const ko = {
     inactive: "이용 불가",
     switchNote:
       "도시가 바뀌면 샵 구성과 배송이 달라집니다. 언어는 별도입니다.",
-    heroSwitchHint: "도시를 고르세요 — 샵, 배송, 스튜디오 전화가 따라갑니다.",
+    heroSwitchHint: "도시를 고르세요 — 꽃집, 배송, 전화번호가 따라갑니다.",
     comingSoonBody:
       "이 Sisters 스튜디오는 아직 주문을 받지 않습니다. 브랜드를 둘러본 뒤 오픈된 도시에서 주문하세요.",
     orderFrom: "{city}에서 주문",
