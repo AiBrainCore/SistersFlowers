@@ -45,6 +45,15 @@ export async function submitOrderAction(
     confirmDeliveryFee?: boolean;
   },
 ): Promise<SubmitOrderResult> {
+  const { parseBilling } = await import("@/lib/invoices/billing");
+  const billing = parseBilling(payload.billingDetails);
+  const { getDictionary } = await import("@/i18n/dictionaries");
+  const { isLocale } = await import("@/i18n/config");
+  const billingCopy = getDictionary(isLocale(payload.locale) ? payload.locale : "vi").billing;
+  if (!billing.ok) {
+    return { ok: false, error: billingCopy.errors[billing.errors[0]] };
+  }
+
   const errors = validateCheckout(payload);
   if (errors.length) {
     return { ok: false, error: `Missing: ${errors.join(", ")}` };
@@ -335,6 +344,16 @@ export async function submitOrderAction(
     };
   }
 
+  if (billing.value.type === "retail") {
+    const invoiceConfig = await prisma.sellerInvoiceConfig.findUnique({
+      where: { sellerId: sellerAssignment.sellerId },
+      select: { allowRetail: true },
+    });
+    if (invoiceConfig && !invoiceConfig.allowRetail) {
+      return { ok: false, error: billingCopy.errors.retail_disabled };
+    }
+  }
+
   // Same city/day sequence as studio (DN/DL-YYMMDD-NNN) so channels share one counter.
   let saleCode: string | null = null;
   if (payload.citySlug || primaryBranch?.slug) {
@@ -395,6 +414,7 @@ export async function submitOrderAction(
       paymentMethod,
       trackingToken,
       anonymousSender: Boolean(payload.anonymousSender),
+      billingDetails: { ...billing.value },
       whatsappUrl,
       items: { create: itemsData },
       statusHistory: {

@@ -46,6 +46,7 @@ export type CheckoutPayload = {
   paymentMethod?: string;
   anonymousSender?: boolean;
   cardMessage?: string;
+  billingDetails?: import("./invoices/billing").BillingDetails;
 };
 
 export type IssuedVoucherLine = {

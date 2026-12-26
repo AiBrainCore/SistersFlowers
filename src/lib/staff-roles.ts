@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
 /** Hierarchical studio staff roles — higher includes lower. */
-export const STAFF_ROLES = ["viewer", "florist", "manager", "owner"] as const;
+export const STAFF_ROLES = ["viewer", "florist", "manager", "owner", "accountant"] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export const CITY_SCOPES = ["danang", "dalat", "both"] as const;
@@ -16,12 +16,17 @@ export function isCityScope(value: string): value is CityScope {
 }
 
 export function roleRank(role: StaffRole): number {
+  // Accountant is a separate read-only finance role, outside the operational hierarchy.
+  if (role === "accountant") return -1;
   return STAFF_ROLES.indexOf(role);
 }
 
 /** True when `role` is at least as privileged as `min`. */
 export function roleAtLeast(role: StaffRole, min: StaffRole): boolean {
-  return roleRank(role) >= roleRank(min);
+  const rank = roleRank(role);
+  const required = roleRank(min);
+  if (rank < 0 || required < 0) return false;
+  return rank >= required;
 }
 
 /**
@@ -44,6 +49,7 @@ export const STAFF_SECTION_MIN_ROLE: Record<string, StaffRole> = {
   delivery: "manager",
   payments: "manager",
   reports: "manager",
+  invoices: "manager",
   journal: "manager",
   workshops: "manager",
   shopping: "owner",
@@ -72,6 +78,7 @@ export function staffSectionForPath(pathname: string): string | null {
   if (pathname.startsWith("/admin/delivery")) return "delivery";
   if (pathname.startsWith("/admin/payments")) return "payments";
   if (pathname.startsWith("/admin/reports")) return "reports";
+  if (pathname.startsWith("/admin/invoices")) return "invoices";
   if (pathname.startsWith("/admin/journal")) return "journal";
   if (pathname.startsWith("/admin/workshops")) return "workshops";
   if (pathname.startsWith("/admin/shopping")) return "shopping";
@@ -81,6 +88,7 @@ export function staffSectionForPath(pathname: string): string | null {
 }
 
 export function canAccessSection(role: StaffRole, section: string): boolean {
+  if (role === "accountant") return section === "invoices";
   const min = STAFF_SECTION_MIN_ROLE[section] || "owner";
   return roleAtLeast(role, min);
 }

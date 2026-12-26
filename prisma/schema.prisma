@@ -397,6 +397,13 @@ model Order {
   @@index([createdAt])
   @@index([status])
   @@index([paymentStatus, acknowledgedAt])
+  /// Explicit billing party snapshot. Null means retail consumer without additional details.
+  billingDetails Json?
+  /// False for orders that existed before the finance module; never mass-invoiced.
+  financeTracked Boolean @default(true)
+  invoices       Invoice[]
+  financeEvents  OrderFinanceEvent[]
+
   @@index([zone])
   @@index([customerId])
   @@index([source, createdAt])
@@ -666,6 +673,8 @@ model Seller {
   branches     Branch[]
   orders       Order[]
   paymentAccounts PaymentAccount[]
+  invoices     Invoice[]
+  taxRules     SellerTaxRule[]
   invoiceConfig SellerInvoiceConfig?
 }
 
@@ -678,6 +687,14 @@ model SellerInvoiceConfig {
   /// draft | ready | disabled
   status          String   @default("disabled")
   externalAccount String   @default("")
+  /// Accountant-approved tax regime; empty until confirmed.
+  taxRegime       String   @default("")
+  invoiceSeries   String   @default("")
+  invoiceTemplate String   @default("")
+  /// References to server-side secret names only. Never store secret values.
+  credentialRef   String   @default("")
+  certificateRef  String   @default("")
+  allowRetail     Boolean  @default(true)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
@@ -2346,4 +2363,112 @@ model ProductContactSettings {
   messengerUrl String
   whatsappDigits String
   phoneDigits String
+}
+
+/// Official or test e-invoice document. Snapshots freeze when issuance starts.
+model Invoice {
+  id                String   @id @default(cuid())
+  orderId           String
+  order             Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  sellerId          String
+  seller            Seller   @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  /// official | test
+  mode              String
+  /// original | adjustment | replacement
+  kind              String   @default("original")
+  /// processing | issued | failed | adjusted | replaced
+  status            String   @default("processing")
+  idempotencyKey    String   @unique
+  originalId        String?
+  original          Invoice? @relation("InvoiceCorrections", fields: [originalId], references: [id], onDelete: Restrict)
+  corrections       Invoice[] @relation("InvoiceCorrections")
+  reason            String?
+  provider          String
+  providerAccount   String   @default("")
+  providerReference String?
+  invoiceNumber     String?
+  invoiceSeries     String?
+  invoiceTemplate   String?
+  taxAuthorityCode  String?
+  currency          String   @default("VND")
+  total             Int
+  taxTotal          Int?
+  sellerSnapshot    Json
+  buyerSnapshot     Json
+  lines             Json
+  taxSnapshot       Json
+  handedOverAt      DateTime?
+  issuedAt          DateTime?
+  pdfUrl            String?
+  xmlUrl            String?
+  viewUrl           String?
+  pdfData           Bytes?
+  xmlData           String?
+  lastError         String?
+  needsReview       Boolean  @default(false)
+  reviewReason      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  attempts          InvoiceAttempt[]
+
+  @@index([orderId])
+  @@index([sellerId, mode, status])
+  @@index([originalId])
+}
+
+model InvoiceAttempt {
+  id         String    @id @default(cuid())
+  invoiceId  String
+  invoice    Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  operation  String
+  /// processing | issued | unknown | failed
+  status     String    @default("processing")
+  error      String?
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([invoiceId, startedAt])
+}
+
+/// Append-only handover, delivery exception, and refund records.
+model OrderFinanceEvent {
+  id             String   @id @default(cuid())
+  sequence       Int      @unique @default(autoincrement())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// handed_over | handover_corrected | handover_reverted | arrived | refused | redelivery | refund
+  type           String
+  occurredAt     DateTime
+  recordedAt     DateTime @default(now())
+  amount         Int?
+  method         String?
+  note           String?
+  actor          String
+  idempotencyKey String?  @unique
+
+  @@index([orderId, recordedAt])
+}
+
+/// Seller-specific tax rules. No rates are seeded; the accountant must confirm them.
+model SellerTaxRule {
+  id              String    @id @default(cuid())
+  sellerId        String
+  seller          Seller    @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  /// product | service | delivery | partner
+  category        String
+  /// Empty applies to the whole category.
+  itemSlug        String    @default("")
+  /// vat | exempt | not_subject | direct
+  treatment       String
+  /// 100 basis points = 1%. Null for exempt / not subject.
+  rateBasisPoints Int?
+  /// inclusive | exclusive
+  priceMode       String    @default("inclusive")
+  validFrom       DateTime
+  validTo         DateTime?
+  confirmedBy     String
+  confirmedAt     DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+
+  @@index([sellerId, category, validFrom])
 }

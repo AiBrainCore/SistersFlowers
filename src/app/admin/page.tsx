@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
 import { DashboardCharts } from "@/components/admin/dashboard-charts";
 import { OrderProductionAlertsPanel } from "@/components/admin/order-production-alerts-panel";
 import { formatVnd } from "@/data/products";
-import { requireStaff } from "@/lib/admin-auth";
+import { getStaffSession, requireStaff } from "@/lib/admin-auth";
 import {
   loadDashboardStats,
   resolveDashCity,
@@ -51,6 +52,8 @@ export default async function AdminDashboardPage({
     to?: string;
   }>;
 }) {
+  const currentStaff = await getStaffSession();
+  if (currentStaff?.role === "accountant") redirect("/admin/invoices");
   const staff = await requireStaff({ minRole: "viewer" });
   const q = await searchParams;
   const { locale, t } = await getAdminT();
