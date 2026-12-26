@@ -52,6 +52,12 @@ async function main() {
     return;
   }
 
+  const [check] = await prisma.$queryRaw`SELECT sf_order_has_financial_history(${order.id}) AS protected`;
+  if (check?.protected) {
+    console.error("Order has financial or handover history. Cancel it instead of deleting it.");
+    process.exitCode = 1;
+    return;
+  }
   await prisma.order.delete({ where: { id: order.id } });
   console.log("Deleted. Next studio create for that day/prefix can reuse the number.");
 }

@@ -133,6 +133,12 @@ export async function registerExternalInvoiceAction(form: FormData) {
   if (!(await findFinanceOrder(staff, orderId))) redirect("/admin?denied=1");
   let error: string | undefined;
   try {
+    const documentTotalRaw = str(form, "documentTotal");
+    if (!/^-?\d+$/.test(documentTotalRaw)) throw new InvoiceError("document_amount_mismatch");
+    const confirmedSellerId = str(form, "confirmedSellerId");
+    if (form.get("confirmSeller") !== "on" || !confirmedSellerId) {
+      throw new InvoiceError("seller_mismatch");
+    }
     const pdfData = await upload(form, "pdf", "pdf");
     const xml = await upload(form, "xml", "xml");
     const kind = str(form, "kind") || "original";
@@ -141,8 +147,11 @@ export async function registerExternalInvoiceAction(form: FormData) {
     }
     const deltaRaw = str(form, "adjustmentAmount");
     const billing = billingFromForm(form);
-    await registerExternalInvoice({
+    const registered = await registerExternalInvoice({
       orderId,
+      documentTotal: Number(documentTotalRaw),
+      confirmedSellerId,
+      acceptMismatchForReview: form.get("acceptMismatchForReview") === "on",
       actor: staff,
       invoiceNumber: str(form, "invoiceNumber"),
       invoiceSeries: str(form, "invoiceSeries"),
@@ -163,6 +172,7 @@ export async function registerExternalInvoiceAction(form: FormData) {
             }
           : undefined,
     });
+    if (registered.id === null) error = "document_amount_mismatch";
   } catch (e) {
     error = errorCode(e);
   }

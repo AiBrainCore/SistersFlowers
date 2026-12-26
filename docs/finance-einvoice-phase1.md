@@ -101,3 +101,18 @@ No tax rates are preconfigured. Current prices remain unchanged. If an exclusive
 ## Later accounting work
 
 The current system does not provide a full ledger, expense accounting, inventory valuation, or cost of goods. These can be added later using the accounting event interface. A separate fix is still needed for the previously reported studio payment QR race.
+
+## Follow-up protection
+
+Migration `20261226145000_payment_qr_finance_protection`:
+
+- Cancels pending payment requests when the order is paid, cancelled, refunded, or its payment plan changes.
+- Rejects creation of a pending payment request that does not match the current order.
+- Prevents physical deletion of orders with payments, refunds, handover records, or invoices. Such orders can be cancelled.
+- Changes the payment and finance-event foreign keys to restrict deletion.
+
+Orders created before the finance migration remain visible in the default register while they are still in progress. Only orders that were already completed or cancelled before that migration are hidden as historical orders.
+
+Manual invoice registration requires the amount printed on the document and confirmation of the seller. A mismatched amount is recorded for review. The owner may explicitly register the document with its actual amount; the order amount remains unchanged and the invoice is marked for review.
+
+Storefront reuse of saved billing details includes only details entered by that customer while signed in.

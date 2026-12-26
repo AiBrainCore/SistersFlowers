@@ -5,6 +5,7 @@ import type { SellerSnapshot } from "@/lib/sellers";
 import { parseBilling, readBilling, emptyBilling, type BillingDetails } from "./billing";
 import { evaluateInvoice } from "./evaluation";
 import { buildInvoiceLines, type InvoiceLine } from "./tax";
+import { readExternalInvoiceXml, sameInvoiceNumber } from "./external-xml";
 import {
   OFFICIAL_INVOICE_API_ENABLED,
   ProviderRejectedError,
@@ -845,6 +846,12 @@ export async function registerExternalInvoice(input: {
   viewUrl?: string;
   pdfData?: Uint8Array;
   xmlData?: string;
+  /** Total printed on the externally issued document. */
+  documentTotal: number;
+  /** Seller shown to the administrator when registering the document. */
+  confirmedSellerId?: string;
+  /** Explicitly register a mismatched document for financial review. */
+  acceptMismatchForReview?: boolean;
   correction?: {
     kind: "adjustment" | "replacement";
     invoiceId: string;
@@ -863,19 +870,30 @@ export async function registerExternalInvoice(input: {
     throw new InvoiceError("invalid_time");
   }
   if (input.viewUrl && !safeUrl(input.viewUrl)) throw new InvoiceError("invalid_url");
+  if (!Number.isSafeInteger(input.documentTotal)) throw new InvoiceError("document_amount_mismatch");
+  if (!input.correction && input.documentTotal < 0) throw new InvoiceError("document_amount_mismatch");
 
   return prisma.$transaction(async (tx) => {
     await lockOrder(tx, input.orderId);
     const order = await loadOrder(tx, input.orderId);
-    const duplicate = await tx.invoice.findFirst({
+    // Serialize registrations for the same seller to prevent duplicate document numbers.
+    if (order.sellerId) {
+      await tx.$queryRaw`SELECT "id" FROM "Seller" WHERE "id" = ${order.sellerId} FOR NO KEY UPDATE`;
+    }
+    if (input.confirmedSellerId !== undefined && input.confirmedSellerId !== order.sellerId) {
+      throw new InvoiceError("seller_mismatch");
+    }
+    const candidates = await tx.invoice.findMany({
       where: {
         sellerId: order.sellerId || "",
         mode: "official",
-        invoiceSeries: series,
-        invoiceNumber: number,
+        invoiceSeries: { equals: series, mode: "insensitive" },
       },
+      select: { id: true, invoiceNumber: true },
     });
-    if (duplicate) throw new InvoiceError("duplicate_invoice_number");
+    if (candidates.some((i) => i.invoiceNumber && sameInvoiceNumber(i.invoiceNumber, number))) {
+      throw new InvoiceError("duplicate_invoice_number");
+    }
 
     let correction: IssueOptions["correction"];
     if (input.correction) {
@@ -891,6 +909,48 @@ export async function registerExternalInvoice(input: {
       ["amount_mismatch", "amount_invalid"].includes(e),
     );
     if (fatal.length) throw new InvoiceError(fatal[0]);
+
+    if (input.xmlData) {
+      const xml = readExternalInvoiceXml(input.xmlData);
+      const issuedDay = new Date(input.issuedAt.getTime() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const xmlTotalMatches =
+        xml.total === null ||
+        xml.total === input.documentTotal ||
+        (correction?.kind === "adjustment" &&
+          input.documentTotal < 0 &&
+          xml.total === Math.abs(input.documentTotal));
+      if (
+        xml.invalidTotal ||
+        !xmlTotalMatches ||
+        (xml.sellerTaxCode && xml.sellerTaxCode !== snap.seller.taxCode) ||
+        (xml.number && !sameInvoiceNumber(xml.number, number)) ||
+        (xml.series && xml.series.toUpperCase() !== series.toUpperCase()) ||
+        (xml.date && xml.date.slice(0, 10) !== issuedDay)
+      ) {
+        throw new InvoiceError("document_xml_mismatch");
+      }
+    }
+
+    const mismatch = input.documentTotal !== snap.total;
+    if (mismatch && !input.acceptMismatchForReview) {
+      await tx.orderFinanceEvent.create({
+        data: {
+          orderId: order.id,
+          type: "invoice_mismatch",
+          occurredAt: new Date(),
+          amount: input.documentTotal,
+          note: `${series} / ${number}: ${input.documentTotal} VND; ${snap.total} VND`,
+          actor: `staff:${input.actor.id}`,
+        },
+      });
+      await audit(tx, input.actor, order.id, "order.invoice.mismatch", "Invoice document amount differs from order", {
+        invoiceNumber: number,
+        invoiceSeries: series,
+        documentTotal: input.documentTotal,
+        expectedTotal: snap.total,
+      });
+      return { id: null, mismatch: true as const };
+    }
 
     const invoice = await tx.invoice.create({
       data: {
@@ -910,8 +970,10 @@ export async function registerExternalInvoice(input: {
         invoiceSeries: series,
         invoiceTemplate: input.invoiceTemplate?.trim().slice(0, 64) || null,
         taxAuthorityCode: input.taxAuthorityCode?.trim().slice(0, 128) || null,
-        total: snap.total,
-        taxTotal: snap.built.taxTotal,
+        total: input.documentTotal,
+        taxTotal: mismatch ? null : snap.built.taxTotal,
+        needsReview: mismatch,
+        reviewReason: mismatch ? "invoice_amount_mismatch" : null,
         sellerSnapshot: json(snap.seller),
         buyerSnapshot: json(snap.billing),
         lines: json(snap.built.lines),
@@ -920,6 +982,9 @@ export async function registerExternalInvoice(input: {
           rounding: "vnd_half_up_per_line",
           errors: snap.built.errors,
           source: "external",
+          documentTotal: input.documentTotal,
+          expectedTotal: snap.total,
+          amountMismatch: mismatch,
         }),
         handedOverAt: snap.handedOverAt,
         issuedAt: input.issuedAt,

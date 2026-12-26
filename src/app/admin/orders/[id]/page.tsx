@@ -73,26 +73,31 @@ export default async function AdminOrderDetailPage({
   const isStudio = order.source === "studio";
   const canEdit = roleAtLeast(staff.role, "manager");
   const canOps = roleAtLeast(staff.role, "florist");
-  if (order.source === "studio" && order.paymentStatus !== "paid") {
+  if (
+    order.source === "studio" &&
+    (order.paymentStatus !== "paid" ||
+      order.paymentIntents.some((row) => row.status === "pending"))
+  ) {
     const { syncStudioPaymentIntents } = await import(
       "@/lib/payments/studio-intents"
     );
     await syncStudioPaymentIntents(order.id);
-    order.paymentIntents = await prisma.paymentIntent.findMany({
-      where: { orderId: order.id },
-      orderBy: { createdAt: "desc" },
-      take: 12,
-    });
     const refreshed = await prisma.order.findUnique({
       where: { id: order.id },
-      select: { paymentSetupError: true },
+      include: {
+        paymentIntents: { orderBy: { createdAt: "desc" }, take: 12 },
+        payments: { orderBy: { createdAt: "desc" } },
+      },
     });
-    order.paymentSetupError = refreshed?.paymentSetupError || null;
+    if (refreshed) Object.assign(order, refreshed);
   }
-  const { activeStudioIntent } = await import("@/lib/payments/studio-intents");
+  const { activeStudioIntent, visiblePaymentIntents } = await import(
+    "@/lib/payments/studio-intents"
+  );
+  const visibleIntents = visiblePaymentIntents(order, order.paymentIntents);
   const intent =
     order.source === "studio"
-      ? activeStudioIntent(order, order.paymentIntents)
+      ? activeStudioIntent(order, visibleIntents)
       : order.paymentIntents[0];
   const { parseAccountSnapshot } = await import("@/lib/payments/account-scope");
   const { parseSellerSnapshot, sellerDisplayName } = await import("@/lib/sellers");
@@ -112,6 +117,7 @@ export default async function AdminOrderDetailPage({
       : null;
   const showPaymentShare = Boolean(
     canOps &&
+    visibleIntents.some((row) => row.id === intent?.id) &&
       intent?.qrImageUrl &&
       payUrl &&
       order.paymentStatus !== "paid" &&
@@ -462,13 +468,7 @@ export default async function AdminOrderDetailPage({
                 <p className="admin-banner-err">{order.paymentSetupError}</p>
               ) : null}
               {isStudio
-                ? order.paymentIntents
-                    .filter(
-                      (row) =>
-                        row.status === "pending" &&
-                        row.qrImageUrl &&
-                        (!row.expiresAt || row.expiresAt.getTime() > Date.now()),
-                    )
+                ? [...visibleIntents]
                     .sort((a, b) => {
                       const rank = (purpose: string) =>
                         purpose === "deposit" || purpose === "full" ? 0 : 1;

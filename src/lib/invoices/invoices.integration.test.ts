@@ -94,7 +94,15 @@ describe("finance and e-invoice phase 1", { skip: !testUrl }, () => {
       await tx.invoice.deleteMany({ where: { orderId: { in: orderIds }, kind: { not: "original" } } });
       await tx.invoice.deleteMany({ where: { orderId: { in: orderIds } } });
       await tx.$executeRawUnsafe('ALTER TABLE "Invoice" ENABLE TRIGGER "Invoice_immutable"');
+      await tx.$executeRawUnsafe('ALTER TABLE "Order" DISABLE TRIGGER "Order_prevent_financial_delete"');
+      await tx.$executeRawUnsafe('ALTER TABLE "OrderPayment" DISABLE TRIGGER "OrderPayment_prevent_delete"');
+      await tx.$executeRawUnsafe('ALTER TABLE "OrderFinanceEvent" DISABLE TRIGGER "OrderFinanceEvent_prevent_delete"');
+      await tx.orderPayment.deleteMany({ where: { orderId: { in: orderIds } } });
+      await tx.orderFinanceEvent.deleteMany({ where: { orderId: { in: orderIds } } });
       await tx.order.deleteMany({ where: { id: { in: orderIds } } });
+      await tx.$executeRawUnsafe('ALTER TABLE "Order" ENABLE TRIGGER "Order_prevent_financial_delete"');
+      await tx.$executeRawUnsafe('ALTER TABLE "OrderPayment" ENABLE TRIGGER "OrderPayment_prevent_delete"');
+      await tx.$executeRawUnsafe('ALTER TABLE "OrderFinanceEvent" ENABLE TRIGGER "OrderFinanceEvent_prevent_delete"');
       await tx.sellerTaxRule.deleteMany({ where: { id: { in: ruleIds } } });
       await tx.staffAuditLog.deleteMany({ where: { entityId: { in: orderIds } } });
     });
@@ -291,6 +299,7 @@ describe("finance and e-invoice phase 1", { skip: !testUrl }, () => {
       actor: owner,
       invoiceNumber: `${prefix}-1`,
       invoiceSeries: "TEST-EXTERNAL",
+      documentTotal: 1000000,
       issuedAt: new Date(),
     });
     await assert.rejects(
@@ -298,8 +307,8 @@ describe("finance and e-invoice phase 1", { skip: !testUrl }, () => {
       /billing_locked/,
     );
     await assert.rejects(db.order.update({ where: { id: order.id }, data: { billingDetails: engine.json(billing.emptyBilling()) } }));
-    await assert.rejects(db.invoice.update({ where: { id: external.id }, data: { total: 1 } }));
-    await assert.rejects(db.invoice.delete({ where: { id: external.id } }));
+    await assert.rejects(db.invoice.update({ where: { id: external.id! }, data: { total: 1 } }));
+    await assert.rejects(db.invoice.delete({ where: { id: external.id! } }));
     await assert.rejects(db.order.delete({ where: { id: order.id } }));
   });
 

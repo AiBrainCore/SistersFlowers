@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
   accountIsLive,
@@ -29,7 +30,7 @@ export async function createPaymentIntentForOrder(input: {
   purpose?: "full" | "deposit" | "balance";
   transferReference?: string;
   expiresInHours?: number;
-}) {
+}, db: Prisma.TransactionClient = prisma) {
   const amount = Math.max(0, Math.round(input.amount));
   const method = input.method || "whatsapp";
   const purpose = input.purpose || "full";
@@ -43,12 +44,21 @@ export async function createPaymentIntentForOrder(input: {
     throw new Error("payment_method_unavailable");
   }
 
-  const orderSeller = await prisma.order.findUnique({
+  const orderSeller = await db.order.findUnique({
     where: { id: input.orderId },
-    select: { sellerId: true, branchId: true },
+    select: { sellerId: true, branchId: true, status: true, paymentStatus: true },
   });
   if (!orderSeller?.sellerId) {
     throw new Error("seller_not_ready");
+  }
+  if (
+    orderSeller.status === "cancelled" ||
+    ["paid", "refunded", "expired", "cod"].includes(orderSeller.paymentStatus)
+  ) {
+    throw new Error("payment_intent_not_current");
+  }
+  if (amount <= 0) {
+    throw new Error("payment_intent_not_current");
   }
 
   const studioReference = (input.transferReference || "").trim();
@@ -56,7 +66,7 @@ export async function createPaymentIntentForOrder(input: {
     purpose === "full" && !studioReference
       ? `order:${input.orderId}:method:${method}:amt:${amount}:v1`
       : `order:${input.orderId}:method:${method}:purpose:${purpose}:amt:${amount}:ref:${studioReference || "shop"}:v2`;
-  const existing = await prisma.paymentIntent.findUnique({
+  const existing = await db.paymentIntent.findUnique({
     where: { idempotencyKey },
   });
   if (existing && purpose === "full" && !studioReference) {
@@ -71,7 +81,7 @@ export async function createPaymentIntentForOrder(input: {
 
   // Cancel older pending intents for this order, method, and purpose only.
   // A deposit QR and a balance QR must be able to stay open together.
-  await prisma.paymentIntent.updateMany({
+  await db.paymentIntent.updateMany({
     where: {
       orderId: input.orderId,
       method,
@@ -109,7 +119,7 @@ export async function createPaymentIntentForOrder(input: {
     const hours = input.expiresInHours && input.expiresInHours > 0 ? input.expiresInHours : 24;
     const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * hours);
 
-    return prisma.paymentIntent.create({
+    return db.paymentIntent.create({
       data: {
         orderId: input.orderId,
         provider: "vietqr",
@@ -150,7 +160,7 @@ export async function createPaymentIntentForOrder(input: {
     if (!payos.ok) {
       throw new Error(payos.error);
     }
-    return prisma.paymentIntent.create({
+    return db.paymentIntent.create({
       data: {
         orderId: input.orderId,
         provider: "payos",

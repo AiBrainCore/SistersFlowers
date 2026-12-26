@@ -10,6 +10,10 @@ export function invoiceMessage(code: string | null | undefined, t: AdminDictiona
     if (key in t.billing.errors) return t.billing.errors[key as keyof typeof t.billing.errors];
   }
   const map: Record<string, string> = {
+    order_financial_history: c.deleteBlocked,
+    document_amount_mismatch: c.documentMismatch,
+    invoice_amount_mismatch: c.mismatchReview,
+    document_xml_mismatch: c.xmlMismatch,
     order_cancelled: c.orderCancelled,
     delivery_refused: c.deliveryRefused,
     refused: c.deliveryRefused,

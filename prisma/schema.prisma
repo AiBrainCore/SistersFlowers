@@ -449,7 +449,7 @@ model OrderStatusHistory {
 model OrderPayment {
   id        String   @id @default(cuid())
   orderId   String
-  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
   /// deposit | full | cod | adjustment | balance
   kind      String
   /// vietqr | momo | gateway | cash | transfer | other
@@ -2435,7 +2435,7 @@ model OrderFinanceEvent {
   id             String   @id @default(cuid())
   sequence       Int      @unique @default(autoincrement())
   orderId        String
-  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
   /// handed_over | handover_corrected | handover_reverted | arrived | refused | redelivery | refund
   type           String
   occurredAt     DateTime

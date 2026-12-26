@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { financeScope, type FinanceStaff } from "./access";
 import { invoiceOrderInclude } from "./engine";
-import { evaluateInvoice, paymentSummary, INVOICE_STATUSES } from "./evaluation";
+import { evaluateInvoice, isHistoricalInvoiceOrder, paymentSummary, INVOICE_STATUSES } from "./evaluation";
 import { buildInvoiceLines } from "./tax";
 import { BILLING_TYPES } from "./billing";
 
@@ -104,6 +104,7 @@ export async function loadInvoiceRegistry(staff: FinanceStaff, filters: Registry
         );
     const payments = paymentSummary(order, order.payments, order.financeEvents);
     const attention =
+      (!official.length && order.financeEvents.some((e) => e.type === "invoice_mismatch")) ||
       official.some(
         (i) =>
           i.needsReview ||
@@ -114,7 +115,7 @@ export async function loadInvoiceRegistry(staff: FinanceStaff, filters: Registry
       payments.exceptions > 0 ||
       payments.sellerMismatch ||
       payments.legacyRefund;
-    const historical = !order.financeTracked && !order.financeEvents.some((e) => e.type === "handed_over");
+    const historical = isHistoricalInvoiceOrder(order, order.financeEvents);
     return {
       order,
       evaluation,

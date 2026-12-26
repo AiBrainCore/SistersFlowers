@@ -21,12 +21,14 @@ function collect(rows: Array<{ id: string; billingDetails: Prisma.JsonValue }>, 
   return result;
 }
 
-/** Only the authenticated customer's own previous orders. Never expose this to guests. */
+/** Only details that this authenticated customer entered while signed in.
+ * Orders can be linked by phone or email, so customerId alone is not proof. */
 export async function savedBillingForCustomer(customerId: string) {
   const rows = await prisma.order.findMany({
     where: {
       customerId,
-      billingDetails: { not: Prisma.DbNull },
+      source: "shop",
+      billingDetails: { path: ["enteredByCustomerId"], equals: customerId },
     },
     select: { id: true, billingDetails: true },
     orderBy: { createdAt: "desc" },

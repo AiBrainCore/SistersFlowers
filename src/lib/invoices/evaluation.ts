@@ -116,6 +116,16 @@ export type EvaluatedOrder = {
   deliveryTotal: number;
 };
 
+/** Only orders completed or cancelled before the finance module are historical. */
+export function isHistoricalInvoiceOrder(
+  order: { financeTracked: boolean; status: string },
+  events: Array<{ type: string }>,
+) {
+  if (order.financeTracked) return false;
+  if (events.length > 0) return false;
+  return ["delivered", "completed", "cancelled"].includes(order.status);
+}
+
 export function evaluateInvoice(input: {
   order: EvaluatedOrder;
   events: FinanceEventLike[];
@@ -166,7 +176,7 @@ export function evaluateInvoice(input: {
     seller,
     billing,
     handover,
-    historical: !order.financeTracked,
+    historical: isHistoricalInvoiceOrder(order, input.events),
     canIssue: !original && blockers.length === 0,
   };
 }
