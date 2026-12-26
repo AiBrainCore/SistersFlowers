@@ -106,7 +106,12 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/api") ||
     pathname.startsWith("/auth")
   ) {
-    return withSupabaseSession(request, NextResponse.next());
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-pathname", pathname);
+    return withSupabaseSession(
+      request,
+      NextResponse.next({ request: { headers: requestHeaders } }),
+    );
   }
 
   const localeMatch = locales.find(

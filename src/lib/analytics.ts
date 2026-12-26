@@ -1,5 +1,7 @@
 "use client";
 
+import { excludeAnalyticsInBrowser } from "@/lib/gtm";
+
 type AnalyticsItem = {
   item_id: string;
   item_name: string;
@@ -15,7 +17,7 @@ declare global {
 }
 
 function staffVisit() {
-  return document.cookie.split(";").some((part) => part.trim() === "sf_staff=1");
+  return excludeAnalyticsInBrowser(window.location.pathname, document.cookie);
 }
 
 function readCookie(name: string) {

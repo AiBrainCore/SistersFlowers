@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { bumpShopCatalogCache } from "@/lib/shop-cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { INTERNAL_ANALYTICS_COOKIE, INTERNAL_ANALYTICS_MAX_AGE } from "@/lib/gtm";
 import {
   clearAdminSession,
   requireStaff,
@@ -80,6 +81,21 @@ export async function loginAction(formData: FormData) {
     redirect("/admin/login?error=1");
   }
   await setStaffSession(staff.id);
+  // A separate preference, explicitly chosen on successful staff login.
+  // Signing out clears the session marker but preserves this device preference.
+  const { cookies } = await import("next/headers");
+  const jar = await cookies();
+  if (formData.get("internalAnalytics") === "on") {
+    jar.set(INTERNAL_ANALYTICS_COOKIE, "1", {
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      httpOnly: false,
+      maxAge: INTERNAL_ANALYTICS_MAX_AGE,
+    });
+  } else {
+    jar.delete(INTERNAL_ANALYTICS_COOKIE);
+  }
   redirect("/admin");
 }
 

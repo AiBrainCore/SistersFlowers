@@ -86,6 +86,7 @@ export const en = {
     password: "Password",
     enter: "Sign in",
     wrong: "Wrong email or password.",
+    internalAnalytics: "Remember this work browser: exclude its visits from customer analytics even after sign-out. Leave unchecked on shared customer devices.",
     hint: "Use your Sisters Flowers staff email. Owners manage accounts under Staff.",
   },
   push: {

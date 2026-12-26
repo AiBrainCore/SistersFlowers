@@ -252,13 +252,13 @@ export function AdminNav({
     <div className="admin-nav-foot">
       {identity}
       {opts.includePush ? pushBlock : null}
-      <Link
+      <a
         href={`/${locale}/shop`}
         className="admin-nav-shop"
         onClick={() => setOpen(false)}
       >
         {labels.viewShop}
-      </Link>
+      </a>
       <div className="admin-nav-tools">
         <AdminLangSwitch locale={locale} />
         <form action={logoutAction} className="admin-logout-form">

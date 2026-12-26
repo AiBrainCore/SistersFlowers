@@ -86,6 +86,7 @@ export const ko = {
     password: "비밀번호",
     enter: "로그인",
     wrong: "이메일 또는 비밀번호가 올바르지 않습니다.",
+    internalAnalytics: "이 업무용 브라우저 기억하기: 로그아웃 후에도 고객 방문 통계에서 제외합니다. 고객과 공유하는 기기에서는 선택하지 마세요.",
     hint: "Sisters Flowers 직원 이메일을 사용하세요. 오너는 직원 메뉴에서 계정을 관리합니다.",
   },
   push: {

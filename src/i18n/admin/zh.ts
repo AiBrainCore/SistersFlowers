@@ -86,6 +86,7 @@ export const zh = {
     password: "密码",
     enter: "登录",
     wrong: "邮箱或密码错误。",
+    internalAnalytics: "记住此工作浏览器：退出登录后仍不将访问计入客户分析。与客户共用的设备请勿勾选。",
     hint: "请使用 Sisters Flowers 员工邮箱。店主在「员工」中管理账号。",
   },
   push: {
