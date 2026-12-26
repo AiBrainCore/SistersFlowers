@@ -46,17 +46,24 @@ export function InvoiceDetailsFields({
   const [notice, setNotice] = useState("");
   const ref = useRef<HTMLDetailsElement>(null);
 
-  const countries = useMemo(() => {
+  // Country names and collation differ between server and browser ICU versions.
+  const [localizedCountries, setLocalizedCountries] = useState<Array<{ code: string; name: string }> | null>(null);
+  useEffect(() => {
     let names: Intl.DisplayNames | null = null;
     try {
       names = new Intl.DisplayNames([locale], { type: "region" });
     } catch {
       names = null;
     }
-    return COUNTRIES.map((code) => ({ code, name: names?.of(code) || code })).sort((a, b) =>
+    const list = COUNTRIES.map((code) => ({ code, name: names?.of(code) || code })).sort((a, b) =>
       a.code === "VN" ? -1 : b.code === "VN" ? 1 : a.name.localeCompare(b.name, locale),
     );
+    queueMicrotask(() => setLocalizedCountries(list));
   }, [locale]);
+  const countries = useMemo(
+    () => localizedCountries || [{ code: value.country, name: value.country }],
+    [localizedCountries, value.country],
+  );
 
   useEffect(() => {
     const form = ref.current?.closest("form");

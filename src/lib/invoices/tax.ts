@@ -125,13 +125,13 @@ export function buildInvoiceLines(
   if (itemSum > order.subtotal && itemSum > 0) {
     const discount = itemSum - order.subtotal;
     let allocated = 0;
-    base.forEach((line, index) => {
+    let cumulative = 0;
+    base.forEach((line) => {
       const gross = line.quantity * line.unitPrice;
-      line.discount =
-        index === base.length - 1
-          ? discount - allocated
-          : Math.floor((discount * gross) / itemSum);
-      allocated += line.discount;
+      cumulative += gross;
+      const target = Math.round((discount * cumulative) / itemSum);
+      line.discount = target - allocated;
+      allocated = target;
     });
   } else if (itemSum !== order.subtotal) {
     errors.add("amount_mismatch");

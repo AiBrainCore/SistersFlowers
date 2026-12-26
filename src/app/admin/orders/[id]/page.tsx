@@ -731,16 +731,16 @@ export default async function AdminOrderDetailPage({
                   )}
                 </div>
               ) : null}
-              <OrderInvoiceSummary
-                orderId={order.id}
-                staff={staff}
-                t={t}
-                locale={locale}
-                error={invoiceError}
-                saved={invoiceSaved === "1"}
-              />
             </div>
           </div>
+          <OrderInvoiceSummary
+            orderId={order.id}
+            staff={staff}
+            t={t}
+            locale={locale}
+            error={invoiceError}
+            saved={invoiceSaved === "1"}
+          />
         </div>
 
         <div className="admin-card admin-order-detail-card admin-order-bill-compact">
