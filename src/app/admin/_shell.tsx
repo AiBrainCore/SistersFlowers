@@ -78,6 +78,7 @@ export async function AdminShell({
           shopping: t.nav.shopping,
           seo: t.nav.seo,
           reports: t.nav.reports,
+          invoices: t.nav.invoices,
           builder: t.nav.builder,
           cards: t.nav.cards,
           orders: t.nav.orders,
@@ -106,6 +107,7 @@ export async function AdminShell({
           roleManager: t.nav.roleManager,
           roleFlorist: t.nav.roleFlorist,
           roleViewer: t.nav.roleViewer,
+          roleAccountant: t.nav.roleAccountant,
         }}
       />
       <main className="admin-main">

@@ -19,7 +19,8 @@ export default async function AdminNewOrderPage({
     errorRaw === "payment_required" ||
     errorRaw === "deposit_required" ||
     errorRaw === "deposit_permission" ||
-    errorRaw === "quote_required"
+    errorRaw === "quote_required" ||
+    (typeof errorRaw === "string" && errorRaw.startsWith("billing_"))
       ? errorRaw
       : undefined;
   const denied = raw.denied === "city";
@@ -35,6 +36,12 @@ export default async function AdminNewOrderPage({
     orderBy: [{ sortOrder: "asc" }, { nameEn: "asc" }],
   });
 
+  const { savedBusinessBillingForStaff } = await import("@/lib/invoices/saved-billing");
+  const savedBilling =
+    staff.role === "owner" || staff.role === "manager"
+      ? await savedBusinessBillingForStaff(staff)
+      : [];
+
   return (
     <AdminShell title={t.orders.newOrder} section="orders">
       {denied ? (
@@ -49,6 +56,7 @@ export default async function AdminNewOrderPage({
         locale={locale}
         t={t}
         error={error}
+        savedBilling={savedBilling}
         branches={branches.map((b) => ({
           id: b.id,
           nameEn: b.city.nameEn,

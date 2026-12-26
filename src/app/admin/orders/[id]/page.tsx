@@ -17,6 +17,7 @@ import {
 import { OrderActivityHistory } from "@/components/admin/order-activity-history";
 import { OrderBoardProgress } from "@/components/admin/order-board-progress";
 import { OrderPaymentShare } from "@/components/admin/order-payment-share";
+import { OrderInvoiceSummary } from "@/components/admin/order-invoice-summary";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
 import { buildOrderActivityFeed } from "@/lib/order-activity";
@@ -47,11 +48,11 @@ export default async function AdminOrderDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ err?: string; saved?: string }>;
+  searchParams: Promise<{ err?: string; saved?: string; invoiceError?: string; invoiceSaved?: string }>;
 }) {
   const staff = await requireStaff({ minRole: "viewer" });
   const { id } = await params;
-  const { err, saved } = await searchParams;
+  const { err, saved, invoiceError, invoiceSaved } = await searchParams;
   const { locale, t } = await getAdminT();
   const order = await prisma.order.findUnique({
     where: { id },
@@ -122,7 +123,28 @@ export default async function AdminOrderDetailPage({
   const titleCode = isStudio
     ? order.saleCode || order.reference
     : order.reference;
-  const auditRows = await listOrderAudit(order.id, 60);
+  const auditRows = (await listOrderAudit(order.id, 60))
+    .filter((row) => {
+      const finance = row.action === "order.billing" || row.action.startsWith("order.invoice") || row.action === "order.finance.refund";
+      return !finance || roleAtLeast(staff.role, "manager");
+    })
+    .map((row) => {
+      if (row.action === "order.billing") return { ...row, summary: t.invoices.billingChanged, meta: null };
+      if (row.action === "order.invoice.start") return { ...row, summary: t.invoices.processing, meta: null };
+      if (row.action === "order.invoice.reviewed") return { ...row, summary: t.invoices.reviewed, meta: null };
+      if (row.action.startsWith("order.invoice")) return { ...row, summary: t.invoices.issued, meta: null };
+      if (row.action.startsWith("order.finance.")) {
+        const labels: Record<string, string> = {
+          arrived: t.invoices.arrived,
+          refused: t.invoices.refused,
+          redelivery: t.invoices.redeliveryEvent,
+          handover_corrected: t.invoices.handoverCorrected,
+          refund: t.invoices.refund,
+        };
+        return { ...row, summary: labels[row.action.slice("order.finance.".length)] || t.invoices.event, meta: null };
+      }
+      return row;
+    });
   const activityEvents = buildOrderActivityFeed({
     source: order.source,
     audit: auditRows,
@@ -711,6 +733,14 @@ export default async function AdminOrderDetailPage({
               ) : null}
             </div>
           </div>
+          <OrderInvoiceSummary
+            orderId={order.id}
+            staff={staff}
+            t={t}
+            locale={locale}
+            error={invoiceError}
+            saved={invoiceSaved === "1"}
+          />
         </div>
 
         <div className="admin-card admin-order-detail-card admin-order-bill-compact">

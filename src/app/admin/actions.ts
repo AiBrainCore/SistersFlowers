@@ -895,6 +895,12 @@ export async function createStudioOrderAction(formData: FormData) {
     }
   }
 
+  const { billingFromForm, parseBilling } = await import("@/lib/invoices/billing");
+  const billing = parseBilling(billingFromForm(formData));
+  if (!billing.ok) {
+    redirect(`/admin/orders/new?error=billing_${billing.errors[0]}`);
+  }
+
   const branchId = String(formData.get("branchId") || "").trim();
   const customerName = String(formData.get("customerName") || "").trim();
   const phone = String(formData.get("phone") || "").trim();
@@ -1038,6 +1044,15 @@ export async function createStudioOrderAction(formData: FormData) {
   if (!sellerAssignment) {
     redirect("/admin/orders/new?error=seller_not_ready");
   }
+  if (billing.value.type === "retail") {
+    const invoiceConfig = await prisma.sellerInvoiceConfig.findUnique({
+      where: { sellerId: sellerAssignment.sellerId },
+      select: { allowRetail: true },
+    });
+    if (invoiceConfig && !invoiceConfig.allowRetail) {
+      redirect("/admin/orders/new?error=billing_retail_disabled");
+    }
+  }
   const saleCode = await allocateSaleCode(branch.slug);
   const reference = makeOrderReference();
   const zone =
@@ -1066,6 +1081,7 @@ export async function createStudioOrderAction(formData: FormData) {
         reference,
         saleCode,
         source: "studio",
+        billingDetails: { ...billing.value },
         branchId: branch.id,
         sellerId: sellerAssignment.sellerId,
         sellerSnapshot: sellerAssignment.sellerSnapshot,
@@ -2013,6 +2029,13 @@ export async function deleteOrderAction(formData: FormData) {
   });
   if (!order || !orderMatchesCityScope(staff.cityScope, order)) {
     redirect("/admin/orders?denied=city");
+  }
+
+  if (await prisma.invoice.count({ where: { orderId: id } })) {
+    redirect(`/admin/orders/${id}?invoiceError=billing_locked`);
+  }
+  if (await prisma.orderFinanceEvent.count({ where: { orderId: id, type: "refund" } })) {
+    redirect(`/admin/orders/${id}?invoiceError=billing_locked`);
   }
 
   const label = order.saleCode || order.reference;
