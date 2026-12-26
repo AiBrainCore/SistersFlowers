@@ -833,17 +833,19 @@ export const en = {
     feedOff: "Off (empty feed)",
     feedUrlsTitle: "Primary feed URLs",
     feedUrlsIntro:
-      "Use the city that matches your Merchant target. Query params: city=danang|dalat, lang=vi|en. Primary feed no longer sends excluded_destination (that caused Invalid destination when Free local listings was off).",
+      "Use one existing primary feed in Merchant Center to avoid duplicate product IDs. Both cities are included in the combined local inventory feed. Query params: city=danang|dalat, lang=vi|en.",
     gmcHint:
       "Merchant Center (a=5905263409): add primary feed → scheduled fetch → target country Vietnam, language Vietnamese, currency VND. Prefer XML. After first fetch, fix any diagnostics listed below.",
     localTitle: "Free local listings — inventory sync",
     localIntro:
-      "Vietnam Free local listings needs an automatic local inventory feed (manual inventory is not supported). Da Lat is exported. Da Nang stays off while its Business Profile is suspended.",
+      "Vietnam Free local listings needs an automatic local inventory feed (manual inventory is not supported). Both verified stores, Da Nang (SF-DANANG) and Da Lat (SF-DALAT), are exported.",
     localStoreCodes: "Store codes (must match Google Business Profile in Merchant Center):",
     localStoreActive: "in feed",
-    localStoreInactive: "paused (Business Profile suspended)",
+    localStoreInactive: "paused (store disabled or city not open)",
+    localStoreRows: "rows",
+    localMissingPrimary: "Missing from primary feed for",
     localGmcHint:
-      "In Merchant Center: use the Da Lat Business Profile with store code SF-DALAT, enable Free local listings, and add the Local product inventory feed with the XML URL above. Leave Da Nang local off until that Business Profile is Verified, then set store code SF-DANANG.",
+      "In Merchant Center 5905263409: keep both Business Profiles linked, with SF-DANANG for Da Nang and SF-DALAT for Da Lat. Keep Free listings and Free local listings enabled on the existing primary feed, and use the existing Local product inventory feed with a daily scheduled fetch of the XML URL above.",
     settingsTitle: "Feed settings",
     enabled: "Feed enabled",
     defaultLocale: "Default language",

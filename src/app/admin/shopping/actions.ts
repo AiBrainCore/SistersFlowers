@@ -53,6 +53,8 @@ export async function saveGoogleMerchantSettingsAction(formData: FormData) {
   revalidatePath("/admin/shopping");
   revalidatePath("/feeds/google-merchant.xml");
   revalidatePath("/feeds/google-merchant.txt");
+  revalidatePath("/feeds/google-local-inventory.xml");
+  revalidatePath("/feeds/google-local-inventory.txt");
   redirect("/admin/shopping?saved=settings");
 }
 
@@ -72,6 +74,8 @@ export async function setProductGoogleShoppingAction(formData: FormData) {
   revalidatePath(`/admin/products/${id}`);
   revalidatePath("/feeds/google-merchant.xml");
   revalidatePath("/feeds/google-merchant.txt");
+  revalidatePath("/feeds/google-local-inventory.xml");
+  revalidatePath("/feeds/google-local-inventory.txt");
   redirect("/admin/shopping?saved=product");
 }
 
@@ -84,5 +88,7 @@ export async function enableAllPublishedGoogleShoppingAction() {
   revalidatePath("/admin/shopping");
   revalidatePath("/feeds/google-merchant.xml");
   revalidatePath("/feeds/google-merchant.txt");
+  revalidatePath("/feeds/google-local-inventory.xml");
+  revalidatePath("/feeds/google-local-inventory.txt");
   redirect("/admin/shopping?saved=enable-all");
 }
