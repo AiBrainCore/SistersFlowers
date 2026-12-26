@@ -36,7 +36,6 @@ ${localeDisallows.join("\n")}
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: ${PUBLIC_SITE_ORIGIN}/sitemap.xml
-Sitemap: ${PUBLIC_SITE_ORIGIN}/video-sitemap.xml
 `;
 
   return new Response(body, {

@@ -39,7 +39,6 @@ export type AdminNavLabels = {
   b2bContacts: string;
   journal: string;
   workshops: string;
-  animation: string;
   staff: string;
   viewShop: string;
   logout: string;
@@ -50,7 +49,6 @@ export type AdminNavLabels = {
   groupSales: string;
   groupOps: string;
   groupContent: string;
-  groupStudio: string;
   signedInAs: string;
   cityDaNang: string;
   cityDaLat: string;
@@ -118,12 +116,6 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/journal", key: "journal", section: "journal" },
       { href: "/admin/workshops", key: "workshops", section: "workshops" },
-    ],
-  },
-  {
-    labelKey: "groupStudio",
-    items: [
-      { href: "/admin/animation", key: "animation", section: "animation" },
     ],
   },
 ];
