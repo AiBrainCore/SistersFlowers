@@ -4,6 +4,8 @@ This change retires Sisters Flowers Animation Studio from the running applicatio
 
 Ivory the marketing character and Ivory the shop customer assistant are separate from Animation Studio and stay in place.
 
+Original marketing source data is kept in the private archive `archive/marketing/ivory/`: `CHARACTER_VISUAL_TRAITS`, `IVORY_CREATIVE_PACKAGE`, the sheet 03 design lock, and `ivory-s01e01-v17-source-inventory.json`. Those files are not imported by the running app.
+
 ## Kept on purpose
 
 - Prisma `Anim*` models and historical animation migrations

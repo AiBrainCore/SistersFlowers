@@ -1,0 +1,39 @@
+{
+  "archive": "PRIVATE MARKETING ARCHIVE",
+  "purpose": "Preserve original Ivory marketing character source data after Animation Studio runtime removal. Not executable application code.",
+  "sourceCommit": "771b8ac833d14ebc7af2d13904e8110d3f809f2e",
+  "sources": [
+    {
+      "archiveFile": "CHARACTER_VISUAL_TRAITS.json",
+      "originalPath": "src/features/animation-studio/character-canon.ts",
+      "originalExport": "CHARACTER_VISUAL_TRAITS",
+      "sha256": "7fd8803f5aa91edf66b399803d6b868858fc57dbf1eb9f63e87f61786f8ad9e9"
+    },
+    {
+      "archiveFile": "IVORY_CREATIVE_PACKAGE.json",
+      "originalPath": "src/features/animation-studio/ivory-creative-package.ts",
+      "originalExport": "IVORY_CREATIVE_PACKAGE",
+      "sha256": "d4e7fe52a897fe919e629a25cc53c778afd68386ccdf8cb63ef1fd68543226b8"
+    },
+    {
+      "archiveFile": "sheet-03-design-lock.json",
+      "originalPath": "src/features/animation-studio/ivory-creative-package.ts",
+      "originalExport": "IVORY_CREATIVE_PACKAGE.albertDesignLock",
+      "relatedOriginalPath": "src/features/animation-studio/character-canon.ts",
+      "sha256": "641200ae3b82c989920958ab50700e3d67a08ef4d760e855eb63385b435520da"
+    },
+    {
+      "archiveFile": "03_a_clean_studio_style_character_model_sheet_collage.png",
+      "originalFileName": "03_a_clean_studio_style_character_model_sheet_collage.png",
+      "verifiedSha256": "29824c7173b3fe4a581a74bfbb3ba94be4741b71acdaa406ead68dd7925aadd3",
+      "sha256": "29824c7173b3fe4a581a74bfbb3ba94be4741b71acdaa406ead68dd7925aadd3",
+      "note": "Copied from the previously verified Albert sheet 03 lock bytes. Production media stores were not moved or deleted."
+    },
+    {
+      "archiveFile": "ivory-s01e01-v17-source-inventory.json",
+      "originalPath": "content/animation/ivory/ivory-s01e01-v17-source-inventory.json",
+      "sha256": "e166a15b0d439941fc97a420cd4f8b56a96178c151a570a5d57435f9afa0a637",
+      "originalBlobSha256": "e166a15b0d439941fc97a420cd4f8b56a96178c151a570a5d57435f9afa0a637"
+    }
+  ]
+}

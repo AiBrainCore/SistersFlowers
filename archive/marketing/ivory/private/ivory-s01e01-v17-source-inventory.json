@@ -1,0 +1,142 @@
+{
+  "schema": "ivory-s01e01-v17-source-inventory",
+  "note": "Reconstructed from fal compose request 01a27aaa-4059-7a11-92b8-afd6013e2808 because the attached inventory JSON was not present in the agent workspace. Social caption/hashtags/premiere/pinned comment are UNKNOWN until the original inventory is provided.",
+  "seriesSlug": "ivory",
+  "seasonNumber": 1,
+  "episodeNumber": 1,
+  "episodeSlug": "the-black-envelope",
+  "versionNumber": 17,
+  "versionLabel": "V17",
+  "approvalStatus": "owner_approved",
+  "primaryLocale": "vi",
+  "durationTargetSec": 120,
+  "aspectRatio": "9:16",
+  "compose": {
+    "endpoint": "fal-ai/ffmpeg-api/compose",
+    "requestId": "01a27aaa-4059-7a11-92b8-afd6013e2808",
+    "masterUrl": "https://v3b.fal.media/files/b/0ab68b8b/s79nRI4NK7yirASIf8DTl_output.mp4",
+    "thumbnailUrl": "https://v3b.fal.media/files/b/0ab68b8b/FV-iXWkdwhdeg59qz4YKB_first_frame.jpg",
+    "filename": "ivory-s01e01-v17-master.mp4",
+    "verified": {
+      "byteSize": 10226633,
+      "sha256": "8a2ebe5153b228ee855cdf2b6767b675722a22fe7c3d3c90dd52865b7d19f0f4",
+      "durationSec": 121.541667
+    }
+  },
+  "soundtrack": {
+    "originalMp3": {
+      "url": "https://v3b.fal.media/files/b/0ab684d4/buiFl_hmwNIWQUh_O1xcU_music_generated.mp3",
+      "filename": "ivory-s01e01-original-soundtrack.mp3",
+      "musicRequestId": "01a279a4-7579-7102-b2f8-21453c0bfc93",
+      "model": "elevenlabs/music/v2.5"
+    },
+    "normalizedWav": {
+      "url": "https://v3b.fal.media/files/b/0ab684dd/CZkQ4B6XgDvxDCTwQS2Wi_normalized_audio.wav",
+      "filename": "ivory-s01e01-normalized-soundtrack.wav",
+      "normalizeRequestId": "01a279a5-d001-7252-aaf1-59065320fbed",
+      "expectedByteSize": 92178534,
+      "note": "Exceeds default 80 MiB import cap — use large-audio ingestion path"
+    }
+  },
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "startMs": 0,
+      "durationMs": 10000,
+      "url": "https://v3b.fal.media/files/b/0ab686d4/An-Pq4rc-NzIxaH9vCc8q_minimax-h3.mp4",
+      "filename": "ivory-s01e01-v17-scene-01.mp4"
+    },
+    {
+      "sceneNumber": 2,
+      "startMs": 10000,
+      "durationMs": 10000,
+      "url": "https://v3b.fal.media/files/b/0ab68b1d/Ba2frnMm2nTam4wzbeHl0_minimax-h3.mp4",
+      "filename": "ivory-s01e01-v17-scene-02.mp4"
+    },
+    {
+      "sceneNumber": 3,
+      "startMs": 20000,
+      "durationMs": 10000,
+      "url": "https://v3b.fal.media/files/b/0ab68b23/vp2exEuD3i1ik77kkM3LM_minimax-h3.mp4",
+      "filename": "ivory-s01e01-v17-scene-03.mp4"
+    },
+    {
+      "sceneNumber": 4,
+      "startMs": 30000,
+      "durationMs": 10000,
+      "url": "https://v3b.fal.media/files/b/0ab68757/LYF28ZRTO6HYXIPyiN7aS_minimax-h3.mp4",
+      "filename": "ivory-s01e01-v17-scene-04.mp4"
+    },
+    {
+      "sceneNumber": 5,
+      "startMs": 40000,
+      "durationMs": 10000,
+      "url": "https://v3b.fal.media/files/b/0ab68b1d/TjIJ2R6mruzQght6xKwef_minimax-h3.mp4",
+      "filename": "ivory-s01e01-v17-scene-05.mp4"
+    },
+    {
+      "sceneNumber": 6,
+      "startMs": 50000,
+      "durationMs": 10000,
+      "url": "https://v3b.fal.media/files/b/0ab68b1d/I93rayarFRWVVNr2uDYc-_minimax-h3.mp4",
+      "filename": "ivory-s01e01-v17-scene-06.mp4"
+    },
+    {
+      "sceneNumber": 7,
+      "startMs": 60000,
+      "durationMs": 10000,
+      "url": "https://v3b.fal.media/files/b/0ab686fa/Be8urg6wE1vzSXtlVikWc_minimax-h3.mp4",
+      "filename": "ivory-s01e01-v17-scene-07.mp4"
+    },
+    {
+      "sceneNumber": 8,
+      "startMs": 70000,
+      "durationMs": 10000,
+      "url": "https://v3b.fal.media/files/b/0ab68b23/1zaBsOs7DF-im2L_3UvOt_minimax-h3.mp4",
+      "filename": "ivory-s01e01-v17-scene-08.mp4"
+    },
+    {
+      "sceneNumber": 9,
+      "startMs": 80000,
+      "durationMs": 10000,
+      "url": "https://v3b.fal.media/files/b/0ab68b74/fVKGR6MJ9B-daqzAT_byr_minimax-h3.mp4",
+      "filename": "ivory-s01e01-v17-scene-09.mp4"
+    },
+    {
+      "sceneNumber": 10,
+      "startMs": 90000,
+      "durationMs": 10000,
+      "url": "https://v3b.fal.media/files/b/0ab686fb/ZMiNJFt9maf8dm7fSGZnR_minimax-h3.mp4",
+      "filename": "ivory-s01e01-v17-scene-10.mp4"
+    },
+    {
+      "sceneNumber": 11,
+      "startMs": 100000,
+      "durationMs": 10000,
+      "url": "https://v3b.fal.media/files/b/0ab68b1d/DFG_69j09SEW4ivey8OAp_minimax-h3.mp4",
+      "filename": "ivory-s01e01-v17-scene-11.mp4"
+    },
+    {
+      "sceneNumber": 12,
+      "startMs": 110000,
+      "durationMs": 10000,
+      "url": "https://v3b.fal.media/files/b/0ab686fb/8nBAgbrZJfmX07C8akmaA_minimax-h3.mp4",
+      "filename": "ivory-s01e01-v17-scene-12.mp4"
+    }
+  ],
+  "characters": ["ivory", "cookie", "mochi", "rosie", "romeo"],
+  "publishing": {
+    "website": "private_until_owner_approval",
+    "social": {
+      "captionVi": null,
+      "hashtags": null,
+      "proposedPremiereAt": null,
+      "pinnedCommentVi": null,
+      "status": "blocked_missing_inventory_fields"
+    }
+  },
+  "subtitles": {
+    "attachToMaster": false,
+    "note": "Do not attach old unverified subtitles to V17"
+  }
+}
