@@ -46,7 +46,7 @@ const STORY_FIELDS = [
   "storyZh",
 ];
 
-async function loadEnvFile(filePath) {
+async function loadEnvFile(filePath, { override = false } = {}) {
   try {
     const raw = await fs.readFile(filePath, "utf8");
     for (const line of raw.split("\n")) {
@@ -62,7 +62,7 @@ async function loadEnvFile(filePath) {
       ) {
         val = val.slice(1, -1);
       }
-      if (!process.env[key]) process.env[key] = val;
+      if (override || !process.env[key]) process.env[key] = val;
     }
   } catch {
     /* optional */
@@ -175,9 +175,13 @@ async function mapPool(items, concurrency, worker) {
 }
 
 async function main() {
+  // Prefer secrets/supabase.env for DB (same password enrich used), even if
+  // `.env` / `.env.local` still hold a stale DATABASE_URL.
   await loadEnvFile(path.join(ROOT, ".env.local"));
   await loadEnvFile(path.join(ROOT, ".env"));
-  await loadEnvFile(path.join(ROOT, "secrets", "supabase.env"));
+  await loadEnvFile(path.join(ROOT, "secrets", "supabase.env"), {
+    override: true,
+  });
   await loadEnvFile(path.join(ROOT, "secrets", "openai.env"));
 
   if (!APPLY && !DRY_RUN) {
