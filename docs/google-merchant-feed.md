@@ -9,8 +9,11 @@ Account: [Merchant Center overview](https://merchants.google.com/mc/overview?a=5
 | XML primary (recommended) | `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=vi` |
 | XML primary Da Lat | `https://sistersflowers.vn/feeds/google-merchant.xml?city=dalat&lang=vi` |
 | TSV primary | `https://sistersflowers.vn/feeds/google-merchant.txt?city=danang&lang=vi` |
+| TSV primary Da Lat | `https://sistersflowers.vn/feeds/google-merchant.txt?city=dalat&lang=vi` |
 | XML **local inventory** | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=vi` |
 | TSV local inventory | `https://sistersflowers.vn/feeds/google-local-inventory.txt?lang=vi` |
+
+English versions use `lang=en` on the same URLs. Product reviews: `https://sistersflowers.vn/feeds/google-product-reviews.xml`.
 
 Query params (primary):
 
@@ -33,38 +36,69 @@ Vietnam supports Free local listings. Manual inventory entry is **not** supporte
 
 ### Store codes (must match GBP)
 
-| Studio | `store_code` | Google Place ID | Local feed |
-|--------|--------------|-----------------|------------|
-| Da Lat | `SF-DALAT` | `ChIJD3G8K7YTcTERRCQM8wSngQc` | **Active** |
-| Da Nang | `SF-DANANG` | `ChIJR3OPOi4ZQjERSv5_hslH2oQ` | **Off** — Business Profile still Suspended |
+On 27 December 2026 the owner confirmed that Google reinstated the Da Nang Business Profile and that both physical stores are verified. The administrator set the Da Nang store code in Google Business Profile.
 
-Only **active** stores are exported. Claiming local stock for a suspended Da Nang location can trigger Shopping misrepresentation.
+| Studio | `store_code` | Google Place ID | Address | Local feed |
+|--------|--------------|-----------------|---------|------------|
+| Da Lat | `SF-DALAT` | `ChIJD3G8K7YTcTERRCQM8wSngQc` | 27T Đường Thi Sách, Cam Ly - Đà Lạt | **Active** |
+| Da Nang | `SF-DANANG` | `ChIJR3OPOi4ZQjERSv5_hslH2oQ` | 53 Lương Nhữ Hộc, Phường Hòa Cường, Đà Nẵng | **Active** |
 
-Set `SF-DALAT` on the verified Da Lat Business Profile. Set `SF-DANANG` only after the Da Nang profile shows Verified.
+Identifiers serve different purposes:
 
-Primary product links still include `?city=` for online Shopping. Each item also has `link_template` with `?store_code={store_code}` so a local listing opens the matching studio page. `store_code` overrides `?city=` and the `sf_city` cookie. An unknown code shows a studio choice and does not claim the cookie city’s availability. Store codes are not shown to customers.
+- **Store code** — merchant-defined, case-sensitive code in Google Business Profile. Local inventory and `link_template` use this value.
+- **Google Place ID** — identifies the listing in Google Maps and structured data. It is not submitted as `store_code`.
+- **Business Profile location ID** — Google's internal `accounts/…/locations/…` resource. The application does not store or use this ID; verify it in the owner's Google account if needed.
+- **Merchant Center account ID** — `5905263409`, shared by both stores.
 
-Example Da Lat landing page (after deploy): `https://sistersflowers.vn/vi/shop/{slug}?store_code=SF-DALAT`
+Only active stores whose city is open are exported. A missing availability record means the product is available, matching the storefront. A product marked unavailable in a city is omitted from that city's primary and local feeds.
 
-Da Nang pages recognize `SF-DANANG`, but Da Nang local inventory stays off while that Business Profile is Suspended. Do not turn on Da Nang local listings from this change, and do not change live Merchant Center settings until the owner reviews the deployed page.
+Primary product links still include `?city=` for online Shopping. Each item also has `link_template` with `?store_code={store_code}` so a local listing opens the matching studio page. `store_code` overrides `?city=` and the `sf_city` cookie. An unknown code shows a studio choice and does not claim the cookie city’s availability.
+
+Examples:
+- `https://sistersflowers.vn/vi/shop/{slug}?store_code=SF-DANANG`
+- `https://sistersflowers.vn/vi/shop/{slug}?store_code=SF-DALAT`
 
 ### Local inventory feed columns
 
-Each row: `store_code`, `id` (same as primary item id), `availability`, `quantity` (synthetic `5` when in stock — studio flowers, not warehouse units), `price`, `pickup_method=buy`, `pickup_sla=same day`.
+Each row: `store_code`, `id` (same as primary item id), `availability`, `price`, `pickup_method=buy`, `pickup_sla=same day`, plus `sale_price` and `sale_price_effective_date` when that city has an active promotion.
 
-Rows are built from each city’s primary feed items so IDs and city prices stay aligned.
+Flowers are made to order. The optional `quantity` attribute is omitted because the system stores only boolean city availability. Pickup at either studio is free. Customers can choose pickup at checkout, and the site advertises same-day pickup.
+
+Rows are built from each city’s primary feed items so IDs and city prices stay aligned. The same local feed is compatible with Free local listings and Local inventory ads; enabling paid ads remains a separate owner decision. Primary and local TSV feeds include the same promotional prices as XML.
+
+Duplicate IDs within a primary feed are removed and reported in `/admin/shopping`. The same product ID in two different stores is expected in local inventory.
+
+If a product is available in only one city, the other city's primary feed omits it. A local inventory row needs a matching product in the primary data source used by Merchant Center. `/admin/shopping` reports these cross-city differences. On 27 December 2026 both cities exported the same 1,230 items.
+
+### Automatic updates
+
+Every feed request reads the current catalog. Responses may be cached for 15 minutes, with stale-while-revalidate for one hour. Merchant Center must fetch the existing URLs on a daily schedule (or more often). The application does not push data through the Merchant API. Sale price effective dates stop a promotion from applying after its end time between fetches.
 
 ### Merchant Center checklist
 
-1. Link the Da Lat Business Profile for local; set store code `SF-DALAT`. Leave Da Nang out of local while its profile is Suspended
-2. Merchant business address / verification = the registered TNHH address
-3. Primary product data source → Free local listings on when the Da Lat inventory feed is live
-4. Add supplemental **Local product inventory** → scheduled fetch of the local inventory XML (daily)
-5. Do **not** re-add `excluded_destination`; do **not** enable local for suspended Da Nang
-6. After Da Nang shows Verified, set store code `SF-DANANG` and turn that store back on in `local-inventory.ts`
-7. Wait 24–48h; fix store-code / missing-inventory diagnostics
+1. In Merchant Center `5905263409`, open **Settings → Access and services → Connected services** and confirm both Google Business Profiles are linked. Add only a missing profile.
+2. Confirm the existing Business Profile store codes: Da Nang `SF-DANANG`, Da Lat `SF-DALAT`.
+3. Keep the existing working primary product data source. Both city primary feeds share the same product IDs, so submitting both under the same feed label and language causes conflicts. Use one primary source per language and feed label.
+4. Keep **Free listings** enabled. Set the existing primary source to use product data for **local and online stores**, with **Free local listings** enabled.
+5. Keep the existing supplemental **Local product inventory** source pointing to `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=vi`, with a daily scheduled fetch. Its language and feed label must match the primary source. Create it only if it does not exist.
+6. If using store-specific product pages, confirm that Merchant Center is approved for that feature and that `link_template` is recognized.
+7. Do not re-add `excluded_destination`.
+8. Fetch the primary source first, then the local inventory source. Check processing results and **Products → Needs attention** after 24–48 hours.
 
-## Names / Misrepresentation — interim (HKD → TNHH)
+## Production activation plan
+
+Production changes require the owner's approval.
+
+1. Record the current Merchant Center data sources, URLs, languages, feed labels, destinations, and diagnostics. Keep all existing data sources.
+2. Confirm both Business Profiles are verified and linked to Merchant Center `5905263409`, and that Merchant Center shows `SF-DANANG` and `SF-DALAT`. Google recommends waiting 24 hours after linking or changing a store code before uploading inventory.
+3. Review the PR on staging. Check `/admin/shopping` and both XML and TSV feeds.
+4. After owner approval, merge and deploy. No database migration is required.
+5. After deployment and cache expiry, confirm the local inventory headers show `X-Local-Inventory-Stores: 2`. With the catalog on 27 December 2026, expect 2,460 rows: 1,230 per store.
+6. In Merchant Center, update the existing primary source, wait for processing, then update the existing local inventory source.
+7. Check that both stores' products are processed, online Free listings remain active, and there are no invalid store code, duplicate ID, price, or availability errors.
+8. If local diagnostics fail, revert this change and redeploy with owner approval, then refetch the existing local source. This restores the previous Da Lat-only local feed without deleting Merchant Center data sources.
+
+## Names / Misrepresentation
 
 TNHH is registered (certificate 16/12/2026). Website legal identity is updated in `src/lib/legal-seller.ts`. Merchant Center / GBP still need **manual** owner updates.
 
@@ -102,3 +136,14 @@ Enable the Google Customer Reviews add-on and accept the program agreement in Me
 
 - Migration: `20261124074006_google_merchant_feed`
 - After deploy, confirm feed headers `X-Merchant-Items` / `X-Merchant-Issues` and local inventory `X-Local-Inventory-Rows`
+
+## Previous Merchant Center diagnostics
+
+| Previous issue | Repository fix | Status of generated data on 27 December 2026 |
+|---|---|---|
+| Missing local inventory data on every product (#156) | Local inventory feed added in #240 | Da Lat had 1,230 local rows. Enabling Da Nang adds the other 1,230. |
+| Invalid destination `[excluded_destination]` (#240) | Removed `excluded_destination` from primary feeds | Still absent from all primary and local feeds. |
+| Short product descriptions (#412) | Added flower, contents, occasion, and size details | Minimum description length: 162 characters in Vietnamese, 184 in English. |
+| Store-specific landing pages (#419) | Added `link_template` | Both stores' production landing pages open the correct city. |
+
+Actual Merchant Center processing results require access to the Merchant Center account. These checks cover the data served by the website.

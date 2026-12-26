@@ -12,7 +12,7 @@
 | Online vs studio orders | PARTIALLY_IMPLEMENTED | `Order.source`: shop, studio, workshop |
 | Zalo and phone attribution | PARTIAL | Studio orders exist; channel detail is not a dedicated field |
 | Google Merchant | DEPLOYED | Feeds exist; account performance UNKNOWN |
-| Google Business Profile | PARTIAL | Place IDs exist; Da Nang documented as suspended |
+| Google Business Profile | PARTIAL | Place IDs exist; Da Nang documented as suspended | Update 27 December 2026: owner confirmed Da Nang was restored; see `docs/google-merchant-feed.md`. |
 | SEO and structured data | IMPLEMENTED | Sitemap, robots, JSON-LD; organic results UNKNOWN |
 | Abandoned checkout | MISSING | No saved checkout draft or recovery flow |
 | Customer segmentation | MISSING | Customer list and search only |

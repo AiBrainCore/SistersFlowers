@@ -28,9 +28,9 @@ Translation completeness: dictionaries exist for all five. A full key-by-key com
 | Search Console | Referenced; property verification UNKNOWN |
 | Merchant Center | Feed live; account id documented in merchant doc |
 | Merchant verification identity | HKD Da Lat |
-| Local inventory | Feed live; Da Nang store inactive |
+| Local inventory | Da Nang and Da Lat enabled in code |
 | Business Profile Da Lat | Place ID documented; verification state UNKNOWN |
-| Business Profile Da Nang | Documented suspended for missing docs |
+| Business Profile Da Nang | Restored and verified, confirmed by owner on 27 December 2026 |
 | GSC product description warnings | Historical issue from empty blurbs |
 
 ## Social
@@ -55,8 +55,8 @@ Translation completeness: dictionaries exist for all five. A full key-by-key com
 
 ## GEO
 
-Studios are distinguished by address, place ID, phones, and city switcher. Network prices are shared. Da Nang local inventory should stay inactive until GBP documents are resolved.
+Studios are distinguished by address, place ID, phones, and city switcher. Network prices are shared. Both stores are included in local inventory.
 
 ## Future marketing
 
-Not founder-committed in repo. Reasonable proposals: restore Da Nang GBP, keep Merchant identity aligned with legal seller, finish blurbs for GSC, and keep promotion prices consistent in structured data.
+Not founder-committed in repo. Reasonable proposals: keep Merchant identity aligned with legal seller, finish blurbs for GSC, and keep promotion prices consistent in structured data.
