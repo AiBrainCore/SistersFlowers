@@ -1,0 +1,408 @@
+import "./test-async-storage";
+import assert from "node:assert/strict";
+import { after, before, beforeEach, describe, it } from "node:test";
+import { prisma } from "@/lib/db";
+import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
+import { citySlugForStoreCode } from "@/lib/local-stores";
+import {
+  buildGoogleMerchantFeed,
+  merchantFeedToTsv,
+  merchantFeedToXml,
+} from "./feed";
+import {
+  buildLocalInventoryFeed,
+  localInventoryToTsv,
+  localInventoryToXml,
+  localItemsMissingFromPrimary,
+  MERCHANT_LOCAL_STORES,
+} from "./local-inventory";
+import { GET as primaryXml } from "@/app/feeds/google-merchant.xml/route";
+import { GET as primaryTsv } from "@/app/feeds/google-merchant.txt/route";
+import { GET as localXml } from "@/app/feeds/google-local-inventory.xml/route";
+import { GET as localTsv } from "@/app/feeds/google-local-inventory.txt/route";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const db = prisma as any;
+const cacheGlobal = globalThis as any;
+const originals: Array<() => void> = [];
+
+function stub(target: any, key: string, fn: any) {
+  const original = target[key];
+  target[key] = fn;
+  originals.push(() => {
+    target[key] = original;
+  });
+}
+
+let cities: any[];
+let products: any[];
+let promotions: any[];
+let settings: any;
+
+function product(sku: string, overrides: Record<string, any> = {}) {
+  return {
+    id: `id-${sku}`,
+    sku,
+    slug: sku.toLowerCase(),
+    published: true,
+    googleShopping: true,
+    productType: "flower-basket",
+    price: 500000,
+    priceSm: null,
+    priceMd: null,
+    priceLg: null,
+    image: "https://sistersflowers.vn/flower.webp",
+    imageFallback: "",
+    nameEn: `Flowers ${sku}`,
+    nameVi: `Hoa ${sku}`,
+    blurbEn: "Handmade flowers",
+    blurbVi: "Hoa làm thủ công",
+    seoDescriptionEn: "",
+    seoDescriptionVi: "",
+    storyEn: "",
+    storyVi: "",
+    cityStock: [],
+    categories: [],
+    attributes: [],
+    analysis: null,
+    sortOrder: 0,
+    ...overrides,
+  };
+}
+
+function unavailable(city: "danang" | "dalat") {
+  return { cityId: `city-${city}`, available: false, city: { slug: city } };
+}
+
+function xmlItems(xml: string) {
+  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => {
+    const out: Record<string, string> = {};
+    const body = m[1]!.replace(/<g:shipping>[\s\S]*?<\/g:shipping>/g, "");
+    for (const f of body.matchAll(/<g:(\w+)>([^<]*)<\/g:\1>/g)) {
+      out[f[1]!] = f[2]!;
+    }
+    return out;
+  });
+}
+
+function tsvItems(tsv: string) {
+  const [head, ...lines] = tsv.replace(/\n$/, "").split("\n");
+  const header = head!.split("\t");
+  return lines.map((line) => {
+    const cells = line.split("\t");
+    assert.equal(cells.length, header.length);
+    return Object.fromEntries(header.map((h, i) => [h, cells[i]!]));
+  });
+}
+
+let previousCache: any;
+
+describe("Google Merchant feeds for both stores", () => {
+  before(() => {
+    previousCache = cacheGlobal.__incrementalCache;
+    cacheGlobal.__incrementalCache = {
+      generateSimpleCacheKey: async (key: string) => key,
+      get: async () => null,
+      set: async () => undefined,
+    };
+    stub(db.googleMerchantSetting, "upsert", async () => settings);
+    stub(
+      db.city,
+      "findUnique",
+      async ({ where }: any) =>
+        cities.find((c) => c.slug === where.slug) ?? null,
+    );
+    stub(db.product, "findMany", async (args: any) => {
+      const cityId = args.include.cityStock.where?.cityId;
+      return products
+        .filter(
+          (p) =>
+            p.published === args.where.published &&
+            p.googleShopping === args.where.googleShopping,
+        )
+        .map((p) => ({
+          ...p,
+          cityStock: p.cityStock.filter(
+            (s: any) => !cityId || s.cityId === cityId,
+          ),
+        }));
+    });
+    stub(db.promotion, "findMany", async ({ where }: any) =>
+      promotions.filter(
+        (p) =>
+          p.active &&
+          p.startsAt <= where.startsAt.lte &&
+          p.endsAt >= where.endsAt.gte,
+      ),
+    );
+  });
+
+  beforeEach(() => {
+    cities = [
+      { id: "city-danang", slug: "danang", status: "open" },
+      { id: "city-dalat", slug: "dalat", status: "open" },
+    ];
+    settings = {
+      enabled: true,
+      defaultLocale: "vi",
+      defaultCitySlug: "danang",
+      brand: "Sisters Flowers",
+      googleProductCategory: "Fresh Cut Flowers",
+      shippingFlatVnd: null,
+    };
+    promotions = [];
+    products = [
+      product("SF-1", {
+        productType: "bouquet",
+        priceSm: 450000,
+        priceMd: 600000,
+        priceLg: null,
+      }),
+      product("SF-2", { cityStock: [unavailable("danang")] }),
+      product("SF-3", { cityStock: [unavailable("dalat")] }),
+      product("SF-4", {
+        cityStock: [unavailable("danang"), unavailable("dalat")],
+      }),
+      product("SF-TEST"),
+      product("SF-DRAFT", { published: false }),
+      product("SF-OFF", { googleShopping: false }),
+      product("SF-NOIMAGE", { image: "" }),
+      product("SF-NOPRICE", { price: 0 }),
+    ];
+  });
+
+  after(async () => {
+    for (const restore of originals.reverse()) restore();
+    if (previousCache === undefined) delete cacheGlobal.__incrementalCache;
+    else cacheGlobal.__incrementalCache = previousCache;
+    await prisma.$disconnect();
+  });
+
+  it("maps each store code to its own city and Google Place ID", () => {
+    assert.deepEqual(
+      MERCHANT_LOCAL_STORES.map((s) => [
+        s.storeCode,
+        s.citySlug,
+        s.placeId,
+        s.active,
+      ]),
+      [
+        ["SF-DALAT", "dalat", "ChIJD3G8K7YTcTERRCQM8wSngQc", true],
+        ["SF-DANANG", "danang", "ChIJR3OPOi4ZQjERSv5_hslH2oQ", true],
+      ],
+    );
+    for (const store of MERCHANT_LOCAL_STORES) {
+      assert.equal(citySlugForStoreCode(store.storeCode), store.citySlug);
+      assert.equal(citySlugForStoreCode(store.placeId), null);
+      assert.equal(
+        STUDIO_CONTACTS.find((s) => s.slug === store.citySlug)?.placeId,
+        store.placeId,
+      );
+    }
+  });
+
+  it("exports both stores with city-specific availability and matching IDs", async () => {
+    const local = await buildLocalInventoryFeed({ locale: "vi" });
+    assert.equal(local.meta.storeCount, 2);
+    assert.deepEqual(
+      local.rows.map((r) => `${r.storeCode}:${r.id}`),
+      [
+        "SF-DALAT:SF-1-sm",
+        "SF-DALAT:SF-1-md",
+        "SF-DALAT:SF-2",
+        "SF-DANANG:SF-1-sm",
+        "SF-DANANG:SF-1-md",
+        "SF-DANANG:SF-3",
+      ],
+    );
+    for (const locale of ["vi", "en"] as const) {
+      for (const store of MERCHANT_LOCAL_STORES) {
+        const primary = await buildGoogleMerchantFeed({
+          locale,
+          citySlug: store.citySlug,
+        });
+        const rows = local.rows.filter((r) => r.storeCode === store.storeCode);
+        assert.deepEqual(
+          rows.map((r) => [r.id, r.priceVnd, r.availability]),
+          primary.items.map((i) => [i.id, i.priceVnd, i.availability]),
+        );
+        assert.deepEqual(
+          primary.items
+            .filter((i) => i.itemGroupId === "SF-1")
+            .map((i) => [i.id, i.priceVnd]),
+          [
+            ["SF-1-sm", 450000],
+            ["SF-1-md", 600000],
+          ],
+        );
+        for (const item of primary.items) {
+          assert.equal(new URL(item.link).searchParams.get("city"), store.citySlug);
+          assert.ok(item.linkTemplate.includes("store_code={store_code}"));
+        }
+        assert.equal(localItemsMissingFromPrimary(local, primary).length, 1);
+      }
+    }
+  });
+
+  it("serves equivalent XML and TSV without invented quantities or excluded destinations", async () => {
+    const x = await localXml(
+      new Request("https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=vi"),
+    );
+    const t = await localTsv(
+      new Request("https://sistersflowers.vn/feeds/google-local-inventory.txt?lang=vi"),
+    );
+    assert.equal(x.status, 200);
+    assert.equal(x.headers.get("X-Local-Inventory-Stores"), "2");
+    assert.equal(x.headers.get("X-Local-Inventory-Rows"), "6");
+    assert.equal(t.headers.get("X-Local-Inventory-Rows"), "6");
+    assert.match(x.headers.get("Cache-Control") || "", /s-maxage=900/);
+    const xml = xmlItems(await x.text());
+    const tsv = tsvItems(await t.text());
+    assert.equal(xml.length, tsv.length);
+    xml.forEach((row, i) => {
+      assert.equal(row.quantity, undefined);
+      assert.equal(tsv[i]!.quantity, undefined);
+      assert.equal(row.pickup_method, "buy");
+      assert.equal(row.pickup_sla, "same day");
+      for (const [key, value] of Object.entries(row)) {
+        assert.equal(tsv[i]![key], value);
+      }
+    });
+
+    for (const city of ["danang", "dalat"]) {
+      const px = await primaryXml(
+        new Request(
+          `https://sistersflowers.vn/feeds/google-merchant.xml?city=${city}&lang=vi`,
+        ),
+      );
+      const pt = await primaryTsv(
+        new Request(
+          `https://sistersflowers.vn/feeds/google-merchant.txt?city=${city}&lang=vi`,
+        ),
+      );
+      const body = await px.text();
+      const text = await pt.text();
+      assert.doesNotMatch(body + text, /excluded_destination/);
+      assert.deepEqual(
+        xmlItems(body).map((r) => [r.id, r.price, r.availability]),
+        tsvItems(text).map((r) => [r.id, r.price, r.availability]),
+      );
+    }
+  });
+
+  it("exports city-specific promotions and their dates in every format", async () => {
+    const startsAt = new Date(Date.now() - 60 * 60 * 1000);
+    const endsAt = new Date(Date.now() + 60 * 60 * 1000);
+    promotions = [
+      {
+        id: "promo",
+        percentOff: 20,
+        startsAt,
+        endsAt,
+        active: true,
+        cityId: "city-danang",
+        categoryId: null,
+        products: [{ productId: "id-SF-1" }],
+      },
+      {
+        id: "expired",
+        percentOff: 50,
+        startsAt: new Date(Date.now() - 3 * 60 * 60 * 1000),
+        endsAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
+        active: true,
+        cityId: null,
+        categoryId: null,
+        products: [],
+      },
+    ];
+    settings.shippingFlatVnd = 30000;
+    const primary = await buildGoogleMerchantFeed({
+      locale: "vi",
+      citySlug: "danang",
+    });
+    const local = await buildLocalInventoryFeed();
+    const px = xmlItems(merchantFeedToXml(primary));
+    const pt = tsvItems(merchantFeedToTsv(primary));
+    const lx = xmlItems(localInventoryToXml(local));
+    const lt = tsvItems(localInventoryToTsv(local));
+
+    assert.equal(px[0]!.price, "450000 VND");
+    assert.equal(px[0]!.sale_price, "360000 VND");
+    assert.equal(pt[0]!.sale_price, px[0]!.sale_price);
+    assert.equal(
+      pt[0]!.sale_price_effective_date,
+      px[0]!.sale_price_effective_date,
+    );
+    assert.ok(px[0]!.sale_price_effective_date!.length <= 51);
+    assert.equal(
+      pt[0]!["shipping(country:service:price)"],
+      "VN:Standard:30000 VND",
+    );
+
+    const dn = lx.find(
+      (r) => r.store_code === "SF-DANANG" && r.id === "SF-1-sm",
+    )!;
+    const dl = lx.find(
+      (r) => r.store_code === "SF-DALAT" && r.id === "SF-1-sm",
+    )!;
+    assert.equal(dn.sale_price, "360000 VND");
+    assert.equal(dn.sale_price_effective_date, px[0]!.sale_price_effective_date);
+    assert.equal(dl.sale_price, undefined);
+    assert.equal(dl.price, "450000 VND");
+    assert.equal(
+      lt.find((r) => r.store_code === "SF-DANANG" && r.id === "SF-1-sm")!
+        .sale_price,
+      "360000 VND",
+    );
+  });
+
+  it("removes duplicate IDs caused by SKU and variant collisions", async () => {
+    products.push(product("SF-1-sm"));
+    const primary = await buildGoogleMerchantFeed({ citySlug: "danang" });
+    assert.equal(primary.items.filter((i) => i.id === "SF-1-sm").length, 1);
+    assert.ok(
+      primary.issues.some((i) => i.reason === "duplicate_id_SF-1-sm"),
+    );
+    const local = await buildLocalInventoryFeed();
+    const keys = local.rows.map((r) => `${r.storeCode}:${r.id}`);
+    assert.equal(new Set(keys).size, keys.length);
+  });
+
+  it("reflects catalog changes and omits local inventory for closed or missing cities", async () => {
+    products[0].cityStock = [unavailable("danang")];
+    let local = await buildLocalInventoryFeed();
+    assert.ok(
+      !local.rows.some(
+        (r) => r.storeCode === "SF-DANANG" && r.id.startsWith("SF-1-"),
+      ),
+    );
+    assert.ok(
+      local.rows.some(
+        (r) => r.storeCode === "SF-DALAT" && r.id === "SF-1-sm",
+      ),
+    );
+
+    cities[0].status = "inactive";
+    local = await buildLocalInventoryFeed();
+    assert.deepEqual([...new Set(local.rows.map((r) => r.storeCode))], [
+      "SF-DALAT",
+    ]);
+    assert.equal(local.meta.storeCount, 1);
+
+    cities = cities.filter((c) => c.slug !== "danang");
+    local = await buildLocalInventoryFeed();
+    assert.deepEqual([...new Set(local.rows.map((r) => r.storeCode))], [
+      "SF-DALAT",
+    ]);
+  });
+
+  it("returns empty feeds when the owner disables the Merchant feed", async () => {
+    settings.enabled = false;
+    const local = await buildLocalInventoryFeed();
+    assert.equal(local.rows.length, 0);
+    assert.equal(
+      (await buildGoogleMerchantFeed({ citySlug: "danang" })).items.length,
+      0,
+    );
+  });
+});
