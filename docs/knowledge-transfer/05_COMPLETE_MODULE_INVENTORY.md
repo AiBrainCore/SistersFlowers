@@ -305,8 +305,8 @@ Legend for the short status column: implementation / deployment / operations.
 - Open PR #252 fixes env load order for fill-blurbs.
 
 ## 51. Duplicate catalog hygiene
-- Redirects: `product-slug-redirects.ts`. Review doc: `docs/catalog-duplicate-price-review.md`.
-- Status: implemented redirects for removed visual duplicates.
+- Review doc: `docs/catalog-duplicate-price-review.md`.
+- Update 2026-12-26: the 12 historical visual-duplicate redirects are retired; absent products now use the normal storefront 404.
 
 ## 52. Deploy webhook
 - Route: `/api/deploy` GET health, POST force deploy.
