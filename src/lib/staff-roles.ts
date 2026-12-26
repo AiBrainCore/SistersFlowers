@@ -48,7 +48,6 @@ export const STAFF_SECTION_MIN_ROLE: Record<string, StaffRole> = {
   workshops: "manager",
   shopping: "owner",
   staff: "owner",
-  animation: "manager",
   /** B2B outreach contact book — owner only in V1. */
   b2bContacts: "owner",
 };
@@ -78,7 +77,6 @@ export function staffSectionForPath(pathname: string): string | null {
   if (pathname.startsWith("/admin/shopping")) return "shopping";
   if (pathname.startsWith("/admin/seo")) return "shopping";
   if (pathname.startsWith("/admin/staff")) return "staff";
-  if (pathname.startsWith("/admin/animation")) return "animation";
   return "dashboard";
 }
 
