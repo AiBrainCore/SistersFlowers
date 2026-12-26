@@ -3,7 +3,7 @@
  * Hard-delete catalog products that were already identified as visual dupes
  * (scripts/data/visual-duplicate-pairs.json). Prefer after unpublish.
  *
- * Shop URLs for drop slugs still 308 → keep via PRODUCT_SLUG_REDIRECTS.
+ * Retired duplicate slugs use normal storefront product lookup (404 when absent).
  * Order line items keep historical slug text (no FK to Product).
  *
  * Mac (/Users/Work/SistersFlowers):

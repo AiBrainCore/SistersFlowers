@@ -16,7 +16,6 @@ import {
 } from "@/lib/city-slugs";
 import { readStoreRequest } from "@/lib/local-stores";
 import { rewriteLegacyShopStyleRose } from "@/lib/catalog-query";
-import { rewriteDuplicateProductSlug } from "@/lib/product-slug-redirects";
 
 function prefersMarkdown(accept: string | null) {
   if (!accept) return false;
@@ -144,19 +143,6 @@ export async function middleware(request: NextRequest) {
         const url = request.nextUrl.clone();
         const qs = rewritten.searchParams.toString();
         url.search = qs ? `?${qs}` : "";
-        return NextResponse.redirect(url, 308);
-      }
-    }
-
-    // Near-identical catalog re-imports → keep slug (308).
-    const productSlugMatch = pathname.match(
-      new RegExp(`^/${pathLocale}/shop/([^/]+)/?$`),
-    );
-    if (productSlugMatch) {
-      const target = rewriteDuplicateProductSlug(productSlugMatch[1]);
-      if (target) {
-        const url = request.nextUrl.clone();
-        url.pathname = `/${pathLocale}/shop/${target}`;
         return NextResponse.redirect(url, 308);
       }
     }
