@@ -86,6 +86,7 @@ export const vi = {
     password: "Mật khẩu",
     enter: "Đăng nhập",
     wrong: "Sai email hoặc mật khẩu.",
+    internalAnalytics: "Ghi nhớ trình duyệt làm việc này: không tính lượt truy cập vào thống kê khách hàng ngay cả sau khi đăng xuất. Bỏ chọn nếu dùng chung với khách hàng.",
     hint: "Dùng email nhân sự Sisters Flowers. Chủ cửa hàng quản lý tài khoản ở mục Nhân sự.",
   },
   push: {

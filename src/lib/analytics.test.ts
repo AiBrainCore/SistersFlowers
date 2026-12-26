@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { cartItems } from "@/lib/analytics";
+import { cartItems, trackEcommerce, trackPurchaseOnce } from "@/lib/analytics";
+import { runInNewContext } from "node:vm";
+import { NextRequest } from "next/server";
+import { middleware } from "@/middleware";
+import {
+  excludeAnalyticsInBrowser,
+  excludeAnalyticsOnRequest,
+  gtmBootstrapScript,
+  INTERNAL_ANALYTICS_COOKIE,
+} from "@/lib/gtm";
 
 describe("cartItems", () => {
   it("uses SKU when present and keeps quantity and price", () => {
@@ -25,5 +34,136 @@ describe("cartItems", () => {
         },
       ],
     );
+  });
+});
+
+
+describe("internal analytics exclusion", () => {
+  it("excludes the complete admin area, including login before authentication", () => {
+    for (const pathname of ["/admin", "/admin/", "/admin/login", "/admin/orders", "/admin/products"]) {
+      assert.equal(excludeAnalyticsOnRequest({ pathname, hasStaffSession: false }), true);
+      assert.equal(excludeAnalyticsInBrowser(pathname, ""), true);
+    }
+  });
+
+  it("forwards the actual admin and storefront paths to the server layout", async () => {
+    const previousUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    // Do not contact any account or environment from this middleware test.
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "";
+    try {
+      for (const pathname of ["/admin/login", "/admin/orders", "/vi/shop", "/en/shop"]) {
+        const response = await middleware(new NextRequest(`https://sistersflowers.vn${pathname}`, {
+          headers: { "x-pathname": "/spurious" },
+        }));
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get("x-middleware-request-x-pathname"), pathname);
+      }
+    } finally {
+      if (previousUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      else process.env.NEXT_PUBLIC_SUPABASE_URL = previousUrl;
+    }
+  });
+
+  it("keeps public customers and checkout measurable in every language", () => {
+    for (const locale of ["vi", "en", "ru", "ko", "zh"]) {
+      for (const path of ["shop", "shop/admin-flower", "checkout", "checkout/success", "journal/article"]) {
+        const pathname = `/${locale}/${path}`;
+        assert.equal(excludeAnalyticsOnRequest({ pathname, hasStaffSession: false }), false);
+        assert.equal(excludeAnalyticsInBrowser(pathname, "sf_city=danang; sf_staff=0"), false);
+      }
+    }
+  });
+
+  it("excludes authenticated staff and opt-in work browsers in both stores", () => {
+    for (const pathname of ["/vi/shop", "/en/shop", "/vi/order/pay/token", "/vi/checkout/success"]) {
+      assert.equal(excludeAnalyticsOnRequest({ pathname, hasStaffSession: true }), true);
+      assert.equal(excludeAnalyticsOnRequest({ pathname, hasStaffSession: false, internalDevice: "1" }), true);
+      assert.equal(excludeAnalyticsInBrowser(pathname, "sf_city=dalat; sf_staff=1"), true);
+      assert.equal(excludeAnalyticsInBrowser(pathname, `${INTERNAL_ANALYTICS_COOKIE}=1`), true);
+      assert.equal(excludeAnalyticsInBrowser(pathname, `other_${INTERNAL_ANALYTICS_COOKIE}=1; sf_staff=10`), false);
+    }
+    assert.equal(excludeAnalyticsOnRequest({ pathname: "/vi/shop", hasStaffSession: false, internalDevice: "0" }), false);
+  });
+
+  function runBootstrap(pathname: string, cookie: string) {
+    let idle: (() => void) | undefined;
+    const inserted: string[] = [];
+    const window = {
+      location: { pathname },
+      requestIdleCallback(callback: () => void) { idle = callback; },
+      dataLayer: undefined as unknown[] | undefined,
+    };
+    const document = {
+      cookie,
+      getElementsByTagName: () => [{ parentNode: { insertBefore: (node: { src: string }) => inserted.push(node.src) } }],
+      createElement: () => ({}),
+    };
+    runInNewContext(gtmBootstrapScript("GTM-TEST"), { window, document });
+    return { window, document, inserted, runIdle: () => idle?.() };
+  }
+
+  it("does not initialize or download GTM on admin or staff-device requests", () => {
+    for (const [path, cookie] of [["/admin/login", ""], ["/vi/shop", "sf_staff=1"], ["/vi/shop", `${INTERNAL_ANALYTICS_COOKIE}=1`]]) {
+      const state = runBootstrap(path, cookie);
+      state.runIdle();
+      assert.equal(state.window.dataLayer, undefined);
+      assert.deepEqual(state.inserted, []);
+    }
+  });
+
+  it("keeps the usual deferred GTM download for clients and rechecks the opt-out before download", () => {
+    const customer = runBootstrap("/vi/shop", "sf_city=danang");
+    assert.equal(customer.window.dataLayer?.length, 2);
+    assert.deepEqual(customer.inserted, []);
+    customer.runIdle();
+    assert.deepEqual(customer.inserted, ["https://www.googletagmanager.com/gtm.js?id=GTM-TEST"]);
+    const staff = runBootstrap("/vi/shop", "");
+    staff.document.cookie = "sf_staff=1";
+    staff.runIdle();
+    assert.deepEqual(staff.inserted, []);
+    const admin = runBootstrap("/vi/shop", "");
+    admin.window.location.pathname = "/admin";
+    admin.runIdle();
+    assert.deepEqual(admin.inserted, []);
+  });
+
+  it("suppresses staff ecommerce/purchases without marking the transaction sent; customers still send once", () => {
+    const values = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => { values.set(key, value); },
+    };
+    const globals = {
+      window: { location: { pathname: "/vi/checkout/success", search: "?utm_source=google" }, dataLayer: [] as Record<string, unknown>[] },
+      document: { cookie: "sf_staff=1", documentElement: { lang: "vi" } },
+      localStorage: storage,
+      sessionStorage: storage,
+    };
+    const previous = Object.fromEntries(Object.keys(globals).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+    for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+    try {
+      const order = { transactionId: "test-order", value: 500000, items: [], city: "danang" };
+      for (const cookie of ["sf_staff=1", `${INTERNAL_ANALYTICS_COOKIE}=1`]) {
+        globals.document.cookie = cookie;
+        trackEcommerce("add_to_cart", { value: 500000 });
+        trackPurchaseOnce(order);
+        assert.deepEqual(globals.window.dataLayer, []);
+        assert.equal(values.has("sf_purchase_test-order"), false);
+      }
+      globals.document.cookie = "sf_city=danang";
+      trackEcommerce("add_to_cart", { value: 500000 });
+      trackPurchaseOnce(order);
+      trackPurchaseOnce(order);
+      const events = globals.window.dataLayer.filter((entry) => entry.event);
+      assert.deepEqual(events.map((entry) => entry.event), ["add_to_cart", "purchase"]);
+      assert.equal((events[1].ecommerce as Record<string, unknown>).transaction_id, "test-order");
+      assert.equal(events[1].campaign_source, "google");
+      assert.equal(events[1].city, "danang");
+    } finally {
+      for (const [key, descriptor] of Object.entries(previous)) {
+        if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+        else Reflect.deleteProperty(globalThis, key);
+      }
+    }
   });
 });
