@@ -2,7 +2,6 @@ import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { CHECKOUT_TEST_PRODUCT_SKU } from "@/lib/checkout-test-product";
 import { PUBLIC_SITE_ORIGIN, siteUrl } from "@/lib/seo";
-import { getProductType } from "@/lib/product-types";
 import {
   productUsesSizeLadder,
   sizeLabel,
@@ -14,7 +13,11 @@ import {
   pickPromotion,
   promoteNetworkPrice,
 } from "@/lib/promotions";
-import { buildMerchantDescription } from "@/lib/google-merchant/description";
+import {
+  buildMerchantDescription,
+  merchantProductType,
+} from "@/lib/google-merchant/description";
+import { parseMerchantLocale } from "@/lib/google-merchant/locale";
 
 export type MerchantFeedOptions = {
   locale?: Locale;
@@ -112,8 +115,8 @@ export async function buildGoogleMerchantFeed(
   opts: MerchantFeedOptions = {},
 ): Promise<MerchantFeedResult> {
   const settings = await getGoogleMerchantSettings();
-  const locale = (opts.locale ||
-    (settings.defaultLocale === "en" ? "en" : "vi")) as Locale;
+  const locale: Locale =
+    opts.locale || parseMerchantLocale(settings.defaultLocale);
   const citySlug = (opts.citySlug || settings.defaultCitySlug || "danang").trim();
 
   const city = await prisma.city.findUnique({ where: { slug: citySlug } });
@@ -211,12 +214,40 @@ export async function buildGoogleMerchantFeed(
       continue;
     }
 
-    const name =
-      locale === "vi"
+    const localized =
+      locale === "ru"
+        ? {
+            name: product.nameRu,
+            seo: product.seoDescriptionRu,
+            blurb: product.blurbRu,
+            story: product.storyRu,
+          }
+        : locale === "ko"
+          ? {
+              name: product.nameKo,
+              seo: product.seoDescriptionKo,
+              blurb: product.blurbKo,
+              story: product.storyKo,
+            }
+          : locale === "zh"
+            ? {
+                name: product.nameZh,
+                seo: product.seoDescriptionZh,
+                blurb: product.blurbZh,
+                story: product.storyZh,
+              }
+            : null;
+    const name = localized
+      ? localized.name?.trim() || ""
+      : locale === "vi"
         ? product.nameVi || product.nameEn
         : product.nameEn || product.nameVi;
-    const baseDescription =
-      locale === "vi"
+    const baseDescription = localized
+      ? localized.seo?.trim() ||
+        localized.blurb?.trim() ||
+        localized.story?.trim() ||
+        name
+      : locale === "vi"
         ? product.seoDescriptionVi ||
           product.blurbVi ||
           product.storyVi ||
@@ -225,7 +256,6 @@ export async function buildGoogleMerchantFeed(
           product.blurbEn ||
           product.storyEn ||
           product.nameEn;
-    const descriptionLocale = locale === "en" ? "en" : "vi";
     const flowerSlugs = [
       ...(product.analysis?.mainFlowers || []),
       ...(product.analysis?.secondaryFlowers || []),
@@ -241,16 +271,17 @@ export async function buildGoogleMerchantFeed(
       issues.push({
         sku: product.sku,
         slug: product.slug,
-        reason: "missing_title",
+        reason: localized ? `missing_translation_${locale}` : "missing_title",
       });
       continue;
     }
 
     const link = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?city=${encodeURIComponent(citySlug)}`;
     const linkTemplate = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?store_code={store_code}`;
-    const typeMeta = getProductType(product.productType || "bouquet");
-    const productTypeLabel =
-      locale === "vi" ? typeMeta.nameVi : typeMeta.nameEn;
+    const productTypeLabel = merchantProductType(
+      product.productType || "bouquet",
+      locale,
+    );
     const additionalImageLink = product.imageFallback
       ? absoluteImageUrl(product.imageFallback)
       : undefined;
@@ -294,9 +325,16 @@ export async function buildGoogleMerchantFeed(
         title: plainText(input.title, 150),
         description: plainText(
           buildMerchantDescription({
-            locale: descriptionLocale,
+            locale,
             base: baseDescription,
             name,
+            ...(localized
+              ? {
+                  sourceText: `${product.nameEn} ${product.nameVi} ${
+                    product.seoDescriptionEn || product.blurbEn || product.storyEn
+                  }`,
+                }
+              : {}),
             productType: product.productType,
             size: input.size,
             flowerSlugs,

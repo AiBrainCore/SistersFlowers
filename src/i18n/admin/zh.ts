@@ -827,7 +827,7 @@ export const zh = {
     feedOff: "关（空信息流）",
     feedUrlsTitle: "主信息流 URL",
     feedUrlsIntro:
-      "在 Merchant Center 中使用一个现有的主要 Feed，以避免商品 ID 重复。合并的本地库存 Feed 包含两个城市。参数：city=danang|dalat，lang=vi|en。",
+      "在 Merchant Center 中，每种语言使用一个主要 Feed，以避免商品 ID 重复。每个合并的本地库存 Feed 均包含两个城市。参数：city=danang|dalat，lang=vi|en|ru|ko|zh。",
     gmcHint:
       "Merchant Center（a=5905263409）：添加主信息流 → 定时抓取 → 目标国家 Vietnam，语言 Vietnamese，货币 VND。优先 XML。首次抓取后修复下方列出的诊断项。",
     localTitle: "Free local listings — 库存同步",

@@ -26,7 +26,13 @@ function xmlEscape(value: string) {
 function productName(product: {
   nameVi: string;
   nameEn: string;
+  nameRu?: string;
+  nameKo?: string;
+  nameZh?: string;
 }, locale: string) {
+  if (locale === "ru") return product.nameRu || product.nameEn || product.nameVi;
+  if (locale === "ko") return product.nameKo || product.nameEn || product.nameVi;
+  if (locale === "zh") return product.nameZh || product.nameEn || product.nameVi;
   if (locale === "en") return product.nameEn || product.nameVi;
   return product.nameVi || product.nameEn;
 }
@@ -46,7 +52,15 @@ export async function listApprovedReviewsForFeed(): Promise<ProductReviewFeedIte
       locale: true,
       createdAt: true,
       product: {
-        select: { slug: true, sku: true, nameVi: true, nameEn: true },
+        select: {
+          slug: true,
+          sku: true,
+          nameVi: true,
+          nameEn: true,
+          nameRu: true,
+          nameKo: true,
+          nameZh: true,
+        },
       },
     },
   });

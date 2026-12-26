@@ -18,6 +18,7 @@ import {
 } from "@/lib/google-merchant/local-inventory";
 // MERCHANT_LOCAL_STORES lists every studio store code, including any paused store.
 import { PUBLIC_SITE_ORIGIN } from "@/lib/seo";
+import { locales, localeNativeLabels } from "@/i18n/config";
 
 export const dynamic = "force-dynamic";
 
@@ -85,9 +86,32 @@ export default async function AdminShoppingPage({
   const excluded = products.filter((p) => !p.googleShopping);
   const dalatIssues = localInv.feeds.dalat?.issues ?? [];
   const danangIssues = localInv.feeds.danang?.issues ?? [];
+  const translationRows = await prisma.product.findMany({
+    where: {
+      published: true,
+      googleShopping: true,
+      OR: [{ nameRu: "" }, { nameKo: "" }, { nameZh: "" }],
+    },
+    select: { sku: true, slug: true, nameRu: true, nameKo: true, nameZh: true },
+  });
+  const translationIssues = translationRows.flatMap((p) =>
+    (
+      [
+        ["ru", p.nameRu],
+        ["ko", p.nameKo],
+        ["zh", p.nameZh],
+      ] as const
+    )
+      .filter(([, name]) => !name.trim())
+      .map(([lang]) => ({
+        sku: p.sku,
+        slug: p.slug,
+        reason: `missing_translation_${lang}`,
+      })),
+  );
   const allIssues = [
     ...new Map(
-      [...feedVi.issues, ...danangIssues, ...dalatIssues, ...crossCityIssues].map(
+      [...feedVi.issues, ...danangIssues, ...dalatIssues, ...crossCityIssues, ...translationIssues].map(
         (issue) => [`${issue.sku}\u0000${issue.reason}`, issue],
       ),
     ).values(),
@@ -180,6 +204,42 @@ export default async function AdminShoppingPage({
             </li>
           ))}
         </ul>
+        {(["ru", "ko", "zh"] as const).map((lang) => (
+          <details key={lang} style={{ marginBottom: 12 }}>
+            <summary style={{ cursor: "pointer", minHeight: 44, alignContent: "center" }}>
+              {localeNativeLabels[lang]} ({lang.toUpperCase()})
+            </summary>
+            <ul style={{ margin: "0 0 12px", paddingLeft: 18, lineHeight: 1.7, wordBreak: "break-all" }}>
+              {[
+                ...(["danang", "dalat"] as const).flatMap((city) => [
+                  {
+                    url: `${xmlUrl}?city=${city}&lang=${lang}`,
+                    label: `${city === "danang" ? "Da Nang" : "Da Lat"} (XML)`,
+                  },
+                  {
+                    url: `${tsvUrl}?city=${city}&lang=${lang}`,
+                    label: `${city === "danang" ? "Da Nang" : "Da Lat"} (TSV)`,
+                  },
+                ]),
+                {
+                  url: `${PUBLIC_SITE_ORIGIN}/feeds/google-local-inventory.xml?lang=${lang}`,
+                  label: `${t.shopping.localTitle} (XML)`,
+                },
+                {
+                  url: `${PUBLIC_SITE_ORIGIN}/feeds/google-local-inventory.txt?lang=${lang}`,
+                  label: `${t.shopping.localTitle} (TSV)`,
+                },
+              ].map((feed) => (
+                <li key={feed.url}>
+                  <a href={feed.url} target="_blank" rel="noopener noreferrer">
+                    {feed.url}
+                  </a>{" "}
+                  — {feed.label}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
         <p style={{ fontSize: 13, opacity: 0.75, marginBottom: 0 }}>
           {t.shopping.gmcHint}
         </p>
@@ -252,8 +312,11 @@ export default async function AdminShoppingPage({
             <label className="admin-field">
               <span>{t.shopping.defaultLocale}</span>
               <select name="defaultLocale" defaultValue={settings.defaultLocale}>
-                <option value="vi">Tiếng Việt (vi)</option>
-                <option value="en">English (en)</option>
+                {locales.map((lang) => (
+                  <option key={lang} value={lang}>
+                    {localeNativeLabels[lang]} ({lang})
+                  </option>
+                ))}
               </select>
             </label>
             <label className="admin-field">

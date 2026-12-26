@@ -13,12 +13,31 @@ Account: [Merchant Center overview](https://merchants.google.com/mc/overview?a=5
 | XML **local inventory** | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=vi` |
 | TSV local inventory | `https://sistersflowers.vn/feeds/google-local-inventory.txt?lang=vi` |
 
-English versions use `lang=en` on the same URLs. Product reviews: `https://sistersflowers.vn/feeds/google-product-reviews.xml`.
+Product reviews: `https://sistersflowers.vn/feeds/google-product-reviews.xml`.
+
+### Languages
+
+Both cities export primary and local inventory feeds in five languages: `vi`, `en`, `ru`, `ko`, and `zh` (Simplified Chinese). Replace `lang=vi` in any primary or local inventory URL above. XML and TSV support all five languages. Existing URLs without a language, or with an unsupported language, retain their previous defaults.
+
+| Language | Primary XML example | Local inventory XML (both cities) |
+|---|---|---|
+| Tiếng Việt | `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=vi` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=vi` |
+| English | `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=en` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=en` |
+| Русский | `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=ru` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=ru` |
+| 한국어 | `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=ko` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=ko` |
+| 简体中文 | `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=zh` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=zh` |
+
+Use `city=dalat` for the Da Lat primary feed. All languages use the same product IDs, prices, and city availability. Links open the product page in the feed language.
+
+Migration `20261226181000_correct_catalog_translations` corrects existing Russian, Korean, and Simplified Chinese product names, descriptions, and stories. It updates only fields whose stored text still matches the reviewed original, preserving later admin edits. The same corrected catalog text is used by the feeds and the storefront.
+
+In Merchant Center, keep existing data sources and add one primary source for each additional language, targeting Vietnam with currency VND. Use the same feed label as the existing sources and set the matching language. For each language, add one local inventory source with that same language and feed label, scheduled daily. If a Russian, Korean, or Chinese product name is missing, that product is omitted from that language's feeds and reported in `/admin/shopping`.
+
 
 Query params (primary):
 
 - `city` — `danang` \| `dalat` (prices + city availability)
-- `lang` — `vi` \| `en` (title / description / size labels)
+- `lang` — `vi` \| `en` \| `ru` \| `ko` \| `zh` (title / description / size labels)
 
 ## What the primary feed exports
 
