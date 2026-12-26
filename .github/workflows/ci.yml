@@ -45,7 +45,7 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
       - name: Lint changed shop files
-        run: npx eslint src/app/admin/_shell.tsx src/app/robots.txt/route.ts src/app/sitemap.ts src/i18n/admin/en.ts src/i18n/admin/vi.ts src/i18n/admin/ru.ts src/i18n/admin/ko.ts src/i18n/admin/zh.ts src/i18n/messages/en.ts src/i18n/messages/vi.ts src/i18n/messages/ru.ts src/i18n/messages/ko.ts src/i18n/messages/zh.ts src/lib/staff-roles.ts src/lib/decommission-animation.test.ts
+        run: npx eslint src/app/admin/_shell.tsx src/app/robots.txt/route.ts src/app/sitemap.ts src/i18n/admin/en.ts src/i18n/admin/vi.ts src/i18n/admin/ru.ts src/i18n/admin/ko.ts src/i18n/admin/zh.ts src/i18n/messages/en.ts src/i18n/messages/vi.ts src/i18n/messages/ru.ts src/i18n/messages/ko.ts src/i18n/messages/zh.ts src/lib/staff-roles.ts src/lib/decommission-animation.test.ts src/lib/deploy-production.test.ts
       - name: Unit and integration tests
         run: npm test
       - name: Isolated build
