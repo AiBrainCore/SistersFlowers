@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireStaff } from "@/lib/admin-auth";
 import { BRAND } from "@/lib/brand";
+import { parseMerchantLocale } from "@/lib/google-merchant/locale";
 
 async function requireAdmin() {
   await requireStaff({ minRole: "owner" });
@@ -13,8 +14,9 @@ async function requireAdmin() {
 export async function saveGoogleMerchantSettingsAction(formData: FormData) {
   await requireAdmin();
   const enabled = formData.get("enabled") === "on";
-  const defaultLocale =
-    String(formData.get("defaultLocale") || "vi") === "en" ? "en" : "vi";
+  const defaultLocale = parseMerchantLocale(
+    String(formData.get("defaultLocale") || "vi"),
+  );
   const defaultCitySlug =
     String(formData.get("defaultCitySlug") || "danang").trim() || "danang";
   const brand = String(formData.get("brand") || BRAND.name).trim() || BRAND.name;

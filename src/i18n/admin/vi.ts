@@ -830,7 +830,7 @@ export const vi = {
     feedOff: "Tắt (feed trống)",
     feedUrlsTitle: "URL feed chính",
     feedUrlsIntro:
-      "Chỉ sử dụng một nguồn dữ liệu chính hiện có trong Merchant Center để tránh trùng mã sản phẩm. Nguồn hàng tồn kho địa phương chung bao gồm cả hai thành phố. Tham số: city=danang|dalat, lang=vi|en.",
+      "Trong Merchant Center, sử dụng một nguồn dữ liệu chính cho mỗi ngôn ngữ để tránh trùng mã sản phẩm. Mỗi nguồn hàng tồn kho địa phương chung bao gồm cả hai thành phố. Tham số: city=danang|dalat, lang=vi|en|ru|ko|zh.",
     gmcHint:
       "Merchant Center (a=5905263409): thêm primary feed → scheduled fetch → quốc gia Việt Nam, ngôn ngữ tiếng Việt, tiền VND. Ưu tiên XML. Sau lần fetch đầu, sửa các lỗi liệt kê bên dưới.",
     localTitle: "Free local listings — đồng bộ tồn kho",

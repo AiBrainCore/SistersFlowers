@@ -2,6 +2,7 @@ import "./test-async-storage";
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, it } from "node:test";
 import { prisma } from "@/lib/db";
+import { locales } from "@/i18n/config";
 import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
 import { citySlugForStoreCode } from "@/lib/local-stores";
 import {
@@ -394,6 +395,84 @@ describe("Google Merchant feeds for both stores", () => {
     assert.deepEqual([...new Set(local.rows.map((r) => r.storeCode))], [
       "SF-DALAT",
     ]);
+  });
+
+  it("exports all five languages for both cities with identical products and prices", async () => {
+    products = [
+      product("SF-1", {
+        productType: "bouquet",
+        priceSm: 450000,
+        priceMd: 600000,
+        nameVi: "Bó hoa hồng",
+        nameEn: "Rose bouquet",
+        nameRu: "Букет роз",
+        nameKo: "장미 꽃다발",
+        nameZh: "玫瑰花束",
+        blurbVi: "Bó hoa hồng thủ công.",
+        blurbEn: "Handmade rose bouquet.",
+        blurbRu: "Букет роз, собранный вручную.",
+        blurbKo: "정성껏 만든 장미 꽃다발입니다.",
+        blurbZh: "手工制作的玫瑰花束。",
+        analysis: {
+          mainFlowers: ["rose"],
+          secondaryFlowers: [],
+          occasions: ["birthday"],
+          wrapping: "Wrapped in white paper with a red ribbon.",
+          arrangementType: "bouquet",
+        },
+      }),
+    ];
+    const expected = {
+      vi: ["Bó hoa hồng", "Loại:"],
+      en: ["Rose bouquet", "Type:"],
+      ru: ["Букет роз", "Тип:"],
+      ko: ["장미 꽃다발", "종류:"],
+      zh: ["玫瑰花束", "类型："],
+    } as const;
+
+    for (const city of ["danang", "dalat"]) {
+      const baseline = await buildGoogleMerchantFeed({ locale: "vi", citySlug: city });
+      for (const locale of locales) {
+        const x = await primaryXml(
+          new Request(
+            `https://sistersflowers.vn/feeds/google-merchant.xml?city=${city}&lang=${locale}`,
+          ),
+        );
+        const t = await primaryTsv(
+          new Request(
+            `https://sistersflowers.vn/feeds/google-merchant.txt?city=${city}&lang=${locale}`,
+          ),
+        );
+        const xml = xmlItems(await x.text());
+        const tsv = tsvItems(await t.text());
+        assert.deepEqual(
+          xml.map((i) => [i.id, i.price, i.availability]),
+          baseline.items.map((i) => [i.id, `${i.priceVnd} VND`, i.availability]),
+        );
+        assert.equal(xml.length, 2);
+        xml.forEach((item, index) => {
+          assert.ok(item.title!.startsWith(expected[locale][0]));
+          assert.ok(item.description!.includes(expected[locale][1]));
+          assert.equal(item.title, tsv[index]!.title);
+          assert.equal(item.description, tsv[index]!.description);
+          assert.ok(item.link!.includes(`/${locale}/shop/`));
+          assert.ok(item.link_template!.includes(`/${locale}/shop/`));
+        });
+        if (locale === "ru" || locale === "ko" || locale === "zh") {
+          assert.doesNotMatch(xml[0]!.description!, /Wrapped|white paper|Rose bouquet/);
+        }
+        const local = await buildLocalInventoryFeed({ locale });
+        assert.equal(local.rows.length, 4);
+      }
+    }
+
+    settings.defaultLocale = "ko";
+    assert.equal((await buildGoogleMerchantFeed()).meta.locale, "ko");
+
+    products[0].nameRu = "";
+    const missing = await buildGoogleMerchantFeed({ locale: "ru", citySlug: "danang" });
+    assert.equal(missing.items.length, 0);
+    assert.ok(missing.issues.some((i) => i.reason === "missing_translation_ru"));
   });
 
   it("returns empty feeds when the owner disables the Merchant feed", async () => {

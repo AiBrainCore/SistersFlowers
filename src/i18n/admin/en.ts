@@ -833,7 +833,7 @@ export const en = {
     feedOff: "Off (empty feed)",
     feedUrlsTitle: "Primary feed URLs",
     feedUrlsIntro:
-      "Use one existing primary feed in Merchant Center to avoid duplicate product IDs. Both cities are included in the combined local inventory feed. Query params: city=danang|dalat, lang=vi|en.",
+      "Use one primary feed per language in Merchant Center to avoid duplicate product IDs. Each combined local inventory feed includes both cities. Query params: city=danang|dalat, lang=vi|en|ru|ko|zh.",
     gmcHint:
       "Merchant Center (a=5905263409): add primary feed → scheduled fetch → target country Vietnam, language Vietnamese, currency VND. Prefer XML. After first fetch, fix any diagnostics listed below.",
     localTitle: "Free local listings — inventory sync",

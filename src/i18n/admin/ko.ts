@@ -802,7 +802,7 @@ export const ko = {
     feedOff: "꺼짐(빈 피드)",
     feedUrlsTitle: "기본 피드 URL",
     feedUrlsIntro:
-      "상품 ID 중복을 방지하려면 Merchant Center에서 기존 기본 피드 하나만 사용하세요. 통합 지역 재고 피드에는 두 도시가 모두 포함됩니다. 매개변수: city=danang|dalat, lang=vi|en.",
+      "상품 ID 중복을 방지하려면 Merchant Center에서 언어별로 기본 피드를 하나씩 사용하세요. 각 통합 지역 재고 피드에는 두 도시가 모두 포함됩니다. 매개변수: city=danang|dalat, lang=vi|en|ru|ko|zh.",
     gmcHint: "Merchant Center (a=5905263409): primary feed 추가 → scheduled fetch → 대상 국가 Vietnam, 언어 Vietnamese, 통화 VND. XML 권장. 첫 가져오기 후 아래 진단 항목을 수정하세요.",
     localTitle: "Free local listings — 재고 동기화",
     localIntro:

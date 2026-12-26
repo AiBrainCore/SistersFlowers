@@ -1,12 +1,23 @@
 import { getProductType } from "@/lib/product-types";
 import { sizeLabel, type ProductSizeId } from "@/lib/product-sizes";
+import type { Locale } from "@/i18n/config";
+import {
+  EXTRA_ARRANGEMENTS,
+  EXTRA_DETAILS,
+  EXTRA_FLOWERS,
+  EXTRA_OCCASIONS,
+  extraPackaging,
+  isExtraMerchantLocale,
+} from "./description-locales";
 
-export type MerchantDescriptionLocale = "vi" | "en";
+export type MerchantDescriptionLocale = Locale;
 
 export type MerchantDescriptionInput = {
   locale: MerchantDescriptionLocale;
   base: string;
   name: string;
+  /** Original catalog text keeps flower detection consistent across languages. */
+  sourceText?: string;
   productType?: string | null;
   size?: ProductSizeId;
   flowerSlugs?: string[];
@@ -83,6 +94,7 @@ function unique(values: string[]) {
 }
 
 function flowerLabel(slug: string, locale: MerchantDescriptionLocale) {
+  if (isExtraMerchantLocale(locale)) return EXTRA_FLOWERS[slug]?.[locale] || "";
   return FLOWER_LABELS[slug]?.[locale] || "";
 }
 
@@ -154,19 +166,36 @@ function vietnamesePackaging(raw: string) {
   return parts.join(", ");
 }
 
+export function merchantProductType(
+  productType: string,
+  locale: MerchantDescriptionLocale,
+): string {
+  const typeMeta = getProductType(productType);
+  if (isExtraMerchantLocale(locale)) {
+    const label = EXTRA_ARRANGEMENTS[typeMeta.slug]?.[locale];
+    if (label) return label.charAt(0).toUpperCase() + label.slice(1);
+  }
+  return locale === "vi" ? typeMeta.nameVi : typeMeta.nameEn;
+}
+
 export function buildMerchantDescription(input: MerchantDescriptionInput) {
   const locale = input.locale;
-  const typeMeta = getProductType(input.productType || "bouquet");
-  const typeLabel = locale === "vi" ? typeMeta.nameVi : typeMeta.nameEn;
+  const extra = isExtraMerchantLocale(locale) ? locale : null;
+  const typeLabel = merchantProductType(input.productType || "bouquet", locale);
   const flowerSlugs = unique([
     ...(input.flowerSlugs || []),
-    ...flowersFromText(`${input.name} ${input.base}`),
+    ...flowersFromText(`${input.name} ${input.base} ${input.sourceText || ""}`),
   ]);
   const flowers = flowerSlugs
     .map((slug) => flowerLabel(slug, locale))
     .filter(Boolean);
   const occasions = unique(input.occasionSlugs || [])
-    .map((slug) => OCCASION_LABELS[slug]?.[locale] || "")
+    .map(
+      (slug) =>
+        (extra
+          ? EXTRA_OCCASIONS[slug]?.[extra]
+          : OCCASION_LABELS[slug]?.[locale as "vi" | "en"]) || "",
+    )
     .filter(Boolean);
   const arrangementKey =
     input.productType && input.productType !== "bouquet"
@@ -175,24 +204,53 @@ export function buildMerchantDescription(input: MerchantDescriptionInput) {
         : input.productType
       : input.arrangementType || "bouquet";
   const arrangement =
-    ARRANGEMENT_LABELS[arrangementKey]?.[locale] || typeLabel;
-  const packaging = packagingContents(input.wrapping || "", locale);
+    (extra
+      ? EXTRA_ARRANGEMENTS[arrangementKey]?.[extra]
+      : ARRANGEMENT_LABELS[arrangementKey]?.[locale as "vi" | "en"]) || typeLabel;
+  const packaging = extra
+    ? extraPackaging(input.wrapping || "", extra)
+    : packagingContents(input.wrapping || "", locale as "vi" | "en");
   const contents: string[] = [arrangement];
-  if (flowers.length) contents.push(flowers.join(", "));
-  if (/sen đá/i.test(`${input.name} ${input.base}`)) {
-    contents.push(locale === "vi" ? "sen đá" : "succulent");
+  if (flowers.length) contents.push(flowers.join(locale === "zh" ? "、" : ", "));
+  if (
+    /sen đá/i.test(`${input.name} ${input.base}`) ||
+    (extra && /succulent|sen đá/i.test(input.sourceText || ""))
+  ) {
+    contents.push(
+      extra
+        ? EXTRA_DETAILS[extra].succulent
+        : locale === "vi"
+          ? "sen đá"
+          : "succulent",
+    );
   }
   if (input.productType === "christmas-tree") {
     contents.push(
-      locale === "vi"
+      extra
+        ? EXTRA_DETAILS[extra].tree
+        : locale === "vi"
         ? "thông thật trang trí tay"
         : "hand-decorated real pine",
     );
   }
   if (packaging) contents.push(packaging);
 
-  const details =
-    locale === "vi"
+  const details = extra
+    ? (() => {
+        const d = EXTRA_DETAILS[extra];
+        const zh = extra === "zh";
+        const list = zh ? "、" : ", ";
+        const field = (label: string, value: string) =>
+          zh ? `${label}：${value}。` : `${label}: ${value}.`;
+        return [
+          field(d.type, typeLabel),
+          flowers.length ? field(d.flowers, flowers.join(list)) : "",
+          field(d.contents, contents.join(zh ? "；" : "; ")),
+          occasions.length ? field(d.occasion, occasions.join(list)) : "",
+          input.size ? field(d.size, sizeLabel(input.size, extra)) : "",
+        ];
+      })()
+    : locale === "vi"
       ? [
           `Loại: ${typeLabel}.`,
           flowers.length ? `Loài hoa: ${flowers.join(", ")}.` : "",
@@ -208,6 +266,11 @@ export function buildMerchantDescription(input: MerchantDescriptionInput) {
           input.size ? `Size: ${sizeLabel(input.size, "en")}.` : "",
         ];
 
-  const base = input.base.replace(/\s+/g, " ").trim();
-  return [base, ...details.filter(Boolean)].filter(Boolean).join(" ");
+  let base = input.base.replace(/\s+/g, " ").trim();
+  if (extra && base && !/[.!?。！？…]$/.test(base)) {
+    base += extra === "zh" ? "。" : ".";
+  }
+  return [base, ...details.filter(Boolean)]
+    .filter(Boolean)
+    .join(extra === "zh" ? "" : " ");
 }
