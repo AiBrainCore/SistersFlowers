@@ -86,9 +86,32 @@ export default async function AdminShoppingPage({
   const excluded = products.filter((p) => !p.googleShopping);
   const dalatIssues = localInv.feeds.dalat?.issues ?? [];
   const danangIssues = localInv.feeds.danang?.issues ?? [];
+  const translationRows = await prisma.product.findMany({
+    where: {
+      published: true,
+      googleShopping: true,
+      OR: [{ nameRu: "" }, { nameKo: "" }, { nameZh: "" }],
+    },
+    select: { sku: true, slug: true, nameRu: true, nameKo: true, nameZh: true },
+  });
+  const translationIssues = translationRows.flatMap((p) =>
+    (
+      [
+        ["ru", p.nameRu],
+        ["ko", p.nameKo],
+        ["zh", p.nameZh],
+      ] as const
+    )
+      .filter(([, name]) => !name.trim())
+      .map(([lang]) => ({
+        sku: p.sku,
+        slug: p.slug,
+        reason: `missing_translation_${lang}`,
+      })),
+  );
   const allIssues = [
     ...new Map(
-      [...feedVi.issues, ...danangIssues, ...dalatIssues, ...crossCityIssues].map(
+      [...feedVi.issues, ...danangIssues, ...dalatIssues, ...crossCityIssues, ...translationIssues].map(
         (issue) => [`${issue.sku}\u0000${issue.reason}`, issue],
       ),
     ).values(),
