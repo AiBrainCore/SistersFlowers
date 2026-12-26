@@ -33,7 +33,7 @@ export const EXTRA_OCCASIONS: Record<string, Tri> = {
   wedding: { ru: "свадьба", ko: "결혼식", zh: "婚礼" },
   graduation: { ru: "выпускной", ko: "졸업", zh: "毕业" },
   christmas: { ru: "Рождество", ko: "크리스마스", zh: "圣诞节" },
-  everyday: { ru: "любой день", ko: "일상", zh: "日常" },
+  everyday: { ru: "без особого повода", ko: "일상적인 선물", zh: "日常赠礼" },
 };
 
 export const EXTRA_ARRANGEMENTS: Record<string, Tri> = {
