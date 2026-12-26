@@ -35,6 +35,7 @@ export type MerchantFeedItem = {
   priceVnd: number;
   /** Active Promotion sell price when discounted. */
   salePriceVnd?: number;
+  salePriceEffectiveDate?: string;
   availability: "in_stock" | "out_of_stock";
   condition: "new";
   brand: string;
@@ -62,6 +63,7 @@ export type MerchantFeedResult = {
     shippingFlatVnd: number | null;
     productCount: number;
     itemCount: number;
+    cityOpen?: boolean;
   };
 };
 
@@ -151,6 +153,7 @@ export async function buildGoogleMerchantFeed(
   ]);
 
   const items: MerchantFeedItem[] = [];
+  const seenIds = new Set<string>();
   const issues: MerchantFeedIssue[] = [];
   const brand = settings.brand || BRAND.name;
   const googleProductCategory =
@@ -272,8 +275,19 @@ export async function buildGoogleMerchantFeed(
         });
         return;
       }
+      const idKey = input.id.toLowerCase();
+      if (seenIds.has(idKey)) {
+        issues.push({
+          sku: product.sku,
+          slug: product.slug,
+          reason: `duplicate_id_${input.id}`,
+        });
+        return;
+      }
+      seenIds.add(idKey);
       const network = Math.round(input.priceVnd);
       const promoted = promoteNetworkPrice(network, promo);
+      const onSale = promoted.compareAt != null && promoted.price < network;
       items.push({
         id: input.id,
         itemGroupId: product.sku,
@@ -300,10 +314,12 @@ export async function buildGoogleMerchantFeed(
             ? additionalImageLink
             : undefined,
         priceVnd: network,
-        salePriceVnd:
-          promoted.compareAt != null && promoted.price < network
-            ? promoted.price
-            : undefined,
+        salePriceVnd: onSale ? promoted.price : undefined,
+        ...(onSale && promo
+          ? {
+              salePriceEffectiveDate: `${promo.startsAt.toISOString().replace(/\.\d{3}Z$/, "Z")} / ${promo.endsAt.toISOString().replace(/\.\d{3}Z$/, "Z")}`,
+            }
+          : {}),
         availability: "in_stock",
         condition: "new",
         brand,
@@ -362,6 +378,7 @@ export async function buildGoogleMerchantFeed(
       shippingFlatVnd: settings.shippingFlatVnd,
       productCount: products.length,
       itemCount: items.length,
+      cityOpen: city?.status === "open",
     },
   };
 }
@@ -409,6 +426,11 @@ export function merchantFeedToXml(
     lines.push(`<g:price>${item.priceVnd} VND</g:price>`);
     if (item.salePriceVnd != null && item.salePriceVnd < item.priceVnd) {
       lines.push(`<g:sale_price>${item.salePriceVnd} VND</g:sale_price>`);
+      if (item.salePriceEffectiveDate) {
+        lines.push(
+          `<g:sale_price_effective_date>${xmlEscape(item.salePriceEffectiveDate)}</g:sale_price_effective_date>`,
+        );
+      }
     }
     lines.push(`<g:brand>${xmlEscape(item.brand)}</g:brand>`);
     lines.push(
@@ -466,8 +488,15 @@ export function merchantFeedToTsv(result: MerchantFeedResult) {
     "product_type",
     "size",
     "custom_label_0",
+    "sale_price",
+    "sale_price_effective_date",
+    "shipping(country:service:price)",
   ];
   const rows = [header.join("\t")];
+  const shipping =
+    result.meta.shippingFlatVnd != null && result.meta.shippingFlatVnd >= 0
+      ? `VN:Standard:${result.meta.shippingFlatVnd} VND`
+      : "";
   for (const item of result.items) {
     rows.push(
       [
@@ -488,7 +517,16 @@ export function merchantFeedToTsv(result: MerchantFeedResult) {
         item.productType,
         item.size || "",
         item.customLabel0 || "",
-      ].join("\t"),
+        item.salePriceVnd != null && item.salePriceVnd < item.priceVnd
+          ? `${item.salePriceVnd} VND`
+          : "",
+        item.salePriceVnd != null && item.salePriceVnd < item.priceVnd
+          ? item.salePriceEffectiveDate || ""
+          : "",
+        shipping,
+      ]
+        .map((value) => value.replace(/[\t\r\n]+/g, " "))
+        .join("\t"),
     );
   }
   return `${rows.join("\n")}\n`;

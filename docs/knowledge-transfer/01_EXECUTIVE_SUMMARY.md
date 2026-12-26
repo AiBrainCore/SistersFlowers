@@ -24,7 +24,7 @@ Sisters Flowers is a Vietnamese flower studio business with public studios in **
 | Five locales | DEPLOYED_UNVERIFIED completeness | vi/en/ru/ko/zh in `src/i18n/config.ts` |
 | Staff RBAC + push | DEPLOYED_UNVERIFIED | Roles viewer/florist/manager/owner; VAPID presence on VPS logged as present during prior deploys |
 | Google Merchant feed | LIVE_VERIFIED HTTP 200 | Feed title observed for city `danang` |
-| Da Nang local inventory | DISABLED in code | GBP documented as suspended |
+| Da Nang local inventory | ENABLED in code | Owner confirmed GBP restored on 27 December 2026 |
 | E-invoice | MISSING | Receipts explicitly not legal e-invoices |
 | TNHH registration | UNKNOWN / not claimed | Docs say do not rename entity until registered |
 
@@ -41,7 +41,7 @@ Phase 4B dropped city price columns. Production build then failed because `scrip
 5. **Medium** — Cron routes accept secret as query string.
 6. **Medium** — Supabase RLS is not documented or present in migrations; app uses database URL / service role.
 7. **Medium** — Legal registration certificate fields are unset; MOIT badge unset.
-8. **Medium** — Da Nang Google Business Profile documented as suspended for missing documents.
+8. **Resolved** — Da Nang Google Business Profile restored, confirmed by the owner on 27 December 2026.
 
 ## Blockers and open work
 

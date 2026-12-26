@@ -9,8 +9,8 @@ export const STORE_CODE_QUERY = "store_code";
 
 /**
  * Codes registered for the two studios. They must match Merchant Center /
- * Google Business Profile. Da Nang is recognized on the website even while
- * its local inventory feed stays off.
+ * Google Business Profile. Both verified stores are exported in the local
+ * inventory feed.
  */
 export const MERCHANT_STORE_CODES = {
   "SF-DALAT": "dalat",

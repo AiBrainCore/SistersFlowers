@@ -39,8 +39,8 @@
 | Studio orders | Staff-entered line prices and delivery fee |
 | Delivery | City `DeliverySettings` + zone/km; pickup fee 0; quote-only when beyond rules |
 | Merchant XML | Network price; sale price when promotion applies |
-| Merchant TSV | Network price only; no sale_price column |
-| Local inventory | Network `priceVnd`, not sale price |
+| Merchant TSV | Network price; sale price and effective dates when promotion applies |
+| Local inventory | Network `priceVnd`; city-specific sale price and effective dates when promotion applies |
 | PDP JSON-LD Offer | List/display price after promotion percent |
 | Homepage JSON-LD Offer | Uses `product.price` after promotion stamp, without applying the discount |
 | Shop bot | Uses `product.price` |
@@ -56,8 +56,8 @@ Specificity: product links +300, category +200, city +100. Higher specificity wi
 ## Parity gaps
 
 1. Homepage structured data may advertise undiscounted list price while cards show a promotion.
-2. Merchant TSV omits sale price.
-3. Local inventory uses network price, not sale price.
+2. Resolved: Merchant TSV includes sale price.
+3. Resolved: Local inventory includes city-specific sale price.
 4. SEO Offer shipping band uses default delivery config (30,000–60,000), not per-city settings.
 5. Storefront copy still says a city “has its own prices and availability” in at least English messages — documentation/copy conflict, not the pricing engine.
 6. Custom bouquet and studio orders are intentionally outside network reprice.

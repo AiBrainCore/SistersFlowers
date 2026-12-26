@@ -801,14 +801,19 @@ export const ru = {
     feedOn: "Вкл",
     feedOff: "Выкл (пустая лента)",
     feedUrlsTitle: "URL основной ленты",
-    feedUrlsIntro: "Используйте город, совпадающий с целью Merchant. Query params: city=danang|dalat, lang=vi|en. Основная лента больше не шлёт excluded_destination (Invalid destination, если Free local listings выключены).",
+    feedUrlsIntro:
+      "Используйте один существующий основной фид в Merchant Center, чтобы избежать дублирования идентификаторов товаров. Общий местный фид включает оба города. Параметры: city=danang|dalat, lang=vi|en.",
     gmcHint: "Merchant Center (a=5905263409): добавьте primary feed → scheduled fetch → страна Vietnam, язык Vietnamese, валюта VND. Предпочтительно XML. После первой загрузки исправьте диагностику ниже.",
     localTitle: "Free local listings — синхронизация склада",
-    localIntro: "Для Free local listings во Вьетнаме нужна автоматическая local inventory лента. Da Lat экспортируется. Da Nang выключен, пока Business Profile в статусе Suspended.",
+    localIntro:
+      "Для бесплатных местных объявлений во Вьетнаме нужен автоматический фид наличия товаров (ручной ввод не поддерживается). Экспортируются оба подтверждённых магазина: Дананг (SF-DANANG) и Далат (SF-DALAT).",
     localStoreCodes: "Коды магазинов (должны совпадать с Google Business Profile в Merchant Center):",
     localStoreActive: "в ленте",
-    localStoreInactive: "пауза (Business Profile suspended)",
-    localGmcHint: "В Merchant Center: используйте Business Profile Da Lat с кодом SF-DALAT, включите Free local listings и добавьте Local product inventory feed с XML URL выше. Da Nang local не включайте, пока профиль не станет Verified, затем задайте код SF-DANANG.",
+    localStoreInactive: "приостановлено (магазин отключён или город не открыт)",
+    localStoreRows: "строк",
+    localMissingPrimary: "Отсутствует в основном фиде города",
+    localGmcHint:
+      "В Merchant Center 5905263409: сохраните связь с обоими профилями компаний, SF-DANANG для Дананга и SF-DALAT для Далата. Оставьте бесплатные и бесплатные местные объявления включёнными в существующем основном фиде и используйте существующий фид местного ассортимента с ежедневной автоматической загрузкой XML по URL выше.",
     settingsTitle: "Настройки ленты",
     enabled: "Лента включена",
     defaultLocale: "Язык по умолчанию",

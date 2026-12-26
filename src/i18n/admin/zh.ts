@@ -827,17 +827,19 @@ export const zh = {
     feedOff: "关（空信息流）",
     feedUrlsTitle: "主信息流 URL",
     feedUrlsIntro:
-      "使用与 Merchant 目标匹配的城市。查询参数：city=danang|dalat，lang=vi|en。主信息流不再发送 excluded_destination（Free local listings 关闭时会报 Invalid destination）。",
+      "在 Merchant Center 中使用一个现有的主要 Feed，以避免商品 ID 重复。合并的本地库存 Feed 包含两个城市。参数：city=danang|dalat，lang=vi|en。",
     gmcHint:
       "Merchant Center（a=5905263409）：添加主信息流 → 定时抓取 → 目标国家 Vietnam，语言 Vietnamese，货币 VND。优先 XML。首次抓取后修复下方列出的诊断项。",
     localTitle: "Free local listings — 库存同步",
     localIntro:
-      "越南 Free local listings 需要自动本地库存信息流。导出大叻。岘港在 Business Profile 仍为 Suspended 期间保持关闭。",
+      "越南的免费本地商品信息需要自动本地库存 Feed（不支持手动输入库存）。两家已验证的门店，岘港（SF-DANANG）和大叻（SF-DALAT），均会导出。",
     localStoreCodes: "门店代码（须与 Merchant Center 中的 Google Business Profile 一致）：",
     localStoreActive: "在信息流中",
-    localStoreInactive: "已暂停（Business Profile suspended）",
+    localStoreInactive: "已暂停（门店已停用或城市未开放）",
+    localStoreRows: "行数",
+    localMissingPrimary: "以下城市的主要 Feed 中缺少此商品：",
     localGmcHint:
-      "在 Merchant Center：使用大叻 Business Profile 和 store code SF-DALAT，启用 Free local listings，并用上方 XML 地址添加 Local product inventory feed。岘港 local 保持关闭，直到该 Business Profile 变为 Verified，然后再设置 store code SF-DANANG。",
+      "在 Merchant Center 5905263409 中保持关联两个商家资料：岘港使用 SF-DANANG，大叻使用 SF-DALAT。在现有主要 Feed 中保持启用免费商品信息和免费本地商品信息，并使用现有本地商品库存 Feed，每天定时获取上方的 XML URL。",
     settingsTitle: "信息流设置",
     enabled: "启用信息流",
     defaultLocale: "默认语言",

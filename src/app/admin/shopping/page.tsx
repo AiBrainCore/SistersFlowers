@@ -12,7 +12,8 @@ import {
   getGoogleMerchantSettings,
 } from "@/lib/google-merchant/feed";
 import {
-  buildLocalInventoryFeed,
+  buildLocalInventoryWithFeeds,
+  localItemsMissingFromPrimary,
   MERCHANT_LOCAL_STORES,
 } from "@/lib/google-merchant/local-inventory";
 // MERCHANT_LOCAL_STORES lists every studio store code, including any paused store.
@@ -36,8 +37,26 @@ export default async function AdminShoppingPage({
     }),
     buildGoogleMerchantFeed({ locale: "vi" }),
     buildGoogleMerchantFeed({ locale: "en" }),
-    buildLocalInventoryFeed({ locale: "vi" }),
+    buildLocalInventoryWithFeeds({ locale: "vi" }),
   ]);
+  const crossCityIssues = MERCHANT_LOCAL_STORES.flatMap((store) => {
+    const primary = localInv.feeds[store.citySlug];
+    if (!primary) return [];
+    const missing = localItemsMissingFromPrimary(localInv, primary);
+    return missing.map((row) => {
+      const source = localInv.feeds[
+        MERCHANT_LOCAL_STORES.find((s) => s.storeCode === row.storeCode)!
+          .citySlug
+      ]?.items.find((item) => item.id === row.id);
+      return {
+        sku: row.id,
+        slug: source
+          ? new URL(source.link).pathname.split("/").pop() || source.itemGroupId
+          : row.id,
+        reason: `${t.shopping.localMissingPrimary} ${store.citySlug === "danang" ? "Da Nang" : "Da Lat"} (${row.storeCode})`,
+      };
+    });
+  });
 
   const xmlUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-merchant.xml`;
   const tsvUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-merchant.txt`;
@@ -64,7 +83,16 @@ export default async function AdminShoppingPage({
   });
 
   const excluded = products.filter((p) => !p.googleShopping);
-  const issuePreview = feedVi.issues.slice(0, 40);
+  const dalatIssues = localInv.feeds.dalat?.issues ?? [];
+  const danangIssues = localInv.feeds.danang?.issues ?? [];
+  const allIssues = [
+    ...new Map(
+      [...feedVi.issues, ...danangIssues, ...dalatIssues, ...crossCityIssues].map(
+        (issue) => [`${issue.sku}\u0000${issue.reason}`, issue],
+      ),
+    ).values(),
+  ];
+  const issuePreview = allIssues.slice(0, 40);
 
   return (
     <AdminShell title={t.shopping.title} section="shopping">
@@ -94,7 +122,7 @@ export default async function AdminShoppingPage({
             {t.shopping.statItemsEn}: <strong>{feedEn.meta.itemCount}</strong>
           </li>
           <li>
-            {t.shopping.statIssues}: <strong>{feedVi.issues.length}</strong>
+            {t.shopping.statIssues}: <strong>{allIssues.length}</strong>
           </li>
           <li>
             {t.shopping.statExcluded}: <strong>{excluded.length}</strong>
@@ -135,8 +163,22 @@ export default async function AdminShoppingPage({
             <a href={`${tsvUrl}?city=danang&lang=vi`} target="_blank" rel="noopener noreferrer">
               {tsvUrl}?city=danang&amp;lang=vi
             </a>{" "}
-            — TSV
+            — Da Nang VI (TSV)
           </li>
+          {[
+            { url: `${tsvUrl}?city=dalat&lang=vi`, label: "Da Lat VI (TSV)" },
+            { url: `${xmlUrl}?city=danang&lang=en`, label: "Da Nang EN (XML)" },
+            { url: `${xmlUrl}?city=dalat&lang=en`, label: "Da Lat EN (XML)" },
+            { url: `${tsvUrl}?city=danang&lang=en`, label: "Da Nang EN (TSV)" },
+            { url: `${tsvUrl}?city=dalat&lang=en`, label: "Da Lat EN (TSV)" },
+          ].map((feed) => (
+            <li key={feed.url}>
+              <a href={feed.url} target="_blank" rel="noopener noreferrer">
+                {feed.url}
+              </a>{" "}
+              — {feed.label}
+            </li>
+          ))}
         </ul>
         <p style={{ fontSize: 13, opacity: 0.75, marginBottom: 0 }}>
           {t.shopping.gmcHint}
@@ -168,13 +210,24 @@ export default async function AdminShoppingPage({
           {t.shopping.localStoreCodes}
         </p>
         <ul style={{ margin: "0 0 12px", paddingLeft: 18, lineHeight: 1.7 }}>
-          {MERCHANT_LOCAL_STORES.map((store) => (
-            <li key={store.storeCode}>
-              <strong>{store.storeCode}</strong> — {store.nameEn} (
-              {store.citySlug}) —{" "}
-              {store.active ? t.shopping.localStoreActive : t.shopping.localStoreInactive}
-            </li>
-          ))}
+          {MERCHANT_LOCAL_STORES.map((store) => {
+            const status = localInv.meta.stores.find(
+              (s) => s.storeCode === store.storeCode,
+            );
+            return (
+              <li key={store.storeCode} style={{ overflowWrap: "anywhere" }}>
+                <strong>{store.storeCode}</strong> — {store.nameEn} (
+                {store.citySlug}) —{" "}
+                {status?.active
+                  ? t.shopping.localStoreActive
+                  : t.shopping.localStoreInactive}
+                {" — "}
+                {t.shopping.localStoreRows}:{" "}
+                <strong>{status?.rowCount ?? 0}</strong>
+                {" — "}Google Place ID: <code>{store.placeId}</code>
+              </li>
+            );
+          })}
         </ul>
         <p style={{ fontSize: 13, opacity: 0.75, marginBottom: 0 }}>
           {t.shopping.localGmcHint}

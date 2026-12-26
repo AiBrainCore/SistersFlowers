@@ -801,14 +801,19 @@ export const ko = {
     feedOn: "켜짐",
     feedOff: "꺼짐(빈 피드)",
     feedUrlsTitle: "기본 피드 URL",
-    feedUrlsIntro: "Merchant 대상과 맞는 도시를 사용하세요. Query params: city=danang|dalat, lang=vi|en. 기본 피드는 더 이상 excluded_destination을 보내지 않습니다(Free local listings가 꺼져 있으면 Invalid destination).",
+    feedUrlsIntro:
+      "상품 ID 중복을 방지하려면 Merchant Center에서 기존 기본 피드 하나만 사용하세요. 통합 지역 재고 피드에는 두 도시가 모두 포함됩니다. 매개변수: city=danang|dalat, lang=vi|en.",
     gmcHint: "Merchant Center (a=5905263409): primary feed 추가 → scheduled fetch → 대상 국가 Vietnam, 언어 Vietnamese, 통화 VND. XML 권장. 첫 가져오기 후 아래 진단 항목을 수정하세요.",
     localTitle: "Free local listings — 재고 동기화",
-    localIntro: "베트남 Free local listings에는 자동 로컬 재고 피드가 필요합니다. Da Lat은 내보냅니다. Da Nang은 Business Profile이 Suspended인 동안 끕니다.",
+    localIntro:
+      "베트남 무료 지역 리스팅에는 자동 지역 재고 피드가 필요합니다(수동 재고 입력 미지원). 인증된 두 매장인 다낭(SF-DANANG)과 달랏(SF-DALAT)이 모두 내보내집니다.",
     localStoreCodes: "매장 코드(Merchant Center의 Google Business Profile과 일치해야 함):",
     localStoreActive: "피드에 포함",
-    localStoreInactive: "일시중지 (Business Profile suspended)",
-    localGmcHint: "Merchant Center에서 Da Lat Business Profile과 store code SF-DALAT를 사용하고 Free local listings를 켠 뒤, 위 XML URL로 Local product inventory feed를 추가하세요. Da Nang local은 프로필이 Verified가 될 때까지 끄고, 그다음 store code SF-DANANG을 지정하세요.",
+    localStoreInactive: "일시 중지됨(매장 비활성화 또는 도시 미운영)",
+    localStoreRows: "행",
+    localMissingPrimary: "기본 피드에 없음:",
+    localGmcHint:
+      "Merchant Center 5905263409에서 두 비즈니스 프로필의 연결을 유지하세요. 다낭은 SF-DANANG, 달랏은 SF-DALAT입니다. 기존 기본 피드에서 무료 리스팅과 무료 지역 리스팅을 유지하고, 기존 지역 상품 재고 피드에서 위 XML URL을 매일 자동으로 가져오도록 설정하세요.",
     settingsTitle: "피드 설정",
     enabled: "피드 사용",
     defaultLocale: "기본 언어",

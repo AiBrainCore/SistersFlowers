@@ -18,7 +18,7 @@ Proposed only. These are not founder commitments or deadlines.
 - Align homepage JSON-LD and Merchant TSV with promotion sale prices.
 - Document and test backup restore.
 - Fill legal registration fields when certificate details are available.
-- Restore Da Nang GBP documents if the business wants local inventory there.
+- Confirm Da Nang local inventory in Merchant Center; the owner confirmed GBP restoration on 27 December 2026.
 
 ## Next 90 days — PROPOSAL
 

@@ -47,7 +47,7 @@ No non-PR GitHub issues were returned by the open issues query; open â€œissuesâ€
 - Grab API
 - Custom bouquet checkout payment
 - Legal registration fields and MOIT badge
-- Da Nang GBP restoration
+- Confirm Da Nang local inventory in Merchant Center after the restored profile is deployed (owner confirmed restoration on 27 December 2026)
 - Automatic bank reconciliation
 - Inventory and costing
 

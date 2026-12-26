@@ -221,12 +221,12 @@ Legend for the short status column: implementation / deployment / operations.
 ## 34. Google local inventory
 - Purpose: Local inventory feed.
 - Routes: `/feeds/google-local-inventory.xml`, `.txt`.
-- Status: XML LIVE_VERIFIED HTTP 200. Da Lat store active; Da Nang inactive in code.
+- Status: XML LIVE_VERIFIED HTTP 200. Da Lat and Da Nang stores enabled in code after the owner confirmed both profiles were verified on 27 December 2026.
 
 ## 35. Google Business Profile support
 - Purpose: Maps links, review sync, local presence.
 - Files: `studio-contacts.ts`, `google-reviews-sync.ts`, cron route.
-- Status: PARTIALLY_IMPLEMENTED. Da Nang GBP documented suspended.
+- Status: PARTIALLY_IMPLEMENTED. Owner confirmed both Da Nang and Da Lat GBP profiles are verified on 27 December 2026.
 
 ## 36. Card printing
 - Purpose: Long gift-card PDFs and Brother calibration.
@@ -346,7 +346,7 @@ Legend for the short status column: implementation / deployment / operations.
 | Bulk pricing | Retired stubs |
 | City price overrides | Removed |
 | WhatsApp as payment | Not a payment method |
-| Da Nang local inventory store | Inactive |
+| Da Nang local inventory store | Enabled in code (SF-DANANG) |
 
 ## Cross-cutting gaps
 

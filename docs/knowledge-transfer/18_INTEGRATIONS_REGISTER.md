@@ -12,8 +12,8 @@ Count: **18**.
 | I6 | P.A Vietnam SMTP | Transactional email | IMPLEMENTED_NOT_CONFIGURED status UNKNOWN in prod | Send not tested |
 | I7 | OpenAI | Catalog enrichment and review search | IMPLEMENTED tooling | Key presence UNKNOWN |
 | I8 | Google Merchant feeds | Shopping listings | LIVE_VERIFIED feed HTTP 200 | Merchant account acceptance UNKNOWN |
-| I9 | Google local inventory | Local stock feed | LIVE_VERIFIED HTTP 200; Da Nang inactive | |
-| I10 | Google Business / Maps | Place links and reviews | PARTIALLY_IMPLEMENTED | Da Nang suspended per code comments |
+| I9 | Google local inventory | Local stock feed | HTTP 200 before reactivation; both stores enabled in code | |
+| I10 | Google Business / Maps | Place links and reviews | PARTIALLY_IMPLEMENTED | Owner confirmed both profiles verified on 27 December 2026 |
 | I11 | Google Tag Manager | Analytics | IMPLEMENTED component | Container ID UNKNOWN |
 | I12 | Web Push / VAPID | Staff alerts | IMPLEMENTED | Prior deploy log said keys present |
 | I13 | Zalo OAuth | Customer login | IMPLEMENTED_NOT_CONFIGURED or UNKNOWN | UI may show Zalo soon |

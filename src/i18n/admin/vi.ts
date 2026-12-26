@@ -830,17 +830,19 @@ export const vi = {
     feedOff: "Tắt (feed trống)",
     feedUrlsTitle: "URL feed chính",
     feedUrlsIntro:
-      "Chọn city khớp mục tiêu Merchant. Query: city=danang|dalat, lang=vi|en. Feed chính không còn gửi excluded_destination (gây lỗi Invalid destination khi Free local listings tắt).",
+      "Chỉ sử dụng một nguồn dữ liệu chính hiện có trong Merchant Center để tránh trùng mã sản phẩm. Nguồn hàng tồn kho địa phương chung bao gồm cả hai thành phố. Tham số: city=danang|dalat, lang=vi|en.",
     gmcHint:
       "Merchant Center (a=5905263409): thêm primary feed → scheduled fetch → quốc gia Việt Nam, ngôn ngữ tiếng Việt, tiền VND. Ưu tiên XML. Sau lần fetch đầu, sửa các lỗi liệt kê bên dưới.",
     localTitle: "Free local listings — đồng bộ tồn kho",
     localIntro:
-      "Free local listings tại Việt Nam cần feed tồn kho local tự động (không hỗ trợ nhập tay). Đà Lạt được xuất. Đà Nẵng tắt khi Business Profile còn suspended.",
+      "Tin miễn phí tại địa phương ở Việt Nam cần nguồn dữ liệu hàng tồn kho tự động (không hỗ trợ nhập thủ công). Cả hai cửa hàng đã xác minh, Đà Nẵng (SF-DANANG) và Đà Lạt (SF-DALAT), đều được xuất.",
     localStoreCodes: "Mã cửa hàng (phải khớp Google Business Profile trong Merchant Center):",
     localStoreActive: "trong feed",
-    localStoreInactive: "tạm dừng (Business Profile suspended)",
+    localStoreInactive: "tạm dừng (cửa hàng đã tắt hoặc thành phố chưa mở)",
+    localStoreRows: "dòng",
+    localMissingPrimary: "Thiếu trong nguồn dữ liệu chính của",
     localGmcHint:
-      "Trong Merchant Center: dùng Business Profile Đà Lạt với store code SF-DALAT, bật Free local listings, rồi thêm Local product inventory feed với URL XML ở trên. Đà Nẵng local để tắt cho đến khi Business Profile là Verified, rồi đặt store code SF-DANANG.",
+      "Trong Merchant Center 5905263409: giữ liên kết cả hai Hồ sơ doanh nghiệp, với SF-DANANG cho Đà Nẵng và SF-DALAT cho Đà Lạt. Giữ tin miễn phí và tin miễn phí tại địa phương trên nguồn dữ liệu chính hiện có, đồng thời dùng nguồn hàng tồn kho địa phương hiện có để tự động tải XML ở trên hằng ngày.",
     settingsTitle: "Cài đặt feed",
     enabled: "Bật feed",
     defaultLocale: "Ngôn ngữ mặc định",

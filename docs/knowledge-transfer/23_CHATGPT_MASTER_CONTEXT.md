@@ -41,7 +41,7 @@ Order items store the charged price as a snapshot. Later catalog edits must not 
 
 Admin product saves write network prices and city availability only. Promotions are managed at `/admin/promotions`. Payment confirmation is a staff action.
 
-Google Merchant XML uses network price and optional sale price. Some other surfaces are not fully aligned: homepage structured data may omit the promotion discount, Merchant TSV omits sale price, and local inventory uses network price.
+Google Merchant XML uses network price and optional sale price. Some other surfaces are not fully aligned: homepage structured data may omit the promotion discount.
 
 ## What is currently live
 
@@ -56,7 +56,7 @@ ONE BRAND — ONE PRICE is the implemented pricing architecture. City price colu
 - Legal e-invoice integration is missing.
 - Household registration certificate fields and the MOIT badge are empty.
 - TNHH registration status is unknown.
-- Da Nang Google Business Profile is documented as suspended.
+- Both Da Nang and Da Lat Google Business Profiles are verified, according to the owner on 27 December 2026. Local inventory includes SF-DANANG and SF-DALAT.
 - Grab API is intentionally absent.
 - Product cost, margin, inventory, and purchasing are not implemented.
 - Open PRs: #252 fill-blurbs environment order, #168 enrich only new products, #5 obsolete SQLite setup note.
