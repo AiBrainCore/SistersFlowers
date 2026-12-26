@@ -96,12 +96,23 @@ trap 'rm -f "$LOCK_PID_FILE"' EXIT
     echo "Missing .next build artifacts — rebuilding"
     NEED_BUILD=1
   else
-    echo "Already up to date ($LOCAL) with .next present"
-    if [ -f scripts/fix-nginx-perf.sh ]; then
-      bash scripts/fix-nginx-perf.sh || echo "nginx perf fix skipped/failed (non-fatal)"
+    # A failed build leaves git at the new SHA and the previous .next in place.
+    # Without this marker, later auto deploys would noop forever.
+    BUILT_SHA=""
+    if [ -f .deploy-built-sha ]; then
+      BUILT_SHA="$(tr -d '[:space:]' < .deploy-built-sha)"
     fi
-    echo "===== deploy noop ====="
-    exit 0
+    if [ "$BUILT_SHA" != "$LOCAL" ]; then
+      echo "Live build marker ${BUILT_SHA:-missing} does not match $LOCAL — rebuilding"
+      NEED_BUILD=1
+    else
+      echo "Already up to date ($LOCAL) with .next present"
+      if [ -f scripts/fix-nginx-perf.sh ]; then
+        bash scripts/fix-nginx-perf.sh || echo "nginx perf fix skipped/failed (non-fatal)"
+      fi
+      echo "===== deploy noop ====="
+      exit 0
+    fi
   fi
 
   # Re-exec only when this script changed on disk — otherwise we keep NEED_BUILD
@@ -151,6 +162,26 @@ trap 'rm -f "$LOCK_PID_FILE"' EXIT
   npm ci || npm install
   npx prisma generate
 
+  # tsconfig.json and next-env.d.ts typecheck the live `.next/types` tree.
+  # Production compiles into `.next.new`, so refresh validators from the
+  # checked-out source first. Run typegen with the default dist dir: setting
+  # NEXT_DIST_DIR=.next.new makes Next rewrite tsconfig.json.
+  # The running Node process does not read these TypeScript files.
+  echo "Refreshing Next.js route types for the checked-out source"
+  rm -rf .next/types .next/dev/types
+  unset NEXT_DIST_DIR
+  if ! npx next typegen; then
+    echo "ERROR: next typegen failed"
+    echo "Live .next left in place — site should still be up"
+    exit 1
+  fi
+  if ! grep -q './.next/types/routes.d.ts' next-env.d.ts; then
+    echo "ERROR: next-env.d.ts no longer points at live .next types"
+    echo "Live .next left in place — site should still be up"
+    exit 1
+  fi
+  git checkout -- tsconfig.json
+
   # Build into a sidecar distDir — live `.next` keeps serving throughout.
   export NEXT_DIST_DIR=".next.new"
   rm -rf .next.new
@@ -160,6 +191,18 @@ trap 'rm -f "$LOCK_PID_FILE"' EXIT
   NODE_OPTIONS='--max-old-space-size=2048' npm run build
   BUILD_RC=$?
   set -e
+
+  # next build rewrites tsconfig.json and next-env.d.ts to the sidecar dist dir.
+  git checkout -- tsconfig.json
+  cat > next-env.d.ts <<'EOF'
+/// <reference types="next" />
+/// <reference types="next/image-types/global" />
+import "./.next/types/routes.d.ts";
+import "./.next/types/root-params.d.ts";
+
+// NOTE: This file should not be edited
+// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
+EOF
 
   if [ "$BUILD_RC" -ne 0 ] || [ ! -f .next.new/BUILD_ID ] || [ ! -d .next.new/static ]; then
     echo "ERROR: next build failed (rc=$BUILD_RC) or missing .next.new/static"
@@ -189,6 +232,7 @@ trap 'rm -f "$LOCK_PID_FILE"' EXIT
     exit 1
   fi
   rm -rf .next.prev
+  git rev-parse HEAD > .deploy-built-sha
   systemctl --no-pager --full status sisters-flowers | head -15
 
   # Prefer nginx disk static when the HTTPS vhost still proxies /_next/static to Node.
