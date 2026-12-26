@@ -29,6 +29,8 @@ Both cities export primary and local inventory feeds in five languages: `vi`, `e
 
 Use `city=dalat` for the Da Lat primary feed. All languages use the same product IDs, prices, and city availability. Links open the product page in the feed language.
 
+Migration `20261226181000_correct_catalog_translations` corrects existing Russian, Korean, and Simplified Chinese product names, descriptions, and stories. It updates only fields whose stored text still matches the reviewed original, preserving later admin edits. The same corrected catalog text is used by the feeds and the storefront.
+
 In Merchant Center, keep existing data sources and add one primary source for each additional language, targeting Vietnam with currency VND. Use the same feed label as the existing sources and set the matching language. For each language, add one local inventory source with that same language and feed label, scheduled daily. If a Russian, Korean, or Chinese product name is missing, that product is omitted from that language's feeds and reported in `/admin/shopping`.
 
 
