@@ -97,11 +97,16 @@ export default async function AdminInvoiceDetailPage({
     refused: c.refused,
     redelivery: c.redeliveryEvent,
     refund: c.refund,
+    invoice_mismatch: c.invoiceMismatchEvent,
   };
 
   const externalFields = (
     <>
       <div className={s.grid}>
+        <label className="admin-field">
+          <span>{c.documentAmount} *</span>
+          <input type="number" step="1" name="documentTotal" required />
+        </label>
         <label className="admin-field"><span>{c.number} *</span><input name="invoiceNumber" required maxLength={64} /></label>
         <label className="admin-field"><span>{c.series} *</span><input name="invoiceSeries" required maxLength={64} /></label>
         <label className="admin-field"><span>{c.template}</span><input name="invoiceTemplate" maxLength={64} /></label>
@@ -111,6 +116,15 @@ export default async function AdminInvoiceDetailPage({
         <label className="admin-field"><span>{c.pdf}</span><input type="file" name="pdf" accept="application/pdf,.pdf" /></label>
         <label className="admin-field"><span>{c.xml}</span><input type="file" name="xml" accept="application/xml,text/xml,.xml" /></label>
       </div>
+      <input type="hidden" name="confirmedSellerId" value={seller?.sellerId || ""} />
+      <label className={s.check}>
+        <input type="checkbox" name="confirmSeller" required />
+        <span>{c.documentSeller}: {seller ? `${seller.legalNameVi} · ${seller.taxCode}` : c.unknownSeller}</span>
+      </label>
+      <label className={s.check}>
+        <input type="checkbox" name="acceptMismatchForReview" />
+        <span>{c.registerMismatch}</span>
+      </label>
     </>
   );
 
@@ -241,7 +255,7 @@ export default async function AdminInvoiceDetailPage({
                     </div>
                     <div>{money(invoice.total)} · {c.tax}: {invoice.taxTotal === null ? c.taxUnknown : money(invoice.taxTotal)}</div>
                     <p className={s.muted}>
-                      {c.issuedAt}: {financeTime(invoice.issuedAt, locale)} · {invoice.provider === "external" ? c.external : invoice.provider}
+                      {c.issuedAt}: {financeTime(invoice.issuedAt, locale)} · {invoice.provider === "external" ? c.manualSource : `${c.apiSource}: ${invoice.provider}`}
                     </p>
                     {invoice.reason ? <p className={s.muted}>{c.reason}: {invoice.reason}</p> : null}
                     {invoice.lastError ? <p className={s.error}>{invoiceMessage(invoice.lastError, t)}</p> : null}

@@ -35,15 +35,18 @@ export default async function OrderPayPage({
   });
   if (!order) notFound();
 
-  const { activeStudioIntent } = await import("@/lib/payments/studio-intents");
+  const { activeStudioIntent, visiblePaymentIntents } = await import(
+    "@/lib/payments/studio-intents"
+  );
+  const visibleIntents = visiblePaymentIntents(order, order.paymentIntents);
   const intent =
     order.source === "studio"
-      ? activeStudioIntent(order, order.paymentIntents)
-      : order.paymentIntents[0] || null;
+      ? activeStudioIntent(order, visibleIntents)
+      : visibleIntents[0] || null;
   const paid =
     order.source === "studio"
       ? order.paymentStatus === "paid"
-      : order.paymentStatus === "paid" || intent?.status === "paid";
+      : order.paymentStatus === "paid" || order.paymentIntents[0]?.status === "paid";
   const purchaseItems = await analyticsItemsForOrder(order.items);
   const gcrOptIn = googleCustomerReviewsOptIn({
     source: order.source,

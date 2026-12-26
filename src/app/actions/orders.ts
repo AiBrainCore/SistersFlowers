@@ -414,7 +414,12 @@ export async function submitOrderAction(
       paymentMethod,
       trackingToken,
       anonymousSender: Boolean(payload.anonymousSender),
-      billingDetails: { ...billing.value },
+      billingDetails: {
+        ...billing.value,
+        ...(loggedIn && customerId === loggedIn.id
+          ? { enteredByCustomerId: loggedIn.id }
+          : {}),
+      },
       whatsappUrl,
       items: { create: itemsData },
       statusHistory: {

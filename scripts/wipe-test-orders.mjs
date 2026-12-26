@@ -85,7 +85,17 @@ async function main() {
     return;
   }
 
-  const deleted = await prisma.order.deleteMany({ where });
+  let deleted;
+  try {
+    deleted = await prisma.order.deleteMany({ where });
+  } catch (error) {
+    if (error instanceof Error && /order_financial_history|Foreign key constraint/i.test(error.message)) {
+      console.error("No orders were deleted: at least one order has financial or handover history.");
+      process.exitCode = 1;
+      return;
+    }
+    throw error;
+  }
   console.log(`Deleted orders: ${deleted.count}`);
 
   if (WIPE_CUSTOMERS) {

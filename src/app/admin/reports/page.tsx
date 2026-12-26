@@ -24,7 +24,7 @@ export default async function AdminReportsPage({
   searchParams: Promise<{ city?: string; from?: string; to?: string }>;
 }) {
   const { locale, t } = await getAdminT();
-  const staff = await requireStaff();
+  const staff = await requireStaff({ minRole: "manager" });
   const q = await searchParams;
   const cities = await prisma.city.findMany({ orderBy: { sortOrder: "asc" } });
   const from = q.from ? new Date(q.from) : null;

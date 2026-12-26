@@ -1,3 +1,4 @@
+import { visiblePaymentIntents } from "@/lib/payments/studio-intents";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
@@ -136,7 +137,7 @@ export default async function OrderTrackPage({
     where: { trackingToken: token },
     include: {
       items: true,
-      paymentIntents: { orderBy: { createdAt: "desc" }, take: 1 },
+      paymentIntents: { orderBy: { createdAt: "desc" }, take: 12 },
       branch: { include: { city: true } },
     },
   });
@@ -225,8 +226,9 @@ export default async function OrderTrackPage({
       ) : null}
 
       <div className="mt-10 flex flex-wrap gap-3">
-        {order.paymentStatus !== "paid" &&
-        order.paymentIntents[0]?.method === "vietqr" ? (
+        {visiblePaymentIntents(order, order.paymentIntents).some(
+          (intent) => intent.method === "vietqr",
+        ) ? (
           <Link
             href={`/${locale}/order/pay/${token}`}
             className="inline-flex min-h-11 items-center rounded-full bg-citrus px-5 text-sm text-white"
