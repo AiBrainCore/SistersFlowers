@@ -555,34 +555,95 @@
 }
 
 .admin-order-card {
-  padding: 8px 10px 8px 12px;
+  padding: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px;
-  gap: 4px 8px;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  gap: 0;
   border-left: 16px solid #9a9590;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  align-items: start;
+  align-items: stretch;
+  overflow: hidden;
 }
 
-.admin-order-card-top {
+.admin-order-card-main {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  padding: 6px 10px 4px 12px;
+  align-items: center;
+}
+
+.admin-order-card-main > .admin-order-card-top,
+.admin-order-card-main > .admin-board-progress {
   grid-column: 1 / -1;
 }
 
+.admin-order-card-main > .admin-order-badges {
+  justify-content: flex-end;
+}
+
+.admin-order-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-order-card-pay {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.admin-order-card-total {
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #1f2a24;
+}
+
+.admin-order-card-paystate {
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.admin-order-card-paystate.is-paid {
+  color: #2f7d4a;
+}
+
+.admin-order-card-paystate.is-partial {
+  color: #8a6500;
+}
+
+.admin-order-card-paystate.is-due {
+  color: #a63c0f;
+}
+
 .admin-order-card-body {
-  grid-column: 1;
+  min-width: 0;
 }
 
 .admin-order-card > .admin-order-photo {
   grid-column: 2;
-  grid-row: 2;
-  align-self: center;
+  grid-row: 1;
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  border-radius: 0;
 }
 
-.admin-order-card > .admin-board-progress {
-  grid-column: 1 / -1;
+.admin-order-card .admin-board-progress {
+  margin-top: 2px;
 }
 
 .admin-order-card.stage-new {
@@ -1007,9 +1068,9 @@
 
 .admin-order-photo {
   display: block;
-  width: 64px;
-  height: 64px;
-  border-radius: 10px;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
   overflow: hidden;
   background: rgba(26, 23, 20, 0.06);
 }
@@ -1019,8 +1080,8 @@
 }
 
 .admin-order-thumb {
-  width: 64px;
-  height: 64px;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   display: block;
 }
@@ -1153,6 +1214,17 @@
   text-decoration: none;
   cursor: pointer;
   padding: 0;
+  line-height: 0;
+}
+
+.admin-order-icon-btn svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.admin-order-icon-view svg {
+  transform: translate(1px, 0.5px);
 }
 
 .admin-order-icon-btn.admin-order-icon-danger {
@@ -1189,7 +1261,24 @@
 /* Compact order detail */
 .admin-order-detail {
   display: grid;
-  gap: 8px;
+  gap: 6px;
+}
+
+.admin-order-detail-paystate {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-order-detail-due {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.admin-order-pay-share img {
+  width: 140px;
+  height: 140px;
 }
 
 .admin-order-detail-nav {
@@ -1319,13 +1408,28 @@
 
 .admin-order-detail-commerce {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 440px);
-  gap: 8px 12px;
+  grid-template-columns: minmax(160px, 0.9fr) minmax(150px, 0.7fr) minmax(280px, 1.3fr);
+  gap: 8px 14px;
   align-items: start;
 }
 
+.admin-order-detail-money .admin-order-pay-share {
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.admin-order-detail-money .admin-order-pay-share > p:first-of-type {
+  display: none;
+}
+
+.admin-order-detail-money .admin-order-pay-share img,
 .admin-order-detail-money .admin-order-pay-share-grid {
-  grid-template-columns: 1fr;
+  grid-template-columns: 112px 1fr;
+}
+
+.admin-order-detail-money .admin-order-pay-share img {
+  width: 112px;
+  height: 112px;
 }
 
 .admin-order-detail-money .admin-order-pay-share,
@@ -1354,10 +1458,10 @@
 }
 
 .admin-order-detail-thumb {
-  width: 132px;
-  height: 132px;
+  width: 56px;
+  height: 56px;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 8px;
   flex: 0 0 auto;
   background: rgba(26, 23, 20, 0.06);
 }
@@ -1842,8 +1946,8 @@
   }
 
   .admin-order-detail-thumb {
-    width: 110px;
-    height: 110px;
+    width: 56px;
+    height: 56px;
   }
 }
 
@@ -4460,26 +4564,46 @@
   }
 
   .admin-order-card {
-    padding: 8px 10px 8px 12px;
+    padding: 0;
     max-width: 100%;
     box-sizing: border-box;
   }
 }
 
 @media (max-width: 640px) {
-  .admin-order-card-top {
+  .admin-order-card {
+    grid-template-columns: minmax(0, 1fr) 84px;
+  }
+
+  .admin-order-card-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-order-card-main > .admin-order-badges {
     grid-column: 1;
+  }
+
+  .admin-order-card-top {
     flex-wrap: wrap;
     align-items: flex-start;
+  }
+
+  .admin-order-card-pay {
+    flex: 1 1 100%;
+    justify-items: end;
+  }
+
+  .admin-order-card-total {
+    font-size: 18px;
+  }
+
+  .admin-order-card-pay {
+    justify-items: end;
   }
 
   .admin-order-card > .admin-order-photo {
     grid-column: 2;
     grid-row: 1;
-  }
-
-  .admin-order-card-body {
-    grid-column: 1 / -1;
   }
 
   .admin-order-when {
@@ -4525,27 +4649,11 @@
 
 @media (max-width: 360px) {
   .admin-order-card {
-    grid-template-columns: minmax(0, 1fr) 48px;
+    grid-template-columns: minmax(0, 1fr) 56px;
   }
 
-  .admin-order-card-top {
-    grid-column: 1 / -1;
-  }
-
-  .admin-order-card-body {
-    grid-column: 1;
-  }
-
-  .admin-order-card > .admin-order-photo {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: center;
-  }
-
-  .admin-order-photo,
-  .admin-order-thumb {
-    width: 48px;
-    height: 48px;
+  .admin-order-code {
+    font-size: 12px;
   }
 
   .admin-order-card-status-select {
