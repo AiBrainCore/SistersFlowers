@@ -1,0 +1,1282 @@
+{
+  "audit": "Sisters Flowers Performance Phase 2.0",
+  "mode": "read-only",
+  "measured_at_utc": "2026-12-19T08:19:00Z",
+  "measured_at_ict": "2026-12-19 15:19 ICT",
+  "repository_sha": "8a662e62fb4953f2af725a319eccd78d7a685896",
+  "production_sha_from_deploy_health": "8a662e62fb4953f2af725a319eccd78d7a685896",
+  "production_build_id": "aXWbdZgbDOBDh8Yn3vt_g",
+  "vantage": {
+    "location": "Cursor cloud agent VM",
+    "note": "Timings include this VM's path to sistersflowers.vn. TLS handshake on the floor probe was about 0.52s. robots.txt TTFB floor was about 0.80s. These are not Vietnam last-mile user timings.",
+    "floor_robots_txt": [
+      {
+        "code": 200,
+        "dns": 0.00092,
+        "connect": 0.00101,
+        "tls": 0.548184,
+        "ttfb": 0.829469,
+        "total": 0.829584,
+        "size": 995.0,
+        "speed": 1199.0
+      },
+      {
+        "code": 200,
+        "dns": 0.000653,
+        "connect": 0.000875,
+        "tls": 0.51684,
+        "ttfb": 0.776811,
+        "total": 0.776889,
+        "size": 995.0,
+        "speed": 1280.0
+      },
+      {
+        "code": 200,
+        "dns": 0.00054,
+        "connect": 0.000623,
+        "tls": 0.530495,
+        "ttfb": 0.799203,
+        "total": 0.799283,
+        "size": 995.0,
+        "speed": 1244.0
+      },
+      {
+        "code": 200,
+        "dns": 0.000756,
+        "connect": 0.0009,
+        "tls": 0.570287,
+        "ttfb": 0.849839,
+        "total": 0.849924,
+        "size": 995.0,
+        "speed": 1170.0
+      },
+      {
+        "code": 200,
+        "dns": 0.000627,
+        "connect": 0.000714,
+        "tls": 0.566806,
+        "ttfb": 0.848257,
+        "total": 0.84834,
+        "size": 995.0,
+        "speed": 1172.0
+      }
+    ]
+  },
+  "catalog_observed": {
+    "shop_result_count_text": "578 s\u1ea3n ph\u1ea9m",
+    "shop_page_size": 24,
+    "merchant_products": 578,
+    "merchant_items": 1230
+  },
+  "http_routes": [
+    {
+      "key": "floor_robots",
+      "url": "https://sistersflowers.vn/robots.txt",
+      "http_status": 200,
+      "cache_control": "public, max-age=3600",
+      "cold_ttfb_s": 0.826,
+      "cold_total_s": 0.826,
+      "warm_ttfb_s": [
+        0.81,
+        1.155,
+        0.77
+      ],
+      "warm_ttfb_median_s": 0.81,
+      "warm_total_median_s": 0.81,
+      "html_or_body_bytes_identity": 995,
+      "gzip6_bytes_estimate": 313,
+      "warm_transfer_bytes": [
+        995.0,
+        995.0,
+        995.0
+      ],
+      "warm_content_encoding": null,
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "home_vi",
+      "url": "https://sistersflowers.vn/vi",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.508,
+      "cold_total_s": 2.305,
+      "warm_ttfb_s": [
+        1.478,
+        1.498,
+        1.48
+      ],
+      "warm_ttfb_median_s": 1.48,
+      "warm_total_median_s": 1.739,
+      "html_or_body_bytes_identity": 314997,
+      "gzip6_bytes_estimate": 48479,
+      "warm_transfer_bytes": [
+        49198.0,
+        49198.0,
+        49198.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "home_en",
+      "url": "https://sistersflowers.vn/en",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.515,
+      "cold_total_s": 2.301,
+      "warm_ttfb_s": [
+        1.429,
+        1.346,
+        1.406
+      ],
+      "warm_ttfb_median_s": 1.406,
+      "warm_total_median_s": 1.665,
+      "html_or_body_bytes_identity": 307309,
+      "gzip6_bytes_estimate": 47344,
+      "warm_transfer_bytes": [
+        47767.0,
+        47767.0,
+        47767.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "home_ru",
+      "url": "https://sistersflowers.vn/ru",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 2.709,
+      "cold_total_s": 4.294,
+      "warm_ttfb_s": [
+        1.426,
+        1.427,
+        1.466
+      ],
+      "warm_ttfb_median_s": 1.427,
+      "warm_total_median_s": 1.69,
+      "html_or_body_bytes_identity": 336050,
+      "gzip6_bytes_estimate": 53624,
+      "warm_transfer_bytes": [
+        54371.0,
+        54371.0,
+        54371.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "home_ko",
+      "url": "https://sistersflowers.vn/ko",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.476,
+      "cold_total_s": 2.811,
+      "warm_ttfb_s": [
+        1.441,
+        1.385,
+        1.393
+      ],
+      "warm_ttfb_median_s": 1.393,
+      "warm_total_median_s": 1.652,
+      "html_or_body_bytes_identity": 312810,
+      "gzip6_bytes_estimate": 50266,
+      "warm_transfer_bytes": [
+        51241.0,
+        51241.0,
+        51241.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "home_zh",
+      "url": "https://sistersflowers.vn/zh",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 2.09,
+      "cold_total_s": 3.812,
+      "warm_ttfb_s": [
+        1.5,
+        1.465,
+        1.482
+      ],
+      "warm_ttfb_median_s": 1.482,
+      "warm_total_median_s": 1.74,
+      "html_or_body_bytes_identity": 304579,
+      "gzip6_bytes_estimate": 50108,
+      "warm_transfer_bytes": [
+        51204.0,
+        51204.0,
+        51204.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "shop_vi",
+      "url": "https://sistersflowers.vn/vi/shop",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.479,
+      "cold_total_s": 2.497,
+      "warm_ttfb_s": [
+        1.477,
+        1.579,
+        1.447
+      ],
+      "warm_ttfb_median_s": 1.477,
+      "warm_total_median_s": 1.733,
+      "html_or_body_bytes_identity": 419136,
+      "gzip6_bytes_estimate": 42184,
+      "warm_transfer_bytes": [
+        42712.0,
+        42712.0,
+        42712.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "shop_en",
+      "url": "https://sistersflowers.vn/en/shop",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.453,
+      "cold_total_s": 2.457,
+      "warm_ttfb_s": [
+        1.498,
+        1.531,
+        1.487
+      ],
+      "warm_ttfb_median_s": 1.498,
+      "warm_total_median_s": 1.53,
+      "html_or_body_bytes_identity": 410933,
+      "gzip6_bytes_estimate": 41379,
+      "warm_transfer_bytes": [
+        41625.0,
+        41625.0,
+        41625.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "shop_ru",
+      "url": "https://sistersflowers.vn/ru/shop",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.519,
+      "cold_total_s": 2.553,
+      "warm_ttfb_s": [
+        1.502,
+        1.453,
+        1.539
+      ],
+      "warm_ttfb_median_s": 1.502,
+      "warm_total_median_s": 1.765,
+      "html_or_body_bytes_identity": 442551,
+      "gzip6_bytes_estimate": 46984,
+      "warm_transfer_bytes": [
+        47471.0,
+        47471.0,
+        47471.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "shop_search",
+      "url": "https://sistersflowers.vn/vi/shop?q=hong",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.477,
+      "cold_total_s": 2.494,
+      "warm_ttfb_s": [
+        1.464,
+        1.529,
+        1.811
+      ],
+      "warm_ttfb_median_s": 1.529,
+      "warm_total_median_s": 1.797,
+      "html_or_body_bytes_identity": 425971,
+      "gzip6_bytes_estimate": 43947,
+      "warm_transfer_bytes": [
+        44496.0,
+        44496.0,
+        44913.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "shop_sort_price",
+      "url": "https://sistersflowers.vn/vi/shop?sort=price-asc",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 2.194,
+      "cold_total_s": 3.215,
+      "warm_ttfb_s": [
+        1.466,
+        1.479,
+        1.49
+      ],
+      "warm_ttfb_median_s": 1.479,
+      "warm_total_median_s": 1.734,
+      "html_or_body_bytes_identity": 425270,
+      "gzip6_bytes_estimate": 42362,
+      "warm_transfer_bytes": [
+        42906.0,
+        42906.0,
+        42906.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "shop_price_filter",
+      "url": "https://sistersflowers.vn/vi/shop?min=500000&max=800000",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 2.262,
+      "cold_total_s": 3.31,
+      "warm_ttfb_s": [
+        1.527,
+        1.531,
+        2.033
+      ],
+      "warm_ttfb_median_s": 1.531,
+      "warm_total_median_s": 1.794,
+      "html_or_body_bytes_identity": 424017,
+      "gzip6_bytes_estimate": 42460,
+      "warm_transfer_bytes": [
+        43050.0,
+        43050.0,
+        43050.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "shop_page2",
+      "url": "https://sistersflowers.vn/vi/shop?page=2",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.954,
+      "cold_total_s": 3.361,
+      "warm_ttfb_s": [
+        7.339,
+        1.528,
+        2.048
+      ],
+      "warm_ttfb_median_s": 2.048,
+      "warm_total_median_s": 2.437,
+      "html_or_body_bytes_identity": 417215,
+      "gzip6_bytes_estimate": 42298,
+      "warm_transfer_bytes": [
+        42846.0,
+        42846.0,
+        42846.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "pdp",
+      "url": "https://sistersflowers.vn/vi/shop/bouquet-img-0018",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.774,
+      "cold_total_s": 2.293,
+      "warm_ttfb_s": [
+        1.423,
+        4.946,
+        1.476
+      ],
+      "warm_ttfb_median_s": 1.476,
+      "warm_total_median_s": 1.477,
+      "html_or_body_bytes_identity": 151226,
+      "gzip6_bytes_estimate": 33609,
+      "warm_transfer_bytes": [
+        34373.0,
+        34373.0,
+        34373.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "classic",
+      "url": "https://sistersflowers.vn/vi/classic",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 3.286,
+      "cold_total_s": 3.797,
+      "warm_ttfb_s": [
+        3.886,
+        7.022,
+        9.045
+      ],
+      "warm_ttfb_median_s": 7.022,
+      "warm_total_median_s": 7.024,
+      "html_or_body_bytes_identity": 178212,
+      "gzip6_bytes_estimate": 32403,
+      "warm_transfer_bytes": [
+        33080.0,
+        33080.0,
+        32945.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "contact",
+      "url": "https://sistersflowers.vn/vi/contact",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.081,
+      "cold_total_s": 1.668,
+      "warm_ttfb_s": [
+        1.14,
+        1.659,
+        1.087
+      ],
+      "warm_ttfb_median_s": 1.14,
+      "warm_total_median_s": 1.201,
+      "html_or_body_bytes_identity": 120299,
+      "gzip6_bytes_estimate": 28724,
+      "warm_transfer_bytes": [
+        30249.0,
+        30249.0,
+        30249.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "terms",
+      "url": "https://sistersflowers.vn/en/terms",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.015,
+      "cold_total_s": 1.52,
+      "warm_ttfb_s": [
+        1.052,
+        1.049,
+        1.129
+      ],
+      "warm_ttfb_median_s": 1.052,
+      "warm_total_median_s": 1.09,
+      "html_or_body_bytes_identity": 101931,
+      "gzip6_bytes_estimate": 26093,
+      "warm_transfer_bytes": [
+        27725.0,
+        27725.0,
+        27725.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "delivery",
+      "url": "https://sistersflowers.vn/vi/delivery",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.475,
+      "cold_total_s": 2.002,
+      "warm_ttfb_s": [
+        2.737,
+        1.481,
+        1.521
+      ],
+      "warm_ttfb_median_s": 1.521,
+      "warm_total_median_s": 1.522,
+      "html_or_body_bytes_identity": 110459,
+      "gzip6_bytes_estimate": 28551,
+      "warm_transfer_bytes": [
+        29687.0,
+        29687.0,
+        29687.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "checkout",
+      "url": "https://sistersflowers.vn/vi/checkout",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 4.216,
+      "cold_total_s": 4.58,
+      "warm_ttfb_s": [
+        1.49,
+        1.486,
+        1.527
+      ],
+      "warm_ttfb_median_s": 1.49,
+      "warm_total_median_s": 1.49,
+      "html_or_body_bytes_identity": 93719,
+      "gzip6_bytes_estimate": 25529,
+      "warm_transfer_bytes": [
+        26744.0,
+        26744.0,
+        26744.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "account",
+      "url": "https://sistersflowers.vn/vi/account",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.321,
+      "cold_total_s": 1.886,
+      "warm_ttfb_s": [
+        1.362,
+        1.307,
+        1.312
+      ],
+      "warm_ttfb_median_s": 1.312,
+      "warm_total_median_s": 1.626,
+      "html_or_body_bytes_identity": 142155,
+      "gzip6_bytes_estimate": 38861,
+      "warm_transfer_bytes": [
+        40150.0,
+        40150.0,
+        40150.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "admin_login",
+      "url": "https://sistersflowers.vn/admin/login",
+      "http_status": 200,
+      "cache_control": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "cold_ttfb_s": 1.079,
+      "cold_total_s": 1.325,
+      "warm_ttfb_s": [
+        1.017,
+        1.007,
+        0.984
+      ],
+      "warm_ttfb_median_s": 1.007,
+      "warm_total_median_s": 1.008,
+      "html_or_body_bytes_identity": 18989,
+      "gzip6_bytes_estimate": 4895,
+      "warm_transfer_bytes": [
+        5837.0,
+        5837.0,
+        5837.0
+      ],
+      "warm_content_encoding": "gzip",
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "api_count",
+      "url": "https://sistersflowers.vn/api/shop/count?city=danang",
+      "http_status": 200,
+      "cache_control": null,
+      "cold_ttfb_s": 0.867,
+      "cold_total_s": 0.867,
+      "warm_ttfb_s": [
+        0.831,
+        0.848,
+        0.774
+      ],
+      "warm_ttfb_median_s": 0.831,
+      "warm_total_median_s": 0.831,
+      "html_or_body_bytes_identity": 13,
+      "gzip6_bytes_estimate": 33,
+      "warm_transfer_bytes": [
+        13.0,
+        13.0,
+        13.0
+      ],
+      "warm_content_encoding": null,
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "api_count_search",
+      "url": "https://sistersflowers.vn/api/shop/count?city=danang&q=hong",
+      "http_status": 200,
+      "cache_control": null,
+      "cold_ttfb_s": 1.784,
+      "cold_total_s": 1.784,
+      "warm_ttfb_s": [
+        0.784,
+        3.337,
+        0.838
+      ],
+      "warm_ttfb_median_s": 0.838,
+      "warm_total_median_s": 0.838,
+      "html_or_body_bytes_identity": 13,
+      "gzip6_bytes_estimate": 33,
+      "warm_transfer_bytes": [
+        13.0,
+        13.0,
+        13.0
+      ],
+      "warm_content_encoding": null,
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "api_pay_methods",
+      "url": "https://sistersflowers.vn/api/payments/methods?city=danang",
+      "http_status": 200,
+      "cache_control": null,
+      "cold_ttfb_s": 3.007,
+      "cold_total_s": 3.007,
+      "warm_ttfb_s": [
+        2.944,
+        2.912,
+        2.9
+      ],
+      "warm_ttfb_median_s": 2.912,
+      "warm_total_median_s": 2.912,
+      "html_or_body_bytes_identity": 1326,
+      "gzip6_bytes_estimate": 428,
+      "warm_transfer_bytes": [
+        1326.0,
+        1326.0,
+        1326.0
+      ],
+      "warm_content_encoding": null,
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "sitemap",
+      "url": "https://sistersflowers.vn/sitemap.xml",
+      "http_status": 200,
+      "cache_control": "public, max-age=0, must-revalidate",
+      "cold_ttfb_s": 2.735,
+      "cold_total_s": 11.769,
+      "warm_ttfb_s": [
+        1.124,
+        1.007,
+        1.098
+      ],
+      "warm_ttfb_median_s": 1.098,
+      "warm_total_median_s": 3.297,
+      "html_or_body_bytes_identity": 2962700,
+      "gzip6_bytes_estimate": 116879,
+      "warm_transfer_bytes": [
+        2962700.0,
+        2962700.0,
+        2962700.0
+      ],
+      "warm_content_encoding": null,
+      "merchant_products": null,
+      "merchant_items": null
+    },
+    {
+      "key": "merchant_xml",
+      "url": "https://sistersflowers.vn/feeds/google-merchant.xml",
+      "http_status": 200,
+      "cache_control": "public, s-maxage=900, stale-while-revalidate=3600",
+      "cold_ttfb_s": 3.059,
+      "cold_total_s": 4.376,
+      "warm_ttfb_s": [
+        2.956,
+        2.841,
+        2.947
+      ],
+      "warm_ttfb_median_s": 2.947,
+      "warm_total_median_s": 4.257,
+      "html_or_body_bytes_identity": 1347032,
+      "gzip6_bytes_estimate": 46326,
+      "warm_transfer_bytes": [
+        1347032.0,
+        1347032.0,
+        1347032.0
+      ],
+      "warm_content_encoding": null,
+      "merchant_products": "578",
+      "merchant_items": "1230"
+    },
+    {
+      "key": "merchant_en",
+      "url": "https://sistersflowers.vn/feeds/google-merchant.xml?lang=en",
+      "http_status": 200,
+      "cache_control": "public, s-maxage=900, stale-while-revalidate=3600",
+      "cold_ttfb_s": 2.965,
+      "cold_total_s": 4.337,
+      "warm_ttfb_s": [
+        4.32,
+        3.343,
+        2.679
+      ],
+      "warm_ttfb_median_s": 3.343,
+      "warm_total_median_s": 4.74,
+      "html_or_body_bytes_identity": 1318172,
+      "gzip6_bytes_estimate": 46251,
+      "warm_transfer_bytes": [
+        1318172.0,
+        1318172.0,
+        1318172.0
+      ],
+      "warm_content_encoding": null,
+      "merchant_products": "578",
+      "merchant_items": "1230"
+    }
+  ],
+  "isolated_remeasure": {
+    "note": "Second pass after the sequential matrix. Accept-Encoding gzip. curl --compressed reports decoded size for gzip bodies and raw size when uncompressed.",
+    "classic_vi_ttfb_s": [
+      3.819,
+      3.229,
+      3.281
+    ],
+    "payments_methods_ttfb_s": [
+      3.002,
+      2.918,
+      2.961
+    ],
+    "merchant_xml_ttfb_s": [
+      2.937,
+      2.942,
+      4.276
+    ],
+    "shop_vi_ttfb_s": [
+      1.64,
+      1.515,
+      2.073
+    ],
+    "checkout_vi_ttfb_s": [
+      1.442,
+      1.443,
+      1.755
+    ],
+    "sitemap_ttfb_s": [
+      1.034,
+      1.128,
+      1.033
+    ],
+    "sitemap_total_s_approx": [
+      2.97,
+      3.351,
+      2.993
+    ]
+  },
+  "payloads": {
+    "html_identity_vs_gzip_transfer": {
+      "home_vi_identity_bytes": 314997,
+      "home_vi_gzip_transfer_bytes_lighthouse": 50803,
+      "shop_vi_identity_bytes": 419136,
+      "shop_vi_gzip_transfer_bytes_lighthouse": 44301,
+      "pdp_identity_bytes": 151226,
+      "pdp_gzip_transfer_bytes_lighthouse": 35948,
+      "checkout_identity_bytes": 93719
+    },
+    "rsc_followed_redirect": {
+      "home_vi": {
+        "decoded_bytes": 153524,
+        "gzip_wire_bytes": 51289
+      },
+      "shop_vi": {
+        "decoded_bytes": 172816,
+        "gzip_wire_bytes": 54312
+      },
+      "pdp": {
+        "decoded_bytes": 88192,
+        "gzip_wire_bytes": 30636
+      },
+      "checkout": {
+        "decoded_bytes": 68019,
+        "gzip_wire_bytes": 22877
+      }
+    },
+    "uncompressed_static_and_feeds": {
+      "js_3794_bytes": 241745,
+      "js_3794_gzip6_estimate": 67178,
+      "js_4bd1_bytes": 203722,
+      "js_4bd1_gzip6_estimate": 64116,
+      "polyfills_bytes": 112594,
+      "polyfills_gzip6_estimate": 39473,
+      "css_main_bytes": 102122,
+      "css_main_gzip6_estimate": 16827,
+      "sitemap_bytes": 2962700,
+      "sitemap_gzip6_estimate": 116879,
+      "merchant_xml_bytes": 1347032,
+      "merchant_xml_gzip6_estimate": 46326,
+      "accept_encoding_gzip_content_encoding": null,
+      "note": "JS, CSS, sitemap.xml, and google-merchant.xml returned no Content-Encoding even when the client sent Accept-Encoding: gzip or br. HTML did return Content-Encoding: gzip."
+    },
+    "shop_initial_html_assets_uncompressed_transfer_bytes": {
+      "js": 562178,
+      "css": 109185
+    },
+    "locale_dictionary_source_bytes": {
+      "vi": 47595,
+      "en": 42638,
+      "ru": 63271,
+      "ko": 46344,
+      "zh": 40607
+    },
+    "admin_dictionary_source_bytes": {
+      "vi": 87968,
+      "en": 78562,
+      "ru": 116597,
+      "ko": 87080,
+      "zh": 76108
+    },
+    "public_dir_bytes_repo": "84M"
+  },
+  "lighthouse_lab": {
+    "home_mobile": {
+      "file": "lh-home-mobile.json",
+      "requested_url": "https://sistersflowers.vn/vi",
+      "final_url": "https://sistersflowers.vn/vi",
+      "form_factor": "mobile",
+      "throttling": "simulate",
+      "lighthouse_version": "12.8.2",
+      "performance_score": 0.79,
+      "fcp_ms": 2531.672,
+      "lcp_ms": 3689.087,
+      "tbt_ms": 131,
+      "cls": 0,
+      "speed_index_ms": 6253.804,
+      "tti_ms": 9906.877,
+      "server_response_time_ms": 1036.991,
+      "inp_ms": null,
+      "inp_note": "Lab Lighthouse 12 does not report INP. Field CrUX was inaccessible (PageSpeed Insights API quota 429).",
+      "lcp_element": "div.order-2 > div.ih-stage > a.ih-layer > img.object-cover",
+      "lcp_phases": [
+        {
+          "phase": "TTFB",
+          "timing_ms": 1575,
+          "percent": "43%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing_ms": 289,
+          "percent": "8%"
+        },
+        {
+          "phase": "Load Time",
+          "timing_ms": 1467,
+          "percent": "40%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing_ms": 359,
+          "percent": "10%"
+        }
+      ],
+      "resources": {
+        "total": {
+          "requests": 64,
+          "transfer_bytes": 1376144
+        },
+        "script": {
+          "requests": 12,
+          "transfer_bytes": 735208
+        },
+        "image": {
+          "requests": 27,
+          "transfer_bytes": 308944
+        },
+        "font": {
+          "requests": 12,
+          "transfer_bytes": 155389
+        },
+        "stylesheet": {
+          "requests": 3,
+          "transfer_bytes": 115296
+        },
+        "document": {
+          "requests": 1,
+          "transfer_bytes": 50803
+        },
+        "other": {
+          "requests": 9,
+          "transfer_bytes": 10504
+        },
+        "media": {
+          "requests": 0,
+          "transfer_bytes": 0
+        },
+        "third-party": {
+          "requests": 8,
+          "transfer_bytes": 235706
+        }
+      },
+      "compression_wasted_bytes": 463005
+    },
+    "home_desktop": {
+      "file": "lh-home-desktop.json",
+      "requested_url": "https://sistersflowers.vn/vi",
+      "final_url": "https://sistersflowers.vn/vi",
+      "form_factor": "desktop",
+      "throttling": "simulate",
+      "lighthouse_version": "12.8.2",
+      "performance_score": 0.87,
+      "fcp_ms": 1061.146,
+      "lcp_ms": 1531.199,
+      "tbt_ms": 0,
+      "cls": 0.004,
+      "speed_index_ms": 2663.585,
+      "tti_ms": 1533.201,
+      "server_response_time_ms": 992.633,
+      "inp_ms": null,
+      "inp_note": "Lab Lighthouse 12 does not report INP. Field CrUX was inaccessible (PageSpeed Insights API quota 429).",
+      "lcp_element": "div.order-2 > div.ih-stage > a.ih-layer > img.object-cover",
+      "lcp_phases": [
+        {
+          "phase": "TTFB",
+          "timing_ms": 1518,
+          "percent": "99%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing_ms": 0,
+          "percent": "0%"
+        },
+        {
+          "phase": "Load Time",
+          "timing_ms": 0,
+          "percent": "0%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing_ms": 14,
+          "percent": "1%"
+        }
+      ],
+      "resources": {
+        "total": {
+          "requests": 70,
+          "transfer_bytes": 1424445
+        },
+        "script": {
+          "requests": 12,
+          "transfer_bytes": 735254
+        },
+        "image": {
+          "requests": 29,
+          "transfer_bytes": 352040
+        },
+        "font": {
+          "requests": 12,
+          "transfer_bytes": 155390
+        },
+        "stylesheet": {
+          "requests": 3,
+          "transfer_bytes": 115295
+        },
+        "document": {
+          "requests": 1,
+          "transfer_bytes": 50803
+        },
+        "other": {
+          "requests": 13,
+          "transfer_bytes": 15663
+        },
+        "media": {
+          "requests": 0,
+          "transfer_bytes": 0
+        },
+        "third-party": {
+          "requests": 8,
+          "transfer_bytes": 235756
+        }
+      },
+      "compression_wasted_bytes": 463005
+    },
+    "shop_mobile": {
+      "file": "lh-shop-mobile.json",
+      "requested_url": "https://sistersflowers.vn/vi/shop",
+      "final_url": "https://sistersflowers.vn/vi/shop",
+      "form_factor": "mobile",
+      "throttling": "simulate",
+      "lighthouse_version": "12.8.2",
+      "performance_score": 0.73,
+      "fcp_ms": 2490.514,
+      "lcp_ms": 3690.882,
+      "tbt_ms": 107.5,
+      "cls": 0.166,
+      "speed_index_ms": 5947.175,
+      "tti_ms": 9393.011,
+      "server_response_time_ms": 1348.92,
+      "inp_ms": null,
+      "inp_note": "Lab Lighthouse 12 does not report INP. Field CrUX was inaccessible (PageSpeed Insights API quota 429).",
+      "lcp_element": "article.group > a.flex > div.relative > img.object-cover",
+      "lcp_phases": [
+        {
+          "phase": "TTFB",
+          "timing_ms": 1867,
+          "percent": "51%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing_ms": 1307,
+          "percent": "35%"
+        },
+        {
+          "phase": "Load Time",
+          "timing_ms": 287,
+          "percent": "8%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing_ms": 230,
+          "percent": "6%"
+        }
+      ],
+      "resources": {
+        "total": {
+          "requests": 49,
+          "transfer_bytes": 1295367
+        },
+        "script": {
+          "requests": 10,
+          "transfer_bytes": 730316
+        },
+        "image": {
+          "requests": 18,
+          "transfer_bytes": 274203
+        },
+        "font": {
+          "requests": 11,
+          "transfer_bytes": 128610
+        },
+        "stylesheet": {
+          "requests": 2,
+          "transfer_bytes": 109898
+        },
+        "document": {
+          "requests": 1,
+          "transfer_bytes": 44301
+        },
+        "other": {
+          "requests": 7,
+          "transfer_bytes": 8039
+        },
+        "media": {
+          "requests": 0,
+          "transfer_bytes": 0
+        },
+        "third-party": {
+          "requests": 2,
+          "transfer_bytes": 187172
+        }
+      },
+      "compression_wasted_bytes": 466127
+    },
+    "pdp_mobile": {
+      "file": "lh-pdp-mobile.json",
+      "requested_url": "https://sistersflowers.vn/vi/shop/bouquet-img-0018",
+      "final_url": "https://sistersflowers.vn/vi/shop/bouquet-img-0018",
+      "form_factor": "mobile",
+      "throttling": "simulate",
+      "lighthouse_version": "12.8.2",
+      "performance_score": 0.66,
+      "fcp_ms": 2333.83,
+      "lcp_ms": 8283.76,
+      "tbt_ms": 136,
+      "cls": 0,
+      "speed_index_ms": 6066.025,
+      "tti_ms": 8568.698,
+      "server_response_time_ms": 953.737,
+      "inp_ms": null,
+      "inp_note": "Lab Lighthouse 12 does not report INP. Field CrUX was inaccessible (PageSpeed Insights API quota 429).",
+      "lcp_element": "div.flex > figure.box-border > div.relative > img.object-cover",
+      "lcp_phases": [
+        {
+          "phase": "TTFB",
+          "timing_ms": 1479,
+          "percent": "18%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing_ms": 2792,
+          "percent": "34%"
+        },
+        {
+          "phase": "Load Time",
+          "timing_ms": 3963,
+          "percent": "48%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing_ms": 51,
+          "percent": "1%"
+        }
+      ],
+      "resources": {
+        "total": {
+          "requests": 36,
+          "transfer_bytes": 1103268
+        },
+        "script": {
+          "requests": 10,
+          "transfer_bytes": 721123
+        },
+        "font": {
+          "requests": 11,
+          "transfer_bytes": 128610
+        },
+        "stylesheet": {
+          "requests": 2,
+          "transfer_bytes": 109898
+        },
+        "image": {
+          "requests": 7,
+          "transfer_bytes": 102263
+        },
+        "document": {
+          "requests": 1,
+          "transfer_bytes": 35948
+        },
+        "other": {
+          "requests": 5,
+          "transfer_bytes": 5426
+        },
+        "media": {
+          "requests": 0,
+          "transfer_bytes": 0
+        },
+        "third-party": {
+          "requests": 2,
+          "transfer_bytes": 187172
+        }
+      },
+      "compression_wasted_bytes": 458616
+    },
+    "checkout_mobile": {
+      "file": "lh-checkout-mobile.json",
+      "requested_url": "https://sistersflowers.vn/vi/checkout",
+      "final_url": "https://sistersflowers.vn/vi/shop",
+      "form_factor": "mobile",
+      "throttling": "simulate",
+      "lighthouse_version": "12.8.2",
+      "performance_score": 0.39,
+      "fcp_ms": 2350.316,
+      "lcp_ms": 10401.106,
+      "tbt_ms": 203,
+      "cls": 0.581,
+      "speed_index_ms": 7769.465,
+      "tti_ms": 10408.606,
+      "server_response_time_ms": 915.808,
+      "inp_ms": null,
+      "inp_note": "Lab Lighthouse 12 does not report INP. Field CrUX was inaccessible (PageSpeed Insights API quota 429).",
+      "lcp_element": "article.group > a.flex > div.relative > img.object-cover",
+      "lcp_phases": [
+        {
+          "phase": "TTFB",
+          "timing_ms": 1427,
+          "percent": "14%"
+        },
+        {
+          "phase": "Load Delay",
+          "timing_ms": 8533,
+          "percent": "82%"
+        },
+        {
+          "phase": "Load Time",
+          "timing_ms": 420,
+          "percent": "4%"
+        },
+        {
+          "phase": "Render Delay",
+          "timing_ms": 21,
+          "percent": "0%"
+        }
+      ],
+      "resources": {
+        "total": {
+          "requests": 62,
+          "transfer_bytes": 1397348
+        },
+        "script": {
+          "requests": 12,
+          "transfer_bytes": 777912
+        },
+        "image": {
+          "requests": 19,
+          "transfer_bytes": 283173
+        },
+        "font": {
+          "requests": 11,
+          "transfer_bytes": 128610
+        },
+        "stylesheet": {
+          "requests": 2,
+          "transfer_bytes": 109898
+        },
+        "other": {
+          "requests": 17,
+          "transfer_bytes": 69444
+        },
+        "document": {
+          "requests": 1,
+          "transfer_bytes": 28311
+        },
+        "media": {
+          "requests": 0,
+          "transfer_bytes": 0
+        },
+        "third-party": {
+          "requests": 2,
+          "transfer_bytes": 187172
+        }
+      },
+      "compression_wasted_bytes": 498272,
+      "valid_for_checkout": false,
+      "invalid_reason": "Empty cart client-redirected to /vi/shop (checkout-form.tsx). Lab metrics describe shop after redirect, not checkout."
+    }
+  },
+  "cache_observations": {
+    "storefront_html": "Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate",
+    "next_static": "Cache-Control: public, immutable; served without gzip",
+    "optimized_images": "public, max-age=31536000, must-revalidate; sample AVIF 6-23 KB",
+    "sitemap": "x-nextjs-cache: HIT on later probe; body still uncompressed",
+    "merchant_feed": "Cache-Control public, s-maxage=900, stale-while-revalidate=3600, but warm TTFB stayed ~2.9s, so origin regeneration or missing shared cache is likely. Not proven with a cache-status header.",
+    "robots_txt": "public, max-age=3600"
+  },
+  "inaccessible": {
+    "authenticated_admin_routes": "No staff session. /admin and /admin/products returned 307 to /admin/login.",
+    "admin_client_navigation_ms": "Requires authenticated browser session.",
+    "production_db_query_count_and_explain": "This VM DATABASE_URL points at local sisters_indexnow_test, not production. Production EXPLAIN and Prisma query logs were not available.",
+    "vps_cpu_ram_disk_node": "No SSH. Public /api/deploy exposes buildId, staticDirExists, lock age, and log tail only.",
+    "field_cwv_crux": "PageSpeed Insights API returned HTTP 429 quota exceeded.",
+    "inp": "Not collected. No field data and Lighthouse lab run did not emit INP.",
+    "supabase_round_trip_isolation": "Cannot separate VPS-to-Supabase latency from application time without server-side traces."
+  },
+  "deploy_health_sample": {
+    "ok": true,
+    "staticDirExists": true,
+    "deployLockAgeMinutes_observed": 1,
+    "log_summary": "cron auto deploy noop; already up to date at 8a662e6"
+  },
+  "representative_notes": {
+    "classic_warm": "Sequential matrix warm samples for /vi/classic were 3.886, 7.022, 9.045 s and appear contended. Isolated remeasure TTFB was 3.819, 3.229, 3.281 s. Use the isolated pass as the classic baseline.",
+    "checkout_lighthouse": "Invalid: empty cart redirected to /vi/shop.",
+    "search_isolated": "One isolated search pass saw TLS handshake 1.7-1.9 s; those TTFB spikes are network, not catalog time."
+  }
+}
