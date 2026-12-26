@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - "cursor/**"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sf_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/sf_ci
+      DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/sf_ci
+      INDEXNOW_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/sf_ci
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Apply migrations to the ephemeral database
+        run: npx prisma migrate deploy
+      - name: Generate Next.js route types
+        run: npx next typegen
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint changed shop files
+        run: npx eslint src/app/admin/_shell.tsx src/app/robots.txt/route.ts src/app/sitemap.ts src/i18n/admin/en.ts src/i18n/admin/vi.ts src/i18n/admin/ru.ts src/i18n/admin/ko.ts src/i18n/admin/zh.ts src/i18n/messages/en.ts src/i18n/messages/vi.ts src/i18n/messages/ru.ts src/i18n/messages/ko.ts src/i18n/messages/zh.ts src/lib/staff-roles.ts src/lib/decommission-animation.test.ts
+      - name: Unit and integration tests
+        run: npm test
+      - name: Isolated build
+        run: npx prisma generate && NODE_OPTIONS='--max-old-space-size=1536' npx next build --webpack
