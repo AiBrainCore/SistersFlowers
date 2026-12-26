@@ -2031,6 +2031,13 @@ export async function deleteOrderAction(formData: FormData) {
     redirect("/admin/orders?denied=city");
   }
 
+  if (await prisma.invoice.count({ where: { orderId: id } })) {
+    redirect(`/admin/orders/${id}?invoiceError=billing_locked`);
+  }
+  if (await prisma.orderFinanceEvent.count({ where: { orderId: id, type: "refund" } })) {
+    redirect(`/admin/orders/${id}?invoiceError=billing_locked`);
+  }
+
   const label = order.saleCode || order.reference;
   await writeStaffAudit({
     staff,

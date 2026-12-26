@@ -29,6 +29,7 @@ export type AdminNavLabels = {
   shopping: string;
   seo: string;
   reports: string;
+  invoices: string;
   builder: string;
   cards: string;
   orders: string;
@@ -57,6 +58,7 @@ export type AdminNavLabels = {
   roleManager: string;
   roleFlorist: string;
   roleViewer: string;
+  roleAccountant: string;
 };
 
 type NavLink = {
@@ -108,6 +110,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/shopping", key: "shopping", section: "shopping" },
       { href: "/admin/seo", key: "seo", section: "shopping" },
       { href: "/admin/reports", key: "reports", section: "reports" },
+      { href: "/admin/invoices", key: "invoices", section: "invoices" },
       { href: "/admin/staff", key: "staff", section: "staff" },
     ],
   },
@@ -135,6 +138,7 @@ function roleLabel(role: StaffRole, labels: AdminNavLabels) {
   if (role === "owner") return labels.roleOwner;
   if (role === "manager") return labels.roleManager;
   if (role === "florist") return labels.roleFlorist;
+  if (role === "accountant") return labels.roleAccountant;
   return labels.roleViewer;
 }
 

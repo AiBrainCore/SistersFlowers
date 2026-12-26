@@ -41,7 +41,7 @@ export function InvoiceDetailsFields({
   canCopyAddress?: boolean;
 }) {
   const [value, setValue] = useState<BillingDetails>(initial || emptyBilling());
-  const [open, setOpen] = useState(Boolean(initial && (initial.type !== "retail" || initial.sendEmail)));
+  const [open, setOpen] = useState(mode === "edit" || Boolean(initial && (initial.type !== "retail" || initial.sendEmail)));
   const [errors, setErrors] = useState<BillingError[]>([]);
   const [notice, setNotice] = useState("");
   const ref = useRef<HTMLDetailsElement>(null);
