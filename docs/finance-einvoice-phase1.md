@@ -1,5 +1,7 @@
 # Finance and e-invoice readiness — Phase 1
 
+**Status: implemented.** See [production acceptance](finance-phase1-acceptance.md).
+
 Phase 1 prepares the existing order system for Vietnamese electronic invoices. Official API issuing is disabled in code (`OFFICIAL_INVOICE_API_ENABLED`). No provider, tax rate, or historical invoice is seeded.
 
 ## Audit of the existing system
@@ -98,9 +100,13 @@ No tax rates are preconfigured. Current prices remain unchanged. If an exclusive
 5. Implement invoice delivery to the buyer according to the saved email preference, with another way to retrieve the document.
 6. Obtain approval for tax and timing rules, then enable official issuing separately for each seller.
 
+## Saved VietQR images
+
+Closing a payment request in Sisters Flowers does not invalidate a VietQR image that the customer previously saved. Duplicate and excess transfers will be reconciled through a future bank API integration.
+
 ## Later accounting work
 
-The current system does not provide a full ledger, expense accounting, inventory valuation, or cost of goods. These can be added later using the accounting event interface. A separate fix is still needed for the previously reported studio payment QR race.
+The current system does not provide a full ledger, expense accounting, inventory valuation, or cost of goods. These can be added later using the accounting event interface.
 
 ## Follow-up protection
 
