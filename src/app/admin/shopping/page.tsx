@@ -5,34 +5,91 @@ import {
   saveGoogleMerchantSettingsAction,
   setProductGoogleShoppingAction,
 } from "@/app/admin/shopping/actions";
+import { CopyFeedLink } from "@/app/admin/shopping/copy-feed-link";
 import { getAdminT } from "@/lib/admin-locale";
 import { prisma } from "@/lib/db";
 import { getGoogleMerchantSettings } from "@/lib/google-merchant/feed";
-import { buildCombinedMerchantFeed } from "@/lib/google-merchant/combined-feed";
+import {
+  buildCombinedMerchantFeed,
+  combineMerchantFeeds,
+} from "@/lib/google-merchant/combined-feed";
 import {
   buildLocalInventoryWithFeeds,
   localItemsMissingFromPrimary,
   MERCHANT_LOCAL_STORES,
 } from "@/lib/google-merchant/local-inventory";
-// MERCHANT_LOCAL_STORES lists every studio store code, including any paused store.
 import { PUBLIC_SITE_ORIGIN } from "@/lib/seo";
-import { locales, localeNativeLabels } from "@/i18n/config";
+import { locales, localeNativeLabels, type Locale } from "@/i18n/config";
+import styles from "./shopping.module.css";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminShoppingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; q?: string }>;
 }) {
   const { locale, t } = await getAdminT();
-  const { saved, error } = await searchParams;
-  const [settings, feedVi, feedEn, localInv] = await Promise.all([
-    getGoogleMerchantSettings(),
-    buildCombinedMerchantFeed({ locale: "vi" }),
-    buildCombinedMerchantFeed({ locale: "en" }),
-    buildLocalInventoryWithFeeds({ locale: "vi" }),
-  ]);
+  const { saved, error, q } = await searchParams;
+  const query = typeof q === "string" ? q.trim().slice(0, 100) : "";
+  const u = t.shopping.ui;
+
+  const productWhere = {
+    published: true,
+    ...(query
+      ? {
+          OR: [
+            { sku: { contains: query, mode: "insensitive" as const } },
+            { nameEn: { contains: query, mode: "insensitive" as const } },
+            { nameVi: { contains: query, mode: "insensitive" as const } },
+            { nameRu: { contains: query, mode: "insensitive" as const } },
+            { nameKo: { contains: query, mode: "insensitive" as const } },
+            { nameZh: { contains: query, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+
+  const [settings, localInv, otherFeeds, products, matchingProducts, excluded] =
+    await Promise.all([
+      getGoogleMerchantSettings(),
+      buildLocalInventoryWithFeeds({ locale: "vi" }),
+      Promise.all(
+        (["en", "ru", "ko", "zh"] as const).map(async (lang) => ({
+          lang,
+          feed: await buildCombinedMerchantFeed({ locale: lang }),
+        })),
+      ),
+      prisma.product.findMany({
+        where: productWhere,
+        select: {
+          id: true,
+          sku: true,
+          nameEn: true,
+          nameVi: true,
+          nameRu: true,
+          nameKo: true,
+          nameZh: true,
+          googleShopping: true,
+        },
+        orderBy: [{ sortOrder: "asc" }, { sku: "asc" }],
+        take: 200,
+      }),
+      prisma.product.count({ where: productWhere }),
+      prisma.product.count({
+        where: { published: true, googleShopping: false },
+      }),
+    ]);
+
+  const feedVi = combineMerchantFeeds(
+    localInv.feeds.danang,
+    localInv.feeds.dalat,
+  );
+  const feeds = {
+    vi: feedVi,
+    ...Object.fromEntries(otherFeeds.map(({ lang, feed }) => [lang, feed])),
+  } as Record<Locale, typeof feedVi>;
+
   const crossCityIssues = localItemsMissingFromPrimary(localInv, feedVi).map(
     (row) => ({
       sku: row.id,
@@ -40,406 +97,399 @@ export default async function AdminShoppingPage({
       reason: `${t.shopping.localMissingPrimary} ${row.storeCode}`,
     }),
   );
-
-  const xmlUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-merchant.xml`;
-  const tsvUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-merchant.txt`;
-  const localXmlUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-local-inventory.xml?lang=vi`;
-  const localTsvUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-local-inventory.txt?lang=vi`;
-
-  const products = await prisma.product.findMany({
-    where: { published: true },
-    select: {
-      id: true,
-      sku: true,
-      slug: true,
-      nameEn: true,
-      nameVi: true,
-      googleShopping: true,
-      image: true,
-      price: true,
-      productType: true,
-    },
-    orderBy: [{ sortOrder: "asc" }, { sku: "asc" }],
-    take: 200,
-  });
-
-  const excluded = products.filter((p) => !p.googleShopping);
-  const dalatIssues = localInv.feeds.dalat?.issues ?? [];
-  const danangIssues = localInv.feeds.danang?.issues ?? [];
-  const translationRows = await prisma.product.findMany({
-    where: {
-      published: true,
-      googleShopping: true,
-      OR: [{ nameRu: "" }, { nameKo: "" }, { nameZh: "" }],
-    },
-    select: { sku: true, slug: true, nameRu: true, nameKo: true, nameZh: true },
-  });
-  const translationIssues = translationRows.flatMap((p) =>
-    (
-      [
-        ["ru", p.nameRu],
-        ["ko", p.nameKo],
-        ["zh", p.nameZh],
-      ] as const
-    )
-      .filter(([, name]) => !name.trim())
-      .map(([lang]) => ({
-        sku: p.sku,
-        slug: p.slug,
-        reason: `missing_translation_${lang}`,
-      })),
-  );
   const allIssues = [
     ...new Map(
-      [
-        ...feedVi.issues,
-        ...danangIssues,
-        ...dalatIssues,
-        ...crossCityIssues,
-        ...translationIssues,
-      ].map((issue) => [`${issue.sku}\u0000${issue.reason}`, issue]),
+      locales
+        .flatMap((lang) => feeds[lang].issues)
+        .concat(crossCityIssues)
+        .map((issue) => [`${issue.sku}\u0000${issue.reason}`, issue]),
     ).values(),
   ];
   const issuePreview = allIssues.slice(0, 40);
 
+  const feedUrl = (lang: Locale, local: boolean, format = "xml") =>
+    `${PUBLIC_SITE_ORIGIN}/feeds/${local ? "google-local-inventory" : "google-merchant"}.${format}?lang=${lang}`;
+
+  const cityName = (city: string) =>
+    city === "danang" ? u.danang : city === "dalat" ? u.dalat : city;
+
+  function issueText(reason: string) {
+    if (reason === "feed_disabled_in_admin") return u.disabled;
+    if (reason === "checkout_test_sku_excluded") return u.test;
+    if (reason.startsWith("unavailable_in_"))
+      return `${u.unavailable} ${cityName(reason.slice("unavailable_in_".length))}`;
+    if (reason === "missing_https_image") return u.image;
+    if (reason.startsWith("missing_translation_")) {
+      const lang = reason.slice("missing_translation_".length) as Locale;
+      return `${u.translation}: ${localeNativeLabels[lang] ?? lang}`;
+    }
+    if (reason === "missing_title") return u.titleMissing;
+    if (reason.startsWith("invalid_price_")) return u.price;
+    if (reason.startsWith("duplicate_id_")) return u.duplicate;
+    if (reason.startsWith(t.shopping.localMissingPrimary)) return reason;
+    return u.unknown;
+  }
+
+  const rows = locales.flatMap((lang) =>
+    [false, true].map((local) => ({
+      lang,
+      local,
+      url: feedUrl(lang, local),
+      count: local
+        ? localInv.rows.filter((row) =>
+            feeds[lang].items.some((item) => item.id === row.id),
+          ).length
+        : feeds[lang].items.length,
+    })),
+  );
+
   return (
     <AdminShell title={t.shopping.title} section="shopping">
-      {saved ? (
-        <p style={{ marginBottom: 16, color: "#5c6b52" }}>{t.common.saved}</p>
-      ) : null}
-      {error ? (
-        <p style={{ marginBottom: 16, color: "#8b3a3a" }}>{t.shopping.error}</p>
-      ) : null}
-
-      <p
-        style={{
-          maxWidth: 720,
-          lineHeight: 1.6,
-          opacity: 0.85,
-          marginBottom: 20,
-        }}
-      >
-        {t.shopping.intro}
-      </p>
-
-      <div className="admin-card" style={{ marginBottom: 20 }}>
-        <h2 style={{ fontFamily: "serif", fontSize: 22, marginTop: 0 }}>
-          {t.shopping.statsTitle}
-        </h2>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
-          <li>
-            {t.shopping.statProducts}:{" "}
-            <strong>{feedVi.meta.productCount}</strong>
-          </li>
-          <li>
-            {t.shopping.statItemsVi}: <strong>{feedVi.meta.itemCount}</strong>
-          </li>
-          <li>
-            {t.shopping.statItemsEn}: <strong>{feedEn.meta.itemCount}</strong>
-          </li>
-          <li>
-            {t.shopping.statIssues}: <strong>{allIssues.length}</strong>
-          </li>
-          <li>
-            {t.shopping.statExcluded}: <strong>{excluded.length}</strong>
-          </li>
-          <li>
-            {t.shopping.statLocalRows}:{" "}
-            <strong>{localInv.meta.rowCount}</strong>
-          </li>
-          <li>
-            {t.shopping.feedStatus}:{" "}
-            <strong>
-              {settings.enabled ? t.shopping.feedOn : t.shopping.feedOff}
-            </strong>
-          </li>
-        </ul>
-      </div>
-
-      <div className="admin-card" style={{ marginBottom: 20 }}>
-        <h2 style={{ fontFamily: "serif", fontSize: 22, marginTop: 0 }}>
-          {t.shopping.feedUrlsTitle}
-        </h2>
-        <p style={{ opacity: 0.8, lineHeight: 1.55, marginTop: 0 }}>
-          {t.shopping.feedUrlsIntro}
-        </p>
-        {(["xml", "txt"] as const).map((format) => {
-          const content = locales.map((lang) => (
-            <div key={lang} style={{ marginBottom: 16 }}>
-              <h3 style={{ fontSize: 16, margin: "0 0 4px" }}>
-                {localeNativeLabels[lang]} ({lang.toUpperCase()})
-              </h3>
-              <ul
-                style={{
-                  margin: 0,
-                  paddingLeft: 18,
-                  lineHeight: 1.7,
-                  wordBreak: "break-all",
-                }}
-              >
-                {[
-                  {
-                    url: `${format === "xml" ? xmlUrl : tsvUrl}?lang=${lang}`,
-                    label: t.shopping.feedUrlsTitle,
-                  },
-                  {
-                    url: `${PUBLIC_SITE_ORIGIN}/feeds/google-local-inventory.${format}?lang=${lang}`,
-                    label: t.shopping.localTitle,
-                  },
-                ].map((feed) => (
-                  <li key={feed.url}>
-                    {feed.label}:{" "}
-                    <a
-                      href={feed.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {feed.url}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ));
-          return format === "xml" ? (
-            <div key={format}>{content}</div>
-          ) : (
-            <details key={format} style={{ marginBottom: 12 }}>
-              <summary
-                style={{
-                  cursor: "pointer",
-                  minHeight: 44,
-                  alignContent: "center",
-                }}
-              >
-                TSV
-              </summary>
-              {content}
-            </details>
-          );
-        })}
-        <p style={{ fontSize: 13, opacity: 0.75, marginBottom: 0 }}>
-          {t.shopping.gmcHint}
-        </p>
-      </div>
-
-      <div className="admin-card" style={{ marginBottom: 20 }}>
-        <h2 style={{ fontFamily: "serif", fontSize: 22, marginTop: 0 }}>
-          {t.shopping.localTitle}
-        </h2>
-        <p style={{ opacity: 0.8, lineHeight: 1.55, marginTop: 0 }}>
-          {t.shopping.localIntro}
-        </p>
-        <ul
-          style={{
-            margin: "0 0 12px",
-            paddingLeft: 18,
-            lineHeight: 1.7,
-            wordBreak: "break-all",
-          }}
-        >
-          <li>
-            <a href={localXmlUrl} target="_blank" rel="noopener noreferrer">
-              {localXmlUrl}
-            </a>{" "}
-            — XML
-          </li>
-          <li>
-            <a href={localTsvUrl} target="_blank" rel="noopener noreferrer">
-              {localTsvUrl}
-            </a>{" "}
-            — TSV
-          </li>
-        </ul>
-        <p style={{ fontSize: 13, opacity: 0.8, marginBottom: 8 }}>
-          {t.shopping.localStoreCodes}
-        </p>
-        <ul style={{ margin: "0 0 12px", paddingLeft: 18, lineHeight: 1.7 }}>
-          {MERCHANT_LOCAL_STORES.map((store) => {
-            const status = localInv.meta.stores.find(
-              (s) => s.storeCode === store.storeCode,
-            );
-            return (
-              <li key={store.storeCode} style={{ overflowWrap: "anywhere" }}>
-                <strong>{store.storeCode}</strong> — {store.nameEn} (
-                {store.citySlug}) —{" "}
-                {status?.active
-                  ? t.shopping.localStoreActive
-                  : t.shopping.localStoreInactive}
-                {" — "}
-                {t.shopping.localStoreRows}:{" "}
-                <strong>{status?.rowCount ?? 0}</strong>
-                {" — "}Google Place ID: <code>{store.placeId}</code>
-              </li>
-            );
-          })}
-        </ul>
-        <p style={{ fontSize: 13, opacity: 0.75, marginBottom: 0 }}>
-          {t.shopping.localGmcHint}
-        </p>
-      </div>
-
-      <div className="admin-card" style={{ marginBottom: 20 }}>
-        <h2 style={{ fontFamily: "serif", fontSize: 22, marginTop: 0 }}>
-          {t.shopping.settingsTitle}
-        </h2>
-        <form action={saveGoogleMerchantSettingsAction} className="admin-form">
-          <label
-            className="admin-field"
-            style={{ display: "flex", alignItems: "center", gap: 8 }}
-          >
-            <input
-              type="checkbox"
-              name="enabled"
-              defaultChecked={settings.enabled}
-              style={{ width: "auto" }}
-            />
-            <span style={{ margin: 0 }}>{t.shopping.enabled}</span>
-          </label>
-          <div className="admin-grid-2">
-            <label className="admin-field">
-              <span>{t.shopping.defaultLocale}</span>
-              <select
-                name="defaultLocale"
-                defaultValue={settings.defaultLocale}
-              >
-                {locales.map((lang) => (
-                  <option key={lang} value={lang}>
-                    {localeNativeLabels[lang]} ({lang})
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <label className="admin-field">
-            <span>{t.shopping.brand}</span>
-            <input name="brand" defaultValue={settings.brand} />
-          </label>
-          <label className="admin-field">
-            <span>{t.shopping.googleCategory}</span>
-            <input
-              name="googleProductCategory"
-              defaultValue={settings.googleProductCategory}
-            />
-          </label>
-          <label className="admin-field">
-            <span>{t.shopping.shippingFlat}</span>
-            <input
-              name="shippingFlatVnd"
-              type="number"
-              min={0}
-              step={1000}
-              placeholder={t.shopping.shippingFlatPlaceholder}
-              defaultValue={settings.shippingFlatVnd ?? ""}
-            />
-          </label>
-          <p style={{ fontSize: 13, opacity: 0.7, marginTop: -8 }}>
-            {t.shopping.shippingFlatHint}
+      <div className={styles.page}>
+        {saved ? (
+          <p className={styles.success} role="status">
+            {t.common.saved}
           </p>
-          <button type="submit" className="admin-btn">
-            {t.common.save}
-          </button>
-        </form>
-      </div>
+        ) : null}
+        {error ? (
+          <p className={styles.error} role="alert">
+            {t.shopping.error}
+          </p>
+        ) : null}
 
-      {issuePreview.length ? (
-        <div className="admin-card" style={{ marginBottom: 20 }}>
-          <h2 style={{ fontFamily: "serif", fontSize: 22, marginTop: 0 }}>
-            {t.shopping.issuesTitle}
-          </h2>
-          <p style={{ opacity: 0.8, marginTop: 0 }}>{t.shopping.issuesIntro}</p>
-          <div style={{ overflowX: "auto" }}>
-            <table className="admin-table">
+        <div className={styles.top}>
+          <p>{u.intro}</p>
+          <a
+            className={styles.external}
+            href="https://merchants.google.com/mc/products/sources?a=5905263409"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {u.openGmc} ↗
+          </a>
+        </div>
+
+        <dl className={styles.summary}>
+          <div>
+            <dt>{u.products}</dt>
+            <dd>{feedVi.meta.productCount}</dd>
+          </div>
+          <div>
+            <dt>{t.shopping.excluded}</dt>
+            <dd>{excluded}</dd>
+          </div>
+          <div>
+            <dt>{u.issues}</dt>
+            <dd>
+              {allIssues.length ? (
+                <a href="#shopping-issues">{allIssues.length}</a>
+              ) : (
+                0
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>{u.status}</dt>
+            <dd className={settings.enabled ? styles.active : styles.paused}>
+              {settings.enabled ? t.shopping.feedOn : t.shopping.feedOff}
+            </dd>
+          </div>
+        </dl>
+
+        <section className={styles.card}>
+          <h2>{u.feedsTitle}</h2>
+          <div className={styles.tableWrap}>
+            <table className={styles.feedTable}>
               <thead>
                 <tr>
-                  <th>SKU</th>
-                  <th>Slug</th>
-                  <th>{t.shopping.issueReason}</th>
+                  <th scope="col">{u.language}</th>
+                  <th scope="col">{u.type}</th>
+                  <th scope="col">{u.country}</th>
+                  <th scope="col">{u.cities}</th>
+                  <th scope="col">{u.currency}</th>
+                  <th scope="col">{u.count}</th>
+                  <th scope="col">{u.link}</th>
                 </tr>
               </thead>
               <tbody>
-                {issuePreview.map((row) => (
-                  <tr key={`${row.sku}-${row.reason}`}>
-                    <td>{row.sku}</td>
-                    <td>
-                      <Link
-                        href={`/admin/products?q=${encodeURIComponent(row.sku)}`}
-                      >
-                        {row.slug}
-                      </Link>
-                    </td>
-                    <td>{row.reason}</td>
-                  </tr>
-                ))}
+                {rows.map((row) => {
+                  const type = row.local ? u.storesFeed : u.online;
+                  return (
+                    <tr key={row.url}>
+                      <th scope="row" data-label={u.language}>
+                        {localeNativeLabels[row.lang]}
+                      </th>
+                      <td data-label={u.type}>
+                        <span
+                          className={row.local ? styles.localTag : styles.onlineTag}
+                        >
+                          {type}
+                        </span>
+                      </td>
+                      <td data-label={u.country}>{u.vietnam}</td>
+                      <td data-label={u.cities}>
+                        {u.danang} + {u.dalat}
+                      </td>
+                      <td data-label={u.currency}>VND</td>
+                      <td data-label={u.count}>{row.count}</td>
+                      <td data-label={u.link}>
+                        <CopyFeedLink
+                          url={row.url}
+                          label={`${localeNativeLabels[row.lang]} — ${type}`}
+                          copy={u.copy}
+                          copied={u.copied}
+                          failed={u.copyFailed}
+                          open={u.open}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        </div>
-      ) : null}
 
-      <div className="admin-card" style={{ marginBottom: 20 }}>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 12,
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 12,
-          }}
-        >
-          <h2 style={{ fontFamily: "serif", fontSize: 22, margin: 0 }}>
-            {t.shopping.productsTitle}
-          </h2>
-          <form action={enableAllPublishedGoogleShoppingAction}>
-            <button type="submit" className="admin-btn secondary">
-              {t.shopping.enableAll}
+          <details className={styles.details}>
+            <summary>{u.setupTitle}</summary>
+            <p>{u.setup}</p>
+          </details>
+          <details className={styles.details}>
+            <summary>{u.otherFormats}</summary>
+            <p>{u.tsvHelp}</p>
+            <div className={styles.alternatives}>
+              {locales.map((lang) => (
+                <div key={lang}>
+                  <strong>{localeNativeLabels[lang]}</strong>
+                  <a href={feedUrl(lang, false, "txt")} target="_blank" rel="noopener noreferrer">
+                    {u.online} — TSV
+                  </a>
+                  <a href={feedUrl(lang, true, "txt")} target="_blank" rel="noopener noreferrer">
+                    {u.storesFeed} — TSV
+                  </a>
+                </div>
+              ))}
+            </div>
+            <p>
+              {u.legacy}:{" "}
+              <a
+                href={`${PUBLIC_SITE_ORIGIN}/feeds/google-merchant.xml?city=danang&lang=vi`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {u.open}
+              </a>
+            </p>
+          </details>
+        </section>
+
+        <section className={styles.card}>
+          <h2>{u.storesTitle}</h2>
+          <div className={styles.stores}>
+            {MERCHANT_LOCAL_STORES.map((store) => {
+              const status = localInv.meta.stores.find(
+                (s) => s.storeCode === store.storeCode,
+              );
+              return (
+                <div key={store.storeCode} className={styles.store}>
+                  <div>
+                    <strong>{cityName(store.citySlug)}</strong>
+                    <span className={styles.muted}>{store.storeCode}</span>
+                  </div>
+                  <div>
+                    <span className={status?.active ? styles.active : styles.paused}>
+                      {status?.active ? u.active : u.paused}
+                    </span>
+                    <span className={styles.muted}>
+                      {u.count}: {status?.rowCount ?? 0}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className={styles.card}>
+          <h2>{u.settingsTitle}</h2>
+          <p className={styles.help}>{u.settingsIntro}</p>
+          <form action={saveGoogleMerchantSettingsAction} className="admin-form">
+            <div className={styles.toggle}>
+              <label>
+                <input
+                  type="checkbox"
+                  name="enabled"
+                  defaultChecked={settings.enabled}
+                />
+                <strong>{u.enabled}</strong>
+              </label>
+              <p>{u.enabledHelp}</p>
+            </div>
+            <p className={styles.help}>{u.onlineSettings}</p>
+            <div className={styles.settingsGrid}>
+              <label className="admin-field">
+                <span>{t.shopping.brand}</span>
+                <input name="brand" defaultValue={settings.brand} />
+              </label>
+              <label className="admin-field">
+                <span>{t.shopping.googleCategory}</span>
+                <input
+                  name="googleProductCategory"
+                  defaultValue={settings.googleProductCategory}
+                />
+              </label>
+              <label className="admin-field">
+                <span>{u.shipping}</span>
+                <input
+                  name="shippingFlatVnd"
+                  type="number"
+                  min={0}
+                  step={1000}
+                  defaultValue={settings.shippingFlatVnd ?? ""}
+                  aria-describedby="shopping-shipping-help"
+                />
+                <small id="shopping-shipping-help" className={styles.fieldHelp}>
+                  {u.shippingHelp}
+                </small>
+              </label>
+            </div>
+            <button type="submit" className="admin-btn">
+              {t.common.save}
             </button>
           </form>
-        </div>
-        <p style={{ opacity: 0.8, marginTop: 0 }}>{t.shopping.productsIntro}</p>
-        <div style={{ overflowX: "auto" }}>
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>SKU</th>
-                <th>{t.common.name}</th>
-                <th>{t.shopping.colInclude}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((p) => (
-                <tr key={p.id}>
-                  <td>
-                    <Link href={`/admin/products/${p.id}`}>{p.sku}</Link>
-                  </td>
-                  <td>{locale === "vi" ? p.nameVi : p.nameEn}</td>
-                  <td>
-                    {p.googleShopping
-                      ? t.shopping.included
-                      : t.shopping.excluded}
-                  </td>
-                  <td>
-                    <form action={setProductGoogleShoppingAction}>
-                      <input type="hidden" name="id" value={p.id} />
-                      <input
-                        type="hidden"
-                        name="include"
-                        value={p.googleShopping ? "0" : "1"}
-                      />
-                      <button type="submit" className="admin-btn secondary">
-                        {p.googleShopping
-                          ? t.shopping.exclude
-                          : t.shopping.include}
-                      </button>
-                    </form>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        </section>
+
+        {issuePreview.length ? (
+          <section className={styles.card} id="shopping-issues">
+            <h2>
+              {u.issuesTitle} ({allIssues.length})
+            </h2>
+            <div className={styles.tableWrap}>
+              <table className={styles.listTable}>
+                <thead>
+                  <tr>
+                    <th scope="col">{u.product}</th>
+                    <th scope="col">{u.reason}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {issuePreview.map((row) => (
+                    <tr key={`${row.sku}-${row.reason}`}>
+                      <td>
+                        <Link
+                          href={`/admin/products?q=${encodeURIComponent(row.sku)}`}
+                        >
+                          {row.sku}
+                        </Link>
+                      </td>
+                      <td>{issueText(row.reason)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {allIssues.length > issuePreview.length ? (
+              <p className={styles.help}>{u.moreIssues}</p>
+            ) : null}
+          </section>
+        ) : null}
+
+        <section className={styles.card} id="shopping-products">
+          <div className={styles.sectionTop}>
+            <h2>{u.productsTitle}</h2>
+            <form action={enableAllPublishedGoogleShoppingAction}>
+              <button type="submit" className="admin-btn secondary">
+                {u.enableAll}
+              </button>
+            </form>
+          </div>
+          <p className={styles.help}>{u.productsIntro}</p>
+          <form action="/admin/shopping#shopping-products" className={styles.search}>
+            <input
+              type="search"
+              name="q"
+              defaultValue={query}
+              placeholder={u.search}
+              aria-label={u.search}
+            />
+            <button type="submit" className="admin-btn secondary">
+              {u.searchBtn}
+            </button>
+            {query ? (
+              <Link href="/admin/shopping#shopping-products">{u.clear}</Link>
+            ) : null}
+          </form>
+          <p className={styles.help}>
+            {u.shown}: {products.length} {u.of} {matchingProducts}
+          </p>
+          {products.length ? (
+            <div className={styles.tableWrap}>
+              <table className={styles.listTable}>
+                <thead>
+                  <tr>
+                    <th scope="col">SKU</th>
+                    <th scope="col">{u.product}</th>
+                    <th scope="col">{t.shopping.colInclude}</th>
+                    <th scope="col">
+                      <span className={styles.srOnly}>{u.product}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {products.map((p) => {
+                    const name =
+                      {
+                        vi: p.nameVi,
+                        en: p.nameEn,
+                        ru: p.nameRu,
+                        ko: p.nameKo,
+                        zh: p.nameZh,
+                      }[locale] || p.nameEn;
+                    return (
+                      <tr key={p.id}>
+                        <td>
+                          <Link href={`/admin/products/${p.id}`}>{p.sku}</Link>
+                        </td>
+                        <td>{name}</td>
+                        <td>
+                          <span
+                            className={
+                              p.googleShopping ? styles.active : styles.paused
+                            }
+                          >
+                            {p.googleShopping
+                              ? t.shopping.included
+                              : t.shopping.excluded}
+                          </span>
+                        </td>
+                        <td>
+                          <form action={setProductGoogleShoppingAction}>
+                            <input type="hidden" name="id" value={p.id} />
+                            <input type="hidden" name="q" value={query} />
+                            <input
+                              type="hidden"
+                              name="include"
+                              value={p.googleShopping ? "0" : "1"}
+                            />
+                            <button
+                              type="submit"
+                              className="admin-btn secondary"
+                            >
+                              {p.googleShopping
+                                ? t.shopping.exclude
+                                : t.shopping.include}
+                            </button>
+                          </form>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className={styles.help}>{u.empty}</p>
+          )}
+        </section>
       </div>
     </AdminShell>
   );
