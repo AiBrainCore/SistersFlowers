@@ -317,3 +317,22 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+@media (min-width: 768px) {
+  .reviews {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quote {
+    display: flex;
+    flex-direction: column;
+  }
+  .quote .body {
+    flex: 1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .details .reviews {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
