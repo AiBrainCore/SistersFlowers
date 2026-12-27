@@ -21,6 +21,8 @@ import {
 import { PUBLIC_SITE_ORIGIN } from "@/lib/seo";
 import { locales, localeNativeLabels, type Locale } from "@/i18n/config";
 import styles from "./shopping.module.css";
+import reviewStyles from "../reviews/reviews.module.css";
+import { CopyReviewFeedLink } from "../reviews/copy-link";
 
 export const dynamic = "force-dynamic";
 
@@ -284,6 +286,28 @@ export default async function AdminShoppingPage({
               </a>
             </p>
           </details>
+        </section>
+
+        <section className={reviewStyles.card} id="shopping-reviews">
+          <h2>{t.reviews.ui.feedTitle}</h2>
+          <p className={reviewStyles.help}>{t.reviews.ui.feedHelp}</p>
+          <div className={reviewStyles.feed}>
+            <a
+              href={`${PUBLIC_SITE_ORIGIN}/feeds/google-product-reviews.xml`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {`${PUBLIC_SITE_ORIGIN}/feeds/google-product-reviews.xml`}
+            </a>
+            <div className={reviewStyles.actions}>
+              <CopyReviewFeedLink
+                url={`${PUBLIC_SITE_ORIGIN}/feeds/google-product-reviews.xml`}
+                copy={t.reviews.ui.copy}
+                copied={t.reviews.ui.copied}
+                failed={t.reviews.ui.copyFailed}
+              />
+            </div>
+          </div>
         </section>
 
         <section className={styles.card}>
