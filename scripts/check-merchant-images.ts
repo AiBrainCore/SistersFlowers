@@ -35,6 +35,38 @@ function tag(item: string, name: string) {
   ].map((m) => decode(m[1].trim()));
 }
 
+async function fetchFeed(url: string): Promise<string> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(url, {
+        credentials: "omit",
+        signal: AbortSignal.timeout(90_000),
+      });
+      if (!response.ok) {
+        await response.body?.cancel();
+        const error = new Error(`${url}: HTTP ${response.status}`);
+        if (response.status !== 429 && response.status < 500) throw error;
+        lastError = error;
+      } else {
+        return await response.text();
+      }
+    } catch (error) {
+      lastError = error;
+      if (
+        error instanceof Error &&
+        error.message.startsWith(`${url}: HTTP `)
+      ) {
+        throw error;
+      }
+    }
+    if (attempt < 2) {
+      await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
+    }
+  }
+  throw lastError;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const option = (name: string) => {
@@ -53,12 +85,7 @@ async function main() {
 
   for (const locale of locales) {
     const url = `${origin}/feeds/google-merchant.xml?lang=${locale}`;
-    const response = await fetch(url, {
-      credentials: "omit",
-      signal: AbortSignal.timeout(90_000),
-    });
-    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-    const xml = await response.text();
+    const xml = await fetchFeed(url);
     const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(
       (m) => m[1],
     );
