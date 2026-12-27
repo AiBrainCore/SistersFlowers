@@ -5094,3 +5094,80 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Compact financial dashboard */
+.admin-dash-cities {
+  margin: 0;
+}
+
+.admin-dash-cities form {
+  display: flex;
+  margin: 0;
+}
+
+.admin-dash-cities button {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-dash-shortcuts .admin-dash-tile {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
+}
+
+.admin-dash-shortcuts .admin-dash-label {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.admin-dash-shortcuts .admin-dash-value {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.admin-dash-shortcuts .admin-dash-hint {
+  grid-column: 1;
+  grid-row: 3;
+  margin: 0;
+}
+
+.admin-dash-shortcuts .admin-dash-tile .admin-btn {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  justify-self: end;
+  align-self: center;
+  margin: 0;
+  min-height: 44px;
+}
+
+@media (min-width: 901px) {
+  .admin-dash-grid.admin-dash-finance-kpis {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .admin-dash-finance-kpis > .admin-dash-tile {
+    grid-column: span 3;
+  }
+
+  .admin-dash-finance-kpis > .admin-dash-tile:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1199px) {
+  .admin-dash-finance-kpis .admin-dash-value-sm {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-dash-shortcuts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -112,3 +112,24 @@ describe("dashboard received payments", () => {
     );
   });
 });
+
+describe("dashboard calendar ranges", () => {
+  it("uses a full calendar month across different month lengths", async (t) => {
+    t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-27T05:00:00Z") });
+    assert.equal(resolveDashRange({ range: "month" }).fromYmd, "2026-11-28");
+
+    t.mock.timers.setTime(new Date("2027-03-01T05:00:00Z").getTime());
+    assert.equal(resolveDashRange({ range: "month" }).fromYmd, "2027-02-02");
+
+    t.mock.timers.setTime(new Date("2027-03-31T05:00:00Z").getTime());
+    assert.equal(resolveDashRange({ range: "month" }).fromYmd, "2027-03-01");
+
+    t.mock.timers.setTime(new Date("2028-02-29T05:00:00Z").getTime());
+    assert.equal(resolveDashRange({ range: "month" }).fromYmd, "2028-01-30");
+
+    const all = resolveDashRange({ range: "all" });
+    assert.equal(all.range, "all");
+    assert.equal(all.fromYmd, "1970-01-01");
+    assert.equal(all.toYmd, "2028-02-29");
+  });
+});

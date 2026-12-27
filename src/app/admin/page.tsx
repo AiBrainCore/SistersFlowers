@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
+import { setAdminCityViewAction } from "@/app/admin/city-context-actions";
 import { DashboardCharts } from "@/components/admin/dashboard-charts";
 import { OrderProductionAlertsPanel } from "@/components/admin/order-production-alerts-panel";
 import { formatVnd } from "@/data/products";
@@ -275,6 +276,7 @@ export default async function AdminDashboardPage({
     { id: "week", label: t.dashboard.rangeWeek },
     { id: "month", label: t.dashboard.rangeMonth },
     { id: "year12", label: t.dashboard.rangeYear },
+    { id: "all", label: t.dashboard.rangeAll },
     { id: "custom", label: t.dashboard.rangeCustom },
   ];
   const cityChips: { id: DashCity; label: string }[] = canSwitchCity
@@ -291,12 +293,47 @@ export default async function AdminDashboardPage({
       ];
 
   return (
-    <AdminShell title={t.dashboard.title} section="dashboard">
+    <AdminShell title={t.dashboard.title} section="dashboard" hideCityBar>
       {q.denied ? (
         <p className="admin-banner-err">{t.staff.denied}</p>
       ) : null}
 
       <div className="admin-dash-filters">
+        <div className="admin-studio-status-filters admin-dash-cities">
+          {cityChips.map((chip) =>
+            canSwitchCity ? (
+              <form key={chip.id} action={setAdminCityViewAction}>
+                <input type="hidden" name="city" value={chip.id} />
+                <input
+                  type="hidden"
+                  name="next"
+                  value={hrefFor({
+                    range: resolved.range,
+                    city: chip.id,
+                    from: resolved.fromYmd,
+                    to: resolved.toYmd,
+                  })}
+                />
+                <button
+                  type="submit"
+                  className={
+                    city === chip.id
+                      ? "admin-studio-status-chip on"
+                      : "admin-studio-status-chip"
+                  }
+                  aria-pressed={city === chip.id}
+                >
+                  {chip.label}
+                </button>
+              </form>
+            ) : (
+              <span key={chip.id} className="admin-studio-status-chip on">
+                {chip.label}
+              </span>
+            ),
+          )}
+        </div>
+
         <div className="admin-dash-range" role="tablist">
           {rangeChips.map((chip) => (
             <Link
@@ -348,38 +385,14 @@ export default async function AdminDashboardPage({
           </form>
         ) : null}
 
-        <div className="admin-studio-status-filters">
-          {cityChips.map((chip) => (
-            <Link
-              key={chip.id}
-              href={hrefFor({
-                range: resolved.range,
-                city: chip.id,
-                from: resolved.fromYmd,
-                to: resolved.toYmd,
-              })}
-              className={
-                city === chip.id
-                  ? "admin-studio-status-chip on"
-                  : "admin-studio-status-chip"
-              }
-            >
-              {chip.label}
-            </Link>
-          ))}
-        </div>
       </div>
 
-      <div className="admin-dash-grid admin-dash-kpis">
+      <div className="admin-dash-grid admin-dash-kpis admin-dash-finance-kpis">
         <div className="admin-card admin-dash-tile">
           <p className="admin-dash-label">{t.dashboard.orderValue}</p>
           <p className="admin-dash-value admin-dash-value-sm">
             {formatVnd(stats.revenue, locale)}
           </p>
-          <p className="admin-dash-hint">{t.dashboard.withoutDelivery}</p>
-          {city === "all" ? (
-            <p className="admin-dash-hint">{t.nav.cityViewHint}</p>
-          ) : null}
         </div>
         <div className="admin-card admin-dash-tile">
           <p className="admin-dash-label">{t.dashboard.deliveryFees}</p>
@@ -412,7 +425,6 @@ export default async function AdminDashboardPage({
           <p className="admin-dash-value admin-dash-value-sm">
             {formatVnd(stats.avgTicket, locale)}
           </p>
-          <p className="admin-dash-hint">{t.dashboard.withoutDelivery}</p>
         </div>
       </div>
 
@@ -460,7 +472,7 @@ export default async function AdminDashboardPage({
         </div>
       ) : null}
 
-      <div className="admin-dash-grid">
+      <div className="admin-dash-grid admin-dash-shortcuts">
         {canAccessSection(staff.role, "products") ? (
           <div className="admin-card admin-dash-tile">
             <p className="admin-dash-label">{t.dashboard.products}</p>
