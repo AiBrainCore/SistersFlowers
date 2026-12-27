@@ -22,7 +22,7 @@ TSV alternatives use `google-merchant.txt` and `google-local-inventory.txt` with
 
 The existing Merchant Center source **PRODUCTS SOURCE 2** uses `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=vi`. Keep this source and its URL. This legacy URL, and other legacy primary URLs containing `city=danang` or `city=dalat`, now return the combined feed for both cities. Product IDs remain unchanged. Renaming the source's display name does not require recreating it.
 
-Product reviews: `https://sistersflowers.vn/feeds/google-product-reviews.xml`.
+Product reviews: `https://sistersflowers.vn/feeds/google-product-reviews.xml`. See [product reviews feed](google-product-reviews-feed.md) for eligibility, product matching, and Merchant Center setup.
 
 ### Languages
 
