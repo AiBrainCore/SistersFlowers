@@ -455,3 +455,49 @@
     flex: 0 0 40%;
   }
 }
+
+.customerRow {
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  column-gap: 8px;
+}
+
+.customerNumber {
+  grid-column: 1;
+  grid-row: 1;
+  color: #5c574f;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.customerRow > .customerMain {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.customerRow > .customerMeta {
+  grid-column: 2 / -1;
+  grid-row: 2;
+}
+
+.customerRow > .actions {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+@media (min-width: 1024px) {
+  .customerRow,
+  .withFinance .customerRow {
+    grid-template-columns: 32px minmax(180px, 2fr) minmax(260px, 2fr) 120px;
+    column-gap: 16px;
+  }
+
+  .customerRow > .customerMeta {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .customerRow > .actions {
+    grid-column: 4;
+  }
+}

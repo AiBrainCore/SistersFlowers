@@ -169,13 +169,14 @@ export default async function AdminCustomersPage({
                   {data.customerCount === 0 ? t.customers.empty : t.customers.emptyFilter}
                 </p>
               ) : (
-                data.customers.map((customer) => {
+                data.customers.map((customer, index) => {
                   const detail = new URLSearchParams();
                   if (data.q) detail.set("returnQ", data.q);
                   if (data.page > 1) detail.set("returnPage", String(data.page));
                   if (data.includeStaff) detail.set("returnStaff", "1");
                   return (
                     <div className={s.customerRow} key={customer.id}>
+                      <span className={s.customerNumber}>{data.skip + index + 1}</span>
                       <div className={s.customerMain}>
                         <strong>{customer.name || "—"}</strong>
                         <p className={s.muted}>

@@ -6,7 +6,7 @@ import {
   type CityScope,
 } from "@/lib/staff-roles";
 
-export type DashRange = "day" | "week" | "month" | "year12" | "custom";
+export type DashRange = "day" | "week" | "month" | "year12" | "all" | "custom";
 export type DashCity = "all" | "dalat" | "danang";
 
 export type DashBucket = {
@@ -115,6 +115,7 @@ export function resolveDashRange(input: {
     rawRange === "week" ||
     rawRange === "month" ||
     rawRange === "year12" ||
+    rawRange === "all" ||
     rawRange === "custom"
       ? rawRange
       : "week";
@@ -129,8 +130,14 @@ export function resolveDashRange(input: {
     fromYmd = addDaysYmd(today, -6);
     toYmd = today;
   } else if (range === "month") {
-    // Rolling 30 days (compact chip label: 30d), not calendar month.
-    fromYmd = addDaysYmd(today, -29);
+    // One calendar month ending today, adapting to 28–31 day months.
+    const [year, month, day] = today.split("-").map(Number);
+    const previousMonthLastDay = new Date(Date.UTC(year, month - 1, 0)).getUTCDate();
+    const previous = new Date(Date.UTC(year, month - 2, Math.min(day, previousMonthLastDay)));
+    fromYmd = addDaysYmd(previous.toISOString().slice(0, 10), 1);
+    toYmd = today;
+  } else if (range === "all") {
+    fromYmd = "1970-01-01";
     toYmd = today;
   } else if (range === "year12") {
     const d = startOfDaySaigon(today);
@@ -154,7 +161,7 @@ export function resolveDashRange(input: {
 }
 
 function bucketKey(createdAt: Date, range: DashRange) {
-  if (range === "year12") {
+  if (range === "year12" || range === "all") {
     return new Intl.DateTimeFormat("en-CA", {
       timeZone: TZ,
       year: "numeric",
@@ -165,7 +172,7 @@ function bucketKey(createdAt: Date, range: DashRange) {
 }
 
 function bucketLabel(key: string, range: DashRange, locale: string) {
-  if (range === "year12" && /^\d{4}-\d{2}$/.test(key)) {
+  if ((range === "year12" || range === "all") && /^\d{4}-\d{2}$/.test(key)) {
     const [y, m] = key.split("-").map(Number);
     return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", {
       month: "short",
@@ -184,7 +191,7 @@ function bucketLabel(key: string, range: DashRange, locale: string) {
 
 function enumerateKeys(fromYmd: string, toYmd: string, range: DashRange) {
   const keys: string[] = [];
-  if (range === "year12") {
+  if (range === "year12" || range === "all") {
     let cursor = `${fromYmd.slice(0, 7)}`;
     const end = toYmd.slice(0, 7);
     while (cursor <= end) {
@@ -218,9 +225,24 @@ export async function loadDashboardStats(input: {
       ? orderWhereForCityScope(input.staffScope)
       : orderWhereForCityScope(input.city);
 
+  let from = input.from;
+  let fromYmd = input.fromYmd;
+  let bucketRange = input.range;
+  if (input.range === "all") {
+    const first = await prisma.order.findFirst({
+      where: { ...cityWhere, createdAt: { lte: input.to } },
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true },
+    });
+    fromYmd = first ? ymdInTz(first.createdAt) : input.toYmd;
+    from = startOfDaySaigon(fromYmd);
+    const days = (input.to.getTime() - from.getTime()) / 86400000;
+    bucketRange = days > 62 ? "all" : "custom";
+  }
+
   const rangeWhere = {
     ...cityWhere,
-    createdAt: { gte: input.from, lte: input.to },
+    createdAt: { gte: from, lte: input.to },
   };
 
   const [orders, itemSum] = await Promise.all([
@@ -239,7 +261,7 @@ export async function loadDashboardStats(input: {
         },
       },
       orderBy: { createdAt: "asc" },
-      take: 5000,
+      ...(input.range === "all" ? {} : { take: 5000 }),
     }),
     prisma.orderItem.aggregate({
       where: {
@@ -252,12 +274,12 @@ export async function loadDashboardStats(input: {
     }),
   ]);
 
-  const keys = enumerateKeys(input.fromYmd, input.toYmd, input.range);
+  const keys = enumerateKeys(fromYmd, input.toYmd, bucketRange);
   const map = new Map<string, DashBucket>();
   for (const key of keys) {
     map.set(key, {
       key,
-      label: bucketLabel(key, input.range, input.locale),
+      label: bucketLabel(key, bucketRange, input.locale),
       revenue: 0,
       orders: 0,
       items: 0,
@@ -294,7 +316,7 @@ export async function loadDashboardStats(input: {
     if (citySlug === "dalat") dalatCount += 1;
     else if (citySlug === "danang") danangCount += 1;
 
-    const key = bucketKey(order.createdAt, input.range);
+    const key = bucketKey(order.createdAt, bucketRange);
     const bucket = map.get(key);
     if (!bucket) continue;
     bucket.orders += 1;
