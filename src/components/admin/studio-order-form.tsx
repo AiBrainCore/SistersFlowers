@@ -23,6 +23,7 @@ type BranchOption = {
 type Line = {
   key: string;
   name: string;
+  nameVi?: string;
   qty: string;
   price: string;
   photos: File[];
@@ -419,6 +420,17 @@ export function StudioOrderForm({
                 onChange={(e) => updateLine(line.key, { name: e.target.value })}
                 placeholder={t.studio.lineNamePlaceholder}
               />
+            </label>
+            <label className="admin-field">
+              <span>{t.invoices.vietnameseName}</span>
+              <input
+                name="lineNameVi"
+                maxLength={250}
+                value={line.nameVi || ""}
+                onChange={(e) => updateLine(line.key, { nameVi: e.target.value })}
+                aria-describedby={`line-name-vi-${line.key}`}
+              />
+              <small id={`line-name-vi-${line.key}`}>{t.invoices.vietnameseNameHint}</small>
             </label>
             <div className="admin-grid-2">
               <label className="admin-field">

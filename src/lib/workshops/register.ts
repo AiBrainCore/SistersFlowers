@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { vietnameseWorkshopName } from "@/lib/invoices/item-names";
 import {
   createPaymentIntentForOrder,
   makeTrackingToken,
@@ -168,6 +169,7 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
               {
                 slug: `workshop:${workshop.slug}:${pkg.slug}`,
                 name: lineName,
+                nameVi: vietnameseWorkshopName(workshop.title, pkg.name),
                 price: totalVnd,
                 qty: 1,
                 image: workshop.coverImage || "/brand/logo-mark.png",

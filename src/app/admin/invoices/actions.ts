@@ -9,6 +9,7 @@ import { billingFromForm } from "@/lib/invoices/billing";
 import {
   InvoiceError,
   audit,
+  clarifyInvoiceItemName,
   json,
   lockOrder,
   recordFinanceEvent,
@@ -64,6 +65,26 @@ export async function saveOrderBillingAction(form: FormData) {
     error = errorCode(e);
   }
   finish(orderId, str(form, "returnTo"), error);
+}
+
+export async function clarifyInvoiceItemNameAction(form: FormData) {
+  const staff = await requireStaff();
+  const orderId = str(form, "orderId");
+  if (!canEditBilling(staff.role) || !(await findFinanceOrder(staff, orderId))) {
+    redirect("/admin?denied=1");
+  }
+  let error: string | undefined;
+  try {
+    await clarifyInvoiceItemName({
+      orderId,
+      itemId: str(form, "itemId"),
+      nameVi: str(form, "nameVi"),
+      actor: staff,
+    });
+  } catch (e) {
+    error = errorCode(e);
+  }
+  finish(orderId, "invoice", error);
 }
 
 export async function recordFinanceEventAction(form: FormData) {

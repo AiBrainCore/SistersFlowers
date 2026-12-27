@@ -144,7 +144,7 @@ describe("finance and e-invoice phase 1", { skip: !testUrl }, () => {
         billingDetails: engine.json(parsed.value),
         financeTracked: !options.historical,
         paymentStatus: options.paymentStatus || "unpaid",
-        items: { create: { slug: "test-bouquet", name: "Test bouquet", price: 450000, qty: 2, image: "" } },
+        items: { create: { slug: "test-bouquet", name: "Test bouquet", nameVi: "Bó hoa thử nghiệm", price: 450000, qty: 2, image: "" } },
         payments: {
           create: (options.payments || []).map((p) => ({
             kind: p.kind,
@@ -451,7 +451,7 @@ describe("finance and e-invoice phase 1", { skip: !testUrl }, () => {
       subtotal: 900000,
       deliveryFee: 100000,
       deliveryTotal: 1000000,
-      items: [{ name: "Test", slug: "test", kind: "product", price: 450000, qty: 2 }],
+      items: [{ name: "Test", nameVi: "Bó hoa thử nghiệm", slug: "test", kind: "product", price: 450000, qty: 2 }],
     };
     const result = tax.buildInvoiceLines(input, dn.id, rules, now);
     assert.deepEqual(result.errors, []);
@@ -481,4 +481,222 @@ describe("finance and e-invoice phase 1", { skip: !testUrl }, () => {
     assert.equal(providerModule.verifyInvoiceWebhook({ rawBody: "{}", timestamp, signature, secret: "test-secret" }), false);
     assert.equal(providerModule.verifyInvoiceWebhook({ rawBody, timestamp, signature, secret: "" }), false);
   });
+  it("uses saved Vietnamese names and resolves legacy items without rewriting orders", async () => {
+    const names = await import("./item-names");
+    const tax = await import("./tax");
+    const slug = `${prefix}-roses`;
+    const sku = `${prefix}-SKU`;
+    const product = await db.product.create({
+      data: {
+        slug, sku, price: 450000, image: "",
+        nameEn: "Roses", nameVi: "Hoa hồng", nameRu: "Розы", nameKo: "장미", nameZh: "玫瑰",
+        tagEn: "", tagVi: "", blurbEn: "", blurbVi: "", storyEn: "", storyVi: "",
+      },
+    });
+    const addon = await db.addon.create({
+      data: { slug: `${prefix}-card`, nameEn: "Card", nameVi: "Thiệp", price: 10000 },
+    });
+    const workshop = await db.workshop.create({
+      data: {
+        slug: `${prefix}-workshop`,
+        title: { vi: "Lớp cắm hoa", en: "Flower class" },
+        packages: { create: [
+          { slug: "standard", name: { vi: "Tiêu chuẩn", en: "Standard" } },
+          { slug: "english", name: { en: "English only" } },
+        ] },
+      },
+    });
+    try {
+      const localized = { vi: "Hoa hồng", en: "Roses", ru: "Розы", ko: "장미", zh: "玫瑰" };
+      for (const [locale, name] of Object.entries(localized)) {
+        const order = await makeOrder({ delivered: true, city: locale === "ru" ? "dalat" : "danang" });
+        await db.order.update({ where: { id: order.id }, data: { locale } });
+        const [captured] = await names.resolveVietnameseItemNames(db, [
+          { slug, name: `${name} · Small`, kind: "product", size: "sm" },
+        ]);
+        assert.equal(captured.nameVi, "Hoa hồng · Nhỏ");
+        await db.orderItem.updateMany({
+          where: { orderId: order.id },
+          data: { slug, name: captured.name, nameVi: captured.nameVi, size: "sm" },
+        });
+        const provider = new Mock();
+        const issued = await engine.issueInvoice({ orderId: order.id, provider });
+        const lines = issued.lines as unknown as import("./tax").InvoiceLine[];
+        assert.deepEqual(lines.map((l) => l.name), ["Hoa hồng · Nhỏ", "Phí giao hàng"]);
+        assert.equal(issued.total, 1000000);
+        const stored = await db.orderItem.findFirstOrThrow({ where: { orderId: order.id } });
+        assert.equal(stored.name, `${name} · Small`);
+        assert.equal(stored.price, 450000);
+      }
+
+      const legacy = await makeOrder({ delivered: true });
+      await db.orderItem.updateMany({
+        where: { orderId: legacy.id },
+        data: { slug, name: "Roses", nameVi: null },
+      });
+      const before = await db.orderItem.findMany({ where: { orderId: legacy.id } });
+      assert.equal((await row(legacy.id)).taxErrors.includes("vietnamese_name_required"), false);
+
+      const resolved = await names.resolveVietnameseItemNames(db, [
+        { slug, name: "Roses", kind: "product" },
+        { slug: product.id, name: "Roses", kind: "product" },
+        { slug: sku, name: "Roses", kind: "product" },
+        { slug: "studio-line-1", name: sku, kind: "studio" },
+        { slug: addon.slug, name: "Card", kind: "addon" },
+        { slug: addon.slug, name: "Card", kind: "partner" },
+        { slug: `workshop:${workshop.slug}:standard`, name: "Flower class", kind: "workshop" },
+        { slug: `workshop:${workshop.slug}:english`, name: "English only", kind: "workshop" },
+        { slug: "studio-line-2", name: "Roses", kind: "studio" },
+        { slug: "unknown-custom", name: "Roses", kind: "product" },
+        { slug, name: "Roses", nameVi: "Tên đã lưu", kind: "product" },
+      ]);
+      assert.deepEqual(resolved.map((i) => i.nameVi), [
+        "Hoa hồng", "Hoa hồng", "Hoa hồng", "Hoa hồng", "Thiệp", "Thiệp",
+        "Lớp cắm hoa · Tiêu chuẩn", null, null, null, "Tên đã lưu",
+      ]);
+
+      const provider = new Mock();
+      const original = await engine.issueInvoice({ orderId: legacy.id, provider });
+      assert.equal((original.lines as unknown as import("./tax").InvoiceLine[])[0].name, "Hoa hồng");
+      assert.deepEqual(await db.orderItem.findMany({ where: { orderId: legacy.id } }), before);
+
+      await db.product.update({ where: { id: product.id }, data: { nameVi: "Hoa hồng đổi tên" } });
+      const savedOrder = await db.order.findFirstOrThrow({
+        where: { id: { in: orderIds }, locale: "en", items: { some: { nameVi: "Hoa hồng · Nhỏ" } } },
+        include: { items: true },
+      });
+      assert.equal((await names.resolveVietnameseItemNames(db, savedOrder.items))[0].nameVi, "Hoa hồng · Nhỏ");
+
+      const adjustment = await engine.issueInvoice({
+        orderId: legacy.id, provider,
+        correction: {
+          kind: "adjustment", invoiceId: original.id, reason: "Partial refund",
+          requestKey: "vi-adjust", adjustmentAmount: -100000,
+        },
+      });
+      assert.equal(adjustment.reason, "Partial refund");
+      assert.equal(
+        (adjustment.lines as unknown as import("./tax").InvoiceLine[])[0].name,
+        "Điều chỉnh hóa đơn: Hoa hồng; Phí giao hàng",
+      );
+
+      const replacement = await engine.issueInvoice({
+        orderId: legacy.id, provider,
+        correction: {
+          kind: "replacement", invoiceId: original.id, reason: "Correct buyer",
+          requestKey: "vi-replace",
+        },
+      });
+      assert.equal((replacement.lines as unknown as import("./tax").InvoiceLine[])[0].name, "Hoa hồng");
+      assert.deepEqual(
+        (await db.invoice.findUniqueOrThrow({ where: { id: original.id } })).lines,
+        original.lines,
+      );
+
+      // Previously issued invoices have no language marker and remain unchanged.
+      const old = await makeOrder({ delivered: true });
+      await db.orderItem.updateMany({
+        where: { orderId: old.id },
+        data: { slug, name: "Roses", nameVi: null },
+      });
+      const oldExternal = await engine.registerExternalInvoice({
+        orderId: old.id, actor: owner, invoiceNumber: `${prefix}-legacy`,
+        invoiceSeries: "TEST-VI", documentTotal: 1000000, issuedAt: new Date(),
+      });
+      const oldInvoice = await db.invoice.findUniqueOrThrow({ where: { id: oldExternal.id! } });
+      const oldLines = (oldInvoice.lines as unknown as import("./tax").InvoiceLine[]).map((line) => {
+        const rest = { ...line };
+        delete rest.nameLanguage;
+        return line.category === "delivery" ? rest : { ...rest, name: "Roses" };
+      });
+      await db.$transaction(async (tx) => {
+        await tx.$executeRawUnsafe('ALTER TABLE "Invoice" DISABLE TRIGGER "Invoice_immutable"');
+        await tx.invoice.update({ where: { id: oldInvoice.id }, data: { lines: engine.json(oldLines) } });
+        await tx.$executeRawUnsafe('ALTER TABLE "Invoice" ENABLE TRIGGER "Invoice_immutable"');
+      });
+      const oldCorrection = await engine.registerExternalInvoice({
+        orderId: old.id, actor: owner, invoiceNumber: `${prefix}-legacy-replacement`,
+        invoiceSeries: "TEST-VI", documentTotal: 1000000, issuedAt: new Date(),
+        correction: { kind: "replacement", invoiceId: oldInvoice.id, reason: "Correction" },
+      });
+      const corrected = await db.invoice.findUniqueOrThrow({ where: { id: oldCorrection.id! } });
+      assert.equal((corrected.lines as unknown as import("./tax").InvoiceLine[])[0].name, "Hoa hồng đổi tên");
+      assert.deepEqual((await db.invoice.findUniqueOrThrow({ where: { id: oldInvoice.id } })).lines, oldLines);
+
+      const missing = tax.buildInvoiceLines({
+        source: "studio", subtotal: 100, deliveryFee: 0, deliveryTotal: 100,
+        items: [{ name: "Custom bouquet", slug: "studio-line-1", kind: "studio", price: 100, qty: 1 }],
+      }, dn.id, [], new Date());
+      assert.ok(missing.errors.includes("vietnamese_name_required"));
+      assert.equal(missing.lines[0].name, "");
+      assert.equal(missing.lines[0].nameNeedsReview, true);
+    } finally {
+      await db.workshop.delete({ where: { id: workshop.id } });
+      await db.addon.delete({ where: { id: addon.id } });
+      await db.product.delete({ where: { id: product.id } });
+    }
+  });
+
+  it("requires clarification for unresolved custom items before issuing or correcting invoices", async () => {
+    const order = await makeOrder({ source: "studio", delivered: true });
+    await db.orderItem.updateMany({
+      where: { orderId: order.id },
+      data: { slug: "studio-line-1", name: "Custom bouquet", nameVi: null, kind: "studio" },
+    });
+    const item = await db.orderItem.findFirstOrThrow({ where: { orderId: order.id } });
+    const provider = new Mock();
+    assert.ok((await row(order.id)).taxErrors.includes("vietnamese_name_required"));
+    await assert.rejects(engine.issueInvoice({ orderId: order.id, provider }), /vietnamese_name_required/);
+    assert.equal(provider.calls, 0);
+
+    const external = await engine.registerExternalInvoice({
+      orderId: order.id, actor: owner, invoiceNumber: `${prefix}-custom`,
+      invoiceSeries: "TEST-VI", documentTotal: 1000000, issuedAt: new Date(),
+    });
+    const recorded = await db.invoice.findUniqueOrThrow({ where: { id: external.id! } });
+    assert.equal((recorded.lines as unknown as import("./tax").InvoiceLine[])[0].nameNeedsReview, true);
+
+    await assert.rejects(engine.clarifyInvoiceItemName({
+      orderId: order.id, itemId: item.id, nameVi: "Bó hoa theo yêu cầu",
+      actor: { ...owner, role: "accountant" },
+    }), /forbidden/);
+    const other = await makeOrder();
+    await assert.rejects(engine.clarifyInvoiceItemName({
+      orderId: other.id, itemId: item.id, nameVi: "Bó hoa theo yêu cầu", actor: owner,
+    }), /order_not_found/);
+
+    await engine.clarifyInvoiceItemName({
+      orderId: order.id, itemId: item.id, nameVi: "  Bó hoa theo yêu cầu  ", actor: owner,
+    });
+    await assert.rejects(engine.clarifyInvoiceItemName({
+      orderId: order.id, itemId: item.id, nameVi: "Tên khác", actor: owner,
+    }), /vietnamese_name_conflict/);
+    const updated = await db.orderItem.findUniqueOrThrow({ where: { id: item.id } });
+    assert.equal(updated.name, "Custom bouquet");
+    assert.equal(updated.nameVi, "Bó hoa theo yêu cầu");
+    assert.equal(updated.price, item.price);
+
+    const correction = await engine.registerExternalInvoice({
+      orderId: order.id, actor: owner, invoiceNumber: `${prefix}-custom-adjustment`,
+      invoiceSeries: "TEST-VI", documentTotal: -100000, issuedAt: new Date(),
+      correction: {
+        kind: "adjustment", invoiceId: recorded.id, reason: "Refund", adjustmentAmount: -100000,
+      },
+    });
+    const adjusted = await db.invoice.findUniqueOrThrow({ where: { id: correction.id! } });
+    assert.equal(
+      (adjusted.lines as unknown as import("./tax").InvoiceLine[])[0].name,
+      "Điều chỉnh hóa đơn: Bó hoa theo yêu cầu; Phí giao hàng",
+    );
+    assert.deepEqual((await db.invoice.findUniqueOrThrow({ where: { id: recorded.id } })).lines, recorded.lines);
+
+    const replacement = await engine.registerExternalInvoice({
+      orderId: order.id, actor: owner, invoiceNumber: `${prefix}-custom-replacement`,
+      invoiceSeries: "TEST-VI", documentTotal: 1000000, issuedAt: new Date(),
+      correction: { kind: "replacement", invoiceId: recorded.id, reason: "Correct item name" },
+    });
+    const replaced = await db.invoice.findUniqueOrThrow({ where: { id: replacement.id! } });
+    assert.equal((replaced.lines as unknown as import("./tax").InvoiceLine[])[0].name, "Bó hoa theo yêu cầu");
+  });
+
 });

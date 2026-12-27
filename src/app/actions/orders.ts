@@ -354,6 +354,9 @@ export async function submitOrderAction(
     }
   }
 
+  const { resolveVietnameseItemNames } = await import("@/lib/invoices/item-names");
+  const invoiceItems = await resolveVietnameseItemNames(prisma, itemsData);
+
   // Same city/day sequence as studio (DN/DL-YYMMDD-NNN) so channels share one counter.
   let saleCode: string | null = null;
   if (payload.citySlug || primaryBranch?.slug) {
@@ -421,7 +424,7 @@ export async function submitOrderAction(
           : {}),
       },
       whatsappUrl,
-      items: { create: itemsData },
+      items: { create: invoiceItems },
       statusHistory: {
         create: {
           toStatus: initialStatus,
