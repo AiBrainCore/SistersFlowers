@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   chartCeiling,
+  dashboardPaymentsReceived,
   orderProductValue,
   resolveDashCity,
   resolveDashRange,
@@ -53,5 +54,61 @@ describe("dashboard filters", () => {
     });
     assert.equal(r.fromYmd, "2026-12-01");
     assert.equal(r.toYmd, "2026-12-10");
+  });
+});
+
+describe("dashboard received payments", () => {
+  const initial = {
+    amount: 350000,
+    kind: "cod",
+    status: "confirmed",
+    note: "Recorded at create",
+    createdAt: new Date("2026-12-18T04:50:43Z"),
+  };
+  const confirmation = {
+    amount: 350000,
+    kind: "full",
+    status: "confirmed",
+    note: "Marked paid by admin",
+    createdAt: new Date("2026-12-20T06:30:48Z"),
+  };
+
+  it("counts a historical COD order and its later confirmation once", () => {
+    const payments = [initial, confirmation];
+    const before = structuredClone(payments);
+    assert.equal(dashboardPaymentsReceived(payments), 350000);
+    assert.equal(dashboardPaymentsReceived([confirmation, initial]), 350000);
+    assert.equal(
+      dashboardPaymentsReceived([
+        { ...initial, note: "Trusted COD recorded at create" },
+        confirmation,
+      ]),
+      350000,
+    );
+    assert.deepEqual(payments, before);
+  });
+
+  it("preserves other COD orders and separate payments", () => {
+    assert.equal(dashboardPaymentsReceived([]), 0);
+    assert.equal(dashboardPaymentsReceived([initial]), 350000);
+    assert.equal(dashboardPaymentsReceived([confirmation, { ...confirmation }]), 700000);
+    assert.equal(
+      dashboardPaymentsReceived([
+        { ...initial, kind: "deposit", amount: 100000 },
+        { ...confirmation, kind: "balance", amount: 250000 },
+      ]),
+      350000,
+    );
+    assert.equal(
+      dashboardPaymentsReceived([initial, { ...confirmation, amount: 300000 }]),
+      650000,
+    );
+    assert.equal(
+      dashboardPaymentsReceived([
+        initial,
+        { ...confirmation, note: "Bank payment" },
+      ]),
+      700000,
+    );
   });
 });
