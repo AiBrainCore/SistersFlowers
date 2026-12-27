@@ -17,9 +17,13 @@ export async function saveGoogleMerchantSettingsAction(formData: FormData) {
   const defaultLocale = parseMerchantLocale(
     String(formData.get("defaultLocale") || "vi"),
   );
+  const submittedCity = formData.get("defaultCitySlug");
   const defaultCitySlug =
-    String(formData.get("defaultCitySlug") || "danang").trim() || "danang";
-  const brand = String(formData.get("brand") || BRAND.name).trim() || BRAND.name;
+    typeof submittedCity === "string" && submittedCity.trim()
+      ? submittedCity.trim()
+      : undefined;
+  const brand =
+    String(formData.get("brand") || BRAND.name).trim() || BRAND.name;
   const googleProductCategory =
     String(formData.get("googleProductCategory") || "").trim() ||
     "Arts & Entertainment > Party & Celebration > Gift Giving > Fresh Cut Flowers";
@@ -37,7 +41,7 @@ export async function saveGoogleMerchantSettingsAction(formData: FormData) {
       id: "default",
       enabled,
       defaultLocale,
-      defaultCitySlug,
+      defaultCitySlug: defaultCitySlug ?? "danang",
       brand,
       googleProductCategory,
       shippingFlatVnd,

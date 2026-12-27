@@ -2,41 +2,40 @@
 
 Account: [Merchant Center overview](https://merchants.google.com/mc/overview?a=5905263409) (`a=5905263409`).
 
+## Business constraints
+
+Sisters Flowers operates under one legal entity, **CÔNG TY TNHH SISTERS FLOWERS**. It sells only in **Vietnam**, currently in **Da Nang (`SF-DANANG`)** and **Da Lat (`SF-DALAT`)**. All prices are **VND**. Supported languages are Vietnamese, English, Russian, Korean, and Chinese. Language never determines the target country. Delivery and pickup follow existing city-specific rules.
+
 ## Feed URLs (production)
 
-| Format | URL |
-|--------|-----|
-| XML primary (recommended) | `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=vi` |
-| XML primary Da Lat | `https://sistersflowers.vn/feeds/google-merchant.xml?city=dalat&lang=vi` |
-| TSV primary | `https://sistersflowers.vn/feeds/google-merchant.txt?city=danang&lang=vi` |
-| TSV primary Da Lat | `https://sistersflowers.vn/feeds/google-merchant.txt?city=dalat&lang=vi` |
-| XML **local inventory** | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=vi` |
-| TSV local inventory | `https://sistersflowers.vn/feeds/google-local-inventory.txt?lang=vi` |
+Use five primary online feeds and five supplemental local inventory feeds, one of each per language. Every feed includes both Da Nang and Da Lat.
+
+| Language | Primary XML (recommended) | Local inventory XML |
+|---|---|---|
+| Tiếng Việt | `https://sistersflowers.vn/feeds/google-merchant.xml?lang=vi` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=vi` |
+| English | `https://sistersflowers.vn/feeds/google-merchant.xml?lang=en` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=en` |
+| Русский | `https://sistersflowers.vn/feeds/google-merchant.xml?lang=ru` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=ru` |
+| 한국어 | `https://sistersflowers.vn/feeds/google-merchant.xml?lang=ko` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=ko` |
+| 简体中文 | `https://sistersflowers.vn/feeds/google-merchant.xml?lang=zh` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=zh` |
+
+TSV alternatives use `google-merchant.txt` and `google-local-inventory.txt` with the same `lang` parameter.
+
+The existing Merchant Center source **PRODUCTS SOURCE 2** uses `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=vi`. Keep this source and its URL. This legacy URL, and other legacy primary URLs containing `city=danang` or `city=dalat`, now return the combined feed for both cities. Product IDs remain unchanged. Renaming the source's display name does not require recreating it.
 
 Product reviews: `https://sistersflowers.vn/feeds/google-product-reviews.xml`.
 
 ### Languages
 
-Both cities export primary and local inventory feeds in five languages: `vi`, `en`, `ru`, `ko`, and `zh` (Simplified Chinese). Replace `lang=vi` in any primary or local inventory URL above. XML and TSV support all five languages. Existing URLs without a language, or with an unsupported language, retain their previous defaults.
-
-| Language | Primary XML example | Local inventory XML (both cities) |
-|---|---|---|
-| Tiếng Việt | `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=vi` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=vi` |
-| English | `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=en` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=en` |
-| Русский | `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=ru` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=ru` |
-| 한국어 | `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=ko` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=ko` |
-| 简体中文 | `https://sistersflowers.vn/feeds/google-merchant.xml?city=danang&lang=zh` | `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=zh` |
-
-Use `city=dalat` for the Da Lat primary feed. All languages use the same product IDs, prices, and city availability. Links open the product page in the feed language.
+All five languages use the same product IDs. Links open the product page in the feed language. A product available at the same price in both cities links to its general product page, which respects the visitor's selected city. A product available in only one city links to that city. If city-specific promotions differ, the primary feed retains the Da Nang price and links to Da Nang; local inventory contains each city's own price and promotion. Existing `custom_label_0` values are retained for products available in Da Nang; Da Lat-only products use `dalat`.
 
 Migration `20261226181000_correct_catalog_translations` corrects existing Russian, Korean, and Simplified Chinese product names, descriptions, and stories. It updates only fields whose stored text still matches the reviewed original, preserving later admin edits. The same corrected catalog text is used by the feeds and the storefront.
 
-In Merchant Center, keep existing data sources and add one primary source for each additional language, targeting Vietnam with currency VND. Use the same feed label as the existing sources and set the matching language. For each language, add one local inventory source with that same language and feed label, scheduled daily. If a Russian, Korean, or Chinese product name is missing, that product is omitted from that language's feeds and reported in `/admin/shopping`.
+In Merchant Center, keep existing data sources and add one primary source for each additional language, targeting Vietnam with currency VND. Use feed label **A**, matching **PRODUCTS SOURCE 2**, and set the matching language. For each language, add one local inventory source with that same language and feed label, scheduled daily. If a Russian, Korean, or Chinese product name is missing, that product is omitted from that language's feeds and reported in `/admin/shopping`.
 
 
 Query params (primary):
 
-- `city` — `danang` \| `dalat` (prices + city availability)
+- `city` — optional legacy parameter; public primary feeds include both cities
 - `lang` — `vi` \| `en` \| `ru` \| `ko` \| `zh` (title / description / size labels)
 
 ## What the primary feed exports
@@ -69,9 +68,9 @@ Identifiers serve different purposes:
 - **Business Profile location ID** — Google's internal `accounts/…/locations/…` resource. The application does not store or use this ID; verify it in the owner's Google account if needed.
 - **Merchant Center account ID** — `5905263409`, shared by both stores.
 
-Only active stores whose city is open are exported. A missing availability record means the product is available, matching the storefront. A product marked unavailable in a city is omitted from that city's primary and local feeds.
+Only active stores whose city is open are exported. A missing availability record means the product is available, matching the storefront. A product marked unavailable in a city is omitted from that city's local inventory. The combined primary feed includes a product if it is available in at least one open city.
 
-Primary product links still include `?city=` for online Shopping. Each item also has `link_template` with `?store_code={store_code}` so a local listing opens the matching studio page. `store_code` overrides `?city=` and the `sf_city` cookie. An unknown code shows a studio choice and does not claim the cookie city’s availability.
+Primary product links include `?city=` when the product is available in only one city or when city-specific prices differ. Each item also has `link_template` with `?store_code={store_code}` so a local listing opens the matching studio page. `store_code` overrides `?city=` and the `sf_city` cookie. An unknown code shows a studio choice and does not claim the cookie city’s availability.
 
 Examples:
 - `https://sistersflowers.vn/vi/shop/{slug}?store_code=SF-DANANG`
@@ -87,7 +86,7 @@ Rows are built from each city’s primary feed items so IDs and city prices stay
 
 Duplicate IDs within a primary feed are removed and reported in `/admin/shopping`. The same product ID in two different stores is expected in local inventory.
 
-If a product is available in only one city, the other city's primary feed omits it. A local inventory row needs a matching product in the primary data source used by Merchant Center. `/admin/shopping` reports these cross-city differences. On 27 December 2026 both cities exported the same 1,230 items.
+A local inventory row needs a matching product in the primary data source used by Merchant Center. The combined primary feed includes products available in either city. `/admin/shopping` reports any local inventory item missing from the combined primary feed.
 
 ### Automatic updates
 
@@ -97,7 +96,7 @@ Every feed request reads the current catalog. Responses may be cached for 15 min
 
 1. In Merchant Center `5905263409`, open **Settings → Access and services → Connected services** and confirm both Google Business Profiles are linked. Add only a missing profile.
 2. Confirm the existing Business Profile store codes: Da Nang `SF-DANANG`, Da Lat `SF-DALAT`.
-3. Keep the existing working primary product data source. Both city primary feeds share the same product IDs, so submitting both under the same feed label and language causes conflicts. Use one primary source per language and feed label.
+3. Keep the existing working primary product data source **PRODUCTS SOURCE 2**. Its existing URL now serves both cities. Use one combined primary source per language and feed label **A**.
 4. Keep **Free listings** enabled. Set the existing primary source to use product data for **local and online stores**, with **Free local listings** enabled.
 5. Keep the existing supplemental **Local product inventory** source pointing to `https://sistersflowers.vn/feeds/google-local-inventory.xml?lang=vi`, with a daily scheduled fetch. Its language and feed label must match the primary source. Create it only if it does not exist.
 6. If using store-specific product pages, confirm that Merchant Center is approved for that feature and that `link_template` is recognized.

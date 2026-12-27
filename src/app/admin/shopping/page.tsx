@@ -7,10 +7,8 @@ import {
 } from "@/app/admin/shopping/actions";
 import { getAdminT } from "@/lib/admin-locale";
 import { prisma } from "@/lib/db";
-import {
-  buildGoogleMerchantFeed,
-  getGoogleMerchantSettings,
-} from "@/lib/google-merchant/feed";
+import { getGoogleMerchantSettings } from "@/lib/google-merchant/feed";
+import { buildCombinedMerchantFeed } from "@/lib/google-merchant/combined-feed";
 import {
   buildLocalInventoryWithFeeds,
   localItemsMissingFromPrimary,
@@ -29,42 +27,24 @@ export default async function AdminShoppingPage({
 }) {
   const { locale, t } = await getAdminT();
   const { saved, error } = await searchParams;
-  const [settings, cities, feedVi, feedEn, localInv] = await Promise.all([
+  const [settings, feedVi, feedEn, localInv] = await Promise.all([
     getGoogleMerchantSettings(),
-    prisma.city.findMany({
-      where: { status: "open" },
-      orderBy: { sortOrder: "asc" },
-      select: { slug: true, nameEn: true, nameVi: true },
-    }),
-    buildGoogleMerchantFeed({ locale: "vi" }),
-    buildGoogleMerchantFeed({ locale: "en" }),
+    buildCombinedMerchantFeed({ locale: "vi" }),
+    buildCombinedMerchantFeed({ locale: "en" }),
     buildLocalInventoryWithFeeds({ locale: "vi" }),
   ]);
-  const crossCityIssues = MERCHANT_LOCAL_STORES.flatMap((store) => {
-    const primary = localInv.feeds[store.citySlug];
-    if (!primary) return [];
-    const missing = localItemsMissingFromPrimary(localInv, primary);
-    return missing.map((row) => {
-      const source = localInv.feeds[
-        MERCHANT_LOCAL_STORES.find((s) => s.storeCode === row.storeCode)!
-          .citySlug
-      ]?.items.find((item) => item.id === row.id);
-      return {
-        sku: row.id,
-        slug: source
-          ? new URL(source.link).pathname.split("/").pop() || source.itemGroupId
-          : row.id,
-        reason: `${t.shopping.localMissingPrimary} ${store.citySlug === "danang" ? "Da Nang" : "Da Lat"} (${row.storeCode})`,
-      };
-    });
-  });
+  const crossCityIssues = localItemsMissingFromPrimary(localInv, feedVi).map(
+    (row) => ({
+      sku: row.id,
+      slug: row.id,
+      reason: `${t.shopping.localMissingPrimary} ${row.storeCode}`,
+    }),
+  );
 
   const xmlUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-merchant.xml`;
   const tsvUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-merchant.txt`;
   const localXmlUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-local-inventory.xml?lang=vi`;
   const localTsvUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-local-inventory.txt?lang=vi`;
-  const xmlDaNang = `${xmlUrl}?city=danang&lang=vi`;
-  const xmlDaLat = `${xmlUrl}?city=dalat&lang=vi`;
 
   const products = await prisma.product.findMany({
     where: { published: true },
@@ -111,9 +91,13 @@ export default async function AdminShoppingPage({
   );
   const allIssues = [
     ...new Map(
-      [...feedVi.issues, ...danangIssues, ...dalatIssues, ...crossCityIssues, ...translationIssues].map(
-        (issue) => [`${issue.sku}\u0000${issue.reason}`, issue],
-      ),
+      [
+        ...feedVi.issues,
+        ...danangIssues,
+        ...dalatIssues,
+        ...crossCityIssues,
+        ...translationIssues,
+      ].map((issue) => [`${issue.sku}\u0000${issue.reason}`, issue]),
     ).values(),
   ];
   const issuePreview = allIssues.slice(0, 40);
@@ -127,7 +111,14 @@ export default async function AdminShoppingPage({
         <p style={{ marginBottom: 16, color: "#8b3a3a" }}>{t.shopping.error}</p>
       ) : null}
 
-      <p style={{ maxWidth: 720, lineHeight: 1.6, opacity: 0.85, marginBottom: 20 }}>
+      <p
+        style={{
+          maxWidth: 720,
+          lineHeight: 1.6,
+          opacity: 0.85,
+          marginBottom: 20,
+        }}
+      >
         {t.shopping.intro}
       </p>
 
@@ -137,7 +128,8 @@ export default async function AdminShoppingPage({
         </h2>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
           <li>
-            {t.shopping.statProducts}: <strong>{feedVi.meta.productCount}</strong>
+            {t.shopping.statProducts}:{" "}
+            <strong>{feedVi.meta.productCount}</strong>
           </li>
           <li>
             {t.shopping.statItemsVi}: <strong>{feedVi.meta.itemCount}</strong>
@@ -152,7 +144,8 @@ export default async function AdminShoppingPage({
             {t.shopping.statExcluded}: <strong>{excluded.length}</strong>
           </li>
           <li>
-            {t.shopping.statLocalRows}: <strong>{localInv.meta.rowCount}</strong>
+            {t.shopping.statLocalRows}:{" "}
+            <strong>{localInv.meta.rowCount}</strong>
           </li>
           <li>
             {t.shopping.feedStatus}:{" "}
@@ -170,76 +163,61 @@ export default async function AdminShoppingPage({
         <p style={{ opacity: 0.8, lineHeight: 1.55, marginTop: 0 }}>
           {t.shopping.feedUrlsIntro}
         </p>
-        <ul style={{ margin: "0 0 12px", paddingLeft: 18, lineHeight: 1.7, wordBreak: "break-all" }}>
-          <li>
-            <a href={xmlDaNang} target="_blank" rel="noopener noreferrer">
-              {xmlDaNang}
-            </a>{" "}
-            — Da Nang VI (XML)
-          </li>
-          <li>
-            <a href={xmlDaLat} target="_blank" rel="noopener noreferrer">
-              {xmlDaLat}
-            </a>{" "}
-            — Da Lat VI (XML)
-          </li>
-          <li>
-            <a href={`${tsvUrl}?city=danang&lang=vi`} target="_blank" rel="noopener noreferrer">
-              {tsvUrl}?city=danang&amp;lang=vi
-            </a>{" "}
-            — Da Nang VI (TSV)
-          </li>
-          {[
-            { url: `${tsvUrl}?city=dalat&lang=vi`, label: "Da Lat VI (TSV)" },
-            { url: `${xmlUrl}?city=danang&lang=en`, label: "Da Nang EN (XML)" },
-            { url: `${xmlUrl}?city=dalat&lang=en`, label: "Da Lat EN (XML)" },
-            { url: `${tsvUrl}?city=danang&lang=en`, label: "Da Nang EN (TSV)" },
-            { url: `${tsvUrl}?city=dalat&lang=en`, label: "Da Lat EN (TSV)" },
-          ].map((feed) => (
-            <li key={feed.url}>
-              <a href={feed.url} target="_blank" rel="noopener noreferrer">
-                {feed.url}
-              </a>{" "}
-              — {feed.label}
-            </li>
-          ))}
-        </ul>
-        {(["ru", "ko", "zh"] as const).map((lang) => (
-          <details key={lang} style={{ marginBottom: 12 }}>
-            <summary style={{ cursor: "pointer", minHeight: 44, alignContent: "center" }}>
-              {localeNativeLabels[lang]} ({lang.toUpperCase()})
-            </summary>
-            <ul style={{ margin: "0 0 12px", paddingLeft: 18, lineHeight: 1.7, wordBreak: "break-all" }}>
-              {[
-                ...(["danang", "dalat"] as const).flatMap((city) => [
+        {(["xml", "txt"] as const).map((format) => {
+          const content = locales.map((lang) => (
+            <div key={lang} style={{ marginBottom: 16 }}>
+              <h3 style={{ fontSize: 16, margin: "0 0 4px" }}>
+                {localeNativeLabels[lang]} ({lang.toUpperCase()})
+              </h3>
+              <ul
+                style={{
+                  margin: 0,
+                  paddingLeft: 18,
+                  lineHeight: 1.7,
+                  wordBreak: "break-all",
+                }}
+              >
+                {[
                   {
-                    url: `${xmlUrl}?city=${city}&lang=${lang}`,
-                    label: `${city === "danang" ? "Da Nang" : "Da Lat"} (XML)`,
+                    url: `${format === "xml" ? xmlUrl : tsvUrl}?lang=${lang}`,
+                    label: t.shopping.feedUrlsTitle,
                   },
                   {
-                    url: `${tsvUrl}?city=${city}&lang=${lang}`,
-                    label: `${city === "danang" ? "Da Nang" : "Da Lat"} (TSV)`,
+                    url: `${PUBLIC_SITE_ORIGIN}/feeds/google-local-inventory.${format}?lang=${lang}`,
+                    label: t.shopping.localTitle,
                   },
-                ]),
-                {
-                  url: `${PUBLIC_SITE_ORIGIN}/feeds/google-local-inventory.xml?lang=${lang}`,
-                  label: `${t.shopping.localTitle} (XML)`,
-                },
-                {
-                  url: `${PUBLIC_SITE_ORIGIN}/feeds/google-local-inventory.txt?lang=${lang}`,
-                  label: `${t.shopping.localTitle} (TSV)`,
-                },
-              ].map((feed) => (
-                <li key={feed.url}>
-                  <a href={feed.url} target="_blank" rel="noopener noreferrer">
-                    {feed.url}
-                  </a>{" "}
-                  — {feed.label}
-                </li>
-              ))}
-            </ul>
-          </details>
-        ))}
+                ].map((feed) => (
+                  <li key={feed.url}>
+                    {feed.label}:{" "}
+                    <a
+                      href={feed.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {feed.url}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ));
+          return format === "xml" ? (
+            <div key={format}>{content}</div>
+          ) : (
+            <details key={format} style={{ marginBottom: 12 }}>
+              <summary
+                style={{
+                  cursor: "pointer",
+                  minHeight: 44,
+                  alignContent: "center",
+                }}
+              >
+                TSV
+              </summary>
+              {content}
+            </details>
+          );
+        })}
         <p style={{ fontSize: 13, opacity: 0.75, marginBottom: 0 }}>
           {t.shopping.gmcHint}
         </p>
@@ -252,7 +230,14 @@ export default async function AdminShoppingPage({
         <p style={{ opacity: 0.8, lineHeight: 1.55, marginTop: 0 }}>
           {t.shopping.localIntro}
         </p>
-        <ul style={{ margin: "0 0 12px", paddingLeft: 18, lineHeight: 1.7, wordBreak: "break-all" }}>
+        <ul
+          style={{
+            margin: "0 0 12px",
+            paddingLeft: 18,
+            lineHeight: 1.7,
+            wordBreak: "break-all",
+          }}
+        >
           <li>
             <a href={localXmlUrl} target="_blank" rel="noopener noreferrer">
               {localXmlUrl}
@@ -299,7 +284,10 @@ export default async function AdminShoppingPage({
           {t.shopping.settingsTitle}
         </h2>
         <form action={saveGoogleMerchantSettingsAction} className="admin-form">
-          <label className="admin-field" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <label
+            className="admin-field"
+            style={{ display: "flex", alignItems: "center", gap: 8 }}
+          >
             <input
               type="checkbox"
               name="enabled"
@@ -311,26 +299,13 @@ export default async function AdminShoppingPage({
           <div className="admin-grid-2">
             <label className="admin-field">
               <span>{t.shopping.defaultLocale}</span>
-              <select name="defaultLocale" defaultValue={settings.defaultLocale}>
+              <select
+                name="defaultLocale"
+                defaultValue={settings.defaultLocale}
+              >
                 {locales.map((lang) => (
                   <option key={lang} value={lang}>
                     {localeNativeLabels[lang]} ({lang})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="admin-field">
-              <span>{t.shopping.defaultCity}</span>
-              <select name="defaultCitySlug" defaultValue={settings.defaultCitySlug}>
-                {(cities.length
-                  ? cities
-                  : [
-                      { slug: "danang", nameEn: "Da Nang", nameVi: "Đà Nẵng" },
-                      { slug: "dalat", nameEn: "Da Lat", nameVi: "Đà Lạt" },
-                    ]
-                ).map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {locale === "vi" ? c.nameVi : c.nameEn}
                   </option>
                 ))}
               </select>
@@ -387,7 +362,9 @@ export default async function AdminShoppingPage({
                   <tr key={`${row.sku}-${row.reason}`}>
                     <td>{row.sku}</td>
                     <td>
-                      <Link href={`/admin/products?q=${encodeURIComponent(row.sku)}`}>
+                      <Link
+                        href={`/admin/products?q=${encodeURIComponent(row.sku)}`}
+                      >
                         {row.slug}
                       </Link>
                     </td>
@@ -439,7 +416,9 @@ export default async function AdminShoppingPage({
                   </td>
                   <td>{locale === "vi" ? p.nameVi : p.nameEn}</td>
                   <td>
-                    {p.googleShopping ? t.shopping.included : t.shopping.excluded}
+                    {p.googleShopping
+                      ? t.shopping.included
+                      : t.shopping.excluded}
                   </td>
                   <td>
                     <form action={setProductGoogleShoppingAction}>
