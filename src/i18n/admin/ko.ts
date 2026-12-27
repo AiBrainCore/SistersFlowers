@@ -920,7 +920,7 @@ export const ko = {
     guest: "손님",
     product: "꽃다발",
     ui: {
-      intro: "상품에 대한 고객 리뷰를 읽고 게시할 리뷰를 선택하세요.",
+      starLabels: ["별 1개", "별 2개", "별 3개", "별 4개", "별 5개"],
       feedTitle: "Google Shopping 상품 리뷰",
       feedHelp: "이 링크를 Google Merchant Center의 Reviews → Product reviews에 복사하세요. Google은 서면 상품 리뷰가 50개 이상이면 상품 평점을 표시합니다.",
       approvedCount: "승인된 서면 상품 리뷰",

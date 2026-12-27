@@ -955,7 +955,7 @@ export const en = {
     guest: "Guest",
     product: "Bouquet",
     ui: {
-      intro: "Read customer reviews of your products and choose which ones to publish.",
+      starLabels: ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"],
       feedTitle: "Product reviews for Google Shopping",
       feedHelp: "Copy this link into Google Merchant Center under Reviews → Product reviews. Google shows product ratings after receiving at least 50 written product reviews.",
       approvedCount: "Approved written product reviews",

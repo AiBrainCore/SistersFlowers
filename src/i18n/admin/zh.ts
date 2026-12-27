@@ -949,7 +949,7 @@ export const zh = {
     guest: "访客",
     product: "花束",
     ui: {
-      intro: "阅读顾客对商品的评价，并选择要发布的评价。",
+      starLabels: ["1 星", "2 星", "3 星", "4 星", "5 星"],
       feedTitle: "Google Shopping 商品评价",
       feedHelp: "将此链接复制到 Google Merchant Center 的 Reviews → Product reviews。Google 收到至少 50 条书面商品评价后才会显示商品评分。",
       approvedCount: "已批准的书面商品评价",
