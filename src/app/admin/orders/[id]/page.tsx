@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
-import { AdminCityBar } from "@/components/admin/admin-city-bar";
-import { readAdminCityView } from "@/lib/admin-city-context";
 import {
   markStudioPaymentAction,
   setStudioBalanceMethodAction,
@@ -228,19 +226,6 @@ export default async function AdminOrderDetailPage({
             </Link>
           ) : null}
         </div>
-        {staff.cityScope === "both" ? (
-          <AdminCityBar
-            view={await readAdminCityView(staff.cityScope)}
-            canSwitch
-            labels={{
-              all: t.nav.cityViewAll,
-              danang: t.nav.cityDaNang,
-              dalat: t.nav.cityDaLat,
-              hint: t.nav.cityViewHint,
-            }}
-          />
-        ) : null}
-
         {saved ? (
           <p className="admin-orders-flash">{t.common.saved}</p>
         ) : null}

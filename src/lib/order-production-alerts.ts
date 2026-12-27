@@ -16,16 +16,18 @@ import { orderWhereForCityScope } from "@/lib/staff-roles";
 export type AlertSeverity = "reminder" | "urgent" | "critical";
 
 /**
- * Documented defaults — tune per salon schedule later.
- * productionDayEndHour: assumed end of prep window on productionDate (Saigon).
+ * Production alerts are based only on the delivery or pickup time.
+ * productionDayEndHour remains a fallback for orders without a delivery date.
  */
 export const PRODUCTION_ALERT_CONFIG = {
-  /** Assumed end of production workday (Saigon local hour). */
+  /** Fallback deadline on productionDate when no delivery date exists. */
   productionDayEndHour: 20,
-  /** Hours before day-end → REMINDER. */
+  /** Hours before delivery → production REMINDER. Also used for deposit reminders. */
   reminderHoursBeforeEnd: 4,
-  /** Hours before day-end → URGENT. */
+  /** Hours before delivery → production URGENT. */
   urgentHoursBeforeEnd: 2,
+  /** Hours before delivery → production CRITICAL. */
+  criticalHoursBeforeEnd: 1,
   /** Hours before delivery time → delivery REMINDER (READY orders). */
   deliveryReminderHours: 3,
   /** Hours before delivery → delivery URGENT if still READY (not out). */
@@ -53,25 +55,6 @@ export type ProductionAlert = {
   deliveryDueAt: number | null;
 };
 
-function saigonParts(now: Date) {
-  const fmt = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Saigon",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-  const parts = Object.fromEntries(
-    fmt.formatToParts(now).map((p) => [p.type, p.value]),
-  );
-  const ymd = `${parts.year}-${parts.month}-${parts.day}`;
-  const hour = Number(parts.hour);
-  const minute = Number(parts.minute);
-  return { ymd, hour, minute, minutes: hour * 60 + minute };
-}
-
 function productionDeadlineMs(productionYmd: string, endHour: number) {
   return startOfDaySaigon(productionYmd).getTime() + endHour * 60 * 60 * 1000;
 }
@@ -94,59 +77,16 @@ function deliveryDeadlineMs(
   return startOfDaySaigon(day).getTime() + (h * 60 + m) * 60 * 1000;
 }
 
-function severityForProduction(input: {
-  nowMs: number;
-  productionYmd: string;
-  todayYmd: string;
-  cfg: typeof PRODUCTION_ALERT_CONFIG;
-}): AlertSeverity | null {
-  const endMs = productionDeadlineMs(
-    input.productionYmd,
-    input.cfg.productionDayEndHour,
-  );
-  const reminderMs =
-    endMs - input.cfg.reminderHoursBeforeEnd * 60 * 60 * 1000;
-  const urgentMs = endMs - input.cfg.urgentHoursBeforeEnd * 60 * 60 * 1000;
-
-  if (input.productionYmd < input.todayYmd || input.nowMs >= endMs) {
-    return "critical";
-  }
-  if (input.nowMs >= urgentMs) return "urgent";
-  if (input.nowMs >= reminderMs) return "reminder";
-  // Same production day early morning — still soft reminder if delivery is early next day
-  if (input.productionYmd === input.todayYmd) return "reminder";
-  return null;
-}
-
-function bumpByDeliveryProximity(
-  current: AlertSeverity | null,
-  input: {
-    nowMs: number;
-    deliveryMs: number | null;
-    cfg: typeof PRODUCTION_ALERT_CONFIG;
-  },
+function severityForDelivery(
+  nowMs: number,
+  deadlineMs: number,
+  cfg: typeof PRODUCTION_ALERT_CONFIG,
 ): AlertSeverity | null {
-  if (input.deliveryMs === null) return current;
-  const hoursLeft = (input.deliveryMs - input.nowMs) / (60 * 60 * 1000);
-  let next = current;
-  if (hoursLeft <= input.cfg.deliveryUrgentHours) {
-    next = rankUp(next, "critical");
-  } else if (hoursLeft <= input.cfg.deliveryReminderHours + 6) {
-    // Within ~9h of early morning delivery on production evening
-    next = rankUp(next, "urgent");
-  } else if (hoursLeft <= 24) {
-    next = rankUp(next, "reminder");
-  }
-  return next;
-}
-
-function rankUp(
-  current: AlertSeverity | null,
-  candidate: AlertSeverity,
-): AlertSeverity {
-  const rank = { reminder: 1, urgent: 2, critical: 3 };
-  if (!current) return candidate;
-  return rank[candidate] > rank[current] ? candidate : current;
+  const hoursLeft = (deadlineMs - nowMs) / (60 * 60 * 1000);
+  if (hoursLeft <= cfg.criticalHoursBeforeEnd) return "critical";
+  if (hoursLeft <= cfg.urgentHoursBeforeEnd) return "urgent";
+  if (hoursLeft <= cfg.reminderHoursBeforeEnd) return "reminder";
+  return null;
 }
 
 function itemSummary(
@@ -226,7 +166,6 @@ export function evaluateOrderProductionAlert(
     return null;
   }
 
-  const { ymd: todayYmd } = saigonParts(now);
   const nowMs = now.getTime();
   const productionYmd =
     parseYmd(order.productionDate) ||
@@ -272,81 +211,23 @@ export function evaluateOrderProductionAlert(
   }
 
   if (stage === "waiting" || stage === "making") {
-    if (!productionYmd) {
-      // No production day — still warn if delivery is imminent
-      const sev = bumpByDeliveryProximity(null, {
-        nowMs,
-        deliveryMs,
-        cfg,
-      });
-      if (!sev) return null;
-      const msg = messages({
-        severity: sev,
-        kind: "production",
-        deliveryTime: order.deliveryTime || null,
-        deliveryDate: order.deliveryDate || null,
-      });
-      return {
-        id: `prod:${order.id}`,
-        orderId: order.id,
-        code,
-        source: order.source,
-        fulfillment: order.fulfillment,
-        severity: sev,
-        kind: "production",
-        stage,
-        productionDate: null,
-        deliveryDate: order.deliveryDate || null,
-        deliveryTime: order.deliveryTime || null,
-        itemSummary: itemSummary(order.items || []),
-        messageEn: msg.en,
-        messageVi: msg.vi,
-        dueAt: deliveryMs || nowMs,
-        deliveryDueAt: deliveryMs,
-      };
-    }
-
-    // Future production day — quiet unless delivery is very soon
-    if (productionYmd > todayYmd) {
-      const sev = bumpByDeliveryProximity(null, { nowMs, deliveryMs, cfg });
-      if (!sev || sev === "reminder") return null;
-      const msg = messages({
-        severity: sev,
-        kind: "production",
-        deliveryTime: order.deliveryTime || null,
-        deliveryDate: order.deliveryDate || null,
-      });
-      return {
-        id: `prod:${order.id}`,
-        orderId: order.id,
-        code,
-        source: order.source,
-        fulfillment: order.fulfillment,
-        severity: sev,
-        kind: "production",
-        stage,
-        productionDate: productionYmd,
-        deliveryDate: order.deliveryDate || null,
-        deliveryTime: order.deliveryTime || null,
-        itemSummary: itemSummary(order.items || []),
-        messageEn: msg.en,
-        messageVi: msg.vi,
-        dueAt: deliveryMs || productionDeadlineMs(productionYmd, cfg.productionDayEndHour),
-        deliveryDueAt: deliveryMs,
-      };
-    }
-
-    let sev = severityForProduction({
-      nowMs,
-      productionYmd,
-      todayYmd,
-      cfg,
-    });
-    sev = bumpByDeliveryProximity(sev, { nowMs, deliveryMs, cfg });
+    const deadline =
+      deliveryMs ??
+      (productionYmd
+        ? productionDeadlineMs(productionYmd, cfg.productionDayEndHour)
+        : null);
+    if (deadline == null) return null;
+    const sev = severityForDelivery(nowMs, deadline, cfg);
     if (!sev) return null;
-
+    const threshold =
+      sev === "critical"
+        ? cfg.criticalHoursBeforeEnd
+        : sev === "urgent"
+          ? cfg.urgentHoursBeforeEnd
+          : cfg.reminderHoursBeforeEnd;
     const msg = messages({
-      severity: sev,
+      // The order is overdue only once the delivery or pickup time has arrived.
+      severity: sev === "critical" && nowMs < deadline ? "urgent" : sev,
       kind: "production",
       deliveryTime: order.deliveryTime || null,
       deliveryDate: order.deliveryDate || null,
@@ -356,7 +237,7 @@ export function evaluateOrderProductionAlert(
       orderId: order.id,
       code,
       source: order.source,
-        fulfillment: order.fulfillment,
+      fulfillment: order.fulfillment,
       severity: sev,
       kind: "production",
       stage,
@@ -366,7 +247,7 @@ export function evaluateOrderProductionAlert(
       itemSummary: itemSummary(order.items || []),
       messageEn: msg.en,
       messageVi: msg.vi,
-      dueAt: productionDeadlineMs(productionYmd, cfg.productionDayEndHour),
+      dueAt: deadline - threshold * 60 * 60 * 1000,
       deliveryDueAt: deliveryMs,
     };
   }

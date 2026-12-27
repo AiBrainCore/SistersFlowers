@@ -43,7 +43,7 @@ export default async function AdminNewOrderPage({
       : [];
 
   return (
-    <AdminShell title={t.orders.newOrder} section="orders">
+    <AdminShell title={t.orders.newOrder} section="orders" hideCityBar>
       {denied ? (
         <p className="admin-banner-err">{t.staff.denied}</p>
       ) : null}
