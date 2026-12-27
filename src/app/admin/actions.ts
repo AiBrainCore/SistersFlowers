@@ -512,6 +512,10 @@ export async function deleteCustomerAction(formData: FormData) {
       if (!inScope) {
         redirect("/admin/customers?denied=city");
       }
+      const totalOrders = await prisma.order.count({ where: { customerId: id } });
+      if (totalOrders !== inScope) {
+        redirect("/admin/customers?denied=city");
+      }
     }
     // Orders keep history: customerId becomes null (onDelete: SetNull).
     await prisma.customer.delete({ where: { id } });
@@ -1065,6 +1069,36 @@ export async function createStudioOrderAction(formData: FormData) {
       redirect("/admin/orders/new?error=billing_retail_disabled");
     }
   }
+  const selectedCustomerId = String(formData.get("customerId") || "").trim();
+  const createNewCustomer = formData.get("createCustomer") === "1";
+  const crm = await import("@/lib/customer-crm");
+  const { customerWhereForCityScope } = await import("@/lib/staff-roles");
+  if (selectedCustomerId) {
+    const selected = await prisma.customer.findFirst({
+      where: {
+        AND: [
+          { id: selectedCustomerId },
+          customerWhereForCityScope(staff.cityScope),
+        ],
+      },
+      select: { id: true },
+    });
+    if (!selected) redirect("/admin/orders/new?error=customer_not_found");
+  }
+  if (createNewCustomer && selectedCustomerId) {
+    redirect("/admin/orders/new?error=customer_not_found");
+  }
+  if (createNewCustomer) {
+    try {
+      crm.newCustomerData({ name: customerName, phone, email: emailRaw, locale: "vi" });
+    } catch (error) {
+      if (error instanceof crm.CrmError) {
+        redirect(`/admin/orders/new?error=customer_${error.code}`);
+      }
+      throw error;
+    }
+  }
+
   const saleCode = await allocateSaleCode(branch.slug);
   const reference = makeOrderReference();
   const zone =
@@ -1078,13 +1112,33 @@ export async function createStudioOrderAction(formData: FormData) {
       : quotedAddress || "—";
 
   const { upsertBuyerCustomer } = await import("@/lib/customer-identity");
-  const customerId = await upsertBuyerCustomer({
-    name: customerName,
-    phone: phone || null,
-    email,
-    address: orderAddress,
-    preferredLocale: "vi",
-  });
+  let customerId: string | null = selectedCustomerId || null;
+  if (createNewCustomer) {
+    try {
+      customerId = (
+        await prisma.$transaction((tx) =>
+          crm.createDistinctCustomer(tx, {
+            name: customerName,
+            phone,
+            email: emailRaw,
+            locale: "vi",
+          }),
+        )
+      ).id;
+    } catch (error) {
+      if (error instanceof crm.CrmError) {
+        redirect(`/admin/orders/new?error=customer_${error.code}`);
+      }
+      throw error;
+    }
+  } else if (!customerId) {
+    customerId = await upsertBuyerCustomer({
+      name: customerName,
+      phone: phone || null,
+      email,
+      preferredLocale: "vi",
+    });
+  }
 
   let order;
   try {

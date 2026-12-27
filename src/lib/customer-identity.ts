@@ -17,18 +17,10 @@ export function normalizePhone(raw: string | null | undefined): string | null {
   return digits;
 }
 
-function normalizeEmail(raw: string | null | undefined): string | null {
+export function normalizeEmail(raw: string | null | undefined): string | null {
   const email = (raw || "").trim().toLowerCase();
   if (!email || !email.includes("@")) return null;
   return email;
-}
-
-const AUTH_PROVIDERS = new Set(["email", "google", "zalo"]);
-
-function normalizeAddress(raw: string | null | undefined): string | null {
-  const address = (raw || "").trim();
-  if (!address || address === "—") return null;
-  return address;
 }
 
 export async function upsertBuyerCustomer(input: {
@@ -43,9 +35,8 @@ export async function upsertBuyerCustomer(input: {
   const name = (input.name || "").trim() || null;
   const phone = normalizePhone(input.phone);
   const email = normalizeEmail(input.email);
-  const address = normalizeAddress(input.address);
   const locale =
-    input.preferredLocale === "en" || input.preferredLocale === "vi"
+    input.preferredLocale && ["vi", "en", "ru", "ko", "zh"].includes(input.preferredLocale)
       ? input.preferredLocale
       : "vi";
 
@@ -55,19 +46,8 @@ export async function upsertBuyerCustomer(input: {
     const existing = await prisma.customer.findUnique({
       where: { id: input.knownCustomerId },
     });
-    if (existing) {
-      await prisma.customer.update({
-        where: { id: existing.id },
-        data: {
-          name: name || undefined,
-          phone: phone || undefined,
-          email: email || undefined,
-          address: address || undefined,
-          preferredLocale: locale,
-        },
-      });
-      return existing.id;
-    }
+    // Orders retain their own contact details. Preserve the saved customer profile.
+    if (existing) return existing.id;
   }
 
   let match =
@@ -93,29 +73,15 @@ export async function upsertBuyerCustomer(input: {
     });
   }
 
-  if (match) {
-    const keepProvider = AUTH_PROVIDERS.has(match.provider);
-    await prisma.customer.update({
-      where: { id: match.id },
-      data: {
-        name: name || undefined,
-        phone: phone || match.phone || undefined,
-        email: email || match.email || undefined,
-        address: address || undefined,
-        preferredLocale: locale,
-        // Never downgrade a real account to guest
-        provider: keepProvider ? undefined : match.provider || "guest",
-      },
-    });
-    return match.id;
-  }
+  if (match) return match.id;
 
   const created = await prisma.customer.create({
     data: {
       name,
       phone,
       email,
-      address,
+      // Delivery and pickup addresses belong to the order.
+      address: null,
       preferredLocale: locale,
       provider: "guest",
     },
