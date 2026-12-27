@@ -2,6 +2,18 @@
 
 Account: [Merchant Center overview](https://merchants.google.com/mc/overview?a=5905263409) (`a=5905263409`).
 
+## Permanent business constraints
+
+- Sisters Flowers operates under one legal entity: **CÔNG TY TNHH SISTERS FLOWERS**.
+- Physical stores: **Da Nang (`SF-DANANG`)** and **Da Lat (`SF-DALAT`)**.
+- Target country: **Vietnam only**.
+- Supported languages: **Vietnamese, English, Russian, Korean and Chinese**.
+- Currency: **VND**.
+- Delivery and pickup must follow existing city-specific business rules.
+- Language must never determine the target country.
+
+See [geographic targeting audit](google-merchant-geographic-audit.md) for the 27 December 2026 findings and the Merchant Center administrator procedure.
+
 ## Feed URLs (production)
 
 | Format | URL |
