@@ -140,6 +140,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         description,
         image: product.image,
         price: product.price,
+        sku: product.sku,
         slug: product.slug,
         ratingAverage: averageFromSums(
           product.ratingSum ?? 0,

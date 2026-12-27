@@ -12,6 +12,8 @@ Date: 27 December 2026 (Asia/Saigon). Merchant Center account: `5905263409`.
 - Delivery and pickup must follow existing city-specific business rules.
 - Language must never determine the target country.
 
+The evidence below was collected before the public feeds were combined. The current setup uses one combined online feed and one local inventory feed per language, each covering both cities. See [Merchant feed documentation](google-merchant-feed.md).
+
 ## Reported issue and conclusion
 
 The owner reported that Merchant Center automatically discovered 1,679 product records. Of these, 75 Korean records were assigned to South Korea, 143 Russian records to Russia plus another country, and 12 Russian records to Ukraine. These are 230 reported records with incorrect geographic assignments. Merchant Center also showed a critical missing Korean business registration number issue.

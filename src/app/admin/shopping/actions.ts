@@ -14,12 +14,18 @@ async function requireAdmin() {
 export async function saveGoogleMerchantSettingsAction(formData: FormData) {
   await requireAdmin();
   const enabled = formData.get("enabled") === "on";
-  const defaultLocale = parseMerchantLocale(
-    String(formData.get("defaultLocale") || "vi"),
-  );
+  const submittedLocale = formData.get("defaultLocale");
+  const defaultLocale =
+    typeof submittedLocale === "string"
+      ? parseMerchantLocale(submittedLocale)
+      : undefined;
+  const submittedCity = formData.get("defaultCitySlug");
   const defaultCitySlug =
-    String(formData.get("defaultCitySlug") || "danang").trim() || "danang";
-  const brand = String(formData.get("brand") || BRAND.name).trim() || BRAND.name;
+    typeof submittedCity === "string" && submittedCity.trim()
+      ? submittedCity.trim()
+      : undefined;
+  const brand =
+    String(formData.get("brand") || BRAND.name).trim() || BRAND.name;
   const googleProductCategory =
     String(formData.get("googleProductCategory") || "").trim() ||
     "Arts & Entertainment > Party & Celebration > Gift Giving > Fresh Cut Flowers";
@@ -36,8 +42,8 @@ export async function saveGoogleMerchantSettingsAction(formData: FormData) {
     create: {
       id: "default",
       enabled,
-      defaultLocale,
-      defaultCitySlug,
+      defaultLocale: defaultLocale ?? "vi",
+      defaultCitySlug: defaultCitySlug ?? "danang",
       brand,
       googleProductCategory,
       shippingFlatVnd,
@@ -78,7 +84,10 @@ export async function setProductGoogleShoppingAction(formData: FormData) {
   revalidatePath("/feeds/google-merchant.txt");
   revalidatePath("/feeds/google-local-inventory.xml");
   revalidatePath("/feeds/google-local-inventory.txt");
-  redirect("/admin/shopping?saved=product");
+  const query = String(formData.get("q") || "").trim().slice(0, 100);
+  redirect(
+    `/admin/shopping?saved=product${query ? `&q=${encodeURIComponent(query)}` : ""}`,
+  );
 }
 
 export async function enableAllPublishedGoogleShoppingAction() {

@@ -18,6 +18,7 @@ import {
   merchantProductType,
 } from "@/lib/google-merchant/description";
 import { parseMerchantLocale } from "@/lib/google-merchant/locale";
+import { merchantImageUrlIssue } from "./image-url";
 
 export type MerchantFeedOptions = {
   locale?: Locale;
@@ -214,6 +215,14 @@ export async function buildGoogleMerchantFeed(
       continue;
     }
 
+    if (merchantImageUrlIssue(imageLink)) {
+      issues.push({
+        sku: product.sku,
+        slug: product.slug,
+        reason: "invalid_image_url",
+      });
+    }
+
     const localized =
       locale === "ru"
         ? {
@@ -282,9 +291,17 @@ export async function buildGoogleMerchantFeed(
       product.productType || "bouquet",
       locale,
     );
-    const additionalImageLink = product.imageFallback
+    let additionalImageLink = product.imageFallback
       ? absoluteImageUrl(product.imageFallback)
       : undefined;
+    if (additionalImageLink && merchantImageUrlIssue(additionalImageLink)) {
+      issues.push({
+        sku: product.sku,
+        slug: product.slug,
+        reason: "invalid_additional_image_url",
+      });
+      additionalImageLink = undefined;
+    }
 
     const promo = pickPromotion(promos, {
       productId: product.id,

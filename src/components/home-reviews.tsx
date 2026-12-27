@@ -136,13 +136,13 @@ function ReviewCard({
   viaGoogle: string;
 }) {
   return (
-    <Reveal delay={(index + 1) as 1 | 2 | 3}>
+    <Reveal delay={(index + 1) as 1 | 2 | 3} className="h-full min-w-0">
       <blockquote
         lang={/[\u00C0-\u1EF9]/.test(review.quote) ? "vi" : "en"}
         className="glass flex h-full flex-col rounded-2xl border border-citrus/15 p-5 shadow-[0_14px_36px_rgba(44,41,38,0.07)] sm:p-6"
       >
         <StarRow stars={review.stars} />
-        <p className="mt-3 flex-1 text-sm leading-7 text-forest">
+        <p className="mt-3 flex-1 break-words text-base leading-7 text-forest">
           “{review.quote}”
         </p>
         <footer className="mt-5 border-t border-citrus/20 pt-4">
