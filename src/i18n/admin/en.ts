@@ -870,6 +870,7 @@ export const en = {
     include: "Include",
     exclude: "Exclude",
     ui: {
+      excludedCount: "Excluded products",
       intro: "Copy the links below into Google Merchant Center. Each language has one online feed and one feed for both stores.",
       openGmc: "Open Merchant Center",
       products: "Products",

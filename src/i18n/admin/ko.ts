@@ -835,6 +835,7 @@ export const ko = {
     include: "포함",
     exclude: "제외",
     ui: {
+      excludedCount: "제외된 상품",
       intro: "아래 링크를 복사하여 Google Merchant Center에 붙여넣으세요. 언어별로 온라인 피드 하나와 두 매장용 피드 하나가 있습니다.",
       openGmc: "Merchant Center 열기",
       products: "상품",

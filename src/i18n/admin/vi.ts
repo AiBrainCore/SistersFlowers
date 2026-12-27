@@ -867,6 +867,7 @@ export const vi = {
     include: "Bật",
     exclude: "Tắt",
     ui: {
+      excludedCount: "Sản phẩm bị loại trừ",
       intro: "Sao chép các liên kết bên dưới vào Google Merchant Center. Mỗi ngôn ngữ có một nguồn trực tuyến và một nguồn cho cả hai cửa hàng.",
       openGmc: "Mở Merchant Center",
       products: "Sản phẩm",

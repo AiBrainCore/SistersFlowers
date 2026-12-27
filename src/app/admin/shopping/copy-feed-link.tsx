@@ -9,20 +9,35 @@ export function CopyFeedLink({
   copy,
   copied,
   failed,
-  open,
 }: {
   url: string;
   label: string;
   copy: string;
   copied: string;
   failed: string;
-  open: string;
 }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
   async function onCopy() {
     try {
-      await navigator.clipboard.writeText(url);
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = url;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        try {
+          area.select();
+          if (!document.execCommand("copy")) {
+            throw new Error("Copy failed");
+          }
+        } finally {
+          area.remove();
+        }
+      }
       setState("copied");
       window.setTimeout(() => setState("idle"), 2000);
     } catch {
@@ -31,7 +46,16 @@ export function CopyFeedLink({
   }
 
   return (
-    <div>
+    <div className={styles.linkCell}>
+      <a
+        className={styles.url}
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={url}
+      >
+        {url.replace(/^https:\/\//, "")}
+      </a>
       <div className={styles.linkActions}>
         <button
           type="button"
@@ -42,15 +66,6 @@ export function CopyFeedLink({
         >
           <span aria-live="polite">{state === "copied" ? copied : copy}</span>
         </button>
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${open}: ${label}`}
-          title={url}
-        >
-          {open}
-        </a>
       </div>
       {state === "failed" ? (
         <p className={styles.error} role="alert">

@@ -106,6 +106,27 @@
 }
 .onlineTag { background: #fff4eb; color: #a83d0e; }
 .localTag { background: #f2eee8; color: #5c574f; }
+.linkCell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.linkCell > .error { flex-basis: 100%; }
+.url {
+  display: flex;
+  align-items: center;
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 44px;
+  max-width: 520px;
+  color: #c24712;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.url:hover { text-decoration: underline; }
 .linkActions {
   display: flex;
   align-items: center;

@@ -835,6 +835,7 @@ export const ru = {
     include: "Включить",
     exclude: "Исключить",
     ui: {
+      excludedCount: "Исключённые товары",
       intro: "Скопируйте ссылки ниже в Google Merchant Center. Для каждого языка есть один онлайн-фид и один фид для обоих магазинов.",
       openGmc: "Открыть Merchant Center",
       products: "Товары",

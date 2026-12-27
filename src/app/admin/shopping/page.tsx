@@ -175,7 +175,7 @@ export default async function AdminShoppingPage({
             <dd>{feedVi.meta.productCount}</dd>
           </div>
           <div>
-            <dt>{t.shopping.excluded}</dt>
+            <dt>{u.excludedCount}</dt>
             <dd>{excluded}</dd>
           </div>
           <div>
@@ -239,7 +239,6 @@ export default async function AdminShoppingPage({
                           copy={u.copy}
                           copied={u.copied}
                           failed={u.copyFailed}
-                          open={u.open}
                         />
                       </td>
                     </tr>

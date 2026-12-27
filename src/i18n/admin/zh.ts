@@ -864,6 +864,7 @@ export const zh = {
     include: "纳入",
     exclude: "排除",
     ui: {
+      excludedCount: "已排除商品",
       intro: "将下方链接复制到 Google Merchant Center。每种语言有一个在线 Feed 和一个适用于两家门店的 Feed。",
       openGmc: "打开 Merchant Center",
       products: "商品",
