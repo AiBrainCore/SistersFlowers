@@ -398,7 +398,7 @@ export function productJsonLd(input: {
     brand: productBrandJsonLd(),
     ...(sku ? { sku } : {}),
     inLanguage: localeHtmlLang[input.locale],
-    image: [siteUrl(input.image)],
+    image: [seoPublicUrl(input.image.trim())],
     offers:
       storeName && storeAddress
         ? {
@@ -610,6 +610,7 @@ export function workshopEventJsonLd(input: {
 }
 
 type ListProductJsonLdInput = {
+  sku?: string | null;
   name: string;
   description: string;
   image: string;
@@ -632,7 +633,8 @@ function listProductItemJsonLd(locale: Locale, product: ListProductJsonLdInput) 
     name,
     description,
     brand: productBrandJsonLd(),
-    image: [siteUrl(product.image)],
+    ...(product.sku?.trim() ? { sku: product.sku.trim() } : {}),
+    image: [seoPublicUrl(product.image.trim())],
     url,
     offers: productOfferJsonLd(product.price, url, locale),
     ...(aggregateRating ? { aggregateRating } : {}),
