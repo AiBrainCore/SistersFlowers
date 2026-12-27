@@ -1,4 +1,5 @@
 import type { SellerSnapshot } from "@/lib/sellers";
+import { withoutDuplicateCodPayment } from "@/lib/duplicate-cod-payment";
 import { readBilling } from "./billing";
 
 export const INVOICE_STATUSES = [
@@ -186,6 +187,8 @@ export type PaymentLike = {
   amount: number;
   status: string;
   sellerId?: string | null;
+  note?: string | null;
+  createdAt?: Date;
 };
 
 /** Separate order value, money received, refunds, and invoices. Never sum them as sales. */
@@ -199,7 +202,7 @@ export function paymentSummary(
   payments: PaymentLike[],
   events: FinanceEventLike[],
 ) {
-  const confirmed = payments.filter((p) => p.status === "confirmed");
+  const confirmed = withoutDuplicateCodPayment(payments).filter((p) => p.status === "confirmed");
   let advances = 0;
   let finalPayments = 0;
   let otherPayments = 0;

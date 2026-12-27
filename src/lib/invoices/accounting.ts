@@ -1,4 +1,5 @@
 import type { RegistryRow } from "./registry";
+import { withoutDuplicateCodPayment } from "@/lib/duplicate-cod-payment";
 import { readBilling } from "./billing";
 import type { SellerSnapshot } from "@/lib/sellers";
 
@@ -159,7 +160,7 @@ export function accountingEvents(rows: RegistryRow[]): AccountingEvent[] {
     if (r.evaluation.handover.handedOverAt && o.status !== "cancelled") {
       add(`sale:${o.id}`, "sale", r.evaluation.handover.handedOverAt, o.deliveryTotal);
     }
-    for (const p of o.payments) {
+    for (const p of withoutDuplicateCodPayment(o.payments)) {
       if (p.status !== "confirmed") continue;
       if (p.kind === "cod" && o.paymentStatus !== "paid") continue;
       add(

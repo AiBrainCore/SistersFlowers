@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { withoutDuplicateCodPayment } from "@/lib/duplicate-cod-payment";
 import {
   orderCitySlug,
   orderWhereForCityScope,
@@ -26,6 +27,12 @@ export function orderProductValue(
   deliveryFee: number | null | undefined,
 ) {
   return Math.max(0, deliveryTotal - Math.max(0, deliveryFee ?? 0));
+}
+
+export function dashboardPaymentsReceived(
+  payments: Parameters<typeof withoutDuplicateCodPayment>[0],
+): number {
+  return withoutDuplicateCodPayment(payments).reduce((sum, p) => sum + (p.amount || 0), 0);
 }
 
 /** Round a chart maximum up to 1, 2, or 5 times a power of ten. */
@@ -227,7 +234,9 @@ export async function loadDashboardStats(input: {
         createdAt: true,
         zone: true,
         branch: { select: { city: { select: { slug: true } } } },
-        payments: { select: { amount: true } },
+        payments: {
+          select: { amount: true, kind: true, status: true, note: true, createdAt: true },
+        },
       },
       orderBy: { createdAt: "asc" },
       take: 5000,
@@ -278,7 +287,7 @@ export async function loadDashboardStats(input: {
     const productValue = orderProductValue(order.deliveryTotal, fee);
     revenue += productValue;
     deliveryFees += fee;
-    const paid = order.payments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const paid = dashboardPaymentsReceived(order.payments);
     paymentsReceived += paid;
     outstanding += Math.max(0, order.deliveryTotal - paid);
     const citySlug = orderCitySlug(order);
