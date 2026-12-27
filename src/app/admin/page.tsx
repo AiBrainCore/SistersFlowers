@@ -142,6 +142,7 @@ export default async function AdminDashboardPage({
             deliver: t.orders.alertsDeliver,
             timeLeft: t.orders.alertsTimeLeft,
             timeOverdue: t.orders.alertsTimeOverdue,
+            tomorrow: t.orders.dayTomorrow,
           }}
         />
 
