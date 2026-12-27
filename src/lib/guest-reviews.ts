@@ -24,7 +24,12 @@ export type GuestReview = {
   stars: 5 | 4;
   source: GuestReviewSource;
   studio: "dalat" | "danang" | "both";
+  /** Date the review was published on Google, when known. */
+  publishedAt?: string;
 };
+
+/** Counts and latest quotes verified on 27 December 2026. */
+export const GOOGLE_REVIEWS_VERIFIED_AT = "2026-12-27T00:00:00.000Z";
 
 export type StudioGoogleProfile = {
   slug: "dalat" | "danang";
@@ -44,19 +49,41 @@ export type StudioGoogleProfile = {
 
 /**
  * Real Google Business 5★ quotes (verbatim, original language).
- * Homepage shows 3/day via pickGuestReviews — mixed across cities when possible.
+ * Homepage shows the 3 newest reviews via latestGuestReviews.
  * City CTAs below the cards still open each studio’s own Google listing.
  */
 export const GUEST_REVIEW_POOL: GuestReview[] = [
   {
+    id: "google-dalat-furin",
+    quote: "Beautiful 🤩 beautiful 😻",
+    name: "Furin sushi",
+    meta: "Đà Lạt",
+    stars: 5,
+    source: "google",
+    studio: "dalat",
+    publishedAt: "2026-12-21T05:21:41.000Z",
+  },
+  {
+    id: "google-dalat-tien",
+    quote:
+      "Mình đến địa chỉ ở Đà Nẵng để sắm cây tùng, chị chủ siêu nhiệt tình hỗ trợ mình decor cây siêu cute lunnnn",
+    name: "Tien",
+    meta: "Đà Lạt",
+    stars: 5,
+    source: "google",
+    studio: "dalat",
+    publishedAt: "2026-12-05T07:27:05.000Z",
+  },
+  {
     id: "google-dalat-thu-nguyen",
     quote:
-      "Hoa đẹp,phối hoa siêu ưng. C chủ deth nhiệt tình,tư vấn hoa cho chồng mình niềm nở và mình cực kì ưng hoa ở đây. Chồng mình lựa bó nào mình cũng ưng. Shopp 10đ nhé",
+      "Hoa đẹp,phối hoa siêu ưng C chủ deth nhiệt tình,tư vấn hoa cho chồng mình niềm nở và mình cực kì ưng hoa ở đây Chồng mình lựa bó nào mình cũng ưng Shopp 10đ nhé",
     name: "Thu",
     meta: "Đà Lạt",
     stars: 5,
     source: "google",
     studio: "dalat",
+    publishedAt: "2026-09-27T13:47:30.000Z",
   },
   {
     id: "google-dalat-meo-mun",
@@ -170,7 +197,7 @@ export const STUDIO_GOOGLE_PROFILES: StudioGoogleProfile[] = [
     placeId: "ChIJR3OPOi4ZQjERSv5_hslH2oQ",
     rating: 5.0,
     // Fallback until daily OpenAI sync writes GooglePlaceSnapshot.
-    reviewCount: 6,
+    reviewCount: 9,
     mapsUrl: studioMapsUrl(studioBySlug("danang")),
     facebookUrl: studioBySlug("danang").socials.facebook,
   },
@@ -178,7 +205,7 @@ export const STUDIO_GOOGLE_PROFILES: StudioGoogleProfile[] = [
     slug: "dalat",
     placeId: "ChIJD3G8K7YTcTERRCQM8wSngQc",
     rating: 4.8,
-    reviewCount: 21,
+    reviewCount: 24,
     mapsUrl: studioMapsUrl(studioBySlug("dalat")),
     facebookUrl: studioBySlug("dalat").socials.facebook,
   },
@@ -205,62 +232,29 @@ export function studioGoogleWriteReviewUrl(profile: StudioGoogleProfile) {
   return studioReviewCtaUrl(profile);
 }
 
-/**
- * Deterministic daily pick so SSR and client stay in sync.
- * When both cities have quotes, prefer at least one from each in the first slots.
- */
-export function pickGuestReviews(
+/** Newest dated reviews first; preserve source order when dates are unavailable. */
+export function latestGuestReviews(
   count = 3,
-  dayKey = utcDayKey(new Date()),
-  poolIn: GuestReview[] = GUEST_REVIEW_POOL,
+  pool: GuestReview[] = GUEST_REVIEW_POOL,
 ): GuestReview[] {
-  const pool = poolIn.filter((r) => r.stars === 5);
-  if (pool.length <= count) return pool.slice();
-
-  const order = seededOrder(pool.length, dayKey);
-  const picked: GuestReview[] = [];
-  const used = new Set<number>();
-
-  for (const studio of ["dalat", "danang"] as const) {
-    if (picked.length >= count) break;
-    const idx = order.find((i) => !used.has(i) && pool[i]!.studio === studio);
-    if (idx === undefined) continue;
-    used.add(idx);
-    picked.push(pool[idx]!);
-  }
-
-  for (const i of order) {
-    if (picked.length >= count) break;
-    if (used.has(i)) continue;
-    used.add(i);
-    picked.push(pool[i]!);
-  }
-
-  return picked;
-}
-
-function utcDayKey(date: Date) {
-  return date.toISOString().slice(0, 10);
-}
-
-function seededOrder(length: number, seed: string): number[] {
-  let state = hashString(seed) || 1;
-  const indices = Array.from({ length }, (_, i) => i);
-  for (let i = indices.length - 1; i > 0; i -= 1) {
-    state = (state * 1664525 + 1013904223) >>> 0;
-    const j = state % (i + 1);
-    const tmp = indices[i]!;
-    indices[i] = indices[j]!;
-    indices[j] = tmp;
-  }
-  return indices;
-}
-
-function hashString(input: string) {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i += 1) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
+  const seen = new Set<string>();
+  return pool
+    .map((review, index) => ({ review, index }))
+    .sort((a, b) => {
+      const ad = Date.parse(a.review.publishedAt || "");
+      const bd = Date.parse(b.review.publishedAt || "");
+      if (Number.isFinite(ad) && Number.isFinite(bd) && ad !== bd)
+        return bd - ad;
+      if (Number.isFinite(ad) && !Number.isFinite(bd)) return -1;
+      if (!Number.isFinite(ad) && Number.isFinite(bd)) return 1;
+      return a.index - b.index;
+    })
+    .filter(({ review }) => {
+      const key = `${review.studio}:${review.quote.replace(/\s+/g, " ").trim()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, count)
+    .map(({ review }) => review);
 }

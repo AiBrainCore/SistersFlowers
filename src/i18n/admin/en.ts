@@ -86,7 +86,8 @@ export const en = {
     password: "Password",
     enter: "Sign in",
     wrong: "Wrong email or password.",
-    internalAnalytics: "Remember this work browser: exclude its visits from customer analytics even after sign-out. Leave unchecked on shared customer devices.",
+    internalAnalytics:
+      "Remember this work browser: exclude its visits from customer analytics even after sign-out. Leave unchecked on shared customer devices.",
     hint: "Use your Sisters Flowers staff email. Owners manage accounts under Staff.",
   },
   push: {
@@ -103,12 +104,14 @@ export const en = {
     testOk:
       "Test sent to {staff} staff ({devices} device(s)). Anyone without Enable on their phone gets nothing.",
     testNoDevice: "Enable alerts on this phone first, then test.",
-    testNoSubscribers: "No devices subscribed — turn alerts off/on on each phone.",
+    testNoSubscribers:
+      "No devices subscribed — turn alerts off/on on each phone.",
     testSendFailed:
       "Push was rejected (often after a key change). Tap Enable order alerts again, then Send test alert.",
     testError: "Could not send the test alert. Reload admin and try again.",
     sessionExpired: "Session expired — reload admin and sign in again.",
-    reenableHint: "After VAPID keys change: Turn off → Enable again on every phone.",
+    reenableHint:
+      "After VAPID keys change: Turn off → Enable again on every phone.",
   },
   staff: {
     title: "Staff",
@@ -359,7 +362,8 @@ export const en = {
     bulkScope: "Publish status",
     bulkType: "Product type",
     bulkTypeAll: "All types",
-    bulkBouquetOnly: "Bouquets only (S / M / L). Baskets & stands are not changed.",
+    bulkBouquetOnly:
+      "Bouquets only (S / M / L). Baskets & stands are not changed.",
     bulkAbsoluteTitle: "Set absolute S / M / L",
     bulkAbsoluteBody: "Overwrite bouquet sale prices with these VND amounts.",
     bulkAbsoluteCta: "Set bouquet prices",
@@ -373,7 +377,8 @@ export const en = {
       "Overwrite Sale for ALL products of this type in the publish scope? This cannot be undone automatically.",
     bulkClearWas: "Also clear Regular / discounts",
     bulkMarkupTitle: "Supplier / holiday markup %",
-    bulkMarkupBody: "Raises Sale by %. Keep Regular as the old price. Example: 15 → ×1.15.",
+    bulkMarkupBody:
+      "Raises Sale by %. Keep Regular as the old price. Example: 15 → ×1.15.",
     bulkMarkupCta: "Apply markup",
     bulkMarkupConfirm:
       "Raise Sale by this % for the selected type/scope? Regular is kept as baseline. Confirm type is correct — All types affects everything.",
@@ -415,11 +420,13 @@ export const en = {
     bodyEn: "Body EN",
     bodyVi: "Body VI",
     cover: "Cover image",
-    coverHint: "Hero photo for the article card and top of the post. You can replace it anytime.",
+    coverHint:
+      "Hero photo for the article card and top of the post. You can replace it anytime.",
     coverChange: "Choose / replace cover",
     coverRemove: "Remove cover image",
     coverEmpty: "No cover yet — pick a photo below.",
-    imageTip: "In the body toolbar: “+ Image” inserts photos inside the article.",
+    imageTip:
+      "In the body toolbar: “+ Image” inserts photos inside the article.",
     published: "Published on site",
     empty: "No posts yet.",
     slugPlaceholder: "auto from EN title",
@@ -451,7 +458,8 @@ export const en = {
     gallery: "Gallery / booklets",
     certificate: "Certificate offer",
     certificateEnabled: "Enable certificate section publicly",
-    pendingHint: "Unconfirmed prices/times stay hidden or labelled as pending on the site.",
+    pendingHint:
+      "Unconfirmed prices/times stay hidden or labelled as pending on the site.",
     timeTbd: "Time to be confirmed",
   },
   addons: {
@@ -479,13 +487,15 @@ export const en = {
     partnerValue: "Partner / value",
     customer: "Customer",
     settle: "Settle",
-    empty: "No vouchers yet. They appear when an order includes a partner gift voucher.",
+    empty:
+      "No vouchers yet. They appear when an order includes a partner gift voucher.",
     markUsed: "Mark used",
     remit: "Remit",
     face: "Face",
     until: "Until",
     order: "Order",
-    redeemedOk: "Voucher marked as used. Pay the partner the Remit amount when you settle.",
+    redeemedOk:
+      "Voucher marked as used. Pay the partner the Remit amount when you settle.",
     redeemError: "Could not redeem",
   },
   promotions: {
@@ -513,7 +523,8 @@ export const en = {
     title: "Delivery",
     pricingSaved: "Pricing rules saved.",
     v2Title: "Delivery Engine V2",
-    v2Intro: "These rules price every delivery in Da Nang and Da Lat. Free delivery applies only within the free distance.",
+    v2Intro:
+      "These rules price every delivery in Da Nang and Da Lat. Free delivery applies only within the free distance.",
     v2Save: "Save V2 policy",
     v2Saved: "V2 policy saved.",
     baseKm: "Base distance (km)",
@@ -527,7 +538,8 @@ export const en = {
     apiConfigured: "VIETMAP key configured",
     apiMissing: "VIETMAP key is not configured",
     apiUsage: "VIETMAP requests",
-    apiUsageNote: "These counts are Sisters Flowers records, not the remaining balance in the VIETMAP console. Cache hits are saved repeats, not new VIETMAP requests. The day is counted in UTC.",
+    apiUsageNote:
+      "These counts are Sisters Flowers records, not the remaining balance in the VIETMAP console. Cache hits are saved repeats, not new VIETMAP requests. The day is counted in UTC.",
     dailyLimit: "Daily request limit",
     usedToday: "Used today",
     remainingToday: "Left today",
@@ -653,7 +665,8 @@ export const en = {
     payShareDownloadQr: "Download QR",
     payShareSaveQr: "Save or share QR",
     payShareSavingQr: "Saving…",
-    payShareSaveQrError: "Could not save the QR. Long-press the image and save it.",
+    payShareSaveQrError:
+      "Could not save the QR. Long-press the image and save it.",
     payShareBank: "Bank",
     payShareAccountName: "Account holder",
     payShareAccountNumber: "Account number",
@@ -839,7 +852,8 @@ export const en = {
     localTitle: "Free local listings — inventory sync",
     localIntro:
       "Vietnam Free local listings needs an automatic local inventory feed (manual inventory is not supported). Both verified stores, Da Nang (SF-DANANG) and Da Lat (SF-DALAT), are exported.",
-    localStoreCodes: "Store codes (must match Google Business Profile in Merchant Center):",
+    localStoreCodes:
+      "Store codes (must match Google Business Profile in Merchant Center):",
     localStoreActive: "in feed",
     localStoreInactive: "paused (store disabled or city not open)",
     localStoreRows: "rows",
@@ -871,7 +885,8 @@ export const en = {
     exclude: "Exclude",
     ui: {
       excludedCount: "Excluded products",
-      intro: "Copy the links below into Google Merchant Center. Each language has one online feed and one feed for both stores.",
+      intro:
+        "Copy the links below into Google Merchant Center. Each language has one online feed and one feed for both stores.",
       openGmc: "Open Merchant Center",
       products: "Products",
       issues: "Issues to check",
@@ -894,7 +909,8 @@ export const en = {
       copyFailed: "Could not copy. Open the link and copy its address.",
       open: "Open",
       setupTitle: "Settings in Google Merchant Center",
-      setup: "Country: Vietnam only. Currency: VND. Feed label: A. Choose the language shown in the table. Add online feeds under Primary sources and store feeds under Supplemental sources → Add local inventory. Set updates to daily.",
+      setup:
+        "Country: Vietnam only. Currency: VND. Feed label: A. Choose the language shown in the table. Add online feeds under Primary sources and store feeds under Supplemental sources → Add local inventory. Set updates to daily.",
       otherFormats: "Other formats and previous links",
       tsvHelp: "TSV is a spreadsheet-compatible alternative to XML.",
       legacy: "Previous Vietnamese link (still works)",
@@ -902,7 +918,8 @@ export const en = {
       active: "Active",
       paused: "Paused",
       settingsTitle: "Shared settings for all 10 feeds",
-      settingsIntro: "These settings apply to every language. The language of each feed is determined by its link.",
+      settingsIntro:
+        "These settings apply to every language. The language of each feed is determined by its link.",
       enabled: "Enable all 10 feeds",
       enabledHelp: "If turned off, Google will receive empty feeds.",
       onlineSettings: "Apply to the 5 online feeds",
@@ -945,6 +962,38 @@ export const en = {
     hide: "Hide",
     guest: "Guest",
     product: "Bouquet",
+    ui: {
+      intro:
+        "Read customer reviews of your products and choose which ones to publish.",
+      feedTitle: "Product reviews for Google Shopping",
+      feedHelp:
+        "Copy this link into Google Merchant Center under Reviews → Product reviews. Google shows product ratings after receiving at least 50 written product reviews.",
+      approvedCount: "Approved written product reviews",
+      copy: "Copy link",
+      copied: "Copied",
+      copyFailed: "Could not copy. Select the link and copy it manually.",
+      open: "Open",
+      googleTitle: "Google reviews of our stores",
+      googleHelp:
+        "These reviews are about the stores and appear on the homepage. They are separate from reviews of individual products.",
+      danang: "Da Nang",
+      dalat: "Da Lat",
+      reviewCount: "Google reviews",
+      total: "Total Google reviews",
+      viewGoogle: "View on Google",
+      homepage: "Latest reviews on the homepage",
+      refresh: "Refresh from Google",
+      refreshed: "Google reviews updated.",
+      refreshFailed:
+        "Could not update Google reviews. The previous information is still shown.",
+      websiteTitle: "Product reviews on our website",
+      pending: "Waiting for approval",
+      approved: "Published",
+      hidden: "Hidden",
+      approve: "Publish",
+      hide: "Hide",
+      error: "Could not update the review. Please try again.",
+    },
   },
   studio: {
     title: "New order",
@@ -977,13 +1026,15 @@ export const en = {
     pickup: "Pickup at studio",
     pickupHint: "No delivery fee for studio pickup.",
     fee: "Delivery fee (VND)",
-    feeAutoHint: "Calculated from the road distance after you choose the address.",
+    feeAutoHint:
+      "Calculated from the road distance after you choose the address.",
     addressSearch: "Start typing the street, hotel, or landmark",
     addressLoading: "Searching addresses…",
     addressEmpty: "No matching address. Try a street, hotel, or landmark.",
     addressError: "Address search is unavailable. Try again.",
     cityMismatch: "This address is outside the selected branch city.",
-    quotePending: "Choose an address from the list to calculate the delivery fee.",
+    quotePending:
+      "Choose an address from the list to calculate the delivery fee.",
     quoteRequired:
       "Choose the delivery address from the search list so the fee can be calculated.",
     distanceNote: "About {km} km by road",
@@ -1001,8 +1052,10 @@ export const en = {
     paidAlreadyCash: "Already received in cash",
     depositRequired: "Deposit",
     depositRequiredAmount: "Deposit required (VND)",
-    depositRequiredHint: "The order stays on Deposit until this amount is confirmed.",
-    depositZeroHint: "0 means no deposit is required. A manager can save that order.",
+    depositRequiredHint:
+      "The order stays on Deposit until this amount is confirmed.",
+    depositZeroHint:
+      "0 means no deposit is required. A manager can save that order.",
     depositAlreadyCash: "Deposit already received in cash",
     errDepositPermission: "Only a manager can save an order with no deposit.",
     depositReceived: "Deposit received",
@@ -1058,7 +1111,8 @@ export const en = {
     advance: "Advance status",
     needPayment: "Confirm payment before making.",
     created: "Order created.",
-    error: "Branch, buyer name, delivery address (if delivery) and at least one item are required.",
+    error:
+      "Branch, buyer name, delivery address (if delivery) and at least one item are required.",
   },
   inquiries: {
     title: "Inquiries",
@@ -1072,7 +1126,8 @@ export const en = {
   },
   ivory: {
     title: "Ivory",
-    intro: "One assistant for the website and, once connected, the social channels. Staff can take over a chat.",
+    intro:
+      "One assistant for the website and, once connected, the social channels. Staff can take over a chat.",
     channels: "Social channels",
     on: "on",
     off: "off",
@@ -1178,7 +1233,8 @@ export const en = {
   },
   b2bContacts: {
     title: "B2B Contacts",
-    intro: "Hotels, apartments, restaurants and cafés for outreach. These records are never linked to shop customers automatically.",
+    intro:
+      "Hotels, apartments, restaurants and cafés for outreach. These records are never linked to shop customers automatically.",
     search: "Search company or email",
     filterCity: "City",
     filterSegment: "Segment",
@@ -1232,7 +1288,8 @@ export const en = {
     to: "To",
     subject: "Subject",
     sendOne: "Send to one recipient",
-    confirmSend: "I confirm From / To / Subject and consent are correct. Send now.",
+    confirmSend:
+      "I confirm From / To / Subject and consent are correct. Send now.",
     sendBlocked: "Send blocked.",
     sendOk: "Message recorded.",
     sendTested: "Mock send recorded (TESTED) — no SMTP.",
@@ -1253,15 +1310,18 @@ export const en = {
     emergencyStopOff: "B2B emergency stop is OFF.",
     emergencyStopReason: "Stop / resume reason",
     setEmergencyStop: "Enable emergency stop",
-    clearEmergencyStop: "Clear emergency stop (local mock still needs adapter=mock)",
+    clearEmergencyStop:
+      "Clear emergency stop (local mock still needs adapter=mock)",
     campaigns: "Campaigns",
-    campaignsIntro: "Approved advertising campaigns with a durable Postgres send queue. Individual outreach stays on the contact card.",
+    campaignsIntro:
+      "Approved advertising campaigns with a durable Postgres send queue. Individual outreach stays on the contact card.",
     createCampaign: "Create campaign from eligible contacts",
     campaignName: "Campaign name",
     segmentFilter: "Segment filter",
     intervalSeconds: "Interval (seconds)",
     dailyLimit: "Daily limit",
-    campaignAudienceHint: "Adds contacts with GRANTED consent that pass suppression checks. Public scraped lists are not auto-imported.",
+    campaignAudienceHint:
+      "Adds contacts with GRANTED consent that pass suppression checks. Public scraped lists are not auto-imported.",
     approveCampaign: "Freeze snapshots & approve",
     startCampaign: "Start queue",
     pauseCampaign: "Pause queue",
@@ -1270,7 +1330,8 @@ export const en = {
     scheduledAt: "Scheduled (UTC)",
     drainQueueMock: "Drain queue (mock)",
     analytics: "Analytics",
-    analyticsIntro: "High-level B2B communication results. Open/click tracking is intentionally not implemented.",
+    analyticsIntro:
+      "High-level B2B communication results. Open/click tracking is intentionally not implemented.",
     contactsStat: "Active contacts",
     consentGrantedStat: "Consent granted",
     acceptedStat: "Accepted / tested",
@@ -1302,7 +1363,8 @@ export const en = {
     contactName: "Contact person (optional)",
     payerName: "Separate payer (optional)",
     sendEmail: "Send the invoice by email",
-    emailHint: "This choice affects email only. The seller still issues and provides the required invoice.",
+    emailHint:
+      "This choice affects email only. The seller still issues and provides the required invoice.",
     useAddress: "Use the delivery address entered above",
     useEmail: "Use the order email",
     useName: "Use the customer's name",
@@ -1319,12 +1381,13 @@ export const en = {
       country: "Enter a valid two-letter country code.",
       email: "Enter a valid email address for the invoice.",
       length: "Check the length and content of the invoice details.",
-      retail_disabled: "This seller requires invoice recipient details."
-    }
+      retail_disabled: "This seller requires invoice recipient details.",
+    },
   },
   invoices: {
     title: "E-invoices",
-    disabled: "Automatic issuing is off. You can register invoices already issued in the provider's portal.",
+    disabled:
+      "Automatic issuing is off. You can register invoices already issued in the provider's portal.",
     not_issued: "Invoice pending",
     ready_to_issue: "Ready to issue",
     processing: "Invoice processing",
@@ -1334,7 +1397,8 @@ export const en = {
     replaced: "Invoice replaced",
     editBilling: "Edit invoice details",
     saveBilling: "Save invoice details",
-    locked: "Invoice details are locked because issuing has started. Use a correction to change them.",
+    locked:
+      "Invoice details are locked because issuing has started. Use a correction to change them.",
     view: "View",
     details: "Details and history",
     openOrder: "Open order",
@@ -1370,7 +1434,8 @@ export const en = {
     count: "Orders",
     previous: "Previous",
     next: "Next",
-    truncated: "Too many orders. Narrow the date range to see or export all results.",
+    truncated:
+      "Too many orders. Narrow the date range to see or export all results.",
     orderCancelled: "Order cancelled",
     deliveryRefused: "Customer refused the goods",
     redelivery: "Redelivery planned",
@@ -1379,25 +1444,32 @@ export const en = {
     sellerMismatch: "Seller information does not match.",
     amountInvalid: "The order amount is not valid for an invoice.",
     amountMismatch: "Order lines, delivery fee and total do not match.",
-    serviceTiming: "Confirm the invoice timing for services with the accountant.",
+    serviceTiming:
+      "Confirm the invoice timing for services with the accountant.",
     taxUnconfigured: "Tax rules have not been confirmed for this seller.",
     taxConflict: "Overlapping tax rules apply.",
     taxChangesPrice: "Tax-exclusive rules would change the customer price.",
     genericError: "The action could not be completed.",
     billingLocked: "Invoice details are locked.",
-    billingConflict: "Someone else changed these details. Reload the page and try again.",
+    billingConflict:
+      "Someone else changed these details. Reload the page and try again.",
     invalidTime: "Enter a valid time that is not in the future.",
     reasonRequired: "Enter a reason.",
-    refundAmount: "The refund must be greater than zero and no more than the remaining received amount.",
-    invalidDeliveryEvent: "This delivery event cannot be recorded in the current state.",
+    refundAmount:
+      "The refund must be greater than zero and no more than the remaining received amount.",
+    invalidDeliveryEvent:
+      "This delivery event cannot be recorded in the current state.",
     duplicateInvoice: "This invoice or invoice number is already registered.",
     externalNumber: "Enter the invoice number and series.",
     invalidUrl: "Enter a secure link starting with https://.",
     invalidFile: "Upload a PDF up to 5 MB or an XML file up to 2 MB.",
-    adjustmentAmount: "Enter a non-zero adjustment that does not make the invoice total negative.",
-    correctionNotAllowed: "This invoice cannot be corrected in its current state.",
+    adjustmentAmount:
+      "Enter a non-zero adjustment that does not make the invoice total negative.",
+    correctionNotAllowed:
+      "This invoice cannot be corrected in its current state.",
     invalidSettings: "Check the settings and try again.",
-    providerTimeout: "The provider did not respond. Check the invoice status before retrying.",
+    providerTimeout:
+      "The provider did not respond. Check the invoice status before retrying.",
     providerError: "The invoice provider reported an error.",
     documentsUnavailable: "Invoice documents are not available yet.",
     orderTotalChanged: "The order total changed after issuing.",
@@ -1405,7 +1477,8 @@ export const en = {
     needsReview: "Needs review",
     markReviewed: "Mark as reviewed",
     paymentExceptions: "There are payment records that need reconciliation.",
-    legacyRefund: "The order is marked refunded, but no refund amount is recorded.",
+    legacyRefund:
+      "The order is marked refunded, but no refund amount is recorded.",
     estimatedPayment: "Payment amount is derived from the order status.",
     codPending: "Cash on delivery has not been confirmed as received.",
     legacyHandover: "Time taken from the order status history.",
@@ -1423,21 +1496,24 @@ export const en = {
     timeHint: "Leave empty to use the current time.",
     reason: "Reason or note",
     saveEvent: "Save event",
-    deliveryHint: "Record arrival or refusal here. The order status changes only in the order status section. If refused goods are accepted later, set the order back to ready and then mark it delivered.",
+    deliveryHint:
+      "Record arrival or refusal here. The order status changes only in the order status section. If refused goods are accepted later, set the order back to ready and then mark it delivered.",
     payments: "Payments and refunds",
     advances: "Advances received",
     finalPayments: "Final and other payments",
     received: "Total received",
     outstanding: "Outstanding",
     recordRefund: "Record a refund already paid",
-    refundHint: "This records money already returned. It does not transfer money or change an issued invoice.",
+    refundHint:
+      "This records money already returned. It does not transfer money or change an issued invoice.",
     method: "Payment method",
     cash: "Cash",
     transfer: "Bank transfer",
     other: "Other",
     saveRefund: "Save refund",
     registerExternal: "Register an externally issued invoice",
-    externalHint: "Use this only after the official invoice has been issued in the seller's e-invoice portal. This form does not issue an invoice.",
+    externalHint:
+      "Use this only after the official invoice has been issued in the seller's e-invoice portal. This form does not issue an invoice.",
     number: "Invoice number",
     series: "Series",
     template: "Template code",
@@ -1455,7 +1531,8 @@ export const en = {
     adjustment: "Adjustment",
     replacement: "Replacement",
     adjustmentDelta: "Adjustment amount in VND (negative for a reduction)",
-    replacementHint: "A replacement uses the current order lines. The original document remains in the history.",
+    replacementHint:
+      "A replacement uses the current order lines. The original document remains in the history.",
     documents: "Official invoice documents",
     noDocuments: "No official invoice has been registered.",
     history: "History",
@@ -1466,28 +1543,36 @@ export const en = {
     quantity: "Quantity",
     discount: "Discount",
     provider: "Provider",
-    deleteBlocked: "This order has payment, refund, handover, or invoice history and cannot be deleted. Cancel the order to keep its history.",
+    deleteBlocked:
+      "This order has payment, refund, handover, or invoice history and cannot be deleted. Cancel the order to keep its history.",
     documentAmount: "Total amount on the issued invoice (VND)",
     documentSeller: "Confirm that the issued invoice belongs to this seller",
-    documentMismatch: "The amount on the issued invoice differs from the order amount. The invoice was not registered. Check the document or register it for financial review.",
-    registerMismatch: "Register the document with its actual amount and mark it for financial review",
+    documentMismatch:
+      "The amount on the issued invoice differs from the order amount. The invoice was not registered. Check the document or register it for financial review.",
+    registerMismatch:
+      "Register the document with its actual amount and mark it for financial review",
     mismatchReview: "Invoice document amount differs from the order",
-    xmlMismatch: "The uploaded XML does not match the entered invoice details or the order seller.",
+    xmlMismatch:
+      "The uploaded XML does not match the entered invoice details or the order seller.",
     manualSource: "Registered manually from an external portal",
     apiSource: "Confirmed through the provider API",
     invoiceMismatchEvent: "Invoice amount discrepancy recorded",
-    openBeforeMigration: "Created before the invoice register was introduced; still in progress",
+    openBeforeMigration:
+      "Created before the invoice register was introduced; still in progress",
     external: "External portal",
-    providerHint: "Enter the provider name for reference. Saving these settings does not connect a provider or enable issuing.",
+    providerHint:
+      "Enter the provider name for reference. Saving these settings does not connect a provider or enable issuing.",
     account: "Provider account",
     taxRegime: "Tax regime",
     credentialRef: "Credential variable name",
     certificateRef: "Certificate variable name",
-    secretHint: "Enter only a server variable name starting with SF_EINVOICE_. Never enter a key or certificate here.",
+    secretHint:
+      "Enter only a server variable name starting with SF_EINVOICE_. Never enter a key or certificate here.",
     allowRetail: "Allow retail invoices without additional buyer details",
     saveSettings: "Save seller settings",
     taxRules: "Tax rules",
-    taxHint: "Add only rules confirmed by the accountant. These rules do not change storefront prices.",
+    taxHint:
+      "Add only rules confirmed by the accountant. These rules do not change storefront prices.",
     category: "Category",
     product: "Products",
     service: "Services",
@@ -1512,6 +1597,6 @@ export const en = {
     test: "TEST — not an official invoice",
     billingChanged: "Invoice details changed",
     reviewed: "Reviewed",
-    accountant: "Accountant"
+    accountant: "Accountant",
   },
 };

@@ -86,7 +86,8 @@ export const zh = {
     password: "密码",
     enter: "登录",
     wrong: "邮箱或密码错误。",
-    internalAnalytics: "记住此工作浏览器：退出登录后仍不将访问计入客户分析。与客户共用的设备请勿勾选。",
+    internalAnalytics:
+      "记住此工作浏览器：退出登录后仍不将访问计入客户分析。与客户共用的设备请勿勾选。",
     hint: "请使用 Sisters Flowers 员工邮箱。店主在「员工」中管理账号。",
   },
   push: {
@@ -305,14 +306,12 @@ export const zh = {
     shoppingShort: "Shopping feed",
     networkPricing: "全网价格",
     cityAvailabilityTitle: "城市可售",
-    cityAvailabilityHint:
-      "勾选“销售”以在该城市展示。全网价格相同。",
+    cityAvailabilityHint: "勾选“销售”以在该城市展示。全网价格相同。",
     categories: "分类（场合）",
     categoriesHint: "一束花可属于多个场合。",
     productType: "商品类型",
     singlePrice: "固定价格",
-    singlePriceHint:
-      "一个全网价格。各城市相同。勾选“销售”表示该城市有售。",
+    singlePriceHint: "一个全网价格。各城市相同。勾选“销售”表示该城市有售。",
     basePriceHint:
       "每个尺码（S/M/L）一个全网价格。空尺码 = 不售。勾选“销售”表示该城市有售。",
     cityPricing: "城市价格与可售",
@@ -325,7 +324,8 @@ export const zh = {
     cityPriceOverride: "旧版单一城市价（无尺码时）",
     cityAvailable: "在此城市销售",
     sameAsBase: "与基准相同",
-    listPricingHint: "编辑各尺码价格（或固定价），选择可售城市后保存。各城市价格相同。",
+    listPricingHint:
+      "编辑各尺码价格（或固定价），选择可售城市后保存。各城市价格相同。",
     baseShort: "基准",
     saleShort: "售价",
     wasShort: "原价",
@@ -346,8 +346,7 @@ export const zh = {
     priceError: "无法保存 — 请检查售价。",
     bulkTitle: "批量定价",
     bulkToggleHint: "仅在一次改动大量价格时打开",
-    bulkHint:
-      "务必选择商品类型（花束 vs 花篮 vs 花架）。S/M/L = 仅花束。",
+    bulkHint: "务必选择商品类型（花束 vs 花篮 vs 花架）。S/M/L = 仅花束。",
     bulkRules:
       "售价 = 店铺价。原价 = 旧价 / 回退。加价提高售价。折扣降低售价。重置使售价 = 原价（结束加价与折扣）。建议选一种类型 — 少量商品请在卡片上编辑。",
     bulkDone: "批量 {action}：已更新 {n} 个商品。",
@@ -362,11 +361,9 @@ export const zh = {
     bulkAbsoluteConfirm:
       "覆盖此上架范围内全部花束的 S/M/L 售价？无法自动撤销。",
     bulkFixedTitle: "设置固定价（一种类型）",
-    bulkFixedBody:
-      "覆盖一种非花束类型（花篮或花架）的单一售价。",
+    bulkFixedBody: "覆盖一种非花束类型（花篮或花架）的单一售价。",
     bulkFixedCta: "设置固定价",
-    bulkFixedConfirm:
-      "覆盖此上架范围内该类型全部商品的售价？无法自动撤销。",
+    bulkFixedConfirm: "覆盖此上架范围内该类型全部商品的售价？无法自动撤销。",
     bulkClearWas: "同时清除原价 / 折扣",
     bulkMarkupTitle: "供应商 / 节日加价 %",
     bulkMarkupBody: "按 % 提高售价。保留原价为旧价。示例：15 → ×1.15。",
@@ -395,8 +392,7 @@ export const zh = {
     newTitle: "新日志文章",
     editTitle: "编辑日志文章",
     save: "保存文章",
-    intro:
-      "技巧、故事、新闻与合作 — 用于 SEO 与工作室动态的双语文章。",
+    intro: "技巧、故事、新闻与合作 — 用于 SEO 与工作室动态的双语文章。",
     kind: "类型",
     kindTip: "技巧",
     kindStory: "故事",
@@ -523,7 +519,8 @@ export const zh = {
     apiConfigured: "已配置 VIETMAP 密钥",
     apiMissing: "尚未配置 VIETMAP 密钥",
     apiUsage: "VIETMAP 请求",
-    apiUsageNote: "这些是 Sisters Flowers 的记录，不是 VIETMAP 控制台的剩余额度。缓存命中是重复使用，不是新的 VIETMAP 请求。日期按 UTC 计算。",
+    apiUsageNote:
+      "这些是 Sisters Flowers 的记录，不是 VIETMAP 控制台的剩余额度。缓存命中是重复使用，不是新的 VIETMAP 请求。日期按 UTC 计算。",
     dailyLimit: "每日请求上限",
     usedToday: "今日已用",
     remainingToday: "今日剩余",
@@ -635,8 +632,7 @@ export const zh = {
     deliveryShort: "配送",
     filterAll: "全部",
     acceptNew: "接单",
-    awaitingPaymentHint:
-      "网站订单等待已核实付款。确认后自动进入 Waiting。",
+    awaitingPaymentHint: "网站订单等待已核实付款。确认后自动进入 Waiting。",
     payShareTitle: "此订单的付款二维码",
     payShareHint:
       "保存或复制此二维码和付款链接，再发给顾客。二维码只会付到此订单冻结的销售方账户。",
@@ -688,8 +684,7 @@ export const zh = {
     productionDateHint: "清晨配送通常需前一日准备。可手动调整。",
     checklist: "履约清单",
     checklistOverride: "覆盖备注（已授权）",
-    checklistRequired:
-      "在进入此状态前请完成清单（或添加授权覆盖）。",
+    checklistRequired: "在进入此状态前请完成清单（或添加授权覆盖）。",
     checklistComplete: "清单已完成",
     checklistIncomplete: "清单未完成 — 交接状态已锁定",
     acknowledge: "确认已付款订单",
@@ -833,7 +828,8 @@ export const zh = {
     localTitle: "Free local listings — 库存同步",
     localIntro:
       "越南的免费本地商品信息需要自动本地库存 Feed（不支持手动输入库存）。两家已验证的门店，岘港（SF-DANANG）和大叻（SF-DALAT），均会导出。",
-    localStoreCodes: "门店代码（须与 Merchant Center 中的 Google Business Profile 一致）：",
+    localStoreCodes:
+      "门店代码（须与 Merchant Center 中的 Google Business Profile 一致）：",
     localStoreActive: "在信息流中",
     localStoreInactive: "已暂停（门店已停用或城市未开放）",
     localStoreRows: "行数",
@@ -865,7 +861,8 @@ export const zh = {
     exclude: "排除",
     ui: {
       excludedCount: "已排除商品",
-      intro: "将下方链接复制到 Google Merchant Center。每种语言有一个在线 Feed 和一个适用于两家门店的 Feed。",
+      intro:
+        "将下方链接复制到 Google Merchant Center。每种语言有一个在线 Feed 和一个适用于两家门店的 Feed。",
       openGmc: "打开 Merchant Center",
       products: "商品",
       issues: "待检查问题",
@@ -888,7 +885,8 @@ export const zh = {
       copyFailed: "无法复制。请打开链接并复制地址。",
       open: "打开",
       setupTitle: "Google Merchant Center 中的设置",
-      setup: "国家：仅越南。货币：VND。Feed 标签：A。选择表格中的语言。在线 Feed 添加到 Primary sources，门店 Feed 添加到 Supplemental sources → Add local inventory。设置为每天更新。",
+      setup:
+        "国家：仅越南。货币：VND。Feed 标签：A。选择表格中的语言。在线 Feed 添加到 Primary sources，门店 Feed 添加到 Supplemental sources → Add local inventory。设置为每天更新。",
       otherFormats: "其他格式和以前的链接",
       tsvHelp: "TSV 是兼容电子表格的 XML 替代格式。",
       legacy: "以前的越南语链接（仍然有效）",
@@ -939,11 +937,39 @@ export const zh = {
     hide: "隐藏",
     guest: "访客",
     product: "花束",
+    ui: {
+      intro: "阅读顾客对商品的评价，并选择要发布的评价。",
+      feedTitle: "Google Shopping 商品评价",
+      feedHelp:
+        "将此链接复制到 Google Merchant Center 的 Reviews → Product reviews。Google 收到至少 50 条书面商品评价后才会显示商品评分。",
+      approvedCount: "已批准的书面商品评价",
+      copy: "复制链接",
+      copied: "已复制",
+      copyFailed: "无法复制。请选择链接并手动复制。",
+      open: "打开",
+      googleTitle: "门店 Google 评价",
+      googleHelp: "这些是门店评价，显示在首页上，与单个商品评价分开。",
+      danang: "岘港",
+      dalat: "大叻",
+      reviewCount: "条 Google 评价",
+      total: "Google 评价总数",
+      viewGoogle: "在 Google 上查看",
+      homepage: "首页最新评价",
+      refresh: "从 Google 刷新",
+      refreshed: "Google 评价已更新。",
+      refreshFailed: "无法更新 Google 评价。仍显示之前的信息。",
+      websiteTitle: "网站商品评价",
+      pending: "等待批准",
+      approved: "已发布",
+      hidden: "已隐藏",
+      approve: "发布",
+      hide: "隐藏",
+      error: "无法更新评价。请重试。",
+    },
   },
   studio: {
     title: "新订单",
-    intro:
-      "创建电话 / 到店订单。记录定金、全款或信任 COD 后直接进入 Waiting。",
+    intro: "创建电话 / 到店订单。记录定金、全款或信任 COD 后直接进入 Waiting。",
     new: "新订单",
     list: "订单",
     filterApply: "筛选",
@@ -1010,8 +1036,7 @@ export const zh = {
     codTrustedHint:
       "用于朋友、家人或有保障的客人 — 取货或收花时付款，无需定金。",
     depositAmount: "定金金额（VND）",
-    errPaymentRequired:
-      "请选择定金、全款或信任 COD — 待付款仅用于网站订单。",
+    errPaymentRequired: "请选择定金、全款或信任 COD — 待付款仅用于网站订单。",
     errDepositRequired: "请输入小于订单总额的定金。",
     lines: "项目",
     linesHint: "花束、巧克力、泰迪熊… 用 + 逐项添加",
@@ -1032,8 +1057,7 @@ export const zh = {
     creating: "保存中…",
     photoError:
       "订单已保存，但照片未能写入。请用更小的 JPEG/PNG 重试（不要用 HEIC）。",
-    photoPartial:
-      "订单已保存，但部分照片失败。建议使用相册中的 JPEG。",
+    photoPartial: "订单已保存，但部分照片失败。建议使用相册中的 JPEG。",
     today: "今天",
     tomorrow: "明天",
     addressPlaceholder: "门牌、街道、社区…",
@@ -1085,8 +1109,7 @@ export const zh = {
   cards: {
     title: "长贺卡",
     canvaTitle: "Canva 打印（两种方式）",
-    canvaIntro:
-      "从 Canva 导出 PNG（≥300 DPI），上传后选择 Brother 打印方式。",
+    canvaIntro: "从 Canva 导出 PNG（≥300 DPI），上传后选择 Brother 打印方式。",
     canvaChoose: "Canva PNG / JPG",
     canvaMode: "打印方式",
     canvaModeSingle: "1) 单次 — 210 × 355 mm（打印机最大）",
@@ -1106,8 +1129,7 @@ export const zh = {
       "打印对话框：纸张 210 × 355 mm（或 ≤ 355.6 mm），100% 缩放 — 不要“适合页面”。",
     canvaFlip:
       "仅方式 2：一张 210 × 600 mm 纸，两次进纸 — 短边 → 同面 180° → 另一短边。",
-    intro:
-      "下方网页模板可选（仅文字）。工作室 Canva 图请用上方上传。",
+    intro: "下方网页模板可选（仅文字）。工作室 Canva 图请用上方上传。",
     stepTemplate: "模板",
     stepText: "文字",
     stepPreview: "预览",
@@ -1247,13 +1269,15 @@ export const zh = {
     setEmergencyStop: "开启紧急停止",
     clearEmergencyStop: "关闭紧急停止",
     campaigns: "活动",
-    campaignsIntro: "已批准的广告活动与 Postgres 发送队列。单封沟通仍在联系人卡片。",
+    campaignsIntro:
+      "已批准的广告活动与 Postgres 发送队列。单封沟通仍在联系人卡片。",
     createCampaign: "从合格联系人创建活动",
     campaignName: "活动名称",
     segmentFilter: "细分筛选",
     intervalSeconds: "间隔（秒）",
     dailyLimit: "每日上限",
-    campaignAudienceHint: "仅添加 GRANTED 且未被抑制的联系人。不自动导入公开名单。",
+    campaignAudienceHint:
+      "仅添加 GRANTED 且未被抑制的联系人。不自动导入公开名单。",
     approveCampaign: "冻结快照并批准",
     startCampaign: "启动队列",
     pauseCampaign: "暂停队列",
@@ -1311,8 +1335,8 @@ export const zh = {
       country: "请输入有效的两位国家代码。",
       email: "请输入有效的发票接收邮箱。",
       length: "请检查发票信息的长度和内容。",
-      retail_disabled: "此卖家需要发票接收方信息。"
-    }
+      retail_disabled: "此卖家需要发票接收方信息。",
+    },
   },
   invoices: {
     title: "电子发票",
@@ -1415,7 +1439,8 @@ export const zh = {
     timeHint: "留空则使用当前时间。",
     reason: "原因或备注",
     saveEvent: "保存事件",
-    deliveryHint: "在此记录到达或拒收。订单状态只能在订单状态部分更改。如果拒收后客户接收了商品，请将订单改回就绪，然后标记为已交付。",
+    deliveryHint:
+      "在此记录到达或拒收。订单状态只能在订单状态部分更改。如果拒收后客户接收了商品，请将订单改回就绪，然后标记为已交付。",
     payments: "付款与退款",
     advances: "已收预付款",
     finalPayments: "尾款及其他付款",
@@ -1429,7 +1454,8 @@ export const zh = {
     other: "其他",
     saveRefund: "保存退款",
     registerExternal: "登记外部已开具的发票",
-    externalHint: "仅在卖方电子发票平台开具正式发票后使用。此表单不会开具发票。",
+    externalHint:
+      "仅在卖方电子发票平台开具正式发票后使用。此表单不会开具发票。",
     number: "发票号码",
     series: "系列号",
     template: "模板代码",
@@ -1458,10 +1484,12 @@ export const zh = {
     quantity: "数量",
     discount: "折扣",
     provider: "服务商",
-    deleteBlocked: "此订单有付款、退款、交付或发票记录，无法删除。请取消订单以保留记录。",
+    deleteBlocked:
+      "此订单有付款、退款、交付或发票记录，无法删除。请取消订单以保留记录。",
     documentAmount: "已开具发票上的总金额（越南盾）",
     documentSeller: "确认已开具的发票属于此卖方",
-    documentMismatch: "已开具发票的金额与订单金额不一致。发票未登记。请检查文件，或登记该发票以进行财务审核。",
+    documentMismatch:
+      "已开具发票的金额与订单金额不一致。发票未登记。请检查文件，或登记该发票以进行财务审核。",
     registerMismatch: "按实际金额登记文件并标记为需要财务审核",
     mismatchReview: "发票文件金额与订单金额不同",
     xmlMismatch: "上传的 XML 与输入的发票信息或订单卖方不一致。",
@@ -1470,12 +1498,14 @@ export const zh = {
     invoiceMismatchEvent: "已记录发票金额差异",
     openBeforeMigration: "在引入发票登记册之前创建；仍在进行中",
     external: "外部平台",
-    providerHint: "填写服务商名称以供参考。保存这些设置不会连接服务商，也不会启用开票。",
+    providerHint:
+      "填写服务商名称以供参考。保存这些设置不会连接服务商，也不会启用开票。",
     account: "服务商账户",
     taxRegime: "税收制度",
     credentialRef: "凭据变量名称",
     certificateRef: "证书变量名称",
-    secretHint: "仅输入以 SF_EINVOICE_ 开头的服务器变量名称。请勿在此输入密钥或证书。",
+    secretHint:
+      "仅输入以 SF_EINVOICE_ 开头的服务器变量名称。请勿在此输入密钥或证书。",
     allowRetail: "允许不含额外买方信息的零售发票",
     saveSettings: "保存卖方设置",
     taxRules: "税务规则",
@@ -1504,6 +1534,6 @@ export const zh = {
     test: "测试 — 非正式发票",
     billingChanged: "发票信息已更改",
     reviewed: "已审核",
-    accountant: "会计"
+    accountant: "会计",
   },
 };
