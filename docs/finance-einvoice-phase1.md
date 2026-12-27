@@ -122,3 +122,13 @@ Orders created before the finance migration remain visible in the default regist
 Manual invoice registration requires the amount printed on the document and confirmation of the seller. A mismatched amount is recorded for review. The owner may explicitly register the document with its actual amount; the order amount remains unchanged and the invoice is marked for review.
 
 Storefront reuse of saved billing details includes only details entered by that customer while signed in.
+
+## Vietnamese invoice item names
+
+Migration `20261227073600_order_item_vietnamese_name` adds the nullable `OrderItem.nameVi` column without rewriting existing orders or invoices. Previous application versions can continue to insert order items because the column is optional.
+
+Website checkout, workshop registration, and staff-created orders save the Vietnamese name separately from the customer-facing `name`. Staff can enter a Vietnamese invoice name for a custom item. If it is omitted, staff entries that exactly match a product SKU use that product's Vietnamese name.
+
+Older orders resolve missing Vietnamese names from catalog identifiers when an invoice is prepared. Unresolved items are marked for clarification, and an owner or manager can enter the Vietnamese name on the invoice page. Issued invoice snapshots remain unchanged. New replacement invoices use Vietnamese names, and adjustment lines use a Vietnamese description while retaining the original correction reason separately.
+
+Apply the migration before deploying the application version that reads this column. Official invoice API issuing remains disabled.

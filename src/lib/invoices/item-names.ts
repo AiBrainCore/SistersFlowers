@@ -112,7 +112,7 @@ export async function resolveVietnameseItemNames<T extends NamedOrderItem>(
   });
 }
 
-type CorrectionOrderItem = NamedOrderItem & { kind: string };
+type CorrectionOrderItem = NamedOrderItem & { kind: string; price?: number; qty?: number };
 
 function lineMatchesItem(line: InvoiceLine, item: CorrectionOrderItem): boolean {
   if (line.slug !== item.slug) return false;
@@ -133,6 +133,19 @@ function pairLines(originalLines: InvoiceLine[], items: CorrectionOrderItem[]) {
   const used = new Set<number>();
   return originalLines.map((line, index) => {
     if (line.category === "delivery") return -1;
+    const exact = (item: CorrectionOrderItem) =>
+      lineMatchesItem(line, item) &&
+      (item.price === undefined || item.price === line.unitPrice) &&
+      (item.qty === undefined || item.qty === line.quantity);
+    if (index < items.length && !used.has(index) && exact(items[index])) {
+      used.add(index);
+      return index;
+    }
+    const sameValues = items.findIndex((item, i) => !used.has(i) && exact(item));
+    if (sameValues >= 0) {
+      used.add(sameValues);
+      return sameValues;
+    }
     if (index < items.length && !used.has(index) && lineMatchesItem(line, items[index])) {
       used.add(index);
       return index;
@@ -143,9 +156,9 @@ function pairLines(originalLines: InvoiceLine[], items: CorrectionOrderItem[]) {
   });
 }
 
-export async function resolveCorrectionNames(
+export async function resolveCorrectionNames<T extends CorrectionOrderItem>(
   db: Db,
-  items: CorrectionOrderItem[],
+  items: T[],
   originalLines: InvoiceLine[],
 ) {
   const resolved = await resolveVietnameseItemNames(db, items);
