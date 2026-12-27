@@ -6,6 +6,8 @@ Account: [Merchant Center overview](https://merchants.google.com/mc/overview?a=5
 
 Sisters Flowers operates under one legal entity, **CÔNG TY TNHH SISTERS FLOWERS**. It sells only in **Vietnam**, currently in **Da Nang (`SF-DANANG`)** and **Da Lat (`SF-DALAT`)**. All prices are **VND**. Supported languages are Vietnamese, English, Russian, Korean, and Chinese. Language never determines the target country. Delivery and pickup follow existing city-specific rules.
 
+See [geographic targeting audit](google-merchant-geographic-audit.md) for the 27 December 2026 findings and the Merchant Center administrator procedure.
+
 ## Feed URLs (production)
 
 Use five primary online feeds and five supplemental local inventory feeds, one of each per language. Every feed includes both Da Nang and Da Lat.
