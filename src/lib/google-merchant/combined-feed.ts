@@ -13,15 +13,17 @@ import {
 export async function buildCombinedMerchantFeed(
   opts: { locale?: Locale } = {},
 ): Promise<MerchantFeedResult> {
-  const danang = await buildGoogleMerchantFeed({
-    locale: opts.locale,
-    citySlug: "danang",
-  });
-  const dalat = await buildGoogleMerchantFeed({
-    locale: opts.locale,
-    citySlug: "dalat",
-  });
+  const [danang, dalat] = await Promise.all([
+    buildGoogleMerchantFeed({ locale: opts.locale, citySlug: "danang" }),
+    buildGoogleMerchantFeed({ locale: opts.locale, citySlug: "dalat" }),
+  ]);
+  return combineMerchantFeeds(danang, dalat);
+}
 
+export function combineMerchantFeeds(
+  danang: MerchantFeedResult,
+  dalat: MerchantFeedResult,
+): MerchantFeedResult {
   const entries = new Map<
     string,
     { danang?: MerchantFeedItem; dalat?: MerchantFeedItem }
