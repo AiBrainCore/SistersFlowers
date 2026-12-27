@@ -5,9 +5,9 @@
 Once a day, cron asks **OpenAI** (existing `OPENAI_API_KEY` + web search) to look up the live Google Maps listings, then stores:
 
 - rating + review count
-- up to five verbatim 5★ quotes
+- up to five verbatim 5★ quotes, with publication dates when available
 
-in Postgres (`GooglePlaceSnapshot`). The homepage **only reads the DB** and shows **3 seeded-random** quotes. No Google Places billing.
+in Postgres (`GooglePlaceSnapshot`). The homepage **only reads the DB** and shows **the 3 newest** quotes. No Google Places billing.
 
 | Piece | Role |
 | --- | --- |
