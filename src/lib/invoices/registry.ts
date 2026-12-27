@@ -4,6 +4,7 @@ import { financeScope, type FinanceStaff } from "./access";
 import { invoiceOrderInclude } from "./engine";
 import { evaluateInvoice, isHistoricalInvoiceOrder, paymentSummary, INVOICE_STATUSES } from "./evaluation";
 import { buildInvoiceLines } from "./tax";
+import { resolveVietnameseItemNames } from "./item-names";
 import { BILLING_TYPES } from "./billing";
 
 export type RegistryFilters = {
@@ -83,6 +84,14 @@ export async function loadInvoiceRegistry(staff: FinanceStaff, filters: Registry
   ]);
   const configMap = new Map(configs.map((c) => [c.sellerId, c]));
 
+  const resolvedItems = await resolveVietnameseItemNames(
+    prisma,
+    orders.flatMap((order) =>
+      order.invoices.some((i) => i.mode === "official") ? [] : order.items,
+    ),
+  );
+  const resolvedById = new Map(resolvedItems.map((item) => [item.id, item]));
+
   const all = orders.map((order) => {
     const evaluation = evaluateInvoice({
       order,
@@ -97,7 +106,7 @@ export async function loadInvoiceRegistry(staff: FinanceStaff, filters: Registry
     const preview = current
       ? null
       : buildInvoiceLines(
-          order,
+          { ...order, items: order.items.map((item) => resolvedById.get(item.id) || item) },
           evaluation.seller?.sellerId || null,
           rules,
           evaluation.handover.handedOverAt || order.createdAt,

@@ -939,16 +939,18 @@ export async function createStudioOrderAction(formData: FormData) {
   const structuredPrice = formData
     .getAll("linePrice")
     .map((v) => String(v).trim());
-  const structuredLines: { name: string; qty: number; price: number }[] = [];
+  const structuredNamesVi = formData.getAll("lineNameVi").map((v) => String(v).trim().slice(0, 250));
+  const structuredLines: { name: string; nameVi?: string; qty: number; price: number }[] = [];
   for (let i = 0; i < structuredNames.length; i++) {
     const name = structuredNames[i];
     if (!name) continue;
     const qty = Math.max(1, Number(structuredQty[i]) || 1);
     const price = Math.max(0, Math.round(Number(structuredPrice[i]) || 0));
     if (!price) continue;
-    structuredLines.push({ name, qty, price });
+    structuredLines.push({ name, nameVi: structuredNamesVi[i] || undefined, qty, price });
   }
-  const extraLines = parseStudioLines(String(formData.get("lines") || ""));
+  const extraLines: { name: string; nameVi?: string; qty: number; price: number }[] =
+    parseStudioLines(String(formData.get("lines") || ""));
   const lines = [...structuredLines, ...extraLines];
 
   const branch = branchId
@@ -968,6 +970,16 @@ export async function createStudioOrderAction(formData: FormData) {
     redirect("/admin/orders/new?denied=city");
   }
 
+  const { resolveVietnameseItemNames } = await import("@/lib/invoices/item-names");
+  const studioInvoiceNames = await resolveVietnameseItemNames(
+    prisma,
+    lines.map((line, index) => ({
+      slug: `studio-line-${index + 1}`,
+      name: line.name,
+      nameVi: line.nameVi,
+      kind: "studio",
+    })),
+  );
   const subtotal = lines.reduce((sum, line) => sum + line.qty * line.price, 0);
   let fee = 0;
   let quotedAddress = address;
@@ -1242,6 +1254,7 @@ export async function createStudioOrderAction(formData: FormData) {
           orderId: order.id,
           slug: `studio-line-${lineIndex + 1}`,
           name: line.name,
+          nameVi: studioInvoiceNames[lineIndex]?.nameVi || null,
           price: line.price,
           qty: line.qty,
           image: primaryImage,
@@ -2374,9 +2387,18 @@ export async function updateOrderDetailsAction(formData: FormData) {
 
   await prisma.$transaction(async (tx) => {
     for (const item of itemUpdates) {
+      const previous = order.items.find((row) => row.id === item.id);
+      let invoiceName: { nameVi?: string | null } = {};
+      if (previous && previous.name !== item.name) {
+        const { resolveVietnameseItemNames } = await import("@/lib/invoices/item-names");
+        const [resolved] = await resolveVietnameseItemNames(tx, [
+          { ...previous, name: item.name, nameVi: null },
+        ]);
+        invoiceName = { nameVi: resolved.nameVi };
+      }
       await tx.orderItem.update({
         where: { id: item.id },
-        data: { name: item.name, qty: item.qty, price: item.price },
+        data: { name: item.name, qty: item.qty, price: item.price, ...invoiceName },
       });
     }
     await tx.order.update({

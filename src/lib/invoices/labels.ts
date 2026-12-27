@@ -26,6 +26,8 @@ export function invoiceMessage(code: string | null | undefined, t: AdminDictiona
     amount_mismatch: c.amountMismatch,
     service_timing_unconfirmed: c.serviceTiming,
     tax_unconfigured: c.taxUnconfigured,
+    vietnamese_name_required: c.vietnameseNameRequired,
+    vietnamese_name_conflict: c.vietnameseNameConflict,
     tax_conflict: c.taxConflict,
     tax_changes_price: c.taxChangesPrice,
     retail_disabled: t.billing.errors.retail_disabled,

@@ -11,11 +11,13 @@ import { readBilling } from "@/lib/invoices/billing";
 import { evaluateInvoice, paymentSummary } from "@/lib/invoices/evaluation";
 import { invoiceOrderInclude } from "@/lib/invoices/engine";
 import { buildInvoiceLines, type InvoiceLine } from "@/lib/invoices/tax";
+import { resolveVietnameseItemNames } from "@/lib/invoices/item-names";
 import { financeTime, invoiceMessage, invoiceStatusLabel } from "@/lib/invoices/labels";
 import type { SellerSnapshot } from "@/lib/sellers";
 import { InvoiceDetailsFields } from "@/components/invoice-details-fields";
 import { FinanceDeliveryForm } from "@/components/admin/finance-delivery-form";
 import {
+  clarifyInvoiceItemNameAction,
   markInvoiceReviewedAction,
   recordFinanceEventAction,
   registerExternalInvoiceAction,
@@ -78,8 +80,10 @@ export default async function AdminInvoiceDetailPage({
   const current = [...official].reverse().find((i) => i.kind !== "adjustment") || null;
   const billing = current ? readBilling(current.buyerSnapshot) : evaluation.billing;
   const seller = current ? (current.sellerSnapshot as unknown as SellerSnapshot) : evaluation.seller;
+  const resolvedItems = await resolveVietnameseItemNames(prisma, order.items);
+  const missingNames = resolvedItems.filter((item) => !item.nameVi);
   const preview = buildInvoiceLines(
-    order,
+    { ...order, items: resolvedItems },
     evaluation.seller?.sellerId || null,
     rules,
     evaluation.handover.handedOverAt || order.createdAt,
@@ -203,13 +207,19 @@ export default async function AdminInvoiceDetailPage({
 
         <section className={`admin-card ${s.card}`}>
           <h2>{c.lines}</h2>
+          {current && lines.some((line) => line.nameLanguage !== "vi") ? (
+            <p className={s.muted}>{c.legacyInvoiceNames}</p>
+          ) : null}
+          {current && lines.some((line) => line.nameNeedsReview) ? (
+            <p className={s.error}>{c.vietnameseNameRequired}</p>
+          ) : null}
           <div className={s.tableWrap}>
             <table className={s.table}>
               <thead><tr><th>{c.product}</th><th>{c.quantity}</th><th>{c.discount}</th><th>{c.amount}</th><th>{c.tax}</th></tr></thead>
               <tbody>
                 {lines.map((line, index) => (
                   <tr key={index}>
-                    <td>{line.name}</td>
+                    <td>{line.nameNeedsReview ? c.vietnameseNameRequired : line.name}</td>
                     <td>{line.quantity}</td>
                     <td>{money(line.discount)}</td>
                     <td>{money(line.amount)}</td>
@@ -220,6 +230,33 @@ export default async function AdminInvoiceDetailPage({
             </table>
           </div>
         </section>
+
+        {missingNames.length ? (
+          <section className={`admin-card ${s.card}`}>
+            <h2>{c.vietnameseName}</h2>
+            <p className={s.error}>{c.vietnameseNameRequired}</p>
+            <div className={s.stack}>
+              {missingNames.map((item) => (
+                <div key={item.id}>
+                  <p>{item.name}</p>
+                  {manager ? (
+                    <form action={clarifyInvoiceItemNameAction} className={s.form}>
+                      <input type="hidden" name="orderId" value={order.id} />
+                      <input type="hidden" name="itemId" value={item.id} />
+                      <label className="admin-field">
+                        <span>{c.vietnameseName}</span>
+                        <input name="nameVi" required maxLength={250} />
+                      </label>
+                      <div className={s.actions}>
+                        <button className="admin-btn secondary" type="submit">{c.saveVietnameseName}</button>
+                      </div>
+                    </form>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <section className={`admin-card ${s.card}`}>
           <h2>{c.payments}</h2>
@@ -359,6 +396,7 @@ export default async function AdminInvoiceDetailPage({
                 text:
                   a.action === "order.billing" ? c.billingChanged :
                   a.action === "order.invoice.reviewed" ? c.reviewed :
+                  a.action === "order.invoice.name" ? c.vietnameseNameChanged :
                   a.action === "order.invoice.start" ? c.processing : c.issued,
                 detail: `${financeTime(a.createdAt, locale)}${a.staffName ? ` · ${a.staffName}` : ""}`,
               })),

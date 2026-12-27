@@ -478,6 +478,8 @@ model OrderItem {
   order              Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
   slug               String
   name               String
+  /// Vietnamese name captured for invoicing; null for legacy or unresolved custom items.
+  nameVi             String?
   price              Int
   qty                Int
   image              String

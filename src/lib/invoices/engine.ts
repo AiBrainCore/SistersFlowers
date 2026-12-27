@@ -5,6 +5,7 @@ import type { SellerSnapshot } from "@/lib/sellers";
 import { parseBilling, readBilling, emptyBilling, type BillingDetails } from "./billing";
 import { evaluateInvoice } from "./evaluation";
 import { buildInvoiceLines, type InvoiceLine } from "./tax";
+import { resolveCorrectionNames, resolveVietnameseItemNames } from "./item-names";
 import { readExternalInvoiceXml, sameInvoiceNumber } from "./external-xml";
 import {
   OFFICIAL_INVOICE_API_ENABLED,
@@ -253,6 +254,32 @@ export async function recordFinanceEvent(input: {
   });
 }
 
+/** Fill in an unresolved invoice name without changing customer-facing order names or issued invoices. */
+export async function clarifyInvoiceItemName(input: {
+  orderId: string;
+  itemId: string;
+  nameVi: string;
+  actor: Actor;
+}) {
+  if (!["owner", "manager"].includes(input.actor.role)) throw new InvoiceError("forbidden");
+  const nameVi = input.nameVi.trim();
+  if (!nameVi || nameVi.length > 250) throw new InvoiceError("vietnamese_name_required");
+  return prisma.$transaction(async (tx) => {
+    await lockOrder(tx, input.orderId);
+    const item = await tx.orderItem.findFirst({
+      where: { id: input.itemId, orderId: input.orderId },
+    });
+    if (!item) throw new InvoiceError("order_not_found");
+    const [resolved] = await resolveVietnameseItemNames(tx, [item]);
+    if (resolved.nameVi) throw new InvoiceError("vietnamese_name_conflict");
+    await tx.orderItem.update({ where: { id: item.id }, data: { nameVi } });
+    await audit(tx, input.actor, input.orderId, "order.invoice.name", "Clarified Vietnamese invoice item name", {
+      itemId: item.id,
+      nameVi,
+    });
+  });
+}
+
 type IssueOptions = {
   orderId: string;
   provider: InvoiceProvider;
@@ -320,7 +347,13 @@ async function prepareSnapshot(tx: Tx, orderId: string, correction?: IssueOption
   if (!handedOverAt) throw new InvoiceError("awaiting_handover");
 
   const rules = await tx.sellerTaxRule.findMany({ where: { sellerId: seller.sellerId } });
-  let built = buildInvoiceLines(order, seller.sellerId, rules, handedOverAt);
+  const correctionNames = correction && original
+    ? await resolveCorrectionNames(tx, order.items, original.lines as unknown as InvoiceLine[])
+    : null;
+  const invoiceItems = correction?.kind === "replacement" && correctionNames
+    ? correctionNames.replacementItems
+    : await resolveVietnameseItemNames(tx, order.items);
+  let built = buildInvoiceLines({ ...order, items: invoiceItems }, seller.sellerId, rules, handedOverAt);
   let total = order.deliveryTotal;
 
   if (correction?.kind === "adjustment" && original) {
@@ -350,7 +383,10 @@ async function prepareSnapshot(tx: Tx, orderId: string, correction?: IssueOption
     const tax = originalRule ? calculateTax(magnitude, originalRule) : null;
     const sign = delta < 0 ? -1 : 1;
     const line: InvoiceLine = {
-      name: correction.reason.trim().slice(0, 250),
+      name: correctionNames?.adjustmentName || "",
+      ...(correctionNames && !correctionNames.adjustmentNeedsReview
+        ? { nameLanguage: "vi" as const }
+        : { nameNeedsReview: true }),
       slug: "adjustment",
       category: originalLines[0]?.category || "product",
       unit: "lần",
@@ -368,7 +404,10 @@ async function prepareSnapshot(tx: Tx, orderId: string, correction?: IssueOption
     built = {
       lines: [line],
       taxTotal: line.taxAmount,
-      errors: originalRule ? [] : ["tax_unconfigured"],
+      errors: [
+        ...(originalRule ? [] : ["tax_unconfigured"]),
+        ...(line.nameNeedsReview ? ["vietnamese_name_required"] : []),
+      ],
     };
   }
   return { order, config, seller, billing, handedOverAt, built, total, original };
@@ -673,6 +712,13 @@ async function sendInvoice(
   let submitted = false;
   try {
     const { payload, context } = await payloadFor(invoiceId);
+    if (
+      payload.lines.some(
+        (line) => line.nameLanguage !== "vi" || line.nameNeedsReview || !line.name.trim(),
+      )
+    ) {
+      throw new ProviderRejectedError("vietnamese_name_required");
+    }
     const errors = await provider.validate(context, payload);
     if (errors.length) throw new ProviderRejectedError(errors.join(","));
     submitted = true;

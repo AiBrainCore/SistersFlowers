@@ -16,6 +16,9 @@ export type TaxRule = {
 
 export type InvoiceLine = {
   name: string;
+  /** Present on invoices prepared with Vietnamese item names. */
+  nameLanguage?: "vi";
+  nameNeedsReview?: boolean;
   slug: string;
   category: TaxCategory;
   unit: string;
@@ -87,6 +90,7 @@ export function buildInvoiceLines(
     deliveryTotal: number;
     items: Array<{
       name: string;
+      nameVi?: string | null;
       slug: string;
       kind: string;
       price: number;
@@ -100,6 +104,8 @@ export function buildInvoiceLines(
   const errors = new Set<string>();
   const base: Array<{
     name: string;
+    nameLanguage?: "vi";
+    nameNeedsReview?: boolean;
     slug: string;
     category: TaxCategory;
     unit: string;
@@ -108,8 +114,11 @@ export function buildInvoiceLines(
     discount: number;
   }> = order.items.map((item) => {
     const category = categoryForItem(item.kind, order.source);
+    const nameVi = item.nameVi?.trim();
+    if (!nameVi) errors.add("vietnamese_name_required");
     return {
-      name: item.name,
+      name: nameVi || "",
+      ...(nameVi ? { nameLanguage: "vi" as const } : { nameNeedsReview: true }),
       slug: item.slug,
       category,
       unit: category === "service" ? "lần" : "cái",
@@ -141,6 +150,7 @@ export function buildInvoiceLines(
   if (delivery > 0) {
     base.push({
       name: "Phí giao hàng",
+      nameLanguage: "vi",
       slug: "delivery",
       category: "delivery",
       unit: "lần",
