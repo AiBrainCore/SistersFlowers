@@ -802,7 +802,7 @@ export const ru = {
     feedOff: "Выкл (пустая лента)",
     feedUrlsTitle: "URL основной ленты",
     feedUrlsIntro:
-      "Используйте в Merchant Center один основной фид для каждого языка, чтобы избежать дублирования идентификаторов товаров. Каждый общий местный фид включает оба города. Параметры: city=danang|dalat, lang=vi|en|ru|ko|zh.",
+      "В Merchant Center используйте один основной фид и один фид местного ассортимента для каждого языка. Все фиды включают Дананг и Далат. Целевая страна: только Вьетнам. Валюта: VND.",
     gmcHint: "Merchant Center (a=5905263409): добавьте primary feed → scheduled fetch → страна Vietnam, язык Vietnamese, валюта VND. Предпочтительно XML. После первой загрузки исправьте диагностику ниже.",
     localTitle: "Free local listings — синхронизация склада",
     localIntro:

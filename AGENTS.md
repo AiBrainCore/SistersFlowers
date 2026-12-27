@@ -11,3 +11,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Five locales (always)
 
 Customer-facing and admin UI copy must ship in **vi / en / ru / ko / zh** together. See `.cursor/rules/i18n-five-locales.mdc`. Never add a string in only one language.
+
+## Permanent business and geographic constraints
+
+- Sisters Flowers operates under one legal entity: **CÔNG TY TNHH SISTERS FLOWERS**.
+- Physical stores: **Da Nang (`SF-DANANG`)** and **Da Lat (`SF-DALAT`)**.
+- Target country: **Vietnam only**.
+- Supported languages: **Vietnamese, English, Russian, Korean and Chinese** (`vi`, `en`, `ru`, `ko`, `zh`).
+- Currency: **VND**.
+- Delivery and pickup must follow existing city-specific business rules.
+- Language must never determine the target country.
+- Google Merchant uses one combined online feed and one local inventory feed per language, each covering both cities. See `docs/google-merchant-feed.md`.
