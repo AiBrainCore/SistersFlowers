@@ -223,9 +223,7 @@ export default async function AdminShoppingPage({
                       </th>
                       <td data-label={u.type}>
                         <span
-                          className={
-                            row.local ? styles.localTag : styles.onlineTag
-                          }
+                          className={row.local ? styles.localTag : styles.onlineTag}
                         >
                           {type}
                         </span>
@@ -263,18 +261,10 @@ export default async function AdminShoppingPage({
               {locales.map((lang) => (
                 <div key={lang}>
                   <strong>{localeNativeLabels[lang]}</strong>
-                  <a
-                    href={feedUrl(lang, false, "txt")}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <a href={feedUrl(lang, false, "txt")} target="_blank" rel="noopener noreferrer">
                     {u.online} — TSV
                   </a>
-                  <a
-                    href={feedUrl(lang, true, "txt")}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <a href={feedUrl(lang, true, "txt")} target="_blank" rel="noopener noreferrer">
                     {u.storesFeed} — TSV
                   </a>
                 </div>
@@ -329,9 +319,7 @@ export default async function AdminShoppingPage({
                     <span className={styles.muted}>{store.storeCode}</span>
                   </div>
                   <div>
-                    <span
-                      className={status?.active ? styles.active : styles.paused}
-                    >
+                    <span className={status?.active ? styles.active : styles.paused}>
                       {status?.active ? u.active : u.paused}
                     </span>
                     <span className={styles.muted}>
@@ -347,10 +335,7 @@ export default async function AdminShoppingPage({
         <section className={styles.card}>
           <h2>{u.settingsTitle}</h2>
           <p className={styles.help}>{u.settingsIntro}</p>
-          <form
-            action={saveGoogleMerchantSettingsAction}
-            className="admin-form"
-          >
+          <form action={saveGoogleMerchantSettingsAction} className="admin-form">
             <div className={styles.toggle}>
               <label>
                 <input
@@ -441,10 +426,7 @@ export default async function AdminShoppingPage({
             </form>
           </div>
           <p className={styles.help}>{u.productsIntro}</p>
-          <form
-            action="/admin/shopping#shopping-products"
-            className={styles.search}
-          >
+          <form action="/admin/shopping#shopping-products" className={styles.search}>
             <input
               type="search"
               name="q"

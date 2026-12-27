@@ -86,8 +86,7 @@ export const vi = {
     password: "Mật khẩu",
     enter: "Đăng nhập",
     wrong: "Sai email hoặc mật khẩu.",
-    internalAnalytics:
-      "Ghi nhớ trình duyệt làm việc này: không tính lượt truy cập vào thống kê khách hàng ngay cả sau khi đăng xuất. Bỏ chọn nếu dùng chung với khách hàng.",
+    internalAnalytics: "Ghi nhớ trình duyệt làm việc này: không tính lượt truy cập vào thống kê khách hàng ngay cả sau khi đăng xuất. Bỏ chọn nếu dùng chung với khách hàng.",
     hint: "Dùng email nhân sự Sisters Flowers. Chủ cửa hàng quản lý tài khoản ở mục Nhân sự.",
   },
   push: {
@@ -104,8 +103,7 @@ export const vi = {
     testOk:
       "Đã gửi thử tới {staff} nhân viên ({devices} thiết bị). Ai chưa bật Enable trên máy sẽ không nhận.",
     testNoDevice: "Hãy bật báo trên máy này trước, rồi thử lại.",
-    testNoSubscribers:
-      "Chưa có máy nào đăng ký — tắt/bật lại trên từng điện thoại.",
+    testNoSubscribers: "Chưa có máy nào đăng ký — tắt/bật lại trên từng điện thoại.",
     testSendFailed:
       "Push bị từ chối (thường sau khi đổi khóa). Bấm Bật báo đơn mới lại, rồi Gửi thử báo.",
     testError: "Không gửi được thử báo. Tải lại admin và thử lại.",
@@ -327,8 +325,7 @@ export const vi = {
     cityPriceOverride: "Giá thành phố cũ (nếu chưa có size)",
     cityAvailable: "Bán ở thành phố này",
     sameAsBase: "Như giá gốc",
-    listPricingHint:
-      "Sửa Giá theo size (hoặc một Giá cố định), chọn thành phố bán, rồi Save. Cùng giá mọi thành phố.",
+    listPricingHint: "Sửa Giá theo size (hoặc một Giá cố định), chọn thành phố bán, rồi Save. Cùng giá mọi thành phố.",
     baseShort: "Gốc",
     saleShort: "Giá bán",
     wasShort: "Giá gốc",
@@ -349,7 +346,8 @@ export const vi = {
     priceError: "Không lưu được — kiểm tra giá bán.",
     bulkTitle: "Giá hàng loạt",
     bulkToggleHint: "Chỉ mở khi đổi nhiều giá cùng lúc",
-    bulkHint: "Luôn chọn loại sản phẩm (bó / giỏ / kệ). S/M/L = chỉ bó hoa.",
+    bulkHint:
+      "Luôn chọn loại sản phẩm (bó / giỏ / kệ). S/M/L = chỉ bó hoa.",
     bulkRules:
       "Giá bán = giá trên shop. Giá gốc = giá cũ / hoàn tác. Tăng giá nâng Giá bán. Giảm giá hạ Giá bán. Reset: Giá bán = Giá gốc. Nên chọn một loại — vài sản phẩm thì sửa trên thẻ.",
     bulkDone: "Hàng loạt {action}: đã cập nhật {n} sản phẩm.",
@@ -371,8 +369,7 @@ export const vi = {
       "Ghi đè Giá bán cho TẤT CẢ sản phẩm loại này trong phạm vi đăng? Không hoàn tác tự động.",
     bulkClearWas: "Đồng thời xóa Giá gốc / giảm giá",
     bulkMarkupTitle: "Tăng % (nhà cung cấp / lễ)",
-    bulkMarkupBody:
-      "Tăng Giá bán theo %. Giữ Giá gốc làm giá cũ. Ví dụ: 15 → ×1.15.",
+    bulkMarkupBody: "Tăng Giá bán theo %. Giữ Giá gốc làm giá cũ. Ví dụ: 15 → ×1.15.",
     bulkMarkupCta: "Áp dụng tăng giá",
     bulkMarkupConfirm:
       "Tăng Giá bán theo % cho loại/phạm vi đã chọn? Giá gốc giữ làm mốc. Kiểm tra loại — Tất cả loại ảnh hưởng mọi thứ.",
@@ -451,8 +448,7 @@ export const vi = {
     gallery: "Gallery / booklet",
     certificate: "Chứng nhận",
     certificateEnabled: "Bật mục chứng nhận trên trang công khai",
-    pendingHint:
-      "Giá/giờ chưa xác nhận sẽ ẩn hoặc ghi “chờ xác nhận” trên web.",
+    pendingHint: "Giá/giờ chưa xác nhận sẽ ẩn hoặc ghi “chờ xác nhận” trên web.",
     timeTbd: "Giờ sẽ được xác nhận",
   },
   addons: {
@@ -514,8 +510,7 @@ export const vi = {
     title: "Giao hàng",
     pricingSaved: "Đã lưu bảng giá.",
     v2Title: "Delivery Engine V2",
-    v2Intro:
-      "Các quy tắc này tính mọi đơn giao tại Đà Nẵng và Đà Lạt. Giao miễn phí chỉ áp dụng trong khoảng cách miễn phí.",
+    v2Intro: "Các quy tắc này tính mọi đơn giao tại Đà Nẵng và Đà Lạt. Giao miễn phí chỉ áp dụng trong khoảng cách miễn phí.",
     v2Save: "Lưu chính sách V2",
     v2Saved: "Đã lưu chính sách V2.",
     baseKm: "Khoảng cách cơ bản (km)",
@@ -529,8 +524,7 @@ export const vi = {
     apiConfigured: "Đã cấu hình khóa VIETMAP",
     apiMissing: "Chưa cấu hình khóa VIETMAP",
     apiUsage: "Lượt gọi VIETMAP",
-    apiUsageNote:
-      "Đây là số liệu của Sisters Flowers, không phải số dư còn lại trên VIETMAP. Lần lấy từ cache là lần dùng lại, không phải lượt gọi VIETMAP mới. Ngày được tính theo giờ UTC.",
+    apiUsageNote: "Đây là số liệu của Sisters Flowers, không phải số dư còn lại trên VIETMAP. Lần lấy từ cache là lần dùng lại, không phải lượt gọi VIETMAP mới. Ngày được tính theo giờ UTC.",
     dailyLimit: "Giới hạn lượt gọi mỗi ngày",
     usedToday: "Đã dùng hôm nay",
     remainingToday: "Còn lại hôm nay",
@@ -746,8 +740,7 @@ export const vi = {
     scopeError:
       "Tài khoản phải khớp một người bán, thành phố của người bán đó và studio của thành phố. Không lưu TK Đà Nẵng cho Đà Lạt.",
     providers: "Sẵn sàng nhà cung cấp",
-    needsVerifiedAccount:
-      "cần tài khoản ngân hàng đã xác minh + bật phương thức",
+    needsVerifiedAccount: "cần tài khoản ngân hàng đã xác minh + bật phương thức",
     payosConfigured: "đã có env (kích hoạt live vẫn bị khóa)",
     payosMissing: "chưa có credentials — adapter tắt",
     comingSoonNote:
@@ -843,8 +836,7 @@ export const vi = {
     localTitle: "Free local listings — đồng bộ tồn kho",
     localIntro:
       "Tin miễn phí tại địa phương ở Việt Nam cần nguồn dữ liệu hàng tồn kho tự động (không hỗ trợ nhập thủ công). Cả hai cửa hàng đã xác minh, Đà Nẵng (SF-DANANG) và Đà Lạt (SF-DALAT), đều được xuất.",
-    localStoreCodes:
-      "Mã cửa hàng (phải khớp Google Business Profile trong Merchant Center):",
+    localStoreCodes: "Mã cửa hàng (phải khớp Google Business Profile trong Merchant Center):",
     localStoreActive: "trong feed",
     localStoreInactive: "tạm dừng (cửa hàng đã tắt hoặc thành phố chưa mở)",
     localStoreRows: "dòng",
@@ -858,8 +850,7 @@ export const vi = {
     brand: "Thương hiệu",
     googleCategory: "Danh mục Google product",
     shippingFlat: "Phí ship cố định trong feed (VND)",
-    shippingFlatPlaceholder:
-      "Để trống — cấu hình shipping trong Merchant Center",
+    shippingFlatPlaceholder: "Để trống — cấu hình shipping trong Merchant Center",
     shippingFlatHint:
       "Để trống trừ khi muốn ghi giá ship cố định trên mọi dòng. Phí giao / pickup thường cấu hình trong Merchant Center.",
     issuesTitle: "Lỗi kiểm tra",
@@ -877,8 +868,7 @@ export const vi = {
     exclude: "Tắt",
     ui: {
       excludedCount: "Sản phẩm bị loại trừ",
-      intro:
-        "Sao chép các liên kết bên dưới vào Google Merchant Center. Mỗi ngôn ngữ có một nguồn trực tuyến và một nguồn cho cả hai cửa hàng.",
+      intro: "Sao chép các liên kết bên dưới vào Google Merchant Center. Mỗi ngôn ngữ có một nguồn trực tuyến và một nguồn cho cả hai cửa hàng.",
       openGmc: "Mở Merchant Center",
       products: "Sản phẩm",
       issues: "Vấn đề cần kiểm tra",
@@ -901,8 +891,7 @@ export const vi = {
       copyFailed: "Không thể sao chép. Hãy mở liên kết và sao chép địa chỉ.",
       open: "Mở",
       setupTitle: "Cài đặt trong Google Merchant Center",
-      setup:
-        "Quốc gia: chỉ Việt Nam. Tiền tệ: VND. Nhãn nguồn: A. Chọn ngôn ngữ trong bảng. Thêm nguồn trực tuyến vào Primary sources và nguồn cửa hàng vào Supplemental sources → Add local inventory. Đặt cập nhật hằng ngày.",
+      setup: "Quốc gia: chỉ Việt Nam. Tiền tệ: VND. Nhãn nguồn: A. Chọn ngôn ngữ trong bảng. Thêm nguồn trực tuyến vào Primary sources và nguồn cửa hàng vào Supplemental sources → Add local inventory. Đặt cập nhật hằng ngày.",
       otherFormats: "Định dạng khác và liên kết trước đây",
       tsvHelp: "TSV là định dạng thay thế XML, tương thích với bảng tính.",
       legacy: "Liên kết tiếng Việt trước đây (vẫn hoạt động)",
@@ -910,8 +899,7 @@ export const vi = {
       active: "Đang hoạt động",
       paused: "Tạm dừng",
       settingsTitle: "Cài đặt chung cho cả 10 nguồn dữ liệu",
-      settingsIntro:
-        "Các cài đặt này áp dụng cho mọi ngôn ngữ. Ngôn ngữ của từng nguồn dữ liệu được xác định bởi liên kết.",
+      settingsIntro: "Các cài đặt này áp dụng cho mọi ngôn ngữ. Ngôn ngữ của từng nguồn dữ liệu được xác định bởi liên kết.",
       enabled: "Bật cả 10 nguồn dữ liệu",
       enabledHelp: "Nếu tắt, Google sẽ nhận nguồn dữ liệu trống.",
       onlineSettings: "Áp dụng cho 5 nguồn trực tuyến",
@@ -955,19 +943,16 @@ export const vi = {
     guest: "Khách",
     product: "Bó hoa",
     ui: {
-      intro:
-        "Đọc nhận xét của khách hàng về sản phẩm và chọn những nhận xét sẽ đăng.",
+      intro: "Đọc nhận xét của khách hàng về sản phẩm và chọn những nhận xét sẽ đăng.",
       feedTitle: "Nhận xét sản phẩm cho Google Shopping",
-      feedHelp:
-        "Sao chép liên kết này vào Google Merchant Center, mục Reviews → Product reviews. Google hiển thị đánh giá sản phẩm sau khi nhận ít nhất 50 nhận xét sản phẩm bằng văn bản.",
+      feedHelp: "Sao chép liên kết này vào Google Merchant Center, mục Reviews → Product reviews. Google hiển thị đánh giá sản phẩm sau khi nhận ít nhất 50 nhận xét sản phẩm bằng văn bản.",
       approvedCount: "Nhận xét sản phẩm bằng văn bản đã duyệt",
       copy: "Sao chép liên kết",
       copied: "Đã sao chép",
       copyFailed: "Không thể sao chép. Hãy chọn liên kết và sao chép thủ công.",
       open: "Mở",
       googleTitle: "Nhận xét Google về cửa hàng",
-      googleHelp:
-        "Đây là nhận xét về cửa hàng và hiển thị trên trang chủ. Chúng tách biệt với nhận xét về từng sản phẩm.",
+      googleHelp: "Đây là nhận xét về cửa hàng và hiển thị trên trang chủ. Chúng tách biệt với nhận xét về từng sản phẩm.",
       danang: "Đà Nẵng",
       dalat: "Đà Lạt",
       reviewCount: "Nhận xét Google",
@@ -976,8 +961,7 @@ export const vi = {
       homepage: "Nhận xét mới nhất trên trang chủ",
       refresh: "Cập nhật từ Google",
       refreshed: "Đã cập nhật nhận xét Google.",
-      refreshFailed:
-        "Không thể cập nhật nhận xét Google. Thông tin trước đó vẫn được hiển thị.",
+      refreshFailed: "Không thể cập nhật tất cả nhận xét Google. Vui lòng thử lại sau.",
       websiteTitle: "Nhận xét sản phẩm trên trang web",
       pending: "Chờ duyệt",
       approved: "Đã đăng",
@@ -1021,8 +1005,7 @@ export const vi = {
     feeAutoHint: "Phí được tính theo khoảng cách đường sau khi chọn địa chỉ.",
     addressSearch: "Gõ tên đường, khách sạn hoặc địa điểm",
     addressLoading: "Đang tìm địa chỉ…",
-    addressEmpty:
-      "Không thấy địa chỉ phù hợp. Thử tên đường, khách sạn hoặc địa điểm.",
+    addressEmpty: "Không thấy địa chỉ phù hợp. Thử tên đường, khách sạn hoặc địa điểm.",
     addressError: "Không tìm được địa chỉ. Thử lại.",
     cityMismatch: "Địa chỉ này không thuộc thành phố của chi nhánh đã chọn.",
     quotePending: "Chọn địa chỉ trong danh sách để tính phí giao.",
@@ -1043,10 +1026,8 @@ export const vi = {
     paidAlreadyCash: "Đã nhận đủ tiền mặt",
     depositRequired: "Cọc",
     depositRequiredAmount: "Tiền cọc yêu cầu (đ)",
-    depositRequiredHint:
-      "Đơn ở trạng thái Cọc cho đến khi xác nhận đã nhận số tiền này.",
-    depositZeroHint:
-      "0 nghĩa là không yêu cầu cọc. Quản lý mới được lưu đơn như vậy.",
+    depositRequiredHint: "Đơn ở trạng thái Cọc cho đến khi xác nhận đã nhận số tiền này.",
+    depositZeroHint: "0 nghĩa là không yêu cầu cọc. Quản lý mới được lưu đơn như vậy.",
     depositAlreadyCash: "Đã nhận cọc bằng tiền mặt",
     errDepositPermission: "Chỉ quản lý mới được lưu đơn không cần cọc.",
     depositReceived: "Đã nhận cọc",
@@ -1102,8 +1083,7 @@ export const vi = {
     advance: "Chuyển bước",
     needPayment: "Xác nhận thanh toán trước khi làm.",
     created: "Đã tạo đơn.",
-    error:
-      "Cần chi nhánh, tên khách, địa chỉ giao (nếu giao) và ít nhất một món.",
+    error: "Cần chi nhánh, tên khách, địa chỉ giao (nếu giao) và ít nhất một món.",
   },
   inquiries: {
     title: "Yêu cầu",
@@ -1117,8 +1097,7 @@ export const vi = {
   },
   ivory: {
     title: "Ivory",
-    intro:
-      "Một trợ lý cho website và, khi đã kết nối, các kênh mạng xã hội. Nhân viên có thể tiếp quản chat.",
+    intro: "Một trợ lý cho website và, khi đã kết nối, các kênh mạng xã hội. Nhân viên có thể tiếp quản chat.",
     channels: "Kênh mạng xã hội",
     on: "bật",
     off: "tắt",
@@ -1224,8 +1203,7 @@ export const vi = {
   },
   b2bContacts: {
     title: "Liên hệ doanh nghiệp",
-    intro:
-      "Khách sạn, căn hộ, nhà hàng và quán cà phê để liên hệ B2B. Các bản ghi này không tự liên kết với khách hàng cửa hàng.",
+    intro: "Khách sạn, căn hộ, nhà hàng và quán cà phê để liên hệ B2B. Các bản ghi này không tự liên kết với khách hàng cửa hàng.",
     search: "Tìm công ty hoặc email",
     filterCity: "Thành phố",
     filterSegment: "Phân khúc",
@@ -1302,15 +1280,13 @@ export const vi = {
     setEmergencyStop: "Bật dừng khẩn cấp",
     clearEmergencyStop: "Tắt dừng khẩn cấp (mock vẫn cần adapter=mock)",
     campaigns: "Chiến dịch",
-    campaignsIntro:
-      "Chiến dịch quảng cáo đã duyệt với hàng đợi Postgres. Liên hệ cá nhân vẫn ở thẻ liên hệ.",
+    campaignsIntro: "Chiến dịch quảng cáo đã duyệt với hàng đợi Postgres. Liên hệ cá nhân vẫn ở thẻ liên hệ.",
     createCampaign: "Tạo chiến dịch từ liên hệ đủ điều kiện",
     campaignName: "Tên chiến dịch",
     segmentFilter: "Lọc phân khúc",
     intervalSeconds: "Khoảng cách (giây)",
     dailyLimit: "Giới hạn/ngày",
-    campaignAudienceHint:
-      "Thêm liên hệ GRANTED và không bị suppression. Không tự nhập danh sách công khai.",
+    campaignAudienceHint: "Thêm liên hệ GRANTED và không bị suppression. Không tự nhập danh sách công khai.",
     approveCampaign: "Đóng băng bản sao & duyệt",
     startCampaign: "Chạy hàng đợi",
     pauseCampaign: "Tạm dừng",
@@ -1351,8 +1327,7 @@ export const vi = {
     contactName: "Người liên hệ (không bắt buộc)",
     payerName: "Người thanh toán khác (không bắt buộc)",
     sendEmail: "Gửi hóa đơn qua email",
-    emailHint:
-      "Lựa chọn này chỉ áp dụng cho email. Người bán vẫn xuất và cung cấp hóa đơn theo quy định.",
+    emailHint: "Lựa chọn này chỉ áp dụng cho email. Người bán vẫn xuất và cung cấp hóa đơn theo quy định.",
     useAddress: "Dùng địa chỉ giao hàng đã nhập",
     useEmail: "Dùng email của đơn hàng",
     useName: "Dùng tên khách hàng",
@@ -1369,13 +1344,12 @@ export const vi = {
       country: "Nhập mã quốc gia hợp lệ gồm hai chữ cái.",
       email: "Nhập email hợp lệ để nhận hóa đơn.",
       length: "Kiểm tra độ dài và nội dung thông tin hóa đơn.",
-      retail_disabled: "Người bán này yêu cầu thông tin người nhận hóa đơn.",
-    },
+      retail_disabled: "Người bán này yêu cầu thông tin người nhận hóa đơn."
+    }
   },
   invoices: {
     title: "Hóa đơn điện tử",
-    disabled:
-      "Tự động xuất hóa đơn đang tắt. Bạn có thể ghi nhận hóa đơn đã xuất trên cổng của nhà cung cấp.",
+    disabled: "Tự động xuất hóa đơn đang tắt. Bạn có thể ghi nhận hóa đơn đã xuất trên cổng của nhà cung cấp.",
     not_issued: "Chờ xuất hóa đơn",
     ready_to_issue: "Sẵn sàng xuất hóa đơn",
     processing: "Đang xử lý hóa đơn",
@@ -1385,8 +1359,7 @@ export const vi = {
     replaced: "Hóa đơn đã thay thế",
     editBilling: "Sửa thông tin hóa đơn",
     saveBilling: "Lưu thông tin hóa đơn",
-    locked:
-      "Thông tin đã khóa vì đã bắt đầu xuất hóa đơn. Hãy dùng điều chỉnh hoặc thay thế để thay đổi.",
+    locked: "Thông tin đã khóa vì đã bắt đầu xuất hóa đơn. Hãy dùng điều chỉnh hoặc thay thế để thay đổi.",
     view: "Xem",
     details: "Chi tiết và lịch sử",
     openOrder: "Mở đơn hàng",
@@ -1422,8 +1395,7 @@ export const vi = {
     count: "Đơn hàng",
     previous: "Trước",
     next: "Sau",
-    truncated:
-      "Quá nhiều đơn hàng. Hãy thu hẹp khoảng ngày để xem hoặc xuất tất cả kết quả.",
+    truncated: "Quá nhiều đơn hàng. Hãy thu hẹp khoảng ngày để xem hoặc xuất tất cả kết quả.",
     orderCancelled: "Đơn hàng đã hủy",
     deliveryRefused: "Khách từ chối nhận hàng",
     redelivery: "Chờ giao lại",
@@ -1435,28 +1407,22 @@ export const vi = {
     serviceTiming: "Cần xác nhận thời điểm xuất hóa đơn dịch vụ với kế toán.",
     taxUnconfigured: "Chưa xác nhận quy tắc thuế cho người bán này.",
     taxConflict: "Có quy tắc thuế chồng chéo.",
-    taxChangesPrice:
-      "Quy tắc thuế chưa bao gồm trong giá sẽ làm thay đổi giá khách trả.",
+    taxChangesPrice: "Quy tắc thuế chưa bao gồm trong giá sẽ làm thay đổi giá khách trả.",
     genericError: "Không thể hoàn thành thao tác.",
     billingLocked: "Thông tin hóa đơn đã bị khóa.",
-    billingConflict:
-      "Người khác đã thay đổi thông tin này. Tải lại trang và thử lại.",
+    billingConflict: "Người khác đã thay đổi thông tin này. Tải lại trang và thử lại.",
     invalidTime: "Nhập thời gian hợp lệ, không ở tương lai.",
     reasonRequired: "Nhập lý do.",
-    refundAmount:
-      "Số tiền hoàn phải lớn hơn 0 và không vượt quá số tiền đã nhận còn lại.",
-    invalidDeliveryEvent:
-      "Không thể ghi nhận sự kiện giao hàng này ở trạng thái hiện tại.",
+    refundAmount: "Số tiền hoàn phải lớn hơn 0 và không vượt quá số tiền đã nhận còn lại.",
+    invalidDeliveryEvent: "Không thể ghi nhận sự kiện giao hàng này ở trạng thái hiện tại.",
     duplicateInvoice: "Hóa đơn hoặc số hóa đơn này đã được ghi nhận.",
     externalNumber: "Nhập số và ký hiệu hóa đơn.",
     invalidUrl: "Nhập liên kết an toàn bắt đầu bằng https://.",
     invalidFile: "Tải lên PDF tối đa 5 MB hoặc XML tối đa 2 MB.",
     adjustmentAmount: "Nhập số điều chỉnh khác 0 và không làm tổng hóa đơn âm.",
-    correctionNotAllowed:
-      "Không thể điều chỉnh hóa đơn này ở trạng thái hiện tại.",
+    correctionNotAllowed: "Không thể điều chỉnh hóa đơn này ở trạng thái hiện tại.",
     invalidSettings: "Kiểm tra cài đặt và thử lại.",
-    providerTimeout:
-      "Nhà cung cấp không phản hồi. Kiểm tra trạng thái hóa đơn trước khi thử lại.",
+    providerTimeout: "Nhà cung cấp không phản hồi. Kiểm tra trạng thái hóa đơn trước khi thử lại.",
     providerError: "Nhà cung cấp hóa đơn báo lỗi.",
     documentsUnavailable: "Tài liệu hóa đơn chưa có.",
     orderTotalChanged: "Tổng tiền đơn hàng đã thay đổi sau khi xuất hóa đơn.",
@@ -1464,8 +1430,7 @@ export const vi = {
     needsReview: "Cần kiểm tra",
     markReviewed: "Đánh dấu đã kiểm tra",
     paymentExceptions: "Có bản ghi thanh toán cần đối soát.",
-    legacyRefund:
-      "Đơn hàng được đánh dấu đã hoàn tiền nhưng chưa ghi nhận số tiền hoàn.",
+    legacyRefund: "Đơn hàng được đánh dấu đã hoàn tiền nhưng chưa ghi nhận số tiền hoàn.",
     estimatedPayment: "Số tiền thanh toán được lấy theo trạng thái đơn hàng.",
     codPending: "Chưa xác nhận đã thu tiền khi giao hàng.",
     legacyHandover: "Thời gian lấy từ lịch sử trạng thái đơn hàng.",
@@ -1483,24 +1448,21 @@ export const vi = {
     timeHint: "Để trống để dùng thời gian hiện tại.",
     reason: "Lý do hoặc ghi chú",
     saveEvent: "Lưu sự kiện",
-    deliveryHint:
-      "Ghi nhận việc đến nơi hoặc từ chối tại đây. Trạng thái đơn chỉ thay đổi trong phần trạng thái đơn hàng. Nếu khách nhận hàng sau khi từ chối, chuyển đơn về sẵn sàng rồi đánh dấu đã giao.",
+    deliveryHint: "Ghi nhận việc đến nơi hoặc từ chối tại đây. Trạng thái đơn chỉ thay đổi trong phần trạng thái đơn hàng. Nếu khách nhận hàng sau khi từ chối, chuyển đơn về sẵn sàng rồi đánh dấu đã giao.",
     payments: "Thanh toán và hoàn tiền",
     advances: "Tiền đặt cọc đã nhận",
     finalPayments: "Thanh toán còn lại và khác",
     received: "Tổng đã nhận",
     outstanding: "Còn phải thu",
     recordRefund: "Ghi nhận khoản đã hoàn tiền",
-    refundHint:
-      "Thao tác này ghi nhận tiền đã hoàn. Không chuyển tiền hoặc thay đổi hóa đơn đã xuất.",
+    refundHint: "Thao tác này ghi nhận tiền đã hoàn. Không chuyển tiền hoặc thay đổi hóa đơn đã xuất.",
     method: "Phương thức thanh toán",
     cash: "Tiền mặt",
     transfer: "Chuyển khoản ngân hàng",
     other: "Khác",
     saveRefund: "Lưu khoản hoàn tiền",
     registerExternal: "Ghi nhận hóa đơn đã xuất bên ngoài",
-    externalHint:
-      "Chỉ dùng sau khi hóa đơn chính thức đã được xuất trên cổng hóa đơn điện tử của người bán. Biểu mẫu này không xuất hóa đơn.",
+    externalHint: "Chỉ dùng sau khi hóa đơn chính thức đã được xuất trên cổng hóa đơn điện tử của người bán. Biểu mẫu này không xuất hóa đơn.",
     number: "Số hóa đơn",
     series: "Ký hiệu",
     template: "Mẫu số",
@@ -1518,8 +1480,7 @@ export const vi = {
     adjustment: "Điều chỉnh",
     replacement: "Thay thế",
     adjustmentDelta: "Số tiền điều chỉnh bằng VND (số âm nếu giảm)",
-    replacementHint:
-      "Hóa đơn thay thế dùng các sản phẩm hiện tại của đơn hàng. Hóa đơn gốc vẫn được lưu trong lịch sử.",
+    replacementHint: "Hóa đơn thay thế dùng các sản phẩm hiện tại của đơn hàng. Hóa đơn gốc vẫn được lưu trong lịch sử.",
     documents: "Tài liệu hóa đơn chính thức",
     noDocuments: "Chưa ghi nhận hóa đơn chính thức.",
     history: "Lịch sử",
@@ -1530,35 +1491,28 @@ export const vi = {
     quantity: "Số lượng",
     discount: "Giảm giá",
     provider: "Nhà cung cấp",
-    deleteBlocked:
-      "Đơn hàng này có lịch sử thanh toán, hoàn tiền, giao hàng hoặc hóa đơn nên không thể xóa. Hãy hủy đơn hàng để giữ lại lịch sử.",
+    deleteBlocked: "Đơn hàng này có lịch sử thanh toán, hoàn tiền, giao hàng hoặc hóa đơn nên không thể xóa. Hãy hủy đơn hàng để giữ lại lịch sử.",
     documentAmount: "Tổng tiền trên hóa đơn đã xuất (VND)",
     documentSeller: "Xác nhận hóa đơn đã xuất thuộc về người bán này",
-    documentMismatch:
-      "Số tiền trên hóa đơn đã xuất khác với số tiền đơn hàng. Hóa đơn chưa được ghi nhận. Hãy kiểm tra tài liệu hoặc ghi nhận để xem xét tài chính.",
-    registerMismatch:
-      "Ghi nhận tài liệu với số tiền thực tế và đánh dấu cần xem xét tài chính",
+    documentMismatch: "Số tiền trên hóa đơn đã xuất khác với số tiền đơn hàng. Hóa đơn chưa được ghi nhận. Hãy kiểm tra tài liệu hoặc ghi nhận để xem xét tài chính.",
+    registerMismatch: "Ghi nhận tài liệu với số tiền thực tế và đánh dấu cần xem xét tài chính",
     mismatchReview: "Số tiền trên hóa đơn khác với đơn hàng",
-    xmlMismatch:
-      "XML đã tải lên không khớp với thông tin hóa đơn đã nhập hoặc người bán của đơn hàng.",
+    xmlMismatch: "XML đã tải lên không khớp với thông tin hóa đơn đã nhập hoặc người bán của đơn hàng.",
     manualSource: "Ghi nhận thủ công từ cổng bên ngoài",
     apiSource: "Xác nhận qua API của nhà cung cấp",
     invoiceMismatchEvent: "Đã ghi nhận chênh lệch số tiền hóa đơn",
     openBeforeMigration: "Tạo trước khi có sổ theo dõi hóa đơn; vẫn đang xử lý",
     external: "Cổng bên ngoài",
-    providerHint:
-      "Nhập tên nhà cung cấp để tham khảo. Lưu cài đặt không kết nối nhà cung cấp hoặc bật xuất hóa đơn.",
+    providerHint: "Nhập tên nhà cung cấp để tham khảo. Lưu cài đặt không kết nối nhà cung cấp hoặc bật xuất hóa đơn.",
     account: "Tài khoản nhà cung cấp",
     taxRegime: "Chế độ thuế",
     credentialRef: "Tên biến thông tin xác thực",
     certificateRef: "Tên biến chứng thư số",
-    secretHint:
-      "Chỉ nhập tên biến trên máy chủ bắt đầu bằng SF_EINVOICE_. Không nhập khóa hoặc chứng thư tại đây.",
+    secretHint: "Chỉ nhập tên biến trên máy chủ bắt đầu bằng SF_EINVOICE_. Không nhập khóa hoặc chứng thư tại đây.",
     allowRetail: "Cho phép hóa đơn bán lẻ không có thêm thông tin người mua",
     saveSettings: "Lưu cài đặt người bán",
     taxRules: "Quy tắc thuế",
-    taxHint:
-      "Chỉ thêm quy tắc đã được kế toán xác nhận. Các quy tắc này không thay đổi giá trên cửa hàng.",
+    taxHint: "Chỉ thêm quy tắc đã được kế toán xác nhận. Các quy tắc này không thay đổi giá trên cửa hàng.",
     category: "Danh mục",
     product: "Sản phẩm",
     service: "Dịch vụ",
@@ -1583,6 +1537,6 @@ export const vi = {
     test: "THỬ NGHIỆM — không phải hóa đơn chính thức",
     billingChanged: "Đã thay đổi thông tin hóa đơn",
     reviewed: "Đã kiểm tra",
-    accountant: "Kế toán",
+    accountant: "Kế toán"
   },
 };

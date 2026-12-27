@@ -77,7 +77,7 @@ export const GUEST_REVIEW_POOL: GuestReview[] = [
   {
     id: "google-dalat-thu-nguyen",
     quote:
-      "Hoa đẹp,phối hoa siêu ưng C chủ deth nhiệt tình,tư vấn hoa cho chồng mình niềm nở và mình cực kì ưng hoa ở đây Chồng mình lựa bó nào mình cũng ưng Shopp 10đ nhé",
+      "Hoa đẹp,phối hoa siêu ưng. C chủ deth nhiệt tình,tư vấn hoa cho chồng mình niềm nở và mình cực kì ưng hoa ở đây. Chồng mình lựa bó nào mình cũng ưng. Shopp 10đ nhé",
     name: "Thu",
     meta: "Đà Lạt",
     stars: 5,

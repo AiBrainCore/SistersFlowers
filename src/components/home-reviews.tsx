@@ -97,9 +97,7 @@ function CityReviewActions({
               </span>
             </p>
           ) : (
-            <p className="mt-1 text-sm text-moss">
-              {t.reviewsGoogleNewListing}
-            </p>
+            <p className="mt-1 text-sm text-moss">{t.reviewsGoogleNewListing}</p>
           )}
         </div>
       </div>

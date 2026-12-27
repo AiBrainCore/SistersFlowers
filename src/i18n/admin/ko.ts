@@ -86,8 +86,7 @@ export const ko = {
     password: "비밀번호",
     enter: "로그인",
     wrong: "이메일 또는 비밀번호가 올바르지 않습니다.",
-    internalAnalytics:
-      "이 업무용 브라우저 기억하기: 로그아웃 후에도 고객 방문 통계에서 제외합니다. 고객과 공유하는 기기에서는 선택하지 마세요.",
+    internalAnalytics: "이 업무용 브라우저 기억하기: 로그아웃 후에도 고객 방문 통계에서 제외합니다. 고객과 공유하는 기기에서는 선택하지 마세요.",
     hint: "Sisters Flowers 직원 이메일을 사용하세요. 오너는 직원 메뉴에서 계정을 관리합니다.",
   },
   push: {
@@ -104,14 +103,11 @@ export const ko = {
     testOk:
       "테스트: 직원 {staff}명 / 기기 {devices}대. 휴대폰에서 Enable 안 한 사람은 못 받습니다.",
     testNoDevice: "먼저 이 휴대폰에서 알림을 켠 뒤 테스트하세요.",
-    testNoSubscribers:
-      "구독된 기기가 없습니다 — 각 휴대폰에서 끄고 다시 켜세요.",
+    testNoSubscribers: "구독된 기기가 없습니다 — 각 휴대폰에서 끄고 다시 켜세요.",
     testSendFailed:
       "푸시가 거부되었습니다(키 변경 후 자주 발생). 새 주문 알림 켜기를 다시 누른 뒤 테스트 알림을 보내세요.",
-    testError:
-      "테스트 알림을 보내지 못했습니다. 관리자를 새로고침한 뒤 다시 시도하세요.",
-    sessionExpired:
-      "세션이 만료되었습니다 — 관리자를 새로고침하고 다시 로그인하세요.",
+    testError: "테스트 알림을 보내지 못했습니다. 관리자를 새로고침한 뒤 다시 시도하세요.",
+    sessionExpired: "세션이 만료되었습니다 — 관리자를 새로고침하고 다시 로그인하세요.",
     reenableHint: "VAPID 변경 후: 각 휴대폰에서 끄기 → 다시 켜기.",
   },
   staff: {
@@ -198,8 +194,7 @@ export const ko = {
   },
   customers: {
     title: "고객",
-    authOff:
-      "여기 로그인이 아직 설정되지 않았습니다 — 키가 설정될 때까지 email/Google 가입은 실패합니다. 주문에서 온 게스트 연락처는 계속 동작합니다.",
+    authOff: "여기 로그인이 아직 설정되지 않았습니다 — 키가 설정될 때까지 email/Google 가입은 실패합니다. 주문에서 온 게스트 연락처는 계속 동작합니다.",
     search: "검색",
     searchPlaceholder: "이름, 이메일, 전화 검색…",
     filterAll: "전체",
@@ -283,8 +278,7 @@ export const ko = {
     sku: "SKU",
     skuShort: "SKU",
     skuPlaceholder: "SF-7878 (비우면 자동)",
-    skuHint:
-      "전화 / WhatsApp / 주문용 짧은 스튜디오 코드. 상품당 하나(사이즈는 S/M/L이며 별도 SKU 아님). 언제든 수정 가능.",
+    skuHint: "전화 / WhatsApp / 주문용 짧은 스튜디오 코드. 상품당 하나(사이즈는 S/M/L이며 별도 SKU 아님). 언제든 수정 가능.",
     priceWarn: "가격 확인",
     priceShort: "가격",
     copyBlockTitle: "문구",
@@ -320,10 +314,8 @@ export const ko = {
     basePriceHint:
       "사이즈(S/M/L)당 네트워크 가격 하나. 빈 사이즈 = 미판매. 판매할 도시에 판매를 체크하세요.",
     cityPricing: "도시별 가격 & 판매",
-    cityPricingHint:
-      "해당 도시에 보이려면 판매를 체크하세요. 가격은 네트워크 공통입니다.",
-    cityFixedHint:
-      "해당 도시에 표시하려면 판매를 체크하세요. 가격은 네트워크 고정가입니다.",
+    cityPricingHint: "해당 도시에 보이려면 판매를 체크하세요. 가격은 네트워크 공통입니다.",
+    cityFixedHint: "해당 도시에 표시하려면 판매를 체크하세요. 가격은 네트워크 고정가입니다.",
     filterType: "유형",
     sizePricing: "사이즈 × 가격",
     sizePricingHint: "네트워크 전체 사이즈당 가격 하나. 빈 사이즈 = 미판매.",
@@ -331,13 +323,11 @@ export const ko = {
     cityPriceOverride: "레거시 단일 도시 가격(사이즈 없을 때)",
     cityAvailable: "이 도시에서 판매",
     sameAsBase: "기준가와 동일",
-    listPricingHint:
-      "사이즈별 가격(또는 고정 가격 하나)을 수정하고 판매 도시를 선택한 뒤 저장하세요. 모든 도시에서 동일 가격입니다.",
+    listPricingHint: "사이즈별 가격(또는 고정 가격 하나)을 수정하고 판매 도시를 선택한 뒤 저장하세요. 모든 도시에서 동일 가격입니다.",
     baseShort: "기준",
     saleShort: "판매가",
     wasShort: "정가",
-    regularConfirm:
-      "정가(기준)를 변경할까요? 판매가는 따라가지 않습니다. 임시 인상·할인은 정가를 되돌리기 기준으로 사용합니다.",
+    regularConfirm: "정가(기준)를 변경할까요? 판매가는 따라가지 않습니다. 임시 인상·할인은 정가를 되돌리기 기준으로 사용합니다.",
     compareAtLegacy: "정가(사이즈 없을 때)",
     overrideShort: "오버라이드",
     sellShort: "판매",
@@ -353,10 +343,8 @@ export const ko = {
     priceError: "저장할 수 없습니다 — 판매가를 확인하세요.",
     bulkTitle: "일괄 가격",
     bulkToggleHint: "여러 가격을 한 번에 바꿀 때만 여세요",
-    bulkHint:
-      "항상 상품 유형(꽃다발 vs 바구니 vs 스탠드)을 선택하세요. S/M/L = 꽃다발만.",
-    bulkRules:
-      "판매가 = 쇼핑몰 가격. 정가 = 이전 가격 / 되돌리기. 인상은 판매가를 올리고, 할인은 판매가를 낮춥니다. 초기화는 판매가 = 정가(인상·할인 종료). 한 유형을 권장 — 소수 상품은 카드에서 편집하세요.",
+    bulkHint: "항상 상품 유형(꽃다발 vs 바구니 vs 스탠드)을 선택하세요. S/M/L = 꽃다발만.",
+    bulkRules: "판매가 = 쇼핑몰 가격. 정가 = 이전 가격 / 되돌리기. 인상은 판매가를 올리고, 할인은 판매가를 낮춥니다. 초기화는 판매가 = 정가(인상·할인 종료). 한 유형을 권장 — 소수 상품은 카드에서 편집하세요.",
     bulkDone: "일괄 {action}: {n}개 상품 업데이트됨.",
     bulkError: "일괄 가격 적용 실패 — 숫자를 확인하세요.",
     bulkScope: "게시 상태",
@@ -366,35 +354,25 @@ export const ko = {
     bulkAbsoluteTitle: "절대 S / M / L 설정",
     bulkAbsoluteBody: "꽃다발 판매가를 이 VND 금액으로 덮어씁니다.",
     bulkAbsoluteCta: "꽃다발 가격 설정",
-    bulkAbsoluteConfirm:
-      "이 게시 범위의 모든 꽃다발 S/M/L 판매가를 덮어쓸까요? 자동 되돌리기는 없습니다.",
+    bulkAbsoluteConfirm: "이 게시 범위의 모든 꽃다발 S/M/L 판매가를 덮어쓸까요? 자동 되돌리기는 없습니다.",
     bulkFixedTitle: "고정가 설정(한 유형)",
-    bulkFixedBody:
-      "꽃다발이 아닌 한 유형(바구니 또는 스탠드)의 단일 판매가를 덮어씁니다.",
+    bulkFixedBody: "꽃다발이 아닌 한 유형(바구니 또는 스탠드)의 단일 판매가를 덮어씁니다.",
     bulkFixedCta: "고정가 설정",
-    bulkFixedConfirm:
-      "이 게시 범위에서 해당 유형의 모든 상품 판매가를 덮어쓸까요? 자동 되돌리기는 없습니다.",
+    bulkFixedConfirm: "이 게시 범위에서 해당 유형의 모든 상품 판매가를 덮어쓸까요? 자동 되돌리기는 없습니다.",
     bulkClearWas: "정가 / 할인도 함께 지우기",
     bulkMarkupTitle: "공급 / 시즌 인상 %",
-    bulkMarkupBody:
-      "판매가를 %만큼 올립니다. 정가는 이전 가격으로 유지. 예: 15 → ×1.15.",
+    bulkMarkupBody: "판매가를 %만큼 올립니다. 정가는 이전 가격으로 유지. 예: 15 → ×1.15.",
     bulkMarkupCta: "인상 적용",
-    bulkMarkupConfirm:
-      "선택한 유형/범위의 판매가를 이 %만큼 올릴까요? 정가는 기준으로 유지됩니다. 유형을 확인하세요 — 모든 유형은 전체에 영향을 줍니다.",
+    bulkMarkupConfirm: "선택한 유형/범위의 판매가를 이 %만큼 올릴까요? 정가는 기준으로 유지됩니다. 유형을 확인하세요 — 모든 유형은 전체에 영향을 줍니다.",
     bulkDiscountTitle: "할인일 %",
-    bulkDiscountBody:
-      "판매가를 %만큼 낮춥니다. 비어 있으면 먼저 오늘 가격을 정가에 저장합니다(취소선).",
+    bulkDiscountBody: "판매가를 %만큼 낮춥니다. 비어 있으면 먼저 오늘 가격을 정가에 저장합니다(취소선).",
     bulkDiscountCta: "할인 적용",
-    bulkDiscountConfirm:
-      "선택한 유형/범위의 판매가를 이 %만큼 낮출까요? 계속하기 전에 유형을 확인하세요.",
+    bulkDiscountConfirm: "선택한 유형/범위의 판매가를 이 %만큼 낮출까요? 계속하기 전에 유형을 확인하세요.",
     bulkClearTitle: "할인 / 인상일 종료",
-    bulkClearBody:
-      "선택한 유형의 판매가 = 정가. 인상과 할인을 종료합니다. 한 유형을 고르세요 — 전체가 아니라면 모든 유형은 피하세요.",
+    bulkClearBody: "선택한 유형의 판매가 = 정가. 인상과 할인을 종료합니다. 한 유형을 고르세요 — 전체가 아니라면 모든 유형은 피하세요.",
     bulkClearCta: "정가로 초기화",
-    bulkClearConfirmCheck:
-      "이해했습니다: 이 유형/범위의 모든 상품에서 판매가 = 정가가 됩니다(인상과 할인 모두 종료).",
-    bulkClearConfirm:
-      "이 유형/범위의 판매가를 정가로 초기화할까요? 임시 인상과 활성 할인이 모두 종료됩니다.",
+    bulkClearConfirmCheck: "이해했습니다: 이 유형/범위의 모든 상품에서 판매가 = 정가가 됩니다(인상과 할인 모두 종료).",
+    bulkClearConfirm: "이 유형/범위의 판매가를 정가로 초기화할까요? 임시 인상과 활성 할인이 모두 종료됩니다.",
     bulkPercent: "퍼센트",
   },
   journal: {
@@ -403,8 +381,7 @@ export const ko = {
     newTitle: "새 저널 글",
     editTitle: "저널 글 편집",
     save: "글 저장",
-    intro:
-      "팁, 스토리, 뉴스, 파트너십 — SEO와 스튜디오 업데이트를 위한 이중 언어 게시물.",
+    intro: "팁, 스토리, 뉴스, 파트너십 — SEO와 스튜디오 업데이트를 위한 이중 언어 게시물.",
     kind: "유형",
     kindTip: "팁",
     kindStory: "스토리",
@@ -434,15 +411,13 @@ export const ko = {
     newTitle: "새 워크숍",
     editTitle: "워크숍 편집",
     save: "워크숍 저장",
-    intro:
-      "공개 워크숍 페이지, 세션, 패키지, QR 링크, 등록을 관리하세요. 상태가 open/closed/past가 될 때까지 초안은 사이트에 표시되지 않습니다.",
+    intro: "공개 워크숍 페이지, 세션, 패키지, QR 링크, 등록을 관리하세요. 상태가 open/closed/past가 될 때까지 초안은 사이트에 표시되지 않습니다.",
     empty: "아직 워크숍이 없습니다.",
     sessions: "세션",
     packages: "패키지",
     partners: "파트너",
     registrations: "등록",
-    slugWarning:
-      "북클릿 QR 인쇄 후 slug를 바꾸면 이전 URL은 리다이렉트로 유지되지만, 디자이너가 이전 QR을 갖고 있을 수 있습니다. 저장 전에 확인하세요.",
+    slugWarning: "북클릿 QR 인쇄 후 slug를 바꾸면 이전 URL은 리다이렉트로 유지되지만, 디자이너가 이전 QR을 갖고 있을 수 있습니다. 저장 전에 확인하세요.",
     publicUrl: "공개 URL",
     copyUrl: "URL 복사",
     downloadQr: "QR 다운로드 (PNG)",
@@ -455,14 +430,12 @@ export const ko = {
     gallery: "갤러리 / 북클릿",
     certificate: "수료증 제안",
     certificateEnabled: "공개 수료증 섹션 사용",
-    pendingHint:
-      "미확정 가격/시간은 사이트에서 숨기거나 대기 중으로 표시됩니다.",
+    pendingHint: "미확정 가격/시간은 사이트에서 숨기거나 대기 중으로 표시됩니다.",
     timeTbd: "시간 미정",
   },
   addons: {
     title: "추가 상품 & 파트너",
-    intro:
-      "추가 상품 = 카드, 테디, 초콜릿(마진). 파트너 = 금액 바우처(스파, 살롱, 택시, 호텔…) — 고객은 액면가를 지불하고, 사용 시 Sisters가 파트너에게 액면 − 수수료 %를 송금합니다. 코드는 /voucher에서 확인합니다. 실물 선물·파트너 바우처는 재고 전까지 스토어프론트에서 숨깁니다(src/lib/addon-availability.ts) — 여기서 계속 편집하고 행은 삭제하지 마세요.",
+    intro: "추가 상품 = 카드, 테디, 초콜릿(마진). 파트너 = 금액 바우처(스파, 살롱, 택시, 호텔…) — 고객은 액면가를 지불하고, 사용 시 Sisters가 파트너에게 액면 − 수수료 %를 송금합니다. 코드는 /voucher에서 확인합니다. 실물 선물·파트너 바우처는 재고 전까지 스토어프론트에서 숨깁니다(src/lib/addon-availability.ts) — 여기서 계속 편집하고 행은 삭제하지 마세요.",
     extra: "추가 상품",
     partner: "파트너 금액 바우처",
     faceValue: "액면가 (VND)",
@@ -478,21 +451,18 @@ export const ko = {
   },
   vouchers: {
     title: "바우처",
-    intro:
-      "꽃다발과 함께 판매된 스파 / 살롱 / 파트너 선물 코드. 손님이 코드를 제시하면 파트너가 /voucher를 열어 사용 처리한 뒤, 액면가에서 수수료를 뺀 금액(송금)을 지불합니다.",
+    intro: "꽃다발과 함께 판매된 스파 / 살롱 / 파트너 선물 코드. 손님이 코드를 제시하면 파트너가 /voucher를 열어 사용 처리한 뒤, 액면가에서 수수료를 뺀 금액(송금)을 지불합니다.",
     code: "코드",
     partnerValue: "파트너 / 금액",
     customer: "고객",
     settle: "정산",
-    empty:
-      "아직 바우처가 없습니다. 주문에 파트너 선물 바우처가 포함되면 나타납니다.",
+    empty: "아직 바우처가 없습니다. 주문에 파트너 선물 바우처가 포함되면 나타납니다.",
     markUsed: "사용 처리",
     remit: "송금",
     face: "액면",
     until: "기한",
     order: "주문",
-    redeemedOk:
-      "바우처가 사용 처리되었습니다. 정산 시 파트너에게 송금 금액을 지불하세요.",
+    redeemedOk: "바우처가 사용 처리되었습니다. 정산 시 파트너에게 송금 금액을 지불하세요.",
     redeemError: "사용 처리할 수 없습니다",
   },
   promotions: {
@@ -520,8 +490,7 @@ export const ko = {
     title: "배송",
     pricingSaved: "요금 규칙이 저장되었습니다.",
     v2Title: "Delivery Engine V2",
-    v2Intro:
-      "이 규칙이 다낭과 달랏의 모든 배송 요금을 계산합니다. 무료 배송은 무료 거리 안에서만 적용됩니다.",
+    v2Intro: "이 규칙이 다낭과 달랏의 모든 배송 요금을 계산합니다. 무료 배송은 무료 거리 안에서만 적용됩니다.",
     v2Save: "V2 정책 저장",
     v2Saved: "V2 정책을 저장했습니다.",
     baseKm: "기본 거리 (km)",
@@ -535,8 +504,7 @@ export const ko = {
     apiConfigured: "VIETMAP 키가 설정됨",
     apiMissing: "VIETMAP 키가 설정되지 않음",
     apiUsage: "VIETMAP 요청",
-    apiUsageNote:
-      "이 수치는 Sisters Flowers 기록이며 VIETMAP 콘솔의 남은 잔액이 아닙니다. 캐시 적중은 다시 사용한 결과이며 새 VIETMAP 요청이 아닙니다. 날짜는 UTC 기준입니다.",
+    apiUsageNote: "이 수치는 Sisters Flowers 기록이며 VIETMAP 콘솔의 남은 잔액이 아닙니다. 캐시 적중은 다시 사용한 결과이며 새 VIETMAP 요청이 아닙니다. 날짜는 UTC 기준입니다.",
     dailyLimit: "하루 요청 한도",
     usedToday: "오늘 사용",
     remainingToday: "오늘 남음",
@@ -551,8 +519,7 @@ export const ko = {
     zonesUpdated: "구역이 업데이트되었습니다.",
     zoneError: "구역에는 EN과 VI 이름이 필요합니다.",
     areasTitle: "고객이 선택하는 지역",
-    areasIntro:
-      "고객은 지역을 선택합니다 — 킬로미터 입력이 필요 없습니다. 요금 = 지역 km + 아래 규칙. Other / 잘 모름에는 “견적만”을 표시하세요.",
+    areasIntro: "고객은 지역을 선택합니다 — 킬로미터 입력이 필요 없습니다. 요금 = 지역 km + 아래 규칙. Other / 잘 모름에는 “견적만”을 표시하세요.",
     previewFee: "요금 미리보기",
     quoted: "견적",
     quoteOnly: "견적만(고정 요금 없음)",
@@ -573,8 +540,7 @@ export const ko = {
   builder: {
     title: "꽃다발 빌더",
     saved: "빌더 카탈로그가 저장되었습니다.",
-    intro:
-      "맞춤 꽃다발 페이지의 사이즈와 추가 옵션을 수정하세요. 무드·포장·리본은 무료 스타일입니다. 견적은 사이즈, 프리미엄, 선물로 계산됩니다. Active를 끄면 행이 숨겨지며 — 이전 견적은 과거 선택을 유지합니다.",
+    intro: "맞춤 꽃다발 페이지의 사이즈와 추가 옵션을 수정하세요. 무드·포장·리본은 무료 스타일입니다. 견적은 사이즈, 프리미엄, 선물로 계산됩니다. Active를 끄면 행이 숨겨지며 — 이전 견적은 과거 선택을 유지합니다.",
     sizes: "사이즈",
     moods: "컬러 무드(무료)",
     wraps: "포장 색상(무료)",
@@ -662,8 +628,7 @@ export const ko = {
     payShareDownloadQr: "QR 다운로드",
     payShareSaveQr: "QR 저장 또는 공유",
     payShareSavingQr: "저장 중…",
-    payShareSaveQrError:
-      "QR을 저장하지 못했습니다. 이미지를 길게 눌러 저장하세요.",
+    payShareSaveQrError: "QR을 저장하지 못했습니다. 이미지를 길게 눌러 저장하세요.",
     payShareBank: "은행",
     payShareAccountName: "예금주",
     payShareAccountNumber: "계좌번호",
@@ -704,8 +669,7 @@ export const ko = {
       "이른 아침 배송은 보통 전날 준비합니다. 필요 시 수정하세요.",
     checklist: "이행 체크리스트",
     checklistOverride: "오버라이드 메모(권한 있음)",
-    checklistRequired:
-      "이 상태 전에 체크리스트를 완료하거나 승인된 오버라이드를 추가하세요.",
+    checklistRequired: "이 상태 전에 체크리스트를 완료하거나 승인된 오버라이드를 추가하세요.",
     checklistComplete: "체크리스트 완료",
     checklistIncomplete: "체크리스트 미완료 — 인계 상태가 차단됨",
     acknowledge: "결제된 주문 확인",
@@ -747,8 +711,7 @@ export const ko = {
   },
   payments: {
     title: "결제",
-    intro:
-      "쇼핑몰 주문: VietQR 전액 결제 → 결제 확인 → 제작(온라인 보증금 없음). 각 법적 판매자는 자체 인증 수취 계좌가 필요합니다. 다낭은 TNHH 계좌, 달랏은 개인사업자 계좌로 입금됩니다. 아래에서 VietQR 방법을 활성화하세요. 서버 credentials가 있을 때까지 payOS는 꺼져 있습니다.",
+    intro: "쇼핑몰 주문: VietQR 전액 결제 → 결제 확인 → 제작(온라인 보증금 없음). 각 법적 판매자는 자체 인증 수취 계좌가 필요합니다. 다낭은 TNHH 계좌, 달랏은 개인사업자 계좌로 입금됩니다. 아래에서 VietQR 방법을 활성화하세요. 서버 credentials가 있을 때까지 payOS는 꺼져 있습니다.",
     error: "저장할 수 없습니다 — 필수 항목을 확인하세요.",
     scopeError:
       "계좌는 한 법적 판매자, 그 판매자의 도시, 해당 도시 스튜디오와 일치해야 합니다. 다낭 계좌를 달랏에 저장할 수 없습니다.",
@@ -756,12 +719,10 @@ export const ko = {
     needsVerifiedAccount: "인증된 은행 계좌 + 방법 활성화 필요",
     payosConfigured: "env credentials 있음(라이브 활성화는 여전히 제한)",
     payosMissing: "credentials 없음 — 어댑터 비활성",
-    comingSoonNote:
-      "스토어프론트는 선불 VietQR만 사용합니다(은행 & MoMo가 동일 QR 스캔). 노쇼 제작을 막기 위해 현금·COD는 온라인에서 끕니다. 별도 MoMo / ZaloPay / 카드 / PayPal은 실제 어댑터가 생길 때까지 Coming soon입니다.",
+    comingSoonNote: "스토어프론트는 선불 VietQR만 사용합니다(은행 & MoMo가 동일 QR 스캔). 노쇼 제작을 막기 위해 현금·COD는 온라인에서 끕니다. 별도 MoMo / ZaloPay / 카드 / PayPal은 실제 어댑터가 생길 때까지 Coming soon입니다.",
     methodsTitle: "결제 방법",
     accountsTitle: "은행 계좌",
-    accountsIntro:
-      "계좌를 비활성 초안으로 추가하고 법적 판매자, 도시, 스튜디오에 연결하세요. 인증과 활성화는 소유자만 할 수 있습니다. 초안은 결제 QR을 켜지 않습니다. 기본값을 나중에 바꿔도 주문별 스냅샷은 고정됩니다.",
+    accountsIntro: "계좌를 비활성 초안으로 추가하고 법적 판매자, 도시, 스튜디오에 연결하세요. 인증과 활성화는 소유자만 할 수 있습니다. 초안은 결제 QR을 켜지 않습니다. 기본값을 나중에 바꿔도 주문별 스냅샷은 고정됩니다.",
     addAccount: "수취 계좌 추가",
     label: "라벨",
     bankCode: "은행 BIN / 코드",
@@ -799,8 +760,7 @@ export const ko = {
     comingSoon: "곧 제공",
     sortOrder: "정렬 순서",
     checkoutTestTitle: "결제 테스트 상품 (1,000₫)",
-    checkoutTestIntro:
-      "쇼핑몰 → 장바구니 → VietQR를 끝까지 확인하는 직원용 SKU 하나. 합계를 1,000₫로 유지하려면 스튜디오 픽업을 사용하세요(배송 시 ~25–30k 추가). 1₫보다 1,000₫를 권장 — 많은 은행 앱이 소액 이체를 거절합니다. 끝나면 끄고 손님에게 보이지 않게 하세요.",
+    checkoutTestIntro: "쇼핑몰 → 장바구니 → VietQR를 끝까지 확인하는 직원용 SKU 하나. 합계를 1,000₫로 유지하려면 스튜디오 픽업을 사용하세요(배송 시 ~25–30k 추가). 1₫보다 1,000₫를 권장 — 많은 은행 앱이 소액 이체를 거절합니다. 끝나면 끄고 손님에게 보이지 않게 하세요.",
     checkoutTestOn: "활성 — 쇼핑몰에 표시",
     checkoutTestOff: "비활성 — 쇼핑몰에서 숨김",
     checkoutTestEnable: "테스트 상품 활성화",
@@ -828,8 +788,7 @@ export const ko = {
   },
   shopping: {
     title: "Google Shopping",
-    intro:
-      "Google Merchant Center용 라이브 상품 피드. XML URL을 Merchant → Products → Feeds에 붙여넣으세요. 사이즈 변형(Sm/Md/Lg)은 하나의 item_group_id(SKU)를 공유하는 별도 항목으로 내보냅니다. 가격은 VND. GTIN 없음 — identifier_exists=no(수제 플로리스트 상품).",
+    intro: "Google Merchant Center용 라이브 상품 피드. XML URL을 Merchant → Products → Feeds에 붙여넣으세요. 사이즈 변형(Sm/Md/Lg)은 하나의 item_group_id(SKU)를 공유하는 별도 항목으로 내보냅니다. 가격은 VND. GTIN 없음 — identifier_exists=no(수제 플로리스트 상품).",
     error: "업데이트할 수 없습니다.",
     statsTitle: "피드 상태",
     statProducts: "피드 범위의 게시 상품",
@@ -844,13 +803,11 @@ export const ko = {
     feedUrlsTitle: "기본 피드 URL",
     feedUrlsIntro:
       "Merchant Center에서 언어별로 기본 피드 하나와 지역 재고 피드 하나를 사용하세요. 모든 피드에는 다낭과 달랏이 모두 포함됩니다. 대상 국가: 베트남만 해당. 통화: VND.",
-    gmcHint:
-      "Merchant Center (a=5905263409): primary feed 추가 → scheduled fetch → 대상 국가 Vietnam, 언어 Vietnamese, 통화 VND. XML 권장. 첫 가져오기 후 아래 진단 항목을 수정하세요.",
+    gmcHint: "Merchant Center (a=5905263409): primary feed 추가 → scheduled fetch → 대상 국가 Vietnam, 언어 Vietnamese, 통화 VND. XML 권장. 첫 가져오기 후 아래 진단 항목을 수정하세요.",
     localTitle: "Free local listings — 재고 동기화",
     localIntro:
       "베트남 무료 지역 리스팅에는 자동 지역 재고 피드가 필요합니다(수동 재고 입력 미지원). 인증된 두 매장인 다낭(SF-DANANG)과 달랏(SF-DALAT)이 모두 내보내집니다.",
-    localStoreCodes:
-      "매장 코드(Merchant Center의 Google Business Profile과 일치해야 함):",
+    localStoreCodes: "매장 코드(Merchant Center의 Google Business Profile과 일치해야 함):",
     localStoreActive: "피드에 포함",
     localStoreInactive: "일시 중지됨(매장 비활성화 또는 도시 미운영)",
     localStoreRows: "행",
@@ -865,15 +822,12 @@ export const ko = {
     googleCategory: "Google 상품 카테고리",
     shippingFlat: "피드 고정 배송비 (VND)",
     shippingFlatPlaceholder: "비워 두기 — Merchant Center에서 배송 설정",
-    shippingFlatHint:
-      "모든 항목에 고정 배송가를 넣지 않는 한 비워 두세요. 스튜디오 픽업 / 도시 배송비는 보통 Merchant Center에서 구성합니다.",
+    shippingFlatHint: "모든 항목에 고정 배송가를 넣지 않는 한 비워 두세요. 스튜디오 픽업 / 도시 배송비는 보통 Merchant Center에서 구성합니다.",
     issuesTitle: "검증 문제",
-    issuesIntro:
-      "깨진 행(https 이미지 없음, 가격 0, 도시 미판매 등)이 Google에 가지 않도록 이 상품들은 건너뛰었습니다.",
+    issuesIntro: "깨진 행(https 이미지 없음, 가격 0, 도시 미판매 등)이 Google에 가지 않도록 이 상품들은 건너뛰었습니다.",
     issueReason: "사유",
     productsTitle: "Shopping에 포함",
-    productsIntro:
-      "광고에 넣지 않을 상품(테스트 SKU, 중복)의 체크를 해제하세요. “게시된 모두 사용”은 모든 게시 상품에 Shopping을 켭니다.",
+    productsIntro: "광고에 넣지 않을 상품(테스트 SKU, 중복)의 체크를 해제하세요. “게시된 모두 사용”은 모든 게시 상품에 Shopping을 켭니다.",
     enableAll: "게시된 모두 사용",
     colInclude: "Shopping",
     included: "포함됨",
@@ -882,8 +836,7 @@ export const ko = {
     exclude: "제외",
     ui: {
       excludedCount: "제외된 상품",
-      intro:
-        "아래 링크를 복사하여 Google Merchant Center에 붙여넣으세요. 언어별로 온라인 피드 하나와 두 매장용 피드 하나가 있습니다.",
+      intro: "아래 링크를 복사하여 Google Merchant Center에 붙여넣으세요. 언어별로 온라인 피드 하나와 두 매장용 피드 하나가 있습니다.",
       openGmc: "Merchant Center 열기",
       products: "상품",
       issues: "확인할 문제",
@@ -906,8 +859,7 @@ export const ko = {
       copyFailed: "복사하지 못했습니다. 링크를 열고 주소를 복사하세요.",
       open: "열기",
       setupTitle: "Google Merchant Center 설정",
-      setup:
-        "국가: 베트남만 선택. 통화: VND. 피드 라벨: A. 표에 표시된 언어를 선택하세요. 온라인 피드는 Primary sources에, 매장 피드는 Supplemental sources → Add local inventory에 추가하세요. 매일 업데이트되도록 설정하세요.",
+      setup: "국가: 베트남만 선택. 통화: VND. 피드 라벨: A. 표에 표시된 언어를 선택하세요. 온라인 피드는 Primary sources에, 매장 피드는 Supplemental sources → Add local inventory에 추가하세요. 매일 업데이트되도록 설정하세요.",
       otherFormats: "다른 형식 및 이전 링크",
       tsvHelp: "TSV는 스프레드시트와 호환되는 XML 대체 형식입니다.",
       legacy: "이전 베트남어 링크(계속 사용 가능)",
@@ -915,8 +867,7 @@ export const ko = {
       active: "활성",
       paused: "일시 중지",
       settingsTitle: "피드 10개 공통 설정",
-      settingsIntro:
-        "이 설정은 모든 언어에 적용됩니다. 각 피드의 언어는 해당 링크에 따라 결정됩니다.",
+      settingsIntro: "이 설정은 모든 언어에 적용됩니다. 각 피드의 언어는 해당 링크에 따라 결정됩니다.",
       enabled: "피드 10개 모두 사용",
       enabledHelp: "사용 중지하면 Google에 빈 피드가 전송됩니다.",
       onlineSettings: "온라인 피드 5개에 적용",
@@ -962,16 +913,14 @@ export const ko = {
     ui: {
       intro: "상품에 대한 고객 리뷰를 읽고 게시할 리뷰를 선택하세요.",
       feedTitle: "Google Shopping 상품 리뷰",
-      feedHelp:
-        "이 링크를 Google Merchant Center의 Reviews → Product reviews에 복사하세요. Google은 서면 상품 리뷰가 50개 이상이면 상품 평점을 표시합니다.",
+      feedHelp: "이 링크를 Google Merchant Center의 Reviews → Product reviews에 복사하세요. Google은 서면 상품 리뷰가 50개 이상이면 상품 평점을 표시합니다.",
       approvedCount: "승인된 서면 상품 리뷰",
       copy: "링크 복사",
       copied: "복사됨",
       copyFailed: "복사하지 못했습니다. 링크를 선택하여 직접 복사하세요.",
       open: "열기",
       googleTitle: "매장 Google 리뷰",
-      googleHelp:
-        "매장에 대한 리뷰로 홈페이지에 표시됩니다. 개별 상품 리뷰와는 별개입니다.",
+      googleHelp: "매장에 대한 리뷰로 홈페이지에 표시됩니다. 개별 상품 리뷰와는 별개입니다.",
       danang: "다낭",
       dalat: "달랏",
       reviewCount: "Google 리뷰",
@@ -980,8 +929,7 @@ export const ko = {
       homepage: "홈페이지의 최신 리뷰",
       refresh: "Google에서 새로고침",
       refreshed: "Google 리뷰가 업데이트되었습니다.",
-      refreshFailed:
-        "Google 리뷰를 업데이트하지 못했습니다. 이전 정보가 계속 표시됩니다.",
+      refreshFailed: "모든 Google 리뷰를 업데이트하지 못했습니다. 나중에 다시 시도하세요.",
       websiteTitle: "웹사이트 상품 리뷰",
       pending: "승인 대기",
       approved: "게시됨",
@@ -1025,16 +973,14 @@ export const ko = {
     feeAutoHint: "주소를 고르면 도로 거리로 배송비가 계산됩니다.",
     addressSearch: "거리, 호텔 또는 랜드마크를 입력하세요",
     addressLoading: "주소를 찾는 중…",
-    addressEmpty:
-      "맞는 주소가 없습니다. 거리, 호텔 또는 랜드마크를 입력해 보세요.",
+    addressEmpty: "맞는 주소가 없습니다. 거리, 호텔 또는 랜드마크를 입력해 보세요.",
     addressError: "주소 검색을 사용할 수 없습니다. 다시 시도하세요.",
     cityMismatch: "이 주소는 선택한 지점의 도시 밖에 있습니다.",
     quotePending: "목록에서 주소를 고르면 배송비가 표시됩니다.",
     quoteRequired: "배송비를 계산하려면 검색 목록에서 배송 주소를 고르세요.",
     distanceNote: "도로 기준 약 {km} km",
     freeFee: "무료",
-    addressKeepHint:
-      "검색에서 새 주소를 고르기 전까지 저장된 주소가 유지됩니다.",
+    addressKeepHint: "검색에서 새 주소를 고르기 전까지 저장된 주소가 유지됩니다.",
     card: "카드 메시지",
     notes: "내부 메모",
     payment: "결제",
@@ -1046,10 +992,8 @@ export const ko = {
     paidAlreadyCash: "이미 현금으로 받음",
     depositRequired: "보증금",
     depositRequiredAmount: "필요 보증금 (VND)",
-    depositRequiredHint:
-      "이 금액이 확인될 때까지 주문은 보증금 상태에 머뭅니다.",
-    depositZeroHint:
-      "0은 보증금이 필요 없다는 뜻입니다. 매니저만 그렇게 저장할 수 있습니다.",
+    depositRequiredHint: "이 금액이 확인될 때까지 주문은 보증금 상태에 머뭅니다.",
+    depositZeroHint: "0은 보증금이 필요 없다는 뜻입니다. 매니저만 그렇게 저장할 수 있습니다.",
     depositAlreadyCash: "보증금을 이미 현금으로 받음",
     errDepositPermission: "보증금 없는 주문은 매니저만 저장할 수 있습니다.",
     depositReceived: "보증금 수령",
@@ -1083,8 +1027,7 @@ export const ko = {
       "선택, 최대 4장. iPhone 사진은 자동 압축됩니다 — 실패하면 Photos에서 JPEG를 고르세요.",
     addPhotos: "사진 추가",
     photoPreparing: "준비 중…",
-    photoPickError:
-      "사진을 읽을 수 없습니다. 다른 이미지 또는 JPEG를 선택하세요.",
+    photoPickError: "사진을 읽을 수 없습니다. 다른 이미지 또는 JPEG를 선택하세요.",
     creating: "저장 중…",
     photoError:
       "주문은 저장됐지만 사진을 저장하지 못했습니다. 더 작은 JPEG/PNG로 다시 시도하세요(HEIC 제외).",
@@ -1106,8 +1049,7 @@ export const ko = {
     advance: "상태 진행",
     needPayment: "제작 전에 결제를 확인하세요.",
     created: "주문이 생성되었습니다.",
-    error:
-      "지점, 구매자 이름, 배송 주소(배송인 경우), 항목 1개 이상이 필요합니다.",
+    error: "지점, 구매자 이름, 배송 주소(배송인 경우), 항목 1개 이상이 필요합니다.",
   },
   inquiries: {
     title: "문의",
@@ -1121,8 +1063,7 @@ export const ko = {
   },
   ivory: {
     title: "Ivory",
-    intro:
-      "웹사이트와, 연결되면 소셜 채널을 위한 하나의 어시스턴트입니다. 직원이 대화를 이어받을 수 있습니다.",
+    intro: "웹사이트와, 연결되면 소셜 채널을 위한 하나의 어시스턴트입니다. 직원이 대화를 이어받을 수 있습니다.",
     channels: "소셜 채널",
     on: "켜짐",
     off: "꺼짐",
@@ -1178,28 +1119,23 @@ export const ko = {
     align: "정렬",
     color: "색상",
     overflowTitle: "텍스트가 맞지 않을 수 있음",
-    previewHint:
-      "빈 중앙으로 나뉜 60 cm 한 장의 패널: 레일이 틈을 향해 열림(두 도장이 아님). 가이드는 화면 전용이며 PDF에는 없습니다.",
+    previewHint: "빈 중앙으로 나뉜 60 cm 한 장의 패널: 레일이 틈을 향해 열림(두 도장이 아님). 가이드는 화면 전용이며 PDF에는 없습니다.",
     gapLabel: "빈 틈",
     pass1Zone: "패스 1(이 끝을 먼저 급지)",
     pass2Zone: "패스 2(180° 회전 후)",
-    printIntro:
-      "210 × 600 mm 시트 한 장을 Brother 후면 수동 급지에 짧은 변부터 넣으세요. Mac 인쇄 대화상자에서 Legal(또는 사용자 지정 ≤ 355.6 mm)과 100% 배율을 선택 — “페이지에 맞춤”을 사용하지 마세요.",
+    printIntro: "210 × 600 mm 시트 한 장을 Brother 후면 수동 급지에 짧은 변부터 넣으세요. Mac 인쇄 대화상자에서 Legal(또는 사용자 지정 ≤ 355.6 mm)과 100% 배율을 선택 — “페이지에 맞춤”을 사용하지 마세요.",
     printPass1: "첫 부분 인쇄 / 다운로드",
     waitDry: "잉크가 만져도 마를 때까지 기다리세요.",
-    flipInstruct:
-      "같은 시트를 평면에서 180° 회전하세요(인쇄면이 위로). 반대쪽 짧은 변이 트레이에 먼저 들어갑니다. 종이의 다른 면으로 뒤집지 마세요.",
+    flipInstruct: "같은 시트를 평면에서 180° 회전하세요(인쇄면이 위로). 반대쪽 짧은 변이 트레이에 먼저 들어갑니다. 종이의 다른 면으로 뒤집지 마세요.",
     confirmFlip: "시트를 올바른 방향으로 다시 넣었습니다",
     printPass2: "두 번째 부분 인쇄 / 다운로드",
-    bothSent:
-      "두 PDF 작업이 다운로드되었습니다. 실제 인쇄물을 직접 확인하세요 — 다운로드 성공이 카드가 종이에 올바르게 보인다는 뜻은 아닙니다.",
+    bothSent: "두 PDF 작업이 다운로드되었습니다. 실제 인쇄물을 직접 확인하세요 — 다운로드 성공이 카드가 종이에 올바르게 보인다는 뜻은 아닙니다.",
     downloadPass1: "PDF 패스 1",
     downloadPass2: "PDF 패스 2",
     downloadBoth: "두 PDF 모두 생성",
     calibrateLink: "보정",
     digitalNote: "디지털 확인:",
-    stageNote:
-      "클라우드에서 프린터로 직접 RAW는 사용되지 않습니다. PDF를 다운로드해 Brother 옆의 사무실 Mac/Windows에서 인쇄하세요.",
+    stageNote: "클라우드에서 프린터로 직접 RAW는 사용되지 않습니다. PDF를 다운로드해 Brother 옆의 사무실 Mac/Windows에서 인쇄하세요.",
     emptyOk: "어느 쪽이든 비워 둘 수 있습니다.",
     generating: "생성 중…",
     colorInk: "검정",
@@ -1209,8 +1145,7 @@ export const ko = {
     alignCenter: "가운데",
     alignRight: "오른쪽",
     calibrateTitle: "카드 인쇄 보정",
-    calibrateIntro:
-      "긴 시트 한 장에 보정 PDF 두 장을 인쇄하세요(동일한 두 패스 뒤집기). 눈금 위치를 측정한 뒤 프린터 / 컴퓨터별 mm 오프셋을 입력하세요. 보정 마크는 고객 카드에 나타나지 않습니다.",
+    calibrateIntro: "긴 시트 한 장에 보정 PDF 두 장을 인쇄하세요(동일한 두 패스 뒤집기). 눈금 위치를 측정한 뒤 프린터 / 컴퓨터별 mm 오프셋을 입력하세요. 보정 마크는 고객 카드에 나타나지 않습니다.",
     backToCards: "선물 카드로 돌아가기",
     printerKey: "프린터 키",
     hostKey: "컴퓨터 / 호스트 키",
@@ -1223,13 +1158,11 @@ export const ko = {
     pass2OffsetYMm: "패스 2 오프셋 Y (mm)",
     notes: "메모",
     downloadCal: "보정 PDF 다운로드",
-    physicalNote:
-      "PDF 페이지 크기는 소프트웨어에서 검증됩니다. Brother의 실제 정렬은 실제 시트로 여전히 확인해야 합니다.",
+    physicalNote: "PDF 페이지 크기는 소프트웨어에서 검증됩니다. Brother의 실제 정렬은 실제 시트로 여전히 확인해야 합니다.",
   },
   b2bContacts: {
     title: "B2B 연락처",
-    intro:
-      "호텔·아파트·레스토랑·카페 아웃리치용입니다. 쇼핑몰 고객과 자동으로 연결되지 않습니다.",
+    intro: "호텔·아파트·레스토랑·카페 아웃리치용입니다. 쇼핑몰 고객과 자동으로 연결되지 않습니다.",
     search: "회사 또는 이메일 검색",
     filterCity: "도시",
     filterSegment: "세그먼트",
@@ -1283,8 +1216,7 @@ export const ko = {
     to: "받는 사람",
     subject: "제목",
     sendOne: "수신자 1명에게 보내기",
-    confirmSend:
-      "보낸 사람/받는 사람/제목과 동의가 맞음을 확인합니다. 지금 보냅니다.",
+    confirmSend: "보낸 사람/받는 사람/제목과 동의가 맞음을 확인합니다. 지금 보냅니다.",
     sendBlocked: "발송이 차단되었습니다.",
     sendOk: "메시지가 기록되었습니다.",
     sendTested: "모의 발송(TESTED) — SMTP 없음.",
@@ -1307,15 +1239,13 @@ export const ko = {
     setEmergencyStop: "긴급 중지 켜기",
     clearEmergencyStop: "긴급 중지 해제",
     campaigns: "캠페인",
-    campaignsIntro:
-      "승인된 광고 캠페인과 Postgres 발송 큐. 개별 연락은 연락처 카드에서.",
+    campaignsIntro: "승인된 광고 캠페인과 Postgres 발송 큐. 개별 연락은 연락처 카드에서.",
     createCampaign: "적격 연락처로 캠페인 만들기",
     campaignName: "캠페인 이름",
     segmentFilter: "세그먼트 필터",
     intervalSeconds: "간격(초)",
     dailyLimit: "일일 한도",
-    campaignAudienceHint:
-      "GRANTED이며 suppression이 아닌 연락처만 추가. 공개 리스트는 자동 수입하지 않습니다.",
+    campaignAudienceHint: "GRANTED이며 suppression이 아닌 연락처만 추가. 공개 리스트는 자동 수입하지 않습니다.",
     approveCampaign: "스냅샷 고정 및 승인",
     startCampaign: "큐 시작",
     pauseCampaign: "일시정지",
@@ -1356,8 +1286,7 @@ export const ko = {
     contactName: "담당자 (선택)",
     payerName: "별도 결제자 (선택)",
     sendEmail: "계산서를 이메일로 보내기",
-    emailHint:
-      "이 선택은 이메일에만 적용됩니다. 판매자는 필요한 계산서를 계속 발행하고 제공합니다.",
+    emailHint: "이 선택은 이메일에만 적용됩니다. 판매자는 필요한 계산서를 계속 발행하고 제공합니다.",
     useAddress: "위에 입력한 배송 주소 사용",
     useEmail: "주문 이메일 사용",
     useName: "고객 이름 사용",
@@ -1374,13 +1303,12 @@ export const ko = {
       country: "올바른 두 글자 국가 코드를 입력하세요.",
       email: "계산서를 받을 올바른 이메일을 입력하세요.",
       length: "계산서 정보의 길이와 내용을 확인하세요.",
-      retail_disabled: "이 판매자는 계산서 수신자 정보가 필요합니다.",
-    },
+      retail_disabled: "이 판매자는 계산서 수신자 정보가 필요합니다."
+    }
   },
   invoices: {
     title: "전자 세금계산서",
-    disabled:
-      "자동 발행이 꺼져 있습니다. 공급업체 포털에서 이미 발행한 계산서를 등록할 수 있습니다.",
+    disabled: "자동 발행이 꺼져 있습니다. 공급업체 포털에서 이미 발행한 계산서를 등록할 수 있습니다.",
     not_issued: "계산서 대기",
     ready_to_issue: "발행 준비 완료",
     processing: "계산서 처리 중",
@@ -1390,8 +1318,7 @@ export const ko = {
     replaced: "계산서 교체됨",
     editBilling: "계산서 정보 수정",
     saveBilling: "계산서 정보 저장",
-    locked:
-      "발행이 시작되어 정보가 잠겼습니다. 변경하려면 조정 또는 교체를 사용하세요.",
+    locked: "발행이 시작되어 정보가 잠겼습니다. 변경하려면 조정 또는 교체를 사용하세요.",
     view: "보기",
     details: "세부 정보 및 기록",
     openOrder: "주문 열기",
@@ -1427,8 +1354,7 @@ export const ko = {
     count: "주문 수",
     previous: "이전",
     next: "다음",
-    truncated:
-      "주문이 너무 많습니다. 모든 결과를 보거나 내보내려면 기간을 줄이세요.",
+    truncated: "주문이 너무 많습니다. 모든 결과를 보거나 내보내려면 기간을 줄이세요.",
     orderCancelled: "주문 취소됨",
     deliveryRefused: "고객이 상품 수령을 거부함",
     redelivery: "재배송 예정",
@@ -1443,23 +1369,19 @@ export const ko = {
     taxChangesPrice: "세금 별도 규칙을 적용하면 고객 가격이 변경됩니다.",
     genericError: "작업을 완료할 수 없습니다.",
     billingLocked: "계산서 정보가 잠겼습니다.",
-    billingConflict:
-      "다른 사용자가 이 정보를 변경했습니다. 페이지를 새로고침한 후 다시 시도하세요.",
+    billingConflict: "다른 사용자가 이 정보를 변경했습니다. 페이지를 새로고침한 후 다시 시도하세요.",
     invalidTime: "미래가 아닌 올바른 시간을 입력하세요.",
     reasonRequired: "사유를 입력하세요.",
     refundAmount: "환불 금액은 0보다 크고 남은 수령 금액 이하여야 합니다.",
-    invalidDeliveryEvent:
-      "현재 상태에서는 이 배송 이벤트를 기록할 수 없습니다.",
+    invalidDeliveryEvent: "현재 상태에서는 이 배송 이벤트를 기록할 수 없습니다.",
     duplicateInvoice: "이 계산서 또는 계산서 번호가 이미 등록되었습니다.",
     externalNumber: "계산서 번호와 기호를 입력하세요.",
     invalidUrl: "https://로 시작하는 보안 링크를 입력하세요.",
     invalidFile: "5MB 이하의 PDF 또는 2MB 이하의 XML 파일을 업로드하세요.",
-    adjustmentAmount:
-      "계산서 총액이 음수가 되지 않는 0이 아닌 조정 금액을 입력하세요.",
+    adjustmentAmount: "계산서 총액이 음수가 되지 않는 0이 아닌 조정 금액을 입력하세요.",
     correctionNotAllowed: "현재 상태에서는 이 계산서를 수정할 수 없습니다.",
     invalidSettings: "설정을 확인하고 다시 시도하세요.",
-    providerTimeout:
-      "공급업체가 응답하지 않았습니다. 재시도 전에 계산서 상태를 확인하세요.",
+    providerTimeout: "공급업체가 응답하지 않았습니다. 재시도 전에 계산서 상태를 확인하세요.",
     providerError: "계산서 공급업체에서 오류가 발생했습니다.",
     documentsUnavailable: "계산서 문서를 아직 사용할 수 없습니다.",
     orderTotalChanged: "계산서 발행 후 주문 총액이 변경되었습니다.",
@@ -1485,24 +1407,21 @@ export const ko = {
     timeHint: "비워 두면 현재 시간이 사용됩니다.",
     reason: "사유 또는 메모",
     saveEvent: "이벤트 저장",
-    deliveryHint:
-      "여기에 도착 또는 수령 거부를 기록하세요. 주문 상태는 주문 상태 섹션에서만 변경됩니다. 거부 후 상품을 수령하면 주문을 준비 완료로 되돌린 뒤 배송 완료로 표시하세요.",
+    deliveryHint: "여기에 도착 또는 수령 거부를 기록하세요. 주문 상태는 주문 상태 섹션에서만 변경됩니다. 거부 후 상품을 수령하면 주문을 준비 완료로 되돌린 뒤 배송 완료로 표시하세요.",
     payments: "결제 및 환불",
     advances: "받은 선금",
     finalPayments: "잔금 및 기타 결제",
     received: "총 수령액",
     outstanding: "미수금",
     recordRefund: "이미 지급한 환불 기록",
-    refundHint:
-      "이미 반환한 금액을 기록합니다. 송금하거나 발행된 계산서를 변경하지 않습니다.",
+    refundHint: "이미 반환한 금액을 기록합니다. 송금하거나 발행된 계산서를 변경하지 않습니다.",
     method: "결제 방법",
     cash: "현금",
     transfer: "은행 송금",
     other: "기타",
     saveRefund: "환불 저장",
     registerExternal: "외부에서 발행한 계산서 등록",
-    externalHint:
-      "판매자의 전자 계산서 포털에서 공식 계산서를 발행한 후에만 사용하세요. 이 양식은 계산서를 발행하지 않습니다.",
+    externalHint: "판매자의 전자 계산서 포털에서 공식 계산서를 발행한 후에만 사용하세요. 이 양식은 계산서를 발행하지 않습니다.",
     number: "계산서 번호",
     series: "기호",
     template: "양식 코드",
@@ -1520,8 +1439,7 @@ export const ko = {
     adjustment: "조정",
     replacement: "교체",
     adjustmentDelta: "조정 금액 VND (감액 시 음수)",
-    replacementHint:
-      "교체 계산서는 현재 주문 항목을 사용합니다. 원본 문서는 기록에 남습니다.",
+    replacementHint: "교체 계산서는 현재 주문 항목을 사용합니다. 원본 문서는 기록에 남습니다.",
     documents: "공식 계산서 문서",
     noDocuments: "등록된 공식 계산서가 없습니다.",
     history: "기록",
@@ -1532,34 +1450,28 @@ export const ko = {
     quantity: "수량",
     discount: "할인",
     provider: "공급업체",
-    deleteBlocked:
-      "이 주문에는 결제, 환불, 상품 인도 또는 계산서 기록이 있어 삭제할 수 없습니다. 기록을 유지하려면 주문을 취소하세요.",
+    deleteBlocked: "이 주문에는 결제, 환불, 상품 인도 또는 계산서 기록이 있어 삭제할 수 없습니다. 기록을 유지하려면 주문을 취소하세요.",
     documentAmount: "발행된 계산서의 총액 (VND)",
     documentSeller: "발행된 계산서가 이 판매자의 것임을 확인합니다",
-    documentMismatch:
-      "발행된 계산서의 금액이 주문 금액과 다릅니다. 계산서가 등록되지 않았습니다. 문서를 확인하거나 재무 검토를 위해 등록하세요.",
+    documentMismatch: "발행된 계산서의 금액이 주문 금액과 다릅니다. 계산서가 등록되지 않았습니다. 문서를 확인하거나 재무 검토를 위해 등록하세요.",
     registerMismatch: "실제 금액으로 문서를 등록하고 재무 검토 대상으로 표시",
     mismatchReview: "계산서 금액이 주문 금액과 다름",
-    xmlMismatch:
-      "업로드한 XML이 입력한 계산서 정보 또는 주문 판매자와 일치하지 않습니다.",
+    xmlMismatch: "업로드한 XML이 입력한 계산서 정보 또는 주문 판매자와 일치하지 않습니다.",
     manualSource: "외부 포털에서 수동으로 등록됨",
     apiSource: "공급업체 API를 통해 확인됨",
     invoiceMismatchEvent: "계산서 금액 불일치 기록됨",
     openBeforeMigration: "계산서 대장 도입 전에 생성됨; 진행 중",
     external: "외부 포털",
-    providerHint:
-      "참고용으로 공급업체 이름을 입력하세요. 설정을 저장해도 공급업체가 연결되거나 발행이 활성화되지 않습니다.",
+    providerHint: "참고용으로 공급업체 이름을 입력하세요. 설정을 저장해도 공급업체가 연결되거나 발행이 활성화되지 않습니다.",
     account: "공급업체 계정",
     taxRegime: "세금 제도",
     credentialRef: "인증 정보 변수 이름",
     certificateRef: "인증서 변수 이름",
-    secretHint:
-      "SF_EINVOICE_로 시작하는 서버 변수 이름만 입력하세요. 여기에 키나 인증서를 입력하지 마세요.",
+    secretHint: "SF_EINVOICE_로 시작하는 서버 변수 이름만 입력하세요. 여기에 키나 인증서를 입력하지 마세요.",
     allowRetail: "추가 구매자 정보 없이 일반 고객 계산서 허용",
     saveSettings: "판매자 설정 저장",
     taxRules: "세금 규칙",
-    taxHint:
-      "회계 담당자가 확인한 규칙만 추가하세요. 이 규칙은 상점 가격을 변경하지 않습니다.",
+    taxHint: "회계 담당자가 확인한 규칙만 추가하세요. 이 규칙은 상점 가격을 변경하지 않습니다.",
     category: "분류",
     product: "상품",
     service: "서비스",
@@ -1584,6 +1496,6 @@ export const ko = {
     test: "테스트 — 공식 계산서 아님",
     billingChanged: "계산서 정보 변경됨",
     reviewed: "검토 완료",
-    accountant: "회계 담당자",
+    accountant: "회계 담당자"
   },
 };
