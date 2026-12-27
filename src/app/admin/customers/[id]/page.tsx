@@ -6,22 +6,23 @@ import { deleteCustomerAction } from "@/app/admin/actions";
 import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminT } from "@/lib/admin-locale";
-import { orderWhereForCityScope } from "@/lib/staff-roles";
+import { readAdminCityView } from "@/lib/admin-city-context";
+import { canManageCustomers, customerViewScope, parseCustomerPage, CUSTOMER_PAGE_SIZE } from "@/lib/customer-crm";
+import { customerWhereForCityScope, orderCitySlug, orderWhereForCityScope } from "@/lib/staff-roles";
+import { formatVnd } from "@/data/products";
+import { isLocale, localeHtmlLang, localeNativeLabels } from "@/i18n/config";
+import { activityStatusLabel } from "@/lib/order-activity";
+import s from "../customers.module.css";
 
 function formatWhen(date: Date, locale: string) {
-  return date.toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", {
+  return date.toLocaleString(isLocale(locale) ? localeHtmlLang[locale] : "en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
+    timeZone: "Asia/Ho_Chi_Minh",
   });
 }
 
-function Field({
-  label,
-  value,
-}: {
-  label: string;
-  value: ReactNode;
-}) {
+function Field({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="admin-customer-field">
       <div className="admin-customer-field-label">{label}</div>
@@ -35,159 +36,196 @@ export default async function AdminCustomerDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams?: Promise<{ returnQ?: string }>;
+  searchParams?: Promise<{
+    returnQ?: string;
+    returnPage?: string;
+    returnStaff?: string;
+    page?: string;
+  }>;
 }) {
   const [staff, { id }, sp, { locale, t }] = await Promise.all([
     requireStaff({ minRole: "florist" }),
     params,
-    searchParams || Promise.resolve({}),
+    searchParams || Promise.resolve({} as { returnQ?: string; returnPage?: string; returnStaff?: string; page?: string }),
     getAdminT(),
   ]);
-  const returnQ = (sp as { returnQ?: string }).returnQ || "";
+  const scope = customerViewScope(staff.cityScope, await readAdminCityView(staff.cityScope));
+  const manager = canManageCustomers(staff.role);
+  const c = t.customers.crm;
+  const customer = await prisma.customer.findFirst({
+    where: { AND: [{ id }, customerWhereForCityScope(staff.cityScope)] },
+  });
+  if (!customer) notFound();
 
-  const customer = await prisma.customer.findUnique({
-    where: { id },
-    include: {
-      orders: {
-        where: orderWhereForCityScope(staff.cityScope),
-        orderBy: { createdAt: "desc" },
-        take: 50,
-        select: {
-          id: true,
-          reference: true,
-          saleCode: true,
-          source: true,
-          status: true,
-          address: true,
-          phone: true,
-          email: true,
-          customerName: true,
-          subtotal: true,
-          deliveryTotal: true,
-          createdAt: true,
-          zone: true,
-          branch: { select: { city: { select: { slug: true } } } },
-        },
-      },
+  const where = { AND: [{ customerId: id }, orderWhereForCityScope(scope)] };
+  const [count, aggregate] = await Promise.all([
+    prisma.order.count({ where }),
+    manager
+      ? prisma.order.aggregate({
+          where: { AND: [where, { status: { notIn: ["cancelled", "expired"] } }] },
+          _sum: { deliveryTotal: true },
+        })
+      : Promise.resolve(null),
+  ]);
+  const pages = Math.max(1, Math.ceil(count / CUSTOMER_PAGE_SIZE));
+  const page = Math.min(parseCustomerPage(typeof sp.page === "string" ? sp.page : undefined), pages);
+  const orders = await prisma.order.findMany({
+    where,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip: (page - 1) * CUSTOMER_PAGE_SIZE,
+    take: CUSTOMER_PAGE_SIZE,
+    select: {
+      id: true,
+      reference: true,
+      saleCode: true,
+      source: true,
+      status: true,
+      address: true,
+      phone: true,
+      email: true,
+      customerName: true,
+      deliveryTotal: manager,
+      createdAt: true,
+      zone: true,
+      branch: { select: { city: { select: { slug: true } } } },
     },
   });
 
-  if (!customer) notFound();
-  if (staff.cityScope !== "both" && customer.orders.length === 0) {
-    // No in-scope orders — do not expose cross-city customer profile.
-    notFound();
-  }
-
   const backParams = new URLSearchParams();
+  const returnQ = typeof sp.returnQ === "string" ? sp.returnQ : "";
   if (returnQ) backParams.set("q", returnQ);
-  const backQs = backParams.toString();
-  const backHref = `/admin/customers${backQs ? `?${backQs}` : ""}`;
+  if (typeof sp.returnPage === "string") backParams.set("page", String(parseCustomerPage(sp.returnPage)));
+  if (sp.returnStaff === "1") backParams.set("staff", "1");
+  const backHref = `/admin/customers${backParams.size ? `?${backParams}` : ""}`;
+
+  function pageHref(next: number) {
+    const p = new URLSearchParams();
+    if (returnQ) p.set("returnQ", returnQ);
+    if (typeof sp.returnPage === "string") p.set("returnPage", String(parseCustomerPage(sp.returnPage)));
+    if (sp.returnStaff === "1") p.set("returnStaff", "1");
+    p.set("page", String(next));
+    return `/admin/customers/${id}?${p}`;
+  }
 
   const providerLabel =
     customer.provider === "guest"
       ? t.customers.providerGuest
-      : customer.provider;
+      : customer.provider === "email"
+        ? t.customers.providerEmail
+        : customer.provider === "google"
+          ? t.customers.providerGoogle
+          : customer.provider === "zalo"
+            ? t.customers.providerZalo
+            : customer.provider;
 
   return (
     <AdminShell title={`${t.customers.detailTitle}: ${customer.name || "—"}`} section="customers">
-      <div className="admin-customer-detail-top">
-        <Link href={backHref} className="admin-btn secondary admin-btn-sm">
-          {t.common.backToList}
-        </Link>
-        <form action={deleteCustomerAction}>
-          <input type="hidden" name="id" value={customer.id} />
-          <input type="hidden" name="returnQ" value={returnQ} />
-          <button type="submit" className="admin-btn secondary admin-btn-sm">
-            {t.common.delete}
-          </button>
-        </form>
-      </div>
-
-      <div className="admin-card admin-customer-card">
-        <div className="admin-customer-grid">
-          <Field label={t.common.name} value={customer.name} />
-          <Field label={t.customers.email} value={customer.email} />
-          <Field label={t.customers.phone} value={customer.phone} />
-          <Field label={t.customers.address} value={customer.address} />
-          <Field label={t.customers.provider} value={providerLabel} />
-          <Field label={t.customers.locale} value={customer.preferredLocale} />
-          <Field label={t.customers.zaloId} value={customer.zaloId} />
-          <Field label={t.customers.authId} value={customer.authUserId} />
-          <Field
-            label={t.customers.joined}
-            value={formatWhen(customer.createdAt, locale)}
-          />
-          <Field
-            label={t.customers.updated}
-            value={formatWhen(customer.updatedAt, locale)}
-          />
-          <Field
-            label={t.customers.verified}
-            value={
-              customer.emailVerifiedAt
-                ? formatWhen(customer.emailVerifiedAt, locale)
-                : customer.authUserId
-                  ? t.customers.unverified
-                  : "—"
-            }
-          />
-          <Field
-            label={t.customers.orders}
-            value={String(customer.orders.length)}
-          />
+      <div className={s.stack}>
+        <div className="admin-customer-detail-top">
+          <Link href={backHref} className="admin-btn secondary">{t.common.backToList}</Link>
+          {manager ? (
+            <details>
+              <summary>{t.common.delete}</summary>
+              <form action={deleteCustomerAction}>
+                <input type="hidden" name="id" value={customer.id} />
+                <input type="hidden" name="returnQ" value={returnQ} />
+                <p className={s.muted}>{c.deleteConfirm}</p>
+                <button type="submit" className="admin-btn secondary">{t.common.delete}</button>
+              </form>
+            </details>
+          ) : null}
         </div>
-      </div>
 
-      <h2 className="admin-customer-orders-title">{t.customers.linkedOrders}</h2>
-      <div className="admin-card admin-customers-card">
-        {customer.orders.length === 0 ? (
-          <p style={{ padding: 20, opacity: 0.7, margin: 0 }}>
-            {t.customers.noOrders}
-          </p>
-        ) : (
-          <table className="admin-table admin-customers-table">
-            <thead>
-              <tr>
-                <th>{t.customers.colNum}</th>
-                <th>Ref</th>
-                <th>{t.common.status}</th>
-                <th>{t.customers.phone}</th>
-                <th>{t.customers.email}</th>
-                <th>{t.customers.address}</th>
-                <th>{t.common.price}</th>
-                <th>{t.customers.joined}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {customer.orders.map((order, index) => (
-                <tr key={order.id}>
-                  <td className="admin-customers-num">{index + 1}</td>
-                  <td className="admin-customers-mono">
-                    {order.saleCode || order.reference}
-                    <div style={{ fontSize: 11, opacity: 0.55 }}>
-                      {order.source}
-                    </div>
-                  </td>
-                  <td>{order.status}</td>
-                  <td className="admin-customers-mono">{order.phone}</td>
-                  <td className="admin-customers-mono">{order.email || "—"}</td>
-                  <td
-                    className="admin-customers-address"
-                    title={order.address || undefined}
-                  >
-                    {order.address || "—"}
-                  </td>
-                  <td className="admin-customers-mono">
-                    đ{order.deliveryTotal.toLocaleString("vi-VN")}
-                  </td>
-                  <td className="admin-customers-date">
-                    {formatWhen(order.createdAt, locale)}
-                  </td>
+        <div className="admin-card admin-customer-card">
+          <div className="admin-customer-grid">
+            <Field label={t.common.name} value={customer.name} />
+            <Field label={t.customers.email} value={customer.email} />
+            <Field label={t.customers.phone} value={customer.phone} />
+            <Field label={c.accountType} value={providerLabel} />
+            <Field
+              label={t.customers.locale}
+              value={isLocale(customer.preferredLocale) ? localeNativeLabels[customer.preferredLocale] : customer.preferredLocale}
+            />
+            <Field label={t.customers.zaloId} value={customer.zaloId} />
+            <Field label={t.customers.joined} value={formatWhen(customer.createdAt, locale)} />
+            <Field label={t.customers.updated} value={formatWhen(customer.updatedAt, locale)} />
+            <Field
+              label={t.customers.verified}
+              value={
+                customer.emailVerifiedAt
+                  ? formatWhen(customer.emailVerifiedAt, locale)
+                  : customer.authUserId
+                    ? t.customers.unverified
+                    : "—"
+              }
+            />
+            <Field label={t.customers.orders} value={String(count)} />
+            {manager ? (
+              <Field label={c.orderValue} value={<span className={s.value}>{formatVnd(aggregate?._sum.deliveryTotal || 0, locale)}</span>} />
+            ) : null}
+          </div>
+        </div>
+        {manager ? <p className={s.muted}>{c.orderValueHint}</p> : null}
+
+        <h2 className="admin-customer-orders-title">{t.customers.linkedOrders}</h2>
+        <div className={s.list}>
+          {orders.length === 0 ? (
+            <p className={s.empty}>{t.customers.noOrders}</p>
+          ) : (
+            <table className={s.orderTable}>
+              <thead>
+                <tr>
+                  <th>{c.orderNumber}</th>
+                  <th>{t.common.status}</th>
+                  <th>{t.customers.contact}</th>
+                  <th>{c.orderAddress}</th>
+                  {manager ? <th>{t.common.price}</th> : null}
+                  <th>{c.orderDate}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+              </thead>
+              <tbody>
+                {orders.map((order) => {
+                  const city = orderCitySlug(order);
+                  return (
+                    <tr key={order.id}>
+                      <td data-label={c.orderNumber}>
+                        <div>
+                          <Link className={s.orderLink} href={`/admin/orders/${order.id}`}>
+                            {order.saleCode || order.reference}
+                          </Link>
+                          <p className={s.muted}>{city ? t.staff.cities[city] : c.unknownCity}</p>
+                        </div>
+                      </td>
+                      <td data-label={t.common.status}>
+                        {activityStatusLabel(order.status, { source: order.source, locale })}
+                      </td>
+                      <td data-label={t.customers.contact}>
+                        <div>
+                          <div>{order.customerName}</div>
+                          <div className={s.muted}>{[order.phone !== "—" ? order.phone : "", order.email].filter(Boolean).join(" · ")}</div>
+                        </div>
+                      </td>
+                      <td data-label={c.orderAddress}>{order.address || "—"}</td>
+                      {manager ? (
+                        <td data-label={t.common.price} className={s.value}>
+                          {formatVnd(Number(order.deliveryTotal || 0), locale)}
+                        </td>
+                      ) : null}
+                      <td data-label={c.orderDate}>{formatWhen(order.createdAt, locale)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+        {pages > 1 ? (
+          <nav className={s.pagination} aria-label={c.pagination}>
+            <div>{page > 1 ? <Link className="admin-btn secondary" href={pageHref(page - 1)}>{c.previous}</Link> : null}</div>
+            <span className={s.muted}>{c.page.replace("{page}", String(page)).replace("{pages}", String(pages))}</span>
+            <div>{page < pages ? <Link className="admin-btn secondary" href={pageHref(page + 1)}>{c.next}</Link> : null}</div>
+          </nav>
+        ) : null}
       </div>
     </AdminShell>
   );

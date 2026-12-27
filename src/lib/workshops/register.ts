@@ -209,6 +209,25 @@ export async function registerForWorkshop(input: RegisterWorkshopInput) {
       return { order, registration };
     });
 
+    try {
+      const { upsertBuyerCustomer } = await import("@/lib/customer-identity");
+      const customerId = await upsertBuyerCustomer({
+        name,
+        phone,
+        email: input.email?.trim() || null,
+        preferredLocale: input.locale,
+      });
+      if (customerId) {
+        await prisma.order.update({
+          where: { id: result.order.id },
+          data: { customerId },
+        });
+      }
+    } catch (error) {
+      // The booking remains valid and can be linked from the customer registry.
+      console.error("[workshops] customer linking failed", error instanceof Error ? error.name : "unknown");
+    }
+
     let payment: Awaited<ReturnType<typeof createPaymentIntentForOrder>> | null =
       null;
     let paymentError: string | null = null;

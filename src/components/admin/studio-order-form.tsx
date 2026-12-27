@@ -8,6 +8,7 @@ import {
   type AdminDeliveryQuoteView,
 } from "@/components/admin/admin-delivery-address-search";
 import { StudioDateField } from "@/components/admin/studio-date-field";
+import { StudioCustomerFields } from "@/components/admin/studio-customer-fields";
 import type { AdminDictionary, AdminLocale } from "@/i18n/admin-dictionaries";
 import { InvoiceDetailsFields } from "@/components/invoice-details-fields";
 import type { BillingDetails, BillingError } from "@/lib/invoices/billing";
@@ -87,7 +88,15 @@ export function StudioOrderForm({
     typeof error === "string" && error.startsWith("billing_")
       ? t.billing.errors[error.slice(8) as BillingError]
       : undefined;
-  const createErrorMessage = billingError
+  const customerError =
+    typeof error === "string" && error.startsWith("customer_")
+      ? error.slice("customer_".length)
+      : "";
+  const createErrorMessage = customerError
+    ? customerError in t.customers.crm
+      ? t.customers.crm[customerError as keyof typeof t.customers.crm]
+      : t.customers.crm.genericError
+    : billingError
     ? billingError
     :
     error === "payment_required"
@@ -523,25 +532,7 @@ export function StudioOrderForm({
 
       <section className="admin-section">
         <h2>2. {t.studio.customer}</h2>
-        <div className="admin-grid-2">
-          <label className="admin-field">
-            <span>{t.studio.customer}</span>
-            <input name="customerName" required />
-          </label>
-          <label className="admin-field">
-            <span>{t.studio.phone}</span>
-            <input name="phone" inputMode="tel" />
-          </label>
-        </div>
-        <label className="admin-field">
-          <span>{t.studio.email}</span>
-          <input
-            name="email"
-            type="email"
-            autoComplete="email"
-            placeholder={t.studio.emailPlaceholder}
-          />
-        </label>
+        <StudioCustomerFields t={t} />
         <label className="admin-field">
           <span>{t.studio.card}</span>
           <textarea
