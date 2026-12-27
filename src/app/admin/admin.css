@@ -5159,3 +5159,15 @@
     grid-column: span 4;
   }
 }
+
+@media (min-width: 901px) and (max-width: 1199px) {
+  .admin-dash-finance-kpis .admin-dash-value-sm {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-dash-shortcuts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
