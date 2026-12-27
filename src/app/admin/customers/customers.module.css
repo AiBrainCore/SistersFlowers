@@ -401,9 +401,6 @@
     grid-template-columns: minmax(180px, 2fr) minmax(180px, 2fr) 120px;
     gap: 16px;
   }
-  .header {
-    display: grid;
-  }
   .customerMeta {
     grid-column: 2;
     grid-row: 1;
@@ -419,6 +416,18 @@
 }
 
 @media (max-width: 767px) {
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px;
+    gap: 6px;
+  }
+  .tabs a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
   .orderTable,
   .orderTable tbody {
     display: block;

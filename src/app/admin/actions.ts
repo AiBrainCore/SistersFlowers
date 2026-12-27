@@ -512,6 +512,10 @@ export async function deleteCustomerAction(formData: FormData) {
       if (!inScope) {
         redirect("/admin/customers?denied=city");
       }
+      const totalOrders = await prisma.order.count({ where: { customerId: id } });
+      if (totalOrders !== inScope) {
+        redirect("/admin/customers?denied=city");
+      }
     }
     // Orders keep history: customerId becomes null (onDelete: SetNull).
     await prisma.customer.delete({ where: { id } });

@@ -37,10 +37,12 @@ export function CustomerPicker({
 
   useEffect(() => {
     if (!open || selected || disabled) return;
-    const current = ++sequence.current;
-    setLoading(true);
-    setError(false);
+    const requests = sequence;
+    const current = ++requests.current;
     const timer = window.setTimeout(() => {
+      setLoading(true);
+      setError(false);
+      setOptions([]);
       searchCustomersAction(query)
         .then((result) => {
           if (sequence.current === current) setOptions(result);
@@ -57,7 +59,7 @@ export function CustomerPicker({
     }, 200);
     return () => {
       window.clearTimeout(timer);
-      sequence.current++;
+      requests.current++;
     };
   }, [query, open, selected, disabled]);
 
@@ -100,9 +102,13 @@ export function CustomerPicker({
             placeholder={copy.findCustomer}
             autoComplete="off"
             aria-controls={`${id}-results`}
-            onFocus={() => setOpen(true)}
+            onFocus={() => {
+              if (!open) setLoading(true);
+              setOpen(true);
+            }}
             onChange={(e) => {
               setQuery(e.target.value);
+              setLoading(true);
               setOpen(true);
             }}
             onKeyDown={(e) => {
