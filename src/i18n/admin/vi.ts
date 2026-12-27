@@ -952,7 +952,7 @@ export const vi = {
     guest: "Khách",
     product: "Bó hoa",
     ui: {
-      intro: "Đọc nhận xét của khách hàng về sản phẩm và chọn những nhận xét sẽ đăng.",
+      starLabels: ["1 sao", "2 sao", "3 sao", "4 sao", "5 sao"],
       feedTitle: "Nhận xét sản phẩm cho Google Shopping",
       feedHelp: "Sao chép liên kết này vào Google Merchant Center, mục Reviews → Product reviews. Google hiển thị đánh giá sản phẩm sau khi nhận ít nhất 50 nhận xét sản phẩm bằng văn bản.",
       approvedCount: "Nhận xét sản phẩm bằng văn bản đã duyệt",

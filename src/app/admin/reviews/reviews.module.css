@@ -5,7 +5,6 @@
   max-width: 1200px;
   color: #1f2a24;
 }
-.intro,
 .help {
   margin: 0;
   color: #5c574f;
@@ -79,29 +78,61 @@
 }
 .reviews {
   display: grid;
-  gap: 12px;
+  gap: 0;
+  border: 1px solid #e8dfd4;
+  border-radius: 8px;
+  overflow: hidden;
 }
 .review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head head"
+    "body body"
+    "meta actions";
+  align-items: center;
+  gap: 4px 12px;
   min-width: 0;
-  border: 1px solid #e8dfd4;
-  border-radius: 12px;
-  padding: 16px;
-  background: #fffdfa;
+  padding: 8px 12px;
+  border-bottom: 1px solid #eee6dc;
+  background: #fff;
 }
-.reviewHead,
-.reviewFoot {
+.review:last-child {
+  border-bottom: 0;
+}
+.reviewHead {
+  grid-area: head;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
+  gap: 0 12px;
+  min-width: 0;
 }
 .reviewHead a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  font-size: 14px;
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+.reviewMeta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  color: #5c574f;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.reviewActions {
+  grid-area: actions;
+  justify-content: flex-end;
+}
+.quote footer {
+  color: #5c574f;
+  font-size: 13px;
 }
 .page a,
 .card a {
@@ -122,13 +153,29 @@
   font-size: 13px;
 }
 .stars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   color: #c24712;
   font-size: 18px;
   letter-spacing: 2px;
   margin: 4px 0 8px;
 }
-.stars span {
+.emptyStars {
   color: #d8d0c6;
+}
+.review .stars {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 1px;
+  line-height: 20px;
+}
+.stars .starLabel {
+  color: #5c574f;
+  font-size: 12px;
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 .body {
   margin: 0 0 16px;
@@ -136,10 +183,11 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.reviewFoot {
-  padding-top: 12px;
-  border-top: 1px solid #eee6dc;
-  overflow-wrap: anywhere;
+.review .body {
+  grid-area: body;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
 }
 .actions {
   display: flex;
@@ -298,15 +346,12 @@
   .stores {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .reviews {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .review {
-    display: flex;
-    flex-direction: column;
-  }
-  .review .body {
-    flex: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "head actions"
+      "body actions"
+      "meta actions";
   }
   .empty {
     grid-column: 1 / -1;
@@ -335,4 +380,36 @@
   .details .reviews {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+@media (min-width: 1024px) {
+  .review {
+    grid-template-columns: minmax(180px, 0.9fr) minmax(0, 1.6fr) minmax(
+        100px,
+        0.45fr
+      ) auto;
+    grid-template-areas: "head body meta actions";
+    gap: 16px;
+    padding: 8px 12px;
+  }
+  .reviewHead {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .reviewHead a {
+    min-height: 28px;
+    padding: 4px 0;
+  }
+  .reviewMeta {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.details .reviews {
+  gap: 12px;
+  border: 0;
+  overflow: visible;
 }

@@ -97,9 +97,8 @@ export default async function AdminReviewsPage({
     }).format(date);
 
   return (
-    <AdminShell title={t.reviews.title} section="reviews">
+    <AdminShell title={t.reviews.title} section="reviews" hideCityBar>
       <div className={styles.page}>
-        <p className={styles.intro}>{u.intro}</p>
         {raw.saved ? (
           <p className={styles.success} role="status">
             {t.common.saved}
@@ -150,45 +149,49 @@ export default async function AdminReviewsPage({
                     <Link href={`/${locale}/shop/${p.slug}`} target="_blank">
                       {name}
                     </Link>
+                    <div className={styles.stars}>
+                      <span aria-hidden="true">
+                        {"★".repeat(Math.max(0, Math.min(5, review.stars)))}
+                        <span className={styles.emptyStars}>
+                          {"★".repeat(
+                            Math.max(
+                              0,
+                              5 - Math.max(0, Math.min(5, review.stars)),
+                            ),
+                          )}
+                        </span>
+                      </span>
+                      <span className={styles.starLabel}>
+                        {u.starLabels[review.stars - 1] ?? `${review.stars}/5`}
+                      </span>
+                    </div>
+                  </div>
+                  <p className={styles.body}>{review.body}</p>
+                  <div className={styles.reviewMeta}>
+                    <span>{review.displayName || t.reviews.guest}</span>
                     <time dateTime={review.createdAt.toISOString()}>
                       {formatDate(review.createdAt)}
                     </time>
                   </div>
-                  <div
-                    className={styles.stars}
-                    role="img"
-                    aria-label={`${review.stars}/5`}
-                  >
-                    {"★".repeat(Math.max(0, Math.min(5, review.stars)))}
-                    <span>
-                      {"★".repeat(
-                        Math.max(0, 5 - Math.max(0, Math.min(5, review.stars))),
-                      )}
-                    </span>
-                  </div>
-                  <p className={styles.body}>{review.body}</p>
-                  <div className={styles.reviewFoot}>
-                    <span>{review.displayName || t.reviews.guest}</span>
-                    <div className={styles.actions}>
-                      {review.status !== "approved" ? (
-                        <form action={approveProductReviewAction}>
-                          <input type="hidden" name="id" value={review.id} />
-                          <input type="hidden" name="filter" value={status} />
-                          <button type="submit" className={styles.primary}>
-                            {u.approve}
-                          </button>
-                        </form>
-                      ) : null}
-                      {review.status !== "hidden" ? (
-                        <form action={hideProductReviewAction}>
-                          <input type="hidden" name="id" value={review.id} />
-                          <input type="hidden" name="filter" value={status} />
-                          <button type="submit" className={styles.secondary}>
-                            {u.hide}
-                          </button>
-                        </form>
-                      ) : null}
-                    </div>
+                  <div className={`${styles.actions} ${styles.reviewActions}`}>
+                    {review.status !== "approved" ? (
+                      <form action={approveProductReviewAction}>
+                        <input type="hidden" name="id" value={review.id} />
+                        <input type="hidden" name="filter" value={status} />
+                        <button type="submit" className={styles.primary}>
+                          {u.approve}
+                        </button>
+                      </form>
+                    ) : null}
+                    {review.status !== "hidden" ? (
+                      <form action={hideProductReviewAction}>
+                        <input type="hidden" name="id" value={review.id} />
+                        <input type="hidden" name="filter" value={status} />
+                        <button type="submit" className={styles.secondary}>
+                          {u.hide}
+                        </button>
+                      </form>
+                    ) : null}
                   </div>
                 </article>
               );
