@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { AlertSeverity, ProductionAlert } from "@/lib/order-production-alerts";
+import { addDaysYmd, formatDayShort, parseYmd, ymdInSaigon } from "@/lib/saigon-date";
 import { setStudioOrderStatusAction } from "@/app/admin/actions";
 import { updateShopOrderStatusAction } from "@/app/admin/payments/actions";
 
@@ -24,6 +25,7 @@ type Labels = {
   deliver: string;
   timeLeft: string;
   timeOverdue: string;
+  tomorrow: string;
 };
 
 function clockLabel(
@@ -39,6 +41,16 @@ function clockLabel(
     "{time}",
     clock,
   );
+}
+
+function deliveryWhenLabel(a: ProductionAlert, tomorrowLabel: string, locale: string) {
+  const day = parseYmd(a.deliveryDate);
+  const today = ymdInSaigon();
+  if (day && a.deliveryTime && day > today) {
+    const dayLabel = day === addDaysYmd(today, 1) ? tomorrowLabel : formatDayShort(day, locale);
+    return `${dayLabel} ${a.deliveryTime}`;
+  }
+  return a.deliveryTime || a.deliveryDate || "";
 }
 
 const MUTE_KEY = "sf-prod-alert-mute";
@@ -231,7 +243,7 @@ export function OrderProductionAlertsPanel({
                   <span className="admin-prod-alert-action">{labels.deliver}</span>
                 ) : null}
                 <span className="admin-prod-alert-time">
-                  {a.deliveryTime || a.deliveryDate || ""}
+                  {deliveryWhenLabel(a, labels.tomorrow, locale)}
                 </span>
                 <span className="admin-prod-alert-clock">
                   {clockLabel(a.deliveryDueAt ?? a.dueAt, labels)}

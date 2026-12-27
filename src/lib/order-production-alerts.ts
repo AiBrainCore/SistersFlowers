@@ -16,10 +16,13 @@ import { orderWhereForCityScope } from "@/lib/staff-roles";
 export type AlertSeverity = "reminder" | "urgent" | "critical";
 
 /**
- * Production alerts are based only on the delivery or pickup time.
+ * Production alerts count working hours before the delivery or pickup time.
  * productionDayEndHour remains a fallback for orders without a delivery date.
  */
 export const PRODUCTION_ALERT_CONFIG = {
+  /** Studio working hours in Asia/Saigon, in hours after midnight. */
+  workingDayStartHour: 7,
+  workingDayEndHour: 20.5,
   /** Fallback deadline on productionDate when no delivery date exists. */
   productionDayEndHour: 20,
   /** Hours before delivery → production REMINDER. Also used for deposit reminders. */
@@ -77,15 +80,45 @@ function deliveryDeadlineMs(
   return startOfDaySaigon(day).getTime() + (h * 60 + m) * 60 * 1000;
 }
 
+/** Move backwards through studio working hours, skipping closed overnight periods. */
+function subtractWorkingHours(
+  deadlineMs: number,
+  hours: number,
+  cfg: typeof PRODUCTION_ALERT_CONFIG,
+): number {
+  const hourMs = 60 * 60 * 1000;
+  const dayMs = 24 * hourMs;
+  let cursor = deadlineMs;
+  let remaining = hours * hourMs;
+
+  while (remaining > 0) {
+    const day = startOfDaySaigon(ymdInSaigon(new Date(cursor))).getTime();
+    const open = day + cfg.workingDayStartHour * hourMs;
+    const close = day + cfg.workingDayEndHour * hourMs;
+    if (cursor <= open) {
+      cursor = close - dayMs;
+      continue;
+    }
+    if (cursor > close) {
+      cursor = close;
+      continue;
+    }
+    const available = cursor - open;
+    if (remaining <= available) return cursor - remaining;
+    remaining -= available;
+    cursor = close - dayMs;
+  }
+  return cursor;
+}
+
 function severityForDelivery(
   nowMs: number,
   deadlineMs: number,
   cfg: typeof PRODUCTION_ALERT_CONFIG,
 ): AlertSeverity | null {
-  const hoursLeft = (deadlineMs - nowMs) / (60 * 60 * 1000);
-  if (hoursLeft <= cfg.criticalHoursBeforeEnd) return "critical";
-  if (hoursLeft <= cfg.urgentHoursBeforeEnd) return "urgent";
-  if (hoursLeft <= cfg.reminderHoursBeforeEnd) return "reminder";
+  if (nowMs >= subtractWorkingHours(deadlineMs, cfg.criticalHoursBeforeEnd, cfg)) return "critical";
+  if (nowMs >= subtractWorkingHours(deadlineMs, cfg.urgentHoursBeforeEnd, cfg)) return "urgent";
+  if (nowMs >= subtractWorkingHours(deadlineMs, cfg.reminderHoursBeforeEnd, cfg)) return "reminder";
   return null;
 }
 
@@ -247,7 +280,7 @@ export function evaluateOrderProductionAlert(
       itemSummary: itemSummary(order.items || []),
       messageEn: msg.en,
       messageVi: msg.vi,
-      dueAt: deadline - threshold * 60 * 60 * 1000,
+      dueAt: subtractWorkingHours(deadline, threshold, cfg),
       deliveryDueAt: deliveryMs,
     };
   }
