@@ -78,6 +78,7 @@ export async function AdminShell({
           shopping: t.nav.shopping,
           seo: t.nav.seo,
           reports: t.nav.reports,
+          invoices: t.nav.invoices,
           builder: t.nav.builder,
           cards: t.nav.cards,
           orders: t.nav.orders,
@@ -88,7 +89,6 @@ export async function AdminShell({
           b2bContacts: t.nav.b2bContacts,
           journal: t.nav.journal,
           workshops: t.nav.workshops,
-          animation: t.nav.animation,
           staff: t.nav.staff,
           viewShop: t.nav.viewShop,
           logout: t.nav.logout,
@@ -99,7 +99,6 @@ export async function AdminShell({
           groupSales: t.nav.groupSales,
           groupOps: t.nav.groupOps,
           groupContent: t.nav.groupContent,
-          groupStudio: t.nav.groupStudio,
           signedInAs: t.nav.signedInAs,
           cityDaNang: t.nav.cityDaNang,
           cityDaLat: t.nav.cityDaLat,
@@ -108,6 +107,7 @@ export async function AdminShell({
           roleManager: t.nav.roleManager,
           roleFlorist: t.nav.roleFlorist,
           roleViewer: t.nav.roleViewer,
+          roleAccountant: t.nav.roleAccountant,
         }}
       />
       <main className="admin-main">

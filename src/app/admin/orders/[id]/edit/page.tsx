@@ -37,7 +37,7 @@ export default async function AdminOrderEditPage({
   }
 
   return (
-    <AdminShell title={`${t.common.edit} · ${order.saleCode || order.reference}`} section="orders">
+    <AdminShell title={`${t.common.edit} · ${order.saleCode || order.reference}`} section="orders" hideCityBar>
       <p style={{ marginBottom: 16 }}>
         <Link href={`/admin/orders/${order.id}`}>← {t.common.backToList}</Link>
         {" · "}

@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 export function GET() {
   const body = `# Sisters Flowers
 
-> Handcrafted flower bouquets and gifts with delivery in Da Nang and Da Lat, Vietnam.
-> The website is published in Vietnamese, English, Russian, Korean, and Chinese. Studios since 2020.
+> Flower shop in Da Nang and Da Lat, Vietnam. Bouquets, baskets, orchids and occasion flowers, with delivery or shop pickup.
+> The website is published in Vietnamese, English, Russian, Korean, and Chinese. Flower shops since 2020.
 
 ## Primary
 - Home (EN): ${siteUrl("/en")}
@@ -40,13 +40,13 @@ export function GET() {
 - Hotels & business: ${siteUrl("/en/hotels")}
 - Flower assistant: ${siteUrl("/en/assistant")}
 
-## Studios
+## Flower shops
 ${STUDIO_CONTACTS.map((studio) => {
   const city = studio.slug === "dalat" ? "Da Lat" : "Da Nang";
   const phones = studio.phones.map((phone) => phone.display).join(", ");
   return `- Sisters Flowers ${city}. Google listing name: ${STUDIO_GBP_NAME}. ${studio.addressVi} — ${phones}. Maps: ${studioMapsUrl(studio)}`;
 }).join("\n")}
-- Opening hours: see each studio Google Maps listing.
+- Opening hours: see each shop Google Maps listing.
 - Contact: ${siteUrl("/en/contact")}
 
 ## Policy

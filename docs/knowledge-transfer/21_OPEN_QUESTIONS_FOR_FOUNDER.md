@@ -7,7 +7,7 @@ These are unresolved. Do not invent answers.
 3. What is the current status of TNHH Sisters Flowers registration?
 4. When should e-invoicing start, and which licensed provider?
 5. Is MOIT online-sales notification completed, and should the badge be published?
-6. What documents are missing for Da Nang Google Business Profile, and is restoration a priority?
+6. Resolved: the owner confirmed on 27 December 2026 that the Da Nang Google Business Profile was restored.
 7. Are Google Search Console and Merchant Center fully verified, and who owns those accounts?
 8. Should member benefits include newsletters, discounts, or coupon codes? Coupons were out of scope for the completed pricing roadmap.
 9. Should custom bouquet inquiries become payable checkout orders?

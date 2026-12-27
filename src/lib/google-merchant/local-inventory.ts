@@ -1,7 +1,9 @@
 import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
+import { storeCodeForCitySlug } from "@/lib/local-stores";
 import {
   buildGoogleMerchantFeed,
   type MerchantFeedOptions,
+  type MerchantFeedResult,
 } from "@/lib/google-merchant/feed";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/seo";
 
@@ -34,8 +36,7 @@ export const MERCHANT_LOCAL_STORES: LocalStore[] = [
     storeCode: "SF-DANANG",
     placeId: STUDIO_CONTACTS.find((s) => s.slug === "danang")!.placeId,
     nameEn: "Da Nang",
-    // Business Profile is still Suspended. Do not emit local inventory until it is Verified.
-    active: false,
+    active: true,
   },
 ];
 
@@ -47,9 +48,9 @@ export type LocalInventoryRow = {
   storeCode: string;
   id: string;
   availability: "in_stock" | "out_of_stock";
-  /** Studio-made flowers — synthetic in-stock qty (not warehouse units). */
-  quantity: number;
   priceVnd: number;
+  salePriceVnd?: number;
+  salePriceEffectiveDate?: string;
   pickupMethod: "buy" | "reserve" | "ship to store" | "not supported";
   pickupSla:
     | "same day"
@@ -67,11 +68,14 @@ export type LocalInventoryResult = {
   meta: {
     storeCount: number;
     rowCount: number;
-    stores: { storeCode: string; citySlug: string; active: boolean }[];
+    stores: {
+      storeCode: string;
+      citySlug: string;
+      active: boolean;
+      rowCount?: number;
+    }[];
   };
 };
-
-const DEFAULT_IN_STOCK_QTY = 5;
 
 function xmlEscape(value: string) {
   return value
@@ -83,46 +87,96 @@ function xmlEscape(value: string) {
 }
 
 /**
- * Local product inventory for Free local listings.
- * Active studio: Da Lat `SF-DALAT`. Da Nang stays off while its Business Profile is suspended.
+ * Local product inventory for Free local listings and Local inventory ads.
+ * Both verified studios are exported. Flowers are made to order, so the feed
+ * sends availability only and omits the optional quantity attribute.
  */
 export async function buildLocalInventoryFeed(
   opts: Pick<MerchantFeedOptions, "locale"> = {},
 ): Promise<LocalInventoryResult> {
+  const { rows, meta } = await buildLocalInventoryWithFeeds(opts);
+  return { rows, meta };
+}
+
+export async function buildLocalInventoryWithFeeds(
+  opts: Pick<MerchantFeedOptions, "locale"> = {},
+): Promise<LocalInventoryResult & { feeds: Record<string, MerchantFeedResult> }> {
   const locale = opts.locale || "vi";
   const rows: LocalInventoryRow[] = [];
   const active = activeMerchantLocalStores();
+  const feeds: Record<string, MerchantFeedResult> = {};
+  const counts = new Map<string, number>();
+  const seen = new Set<string>();
 
   for (const store of active) {
     const feed = await buildGoogleMerchantFeed({
       locale,
       citySlug: store.citySlug,
     });
-    for (const item of feed.items) {
-      rows.push({
-        storeCode: store.storeCode,
-        id: item.id,
-        availability: item.availability,
-        quantity: item.availability === "in_stock" ? DEFAULT_IN_STOCK_QTY : 0,
-        priceVnd: item.priceVnd,
-        pickupMethod: "buy",
-        pickupSla: "same day",
-      });
+    feeds[store.citySlug] = feed;
+    let count = 0;
+    const mappingValid =
+      storeCodeForCitySlug(store.citySlug) === store.storeCode &&
+      STUDIO_CONTACTS.some(
+        (s) => s.slug === store.citySlug && s.placeId === store.placeId,
+      );
+    if (!mappingValid) {
+      throw new Error(`Invalid Google Merchant store mapping: ${store.storeCode}`);
     }
+    if (feed.meta.cityOpen !== false) {
+      for (const item of feed.items) {
+        const key = `${store.storeCode}\u0000${item.id.toLowerCase()}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const onSale =
+          item.salePriceVnd != null && item.salePriceVnd < item.priceVnd;
+        rows.push({
+          storeCode: store.storeCode,
+          id: item.id,
+          availability: item.availability,
+          priceVnd: item.priceVnd,
+          ...(onSale
+            ? {
+                salePriceVnd: item.salePriceVnd,
+                ...(item.salePriceEffectiveDate
+                  ? { salePriceEffectiveDate: item.salePriceEffectiveDate }
+                  : {}),
+              }
+            : {}),
+          pickupMethod: item.availability === "in_stock" ? "buy" : "not supported",
+          pickupSla: "same day",
+        });
+        count++;
+      }
+    }
+    counts.set(store.storeCode, count);
   }
 
   return {
     rows,
+    feeds,
     meta: {
-      storeCount: active.length,
+      storeCount: active.filter((s) => feeds[s.citySlug]?.meta.cityOpen !== false)
+        .length,
       rowCount: rows.length,
       stores: MERCHANT_LOCAL_STORES.map((s) => ({
         storeCode: s.storeCode,
         citySlug: s.citySlug,
-        active: s.active,
+        active:
+          s.active && feeds[s.citySlug]?.meta.cityOpen !== false,
+        rowCount: counts.get(s.storeCode) ?? 0,
       })),
     },
   };
+}
+
+/** Local items that a given city's primary feed does not contain. */
+export function localItemsMissingFromPrimary(
+  local: LocalInventoryResult,
+  primary: MerchantFeedResult,
+) {
+  const ids = new Set(primary.items.map((item) => item.id));
+  return local.rows.filter((row) => !ids.has(row.id));
 }
 
 export function localInventoryToXml(result: LocalInventoryResult) {
@@ -140,10 +194,19 @@ export function localInventoryToXml(result: LocalInventoryResult) {
     lines.push(`<g:store_code>${xmlEscape(row.storeCode)}</g:store_code>`);
     lines.push(`<g:id>${xmlEscape(row.id)}</g:id>`);
     lines.push(`<g:availability>${row.availability}</g:availability>`);
-    lines.push(`<g:quantity>${row.quantity}</g:quantity>`);
     lines.push(`<g:price>${row.priceVnd} VND</g:price>`);
+    if (row.salePriceVnd != null && row.salePriceVnd < row.priceVnd) {
+      lines.push(`<g:sale_price>${row.salePriceVnd} VND</g:sale_price>`);
+      if (row.salePriceEffectiveDate) {
+        lines.push(
+          `<g:sale_price_effective_date>${xmlEscape(row.salePriceEffectiveDate)}</g:sale_price_effective_date>`,
+        );
+      }
+    }
     lines.push(`<g:pickup_method>${row.pickupMethod}</g:pickup_method>`);
-    lines.push(`<g:pickup_sla>${row.pickupSla}</g:pickup_sla>`);
+    if (row.availability === "in_stock") {
+      lines.push(`<g:pickup_sla>${row.pickupSla}</g:pickup_sla>`);
+    }
     lines.push(`</item>`);
   }
 
@@ -157,10 +220,11 @@ export function localInventoryToTsv(result: LocalInventoryResult) {
     "store_code",
     "id",
     "availability",
-    "quantity",
     "price",
     "pickup_method",
     "pickup_sla",
+    "sale_price",
+    "sale_price_effective_date",
   ];
   const rows = [header.join("\t")];
   for (const row of result.rows) {
@@ -169,11 +233,18 @@ export function localInventoryToTsv(result: LocalInventoryResult) {
         row.storeCode,
         row.id,
         row.availability,
-        String(row.quantity),
         `${row.priceVnd} VND`,
         row.pickupMethod,
-        row.pickupSla,
-      ].join("\t"),
+        row.availability === "in_stock" ? row.pickupSla : "",
+        row.salePriceVnd != null && row.salePriceVnd < row.priceVnd
+          ? `${row.salePriceVnd} VND`
+          : "",
+        row.salePriceVnd != null && row.salePriceVnd < row.priceVnd
+          ? row.salePriceEffectiveDate || ""
+          : "",
+      ]
+        .map((value) => value.replace(/[\t\r\n]+/g, " "))
+        .join("\t"),
     );
   }
   return `${rows.join("\n")}\n`;

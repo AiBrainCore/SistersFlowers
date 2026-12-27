@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/seo";
+import { buildCombinedMerchantFeed } from "./combined-feed";
 
 export type ProductReviewFeedItem = {
   id: string;
@@ -12,10 +13,13 @@ export type ProductReviewFeedItem = {
   productUrl: string;
   reviewUrl: string;
   sku: string;
+  offerIds?: string[];
+  brand?: string;
 };
 
 function xmlEscape(value: string) {
   return value
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -23,15 +27,29 @@ function xmlEscape(value: string) {
     .replace(/'/g, "&apos;");
 }
 
-function productName(product: {
-  nameVi: string;
-  nameEn: string;
-}, locale: string) {
+function productName(
+  product: {
+    nameVi: string;
+    nameEn: string;
+    nameRu?: string;
+    nameKo?: string;
+    nameZh?: string;
+  },
+  locale: string,
+) {
+  if (locale === "ru")
+    return product.nameRu || product.nameEn || product.nameVi;
+  if (locale === "ko")
+    return product.nameKo || product.nameEn || product.nameVi;
+  if (locale === "zh")
+    return product.nameZh || product.nameEn || product.nameVi;
   if (locale === "en") return product.nameEn || product.nameVi;
   return product.nameVi || product.nameEn;
 }
 
-export async function listApprovedReviewsForFeed(): Promise<ProductReviewFeedItem[]> {
+export async function listApprovedReviewsForFeed(): Promise<
+  ProductReviewFeedItem[]
+> {
   const rows = await prisma.productReview.findMany({
     where: {
       status: "approved",
@@ -46,28 +64,60 @@ export async function listApprovedReviewsForFeed(): Promise<ProductReviewFeedIte
       locale: true,
       createdAt: true,
       product: {
-        select: { slug: true, sku: true, nameVi: true, nameEn: true },
+        select: {
+          slug: true,
+          sku: true,
+          nameVi: true,
+          nameEn: true,
+          nameRu: true,
+          nameKo: true,
+          nameZh: true,
+        },
       },
     },
   });
-  return rows.map((row) => {
-    const locale = ["vi", "en", "ru", "ko", "zh"].includes(row.locale)
-      ? row.locale
-      : "vi";
-    const productUrl = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${row.product.slug}`;
-    return {
-      id: row.id,
-      stars: row.stars,
-      body: row.body,
-      displayName: row.displayName,
-      locale,
-      createdAt: row.createdAt,
-      productName: productName(row.product, locale),
-      productUrl,
-      reviewUrl: `${productUrl}#review-${row.id}`,
-      sku: row.product.sku,
-    };
-  });
+  if (!rows.length) return [];
+  const [merchant, settings] = await Promise.all([
+    buildCombinedMerchantFeed({ locale: "vi" }),
+    prisma.googleMerchantSetting.findUnique({
+      where: { id: "default" },
+      select: { brand: true },
+    }),
+  ]);
+  const offers = new Map<string, string[]>();
+  for (const item of merchant.items) {
+    const ids = offers.get(item.itemGroupId) ?? [];
+    ids.push(item.id);
+    offers.set(item.itemGroupId, ids);
+  }
+  return rows
+    .filter(
+      (row) =>
+        Number.isInteger(row.stars) &&
+        row.stars >= 1 &&
+        row.stars <= 5 &&
+        row.body.trim().length > 0,
+    )
+    .map((row) => {
+      const locale = ["vi", "en", "ru", "ko", "zh"].includes(row.locale)
+        ? row.locale
+        : "vi";
+      const productUrl = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${row.product.slug}`;
+      return {
+        id: row.id,
+        stars: row.stars,
+        body: row.body,
+        displayName: row.displayName,
+        locale,
+        createdAt: row.createdAt,
+        productName: productName(row.product, locale),
+        productUrl,
+        reviewUrl: `${productUrl}#review-${row.id}`,
+        sku: row.product.sku,
+        offerIds: offers.get(row.product.sku) ?? [],
+        brand: settings?.brand || merchant.meta.brand || "Sisters Flowers",
+      };
+    });
 }
 
 export function productReviewsToXml(reviews: ProductReviewFeedItem[]) {
@@ -94,8 +144,10 @@ export function productReviewsToXml(reviews: ProductReviewFeedItem[]) {
         : `        <name>${xmlEscape(review.displayName || "")}</name>`,
     );
     lines.push(`      </reviewer>`);
-    lines.push(`      <review_language>${xmlEscape(review.locale)}</review_language>`);
-    lines.push(`      <review_country>VN</review_country>`);
+    lines.push(
+      `      <review_language>${xmlEscape(review.locale)}</review_language>`,
+    );
+    // The reviewer's country is not collected, so omit the optional field.
     lines.push(
       `      <review_timestamp>${review.createdAt.toISOString()}</review_timestamp>`,
     );
@@ -104,15 +156,25 @@ export function productReviewsToXml(reviews: ProductReviewFeedItem[]) {
       `      <review_url type="group">${xmlEscape(review.reviewUrl)}</review_url>`,
     );
     lines.push(`      <ratings>`);
-    lines.push(
-      `        <overall min="1" max="5">${review.stars}</overall>`,
-    );
+    lines.push(`        <overall min="1" max="5">${review.stars}</overall>`);
     lines.push(`      </ratings>`);
     lines.push(`      <products>`);
     lines.push(`        <product>`);
     lines.push(`          <product_ids>`);
     lines.push(`            <skus><sku>${xmlEscape(review.sku)}</sku></skus>`);
-    lines.push(`            <brands><brand>Sisters Flowers</brand></brands>`);
+    lines.push(
+      `            <brands><brand>${xmlEscape(review.brand || "Sisters Flowers")}</brand></brands>`,
+    );
+    if (review.offerIds?.length) {
+      lines.push(`            <offer_ids>`);
+      for (const id of review.offerIds) {
+        lines.push(`              <offer_id>${xmlEscape(id)}</offer_id>`);
+      }
+      lines.push(`            </offer_ids>`);
+      lines.push(
+        `            <item_group_ids><item_group_id>${xmlEscape(review.sku)}</item_group_id></item_group_ids>`,
+      );
+    }
     lines.push(`          </product_ids>`);
     lines.push(
       `          <product_name>${xmlEscape(review.productName)}</product_name>`,
@@ -126,7 +188,12 @@ export function productReviewsToXml(reviews: ProductReviewFeedItem[]) {
     lines.push(`      <collection_method>unsolicited</collection_method>`);
     lines.push(`    </review>`);
   }
-  lines.push(`  </reviews>`);
+  if (reviews.length) {
+    lines.push(`  </reviews>`);
+  } else {
+    // Google's schema requires at least one review inside a reviews element.
+    lines.pop();
+  }
   lines.push(`</feed>`);
   return `${lines.join("\n")}\n`;
 }

@@ -7,7 +7,9 @@ import { BRAND } from "@/lib/brand";
 import { formatVnd } from "@/data/products";
 import { prisma } from "@/lib/db";
 import { PurchaseTracker } from "@/components/analytics-events";
+import { GoogleCustomerReviewsOptIn } from "@/components/google-customer-reviews-opt-in";
 import { analyticsItemsForOrder } from "@/lib/analytics-order";
+import { googleCustomerReviewsOptIn } from "@/lib/google-customer-reviews";
 import {
   STUDIO_CONTACTS,
   studioWhatsAppDigits,
@@ -40,6 +42,19 @@ export default async function CheckoutSuccessPage({
   const { parseSellerSnapshot } = await import("@/lib/sellers");
   const sellerSlug = parseSellerSnapshot(order?.sellerSnapshot)?.slug;
   const purchaseItems = order ? await analyticsItemsForOrder(order.items) : [];
+  const gcrOptIn = order
+    ? googleCustomerReviewsOptIn({
+        source: order.source,
+        status: order.status,
+        reference: order.reference,
+        email: order.email,
+        deliveryDate: order.deliveryDate,
+        locale,
+        trackingToken: order.trackingToken,
+        presentedToken: trackToken,
+        itemSlugs: order.items.map((item) => item.slug),
+      })
+    : null;
   const studio =
     STUDIO_CONTACTS.find((s) => s.slug === citySlug) || STUDIO_CONTACTS[0]!;
   const zaloUrl = studioZaloUrl(studio);
@@ -60,6 +75,7 @@ export default async function CheckoutSuccessPage({
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-24 text-center">
+      {gcrOptIn ? <GoogleCustomerReviewsOptIn optIn={gcrOptIn} /> : null}
       {order ? (
         <PurchaseTracker
           paid={order.paymentStatus === "paid"}

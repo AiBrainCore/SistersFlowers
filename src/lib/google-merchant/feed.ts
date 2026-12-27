@@ -2,7 +2,6 @@ import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { CHECKOUT_TEST_PRODUCT_SKU } from "@/lib/checkout-test-product";
 import { PUBLIC_SITE_ORIGIN, siteUrl } from "@/lib/seo";
-import { getProductType } from "@/lib/product-types";
 import {
   productUsesSizeLadder,
   sizeLabel,
@@ -14,7 +13,12 @@ import {
   pickPromotion,
   promoteNetworkPrice,
 } from "@/lib/promotions";
-import { buildMerchantDescription } from "@/lib/google-merchant/description";
+import {
+  buildMerchantDescription,
+  merchantProductType,
+} from "@/lib/google-merchant/description";
+import { parseMerchantLocale } from "@/lib/google-merchant/locale";
+import { merchantImageUrlIssue } from "./image-url";
 
 export type MerchantFeedOptions = {
   locale?: Locale;
@@ -35,6 +39,7 @@ export type MerchantFeedItem = {
   priceVnd: number;
   /** Active Promotion sell price when discounted. */
   salePriceVnd?: number;
+  salePriceEffectiveDate?: string;
   availability: "in_stock" | "out_of_stock";
   condition: "new";
   brand: string;
@@ -62,6 +67,7 @@ export type MerchantFeedResult = {
     shippingFlatVnd: number | null;
     productCount: number;
     itemCount: number;
+    cityOpen?: boolean;
   };
 };
 
@@ -110,8 +116,8 @@ export async function buildGoogleMerchantFeed(
   opts: MerchantFeedOptions = {},
 ): Promise<MerchantFeedResult> {
   const settings = await getGoogleMerchantSettings();
-  const locale = (opts.locale ||
-    (settings.defaultLocale === "en" ? "en" : "vi")) as Locale;
+  const locale: Locale =
+    opts.locale || parseMerchantLocale(settings.defaultLocale);
   const citySlug = (opts.citySlug || settings.defaultCitySlug || "danang").trim();
 
   const city = await prisma.city.findUnique({ where: { slug: citySlug } });
@@ -151,6 +157,7 @@ export async function buildGoogleMerchantFeed(
   ]);
 
   const items: MerchantFeedItem[] = [];
+  const seenIds = new Set<string>();
   const issues: MerchantFeedIssue[] = [];
   const brand = settings.brand || BRAND.name;
   const googleProductCategory =
@@ -208,12 +215,48 @@ export async function buildGoogleMerchantFeed(
       continue;
     }
 
-    const name =
-      locale === "vi"
+    if (merchantImageUrlIssue(imageLink)) {
+      issues.push({
+        sku: product.sku,
+        slug: product.slug,
+        reason: "invalid_image_url",
+      });
+    }
+
+    const localized =
+      locale === "ru"
+        ? {
+            name: product.nameRu,
+            seo: product.seoDescriptionRu,
+            blurb: product.blurbRu,
+            story: product.storyRu,
+          }
+        : locale === "ko"
+          ? {
+              name: product.nameKo,
+              seo: product.seoDescriptionKo,
+              blurb: product.blurbKo,
+              story: product.storyKo,
+            }
+          : locale === "zh"
+            ? {
+                name: product.nameZh,
+                seo: product.seoDescriptionZh,
+                blurb: product.blurbZh,
+                story: product.storyZh,
+              }
+            : null;
+    const name = localized
+      ? localized.name?.trim() || ""
+      : locale === "vi"
         ? product.nameVi || product.nameEn
         : product.nameEn || product.nameVi;
-    const baseDescription =
-      locale === "vi"
+    const baseDescription = localized
+      ? localized.seo?.trim() ||
+        localized.blurb?.trim() ||
+        localized.story?.trim() ||
+        name
+      : locale === "vi"
         ? product.seoDescriptionVi ||
           product.blurbVi ||
           product.storyVi ||
@@ -222,7 +265,6 @@ export async function buildGoogleMerchantFeed(
           product.blurbEn ||
           product.storyEn ||
           product.nameEn;
-    const descriptionLocale = locale === "en" ? "en" : "vi";
     const flowerSlugs = [
       ...(product.analysis?.mainFlowers || []),
       ...(product.analysis?.secondaryFlowers || []),
@@ -238,19 +280,28 @@ export async function buildGoogleMerchantFeed(
       issues.push({
         sku: product.sku,
         slug: product.slug,
-        reason: "missing_title",
+        reason: localized ? `missing_translation_${locale}` : "missing_title",
       });
       continue;
     }
 
     const link = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?city=${encodeURIComponent(citySlug)}`;
     const linkTemplate = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?store_code={store_code}`;
-    const typeMeta = getProductType(product.productType || "bouquet");
-    const productTypeLabel =
-      locale === "vi" ? typeMeta.nameVi : typeMeta.nameEn;
-    const additionalImageLink = product.imageFallback
+    const productTypeLabel = merchantProductType(
+      product.productType || "bouquet",
+      locale,
+    );
+    let additionalImageLink = product.imageFallback
       ? absoluteImageUrl(product.imageFallback)
       : undefined;
+    if (additionalImageLink && merchantImageUrlIssue(additionalImageLink)) {
+      issues.push({
+        sku: product.sku,
+        slug: product.slug,
+        reason: "invalid_additional_image_url",
+      });
+      additionalImageLink = undefined;
+    }
 
     const promo = pickPromotion(promos, {
       productId: product.id,
@@ -272,17 +323,35 @@ export async function buildGoogleMerchantFeed(
         });
         return;
       }
+      const idKey = input.id.toLowerCase();
+      if (seenIds.has(idKey)) {
+        issues.push({
+          sku: product.sku,
+          slug: product.slug,
+          reason: `duplicate_id_${input.id}`,
+        });
+        return;
+      }
+      seenIds.add(idKey);
       const network = Math.round(input.priceVnd);
       const promoted = promoteNetworkPrice(network, promo);
+      const onSale = promoted.compareAt != null && promoted.price < network;
       items.push({
         id: input.id,
         itemGroupId: product.sku,
         title: plainText(input.title, 150),
         description: plainText(
           buildMerchantDescription({
-            locale: descriptionLocale,
+            locale,
             base: baseDescription,
             name,
+            ...(localized
+              ? {
+                  sourceText: `${product.nameEn} ${product.nameVi} ${
+                    product.seoDescriptionEn || product.blurbEn || product.storyEn
+                  }`,
+                }
+              : {}),
             productType: product.productType,
             size: input.size,
             flowerSlugs,
@@ -300,10 +369,12 @@ export async function buildGoogleMerchantFeed(
             ? additionalImageLink
             : undefined,
         priceVnd: network,
-        salePriceVnd:
-          promoted.compareAt != null && promoted.price < network
-            ? promoted.price
-            : undefined,
+        salePriceVnd: onSale ? promoted.price : undefined,
+        ...(onSale && promo
+          ? {
+              salePriceEffectiveDate: `${promo.startsAt.toISOString().replace(/\.\d{3}Z$/, "Z")} / ${promo.endsAt.toISOString().replace(/\.\d{3}Z$/, "Z")}`,
+            }
+          : {}),
         availability: "in_stock",
         condition: "new",
         brand,
@@ -362,6 +433,7 @@ export async function buildGoogleMerchantFeed(
       shippingFlatVnd: settings.shippingFlatVnd,
       productCount: products.length,
       itemCount: items.length,
+      cityOpen: city?.status === "open",
     },
   };
 }
@@ -409,6 +481,11 @@ export function merchantFeedToXml(
     lines.push(`<g:price>${item.priceVnd} VND</g:price>`);
     if (item.salePriceVnd != null && item.salePriceVnd < item.priceVnd) {
       lines.push(`<g:sale_price>${item.salePriceVnd} VND</g:sale_price>`);
+      if (item.salePriceEffectiveDate) {
+        lines.push(
+          `<g:sale_price_effective_date>${xmlEscape(item.salePriceEffectiveDate)}</g:sale_price_effective_date>`,
+        );
+      }
     }
     lines.push(`<g:brand>${xmlEscape(item.brand)}</g:brand>`);
     lines.push(
@@ -466,8 +543,15 @@ export function merchantFeedToTsv(result: MerchantFeedResult) {
     "product_type",
     "size",
     "custom_label_0",
+    "sale_price",
+    "sale_price_effective_date",
+    "shipping(country:service:price)",
   ];
   const rows = [header.join("\t")];
+  const shipping =
+    result.meta.shippingFlatVnd != null && result.meta.shippingFlatVnd >= 0
+      ? `VN:Standard:${result.meta.shippingFlatVnd} VND`
+      : "";
   for (const item of result.items) {
     rows.push(
       [
@@ -488,7 +572,16 @@ export function merchantFeedToTsv(result: MerchantFeedResult) {
         item.productType,
         item.size || "",
         item.customLabel0 || "",
-      ].join("\t"),
+        item.salePriceVnd != null && item.salePriceVnd < item.priceVnd
+          ? `${item.salePriceVnd} VND`
+          : "",
+        item.salePriceVnd != null && item.salePriceVnd < item.priceVnd
+          ? item.salePriceEffectiveDate || ""
+          : "",
+        shipping,
+      ]
+        .map((value) => value.replace(/[\t\r\n]+/g, " "))
+        .join("\t"),
     );
   }
   return `${rows.join("\n")}\n`;

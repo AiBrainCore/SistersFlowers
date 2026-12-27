@@ -40,6 +40,10 @@ export default async function CheckoutPage({
   const paymentReady = (await listPaymentMethodsForDisplay({ citySlug: city.slug })).some(
     (method) => method.selectable && method.id === "vietqr",
   );
+  const { savedBillingForCustomer } = await import("@/lib/invoices/saved-billing");
+  const savedBilling = customer
+    ? await savedBillingForCustomer(customer.id).catch(() => [])
+    : [];
   const sellerView =
     seller && sellerReady
       ? snapshotSeller(seller, { id: "", citySlug: city.slug })
@@ -83,6 +87,7 @@ export default async function CheckoutPage({
           deliveryV2
           paymentReady={paymentReady}
           signedIn={Boolean(customer)}
+          savedBilling={savedBilling}
           defaults={{
             name: customer?.name || undefined,
             email: customer?.email || undefined,

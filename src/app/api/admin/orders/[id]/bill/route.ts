@@ -12,6 +12,9 @@ export async function GET(
   if (!staff) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  if (staff.role === "accountant") {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
   const { id } = await context.params;
   const bill = await loadOrderBillForStaff(id, staff.cityScope);
   if (!bill) return NextResponse.json({ error: "not_found" }, { status: 404 });

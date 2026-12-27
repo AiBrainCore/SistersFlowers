@@ -1,22 +1,11 @@
-import {
-  buildGoogleMerchantFeed,
-  merchantFeedToXml,
-} from "@/lib/google-merchant/feed";
-import type { Locale } from "@/i18n/config";
+import { merchantFeedToXml } from "@/lib/google-merchant/feed";
+import { buildPublicMerchantFeed } from "@/lib/google-merchant/combined-feed";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-function parseLocale(value: string | null): Locale {
-  return value === "en" ? "en" : "vi";
-}
-
 export async function GET(request: Request) {
-  const url = new URL(request.url);
-  const locale = parseLocale(url.searchParams.get("lang"));
-  const citySlug = url.searchParams.get("city") || undefined;
-
-  const result = await buildGoogleMerchantFeed({ locale, citySlug });
+  const result = await buildPublicMerchantFeed(request);
   const body = merchantFeedToXml(result);
 
   return new Response(body, {

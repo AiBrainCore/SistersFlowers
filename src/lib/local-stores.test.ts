@@ -33,10 +33,10 @@ describe("store codes", () => {
     );
   });
 
-  it("keeps Da Nang local inventory off", () => {
+  it("exports local inventory for both verified stores", () => {
     assert.deepEqual(
       activeMerchantLocalStores().map((store) => store.storeCode),
-      ["SF-DALAT"],
+      ["SF-DALAT", "SF-DANANG"],
     );
   });
 });

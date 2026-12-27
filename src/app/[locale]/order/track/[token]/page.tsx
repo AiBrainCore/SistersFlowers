@@ -1,3 +1,4 @@
+import { visiblePaymentIntents } from "@/lib/payments/studio-intents";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
@@ -5,7 +6,9 @@ import { getStorefrontDictionary } from "@/lib/storefront";
 import { prisma } from "@/lib/db";
 import { formatVnd } from "@/data/products";
 import { PurchaseTracker } from "@/components/analytics-events";
+import { GoogleCustomerReviewsOptIn } from "@/components/google-customer-reviews-opt-in";
 import { analyticsItemsForOrder } from "@/lib/analytics-order";
+import { googleCustomerReviewsOptIn } from "@/lib/google-customer-reviews";
 
 export const dynamic = "force-dynamic";
 
@@ -134,7 +137,7 @@ export default async function OrderTrackPage({
     where: { trackingToken: token },
     include: {
       items: true,
-      paymentIntents: { orderBy: { createdAt: "desc" }, take: 1 },
+      paymentIntents: { orderBy: { createdAt: "desc" }, take: 12 },
       branch: { include: { city: true } },
     },
   });
@@ -154,11 +157,23 @@ export default async function OrderTrackPage({
 
   const showRecipient = !order.anonymousSender;
   const purchaseItems = await analyticsItemsForOrder(order.items);
+  const gcrOptIn = googleCustomerReviewsOptIn({
+    source: order.source,
+    status: order.status,
+    reference: order.reference,
+    email: order.email,
+    deliveryDate: order.deliveryDate,
+    locale,
+    trackingToken: order.trackingToken,
+    presentedToken: token,
+    itemSlugs: order.items.map((item) => item.slug),
+  });
   const { parseSellerSnapshot } = await import("@/lib/sellers");
   const sellerSlug = parseSellerSnapshot(order.sellerSnapshot)?.slug;
 
   return (
     <div className="mx-auto max-w-lg px-5 py-16">
+      {gcrOptIn ? <GoogleCustomerReviewsOptIn optIn={gcrOptIn} /> : null}
       <PurchaseTracker
         paid={order.paymentStatus === "paid"}
         locale={locale}
@@ -211,8 +226,9 @@ export default async function OrderTrackPage({
       ) : null}
 
       <div className="mt-10 flex flex-wrap gap-3">
-        {order.paymentStatus !== "paid" &&
-        order.paymentIntents[0]?.method === "vietqr" ? (
+        {visiblePaymentIntents(order, order.paymentIntents).some(
+          (intent) => intent.method === "vietqr",
+        ) ? (
           <Link
             href={`/${locale}/order/pay/${token}`}
             className="inline-flex min-h-11 items-center rounded-full bg-citrus px-5 text-sm text-white"

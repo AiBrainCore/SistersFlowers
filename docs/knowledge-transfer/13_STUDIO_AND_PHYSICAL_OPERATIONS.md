@@ -55,7 +55,7 @@ Wedding and hotel pages collect inquiries. No event production planner was found
 - Manual payment confirmation.
 - Manual Grab booking.
 - Manual delivery quote for some zones.
-- Da Nang GBP document gap.
+- Confirm Da Nang local inventory processing in Merchant Center (GBP restored on 27 December 2026).
 - Single VPS deploy window during restart.
 - Printer calibration depends on physical paper checks.
 

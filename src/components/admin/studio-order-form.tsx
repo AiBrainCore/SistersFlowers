@@ -9,6 +9,8 @@ import {
 } from "@/components/admin/admin-delivery-address-search";
 import { StudioDateField } from "@/components/admin/studio-date-field";
 import type { AdminDictionary, AdminLocale } from "@/i18n/admin-dictionaries";
+import { InvoiceDetailsFields } from "@/components/invoice-details-fields";
+import type { BillingDetails, BillingError } from "@/lib/invoices/billing";
 
 type BranchOption = {
   id: string;
@@ -72,13 +74,21 @@ export function StudioOrderForm({
   t,
   branches,
   error,
+  savedBilling = [],
 }: {
   locale: AdminLocale;
   t: AdminDictionary;
   branches: BranchOption[];
   error?: boolean | string;
+  savedBilling?: Array<{ id: string; billing: BillingDetails }>;
 }) {
-  const createErrorMessage =
+  const billingError =
+    typeof error === "string" && error.startsWith("billing_")
+      ? t.billing.errors[error.slice(8) as BillingError]
+      : undefined;
+  const createErrorMessage = billingError
+    ? billingError
+    :
     error === "payment_required"
       ? t.studio.errPaymentRequired
       : error === "deposit_required"
@@ -726,6 +736,15 @@ export function StudioOrderForm({
           </>
         ) : null}
       </section>
+
+      <InvoiceDetailsFields
+        copy={t.billing}
+        locale={locale}
+        staff
+        saved={savedBilling}
+        deliveryAddress={fulfillment === "delivery" ? quote?.display : undefined}
+        canCopyAddress={fulfillment === "delivery"}
+      />
 
       <div className="studio-sticky">
         <div>

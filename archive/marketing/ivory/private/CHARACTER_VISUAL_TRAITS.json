@@ -1,0 +1,52 @@
+{
+  "ivory": {
+    "gender": "female",
+    "character": "Leader, elegant, sarcastic",
+    "colors": "Green cactus body, straw hat, pink flower, pink scarf, brown apron, terracotta pot",
+    "proportions": "Tallest of the cast, upright pot stance, wide hat brim",
+    "clothing": "Straw hat with a pink flower, pink scarf, brown florist apron",
+    "accessories": "Pale earring, terracotta pot",
+    "immutable": "Green cactus, straw hat with pink flower, pink scarf, brown apron, terracotta pot",
+    "relativeScale": "1.00"
+  },
+  "rosie": {
+    "gender": "female",
+    "character": "Emotional, romantic, theatrical",
+    "colors": "Rose bloom head, green stem and leaves, pink ribbon",
+    "proportions": "Slightly shorter than Ivory, bloom head above a slender stem",
+    "clothing": "Pink ribbon on the stem",
+    "accessories": "Small green circular base",
+    "immutable": "Rose bloom head, face in the bloom, green stem and leaves, pink ribbon",
+    "relativeScale": "0.92"
+  },
+  "mochi": {
+    "gender": "female",
+    "character": "Curious, playful, secret ninja",
+    "colors": "Cream fur, orange bow; ninja costume is black with red ribbons",
+    "proportions": "Smallest of the cast, round cat body",
+    "clothing": "Daily look wears an orange bow. Ninja look is a black costume with red ribbons.",
+    "accessories": "Orange bow in the daily look. Ninja costume may include practice swords.",
+    "immutable": "Cream cat, orange bow in daily costume, same cat in the ninja costume",
+    "relativeScale": "0.72"
+  },
+  "romeo": {
+    "gender": "male",
+    "character": "Optimistic, romantic",
+    "colors": "Red heart body, white gloves, red bow, black limbs, red shoes",
+    "proportions": "Between Mochi and Ivory, heart-shaped body",
+    "clothing": "White gloves, red bow, black legs, red shoes",
+    "accessories": "Red bow",
+    "immutable": "Red heart body, black arms, white gloves, red bow, black legs, red shoes",
+    "relativeScale": "0.88"
+  },
+  "cookie": {
+    "gender": "male",
+    "character": "Analyst, philosopher, strategist",
+    "colors": "Olive tree canopy, glasses, green vest, cream shirt, bow tie",
+    "proportions": "Near Ivory in height, tree canopy above the body",
+    "clothing": "Glasses, green vest, cream shirt, bow tie, trousers, brown shoes",
+    "accessories": "Pocket watch, raised teacup",
+    "immutable": "Olive tree, glasses, mustache, green vest, cream shirt, bow tie, pocket watch, teacup",
+    "relativeScale": "0.98"
+  }
+}

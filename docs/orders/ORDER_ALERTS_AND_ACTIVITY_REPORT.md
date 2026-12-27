@@ -47,15 +47,31 @@ Timeline (`OrderStatusHistory`) and Staff activity (`StaffAuditLog`) overlapped 
 - Card left-edge highlight by severity; detail banner when that order is overdue.
 - Production alerts clear when stage is Ready/Done/Cancelled; Ready may still get delivery reminders near handover.
 
-### Defaults (tune later with salon hours)
+### Defaults
 
-| Key | Default |
+Production alerts for acknowledged orders that are waiting or being made count working hours before the delivery or pickup time. The studio works from **07:00 to 20:30 Asia/Saigon**. Time between 20:30 and 07:00 is excluded, so the alert severity stays the same overnight.
+
+| Working time remaining | Alert |
 | --- | --- |
-| `productionDayEndHour` | 20 (Saigon) |
-| `reminderHoursBeforeEnd` | 4 → from 16:00 |
-| `urgentHoursBeforeEnd` | 2 → from 18:00 |
-| Past end / past production day | **critical** |
-| Delivery proximity | bumps severity |
+| More than 4 hours | No alert |
+| 4 hours or less, more than 2 hours | **reminder** |
+| 2 hours or less, more than 1 hour | **urgent** |
+| 1 hour or less, including overdue | **critical** |
+
+Examples:
+
+| Delivery or pickup | Reminder | Urgent | Critical |
+| --- | --- | --- | --- |
+| 07:00 | Previous day 16:30 | Previous day 18:30 | Previous day 19:30 |
+| 08:00 | Previous day 17:30 | Previous day 19:30 | Same day 07:00 |
+| 11:00 | Same day 07:00 | Same day 09:00 | Same day 10:00 |
+| 15:00 | Same day 11:00 | Same day 13:00 | Same day 14:00 |
+
+An order created or acknowledged after a threshold has passed immediately shows the corresponding alert. For an exceptional delivery outside working hours, alerts count back from the nearest preceding working time. An order is marked overdue only when its actual delivery or pickup time arrives. The alerts panel shows the delivery day for future-day orders.
+
+If an order has no delivery date, 20:00 on its production date is used as a fallback. Ready orders retain their delivery alerts: reminder 3 hours before delivery, urgent 1.5 hours before, and critical at the delivery time. Deposit alerts are unchanged.
+
+The network city switcher is hidden when creating, viewing, or editing a single order. The order's own branch field determines its city.
 
 Branch open-hours table **not** added yet (Branch has no schedule fields). Documented as follow-up.
 
@@ -95,7 +111,6 @@ Optional later: `ProductionAlertState` / `BranchHours` if mute must sync across 
 
 ## Remaining risks / follow-ups
 
-- Thresholds need owner confirmation per Da Lat / Da Nang closing times.
 - Shop checklist may block Ready quick-action — staff may need Open order.
 - Historical edit rows before this change still lack field diffs (cannot invent them).
 - Push/mobile escalation and persistent cross-device mute not in this pass.

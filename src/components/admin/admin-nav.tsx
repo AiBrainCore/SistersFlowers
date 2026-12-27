@@ -29,6 +29,7 @@ export type AdminNavLabels = {
   shopping: string;
   seo: string;
   reports: string;
+  invoices: string;
   builder: string;
   cards: string;
   orders: string;
@@ -39,7 +40,6 @@ export type AdminNavLabels = {
   b2bContacts: string;
   journal: string;
   workshops: string;
-  animation: string;
   staff: string;
   viewShop: string;
   logout: string;
@@ -50,7 +50,6 @@ export type AdminNavLabels = {
   groupSales: string;
   groupOps: string;
   groupContent: string;
-  groupStudio: string;
   signedInAs: string;
   cityDaNang: string;
   cityDaLat: string;
@@ -59,6 +58,7 @@ export type AdminNavLabels = {
   roleManager: string;
   roleFlorist: string;
   roleViewer: string;
+  roleAccountant: string;
 };
 
 type NavLink = {
@@ -110,6 +110,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/shopping", key: "shopping", section: "shopping" },
       { href: "/admin/seo", key: "seo", section: "shopping" },
       { href: "/admin/reports", key: "reports", section: "reports" },
+      { href: "/admin/invoices", key: "invoices", section: "invoices" },
       { href: "/admin/staff", key: "staff", section: "staff" },
     ],
   },
@@ -118,12 +119,6 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/journal", key: "journal", section: "journal" },
       { href: "/admin/workshops", key: "workshops", section: "workshops" },
-    ],
-  },
-  {
-    labelKey: "groupStudio",
-    items: [
-      { href: "/admin/animation", key: "animation", section: "animation" },
     ],
   },
 ];
@@ -143,6 +138,7 @@ function roleLabel(role: StaffRole, labels: AdminNavLabels) {
   if (role === "owner") return labels.roleOwner;
   if (role === "manager") return labels.roleManager;
   if (role === "florist") return labels.roleFlorist;
+  if (role === "accountant") return labels.roleAccountant;
   return labels.roleViewer;
 }
 
@@ -252,13 +248,13 @@ export function AdminNav({
     <div className="admin-nav-foot">
       {identity}
       {opts.includePush ? pushBlock : null}
-      <Link
+      <a
         href={`/${locale}/shop`}
         className="admin-nav-shop"
         onClick={() => setOpen(false)}
       >
         {labels.viewShop}
-      </Link>
+      </a>
       <div className="admin-nav-tools">
         <AdminLangSwitch locale={locale} />
         <form action={logoutAction} className="admin-logout-form">

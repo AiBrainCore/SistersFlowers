@@ -23,25 +23,31 @@ export async function markIntentPaidAndAdvance(input: {
   }
 
   const now = new Date();
-  const fromFulfillment = intent.order.status;
-  const shouldAdvance = ADVANCE_ON_PAID.has(fromFulfillment);
-  const toFulfillment = shouldAdvance ? "confirmed" : fromFulfillment;
+  const shouldAdvance = ADVANCE_ON_PAID.has(intent.order.status);
+  const toFulfillment = shouldAdvance ? "confirmed" : intent.order.status;
 
-  const ops = [
-    prisma.paymentIntent.update({
-      where: { id: intent.id },
-      data: { status: "paid", paidAt: now },
-    }),
-    prisma.order.update({
+  const alreadyConfirmed = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${intent.orderId} FOR NO KEY UPDATE`;
+    const currentIntent = await tx.paymentIntent.findUniqueOrThrow({ where: { id: intent.id } });
+    if (currentIntent.status === "paid") return true;
+    const currentOrder = await tx.order.findUniqueOrThrow({ where: { id: intent.orderId } });
+    if (currentOrder.paymentStatus === "paid") return true;
+
+    const advance = ADVANCE_ON_PAID.has(currentOrder.status);
+    await tx.order.update({
       where: { id: intent.orderId },
       data: {
         paymentStatus: "paid",
         // Verified payment → board Waiting (no separate Accept step).
-        acknowledgedAt: intent.order.acknowledgedAt || now,
-        ...(shouldAdvance ? { status: toFulfillment } : {}),
+        acknowledgedAt: currentOrder.acknowledgedAt || now,
+        ...(advance ? { status: "confirmed" } : {}),
       },
-    }),
-    prisma.orderPayment.create({
+    });
+    await tx.paymentIntent.update({
+      where: { id: intent.id },
+      data: { status: "paid", paidAt: now },
+    });
+    await tx.orderPayment.create({
       data: {
         orderId: intent.orderId,
         kind: "full",
@@ -50,33 +56,33 @@ export async function markIntentPaidAndAdvance(input: {
         note: input.note || `Confirmed ${intent.reference}`,
         seenAt: now,
       },
-    }),
-    prisma.orderStatusHistory.create({
+    });
+    await tx.orderStatusHistory.create({
       data: {
         orderId: intent.orderId,
-        fromStatus: intent.order.paymentStatus,
+        fromStatus: currentOrder.paymentStatus,
         toStatus: "paid",
         note: input.note || "Payment confirmed",
         actor: input.actor || "admin",
       },
-    }),
-  ];
-
-  if (shouldAdvance) {
-    ops.push(
-      prisma.orderStatusHistory.create({
+    });
+    if (advance) {
+      await tx.orderStatusHistory.create({
         data: {
           orderId: intent.orderId,
-          fromStatus: fromFulfillment,
-          toStatus: toFulfillment,
+          fromStatus: currentOrder.status,
+          toStatus: "confirmed",
           note: "Auto-advanced after payment confirmed — ready for production",
           actor: input.actor || "admin",
         },
-      }),
-    );
+      });
+    }
+    return false;
+  });
+  if (alreadyConfirmed) {
+    const current = await prisma.paymentIntent.findUniqueOrThrow({ where: { id: intent.id } });
+    return { intent: current, alreadyPaid: true, advancedTo: null };
   }
-
-  await prisma.$transaction(ops);
 
   // Workshop registrations linked to this order become confirmed seats.
   try {

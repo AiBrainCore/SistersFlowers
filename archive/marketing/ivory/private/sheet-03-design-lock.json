@@ -1,0 +1,13 @@
+{
+  "label": "Albert creative design lock — sheet 03",
+  "canonLabel": "IVORY Character Visual Canon v1.0",
+  "sheetFile": "03_a_clean_studio_style_character_model_sheet_collage.png",
+  "sheetSha256": "29824c7173b3fe4a581a74bfbb3ba94be4741b71acdaa406ead68dd7925aadd3",
+  "note": "All five character designs are final. Do not propose redesigns or alternatives.",
+  "sourceConstants": {
+    "VISUAL_CANON_CONFIRM": "RECORD_VISUAL_CANON",
+    "VISUAL_CANON_LABEL": "IVORY Character Visual Canon v1.0",
+    "VISUAL_CANON_FILE": "03_a_clean_studio_style_character_model_sheet_collage.png",
+    "VISUAL_CANON_SHA256": "29824c7173b3fe4a581a74bfbb3ba94be4741b71acdaa406ead68dd7925aadd3"
+  }
+}

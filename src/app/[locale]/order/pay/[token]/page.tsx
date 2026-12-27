@@ -8,8 +8,10 @@ import { formatVnd } from "@/data/products";
 import { PaymentCopyButton } from "@/components/payment-copy-button";
 import { SaveQrButton } from "@/components/save-qr-button";
 import { PurchaseTracker } from "@/components/analytics-events";
+import { GoogleCustomerReviewsOptIn } from "@/components/google-customer-reviews-opt-in";
 import { PaymentStatusRefresh } from "@/components/payment-status-refresh";
 import { analyticsItemsForOrder } from "@/lib/analytics-order";
+import { googleCustomerReviewsOptIn } from "@/lib/google-customer-reviews";
 
 export const dynamic = "force-dynamic";
 
@@ -33,16 +35,30 @@ export default async function OrderPayPage({
   });
   if (!order) notFound();
 
-  const { activeStudioIntent } = await import("@/lib/payments/studio-intents");
+  const { activeStudioIntent, visiblePaymentIntents } = await import(
+    "@/lib/payments/studio-intents"
+  );
+  const visibleIntents = visiblePaymentIntents(order, order.paymentIntents);
   const intent =
     order.source === "studio"
-      ? activeStudioIntent(order, order.paymentIntents)
-      : order.paymentIntents[0] || null;
+      ? activeStudioIntent(order, visibleIntents)
+      : visibleIntents[0] || null;
   const paid =
     order.source === "studio"
       ? order.paymentStatus === "paid"
-      : order.paymentStatus === "paid" || intent?.status === "paid";
+      : order.paymentStatus === "paid" || order.paymentIntents[0]?.status === "paid";
   const purchaseItems = await analyticsItemsForOrder(order.items);
+  const gcrOptIn = googleCustomerReviewsOptIn({
+    source: order.source,
+    status: order.status,
+    reference: order.reference,
+    email: order.email,
+    deliveryDate: order.deliveryDate,
+    locale,
+    trackingToken: order.trackingToken,
+    presentedToken: token,
+    itemSlugs: order.items.map((item) => item.slug),
+  });
   const { parseSellerSnapshot, sellerDisplayName } = await import("@/lib/sellers");
   const seller = parseSellerSnapshot(order.sellerSnapshot);
   const snapshot = intent?.accountSnapshot
@@ -56,6 +72,7 @@ export default async function OrderPayPage({
   return (
     <div className="mx-auto max-w-lg px-5 py-16">
       <PaymentStatusRefresh active={!paid} />
+      {gcrOptIn ? <GoogleCustomerReviewsOptIn optIn={gcrOptIn} /> : null}
       <PurchaseTracker
         paid={paid}
         locale={locale}

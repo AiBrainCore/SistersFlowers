@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireStaff } from "@/lib/admin-auth";
 import { BRAND } from "@/lib/brand";
+import { parseMerchantLocale } from "@/lib/google-merchant/locale";
 
 async function requireAdmin() {
   await requireStaff({ minRole: "owner" });
@@ -13,11 +14,18 @@ async function requireAdmin() {
 export async function saveGoogleMerchantSettingsAction(formData: FormData) {
   await requireAdmin();
   const enabled = formData.get("enabled") === "on";
+  const submittedLocale = formData.get("defaultLocale");
   const defaultLocale =
-    String(formData.get("defaultLocale") || "vi") === "en" ? "en" : "vi";
+    typeof submittedLocale === "string"
+      ? parseMerchantLocale(submittedLocale)
+      : undefined;
+  const submittedCity = formData.get("defaultCitySlug");
   const defaultCitySlug =
-    String(formData.get("defaultCitySlug") || "danang").trim() || "danang";
-  const brand = String(formData.get("brand") || BRAND.name).trim() || BRAND.name;
+    typeof submittedCity === "string" && submittedCity.trim()
+      ? submittedCity.trim()
+      : undefined;
+  const brand =
+    String(formData.get("brand") || BRAND.name).trim() || BRAND.name;
   const googleProductCategory =
     String(formData.get("googleProductCategory") || "").trim() ||
     "Arts & Entertainment > Party & Celebration > Gift Giving > Fresh Cut Flowers";
@@ -34,8 +42,8 @@ export async function saveGoogleMerchantSettingsAction(formData: FormData) {
     create: {
       id: "default",
       enabled,
-      defaultLocale,
-      defaultCitySlug,
+      defaultLocale: defaultLocale ?? "vi",
+      defaultCitySlug: defaultCitySlug ?? "danang",
       brand,
       googleProductCategory,
       shippingFlatVnd,
@@ -53,6 +61,8 @@ export async function saveGoogleMerchantSettingsAction(formData: FormData) {
   revalidatePath("/admin/shopping");
   revalidatePath("/feeds/google-merchant.xml");
   revalidatePath("/feeds/google-merchant.txt");
+  revalidatePath("/feeds/google-local-inventory.xml");
+  revalidatePath("/feeds/google-local-inventory.txt");
   redirect("/admin/shopping?saved=settings");
 }
 
@@ -72,7 +82,12 @@ export async function setProductGoogleShoppingAction(formData: FormData) {
   revalidatePath(`/admin/products/${id}`);
   revalidatePath("/feeds/google-merchant.xml");
   revalidatePath("/feeds/google-merchant.txt");
-  redirect("/admin/shopping?saved=product");
+  revalidatePath("/feeds/google-local-inventory.xml");
+  revalidatePath("/feeds/google-local-inventory.txt");
+  const query = String(formData.get("q") || "").trim().slice(0, 100);
+  redirect(
+    `/admin/shopping?saved=product${query ? `&q=${encodeURIComponent(query)}` : ""}`,
+  );
 }
 
 export async function enableAllPublishedGoogleShoppingAction() {
@@ -84,5 +99,7 @@ export async function enableAllPublishedGoogleShoppingAction() {
   revalidatePath("/admin/shopping");
   revalidatePath("/feeds/google-merchant.xml");
   revalidatePath("/feeds/google-merchant.txt");
+  revalidatePath("/feeds/google-local-inventory.xml");
+  revalidatePath("/feeds/google-local-inventory.txt");
   redirect("/admin/shopping?saved=enable-all");
 }

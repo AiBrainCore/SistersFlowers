@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Be_Vietnam_Pro, Source_Serif_4 } from "next/font/google";
 import {
   GoogleTagManagerBody,
   GoogleTagManagerHead,
 } from "@/components/google-tag-manager";
+import { excludeAnalyticsOnRequest, INTERNAL_ANALYTICS_COOKIE } from "@/lib/gtm";
 import { BRAND } from "@/lib/brand";
 import { resolveHtmlLangFromHeaders } from "@/lib/html-lang";
 import { PUBLIC_SITE_ORIGIN, seoPublicUrl } from "@/lib/seo";
 import "./globals.css";
 
 /** SSR `<html lang>` from middleware — crawlers never run LocaleHtmlLang. */
-async function resolveHtmlLang(): Promise<string> {
-  const h = await headers();
+function resolveHtmlLang(h: Awaited<ReturnType<typeof headers>>): string {
   return resolveHtmlLangFromHeaders({
     localeHeader: h.get("x-locale"),
     pathnameHeader: h.get("x-pathname"),
@@ -42,11 +42,11 @@ const defaultOgImage = {
 export const metadata: Metadata = {
   metadataBase: new URL(PUBLIC_SITE_ORIGIN),
   title: {
-    default: "Sisters Flowers | Flower Delivery Da Nang & Da Lat, Vietnam",
+    default: "Flower Shop Da Nang & Da Lat | Flower Delivery | Sisters Flowers",
     template: "%s · Sisters Flowers",
   },
   description:
-    "Handcrafted bouquets and gifts from Sisters Flowers. Flower delivery in Da Nang and Da Lat, Vietnam — English & Vietnamese.",
+    "Sisters Flowers flower shop in Da Nang and Da Lat. Bouquets, baskets, orchids and occasion flowers, with delivery or shop pickup.",
   verification: {
     google: "x2A3Uc3EjoMkvBm5FWlpKvh1egvj4pJ0xrIiCIpF2-c",
   },
@@ -69,7 +69,13 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const htmlLang = await resolveHtmlLang();
+  const [h, jar] = await Promise.all([headers(), cookies()]);
+  const htmlLang = resolveHtmlLang(h);
+  const trackingExcluded = excludeAnalyticsOnRequest({
+    pathname: h.get("x-pathname"),
+    hasStaffSession: Boolean(jar.get("sf_admin")?.value),
+    internalDevice: jar.get(INTERNAL_ANALYTICS_COOKIE)?.value,
+  });
   return (
     <html
       lang={htmlLang}
@@ -87,10 +93,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           rel="dns-prefetch"
           href="https://vztzjqodazcolxfcljsf.supabase.co"
         />
-        <GoogleTagManagerHead />
+        {!trackingExcluded && <GoogleTagManagerHead />}
       </head>
       <body className="min-h-full bg-paper font-sans text-ink">
-        <GoogleTagManagerBody />
+        {!trackingExcluded && <GoogleTagManagerBody />}
         {children}
       </body>
     </html>

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { bumpShopCatalogCache } from "@/lib/shop-cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { INTERNAL_ANALYTICS_COOKIE, INTERNAL_ANALYTICS_MAX_AGE } from "@/lib/gtm";
 import {
   clearAdminSession,
   requireStaff,
@@ -80,6 +81,21 @@ export async function loginAction(formData: FormData) {
     redirect("/admin/login?error=1");
   }
   await setStaffSession(staff.id);
+  // A separate preference, explicitly chosen on successful staff login.
+  // Signing out clears the session marker but preserves this device preference.
+  const { cookies } = await import("next/headers");
+  const jar = await cookies();
+  if (formData.get("internalAnalytics") === "on") {
+    jar.set(INTERNAL_ANALYTICS_COOKIE, "1", {
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      httpOnly: false,
+      maxAge: INTERNAL_ANALYTICS_MAX_AGE,
+    });
+  } else {
+    jar.delete(INTERNAL_ANALYTICS_COOKIE);
+  }
   redirect("/admin");
 }
 
@@ -879,6 +895,12 @@ export async function createStudioOrderAction(formData: FormData) {
     }
   }
 
+  const { billingFromForm, parseBilling } = await import("@/lib/invoices/billing");
+  const billing = parseBilling(billingFromForm(formData));
+  if (!billing.ok) {
+    redirect(`/admin/orders/new?error=billing_${billing.errors[0]}`);
+  }
+
   const branchId = String(formData.get("branchId") || "").trim();
   const customerName = String(formData.get("customerName") || "").trim();
   const phone = String(formData.get("phone") || "").trim();
@@ -1022,6 +1044,15 @@ export async function createStudioOrderAction(formData: FormData) {
   if (!sellerAssignment) {
     redirect("/admin/orders/new?error=seller_not_ready");
   }
+  if (billing.value.type === "retail") {
+    const invoiceConfig = await prisma.sellerInvoiceConfig.findUnique({
+      where: { sellerId: sellerAssignment.sellerId },
+      select: { allowRetail: true },
+    });
+    if (invoiceConfig && !invoiceConfig.allowRetail) {
+      redirect("/admin/orders/new?error=billing_retail_disabled");
+    }
+  }
   const saleCode = await allocateSaleCode(branch.slug);
   const reference = makeOrderReference();
   const zone =
@@ -1050,6 +1081,7 @@ export async function createStudioOrderAction(formData: FormData) {
         reference,
         saleCode,
         source: "studio",
+        billingDetails: { ...billing.value },
         branchId: branch.id,
         sellerId: sellerAssignment.sellerId,
         sellerSnapshot: sellerAssignment.sellerSnapshot,
@@ -1473,8 +1505,12 @@ export async function setStudioBalanceMethodAction(formData: FormData) {
   if (order.paymentStatus === "paid" || order.status === "cancelled") {
     redirect(`/admin/orders/${id}?saved=1`);
   }
-  await prisma.order.update({
-    where: { id },
+  await prisma.order.updateMany({
+    where: {
+      id,
+      status: { not: "cancelled" },
+      paymentStatus: { notIn: ["paid", "refunded"] },
+    },
     data: { balanceMethod: method, version: { increment: 1 } },
   });
   const { syncStudioPaymentIntents } = await import("@/lib/payments/studio-intents");
@@ -1560,8 +1596,31 @@ export async function markStudioPaymentAction(formData: FormData) {
   const depositSatisfied =
     order.depositRequired <= 0 || depositAmount >= order.depositRequired;
 
-  await prisma.$transaction([
-    prisma.order.update({
+  let paymentConflict = false;
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${id} FOR NO KEY UPDATE`;
+      const current = await tx.order.findUniqueOrThrow({ where: { id } });
+      if (
+        current.status === "cancelled" ||
+        current.paymentStatus !== order.paymentStatus ||
+        current.depositAmount !== order.depositAmount ||
+        current.deliveryTotal !== order.deliveryTotal ||
+        current.version !== order.version
+      ) {
+        throw new Error("payment_conflict");
+      }
+      if (intent) {
+        const currentIntent = await tx.paymentIntent.findUnique({ where: { id: intent.id } });
+        if (
+          !currentIntent ||
+          currentIntent.status !== "pending" ||
+          (currentIntent.expiresAt && currentIntent.expiresAt <= new Date())
+        ) {
+          throw new Error("payment_conflict");
+        }
+      }
+    await tx.order.update({
       where: { id },
       data: {
         paymentStatus,
@@ -1570,8 +1629,8 @@ export async function markStudioPaymentAction(formData: FormData) {
           order.acknowledgedAt || (depositSatisfied ? new Date() : null),
         version: { increment: 1 },
       },
-    }),
-    prisma.orderPayment.create({
+    });
+    await tx.orderPayment.create({
       data: {
         orderId: id,
         kind: paymentStatus === "paid" ? (previousDeposit > 0 ? "balance" : "full") : "deposit",
@@ -1587,20 +1646,26 @@ export async function markStudioPaymentAction(formData: FormData) {
             ? `Deposit received ${amount}; remain ${order.deliveryTotal - collected}`
             : "Marked paid by admin",
       },
-    }),
-    ...(intent
-      ? [
-          prisma.paymentIntent.update({
-            where: { id: intent.id },
-            data: {
-              status: "paid",
-              paidAt: new Date(),
-              confirmedBy: staffActor(staff),
-            },
-          }),
-        ]
-      : []),
-  ]);
+    });
+      if (intent) {
+        await tx.paymentIntent.update({
+          where: { id: intent.id },
+          data: {
+            status: "paid",
+            paidAt: new Date(),
+            confirmedBy: staffActor(staff),
+          },
+        });
+      }
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "payment_conflict") {
+      paymentConflict = true;
+    } else {
+      throw error;
+    }
+  }
+  if (paymentConflict) redirect(`/admin/orders/${id}?err=pay_amount`);
 
   const { syncStudioPaymentIntents } = await import("@/lib/payments/studio-intents");
   await syncStudioPaymentIntents(id);
@@ -2000,20 +2065,44 @@ export async function deleteOrderAction(formData: FormData) {
   }
 
   const label = order.saleCode || order.reference;
-  await writeStaffAudit({
-    staff,
-    action: "order.delete",
-    entityType: "order",
-    entityId: id,
-    summary: `Hard-deleted ${label}`,
-    meta: {
-      saleCode: order.saleCode,
-      reference: order.reference,
-      source: order.source,
-      status: order.status,
-    },
-  });
-  await prisma.order.delete({ where: { id } });
+  let blocked = false;
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${id} FOR UPDATE`;
+      const rows = await tx.$queryRaw<Array<{ protected: boolean }>>`
+        SELECT sf_order_has_financial_history(${id}) AS protected
+      `;
+      if (rows[0]?.protected) throw new Error("order_financial_history");
+      await tx.order.delete({ where: { id } });
+      await tx.staffAuditLog.create({
+        data: {
+          staffId: staff.id,
+          staffEmail: staff.email,
+          staffName: staff.name,
+          role: staff.role,
+          action: "order.delete",
+          entityType: "order",
+          entityId: id,
+          summary: `Hard-deleted ${label}`,
+          meta: {
+            saleCode: order.saleCode,
+            reference: order.reference,
+            source: order.source,
+            status: order.status,
+          },
+        },
+      });
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("order_financial_history")) {
+      blocked = true;
+    } else {
+      throw error;
+    }
+  }
+  if (blocked) {
+    redirect(`/admin/orders/${id}?invoiceError=order_financial_history`);
+  }
 
   revalidatePath("/admin/orders");
   revalidatePath("/admin");

@@ -45,6 +45,17 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "20mb",
     },
   },
+  async redirects() {
+    // Recover legacy structured-data image URLs that prefixed the site origin
+    // to absolute Supabase URLs. Only the existing public catalog is allowed.
+    const host = "vztzjqodazcolxfcljsf.supabase.co";
+    const prefix = "/storage/v1/object/public/catalog";
+    return ["", "/vi", "/en", "/ru", "/ko", "/zh"].map((locale) => ({
+      source: `${locale}/https\\:/${host}${prefix}/:path+`,
+      destination: `https://${host}${prefix}/:path+`,
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       {

@@ -2,14 +2,10 @@ import {
   buildLocalInventoryFeed,
   localInventoryToTsv,
 } from "@/lib/google-merchant/local-inventory";
-import type { Locale } from "@/i18n/config";
+import { parseMerchantLocale as parseLocale } from "@/lib/google-merchant/locale";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-
-function parseLocale(value: string | null): Locale {
-  return value === "en" ? "en" : "vi";
-}
 
 export async function GET(request: Request) {
   const url = new URL(request.url);

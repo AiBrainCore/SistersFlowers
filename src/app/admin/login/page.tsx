@@ -7,6 +7,8 @@ import { getAdminT } from "@/lib/admin-locale";
 import { AdminLangSwitch } from "@/components/admin-lang-switch";
 import { PasswordField } from "@/components/admin/password-field";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { INTERNAL_ANALYTICS_COOKIE } from "@/lib/gtm";
 
 export default async function AdminLoginPage({
   searchParams,
@@ -19,6 +21,7 @@ export default async function AdminLoginPage({
   }
   const { error } = await searchParams;
   const { locale, t } = await getAdminT();
+  const internalDevice = (await cookies()).get(INTERNAL_ANALYTICS_COOKIE)?.value === "1";
 
   return (
     <div
@@ -69,6 +72,10 @@ export default async function AdminLoginPage({
             required
             autoComplete="current-password"
           />
+          <label style={{ display: "flex", alignItems: "start", gap: 8, fontSize: 13, marginBottom: 16 }}>
+            <input type="checkbox" name="internalAnalytics" defaultChecked={internalDevice} />
+            <span>{t.login.internalAnalytics}</span>
+          </label>
           <button type="submit" className="admin-btn">
             {t.login.enter}
           </button>

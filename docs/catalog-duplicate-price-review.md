@@ -11,12 +11,12 @@ cd /Users/Work/SistersFlowers
 node scripts/unpublish-visual-duplicates.mjs
 UNPUBLISH_VISUAL_DUPES_APPLY=1 node scripts/unpublish-visual-duplicates.mjs
 
-# 2) hard-delete from DB (removes Product row; keep→drop 308 redirects stay)
+# 2) hard-delete from DB (removes Product row)
 node scripts/delete-visual-duplicates.mjs
 DELETE_VISUAL_DUPES_APPLY=1 node scripts/delete-visual-duplicates.mjs
 ```
 
-Dropped slugs still 308 → keep via middleware (`src/lib/product-slug-redirects.ts`) even after delete.
+**Historical cleanup:** the 12 duplicate-specific 308 mappings were retired on 2026-12-26. Removed/unpublished products now use the normal storefront lookup (404 when absent); surviving product URLs are unchanged. The mapping below is retained only as historical catalog evidence. Do not rerun deletion scripts without separate approval.
 
 ---
 
@@ -42,7 +42,7 @@ Dropped slugs still 308 → keep via middleware (`src/lib/product-slug-redirects
 
 ---
 
-## Dropped (unpublished + redirected)
+## Historical duplicate pairs (drops unpublished)
 
 | Drop | → Keep |
 |------|--------|

@@ -1,0 +1,204 @@
+{
+  "slug": "ivory",
+  "titleEn": "IVORY — After Hours",
+  "titleVi": "IVORY — After Hours",
+  "titleRu": "IVORY — After Hours",
+  "titleKo": "IVORY — After Hours",
+  "titleZh": "IVORY — After Hours",
+  "subtitleEn": "The secret life of Sisters Flowers",
+  "subtitleVi": "Bí mật đời sống của Sisters Flowers",
+  "subtitleRu": "Тайная жизнь Sisters Flowers",
+  "subtitleKo": "Sisters Flowers의 비밀 생활",
+  "subtitleZh": "Sisters Flowers 的秘密生活",
+  "taglineEn": "When the shop closes, life begins.",
+  "taglineVi": "Khi tiệm đóng cửa, cuộc sống mới bắt đầu.",
+  "taglineRu": "Когда магазин закрывается, начинается жизнь.",
+  "taglineKo": "가게가 문을 닫으면 삶이 시작됩니다.",
+  "taglineZh": "店门关上后，生活才开始。",
+  "genres": [
+    "Comedy",
+    "Mystery",
+    "Family"
+  ],
+  "durationLabel": "30–45 sec",
+  "season1ArcEn": "The Secret Admirer",
+  "season1ArcVi": "Người hâm mộ bí ẩn",
+  "season1ArcRu": "Тайный поклонник",
+  "season1ArcKo": "비밀 팬",
+  "season1ArcZh": "秘密仰慕者",
+  "worldRulesEn": [
+    "The Sisters Flowers shop comes alive only after people leave.",
+    "Dialogue is Vietnamese with English subtitles.",
+    "Episodes are short vertical films (about 30–45 seconds).",
+    "Characters keep a fixed visual identity from owner-selected sheet 03.",
+    "Mochi has two costumes: daily (orange bow) and ninja (black with red ribbons)."
+  ],
+  "albertDesignLock": {
+    "label": "Albert creative design lock — sheet 03",
+    "sheetFile": "03_a_clean_studio_style_character_model_sheet_collage.png",
+    "sheetSha256": "29824c7173b3fe4a581a74bfbb3ba94be4741b71acdaa406ead68dd7925aadd3",
+    "note": "All five character designs are final. Do not propose redesigns or alternatives."
+  },
+  "episodes": [
+    {
+      "number": 1,
+      "titleEn": "The Black Envelope",
+      "titleVi": "Phong bì đen",
+      "titleRu": "Чёрный конверт",
+      "titleKo": "검은 봉투",
+      "titleZh": "黑色信封"
+    },
+    {
+      "number": 2,
+      "titleEn": "Midnight Delivery",
+      "titleVi": "Giao hàng nửa đêm",
+      "titleRu": "Полночная доставка",
+      "titleKo": "자정 배달",
+      "titleZh": "午夜配送"
+    },
+    {
+      "number": 3,
+      "titleEn": "Detective Mochi",
+      "titleVi": "Thám tử Mochi",
+      "titleRu": "Детектив Мочи",
+      "titleKo": "탐정 모치",
+      "titleZh": "侦探 Mochi"
+    },
+    {
+      "number": 4,
+      "titleEn": "The Forbidden Drawer",
+      "titleVi": "Ngăn kéo cấm",
+      "titleRu": "Запретный ящик",
+      "titleKo": "금지된 서랍",
+      "titleZh": "禁忌抽屉"
+    },
+    {
+      "number": 5,
+      "titleEn": "Rosie's Secret",
+      "titleVi": "Bí mật của Rosie",
+      "titleRu": "Секрет Рози",
+      "titleKo": "로지의 비밀",
+      "titleZh": "Rosie 的秘密"
+    },
+    {
+      "number": 6,
+      "titleEn": "The Midnight Call",
+      "titleVi": "Cuộc gọi nửa đêm",
+      "titleRu": "Полночный звонок",
+      "titleKo": "자정 전화",
+      "titleZh": "午夜来电"
+    },
+    {
+      "number": 7,
+      "titleEn": "Romeo Arrives",
+      "titleVi": "Romeo xuất hiện",
+      "titleRu": "Прибытие Ромео",
+      "titleKo": "로미오 등장",
+      "titleZh": "Romeo 到来"
+    },
+    {
+      "number": 8,
+      "titleEn": "Love Goes Pop",
+      "titleVi": "Tình yêu nổ bùng",
+      "titleRu": "Любовь лопается",
+      "titleKo": "사랑이 터지다",
+      "titleZh": "爱情破泡"
+    },
+    {
+      "number": 9,
+      "titleEn": "Cookie's Alibi",
+      "titleVi": "Bằng chứng ngoại phạm của Cookie",
+      "titleRu": "Алиби Куки",
+      "titleKo": "쿠키의 알리바이",
+      "titleZh": "Cookie 的不在场证明"
+    },
+    {
+      "number": 10,
+      "titleEn": "The Secret Club",
+      "titleVi": "Câu lạc bộ bí mật",
+      "titleRu": "Тайный клуб",
+      "titleKo": "비밀 클럽",
+      "titleZh": "秘密俱乐部"
+    },
+    {
+      "number": 11,
+      "titleEn": "Undercover Mochi",
+      "titleVi": "Mochi cải trang",
+      "titleRu": "Мочи под прикрытием",
+      "titleKo": "위장 모치",
+      "titleZh": "卧底 Mochi"
+    },
+    {
+      "number": 12,
+      "titleEn": "The Wrong Suspect",
+      "titleVi": "Nghi phạm sai",
+      "titleRu": "Не тот подозреваемый",
+      "titleKo": "잘못된 용의자",
+      "titleZh": "错误嫌犯"
+    },
+    {
+      "number": 13,
+      "titleEn": "Dinner for Two",
+      "titleVi": "Bữa tối cho hai người",
+      "titleRu": "Ужин на двоих",
+      "titleKo": "둘만의 저녁",
+      "titleZh": "双人晚餐"
+    },
+    {
+      "number": 14,
+      "titleEn": "The Frozen Date",
+      "titleVi": "Buổi hẹn đông cứng",
+      "titleRu": "Замёрзшее свидание",
+      "titleKo": "얼어붙은 데이트",
+      "titleZh": "冰冻约会"
+    },
+    {
+      "number": 15,
+      "titleEn": "The Great Escape",
+      "titleVi": "Cuộc đào thoát lớn",
+      "titleRu": "Большой побег",
+      "titleKo": "대탈출",
+      "titleZh": "大逃亡"
+    },
+    {
+      "number": 16,
+      "titleEn": "Romeo Returns",
+      "titleVi": "Romeo trở lại",
+      "titleRu": "Возвращение Ромео",
+      "titleKo": "로미오의 귀환",
+      "titleZh": "Romeo 归来"
+    },
+    {
+      "number": 17,
+      "titleEn": "Double Trouble",
+      "titleVi": "Rắc rối nhân đôi",
+      "titleRu": "Двойные неприятности",
+      "titleKo": "이중 소동",
+      "titleZh": "双重麻烦"
+    },
+    {
+      "number": 18,
+      "titleEn": "Behind the Mirror",
+      "titleVi": "Phía sau tấm gương",
+      "titleRu": "За зеркалом",
+      "titleKo": "거울 뒤",
+      "titleZh": "镜子背后"
+    },
+    {
+      "number": 19,
+      "titleEn": "The Mastermind",
+      "titleVi": "Kẻ chủ mưu",
+      "titleRu": "Организатор",
+      "titleKo": "주모자",
+      "titleZh": "幕后黑手"
+    },
+    {
+      "number": 20,
+      "titleEn": "Love Hurts",
+      "titleVi": "Tình yêu đau",
+      "titleRu": "Любовь ранит",
+      "titleKo": "사랑은 아프다",
+      "titleZh": "爱会受伤"
+    }
+  ]
+}

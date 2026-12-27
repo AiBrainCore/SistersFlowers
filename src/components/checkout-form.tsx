@@ -24,6 +24,8 @@ import {
   readCheckoutHints,
 } from "@/features/shop-bot/checkout-hints";
 import { CheckoutBuyerMode } from "@/components/checkout-buyer-mode";
+import { InvoiceDetailsFields } from "@/components/invoice-details-fields";
+import { billingFromForm, type BillingDetails } from "@/lib/invoices/billing";
 
 export function CheckoutForm({
   locale,
@@ -35,6 +37,7 @@ export function CheckoutForm({
   signedIn = false,
   deliveryV2 = false,
   paymentReady = true,
+  savedBilling = [],
 }: {
   locale: Locale;
   dictionary: Dictionary;
@@ -50,6 +53,7 @@ export function CheckoutForm({
   signedIn?: boolean;
   deliveryV2?: boolean;
   paymentReady?: boolean;
+  savedBilling?: Array<{ id: string; billing: BillingDetails }>;
 }) {
   const router = useRouter();
   const { items, subtotal, clear, hydrated, applyServerPrices } = useCart();
@@ -201,6 +205,7 @@ export function CheckoutForm({
       fulfillment,
       paymentMethod,
       anonymousSender: form.get("anonymousSender") === "on",
+      billingDetails: billingFromForm(form),
       confirmPriceAdjustments: confirmPrices,
       confirmDeliveryFee,
       items: items.map((item) => ({
@@ -471,6 +476,14 @@ export function CheckoutForm({
             />
           </label>
         ) : null}
+
+        <InvoiceDetailsFields
+          copy={dictionary.billing}
+          locale={locale}
+          saved={savedBilling}
+          deliveryAddress={fulfillment === "delivery" ? deliveryQuote?.display : undefined}
+          canCopyAddress={fulfillment === "delivery"}
+        />
 
         <fieldset className="grid gap-2">
           <legend className="text-[11px] tracking-[0.16em] text-moss uppercase">
