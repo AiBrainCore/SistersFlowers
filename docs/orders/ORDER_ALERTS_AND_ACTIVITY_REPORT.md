@@ -49,13 +49,18 @@ Timeline (`OrderStatusHistory`) and Staff activity (`StaffAuditLog`) overlapped 
 
 ### Defaults (tune later with salon hours)
 
-| Key | Default |
+Production alerts for acknowledged orders that are waiting or being made depend only on the delivery or pickup time:
+
+| Time remaining | Alert |
 | --- | --- |
-| `productionDayEndHour` | 20 (Saigon) |
-| `reminderHoursBeforeEnd` | 4 → from 16:00 |
-| `urgentHoursBeforeEnd` | 2 → from 18:00 |
-| Past end / past production day | **critical** |
-| Delivery proximity | bumps severity |
+| More than 4 hours | No alert |
+| 4 hours or less, more than 2 hours | **reminder** |
+| 2 hours or less, more than 1 hour | **urgent** |
+| 1 hour or less, including overdue | **critical** |
+
+If an order has no delivery date, 20:00 on its production date is used as a fallback. Ready orders retain their delivery alerts: reminder 3 hours before delivery, urgent 1.5 hours before, and critical at the delivery time. Deposit alerts are unchanged.
+
+The network city switcher is hidden when creating, viewing, or editing a single order. The order's own branch field determines its city.
 
 Branch open-hours table **not** added yet (Branch has no schedule fields). Documented as follow-up.
 
