@@ -120,7 +120,12 @@ export default async function AdminShoppingPage({
     if (reason === "checkout_test_sku_excluded") return u.test;
     if (reason.startsWith("unavailable_in_"))
       return `${u.unavailable} ${cityName(reason.slice("unavailable_in_".length))}`;
-    if (reason === "missing_https_image") return u.image;
+    if (
+      reason === "missing_https_image" ||
+      reason === "invalid_image_url" ||
+      reason === "invalid_additional_image_url"
+    )
+      return u.image;
     if (reason.startsWith("missing_translation_")) {
       const lang = reason.slice("missing_translation_".length) as Locale;
       return `${u.translation}: ${localeNativeLabels[lang] ?? lang}`;

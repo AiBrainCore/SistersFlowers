@@ -1,0 +1,32 @@
+name: Merchant image audit
+
+on:
+  schedule:
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check public Merchant images in all five languages
+        run: npm run check:merchant-images -- --output merchant-images.json
+      - name: Save audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: merchant-images
+          path: merchant-images.json
+          if-no-files-found: ignore
+          retention-days: 14

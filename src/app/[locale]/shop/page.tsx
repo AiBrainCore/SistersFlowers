@@ -110,6 +110,7 @@ export default async function ShopPage({
         description: pickLocaleText(product.blurb, locale) || name,
         image: product.image,
         price,
+        sku: product.sku,
         slug: product.slug,
         ratingAverage: averageFromSums(
           product.ratingSum ?? 0,
