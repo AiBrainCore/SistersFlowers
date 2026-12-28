@@ -871,9 +871,9 @@ export const zh = {
     title: "销售条款。",
     intro:
       "以下为 Sisters Flowers 在越南在线花束订单的一般交易条件。下单即表示您接受本条款以及我们的隐私、支付、配送与退换政策。",
-    sellerTitle: "卖家",
+    sellerTitle: "网站运营方",
     sellerBody:
-      "卖家为 {legalName}（商号 {tradeName}），税号/企业代码（MST）{taxCode}，注册地址 {address}。岘港与大叻工作室在此卖家名下履约。联系：{phone} · {email}。",
+      "网站 sistersflowers.vn 由 {legalName} 运营。订单在岘港和大叻履行。商号 {tradeName}，税号/企业代码（MST）{taxCode}，注册地址 {address}。联系：{phone} · {email}。",
     ordersTitle: "订单与合同",
     ordersBody:
       "网站结账生成订单请求。工作室在您付款前或付款时确认花材、时间、配送费与应付总额。若当日某品种不可用，经您同意后我们可建议更换枝茎。付款完成前您可取消订单。",
@@ -903,7 +903,7 @@ export const zh = {
     kicker: "隐私",
     title: "隐私政策。",
     intro:
-      "说明 {legalName}（{tradeName}）在您在线下单或联系工作室时如何收集与使用个人数据。",
+      "说明网站 sistersflowers.vn 的运营方 {legalName}（{tradeName}）在您在线下单或联系工作室时如何收集与使用个人数据。",
     collectTitle: "我们收集的内容",
     collectBody:
       "姓名、电话、邮箱、配送地址、收件人信息、订单备注、付款参考号，以及您通过网站、Zalo、WhatsApp 或邮箱发送的消息。账户登录也可能存储来自邮箱、Google 或 Zalo 的登录标识。",
@@ -921,7 +921,7 @@ export const zh = {
       "可要求我们更正联系信息，或通过退订链接停止非交易性邮件。与营销联系相关的访问或删除请求，请留言工作室。交易性订单记录可能在法律要求时予以保留。",
     contactTitle: "联系",
     contactBody:
-      "隐私问题：致电 {phone} 或发邮件至 {email}，或使用联系页面。卖家：{legalName}，MST {taxCode}，{address}。",
+      "隐私问题：致电 {phone} 或发邮件至 {email}，或使用联系页面。网站运营方：{legalName}，MST {taxCode}，{address}。",
   },
   paymentPolicy: {
     kicker: "支付",
