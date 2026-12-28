@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { bumpShopCatalogCache } from "@/lib/shop-cache";
 import { aiAttributeConfidence } from "@/lib/google-merchant/product-facts";
@@ -173,7 +174,7 @@ async function storeAnalysis(product: QueueProduct, imageHash: string, json: Rec
     create: {
       productId: product.id,
       imageHash,
-      rawJson: json,
+      rawJson: json as Prisma.InputJsonValue,
       mainFlowers: list(json.mainFlowers),
       secondaryFlowers: list(json.secondaryFlowers),
       colors: list(json.colors),
@@ -187,7 +188,7 @@ async function storeAnalysis(product: QueueProduct, imageHash: string, json: Rec
     },
     update: {
       imageHash,
-      rawJson: json,
+      rawJson: json as Prisma.InputJsonValue,
       mainFlowers: list(json.mainFlowers),
       secondaryFlowers: list(json.secondaryFlowers),
       colors: list(json.colors),
