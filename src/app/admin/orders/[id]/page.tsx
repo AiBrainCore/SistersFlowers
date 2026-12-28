@@ -344,6 +344,68 @@ export default async function AdminOrderDetailPage({
               {t.orders.awaitingPaymentHint}
             </p>
           ) : null}
+          <div className="admin-order-status-inline">
+            <h2>{t.orders.orderStatus}</h2>
+            {isStudio ? (
+              <form
+                action={setStudioOrderStatusAction}
+                className="admin-order-status-form"
+              >
+                <input type="hidden" name="id" value={order.id} />
+                <div className="admin-order-status-compact">
+                  {studioStatuses.map((row) => (
+                    <label
+                      key={row.value}
+                      className={`admin-choice admin-order-status-choice${
+                        order.status === row.value ? " on" : ""
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="status"
+                        value={row.value}
+                        defaultChecked={order.status === row.value}
+                      />
+                      {row.label}
+                    </label>
+                  ))}
+                </div>
+                <button type="submit" className="admin-btn admin-btn-sm">
+                  {t.common.update}
+                </button>
+              </form>
+            ) : (
+              <>
+                <form
+                  action={updateShopOrderStatusAction}
+                  className="admin-order-status-form"
+                >
+                  <input type="hidden" name="orderId" value={order.id} />
+                  <div className="admin-order-status-compact">
+                    {shopStatuses.map((row) => (
+                      <label
+                        key={row.value}
+                        className={`admin-choice admin-order-status-choice${
+                          order.status === row.value ? " on" : ""
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="status"
+                          value={row.value}
+                          defaultChecked={order.status === row.value}
+                        />
+                        {row.label}
+                      </label>
+                    ))}
+                  </div>
+                  <button type="submit" className="admin-btn admin-btn-sm">
+                    {t.common.update}
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
         </div>
 
         <div className="admin-card admin-order-detail-card">
@@ -770,69 +832,6 @@ export default async function AdminOrderDetailPage({
             error={invoiceError}
             saved={invoiceSaved === "1"}
           />
-        </div>
-
-        <div className="admin-card admin-order-detail-card">
-          <h2>{t.orders.orderStatus}</h2>
-          {isStudio ? (
-            <form
-              action={setStudioOrderStatusAction}
-              className="admin-order-status-form"
-            >
-              <input type="hidden" name="id" value={order.id} />
-              <div className="admin-order-status-compact">
-                {studioStatuses.map((row) => (
-                  <label
-                    key={row.value}
-                    className={`admin-choice admin-order-status-choice${
-                      order.status === row.value ? " on" : ""
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="status"
-                      value={row.value}
-                      defaultChecked={order.status === row.value}
-                    />
-                    {row.label}
-                  </label>
-                ))}
-              </div>
-              <button type="submit" className="admin-btn admin-btn-sm">
-                {t.common.update}
-              </button>
-            </form>
-          ) : (
-            <>
-              <form
-                action={updateShopOrderStatusAction}
-                className="admin-order-status-form"
-              >
-                <input type="hidden" name="orderId" value={order.id} />
-                <div className="admin-order-status-compact">
-                  {shopStatuses.map((row) => (
-                    <label
-                      key={row.value}
-                      className={`admin-choice admin-order-status-choice${
-                        order.status === row.value ? " on" : ""
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="status"
-                        value={row.value}
-                        defaultChecked={order.status === row.value}
-                      />
-                      {row.label}
-                    </label>
-                  ))}
-                </div>
-                <button type="submit" className="admin-btn admin-btn-sm">
-                  {t.common.update}
-                </button>
-              </form>
-            </>
-          )}
         </div>
 
         <OrderActivityHistory

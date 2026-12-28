@@ -340,20 +340,54 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: 10px 12px;
   margin-top: 4px;
-  padding-top: 8px;
-  border-top: 1px solid #eee5dc;
+  padding: 10px 12px;
+  border: 1px solid #e8ddd1;
+  border-radius: 10px;
+  background: #fffaf5;
   font-size: 13px;
   min-width: 0;
 }
 
+.invoiceInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.invoiceIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #fff0e8;
+  color: #c24712;
+}
+
+.invoiceText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.invoiceHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
 .invoiceTitle {
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .invoiceBuyer {
-  flex: 1 1 160px;
   min-width: 0;
   overflow-wrap: anywhere;
   color: #5c574f;
@@ -594,10 +628,6 @@
   padding-bottom: 4px;
 }
 
-.invoice {
-  margin-top: 0;
-  padding-top: 6px;
-}
 
 .invoiceActions a,
 .invoiceActions summary {
@@ -642,9 +672,6 @@
   display: none;
 }
 
-.invoiceBuyer {
-  flex: 1 1 0;
-}
 
 .formActions :global(.admin-btn) {
   display: inline-flex;
@@ -658,9 +685,6 @@
 }
 
 @media (max-width: 767px) {
-  .invoiceBuyer {
-    flex: 1 1 100%;
-  }
   .editButton {
     min-height: 44px;
   }
@@ -859,41 +883,6 @@
   }
 }
 
-@media (max-width: 767px) {
-  .invoice {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 8px;
-  }
-  .invoiceTitle {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .invoice > .status {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-  }
-  .invoiceBuyer {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .invoiceNumber {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
-  .invoiceActions {
-    grid-column: 2;
-    grid-row: 2;
-    justify-content: flex-end;
-    margin-left: 0;
-  }
-  .invoiceEditorBody,
-  .invoiceFull,
-  .invoice > details {
-    grid-column: 1 / -1;
-  }
-}
 
 @media (max-width: 359px) {
   .grid .actions .documents {
@@ -950,49 +939,11 @@
   }
 }
 
-@media (max-width: 359px) {
-  .invoiceBuyer {
-    grid-column: 1 / -1;
-  }
-  .invoiceActions {
-    grid-column: 1 / -1;
-    grid-row: 4;
-    justify-content: flex-start;
-  }
-}
 
 @media (max-width: 767px) {
-  .invoice {
-    display: flex;
-    flex-wrap: wrap;
-  }
-  .invoiceTitle {
-    order: 0;
-  }
-  .invoice > .status {
-    order: 1;
-    margin-left: auto;
-  }
-  .invoiceBuyer {
-    order: 2;
-    flex: 1 1 120px;
-  }
-  .invoiceNumber {
-    order: 3;
-  }
-  .invoiceActions {
-    order: 4;
-    margin-left: auto;
-  }
-  .invoiceFull {
-    order: 5;
-  }
   .invoice > details {
     order: 5;
     flex: 0 0 100%;
-  }
-  .invoiceEditorBody {
-    order: 6;
   }
 }
 
@@ -1007,14 +958,6 @@
   border-top: 1px solid #eee5dc;
 }
 
-@media (max-width: 429px) {
-  .invoiceBuyer {
-    flex-basis: 100%;
-  }
-  .invoiceActions {
-    margin-left: 0;
-  }
-}
 
 @media (min-width: 1280px) {
   .grid {
@@ -1032,19 +975,49 @@
   }
 }
 
+
+.editButton {
+  gap: 6px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.editChevron {
+  transition: transform 0.15s ease;
+}
+
+.editButton[aria-expanded="true"] {
+  border-color: #c24712;
+}
+
+.editButton[aria-expanded="true"] .editChevron {
+  transform: rotate(180deg);
+}
+
+.invoiceActions a.manageInvoice {
+  gap: 6px;
+  border-color: #c24712;
+  color: #a83d0e;
+  font-weight: 600;
+}
+
+.invoiceActions a:hover,
+.editButton:hover {
+  background: #fff0e8;
+}
+
 @media (max-width: 767px) {
-  .invoiceTitle { order: 0; }
-  .invoice > .status { order: 1; }
   .invoiceActions {
-    order: 2;
-    margin-left: auto;
-  }
-  .invoiceBuyer {
-    order: 3;
     flex: 1 1 100%;
+    margin-left: 0;
   }
-  .invoiceNumber {
-    order: 4;
-    flex: 0 0 100%;
+  .invoiceActions > * {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editChevron {
+    transition: none;
   }
 }

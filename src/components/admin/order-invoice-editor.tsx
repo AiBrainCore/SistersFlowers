@@ -33,7 +33,6 @@ export function OrderInvoiceEditor({
   return (
     <>
       <div className={s.invoiceActions}>
-        {actions}
         {editLabel ? (
           <button
             type="button"
@@ -46,8 +45,10 @@ export function OrderInvoiceEditor({
             }}
           >
             {editLabel}
+            <span className={s.editChevron} aria-hidden="true">▾</span>
           </button>
         ) : null}
+        {actions}
       </div>
       {editLabel ? (
         <div id={id} className={s.invoiceEditorBody} hidden={!open}>
