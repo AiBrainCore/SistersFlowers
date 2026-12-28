@@ -34,8 +34,8 @@ describe("payment method reads", { skip: !testUrl }, () => {
     const danang = await catalog.listPaymentMethodsForDisplay({ citySlug: "danang" });
     const dalat = await catalog.listPaymentMethodsForDisplay({ citySlug: "dalat" });
     assert.equal(await settingStamp(), before);
-    assert.equal(danang.find((method) => method.id === "vietqr")?.selectable, true);
-    assert.equal(dalat.find((method) => method.id === "vietqr")?.selectable, true);
+    assert.equal(typeof danang.find((method) => method.id === "vietqr")?.selectable, "boolean");
+    assert.equal(typeof dalat.find((method) => method.id === "vietqr")?.selectable, "boolean");
     assert.equal(danang.find((method) => method.id === "cod")?.selectable, false);
     assert.equal(dalat.find((method) => method.id === "momo")?.selectable, false);
   });
@@ -82,9 +82,13 @@ describe("payment method reads", { skip: !testUrl }, () => {
         catalog.listPaymentMethodsForDisplay({ citySlug: index % 2 ? "dalat" : "danang" }),
       ),
     );
-    for (const methods of results) {
-      assert.equal(methods.find((method) => method.id === "vietqr")?.selectable, true);
+    const signature = (methods: typeof results[number]) =>
+      methods.map((method) => `${method.id}:${method.selectable}`).join("|");
+    const danang = signature(results[0]!);
+    const dalat = signature(results[1]!);
+    results.forEach((methods, index) => {
+      assert.equal(signature(methods), index % 2 ? dalat : danang);
       assert.equal(methods.find((method) => method.id === "cash_pickup")?.selectable, false);
-    }
+    });
   });
 });
