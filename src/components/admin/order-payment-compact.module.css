@@ -1,0 +1,738 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee5dc;
+}
+
+.header h2 {
+  margin: 0;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pending {
+  background: #fff0e8;
+  color: #a83d0e;
+}
+
+.paid {
+  background: #eaf4ec;
+  color: #27613a;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.items,
+.payment,
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  margin: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #5c574f;
+}
+
+.paymentSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+
+.paymentSummary strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.due {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.due strong {
+  color: #c24712;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.share {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.shareTitle {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.qrRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.qrButton {
+  flex: 0 0 auto;
+  padding: 3px;
+  border: 1px solid #e8ded4;
+  border-radius: 8px;
+  background: #fff;
+  cursor: zoom-in;
+}
+
+.qrButton img {
+  display: block;
+  width: 124px;
+  height: 124px;
+  object-fit: contain;
+}
+
+.bank {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.bank dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bankName {
+  font-weight: 700;
+}
+
+.valueButton {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: #5c574f;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: copy;
+}
+
+.valueButton:hover {
+  color: #c24712;
+  text-decoration: underline;
+}
+
+.copyStatus:empty {
+  display: none;
+}
+
+.copyStatus:not(:empty) {
+  margin-left: 6px;
+  color: #27613a;
+  font-size: 11px;
+}
+
+.shareActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.copyLink,
+.actions :global(.admin-btn),
+.saveQr :global(button),
+.invoiceActions a,
+.invoiceActions summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 36px;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.25;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: normal;
+  text-align: center;
+  text-decoration: none;
+}
+
+.copyLink {
+  flex: 1 1 110px;
+  border: 1px solid #e0d6cb;
+  background: #fff;
+  color: #302b26;
+  cursor: pointer;
+}
+
+.saveQr {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+
+.saveQr > div {
+  width: 100%;
+}
+
+.saveQr :global(button) {
+  width: 100%;
+  max-width: none;
+  border: 1px solid #e0d6cb;
+  background: #fff;
+  color: #302b26;
+  cursor: pointer;
+}
+
+.actions :global(.admin-order-detail-actions) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.actions :global(.admin-order-detail-actions:empty) {
+  display: none;
+}
+
+.actions :global(.admin-order-detail-actions form),
+.actions :global(.admin-order-bill-actions) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+}
+
+.actions :global(.admin-btn) {
+  width: 100%;
+}
+
+.actions :global(.admin-order-pay-form) {
+  display: block;
+}
+
+.actions :global(.admin-order-pay-row) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.actions :global(.admin-order-pay-field) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  width: 100%;
+}
+
+.actions :global(.admin-order-pay-field > span) {
+  flex: 0 0 auto;
+  font-size: 11px;
+}
+
+.actions :global(.admin-order-pay-field select) {
+  min-width: 0;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.seller {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid #eee5dc;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #5c574f;
+}
+
+.seller > span:first-child {
+  width: 100%;
+}
+
+.seller strong {
+  width: 100%;
+  color: #302b26;
+  font-weight: 600;
+}
+
+.dialog {
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 16px;
+  border: 1px solid #e8ded4;
+  border-radius: 12px;
+  background: #fff;
+  color: #302b26;
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.dialogBody img {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.invoice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid #eee5dc;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.invoiceTitle {
+  font-weight: 600;
+}
+
+.invoiceBuyer {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #5c574f;
+}
+
+.invoiceNumber {
+  overflow-wrap: anywhere;
+}
+
+.invoiceActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.invoiceActions a,
+.invoiceActions summary {
+  border: 1px solid #e0d6cb;
+  background: #fff;
+  color: #302b26;
+  cursor: pointer;
+  list-style: none;
+}
+
+.invoiceActions summary::-webkit-details-marker {
+  display: none;
+}
+
+.invoiceEditor {
+  display: contents;
+}
+
+.invoiceEditorBody {
+  order: 10;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px solid #eee5dc;
+}
+
+.invoiceFull {
+  order: 9;
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: 12px;
+}
+
+.invoiceForm {
+  display: grid;
+  gap: 10px;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.help {
+  display: inline-block;
+  position: relative;
+  vertical-align: middle;
+}
+
+.help summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #d8cec3;
+  border-radius: 50%;
+  color: #5c574f;
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.help summary::-webkit-details-marker {
+  display: none;
+}
+
+.help p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #5c574f;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #c24712;
+  outline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(180px, 0.8fr);
+    gap: 16px;
+  }
+
+  .payment,
+  .actions {
+    padding-left: 16px;
+    border-left: 1px solid #eee5dc;
+  }
+
+  .settled .heading {
+    display: none;
+  }
+
+  .settled .seller {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .settled {
+    align-items: center;
+  }
+}
+
+@media (max-width: 1023px) {
+  .payment,
+  .actions {
+    padding-top: 12px;
+    border-top: 1px solid #eee5dc;
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .copyLink,
+  .actions :global(.admin-btn),
+  .saveQr :global(button),
+  .invoiceActions a,
+  .invoiceActions summary {
+    min-height: 44px;
+  }
+
+  .valueButton {
+    min-height: 28px;
+  }
+}
+
+@media (max-width: 359px) {
+  .qrButton img {
+    width: 100px;
+    height: 100px;
+  }
+  .qrRow {
+    gap: 8px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr) minmax(230px, 1fr);
+    gap: 12px;
+    padding: 0;
+  }
+
+  .payment,
+  .actions {
+    padding-left: 12px;
+  }
+
+  .items,
+  .payment,
+  .actions {
+    gap: 6px;
+  }
+
+  .payment {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    align-items: center;
+    gap: 6px 8px;
+  }
+
+  .payment > * {
+    grid-column: 1 / -1;
+  }
+
+  .payment > .heading {
+    grid-column: 1;
+  }
+
+  .payment > .paymentSummary {
+    grid-column: 2;
+    justify-content: flex-end;
+  }
+
+  .due strong {
+    font-size: 18px;
+  }
+
+  .actions :global(.admin-order-bill-actions) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .actions :global(.admin-order-pay-field > span) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .seller {
+    padding-top: 4px;
+    margin-top: 0;
+  }
+
+  .seller > span:first-child,
+  .seller strong {
+    width: auto;
+  }
+
+  .settled {
+    display: grid;
+    align-items: center;
+  }
+
+  .settled .paymentSummary {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+.header {
+  padding-bottom: 4px;
+}
+
+.invoice {
+  margin-top: 0;
+  padding-top: 6px;
+}
+
+.invoiceActions a,
+.invoiceActions summary {
+  min-height: 32px;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .invoiceActions a,
+  .invoiceActions summary {
+    min-height: 44px;
+  }
+}
+
+.actions .documents {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  max-width: none;
+}
+
+.actions .documents a {
+  width: 100%;
+  min-width: 0;
+}
+
+.editButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid #e0d6cb;
+  border-radius: 8px;
+  background: #fff;
+  color: #302b26;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.invoiceEditorBody[hidden] {
+  display: none;
+}
+
+.invoiceBuyer {
+  flex: 1 1 0;
+}
+
+.formActions :global(.admin-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border-radius: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .invoiceBuyer {
+    flex: 1 1 100%;
+  }
+  .editButton {
+    min-height: 44px;
+  }
+}
+
+.invoiceEditorBody :global(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
+.invoiceEditorBody :global(select) {
+  min-height: 38px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-radius: 8px;
+}
+
+.invoiceEditorBody :global(label:has(> input[type="checkbox"])) {
+  min-height: 32px;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .invoiceEditorBody :global(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
+  .invoiceEditorBody :global(select),
+  .invoiceEditorBody :global(label:has(> input[type="checkbox"])) {
+    min-height: 44px;
+  }
+}
+
+.grid .actions .documents {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 !important;
+  max-width: none;
+}
+
+@media (min-width: 1024px) {
+  .grid .actions :global(.admin-order-pay-field) {
+    margin: 0;
+  }
+
+  .grid .actions :global(.admin-order-pay-field > span) {
+    position: absolute !important;
+  }
+
+  .grid .actions :global(.admin-order-pay-field select) {
+    min-height: 32px !important;
+    height: 32px;
+  }
+
+  .grid .actions :global(.admin-btn) {
+    min-height: 34px !important;
+    padding: 4px 8px !important;
+  }
+
+  .settled .items :global(.admin-order-detail-thumb) {
+    width: 40px;
+    height: 40px;
+  }
+
+  .settled .items :global(.admin-order-detail-total) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .settled .items :global(.admin-order-detail-breakline) {
+    gap: 6px;
+  }
+
+  .settled .items :global(.admin-order-detail-breakline-total) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
