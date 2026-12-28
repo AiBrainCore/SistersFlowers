@@ -36,10 +36,27 @@ export default async function AdminB2bContactsPage({
   });
 
   return (
-    <AdminShell title={b.title} section="b2bContacts">
-      <p style={{ fontSize: 14, opacity: 0.75, maxWidth: 720, lineHeight: 1.7 }}>
-        {b.intro}
-      </p>
+    <AdminShell
+      title={b.title}
+      section="b2bContacts"
+      actions={
+        <>
+          <Link className="admin-btn" href="/admin/b2b-contacts/import">
+            {b.importCsv}
+          </Link>
+          <Link className="admin-btn" href="/admin/b2b-contacts/export">
+            {b.exportCsv}
+          </Link>
+          <Link className="admin-btn" href="/admin/b2b-contacts/campaigns">
+            {b.campaigns}
+          </Link>
+          <Link className="admin-btn" href="/admin/b2b-contacts/analytics">
+            {b.analytics}
+          </Link>
+        </>
+      }
+    >
+      <p className="admin-page-intro">{b.intro}</p>
 
       {control.emergencyStop ? (
         <p style={{ color: "#8b3a3a", marginTop: 12, maxWidth: 720 }}>
@@ -53,29 +70,6 @@ export default async function AdminB2bContactsPage({
       {sp.error ? (
         <p style={{ color: "#8b3a3a", marginTop: 12 }}>{b.createError}</p>
       ) : null}
-
-      <div
-        style={{
-          display: "flex",
-          gap: 12,
-          flexWrap: "wrap",
-          marginTop: 16,
-          marginBottom: 16,
-        }}
-      >
-        <Link className="admin-btn" href="/admin/b2b-contacts/import">
-          {b.importCsv}
-        </Link>
-        <Link className="admin-btn" href="/admin/b2b-contacts/export">
-          {b.exportCsv}
-        </Link>
-        <Link className="admin-btn" href="/admin/b2b-contacts/campaigns">
-          {b.campaigns}
-        </Link>
-        <Link className="admin-btn" href="/admin/b2b-contacts/analytics">
-          {b.analytics}
-        </Link>
-      </div>
 
       <form method="get" className="admin-card" style={{ marginBottom: 20 }}>
         <div className="admin-grid-2">

@@ -18,15 +18,16 @@ export default async function AdminJournalPage() {
   };
 
   return (
-    <AdminShell title={t.journal.title} section="journal">
-      <p style={{ fontSize: 14, opacity: 0.75, maxWidth: 640, marginTop: 0 }}>
-        {t.journal.intro}
-      </p>
-      <div style={{ marginBottom: 20 }}>
+    <AdminShell
+      title={t.journal.title}
+      section="journal"
+      actions={
         <Link href="/admin/journal/new" className="admin-btn">
           {t.journal.add}
         </Link>
-      </div>
+      }
+    >
+      <p className="admin-page-intro">{t.journal.intro}</p>
 
       {posts.length === 0 ? (
         <div className="admin-card">{t.journal.empty}</div>

@@ -38,7 +38,7 @@ export const en = {
     cityDaLat: "Da Lat",
     cityBoth: "Both cities",
     cityViewAll: "All",
-    cityViewHint: "Network view. Seller books stay separate.",
+    cityViewLabel: "City",
     roleOwner: "Owner",
     roleManager: "Manager",
     roleFlorist: "Florist",
@@ -414,6 +414,7 @@ export const en = {
     cityPriceOverride: "Legacy single city price (if no sizes)",
     cityAvailable: "Sell in this city",
     sameAsBase: "Same as base",
+    pricingHelp: "Pricing help",
     listPricingHint:
       "Edit Price per size (or one Price for fixed products), choose cities that sell it, then Save. Same price in every city.",
     baseShort: "Base",
