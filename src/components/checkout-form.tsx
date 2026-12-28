@@ -90,6 +90,22 @@ export function CheckoutForm({
       comingSoon: boolean;
     }>
   >([]);
+  const paymentCity = activeCity?.slug || citySlug || "";
+  const [paymentRetry, setPaymentRetry] = useState(0);
+  const [paymentLoad, setPaymentLoad] = useState<{
+    city: string;
+    retry: number;
+    status: "loading" | "available" | "unavailable" | "error";
+  }>({ city: paymentCity, retry: 0, status: "loading" });
+  if (paymentLoad.city !== paymentCity || paymentLoad.retry !== paymentRetry) {
+    setPaymentLoad({ city: paymentCity, retry: paymentRetry, status: "loading" });
+  }
+  const paymentLoadStatus =
+    paymentLoad.city === paymentCity && paymentLoad.retry === paymentRetry
+      ? paymentLoad.status
+      : "loading";
+  const visiblePayMethods =
+    paymentLoadStatus === "available" && paymentReady ? payMethods : [];
 
   const hasHandwrittenCard = useMemo(
     () => items.some((item) => item.type === "addon" && item.slug === "handwritten-card"),
@@ -106,14 +122,20 @@ export function CheckoutForm({
   }, []);
 
   useEffect(() => {
-    const city = activeCity?.slug || citySlug || "";
+    const city = paymentCity;
     let cancelled = false;
     fetch(`/api/payments/methods?city=${encodeURIComponent(city)}`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error("payment_methods_load_failed");
+        return r.json();
+      })
       .then((data) => {
         if (cancelled) return;
+        if (!data || !Array.isArray(data.methods)) {
+          throw new Error("payment_methods_invalid_response");
+        }
         // Storefront: prepaid VietQR only. Cash/COD invite no-shows and unpaid work.
-        const methods = ((data.methods || []) as typeof payMethods).filter(
+        const methods = (data.methods as typeof payMethods).filter(
           (m) =>
             m.selectable &&
             m.id !== "whatsapp" &&
@@ -121,6 +143,11 @@ export function CheckoutForm({
             m.id !== "cash_pickup",
         );
         setPayMethods(methods);
+        setPaymentLoad({
+          city,
+          retry: paymentRetry,
+          status: methods.length > 0 ? "available" : "unavailable",
+        });
         setPaymentMethod((current) => {
           if (methods.some((m) => m.id === current)) return current;
           return (
@@ -134,12 +161,13 @@ export function CheckoutForm({
         if (!cancelled) {
           setPayMethods([]);
           setPaymentMethod("");
+          setPaymentLoad({ city, retry: paymentRetry, status: "error" });
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [activeCity?.slug, citySlug]);
+  }, [paymentCity, paymentRetry]);
 
   const onDeliveryChange = useCallback(
     (value: {
@@ -490,12 +518,27 @@ export function CheckoutForm({
             {dictionary.checkout.paymentMethod}
           </legend>
           <div className="grid gap-2">
-            {!paymentReady || payMethods.length === 0 ? (
+            {paymentLoadStatus === "loading" ? (
+              <p role="status" className="mt-2 flex min-h-11 items-center text-sm leading-6 text-moss">
+                {dictionary.checkout.paymentMethodsLoading}
+              </p>
+            ) : paymentLoadStatus === "error" ? (
+              <div role="alert" className="mt-2 grid justify-items-start gap-2 text-sm leading-6 text-moss">
+                <p>{dictionary.checkout.paymentMethodsError}</p>
+                <button
+                  type="button"
+                  onClick={() => setPaymentRetry((retry) => retry + 1)}
+                  className="min-h-11 rounded-full border border-forest/15 bg-white px-4 text-sm text-forest"
+                >
+                  {dictionary.checkout.paymentMethodsRetry}
+                </button>
+              </div>
+            ) : !paymentReady || paymentLoadStatus === "unavailable" ? (
               <p className="mt-2 text-sm leading-6 text-moss">
                 {dictionary.checkout.paymentUnavailable}
               </p>
             ) : null}
-            {payMethods.map((m) => {
+            {visiblePayMethods.map((m) => {
               const label = locale === "vi" ? m.nameVi : m.nameEn;
               const disabled = !m.selectable;
               return (
@@ -596,7 +639,13 @@ export function CheckoutForm({
           </div>
         </div>
         <p className="mt-4 text-xs leading-6 text-moss">
-          {paymentReady ? dictionary.checkout.payNote : dictionary.checkout.payNoteNoPayment}
+          {paymentLoadStatus === "loading"
+            ? dictionary.checkout.paymentMethodsLoading
+            : paymentLoadStatus === "error"
+              ? dictionary.checkout.paymentMethodsError
+              : paymentReady && paymentLoadStatus === "available"
+                ? dictionary.checkout.payNote
+                : dictionary.checkout.payNoteNoPayment}
         </p>
         <label className="mt-4 flex items-start gap-3 text-xs leading-6 text-forest/85">
           <input
@@ -646,7 +695,7 @@ export function CheckoutForm({
         <button
           type="submit"
           form="checkout-form"
-          disabled={status === "sending" || !acceptedPolicies || !paymentReady || payMethods.length === 0}
+          disabled={status === "sending" || !acceptedPolicies || !paymentReady || visiblePayMethods.length === 0}
           className="mt-5 w-full rounded-full bg-citrus px-8 py-3 text-[12px] tracking-[0.18em] text-ivory uppercase transition hover:bg-citrus/90 disabled:opacity-60"
         >
           {submitLabel}

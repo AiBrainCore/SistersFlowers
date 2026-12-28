@@ -277,6 +277,10 @@ export const ko = {
     productSeoTitleSuffix: "다낭·달랏 꽃 배송 | Sisters Flowers",
     intro:
       "{city} 꽃집의 신선한 꽃 — 색상·꽃·기념일·스타일로 찾아보세요.",
+    cityIntro: "Sisters Flowers에서 신선한 꽃을 온라인으로 주문하세요. {city}에서 생일 꽃다발, 꽃바구니, 축하 꽃을 직접 만듭니다. 배송 또는 매장 수령을 선택하실 수 있습니다.",
+    freeDeliveryInfo: "{amount} 이상 주문 시 {km} km 이내 무료 배송.",
+    studioAddress: "매장 주소",
+    studioPhone: "매장에 전화하기",
     search: "검색",
     searchPlaceholder: "꽃, 선물, 색상, 기념일…",
     categories: "기념일",
@@ -421,6 +425,9 @@ export const ko = {
       "아래 정보를 입력해 주세요. 이 도시는 아직 온라인 결제를 받을 수 없습니다. 장바구니는 유지됩니다.",
     paymentUnavailable:
       "이 도시는 아직 온라인 결제를 받을 수 없습니다. 장바구니는 저장되어 있습니다. 결제를 시도하기 전에 스튜디오에 문의해 주세요.",
+    paymentMethodsLoading: "결제 방법을 불러오는 중…",
+    paymentMethodsError: "결제 방법을 불러오지 못했습니다. 장바구니는 저장되어 있습니다. 다시 시도해 주세요.",
+    paymentMethodsRetry: "다시 시도",
     name: "성함",
     phone: "전화 / Zalo / WhatsApp",
     email: "이메일",

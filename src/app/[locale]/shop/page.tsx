@@ -22,8 +22,15 @@ import {
   getVisitorVotesMap,
   readVisitorKey,
 } from "@/lib/product-votes";
-import { withActivePromotions } from "@/lib/attach-promotions";
-import { applyPercentOff } from "@/lib/promotions";
+import { attachPromosToProducts } from "@/lib/attach-promotions";
+import { applyPercentOff, listActivePromotions } from "@/lib/promotions";
+import { formatVnd } from "@/data/products";
+import { cityDisplayName } from "@/lib/city-display";
+import {
+  FREE_DELIVERY_MAX_KM,
+  FREE_DELIVERY_MIN_SUBTOTAL_VND,
+} from "@/lib/free-delivery";
+import { STUDIO_CONTACTS, studioPrimaryPhone } from "@/lib/studio-contacts";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +74,16 @@ export default async function ShopPage({
     citySlug: activeCity.slug,
   };
 
+  // These reads are independent of each other; only visitor votes need the
+  // catalog's product IDs. Start everything as early as possible.
+  const catalogPromise = listShopCatalogPage(catalogQuery);
+  const votesPromise = Promise.all([catalogPromise, readVisitorKey()]).then(
+    ([catalog, visitorKey]) =>
+      getVisitorVotesMap(
+        catalog.items.map((p) => p.id).filter(Boolean) as string[],
+        visitorKey,
+      ),
+  );
   const [
     catalog,
     categories,
@@ -74,25 +91,29 @@ export default async function ShopPage({
     colorAttrs,
     styleAttrs,
     productTypeSlugs,
+    promotions,
+    voteByProduct,
   ] = await Promise.all([
-      listShopCatalogPage(catalogQuery),
+      catalogPromise,
       listActiveCategories(),
       listAttributesForFilterChips("flower"),
       listAttributesForFilterChips("color"),
       listAttributesForFilterChips("style"),
       listProductTypesWithStock(activeCity.id),
+      listActivePromotions(),
+      votesPromise,
     ]);
 
   const { items: catalogItems, page, totalPages, total } = catalog;
-  const products = await withActivePromotions(
-    catalogItems,
-    activeCity.slug,
-  );
-  const visitorKey = await readVisitorKey();
-  const voteByProduct = await getVisitorVotesMap(
-    products.map((p) => p.id).filter(Boolean) as string[],
-    visitorKey,
-  );
+  const products = attachPromosToProducts(catalogItems, promotions, activeCity.id);
+  const studio = STUDIO_CONTACTS.find((item) => item.slug === activeCity.slug);
+  const studioPhone = studio ? studioPrimaryPhone(studio) : null;
+  const branch = activeCity.primaryBranch;
+  const address = branch
+    ? locale === "vi" ? branch.addressVi : branch.addressEn || branch.addressVi
+    : studio
+      ? locale === "vi" ? studio.addressVi : studio.addressEn
+      : "";
 
   const catalogLd = shopCatalogJsonLd(locale, {
     name: hubCopy.title,
@@ -131,17 +152,35 @@ export default async function ShopPage({
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,rgba(176,84,44,0.08),transparent_60%)]"
       />
-      <ChristmasTreesBanner
-        locale={locale as Locale}
-        copy={t.home.christmasBanner}
-      />
-      <div className="relative mx-auto max-w-6xl px-4 py-6 sm:px-5 sm:py-8">
+      <div className="relative mx-auto max-w-6xl px-4 py-4 sm:px-5 sm:py-8">
         <h1 className="serif text-3xl text-forest sm:text-4xl">
           {hubCopy.title}
         </h1>
-        <p className="mt-1.5 max-w-2xl text-sm leading-6 text-moss">
-          {t.shop.intro}
+        <p className="mt-1.5 max-w-2xl text-sm leading-5 text-moss sm:leading-6">
+          {hub?.kind === "city"
+            ? t.shop.cityIntro.replaceAll("{city}", cityDisplayName(activeCity, locale))
+            : t.shop.intro}
         </p>
+        {studio && studioPhone ? (
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs leading-5 text-moss">
+            <p className="w-full font-medium text-forest sm:w-auto">
+              {t.shop.freeDeliveryInfo
+                .replace("{km}", String(FREE_DELIVERY_MAX_KM))
+                .replace("{amount}", formatVnd(FREE_DELIVERY_MIN_SUBTOTAL_VND, locale))}
+            </p>
+            <p className="min-w-0 break-words">
+              <span className="sr-only">{t.shop.studioAddress}: </span>
+              {address}
+            </p>
+            <a
+              href={`tel:+${studioPhone.digits}`}
+              className="inline-flex min-h-8 items-center font-medium text-citrus underline underline-offset-2"
+              aria-label={`${t.shop.studioPhone}: ${studioPhone.display}`}
+            >
+              {studioPhone.display}
+            </a>
+          </div>
+        ) : null}
 
         <CatalogFilters
           locale={locale}
@@ -169,7 +208,9 @@ export default async function ShopPage({
                     product={product}
                     locale={locale}
                     citySlug={activeCity.slug}
-                    priority={index < 4}
+                    imageLoading={
+                      index === 0 ? "high" : index < 3 ? "eager" : undefined
+                    }
                     dictionary={t}
                     myVote={
                       product.id ? voteByProduct.get(product.id) ?? null : null
@@ -192,6 +233,11 @@ export default async function ShopPage({
           )}
         </CatalogFilters>
       </div>
+      <ChristmasTreesBanner
+        locale={locale as Locale}
+        copy={t.home.christmasBanner}
+        compact
+      />
     </div>
   );
 }

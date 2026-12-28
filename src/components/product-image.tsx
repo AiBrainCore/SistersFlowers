@@ -13,6 +13,8 @@ export function ProductImage({
   className,
   sizes = "(min-width: 1280px) 33vw, 50vw",
   priority,
+  loading,
+  fetchPriority,
   quality = 72,
   unoptimized,
 }: {
@@ -24,6 +26,8 @@ export function ProductImage({
   className?: string;
   sizes?: string;
   priority?: boolean;
+  loading?: "eager" | "lazy";
+  fetchPriority?: "high" | "low" | "auto";
   quality?: number;
   unoptimized?: boolean;
 }) {
@@ -36,6 +40,8 @@ export function ProductImage({
       className={className}
       sizes={sizes}
       priority={priority}
+      loading={loading}
+      fetchPriority={fetchPriority}
       quality={quality}
       unoptimized={unoptimized}
     />
