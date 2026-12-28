@@ -9,6 +9,8 @@ import { invoiceMessage, invoiceStatusLabel } from "@/lib/invoices/labels";
 import { InvoiceDetailsFields } from "@/components/invoice-details-fields";
 import { saveOrderBillingAction } from "@/app/admin/invoices/actions";
 import s from "@/app/admin/invoices/invoices.module.css";
+import compact from "./order-payment-compact.module.css";
+import { OrderInvoiceCancel, OrderInvoiceEditor } from "./order-invoice-editor";
 import { FinanceDeliveryForm } from "./finance-delivery-form";
 
 export async function OrderInvoiceSummary({
@@ -50,75 +52,87 @@ export async function OrderInvoiceSummary({
       `
     : [];
 
+  const u = t.orders.compact;
+  const buyerType =
+    billing.type === "business" ? u.company : billing.type === "individual" ? u.individual : u.retail;
+
   return (
-    <section className={s.compact} aria-label={c.title} data-testid="order-invoice-summary">
-      <div className={s.between}>
-        <strong>{c.title}</strong>
-        <span className={`${s.badge} ${evaluation.status === "issued" ? s.good : evaluation.status === "failed" ? s.bad : ""}`}>
-          {invoiceStatusLabel(evaluation.status, t)}
-        </span>
-      </div>
-      <div>
-        {t.billing[billing.type]}
+    <section className={compact.invoice} aria-label={u.invoice} data-testid="order-invoice-summary">
+      <strong className={compact.invoiceTitle}>{u.invoice}</strong>
+      <span className={compact.invoiceBuyer}>
+        {buyerType}
         {finance && billing.type !== "retail" ? (
           <span> · {billing.name}{billing.taxId ? ` · ${billing.taxId}` : ""}</span>
         ) : null}
-      </div>
+      </span>
       {finance && current?.invoiceNumber ? (
-        <div>{c.number}: {current.invoiceSeries} / {current.invoiceNumber}</div>
+        <span className={compact.invoiceNumber}>
+          {current.invoiceSeries} / {current.invoiceNumber}
+        </span>
       ) : null}
+      <span className={`${compact.status} ${evaluation.status === "issued" ? compact.paid : evaluation.status === "failed" ? s.bad : compact.pending}`}>
+        {evaluation.status === "not_issued" ? u.pending : invoiceStatusLabel(evaluation.status, t)}
+      </span>
+
+      {finance ? (
+        <OrderInvoiceEditor
+          editLabel={canEditBilling(staff.role) && !official.length ? u.edit : undefined}
+          initialOpen={Boolean(error)}
+          revision={evaluation.billing.revision}
+          error={error}
+          actions={<>
+
+          <Link href={`/admin/invoices/${order.id}`}>{u.history}</Link>
+          {current && docs[0]?.pdf ? (
+            <a href={`/api/admin/invoices/${current.id}/pdf`}>{c.downloadPdf}</a>
+          ) : null}
+          {current && docs[0]?.xml ? (
+            <a href={`/api/admin/invoices/${current.id}/xml`}>{c.downloadXml}</a>
+          ) : null}
+          {current?.viewUrl ? (
+            <a href={current.viewUrl} target="_blank" rel="noopener noreferrer">{c.openLookup}</a>
+          ) : null}
+          </>}
+        >
+                  <form action={saveOrderBillingAction} className={compact.invoiceForm}>
+                    <input type="hidden" name="orderId" value={order.id} />
+                    <input type="hidden" name="returnTo" value="order" />
+                    <input type="hidden" name="revision" value={evaluation.billing.revision} />
+                    <InvoiceDetailsFields
+                      key={evaluation.billing.revision}
+                      copy={t.billing}
+                      locale={locale}
+                      initial={evaluation.billing}
+                      staff
+                      mode="edit"
+                      compactCopy={u}
+                    />
+                    <div className={compact.formActions}>
+                      <OrderInvoiceCancel label={u.cancel} />
+                      <button type="submit" className="admin-btn admin-btn-sm">{u.save}</button>
+                    </div>
+                  </form>
+        </OrderInvoiceEditor>
+      ) : null}
+
       {finance
         ? official.filter((i) => i.lastError || i.needsReview).map((i) => (
-            <p key={i.id} className={s.error}>
+            <p key={i.id} className={`${s.error} ${compact.invoiceFull}`}>
               {i.needsReview ? `${c.needsReview}: ${invoiceMessage(i.reviewReason, t)} ` : ""}
               {i.lastError ? invoiceMessage(i.lastError, t) : ""}
             </p>
           ))
         : null}
-      {error ? <p className="admin-banner-err" role="alert">{invoiceMessage(error, t)}</p> : null}
-      {saved ? <p className="admin-banner-ok" role="status">{c.saved}</p> : null}
-      {finance ? (
-        <>
-          <div className={s.actions}>
-            <Link className="admin-btn secondary" href={`/admin/invoices/${order.id}`}>{c.details}</Link>
-            {current && docs[0]?.pdf ? (
-              <a className="admin-btn secondary" href={`/api/admin/invoices/${current.id}/pdf`}>{c.downloadPdf}</a>
-            ) : null}
-            {current && docs[0]?.xml ? (
-              <a className="admin-btn secondary" href={`/api/admin/invoices/${current.id}/xml`}>{c.downloadXml}</a>
-            ) : null}
-            {current?.viewUrl ? (
-              <a className="admin-btn secondary" href={current.viewUrl} target="_blank" rel="noopener noreferrer">{c.openLookup}</a>
-            ) : null}
-          </div>
-          {canEditBilling(staff.role) && !official.length ? (
-            <details className={s.details} open={Boolean(error)}>
-              <summary>{c.editBilling}</summary>
-              <div className={s.body}>
-                <form action={saveOrderBillingAction} className={s.form}>
-                  <input type="hidden" name="orderId" value={order.id} />
-                  <input type="hidden" name="returnTo" value="order" />
-                  <input type="hidden" name="revision" value={evaluation.billing.revision} />
-                  <InvoiceDetailsFields
-                    key={evaluation.billing.revision}
-                    copy={t.billing}
-                    locale={locale}
-                    initial={evaluation.billing}
-                    staff
-                    mode="edit"
-                  />
-                  <div className={s.actions}>
-                    <button type="submit" className="admin-btn">{c.saveBilling}</button>
-                  </div>
-                </form>
-              </div>
-            </details>
-          ) : null}
-          {official.length ? <p className={s.muted}>{c.locked}</p> : null}
-        </>
+      {error ? <p className={`admin-banner-err ${compact.invoiceFull}`} role="alert">{invoiceMessage(error, t)}</p> : null}
+      {saved ? <p className={`admin-banner-ok ${compact.invoiceFull}`} role="status">{c.saved}</p> : null}
+      {finance && official.length ? (
+        <details className={`${compact.help} ${compact.invoiceFull}`}>
+          <summary aria-label={u.help} title={u.help}>i</summary>
+          <p>{c.locked}</p>
+        </details>
       ) : null}
       {staff.role === "florist" ? (
-        <details className={s.details}>
+        <details className={compact.invoiceFull}>
           <summary>{c.recordDelivery}</summary>
           <div className={s.body}>
             <FinanceDeliveryForm orderId={order.id} t={t} manager={false} returnTo="order" />
@@ -128,4 +142,3 @@ export async function OrderInvoiceSummary({
     </section>
   );
 }
-

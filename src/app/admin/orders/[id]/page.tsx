@@ -16,6 +16,8 @@ import { OrderBoardProgress } from "@/components/admin/order-board-progress";
 import { OrderBalanceMethod } from "@/components/admin/order-balance-method";
 import { OrderPaymentShare } from "@/components/admin/order-payment-share";
 import { OrderInvoiceSummary } from "@/components/admin/order-invoice-summary";
+import compact from "@/components/admin/order-payment-compact.module.css";
+import { PAYMENT_METHODS } from "@/lib/payments/methods";
 import { formatVnd } from "@/data/products";
 import { requireStaff } from "@/lib/admin-auth";
 import { buildOrderActivityFeed } from "@/lib/order-activity";
@@ -183,6 +185,31 @@ export default async function AdminOrderDetailPage({
     : paidShown > 0 && remain > 0
       ? t.orders.confirmRemaining
       : t.orders.confirmPayment;
+  const paymentStateLabel =
+    remain <= 0 || order.paymentStatus === "paid"
+      ? t.orders.fullyPaid
+      : order.paymentStatus === "cod"
+        ? t.studio.cod
+        : paidShown > 0
+          ? t.orders.amountDue
+          : t.orders.awaitingPayment;
+  const displayedMethod =
+    isStudio && order.paymentStatus !== "paid" && order.balanceMethod === "cash" &&
+    order.paymentStatus !== "cod" && !depositStillDue
+      ? "cash"
+      : order.paymentMethod;
+  const methodDefinition = PAYMENT_METHODS.find((m) => m.id === displayedMethod);
+  const methodLabel =
+    displayedMethod === "vietqr" ? "VietQR" :
+    displayedMethod === "cash" ? t.orders.compact.cash :
+    displayedMethod === "transfer" ? t.orders.compact.transfer :
+    displayedMethod === "cod" ? t.orders.compact.cod :
+    displayedMethod === "cash_pickup" ? t.orders.compact.cashPickup :
+    displayedMethod === "whatsapp" ? t.orders.compact.chat :
+    methodDefinition
+      ? (locale === "vi" ? methodDefinition.nameVi : methodDefinition.nameEn)
+      : displayedMethod;
+
   const fulfillLabel =
     order.fulfillment === "pickup"
       ? t.orders.pickupShort
@@ -394,9 +421,16 @@ export default async function AdminOrderDetailPage({
         </div>
 
         <div className="admin-card admin-order-detail-card admin-order-detail-card-commerce">
-          <h2>{t.orders.orderPayment}</h2>
-          <div className="admin-order-detail-commerce">
+          <div className={compact.header}>
+            <h2>{t.orders.orderPayment}</h2>
+            <span className={`${compact.status} ${order.paymentStatus === "paid" ? compact.paid : compact.pending}`}>
+              {paymentStateLabel}
+            </span>
+          </div>
+          <div className={`${compact.grid} ${order.paymentStatus === "paid" ? compact.settled : ""}`}>
+            <div className={compact.items}>
             <div className="admin-order-detail-items">
+              <h3 className={compact.heading}>{t.orders.compact.items}</h3>
               {order.items.map((item) => (
                 <div key={item.id} className="admin-order-detail-item">
                   {item.image ? (
@@ -446,33 +480,27 @@ export default async function AdminOrderDetailPage({
                 <span>{t.orders.total}</span>
                 <strong>{formatVnd(order.deliveryTotal, locale)}</strong>
               </div>
-              {paidShown > 0 ? (
-                <div className="admin-order-detail-breakline">
-                  <span>{t.orders.paidShort}</span>
-                  <strong>{formatVnd(paidShown, locale)}</strong>
-                </div>
-              ) : null}
             </div>
-            <div className="admin-order-detail-money">
-              <p className="admin-order-detail-paystate">
-                {remain <= 0 || order.paymentStatus === "paid"
-                  ? t.orders.fullyPaid
-                  : order.paymentStatus === "cod"
-                    ? t.studio.cod
-                    : paidShown > 0
-                      ? t.orders.amountDue
-                      : t.orders.awaitingPayment}
-              </p>
-              {remain > 0 && order.paymentStatus !== "cod" ? (
-                <p className="admin-order-detail-due">
-                  {t.orders.amountDue} {formatVnd(remain, locale)}
-                </p>
-              ) : null}
-              {order.paymentMethod ? (
-                <p className="admin-order-detail-muted">
-                  {t.orders.paymentMethod}: {order.paymentMethod}
-                </p>
-              ) : null}
+            </div>
+            <div className={compact.payment}>
+              <h3 className={compact.heading}>
+                {t.orders.compact.payment}{methodLabel ? ` · ${methodLabel}` : ""}
+              </h3>
+              <div className={compact.paymentSummary}>
+                {paidShown > 0 ? (
+                  <span>{t.orders.paidShort} <strong>{formatVnd(paidShown, locale)}</strong></span>
+                ) : null}
+                {remain > 0 && order.paymentStatus !== "cod" ? (
+                  <span className={compact.due}>
+                    {t.orders.amountDue} <strong>{formatVnd(remain, locale)}</strong>
+                  </span>
+                ) : null}
+                {order.paymentStatus === "cod" ? (
+                  <span className={compact.due}>
+                    {t.orders.amountDue} <strong>{formatVnd(Math.max(0, order.deliveryTotal - paidShown), locale)}</strong>
+                  </span>
+                ) : null}
+              </div>
               {isStudio && order.paymentSetupError ? (
                 <p className="admin-banner-err">{order.paymentSetupError}</p>
               ) : null}
@@ -507,6 +535,8 @@ export default async function AdminOrderDetailPage({
                               ? `${sellerDisplayName(sellerSnapshot, locale)} · ${sellerSnapshot.taxCode}`
                               : ""
                           }
+                          showAmount={visibleIntents.length > 1 || row.amount !== remain}
+                          showTitle={visibleIntents.length > 1 || row.amount !== remain}
                           labels={{
                             title:
                               row.purpose === "deposit"
@@ -515,16 +545,20 @@ export default async function AdminOrderDetailPage({
                                   ? t.orders.payShareBalance
                                   : t.orders.payShareTitle,
                             hint: t.orders.payShareHint,
-                            payLink: t.orders.payShareLink,
+                            copyLink: t.orders.compact.copyLink,
+                            enlarge: t.orders.compact.enlarge,
+                            close: t.orders.compact.close,
+                            copyError: t.orders.compact.copyError,
+                            payLink: t.orders.compact.copyLink,
                             copy: t.orders.payShareCopy,
                             copied: t.orders.payShareCopied,
-                            saveQr: t.orders.payShareDownloadQr,
+                            saveQr: t.orders.compact.shareQr,
                             savingQr: t.orders.payShareSavingQr,
                             saveQrError: t.orders.payShareSaveQrError,
                             bank: t.orders.payShareBank,
                             accountName: t.orders.payShareAccountName,
                             accountNumber: t.orders.payShareAccountNumber,
-                            transferRef: t.orders.payShareTransferRef,
+                            transferRef: t.orders.compact.reference,
                             amount: t.orders.payShareAmount,
                             seller: t.orders.payShareSeller,
                           }}
@@ -541,6 +575,8 @@ export default async function AdminOrderDetailPage({
                   accountName={accountSnapshot?.accountName || ""}
                   accountNumber={accountSnapshot?.accountNumber || ""}
                   transferRef={intent.reference}
+                  showAmount={intent.amount !== remain}
+                  showTitle={intent.amount !== remain}
                   sellerLabel={
                     sellerSnapshot
                       ? `${sellerDisplayName(sellerSnapshot, locale)} · ${sellerSnapshot.taxCode}`
@@ -549,16 +585,20 @@ export default async function AdminOrderDetailPage({
                   labels={{
                     title: t.orders.payShareTitle,
                     hint: t.orders.payShareHint,
-                    payLink: t.orders.payShareLink,
+                    copyLink: t.orders.compact.copyLink,
+                    enlarge: t.orders.compact.enlarge,
+                    close: t.orders.compact.close,
+                    copyError: t.orders.compact.copyError,
+                    payLink: t.orders.compact.copyLink,
                     copy: t.orders.payShareCopy,
                     copied: t.orders.payShareCopied,
-                    saveQr: t.orders.payShareSaveQr,
+                    saveQr: t.orders.compact.shareQr,
                     savingQr: t.orders.payShareSavingQr,
                     saveQrError: t.orders.payShareSaveQrError,
                     bank: t.orders.payShareBank,
                     accountName: t.orders.payShareAccountName,
                     accountNumber: t.orders.payShareAccountNumber,
-                    transferRef: t.orders.payShareTransferRef,
+                    transferRef: t.orders.compact.reference,
                     amount: t.orders.payShareAmount,
                     seller: t.orders.payShareSeller,
                   }}
@@ -568,10 +608,15 @@ export default async function AdminOrderDetailPage({
               sellerReady &&
               order.paymentStatus !== "paid" &&
               order.paymentMethod === "vietqr" &&
+              !(isStudio && order.balanceMethod === "cash" && !depositStillDue &&
+                (order.depositRequired > 0 || order.depositAmount > 0)) &&
               !intent?.qrImageUrl &&
               !order.paymentSetupError ? (
                 <p className="admin-order-detail-hint">{t.orders.payShareMissing}</p>
               ) : null}
+            </div>
+            <div className={compact.actions}>
+              <h3 className={compact.heading}>{t.orders.compact.actions}</h3>
               {canOps ? (
                 <div className="admin-order-detail-actions">
                   {isStudio ? (
@@ -694,12 +739,12 @@ export default async function AdminOrderDetailPage({
                   )}
                 </div>
               ) : null}
-              <div className="admin-order-bill-actions">
+              <div className={`admin-order-bill-actions ${compact.documents}`}>
                 <Link
                   href={`/admin/orders/${order.id}/bill`}
-                  className="admin-btn admin-btn-sm"
+                  className="admin-btn secondary admin-btn-sm"
                 >
-                  {t.orders.viewBill}
+                  {t.orders.compact.confirmation}
                 </Link>
                 <a
                   href={`/api/admin/orders/${order.id}/bill`}
@@ -708,6 +753,13 @@ export default async function AdminOrderDetailPage({
                   {t.orders.downloadPdf}
                 </a>
               </div>
+              {sellerSnapshot ? (
+                <div className={compact.seller}>
+                  <span>{t.orders.compact.seller}</span>
+                  <strong>{sellerDisplayName(sellerSnapshot, locale)}</strong>
+                  <span>{t.orders.compact.tax}: {sellerSnapshot.taxCode}</span>
+                </div>
+              ) : null}
             </div>
           </div>
           <OrderInvoiceSummary

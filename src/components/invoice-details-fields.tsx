@@ -30,7 +30,9 @@ export function InvoiceDetailsFields({
   mode = "create",
   deliveryAddress,
   canCopyAddress = true,
+  compactCopy,
 }: {
+  compactCopy?: AdminDictionary["orders"]["compact"];
   copy: BillingCopy;
   locale: string;
   initial?: BillingDetails;
@@ -42,6 +44,8 @@ export function InvoiceDetailsFields({
 }) {
   const [value, setValue] = useState<BillingDetails>(initial || emptyBilling());
   const [open, setOpen] = useState(mode === "edit" || Boolean(initial && (initial.type !== "retail" || initial.sendEmail)));
+  const [otherPayer, setOtherPayer] = useState(Boolean(initial?.payerName));
+  const [showHelp, setShowHelp] = useState(false);
   const [errors, setErrors] = useState<BillingError[]>([]);
   const [notice, setNotice] = useState("");
   const ref = useRef<HTMLDetailsElement>(null);
@@ -141,19 +145,39 @@ export function InvoiceDetailsFields({
       ref={ref}
       open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
-      className="min-w-0 rounded-2xl border border-black/15 bg-white/70"
+      className={compactCopy ? "relative min-w-0" : "min-w-0 rounded-2xl border border-black/15 bg-white/70"}
       data-testid="invoice-details"
     >
-      <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm font-medium">
-        <span>{copy.title}</span>
-        <span className="font-normal text-[#5C574F]">
-          {copy[value.type]}
-          {value.type === "business" && value.name ? ` · ${value.name}` : ""}
-        </span>
+      <summary onClick={compactCopy ? (e) => e.preventDefault() : undefined} className={compactCopy ? "flex min-h-8 cursor-default list-none flex-wrap items-center justify-between gap-2 text-sm font-semibold" : "flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm font-medium"}>
+        <span>{compactCopy ? compactCopy.invoiceDetails : copy.title}</span>
+        {!compactCopy ? (
+          <span className="font-normal text-[#5C574F]">
+            {copy[value.type]}
+            {value.type === "business" && value.name ? ` · ${value.name}` : ""}
+          </span>
+        ) : null}
       </summary>
-      <div className="grid gap-4 border-t border-black/10 p-4">
+      {compactCopy ? (
+        <button
+          type="button"
+          aria-label={compactCopy.help}
+          title={compactCopy.help}
+          aria-expanded={showHelp}
+          onClick={() => setShowHelp((v) => !v)}
+          className="absolute right-0 top-0 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#5C574F] focus-visible:outline-2 focus-visible:outline-[#C24712]"
+        >
+          <span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-black/30 text-xs">i</span>
+        </button>
+      ) : null}
+      <div className={compactCopy ? "grid gap-3 pt-2" : "grid gap-4 border-t border-black/10 p-4"}>
+        {compactCopy && showHelp ? (
+          <div className="text-xs leading-5 text-[#5C574F]">
+            <p className="m-0">{copy.hint}</p>
+            <p className="m-0 mt-1">{copy.emailHint}</p>
+          </div>
+        ) : null}
         <input type="hidden" name="billingDetails" value={JSON.stringify(value)} />
-        <p className="m-0 text-sm leading-6 text-[#5C574F]">{copy.hint}</p>
+        {!compactCopy ? <p className="m-0 text-sm leading-6 text-[#5C574F]">{copy.hint}</p> : null}
 
         {saved.length ? (
           <label className="block min-w-0 text-sm">
@@ -165,6 +189,7 @@ export function InvoiceDetailsFields({
                 const found = saved.find((s) => s.id === e.target.value);
                 if (found) {
                   setValue({ ...found.billing, revision: value.revision });
+                  setOtherPayer(Boolean(found.billing.payerName));
                   setErrors([]);
                 }
               }}
@@ -180,16 +205,20 @@ export function InvoiceDetailsFields({
           </label>
         ) : null}
 
-        <fieldset className="m-0 grid min-w-0 grid-cols-1 gap-2 border-0 p-0 sm:grid-cols-3">
+        <fieldset className={compactCopy ? "m-0 grid w-full min-w-0 max-w-md grid-cols-3 gap-1 rounded-lg border border-black/15 bg-white p-1" : "m-0 grid min-w-0 grid-cols-1 gap-2 border-0 p-0 sm:grid-cols-3"}>
           <legend className="sr-only">{copy.title}</legend>
           {(["retail", "individual", "business"] as const).map((type) => (
             <label
               key={type}
-              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
-                value.type === type
-                  ? "border-[#C24712] bg-[#FFF4EB] font-medium"
-                  : "border-black/15 bg-white"
-              }`}
+              className={compactCopy
+                ? `flex min-h-10 cursor-pointer items-center justify-center rounded-md px-2 py-1 text-center text-sm focus-within:outline-2 focus-within:outline-[#C24712] ${
+                    value.type === type ? "bg-[#FFF4EB] font-semibold text-[#A83D0E]" : "bg-white text-[#5C574F]"
+                  }`
+                : `flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
+                    value.type === type
+                      ? "border-[#C24712] bg-[#FFF4EB] font-medium"
+                      : "border-black/15 bg-white"
+                  }`}
             >
               <input
                 type="radio"
@@ -199,15 +228,15 @@ export function InvoiceDetailsFields({
                   set("type", type);
                   setErrors([]);
                 }}
-                className="h-4 w-4 shrink-0 accent-[#C24712]"
+                className={compactCopy ? "sr-only" : "h-4 w-4 shrink-0 accent-[#C24712]"}
               />
-              <span>{copy[type]}</span>
+              <span>{compactCopy ? compactCopy[type === "business" ? "company" : type] : copy[type]}</span>
             </label>
           ))}
         </fieldset>
 
         {value.type !== "retail" ? (
-          <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className={`grid min-w-0 grid-cols-1 sm:grid-cols-2 ${compactCopy ? "gap-3" : "gap-4"}`}>
             <div className="min-w-0">
               {field("name", value.type === "business" ? copy.companyName : copy.name, true)}
               {value.type === "individual" && mode === "create" ? (
@@ -240,7 +269,8 @@ export function InvoiceDetailsFields({
             {value.type === "business"
               ? field("taxId", value.country === "VN" ? copy.taxId : copy.foreignId, true)
               : null}
-            <div className="min-w-0 sm:col-span-2">
+            {compactCopy && value.type === "business" ? field("contactName", copy.contactName) : null}
+            <div className={`min-w-0 ${compactCopy && value.type === "individual" ? "" : "sm:col-span-2"}`}>
               {field("address", value.type === "business" ? copy.address : copy.addressOptional, value.type === "business")}
               {mode === "create" && canCopyAddress ? (
                 <button type="button" className={`${secondary} mt-2`} onClick={useAddress}>
@@ -248,15 +278,32 @@ export function InvoiceDetailsFields({
                 </button>
               ) : null}
             </div>
-            {value.type === "business" ? field("contactName", copy.contactName) : null}
+            {value.type === "business" && !compactCopy ? field("contactName", copy.contactName) : null}
             {value.type === "individual" ? field("taxId", copy.personalId) : null}
           </div>
         ) : null}
 
-        {staff ? field("payerName", copy.payerName) : null}
+        {staff && !compactCopy ? field("payerName", copy.payerName) : null}
+        {staff && compactCopy ? (
+          <div className="grid content-start gap-2" data-compact-option="payer">
+            <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={otherPayer}
+                onChange={(e) => {
+                  setOtherPayer(e.target.checked);
+                  if (!e.target.checked) set("payerName", "");
+                }}
+                className="h-4 w-4 shrink-0 accent-[#C24712]"
+              />
+              {compactCopy.otherPayer}
+            </label>
+            {otherPayer ? field("payerName", compactCopy.payer) : null}
+          </div>
+        ) : null}
 
-        <div className="grid gap-2">
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+        <div className={compactCopy ? "grid content-start gap-2" : "grid gap-2"} data-compact-option={compactCopy ? "email" : undefined}>
+          <label className={compactCopy ? "flex min-h-10 cursor-pointer items-center gap-2 text-sm" : "flex min-h-11 items-center gap-2 text-sm"}>
             <input
               type="checkbox"
               checked={value.sendEmail}
@@ -271,7 +318,7 @@ export function InvoiceDetailsFields({
               }}
               className="h-4 w-4 shrink-0 accent-[#C24712]"
             />
-            {copy.sendEmail}
+            {compactCopy ? compactCopy.sendEmail : copy.sendEmail}
           </label>
           {value.sendEmail ? (
             <div>
@@ -283,7 +330,7 @@ export function InvoiceDetailsFields({
               ) : null}
             </div>
           ) : null}
-          <p className="m-0 text-xs leading-5 text-[#5C574F]">{copy.emailHint}</p>
+          {!compactCopy ? <p className="m-0 text-xs leading-5 text-[#5C574F]">{copy.emailHint}</p> : null}
         </div>
 
         {notice ? (
