@@ -1017,3 +1017,36 @@ summary:focus-visible {
     margin-left: 0;
   }
 }
+
+@media (min-width: 1280px) {
+  .grid {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.2fr) minmax(230px, 1.08fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .settled .items {
+    gap: 6px;
+  }
+  .settled .items :global(.admin-order-detail-total) {
+    justify-content: flex-start;
+    gap: 2px 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .invoiceTitle { order: 0; }
+  .invoice > .status { order: 1; }
+  .invoiceActions {
+    order: 2;
+    margin-left: auto;
+  }
+  .invoiceBuyer {
+    order: 3;
+    flex: 1 1 100%;
+  }
+  .invoiceNumber {
+    order: 4;
+    flex: 0 0 100%;
+  }
+}
