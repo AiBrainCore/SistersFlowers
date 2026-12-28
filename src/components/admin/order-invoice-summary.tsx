@@ -58,31 +58,46 @@ export async function OrderInvoiceSummary({
 
   return (
     <section className={compact.invoice} aria-label={u.invoice} data-testid="order-invoice-summary">
-      <strong className={compact.invoiceTitle}>{u.invoice}</strong>
-      <span className={compact.invoiceBuyer}>
-        {buyerType}
-        {finance && billing.type !== "retail" ? (
-          <span> · {billing.name}{billing.taxId ? ` · ${billing.taxId}` : ""}</span>
-        ) : null}
-      </span>
-      {finance && current?.invoiceNumber ? (
-        <span className={compact.invoiceNumber}>
-          {current.invoiceSeries} / {current.invoiceNumber}
+      <div className={compact.invoiceInfo}>
+        <span className={compact.invoiceIcon} aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 2h9l5 5v15H6z" />
+            <path d="M14 2v6h6M9 13h7M9 17h5" />
+          </svg>
         </span>
-      ) : null}
-      <span className={`${compact.status} ${evaluation.status === "issued" ? compact.paid : evaluation.status === "failed" ? s.bad : compact.pending}`}>
-        {evaluation.status === "not_issued" ? u.pending : invoiceStatusLabel(evaluation.status, t)}
-      </span>
+        <div className={compact.invoiceText}>
+          <div className={compact.invoiceHeading}>
+            <strong className={compact.invoiceTitle}>{u.invoice}</strong>
+            <span className={`${compact.status} ${evaluation.status === "issued" ? compact.paid : evaluation.status === "failed" ? s.bad : compact.pending}`}>
+              {evaluation.status === "not_issued" ? u.notIssued : invoiceStatusLabel(evaluation.status, t)}
+            </span>
+          </div>
+          <span className={compact.invoiceBuyer}>
+            {u.invoiceBuyer}: {buyerType}
+            {finance && billing.type !== "retail" ? (
+              <span> · {billing.name}{billing.taxId ? ` · ${billing.taxId}` : ""}</span>
+            ) : null}
+          </span>
+          {finance && current?.invoiceNumber ? (
+            <span className={compact.invoiceNumber}>
+              {current.invoiceSeries} / {current.invoiceNumber}
+            </span>
+          ) : null}
+        </div>
+      </div>
 
       {finance ? (
         <OrderInvoiceEditor
-          editLabel={canEditBilling(staff.role) && !official.length ? u.edit : undefined}
+          editLabel={canEditBilling(staff.role) && !official.length ? u.editBuyer : undefined}
           initialOpen={Boolean(error)}
           revision={evaluation.billing.revision}
           error={error}
           actions={<>
 
-          <Link href={`/admin/invoices/${order.id}`}>{u.history}</Link>
+          <Link href={`/admin/invoices/${order.id}`} className={compact.manageInvoice}>
+            {u.manageInvoice}
+            <span aria-hidden="true">→</span>
+          </Link>
           {current && docs[0]?.pdf ? (
             <a href={`/api/admin/invoices/${current.id}/pdf`}>{c.downloadPdf}</a>
           ) : null}
