@@ -171,14 +171,15 @@ export default async function ShopPage({
             <p className="min-w-0 break-words">
               <span className="sr-only">{t.shop.studioAddress}: </span>
               {address}
+              <span aria-hidden="true"> · </span>
+              <a
+                href={`tel:+${studioPhone.digits}`}
+                className="whitespace-nowrap py-1 font-medium text-citrus underline underline-offset-2"
+                aria-label={`${t.shop.studioPhone}: ${studioPhone.display}`}
+              >
+                {studioPhone.display}
+              </a>
             </p>
-            <a
-              href={`tel:+${studioPhone.digits}`}
-              className="inline-flex min-h-8 items-center font-medium text-citrus underline underline-offset-2"
-              aria-label={`${t.shop.studioPhone}: ${studioPhone.display}`}
-            >
-              {studioPhone.display}
-            </a>
           </div>
         ) : null}
 
