@@ -296,6 +296,7 @@ export async function saveProductAction(formData: FormData) {
         sortOrder,
         published,
         googleShopping,
+        ...(image !== current.image && !contentLocked ? { aiStatus: "pending" } : {}),
       },
     });
   } else {
@@ -326,6 +327,7 @@ export async function saveProductAction(formData: FormData) {
         sortOrder,
         published,
         googleShopping,
+        aiStatus: contentLocked ? "skipped" : "pending",
       },
     });
     productId = created.id;
@@ -360,6 +362,9 @@ export async function saveProductAction(formData: FormData) {
   revalidatePath("/en/shop");
   revalidatePath("/vi/shop");
   bumpShopCatalogCache(slug);
+  void import("@/lib/catalog-ai/queue")
+    .then(({ processCatalogQueue }) => processCatalogQueue(1))
+    .catch((error) => console.error("[catalog-queue]", error));
   {
     const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
     const { productChangeUrls } = await import("@/lib/indexnow/events");

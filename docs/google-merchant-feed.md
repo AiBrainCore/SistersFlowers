@@ -4,7 +4,7 @@ Account: [Merchant Center overview](https://merchants.google.com/mc/overview?a=5
 
 ## Business constraints
 
-Sisters Flowers operates under one legal entity, **CÔNG TY TNHH SISTERS FLOWERS**. It sells only in **Vietnam**, currently in **Da Nang (`SF-DANANG`)** and **Da Lat (`SF-DALAT`)**. All prices are **VND**. Supported languages are Vietnamese, English, Russian, Korean, and Chinese. Language never determines the target country. Delivery and pickup follow existing city-specific rules.
+Sisters Flowers sells only in **Vietnam**, currently in **Da Nang (`SF-DANANG`)** and **Da Lat (`SF-DALAT`)**. Da Nang orders belong to **CÔNG TY TNHH SISTERS FLOWERS**. Da Lat orders belong to the existing household business **Hộ kinh doanh Sister Flower**. The shared catalog and Merchant feeds do not merge those entities. All prices are **VND**. Supported languages are Vietnamese, English, Russian, Korean, and Chinese. Language never determines the target country. Delivery and pickup follow existing city-specific rules.
 
 See [geographic targeting audit](google-merchant-geographic-audit.md) for the 27 December 2026 findings and the Merchant Center administrator procedure.
 
@@ -46,7 +46,12 @@ Query params (primary):
 - Bouquet size ladder → separate items (`SKU-sm`, `SKU-md`, `SKU-lg`) sharing `item_group_id` = SKU
 - Non-ladder types → one item per SKU
 - Required Google fields: `id`, `title`, `description`, `link`, `image_link`, `availability`, `condition`, `price` (`N VND`), `brand`, `identifier_exists=no`, `google_product_category`, `product_type`
-- Descriptions keep the shop blurb, then add type, flower species, contents / wrapping, occasion, and size when the catalog has them. This applies to every feed item, not only products Merchant Center has already flagged. Storefront product copy is unchanged.
+- Descriptions are generated from the shared catalog facts: product type, flowers, colors, occasions, packaging, and size. The short SEO description is not used. Storefront product copy and SEO descriptions are unchanged.
+- `color` uses up to three colors. The stored AI `dominantColor` is placed first, then the remaining stored colors. The catalog keeps every stored color. `product_detail` repeats flowers, occasions, and packaging in XML and TSV. Packaging is omitted from every language when it cannot be localized for all five languages. Feed descriptions are assembled by code from those facts, so they stay in `description` rather than `structured_description`. Google requires `structured_description` with `digital_source_type=trained_algorithmic_media` only when the description text itself was created by generative AI. Do not submit both attributes.
+- A feed language uses only that language's product name. A missing name omits the item and queues translation. The feed does not fall back to Vietnamese or English.
+- A new, imported, duplicated, or edited product uses the same fact resolver on the next feed request. Changing a color does not re-run image analysis. A missing Russian, Korean, or Chinese name omits that language and is listed in `/admin/shopping`. Catalog saves also refresh the feed routes; the public CDN cache can still serve the previous feed for up to 15 minutes.
+- A funeral stand is described for condolences even when the catalog also stores another occasion. The conflict is listed in `/admin/shopping` and is not rewritten in the database by the feed.
+- Christmas trees use `Home & Garden > Plants > Trees`. A product named as a succulent with no stored flowers uses the potted-houseplant category. Other category proposals stay in the review report until the owner approves them.
 - Checkout test SKU `SF-TEST` is never exported
 - **No `excluded_destination`** — referencing `Free_local_listings` / `Local_inventory_ads` while those destinations are off in Merchant Center caused **Invalid destination [excluded_destination]**. Turn destinations on/off in GMC (or rely on the local inventory feed below).
 
@@ -104,6 +109,18 @@ Every feed request reads the current catalog. Responses may be cached for 15 min
 6. If using store-specific product pages, confirm that Merchant Center is approved for that feature and that `link_template` is recognized.
 7. Do not re-add `excluded_destination`.
 8. Fetch the primary source first, then the local inventory source. Check processing results and **Products → Needs attention** after 24–48 hours.
+
+Official attribute references: [description](https://support.google.com/merchants/answer/6324468), [color](https://support.google.com/merchants/answer/6324487), [product detail](https://support.google.com/merchants/answer/9218260), and the [product taxonomy](https://www.google.com/basepages/producttype/taxonomy.en-US.txt). Catalog conflicts found on 28 December 2026 are listed in [the product data review](google-merchant-product-data-review.md).
+
+## Product-data deploy and rollback
+
+This feed change does not migrate or rewrite catalog rows. Production deploy still needs owner approval.
+
+1. Review the pull request, `/admin/shopping`, and the five language feeds on staging.
+2. After approval, merge and deploy. Keep the existing Merchant Center data sources and URLs.
+3. After the CDN cache expires, confirm each language feed still has the same product IDs, VND prices, and store codes, and that `color` and `product_detail` are present.
+4. If Merchant Center rejects the new attributes, revert the deploy. The previous feed descriptions, IDs, and prices return without a database restore.
+5. Do not change Google Ads settings or rewrite funeral, succulent, or wreath catalog rows as part of this deploy.
 
 ## Production activation plan
 

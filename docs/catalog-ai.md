@@ -50,3 +50,5 @@ Keep existing **Grand** (not a separate XL product). Optional qualitative `sizeN
 - `ENRICH_APPLY=1` updates copy for unlocked placeholders (`contentSource=ai`).
 - Admin save always sets `contentSource=manual`.
 - Locked products are never overwritten.
+- Google Merchant reads the saved attributes and analysis through `src/lib/google-merchant/product-facts.ts`. A later feed request uses the new facts. Changing a color does not by itself re-run image analysis. AI attributes keep the analysis confidence, capped below 1. An admin save stores confidence 1 on a manual product, and those staff attributes take priority.
+- Catalog processing is AI-first. `/api/cron/catalog-queue` and a product save retry pending analysis and missing Russian, Korean, and Chinese copy. Vision runs only when the image hash changed or analysis is missing. Translation fills empty locale fields and does not overwrite existing copy. Locked products are skipped. Feed generation itself does not call a paid model.

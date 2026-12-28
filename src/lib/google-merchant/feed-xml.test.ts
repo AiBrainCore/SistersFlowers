@@ -23,6 +23,8 @@ const sample: MerchantFeedResult = {
       brand: "Sisters Flowers",
       productType: "Bouquet",
       googleProductCategory: "Fresh Cut Flowers",
+      color: "Pink/White",
+      productDetails: [{ section: "Product", name: "Flowers", value: "roses, lilies" }],
       identifierExists: false,
     },
   ],
@@ -52,5 +54,15 @@ describe("merchant feed store links", () => {
     const tsv = merchantFeedToTsv(sample);
     assert.match(tsv.split("\n")[0] ?? "", /\tlink_template\t/);
     assert.match(tsv, /store_code=\{store_code\}/);
+    assert.match(xml, /<g:color>Pink\/White<\/g:color>/);
+    assert.match(xml, /<g:section_name>Product<\/g:section_name>/);
+    assert.match(xml, /<g:attribute_name>Flowers<\/g:attribute_name>/);
+    assert.match(xml, /<g:attribute_value>roses, lilies<\/g:attribute_value>/);
+    assert.match(
+      tsv.split("\n")[0] ?? "",
+      /product_detail\(section_name:attribute_name:attribute_value\)/,
+    );
+    assert.match(tsv, /Pink\/White/);
+    assert.match(tsv, /Product:Flowers:"roses, lilies"/);
   });
 });

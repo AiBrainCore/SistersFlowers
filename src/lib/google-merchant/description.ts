@@ -3,30 +3,16 @@ import { sizeLabel, type ProductSizeId } from "@/lib/product-sizes";
 import type { Locale } from "@/i18n/config";
 import {
   EXTRA_ARRANGEMENTS,
-  EXTRA_DETAILS,
   EXTRA_FLOWERS,
   EXTRA_OCCASIONS,
   extraPackaging,
   isExtraMerchantLocale,
 } from "./description-locales";
+import type { ProductFacts } from "./product-facts";
 
 export type MerchantDescriptionLocale = Locale;
 
-export type MerchantDescriptionInput = {
-  locale: MerchantDescriptionLocale;
-  base: string;
-  name: string;
-  /** Original catalog text keeps flower detection consistent across languages. */
-  sourceText?: string;
-  productType?: string | null;
-  size?: ProductSizeId;
-  flowerSlugs?: string[];
-  occasionSlugs?: string[];
-  wrapping?: string | null;
-  arrangementType?: string | null;
-};
-
-const FLOWER_LABELS: Record<string, { vi: string; en: string }> = {
+const FLOWER_LABELS: Record<string, Record<"vi" | "en", string>> = {
   rose: { vi: "hoa hồng", en: "roses" },
   lily: { vi: "hoa ly", en: "lilies" },
   carnation: { vi: "cẩm chướng", en: "carnations" },
@@ -38,87 +24,64 @@ const FLOWER_LABELS: Record<string, { vi: string; en: string }> = {
   tulip: { vi: "tulip", en: "tulips" },
   "baby-breath": { vi: "baby breath", en: "baby's breath" },
   eucalyptus: { vi: "khuynh diệp", en: "eucalyptus" },
+  anthurium: { vi: "hồng môn", en: "anthuriums" },
   "mixed-flowers": { vi: "hoa mix", en: "mixed flowers" },
 };
 
-const OCCASION_LABELS: Record<string, { vi: string; en: string }> = {
-  birthday: { vi: "sinh nhật", en: "birthday" },
-  romance: { vi: "lãng mạn", en: "romance" },
-  anniversary: { vi: "kỷ niệm", en: "anniversary" },
+const OCCASION_LABELS: Record<string, Record<"vi" | "en", string>> = {
+  birthday: { vi: "sinh nhật", en: "a birthday" },
+  romance: { vi: "dịp lãng mạn", en: "a romantic occasion" },
+  anniversary: { vi: "kỷ niệm", en: "an anniversary" },
   congratulations: { vi: "chúc mừng", en: "congratulations" },
   condolences: { vi: "chia buồn", en: "condolences" },
-  wedding: { vi: "cưới hỏi", en: "wedding" },
+  wedding: { vi: "cưới hỏi", en: "a wedding" },
   graduation: { vi: "tốt nghiệp", en: "graduation" },
   christmas: { vi: "Giáng sinh", en: "Christmas" },
-  everyday: { vi: "hàng ngày", en: "everyday" },
+  everyday: { vi: "quà hàng ngày", en: "an everyday gift" },
 };
 
-const ARRANGEMENT_LABELS: Record<string, { vi: string; en: string }> = {
+const ARRANGEMENT_LABELS: Record<string, Record<"vi" | "en", string>> = {
   bouquet: { vi: "bó hoa", en: "bouquet" },
   "flower-basket": { vi: "giỏ hoa", en: "flower basket" },
   "flower-box": { vi: "hộp hoa", en: "flower box" },
   vase: { vi: "bình hoa", en: "vase arrangement" },
-  "stand-tray": { vi: "kệ, lẵng hoa", en: "flower stand" },
+  "stand-tray": { vi: "kệ hoa", en: "flower stand" },
   "stand-congrats": { vi: "kệ hoa chúc mừng", en: "congratulatory stand" },
   "stand-funeral": { vi: "kệ hoa viếng", en: "condolence stand" },
   "christmas-tree": { vi: "cây thông trang trí", en: "decorated pine tree" },
 };
 
-const NAME_FLOWERS: { slug: string; phrases: string[]; english?: RegExp }[] = [
-  { slug: "rose", phrases: ["hoa hồng"], english: /\broses?\b/i },
-  { slug: "lily", phrases: ["hoa ly"], english: /\blil(?:y|ies)\b/i },
-  { slug: "carnation", phrases: ["cẩm chướng"], english: /\bcarnations?\b/i },
-  { slug: "gerbera", phrases: ["đồng tiền"], english: /\bgerberas?\b/i },
-  { slug: "chrysanthemum", phrases: ["hoa cúc"], english: /\bchrysanthemums?\b/i },
-  { slug: "hydrangea", phrases: ["cẩm tú cầu", "tú cầu"], english: /\bhydrangeas?\b/i },
-  { slug: "sunflower", phrases: ["hướng dương"], english: /\bsunflowers?\b/i },
-  { slug: "orchid", phrases: ["hoa lan"], english: /\borchids?\b/i },
-  { slug: "tulip", phrases: ["tulip"], english: /\btulips?\b/i },
-  { slug: "baby-breath", phrases: ["baby breath"], english: /\bbaby'?s breath\b/i },
-  { slug: "eucalyptus", phrases: ["khuynh diệp"], english: /\beucalyptus\b/i },
-];
+const RU_FLOWER_GENITIVE: Record<string, string> = {
+  rose: "роз",
+  lily: "лилий",
+  carnation: "гвоздик",
+  gerbera: "гербер",
+  chrysanthemum: "хризантем",
+  hydrangea: "гортензий",
+  sunflower: "подсолнухов",
+  orchid: "орхидей",
+  tulip: "тюльпанов",
+  "baby-breath": "гипсофилы",
+  eucalyptus: "эвкалипта",
+  anthurium: "антуриумов",
+  "mixed-flowers": "смешанных цветов",
+};
+
+const COLOR_WORDS: Record<string, Record<Locale, string>> = {
+  pink: { vi: "hồng", en: "pink", ru: "розовый", ko: "분홍색", zh: "粉色" },
+  red: { vi: "đỏ", en: "red", ru: "красный", ko: "빨간색", zh: "红色" },
+  white: { vi: "trắng", en: "white", ru: "белый", ko: "흰색", zh: "白色" },
+  yellow: { vi: "vàng", en: "yellow", ru: "жёлтый", ko: "노란색", zh: "黄色" },
+  orange: { vi: "cam", en: "orange", ru: "оранжевый", ko: "주황색", zh: "橙色" },
+  purple: { vi: "tím", en: "purple", ru: "фиолетовый", ko: "보라색", zh: "紫色" },
+  blue: { vi: "xanh dương", en: "blue", ru: "синий", ko: "파란색", zh: "蓝色" },
+  pastel: { vi: "pastel", en: "pastel", ru: "пастельный", ko: "파스텔", zh: "柔和色" },
+  cream: { vi: "kem", en: "cream", ru: "кремовый", ko: "크림색", zh: "奶油色" },
+  green: { vi: "xanh lá", en: "green", ru: "зелёный", ko: "초록색", zh: "绿色" },
+};
 
 const PACKAGING_HINT =
   /paper|wrap|ribbon|mesh|box|basket|vase|kraft|bow|greenery|giấy|gói|nơ|ruy|hộp|giỏ|bình/i;
-
-function unique(values: string[]) {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const value of values) {
-    const key = value.trim().toLowerCase();
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    out.push(key);
-  }
-  return out;
-}
-
-function flowerLabel(slug: string, locale: MerchantDescriptionLocale) {
-  if (isExtraMerchantLocale(locale)) return EXTRA_FLOWERS[slug]?.[locale] || "";
-  return FLOWER_LABELS[slug]?.[locale] || "";
-}
-
-export function flowersFromText(text: string) {
-  const haystack = text.toLowerCase();
-  return NAME_FLOWERS.filter(
-    (item) =>
-      item.phrases.some((phrase) => haystack.includes(phrase)) ||
-      Boolean(item.english?.test(text)),
-  ).map((item) => item.slug);
-}
-
-function packagingContents(
-  wrapping: string,
-  locale: MerchantDescriptionLocale,
-) {
-  const text = wrapping.replace(/\s+/g, " ").trim().replace(/\.$/, "");
-  if (!text || !PACKAGING_HINT.test(text)) return "";
-  if (locale === "en") return text;
-  if (/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(text)) {
-    return text;
-  }
-  return vietnamesePackaging(text);
-}
 
 const PACKAGING_COLORS: Record<string, string> = {
   black: "đen",
@@ -130,6 +93,37 @@ const PACKAGING_COLORS: Record<string, string> = {
   cream: "kem",
   kraft: "kraft",
 };
+
+function flowerLabel(slug: string, locale: Locale) {
+  if (isExtraMerchantLocale(locale)) return EXTRA_FLOWERS[slug]?.[locale] || "";
+  return FLOWER_LABELS[slug]?.[locale] || "";
+}
+
+function occasionLabel(slug: string, locale: Locale) {
+  if (isExtraMerchantLocale(locale)) return EXTRA_OCCASIONS[slug]?.[locale] || "";
+  return OCCASION_LABELS[slug]?.[locale] || "";
+}
+
+function arrangementLabel(facts: ProductFacts, locale: Locale) {
+  const key =
+    facts.productType !== "bouquet"
+      ? facts.arrangementType === "flower-box" || facts.arrangementType === "vase"
+        ? facts.arrangementType
+        : facts.productType
+      : facts.arrangementType || "bouquet";
+  if (isExtraMerchantLocale(locale)) {
+    return EXTRA_ARRANGEMENTS[key]?.[locale] || getProductType(facts.productType).nameEn;
+  }
+  return ARRANGEMENT_LABELS[key]?.[locale] || getProductType(facts.productType)[locale === "vi" ? "nameVi" : "nameEn"];
+}
+
+function joinList(values: string[], locale: Locale) {
+  if (locale === "zh") return values.join("、");
+  if (values.length <= 1) return values[0] || "";
+  const and = locale === "vi" ? " và " : locale === "ru" ? " и " : locale === "ko" ? ", " : " and ";
+  if (locale === "ko") return values.join(", ");
+  return `${values.slice(0, -1).join(", ")}${and}${values[values.length - 1]}`;
+}
 
 function colorNear(text: string, noun: string) {
   const before = text.match(
@@ -149,10 +143,7 @@ function vietnamesePackaging(raw: string) {
     const color = colorNear(text, "mesh");
     parts.push(color ? `lưới ${color}` : "lưới");
   } else if (/\b(paper|wrap|wrapping)\b/.test(text)) {
-    const color =
-      colorNear(text, "paper") ||
-      colorNear(text, "wrapping") ||
-      colorNear(text, "wrap");
+    const color = colorNear(text, "paper") || colorNear(text, "wrapping") || colorNear(text, "wrap");
     parts.push(color ? `giấy ${color}` : "giấy gói");
   }
   if (/\b(ribbon|ribbons|bow)\b/.test(text)) {
@@ -166,10 +157,23 @@ function vietnamesePackaging(raw: string) {
   return parts.join(", ");
 }
 
-export function merchantProductType(
-  productType: string,
-  locale: MerchantDescriptionLocale,
-): string {
+function packagingText(wrapping: string, locale: Locale) {
+  const text = wrapping.replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  if (!text || !PACKAGING_HINT.test(text)) return "";
+  const localized = {
+    vi: /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(text)
+      ? text
+      : vietnamesePackaging(text),
+    en: text,
+    ru: extraPackaging(text, "ru"),
+    ko: extraPackaging(text, "ko"),
+    zh: extraPackaging(text, "zh"),
+  };
+  if (!localized.vi || !localized.ru || !localized.ko || !localized.zh) return "";
+  return localized[locale];
+}
+
+export function merchantProductType(productType: string, locale: Locale): string {
   const typeMeta = getProductType(productType);
   if (isExtraMerchantLocale(locale)) {
     const label = EXTRA_ARRANGEMENTS[typeMeta.slug]?.[locale];
@@ -178,99 +182,128 @@ export function merchantProductType(
   return locale === "vi" ? typeMeta.nameVi : typeMeta.nameEn;
 }
 
-export function buildMerchantDescription(input: MerchantDescriptionInput) {
-  const locale = input.locale;
-  const extra = isExtraMerchantLocale(locale) ? locale : null;
-  const typeLabel = merchantProductType(input.productType || "bouquet", locale);
-  const flowerSlugs = unique([
-    ...(input.flowerSlugs || []),
-    ...flowersFromText(`${input.name} ${input.base} ${input.sourceText || ""}`),
-  ]);
-  const flowers = flowerSlugs
-    .map((slug) => flowerLabel(slug, locale))
-    .filter(Boolean);
-  const occasions = unique(input.occasionSlugs || [])
-    .map(
-      (slug) =>
-        (extra
-          ? EXTRA_OCCASIONS[slug]?.[extra]
-          : OCCASION_LABELS[slug]?.[locale as "vi" | "en"]) || "",
+export type MerchantProductDetail = {
+  section: string;
+  name: string;
+  value: string;
+};
+
+const DETAIL_SECTION: Record<Locale, string> = {
+  vi: "Sản phẩm",
+  en: "Product",
+  ru: "Товар",
+  ko: "상품",
+  zh: "商品",
+};
+
+export function merchantProductDetails(
+  facts: ProductFacts,
+  locale: Locale,
+): MerchantProductDetail[] {
+  const details: MerchantProductDetail[] = [];
+  const flowers = facts.flowers.map((slug) => flowerLabel(slug, locale)).filter(Boolean);
+  const occasions = facts.occasions.map((slug) => occasionLabel(slug, locale)).filter(Boolean);
+  const packaging = packagingText(facts.packaging, locale);
+  const names = {
+    vi: { flowers: "Loài hoa", occasion: "Dịp", packaging: "Gói" },
+    en: { flowers: "Flowers", occasion: "Occasion", packaging: "Packaging" },
+    ru: { flowers: "Цветы", occasion: "Повод", packaging: "Упаковка" },
+    ko: { flowers: "꽃", occasion: "용도", packaging: "포장" },
+    zh: { flowers: "花材", occasion: "场合", packaging: "包装" },
+  }[locale];
+  const section = DETAIL_SECTION[locale];
+  if (flowers.length) {
+    details.push({
+      section,
+      name: names.flowers,
+      value: flowers.join(locale === "zh" ? "、" : ", ").slice(0, 150),
+    });
+  }
+  if (occasions.length) {
+    details.push({
+      section,
+      name: names.occasion,
+      value: occasions.join(locale === "zh" ? "、" : ", ").slice(0, 150),
+    });
+  }
+  if (packaging) details.push({ section, name: names.packaging, value: packaging.slice(0, 150) });
+  return details.filter((row) => row.value && row.name.length <= 140);
+}
+
+/** Channel description from resolved facts. Does not read SEO text or localized product copy. */
+export function buildMerchantDescription(input: {
+  locale: Locale;
+  facts: ProductFacts;
+  size?: ProductSizeId;
+}) {
+  const { locale, facts } = input;
+  const arrangement = arrangementLabel(facts, locale);
+  const flowers = facts.flowers
+    .map((slug) =>
+      locale === "ru" ? RU_FLOWER_GENITIVE[slug] || flowerLabel(slug, locale) : flowerLabel(slug, locale),
     )
     .filter(Boolean);
-  const arrangementKey =
-    input.productType && input.productType !== "bouquet"
-      ? input.arrangementType === "flower-box" || input.arrangementType === "vase"
-        ? input.arrangementType
-        : input.productType
-      : input.arrangementType || "bouquet";
-  const arrangement =
-    (extra
-      ? EXTRA_ARRANGEMENTS[arrangementKey]?.[extra]
-      : ARRANGEMENT_LABELS[arrangementKey]?.[locale as "vi" | "en"]) || typeLabel;
-  const packaging = extra
-    ? extraPackaging(input.wrapping || "", extra)
-    : packagingContents(input.wrapping || "", locale as "vi" | "en");
-  const contents: string[] = [arrangement];
-  if (flowers.length) contents.push(flowers.join(locale === "zh" ? "、" : ", "));
-  if (
-    /sen đá/i.test(`${input.name} ${input.base}`) ||
-    (extra && /succulent|sen đá/i.test(input.sourceText || ""))
-  ) {
-    contents.push(
-      extra
-        ? EXTRA_DETAILS[extra].succulent
-        : locale === "vi"
-          ? "sen đá"
-          : "succulent",
-    );
-  }
-  if (input.productType === "christmas-tree") {
-    contents.push(
-      extra
-        ? EXTRA_DETAILS[extra].tree
-        : locale === "vi"
-        ? "thông thật trang trí tay"
-        : "hand-decorated real pine",
-    );
-  }
-  if (packaging) contents.push(packaging);
+  const colors = facts.colors.map((slug) => COLOR_WORDS[slug]?.[locale] || "").filter(Boolean);
+  const occasions = facts.occasions.map((slug) => occasionLabel(slug, locale)).filter(Boolean);
+  const packaging = packagingText(facts.packaging, locale);
+  const size = input.size ? sizeLabel(input.size, locale) : "";
+  const flowerText = joinList(flowers, locale);
+  const colorText = joinList(colors, locale);
+  const occasionText = joinList(occasions, locale);
 
-  const details = extra
-    ? (() => {
-        const d = EXTRA_DETAILS[extra];
-        const zh = extra === "zh";
-        const list = zh ? "、" : ", ";
-        const field = (label: string, value: string) =>
-          zh ? `${label}：${value}。` : `${label}: ${value}.`;
-        return [
-          field(d.type, typeLabel),
-          flowers.length ? field(d.flowers, flowers.join(list)) : "",
-          field(d.contents, contents.join(zh ? "；" : "; ")),
-          occasions.length ? field(d.occasion, occasions.join(list)) : "",
-          input.size ? field(d.size, sizeLabel(input.size, extra)) : "",
-        ];
-      })()
-    : locale === "vi"
-      ? [
-          `Loại: ${typeLabel}.`,
-          flowers.length ? `Loài hoa: ${flowers.join(", ")}.` : "",
-          `Nội dung: ${contents.join("; ")}.`,
-          occasions.length ? `Dịp đặc biệt: ${occasions.join(", ")}.` : "",
-          input.size ? `Kích thước: ${sizeLabel(input.size, "vi")}.` : "",
-        ]
-      : [
-          `Type: ${typeLabel}.`,
-          flowers.length ? `Flowers: ${flowers.join(", ")}.` : "",
-          `Contents: ${contents.join("; ")}.`,
-          occasions.length ? `Occasion: ${occasions.join(", ")}.` : "",
-          input.size ? `Size: ${sizeLabel(input.size, "en")}.` : "",
-        ];
-
-  let base = input.base.replace(/\s+/g, " ").trim();
-  if (extra && base && !/[.!?。！？…]$/.test(base)) {
-    base += extra === "zh" ? "。" : ".";
+  if (facts.productType === "christmas-tree") {
+    const tree = {
+      vi: `Cây thông Noel thật, được trang trí tay${size ? `, kích thước ${size}` : ""}.`,
+      en: `A real Christmas pine tree, decorated by hand${size ? `, size ${size}` : ""}.`,
+      ru: `Настоящая новогодняя сосна, украшенная вручную${size ? `, размер ${size}` : ""}.`,
+      ko: `손으로 장식한 진짜 크리스마스 소나무${size ? `, 크기 ${size}` : ""}.`,
+      zh: `手工装饰的真松树圣诞树${size ? `，尺寸${size}` : ""}。`,
+    }[locale];
+    return tree;
   }
-  return [base, ...details.filter(Boolean)]
-    .filter(Boolean)
-    .join(extra === "zh" ? "" : " ");
+
+  if (facts.succulent) {
+    const plant = {
+      vi: `Chậu sen đá${colorText ? ` màu ${colorText}` : ""}${packaging ? `. Cách gói: ${packaging}` : ""}.`,
+      en: `A potted succulent${colorText ? ` in ${colorText}` : ""}${packaging ? `. Packaging: ${packaging}` : ""}.`,
+      ru: `Суккулент в горшке${colorText ? `, цвет ${colorText}` : ""}${packaging ? `, ${packaging}` : ""}.`,
+      ko: `화분에 심은 다육식물${colorText ? `, 색상 ${colorText}` : ""}${packaging ? `, ${packaging}` : ""}.`,
+      zh: `盆栽多肉植物${colorText ? `，颜色${colorText}` : ""}${packaging ? `，${packaging}` : ""}。`,
+    }[locale];
+    return plant;
+  }
+
+  const sentences: string[] = [];
+  if (locale === "vi") {
+    sentences.push(
+      `${arrangement.charAt(0).toUpperCase()}${arrangement.slice(1)}${flowerText ? ` gồm ${flowerText}` : ""}${colorText ? `, tông ${colorText}` : ""}${size ? `, kích thước ${size}` : ""}.`,
+    );
+    if (packaging) sentences.push(`Cách gói: ${packaging}.`);
+    if (occasionText) sentences.push(`Phù hợp cho ${occasionText}.`);
+  } else if (locale === "en") {
+    sentences.push(
+      `A ${size ? `${size.toLowerCase()} ` : ""}${arrangement}${flowerText ? ` of ${flowerText}` : ""}${colorText ? ` in ${colorText}` : ""}.`,
+    );
+    if (packaging) sentences.push(`Packaging: ${packaging}.`);
+    if (occasionText) sentences.push(`Suitable for ${occasionText}.`);
+  } else if (locale === "ru") {
+    sentences.push(
+      `${arrangement.charAt(0).toUpperCase()}${arrangement.slice(1)}${flowerText ? ` из ${flowerText}` : ""}${colorText ? `, цвет ${colorText}` : ""}${size ? `, размер ${size}` : ""}.`,
+    );
+    if (packaging) sentences.push(`Упаковка: ${packaging}.`);
+    if (occasionText) sentences.push(`Подходит для: ${occasionText}.`);
+  } else if (locale === "ko") {
+    sentences.push(
+      `${flowerText ? `${flowerText} ` : ""}${arrangement}${colorText ? `, 색상 ${colorText}` : ""}${size ? `, 크기 ${size}` : ""}.`,
+    );
+    if (packaging) sentences.push(`포장: ${packaging}.`);
+    if (occasionText) sentences.push(`${occasionText}에 어울립니다.`);
+  } else {
+    sentences.push(
+      `${flowerText || arrangement}${colorText ? `，颜色${colorText}` : ""}${size ? `，尺寸${size}` : ""}。`,
+    );
+    if (packaging) sentences.push(`包装：${packaging}。`);
+    if (occasionText) sentences.push(`适合${occasionText}。`);
+  }
+  return sentences.join(locale === "zh" ? "" : " ");
 }

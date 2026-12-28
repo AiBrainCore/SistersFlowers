@@ -15,8 +15,14 @@ import {
 } from "@/lib/promotions";
 import {
   buildMerchantDescription,
+  merchantProductDetails,
   merchantProductType,
+  type MerchantProductDetail,
 } from "@/lib/google-merchant/description";
+import {
+  merchantColor,
+  resolveProductFacts,
+} from "@/lib/google-merchant/product-facts";
 import { parseMerchantLocale } from "@/lib/google-merchant/locale";
 import { merchantImageUrlIssue } from "./image-url";
 
@@ -46,6 +52,8 @@ export type MerchantFeedItem = {
   productType: string;
   googleProductCategory: string;
   size?: string;
+  color?: string;
+  productDetails?: MerchantProductDetail[];
   customLabel0?: string;
   identifierExists: false;
 };
@@ -88,6 +96,14 @@ function plainText(value: string, max = 5000) {
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, max);
+}
+
+function tsvDetailPart(value: string) {
+  const clean = value.replace(/[\t\r\n]+/g, " ").trim();
+  if (/[:,]/.test(clean) || clean.includes('"')) {
+    return `"${clean.replace(/"/g, '""')}"`;
+  }
+  return clean;
 }
 
 function absoluteImageUrl(image: string) {
@@ -139,15 +155,21 @@ export async function buildGoogleMerchantFeed(
           },
         },
         attributes: {
-          select: { attribute: { select: { kind: true, slug: true } } },
+          select: {
+            confidence: true,
+            attribute: { select: { kind: true, slug: true } },
+          },
         },
         analysis: {
           select: {
             mainFlowers: true,
             secondaryFlowers: true,
             occasions: true,
+            colors: true,
             wrapping: true,
             arrangementType: true,
+            confidence: true,
+            rawJson: true,
           },
         },
       },
@@ -223,74 +245,73 @@ export async function buildGoogleMerchantFeed(
       });
     }
 
-    const localized =
-      locale === "ru"
+    const name = (
+      locale === "vi"
+        ? product.nameVi
+        : locale === "en"
+          ? product.nameEn
+          : locale === "ru"
+            ? product.nameRu
+            : locale === "ko"
+              ? product.nameKo
+              : product.nameZh
+    )?.trim() || "";
+    const facts = resolveProductFacts({
+      sku: product.sku,
+      slug: product.slug,
+      productType: product.productType,
+      nameEn: product.nameEn,
+      nameVi: product.nameVi,
+      contentSource: product.contentSource,
+      contentLocked: product.contentLocked,
+      categories: product.categories.map((row) => row.category.slug),
+      attributes: product.attributes.map((row) => ({
+        kind: row.attribute.kind,
+        slug: row.attribute.slug,
+        confidence: row.confidence,
+      })),
+      analysis: product.analysis
         ? {
-            name: product.nameRu,
-            seo: product.seoDescriptionRu,
-            blurb: product.blurbRu,
-            story: product.storyRu,
+            ...product.analysis,
+            dominantColor:
+              product.analysis.rawJson &&
+              typeof product.analysis.rawJson === "object" &&
+              !Array.isArray(product.analysis.rawJson) &&
+              typeof (product.analysis.rawJson as { dominantColor?: unknown }).dominantColor === "string"
+                ? (product.analysis.rawJson as { dominantColor: string }).dominantColor
+                : null,
           }
-        : locale === "ko"
-          ? {
-              name: product.nameKo,
-              seo: product.seoDescriptionKo,
-              blurb: product.blurbKo,
-              story: product.storyKo,
-            }
-          : locale === "zh"
-            ? {
-                name: product.nameZh,
-                seo: product.seoDescriptionZh,
-                blurb: product.blurbZh,
-                story: product.storyZh,
-              }
-            : null;
-    const name = localized
-      ? localized.name?.trim() || ""
-      : locale === "vi"
-        ? product.nameVi || product.nameEn
-        : product.nameEn || product.nameVi;
-    const baseDescription = localized
-      ? localized.seo?.trim() ||
-        localized.blurb?.trim() ||
-        localized.story?.trim() ||
-        name
-      : locale === "vi"
-        ? product.seoDescriptionVi ||
-          product.blurbVi ||
-          product.storyVi ||
-          product.nameVi
-        : product.seoDescriptionEn ||
-          product.blurbEn ||
-          product.storyEn ||
-          product.nameEn;
-    const flowerSlugs = [
-      ...(product.analysis?.mainFlowers || []),
-      ...(product.analysis?.secondaryFlowers || []),
-      ...product.attributes
-        .filter((row) => row.attribute.kind === "flower")
-        .map((row) => row.attribute.slug),
-    ];
-    const occasionSlugs = [
-      ...product.categories.map((row) => row.category.slug),
-      ...(product.analysis?.occasions || []),
-    ];
-    if (!name.trim()) {
+        : null,
+    });
+    for (const reason of facts.issues) {
+      issues.push({ sku: product.sku, slug: product.slug, reason });
+    }
+    if (product.aiStatus === "error" || product.aiError) {
       issues.push({
         sku: product.sku,
         slug: product.slug,
-        reason: localized ? `missing_translation_${locale}` : "missing_title",
+        reason: "generation_error",
+      });
+    }
+    if (!name) {
+      issues.push({
+        sku: product.sku,
+        slug: product.slug,
+        reason: `missing_translation_${locale}`,
       });
       continue;
     }
 
     const link = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?city=${encodeURIComponent(citySlug)}`;
     const linkTemplate = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?store_code={store_code}`;
-    const productTypeLabel = merchantProductType(
-      product.productType || "bouquet",
-      locale,
-    );
+    const productTypeLabel = merchantProductType(facts.productType, locale);
+    const color = merchantColor(facts.colors, locale);
+    const productDetails = merchantProductDetails(facts, locale);
+    const googleCategory =
+      facts.proposedGoogleProductCategory &&
+      (facts.productType === "christmas-tree" || facts.succulent)
+        ? facts.proposedGoogleProductCategory
+        : googleProductCategory;
     let additionalImageLink = product.imageFallback
       ? absoluteImageUrl(product.imageFallback)
       : undefined;
@@ -336,31 +357,27 @@ export async function buildGoogleMerchantFeed(
       const network = Math.round(input.priceVnd);
       const promoted = promoteNetworkPrice(network, promo);
       const onSale = promoted.compareAt != null && promoted.price < network;
+      const description = plainText(
+        buildMerchantDescription({
+          locale,
+          facts,
+          size: input.size,
+        }),
+        5000,
+      );
+      if (!description) {
+        issues.push({
+          sku: product.sku,
+          slug: product.slug,
+          reason: `empty_description_${input.id}`,
+        });
+        return;
+      }
       items.push({
         id: input.id,
         itemGroupId: product.sku,
         title: plainText(input.title, 150),
-        description: plainText(
-          buildMerchantDescription({
-            locale,
-            base: baseDescription,
-            name,
-            ...(localized
-              ? {
-                  sourceText: `${product.nameEn} ${product.nameVi} ${
-                    product.seoDescriptionEn || product.blurbEn || product.storyEn
-                  }`,
-                }
-              : {}),
-            productType: product.productType,
-            size: input.size,
-            flowerSlugs,
-            occasionSlugs,
-            wrapping: product.analysis?.wrapping,
-            arrangementType: product.analysis?.arrangementType,
-          }),
-          5000,
-        ),
+        description,
         link,
         linkTemplate,
         imageLink,
@@ -379,8 +396,10 @@ export async function buildGoogleMerchantFeed(
         condition: "new",
         brand,
         productType: productTypeLabel,
-        googleProductCategory,
+        googleProductCategory: googleCategory,
         size: input.size ? sizeLabel(input.size, locale) : undefined,
+        color: color || undefined,
+        productDetails: productDetails.length ? productDetails : undefined,
         customLabel0: citySlug,
         identifierExists: false,
       });
@@ -500,6 +519,16 @@ export function merchantFeedToXml(
     if (item.size) {
       lines.push(`<g:size>${xmlEscape(item.size)}</g:size>`);
     }
+    if (item.color) {
+      lines.push(`<g:color>${xmlEscape(item.color)}</g:color>`);
+    }
+    for (const detail of item.productDetails || []) {
+      lines.push(`<g:product_detail>`);
+      lines.push(`<g:section_name>${xmlEscape(detail.section)}</g:section_name>`);
+      lines.push(`<g:attribute_name>${xmlEscape(detail.name)}</g:attribute_name>`);
+      lines.push(`<g:attribute_value>${xmlEscape(detail.value)}</g:attribute_value>`);
+      lines.push(`</g:product_detail>`);
+    }
     if (item.customLabel0) {
       lines.push(
         `<g:custom_label_0>${xmlEscape(item.customLabel0)}</g:custom_label_0>`,
@@ -542,6 +571,8 @@ export function merchantFeedToTsv(result: MerchantFeedResult) {
     "google_product_category",
     "product_type",
     "size",
+    "color",
+    "product_detail(section_name:attribute_name:attribute_value)",
     "custom_label_0",
     "sale_price",
     "sale_price_effective_date",
@@ -571,6 +602,12 @@ export function merchantFeedToTsv(result: MerchantFeedResult) {
         item.googleProductCategory,
         item.productType,
         item.size || "",
+        item.color || "",
+        (item.productDetails || [])
+          .map((detail) =>
+            [detail.section, detail.name, detail.value].map(tsvDetailPart).join(":"),
+          )
+          .join(","),
         item.customLabel0 || "",
         item.salePriceVnd != null && item.salePriceVnd < item.priceVnd
           ? `${item.salePriceVnd} VND`
