@@ -18,7 +18,7 @@ export function AdminCityBar({
     all: string;
     danang: string;
     dalat: string;
-    hint: string;
+    group: string;
   };
 }) {
   const pathname = usePathname() || "/admin";
@@ -36,8 +36,7 @@ export function AdminCityBar({
     { id: "dalat", label: labels.dalat },
   ];
   return (
-    <div className="admin-city-bar">
-      <p>{labels.hint}</p>
+    <div className="admin-city-bar" role="group" aria-label={labels.group}>
       <div>
         {options.map((option) => (
           <form key={option.id} action={setAdminCityViewAction}>
@@ -49,6 +48,7 @@ export function AdminCityBar({
             />
             <button
               type="submit"
+              aria-pressed={selected === option.id}
               className={selected === option.id ? "admin-btn" : "admin-btn secondary"}
             >
               {option.label}

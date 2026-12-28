@@ -53,17 +53,112 @@
 }
 
 .admin-main {
-  padding: 32px;
+  padding: 24px 32px 32px;
   min-width: 0;
   max-width: 100%;
 }
 
 .admin-page-title {
   font-family: serif;
-  font-size: 36px;
-  margin: 0 0 16px;
+  font-size: 32px;
+  margin: 0;
   line-height: 1.15;
   word-break: break-word;
+}
+
+.admin-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0 0 12px;
+  min-width: 0;
+}
+
+.admin-page-head.has-actions > .admin-page-title {
+  flex: 1 1 100%;
+}
+
+.admin-page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-page-actions .admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.admin-page-actions + .admin-city-bar {
+  padding-left: 12px;
+  border-left: 1px solid rgba(31, 42, 36, 0.18);
+}
+
+.admin-page-intro {
+  margin: 0 0 12px;
+  max-width: 720px;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.75;
+}
+
+.admin-help {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.admin-help > summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(31, 42, 36, 0.25);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.admin-help > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-help > p {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  width: min(300px, 75vw);
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(31, 42, 36, 0.14);
+  border-radius: 10px;
+  background: #fffdf8;
+  box-shadow: 0 8px 24px rgba(31, 42, 36, 0.12);
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 /* Mobile top bar + drawer — hidden on desktop */
@@ -259,9 +354,13 @@
   position: relative;
 }
 
-.admin-main:has(.admin-orders-board) > .admin-page-title {
+.admin-main:has(.admin-orders-board) .admin-page-head {
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.admin-main:has(.admin-orders-board) .admin-page-title {
   font-size: 22px;
-  margin: 0 0 8px;
 }
 
 .admin-orders-toolbar-compact {
@@ -273,11 +372,6 @@
   margin: 0 0 8px;
 }
 
-.admin-orders-new-btn {
-  padding: 8px 14px;
-  min-height: 36px;
-  font-size: 11px;
-}
 
 .admin-orders-city-select {
   display: flex;
@@ -1753,9 +1847,12 @@
     padding-top: 8px;
   }
 
-  .admin-main:has(.admin-orders-board) > .admin-page-title {
+  .admin-main:has(.admin-orders-board) .admin-page-head {
+    margin-bottom: 6px;
+  }
+
+  .admin-main:has(.admin-orders-board) .admin-page-title {
     font-size: 18px !important;
-    margin: 0 0 6px !important;
   }
 
   .admin-order-detail-split,
@@ -1813,15 +1910,8 @@
   margin: 0;
 }
 
-.admin-products-toolbar {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
 .admin-products-saved {
+  margin: 0 0 8px;
   font-size: 12px;
   opacity: 0.7;
 }
@@ -1994,10 +2084,11 @@
 .admin-products-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  position: relative;
+  gap: 8px 10px;
   align-items: end;
-  margin-bottom: 12px;
-  padding: 10px 12px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
   border: 1px solid rgba(31, 42, 36, 0.08);
   border-radius: 12px;
   background: rgba(255, 253, 248, 0.7);
@@ -2027,6 +2118,18 @@
   font: inherit;
   font-size: 13px;
   background: white;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.admin-products-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  align-self: center;
+  min-height: 36px;
 }
 
 .admin-products-count {
@@ -2034,8 +2137,6 @@
   font-size: 13px;
   font-weight: 600;
   color: #b0542c;
-  margin-left: auto;
-  align-self: center;
 }
 
 .admin-products-empty {
@@ -4151,6 +4252,38 @@
     margin: 0 0 10px !important;
   }
 
+  .admin-page-head {
+    gap: 8px 10px;
+    margin-bottom: 10px;
+  }
+
+  .admin-page-head > .admin-page-title,
+  .admin-page-head.has-actions > .admin-page-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0 !important;
+  }
+
+  .admin-page-toolbar {
+    display: contents;
+  }
+
+  .admin-page-actions {
+    max-width: 100%;
+  }
+
+  .admin-page-actions .admin-btn {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
+
+  .admin-page-head .admin-city-bar,
+  .admin-page-head .admin-page-actions + .admin-city-bar {
+    flex: 1 1 100%;
+    padding-left: 0;
+    border-left: 0;
+  }
+
   .admin-main > p {
     margin-top: 0;
     margin-bottom: 12px;
@@ -4372,9 +4505,48 @@
     grid-template-columns: 1fr;
   }
 
-  .admin-products-count {
+  .admin-products-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    padding: 8px 10px;
+  }
+
+  .admin-filter-field {
+    min-width: 0;
+  }
+
+  .admin-filter-field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .admin-filter-field input,
+  .admin-filter-field select {
+    min-height: 40px;
+    font-size: 16px;
+  }
+
+  .admin-products-filters > .admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+  }
+
+  .admin-products-summary {
     margin-left: 0;
-    width: 100%;
+    min-width: 0;
+  }
+
+  .admin-products-summary .admin-help {
+    position: static;
+  }
+
+  .admin-products-summary .admin-help > p {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    margin-top: 6px;
   }
 
   .admin-product-prices > .admin-btn {
@@ -4821,16 +4993,9 @@
 
 .admin-city-bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin: 0 0 12px;
-}
-
-.admin-city-bar p {
-  margin: 0;
-  font-size: 12px;
-  opacity: 0.7;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .admin-city-bar > div {
@@ -4840,9 +5005,21 @@
 }
 
 .admin-city-bar .admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 32px;
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .admin-city-bar .admin-btn {
+    min-height: 36px;
+  }
 }
 
 /* —— Production alerts —— */
@@ -5182,7 +5359,7 @@
 .admin-ai-panel {
   display: grid;
   gap: 8px;
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   padding: 12px 14px;
   border: 1px solid rgba(31, 42, 36, 0.12);
   border-radius: 12px;

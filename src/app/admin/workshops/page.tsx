@@ -12,15 +12,16 @@ export default async function AdminWorkshopsPage() {
   ]);
 
   return (
-    <AdminShell title={t.workshops.title} section="workshops">
-      <p style={{ fontSize: 14, opacity: 0.75, maxWidth: 720, marginTop: 0 }}>
-        {t.workshops.intro}
-      </p>
-      <div style={{ marginBottom: 20, display: "flex", gap: 10, flexWrap: "wrap" }}>
+    <AdminShell
+      title={t.workshops.title}
+      section="workshops"
+      actions={
         <Link href="/admin/workshops/new" className="admin-btn">
           {t.workshops.add}
         </Link>
-      </div>
+      }
+    >
+      <p className="admin-page-intro">{t.workshops.intro}</p>
 
       {workshops.length === 0 ? (
         <div className="admin-card">{t.workshops.empty}</div>

@@ -17,12 +17,15 @@ export async function AdminShell({
   section,
   minRole,
   hideCityBar = false,
+  actions,
 }: {
   children: React.ReactNode;
   title: string;
   section?: string;
   minRole?: StaffRole;
   hideCityBar?: boolean;
+  /** Primary page actions shown beside the shared city selector. */
+  actions?: React.ReactNode;
 }) {
   const staff = await requireStaff(minRole ? { minRole } : undefined);
   if (section && !canAccessSection(staff.role, section)) {
@@ -32,6 +35,7 @@ export async function AdminShell({
   const { locale, t } = await getAdminT();
   const showPush = canEnableStaffPush(staff.role);
   const cityView = await readAdminCityView(staff.cityScope);
+  const showCityBar = !hideCityBar && staff.cityScope === "both";
   // Skip DB push lookup — StaffPushToggle reads the live browser subscription.
 
   return (
@@ -111,19 +115,26 @@ export async function AdminShell({
         }}
       />
       <main className="admin-main">
-        <h1 className="admin-page-title">{title}</h1>
-        {hideCityBar ? null : (
-          <AdminCityBar
-            view={cityView}
-            canSwitch={staff.cityScope === "both"}
-            labels={{
-              all: t.nav.cityViewAll,
-              danang: t.nav.cityDaNang,
-              dalat: t.nav.cityDaLat,
-              hint: t.nav.cityViewHint,
-            }}
-          />
-        )}
+        <div className={`admin-page-head${actions ? " has-actions" : ""}`}>
+          <h1 className="admin-page-title">{title}</h1>
+          {actions || showCityBar ? (
+            <div className="admin-page-toolbar">
+              {actions ? <div className="admin-page-actions">{actions}</div> : null}
+              {showCityBar ? (
+                <AdminCityBar
+                  view={cityView}
+                  canSwitch
+                  labels={{
+                    all: t.nav.cityViewAll,
+                    danang: t.nav.cityDaNang,
+                    dalat: t.nav.cityDaLat,
+                    group: t.nav.cityViewLabel,
+                  }}
+                />
+              ) : null}
+            </div>
+          ) : null}
+        </div>
         {children}
       </main>
     </div>

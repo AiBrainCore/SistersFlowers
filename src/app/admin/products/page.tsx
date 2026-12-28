@@ -95,21 +95,24 @@ export default async function AdminProductsPage({
     .replace("{total}", String(products.length));
 
   return (
-    <AdminShell title={t.products.title} section="products">
-      <Suspense fallback={null}>
-        <AdminScrollToProduct />
-      </Suspense>
-      <div className="admin-products-toolbar">
+    <AdminShell
+      title={t.products.title}
+      section="products"
+      actions={
         <Link href="/admin/products/new" className="admin-btn">
           {t.products.add}
         </Link>
-        {sp.saved ? (
-          <span className="admin-products-saved">{t.common.saved}</span>
-        ) : null}
-        {sp.error === "price" ? (
-          <span className="admin-products-saved">{t.products.priceError}</span>
-        ) : null}
-      </div>
+      }
+    >
+      <Suspense fallback={null}>
+        <AdminScrollToProduct />
+      </Suspense>
+      {sp.saved ? (
+        <p className="admin-products-saved" role="status">{t.common.saved}</p>
+      ) : null}
+      {sp.error === "price" ? (
+        <p className="admin-products-saved" role="alert">{t.products.priceError}</p>
+      ) : null}
 
       <CatalogAiSummary t={t} />
 
@@ -150,10 +153,14 @@ export default async function AdminProductsPage({
             {t.products.filterClear}
           </Link>
         ) : null}
-        <p className="admin-products-count">{countLabel}</p>
+        <div className="admin-products-summary">
+          <p className="admin-products-count">{countLabel}</p>
+          <details className="admin-help">
+            <summary aria-label={t.products.pricingHelp} title={t.products.pricingHelp}>?</summary>
+            <p>{t.products.listPricingHint}</p>
+          </details>
+        </div>
       </form>
-
-      <p className="admin-products-hint">{t.products.listPricingHint}</p>
 
       <div className="admin-products-list">
         {filtered.length === 0 ? (

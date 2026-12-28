@@ -283,7 +283,15 @@ export default async function AdminOrdersPage({
   );
 
   return (
-    <AdminShell title={t.orders.title} section="orders">
+    <AdminShell
+      title={t.orders.title}
+      section="orders"
+      actions={
+        <Link href="/admin/orders/new" className="admin-btn">
+          + {t.orders.newOrder}
+        </Link>
+      }
+    >
       <div className="admin-orders-board">
         {denied ? (
           <p className="admin-banner-err">{t.staff.denied}</p>
@@ -318,12 +326,6 @@ export default async function AdminOrdersPage({
         />
 
         <div className="admin-orders-toolbar-compact">
-          <Link
-            href="/admin/orders/new"
-            className="admin-btn admin-orders-new-btn"
-          >
-            + {t.orders.newOrder}
-          </Link>
           <div
             className="admin-orders-city-select"
             role="tablist"
