@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 /** Tags for short-lived shop catalog caches (see listShopCatalogPage). */
 export const SHOP_CATALOG_TAG = "shop-catalog";
@@ -17,6 +17,10 @@ export function bumpShopCatalogCache(productSlug?: string) {
   if (productSlug) {
     revalidateTag(`product:${productSlug}`, { expire: 0 });
   }
+  revalidatePath("/feeds/google-merchant.xml");
+  revalidatePath("/feeds/google-merchant.txt");
+  revalidatePath("/feeds/google-local-inventory.xml");
+  revalidatePath("/feeds/google-local-inventory.txt");
 }
 
 /** Call after promotion create/update/delete. */
@@ -24,4 +28,8 @@ export function bumpPromotionsCache() {
   revalidateTag(SHOP_PROMOTIONS_TAG, { expire: 0 });
   // Catalog cards may show sale badges from promos.
   revalidateTag(SHOP_CATALOG_TAG, { expire: 0 });
+  revalidatePath("/feeds/google-merchant.xml");
+  revalidatePath("/feeds/google-merchant.txt");
+  revalidatePath("/feeds/google-local-inventory.xml");
+  revalidatePath("/feeds/google-local-inventory.txt");
 }

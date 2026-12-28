@@ -424,11 +424,11 @@ describe("Google Merchant feeds for both stores", () => {
       }),
     ];
     const expected = {
-      vi: ["Bó hoa hồng", "Loại:"],
-      en: ["Rose bouquet", "Type:"],
-      ru: ["Букет роз", "Тип:"],
-      ko: ["장미 꽃다발", "종류:"],
-      zh: ["玫瑰花束", "类型："],
+      vi: ["Bó hoa hồng", "hoa hồng"],
+      en: ["Rose bouquet", "roses"],
+      ru: ["Букет роз", "роз"],
+      ko: ["장미 꽃다발", "장미"],
+      zh: ["玫瑰花束", "玫瑰"],
     } as const;
 
     for (const city of ["danang", "dalat"]) {
@@ -474,6 +474,53 @@ describe("Google Merchant feeds for both stores", () => {
     const missing = await buildGoogleMerchantFeed({ locale: "ru", citySlug: "danang" });
     assert.equal(missing.items.length, 0);
     assert.ok(missing.issues.some((i) => i.reason === "missing_translation_ru"));
+  });
+
+  it("rebuilds Merchant facts after create, edit, and a later reprocess", async () => {
+    products = [
+      product("SF-LIFE", {
+        productType: "bouquet",
+        price: 450000,
+        nameRu: "Букет роз",
+        nameKo: "장미 꽃다발",
+        nameZh: "玫瑰花束",
+        attributes: [
+          { confidence: 1, attribute: { kind: "flower", slug: "rose" } },
+          { confidence: 1, attribute: { kind: "color", slug: "red" } },
+        ],
+        categories: [{ categoryId: "birthday", category: { slug: "birthday" } }],
+        analysis: {
+          mainFlowers: ["lily"],
+          secondaryFlowers: [],
+          colors: ["pink"],
+          occasions: ["romance"],
+          wrapping: "Wrapped in white paper.",
+          arrangementType: "bouquet",
+          confidence: 0.8,
+        },
+      }),
+    ];
+    const created = await buildGoogleMerchantFeed({ locale: "en", citySlug: "danang" });
+    assert.equal(created.items[0]?.id, "SF-LIFE");
+    assert.equal(created.items[0]?.color, "Red");
+    assert.match(created.items[0]?.description || "", /roses/);
+    assert.doesNotMatch(created.items[0]?.description || "", /lilies|pink/);
+
+    products[0].attributes = [
+      { confidence: 1, attribute: { kind: "flower", slug: "rose" } },
+      { confidence: 1, attribute: { kind: "color", slug: "white" } },
+    ];
+    const edited = await buildGoogleMerchantFeed({ locale: "vi", citySlug: "danang" });
+    const again = await buildGoogleMerchantFeed({ locale: "vi", citySlug: "danang" });
+    assert.equal(edited.items[0]?.color, "Trắng");
+    assert.deepEqual(again.items, edited.items);
+    assert.match(edited.items[0]?.description || "", /trắng/);
+
+    products[0].aiStatus = "error";
+    products[0].aiError = "translation failed";
+    const failed = await buildGoogleMerchantFeed({ locale: "en", citySlug: "danang" });
+    assert.equal(failed.items.length, 1);
+    assert.ok(failed.issues.some((issue) => issue.reason === "generation_error"));
   });
 
   it("returns empty feeds when the owner disables the Merchant feed", async () => {

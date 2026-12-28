@@ -131,6 +131,13 @@ export default async function AdminShoppingPage({
       return `${u.translation}: ${localeNativeLabels[lang] ?? lang}`;
     }
     if (reason === "missing_title") return u.titleMissing;
+    if (reason === "funeral_occasion_conflict") return u.factConflict;
+    if (reason === "missing_color" || reason === "more_than_three_colors") return u.factColor;
+    if (reason === "missing_occasion") return u.factOccasion;
+    if (reason === "missing_flowers") return u.factFlowers;
+    if (reason === "funeral_name_conflict") return u.factName;
+    if (reason === "category_review") return u.factCategory;
+    if (reason === "generation_error") return u.factGeneration;
     if (reason.startsWith("invalid_price_")) return u.price;
     if (reason.startsWith("duplicate_id_")) return u.duplicate;
     if (reason.startsWith(t.shopping.localMissingPrimary)) return reason;

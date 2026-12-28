@@ -50,3 +50,4 @@ Keep existing **Grand** (not a separate XL product). Optional qualitative `sizeN
 - `ENRICH_APPLY=1` updates copy for unlocked placeholders (`contentSource=ai`).
 - Admin save always sets `contentSource=manual`.
 - Locked products are never overwritten.
+- Google Merchant reads the saved attributes and analysis through `src/lib/google-merchant/product-facts.ts`. A later feed request uses the new facts. Changing a color does not by itself re-run image analysis. AI attributes keep the analysis confidence; an admin save stores confidence 1, and those staff attributes take priority.

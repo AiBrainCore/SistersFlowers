@@ -22,3 +22,4 @@ Customer-facing and admin UI copy must ship in **vi / en / ru / ko / zh** togeth
 - Delivery and pickup must follow existing city-specific business rules.
 - Language must never determine the target country.
 - Google Merchant uses one combined online feed and one local inventory feed per language, each covering both cities. See `docs/google-merchant-feed.md`.
+- Merchant descriptions, colors, and product details are generated from one catalog fact set for every language. Do not infer flowers, colors, or occasions from a translated product name. Staff attributes with confidence 1 override AI analysis. New, imported, duplicated, and edited products use the same resolver on the next feed request. Do not mass-edit production catalog rows or change Google Ads settings without owner approval.
