@@ -6,8 +6,8 @@ import { getStorefrontDictionary } from "@/lib/storefront";
 import { prisma } from "@/lib/db";
 import { formatVnd } from "@/data/products";
 import { PurchaseTracker } from "@/components/analytics-events";
-import { GoogleCustomerReviewsOptIn } from "@/components/google-customer-reviews-opt-in";
 import { analyticsItemsForOrder } from "@/lib/analytics-order";
+import { GoogleCustomerReviewsOptIn } from "@/components/google-customer-reviews-opt-in";
 import { googleCustomerReviewsOptIn } from "@/lib/google-customer-reviews";
 
 export const dynamic = "force-dynamic";

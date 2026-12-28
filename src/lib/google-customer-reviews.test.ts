@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   GOOGLE_CUSTOMER_REVIEWS_MERCHANT_ID,
+  googleCustomerReviewsBadgeScript,
   googleCustomerReviewsLang,
   googleCustomerReviewsOptIn,
+  googleCustomerReviewsOptInScript,
 } from "@/lib/google-customer-reviews";
 
 const eligible = {
@@ -84,5 +86,31 @@ describe("googleCustomerReviewsOptIn", () => {
       googleCustomerReviewsOptIn({ ...eligible, locale: "vi" })?.lang,
       null,
     );
+  });
+
+  it("renders the required opt-in fields without a GTIN", () => {
+    const script = googleCustomerReviewsOptInScript(
+      googleCustomerReviewsOptIn(eligible)!,
+    );
+    assert.match(script, /"merchant_id":5905263409/);
+    assert.match(script, /"order_id":"SF-TESTREF"/);
+    assert.match(script, /"email":"buyer@example.com"/);
+    assert.match(script, /"delivery_country":"VN"/);
+    assert.match(script, /"estimated_delivery_date":"2026-12-26"/);
+    assert.match(script, /window.___gcfg=\{lang:"en"\}/);
+    assert.doesNotMatch(script, /gtin/);
+    assert.doesNotMatch(
+      googleCustomerReviewsOptInScript(
+        googleCustomerReviewsOptIn({ ...eligible, locale: "vi" })!,
+      ),
+      /___gcfg/,
+    );
+  });
+
+  it("starts the store widget for this Merchant Center account", () => {
+    const script = googleCustomerReviewsBadgeScript();
+    assert.match(script, /merchant_id:5905263409/);
+    assert.match(script, /position:"RIGHT_BOTTOM"/);
+    assert.match(script, /region:"VN"/);
   });
 });

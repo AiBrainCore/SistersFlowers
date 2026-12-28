@@ -15,6 +15,7 @@ import { LocaleHtmlLang } from "@/components/locale-html-lang";
 import { CityQuerySync } from "@/components/city-query-sync";
 import { IvoryRoot } from "@/components/ivory/IvoryRoot";
 import { WebMcpTools } from "@/components/webmcp-tools";
+import { GoogleCustomerReviewsBadge } from "@/components/google-customer-reviews-badge";
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
@@ -56,6 +57,7 @@ export default async function LocaleLayout({
           <CartDrawerRoot locale={locale as Locale} dictionary={dictionary} />
           <IvoryRoot locale={locale as Locale} dictionary={dictionary} />
           <WebMcpTools locale={locale as Locale} />
+          <GoogleCustomerReviewsBadge />
         </div>
       </LocationProvider>
     </CartProvider>

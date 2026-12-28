@@ -69,3 +69,24 @@ export function googleCustomerReviewsOptIn(input: {
     lang: googleCustomerReviewsLang(input.locale),
   };
 }
+
+function scriptJson(value: unknown) {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
+/** Inline script for the order confirmation page. Values are JSON-encoded. */
+export function googleCustomerReviewsOptInScript(optIn: GoogleCustomerReviewsOptIn) {
+  const lang = optIn.lang ? `window.___gcfg={lang:${scriptJson(optIn.lang)}};` : "";
+  const payload = scriptJson({
+    merchant_id: optIn.merchantId,
+    order_id: optIn.orderId,
+    email: optIn.email,
+    delivery_country: optIn.deliveryCountry,
+    estimated_delivery_date: optIn.estimatedDeliveryDate,
+  });
+  return `${lang}window.renderOptIn=function(){window.gapi.load("surveyoptin",function(){window.gapi.surveyoptin.render(${payload});});};`;
+}
+
+export function googleCustomerReviewsBadgeScript() {
+  return `merchantWidgetScript.addEventListener("load",function(){merchantwidget.start({merchant_id:${GOOGLE_CUSTOMER_REVIEWS_MERCHANT_ID},position:"RIGHT_BOTTOM",region:"VN"});});`;
+}
