@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
+import { createContext, useContext, useId, useState, type ReactNode } from "react";
 import s from "./order-payment-compact.module.css";
 
 const CancelContext = createContext<() => void>(() => {});
@@ -23,11 +23,12 @@ export function OrderInvoiceEditor({
   const [open, setOpen] = useState(initialOpen);
   const [reset, setReset] = useState(0);
   const id = useId();
-
-  useEffect(() => {
+  const [previous, setPrevious] = useState({ revision, error });
+  if (previous.revision !== revision || previous.error !== error) {
+    setPrevious({ revision, error });
     setOpen(Boolean(error));
     setReset((r) => r + 1);
-  }, [revision, error]);
+  }
 
   return (
     <>

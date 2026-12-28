@@ -962,3 +962,58 @@ summary:focus-visible {
     justify-content: flex-start;
   }
 }
+
+@media (max-width: 767px) {
+  .invoice {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .invoiceTitle {
+    order: 0;
+  }
+  .invoice > .status {
+    order: 1;
+    margin-left: auto;
+  }
+  .invoiceBuyer {
+    order: 2;
+    flex: 1 1 120px;
+  }
+  .invoiceNumber {
+    order: 3;
+  }
+  .invoiceActions {
+    order: 4;
+    margin-left: auto;
+  }
+  .invoiceFull {
+    order: 5;
+  }
+  .invoice > details {
+    order: 5;
+    flex: 0 0 100%;
+  }
+  .invoiceEditorBody {
+    order: 6;
+  }
+}
+
+.grid .actions :global(.admin-order-pay-row .admin-order-pay-field > span) {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12px;
+}
+
+.payment > .share + .share {
+  padding-top: 12px;
+  border-top: 1px solid #eee5dc;
+}
+
+@media (max-width: 429px) {
+  .invoiceBuyer {
+    flex-basis: 100%;
+  }
+  .invoiceActions {
+    margin-left: 0;
+  }
+}

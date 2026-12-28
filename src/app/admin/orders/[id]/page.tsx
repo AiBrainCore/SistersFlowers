@@ -608,6 +608,8 @@ export default async function AdminOrderDetailPage({
               sellerReady &&
               order.paymentStatus !== "paid" &&
               order.paymentMethod === "vietqr" &&
+              !(isStudio && order.balanceMethod === "cash" && !depositStillDue &&
+                (order.depositRequired > 0 || order.depositAmount > 0)) &&
               !intent?.qrImageUrl &&
               !order.paymentSetupError ? (
                 <p className="admin-order-detail-hint">{t.orders.payShareMissing}</p>
