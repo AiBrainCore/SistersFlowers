@@ -76,6 +76,7 @@ export type ProductFactInput = {
     wrapping: string;
     arrangementType: string;
     confidence: number;
+    dominantColor?: string | null;
   } | null;
 };
 
@@ -109,14 +110,32 @@ function unique(values: string[]) {
   return out;
 }
 
+/** Staff confirmation is an admin save, which stores confidence 1 on a manual or locked product. */
+export function isStaffAttribute(
+  input: Pick<ProductFactInput, "contentSource" | "contentLocked">,
+  confidence: number,
+) {
+  return confidence >= 1 && (input.contentSource === "manual" || Boolean(input.contentLocked));
+}
+
+export function aiAttributeConfidence(value: number) {
+  if (!Number.isFinite(value) || value <= 0) return 0.7;
+  return Math.min(value, 0.99);
+}
+
 function staffSlugs(
-  attributes: ProductFactInput["attributes"],
+  input: ProductFactInput,
   kind: string,
   allowed: Set<string>,
 ) {
   return unique(
-    attributes
-      .filter((row) => row.kind === kind && row.confidence >= 1 && allowed.has(row.slug))
+    input.attributes
+      .filter(
+        (row) =>
+          row.kind === kind &&
+          isStaffAttribute(input, row.confidence) &&
+          allowed.has(row.slug),
+      )
       .map((row) => row.slug),
   );
 }
@@ -147,12 +166,33 @@ function looksLikeWreath(input: ProductFactInput) {
   return /wreath|vòng hoa/.test(text);
 }
 
+function rankColors(colors: string[], dominant?: string | null) {
+  const ordered = unique(colors);
+  const lead = dominant && ordered.includes(dominant) ? dominant : null;
+  if (!lead) return ordered;
+  return [lead, ...ordered.filter((color) => color !== lead)];
+}
+
+function congratulatoryDespiteFuneralType(input: ProductFactInput, analysisOccasions: string[]) {
+  const nameEn = (input.nameEn || "").toLowerCase();
+  const nameVi = (input.nameVi || "").toLowerCase();
+  const namesAgree =
+    /celebrat|congratulat/.test(nameEn) &&
+    /chúc mừng/.test(nameVi) &&
+    !/condolence|sympathy|funeral|chia buồn/.test(`${nameEn} ${nameVi}`);
+  return (
+    namesAgree &&
+    analysisOccasions.includes("congratulations") &&
+    !analysisOccasions.includes("condolences")
+  );
+}
+
 /** One fact set per product. Feed language must not add or remove facts. */
 export function resolveProductFacts(input: ProductFactInput): ProductFacts {
-  const productType = input.productType || "bouquet";
+  let productType = input.productType || "bouquet";
   const issues: string[] = [];
-  const staffFlowers = staffSlugs(input.attributes, "flower", FLOWER_SLUGS);
-  const staffColors = staffSlugs(input.attributes, "color", COLOR_SLUGS);
+  const staffFlowers = staffSlugs(input, "flower", FLOWER_SLUGS);
+  const staffColors = staffSlugs(input, "color", COLOR_SLUGS);
   const analysis = input.analysis;
   const analysisFlowers = analysisSlugs(
     [...(analysis?.mainFlowers || []), ...(analysis?.secondaryFlowers || [])],
@@ -172,18 +212,17 @@ export function resolveProductFacts(input: ProductFactInput): ProductFacts {
     : flowers.length
       ? "analysis"
       : "none";
-  const rawColors = staffColors.length
-    ? staffColors
-    : analysisColors.length
-      ? analysisColors
-      : aiColors;
+  const rawColors = rankColors(
+    staffColors.length ? staffColors : analysisColors.length ? analysisColors : aiColors,
+    analysis?.dominantColor,
+  );
   const colorSource: ProductFacts["colorSource"] = staffColors.length
     ? "staff"
     : rawColors.length
       ? "analysis"
       : "none";
   if (rawColors.length > 3) issues.push("more_than_three_colors");
-  const colors = rawColors.slice(0, 3);
+  const colors = rawColors;
   if (!colors.length) issues.push("missing_color");
 
   const categoryOccasions = unique(input.categories.filter((slug) => OCCASION_SLUGS.has(slug)));
@@ -199,13 +238,19 @@ export function resolveProductFacts(input: ProductFactInput): ProductFacts {
   if (!occasions.length) issues.push("missing_occasion");
 
   if (productType === "stand-funeral") {
-    const conflict = occasions.some((slug) => FUNERAL_CONFLICTS.has(slug));
-    if (conflict) issues.push("funeral_occasion_conflict");
-    occasions = ["condolences"];
+    if (congratulatoryDespiteFuneralType(input, analysisOccasions)) {
+      occasions = ["congratulations"];
+      issues.push("product_type_review");
+      productType = "stand-congrats";
+    } else {
+      const conflict = occasions.some((slug) => FUNERAL_CONFLICTS.has(slug));
+      if (conflict) issues.push("funeral_occasion_conflict");
+      occasions = ["condolences"];
+    }
   }
 
   const staffArrangement = input.attributes.find(
-    (row) => row.kind === "arrangement" && row.confidence >= 1,
+    (row) => row.kind === "arrangement" && isStaffAttribute(input, row.confidence),
   )?.slug;
   const arrangementType =
     staffArrangement ||
@@ -262,6 +307,7 @@ const COLOR_LABELS: Record<string, Record<Locale, string>> = {
 
 export function merchantColor(colors: string[], locale: Locale) {
   return colors
+    .slice(0, 3)
     .map((slug) => COLOR_LABELS[slug]?.[locale] || "")
     .filter(Boolean)
     .join("/");

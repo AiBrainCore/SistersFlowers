@@ -4,7 +4,7 @@ Date: 28 December 2026 (Asia/Saigon). This review reads the production catalog a
 
 Catalog: 578 published Google Shopping products. 577 have stored colors. Product types: 325 bouquets, 102 baskets, 84 funeral stands, 66 congratulatory stands, 1 Christmas tree. No alcohol products matched the name, blurb, or story search. No artificial-flower or gift-set products were identified. Orchid names in this catalog are cut-flower arrangements, so they stay in Fresh Cut Flowers.
 
-The feed corrects funeral occasions in the generated description only. Database categories stay as they are until a person confirms the correction.
+The feed corrects funeral occasions in the generated description only. Database categories stay as they are until the owner approves a catalog change. A fresh photo reanalysis was not run in this review because `OPENAI_API_KEY` was not available in the review environment. The findings below use the stored analysis, names, and attributes already in the catalog. No paid AI request was made.
 
 ## Before and after
 
@@ -39,7 +39,15 @@ These 7 stands store wedding or another conflicting occasion. The generated feed
 | SF-1856 | https://sistersflowers.vn/vi/shop/stand-funeral-img-1856 | wedding, romance | Wedding and romance on a funeral stand | Keep condolences | Product categories and analysis |
 | SF-1858-2 | https://sistersflowers.vn/vi/shop/stand-funeral-img-1858 | wedding, congratulations | Wedding and congratulations on a funeral stand | Keep condolences | Product categories and analysis |
 
-Five more funeral stands are stored only as congratulations, and their Vietnamese names say congratulatory stand: SF-1774, SF-1784, SF-1785, SF-1806, SF-1838. The product type and the name disagree. Do not change the type until staff confirm which product was meant. The feed still describes them as condolence stands and lists the name conflict.
+Five funeral-typed stands have a Vietnamese name that says congratulatory stand: SF-1774, SF-1784, SF-1785, SF-1806, SF-1838.
+
+| SKU | Stored analysis | Names | Feed result | Proposed catalog correction | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| SF-1806 | congratulations, 0.85 | EN celebration, VI chúc mừng, RU праздничная | Describes a congratulatory stand and lists `product_type_review` | Change type to `stand-congrats` after owner approval | Stored names and analysis agree |
+| SF-1774 | congratulations, 0.85 | EN and RU say condolence; VI says chúc mừng | Keeps condolences and lists the conflict | Leave unresolved until a photo review | Names disagree |
+| SF-1784 | congratulations, 0.85 | EN and RU say condolence; VI says chúc mừng | Keeps condolences and lists the conflict | Leave unresolved until a photo review | Names disagree |
+| SF-1785 | congratulations, 0.85 | EN and RU say condolence; VI says chúc mừng | Keeps condolences and lists the conflict | Leave unresolved until a photo review | Names disagree |
+| SF-1838 | congratulations, 0.85 | EN and RU say condolence; VI says chúc mừng | Keeps condolences and lists the conflict | Leave unresolved until a photo review | Names disagree |
 
 ## Other records to review
 
@@ -48,11 +56,11 @@ Five more funeral stands are stored only as congratulations, and their Vietnames
 | SF-0391 | https://sistersflowers.vn/vi/shop/basket-img-0391 | Type flower-basket, arrangement flower-box, color green, no flowers | Name says succulent vase; type says basket | Confirm it is a potted succulent before changing the storefront type. The feed category uses Potted Houseplants. | Product name, analysis, attributes |
 | SF-3937 | https://sistersflowers.vn/vi/shop/bouquet-img-3937 | Color pink; no stored flowers | Name says rose bouquet, but no flower fact is stored | Staff should confirm the flowers. The feed does not infer roses from the name. | Product name, empty analysis flowers |
 | SF-XMAS-TREE | https://sistersflowers.vn/vi/shop/decorated-christmas-tree | Christmas category; no colors; content locked | Not a cut-flower product | Feed category uses Plants > Trees. Leave color empty. | Product type |
-| SF-1865 | https://sistersflowers.vn/vi/shop/stand-funeral-img-1865 | Flowers: chrysanthemum. English name says chrysanthemum wreath; Vietnamese name says white carnation | Name translation disagrees with the stored flower | Correct the Vietnamese name after review. The feed uses the stored flower. | Product names and analysis |
+| SF-1865 | https://sistersflowers.vn/vi/shop/stand-funeral-img-1865 | Flowers: chrysanthemum. English and Russian names say chrysanthemum wreath; Vietnamese name says white carnation | Name translation disagrees with the stored flower | Correct the Vietnamese name after owner approval. The feed uses the stored flower. | Product names and stored analysis, confidence 0.85 |
 
 ## More than three colors
 
-Google accepts one primary color and up to two more. These 26 products store four or five colors. The feed sends the first three stored colors and lists the product for review: SF-0914, SF-0934, SF-0945, SF-0946, SF-0947, SF-0955, SF-0975-2, SF-0997, SF-1009, SF-1012, SF-1026, SF-1056, SF-1060, SF-1061, SF-1315, SF-1336, SF-3329, SF-3405, SF-4063, SF-4689, SF-5882, SF-7036, SF-8251, SF-8420, SF-8853, SF-9347.
+Google accepts one primary color and up to two more. These 26 products store four or five colors. All 26 already have a stored `dominantColor`. The feed puts that dominant color first, then the next stored colors, and keeps the full color list in the catalog. Five of the 26 did not previously store the dominant color first, including SF-0934. The same three Merchant colors are used in every language.
 
 ## Category proposals
 

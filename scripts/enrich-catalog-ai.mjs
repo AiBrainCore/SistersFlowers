@@ -79,6 +79,20 @@ function canApplyCopy(product) {
   return isPlaceholderName(product.nameEn) || product.contentSource === "ai";
 }
 
+function aiConfidence(value) {
+  const confidence = Number(value);
+  if (!Number.isFinite(confidence) || confidence <= 0) return 0.7;
+  return Math.min(confidence, 0.99);
+}
+
+function staffOwnsAttributes(product) {
+  return (
+    product.contentLocked ||
+    product.contentSource === "manual" ||
+    (product.attributes || []).some((row) => Number(row.confidence) >= 1)
+  );
+}
+
 async function openaiJson({ apiKey, model, messages, maxTokens = 1200 }) {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -251,7 +265,7 @@ async function main() {
   let products = await prisma.product.findMany({
     where: { published: true, ...typeWhere },
     orderBy: { nameEn: "asc" },
-    include: { analysis: true },
+    include: { analysis: true, attributes: { select: { confidence: true } } },
   });
   if (LIMIT) products = products.slice(0, LIMIT);
 
@@ -278,6 +292,11 @@ async function main() {
   async function processOne(product) {
     const label = product.nameEn;
     try {
+      if (product.contentLocked) {
+        skipped++;
+        logLines.push(`${label}: locked`);
+        return;
+      }
       await prisma.product.update({
         where: { id: product.id },
         data: { aiStatus: "processing" },
@@ -365,7 +384,7 @@ async function main() {
         a.arrangementType,
       ].filter(Boolean);
 
-      if (!DRY_RUN) {
+      if (!DRY_RUN && !product.contentLocked && !staffOwnsAttributes(product)) {
         // Attributes
         await prisma.productAttribute.deleteMany({
           where: { productId: product.id },
@@ -378,7 +397,7 @@ async function main() {
             data: {
               productId: product.id,
               attributeId: attr.id,
-              confidence: Number(a.confidence) || 0.7,
+              confidence: aiConfidence(a.confidence),
             },
           });
         }
@@ -401,7 +420,9 @@ async function main() {
             });
           }
         }
+      }
 
+      if (!DRY_RUN) {
         const needsReview =
           Boolean(copy.needsReview) ||
           (Number(a.confidence) || 0) < 0.55 ||

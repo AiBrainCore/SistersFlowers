@@ -136,7 +136,7 @@ export default async function AdminShoppingPage({
     if (reason === "missing_occasion") return u.factOccasion;
     if (reason === "missing_flowers") return u.factFlowers;
     if (reason === "funeral_name_conflict") return u.factName;
-    if (reason === "category_review") return u.factCategory;
+    if (reason === "category_review" || reason === "product_type_review") return u.factCategory;
     if (reason === "generation_error") return u.factGeneration;
     if (reason.startsWith("invalid_price_")) return u.price;
     if (reason.startsWith("duplicate_id_")) return u.duplicate;

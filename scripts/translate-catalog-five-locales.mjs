@@ -186,6 +186,7 @@ async function main() {
         orderBy: { sortOrder: "asc" },
       });
       const todo = products
+        .filter((p) => !p.contentLocked)
         .filter((p) =>
           needsLocaleFields(p, [
             "name",
@@ -215,27 +216,27 @@ async function main() {
         await prisma.product.update({
           where: { id: product.id },
           data: {
-            nameRu: out.nameRu || "",
-            nameKo: out.nameKo || "",
-            nameZh: out.nameZh || "",
-            tagRu: out.tagRu || "",
-            tagKo: out.tagKo || "",
-            tagZh: out.tagZh || "",
-            blurbRu: out.blurbRu || "",
-            blurbKo: out.blurbKo || "",
-            blurbZh: out.blurbZh || "",
-            storyRu: out.storyRu || "",
-            storyKo: out.storyKo || "",
-            storyZh: out.storyZh || "",
-            seoTitleRu: out.seoTitleRu || "",
-            seoTitleKo: out.seoTitleKo || "",
-            seoTitleZh: out.seoTitleZh || "",
-            seoDescriptionRu: out.seoDescriptionRu || "",
-            seoDescriptionKo: out.seoDescriptionKo || "",
-            seoDescriptionZh: out.seoDescriptionZh || "",
-            imageAltRu: out.imageAltRu || "",
-            imageAltKo: out.imageAltKo || "",
-            imageAltZh: out.imageAltZh || "",
+            nameRu: FORCE ? out.nameRu || product.nameRu || "" : product.nameRu || out.nameRu || "",
+            nameKo: FORCE ? out.nameKo || product.nameKo || "" : product.nameKo || out.nameKo || "",
+            nameZh: FORCE ? out.nameZh || product.nameZh || "" : product.nameZh || out.nameZh || "",
+            tagRu: FORCE ? out.tagRu || product.tagRu || "" : product.tagRu || out.tagRu || "",
+            tagKo: FORCE ? out.tagKo || product.tagKo || "" : product.tagKo || out.tagKo || "",
+            tagZh: FORCE ? out.tagZh || product.tagZh || "" : product.tagZh || out.tagZh || "",
+            blurbRu: FORCE ? out.blurbRu || product.blurbRu || "" : product.blurbRu || out.blurbRu || "",
+            blurbKo: FORCE ? out.blurbKo || product.blurbKo || "" : product.blurbKo || out.blurbKo || "",
+            blurbZh: FORCE ? out.blurbZh || product.blurbZh || "" : product.blurbZh || out.blurbZh || "",
+            storyRu: FORCE ? out.storyRu || product.storyRu || "" : product.storyRu || out.storyRu || "",
+            storyKo: FORCE ? out.storyKo || product.storyKo || "" : product.storyKo || out.storyKo || "",
+            storyZh: FORCE ? out.storyZh || product.storyZh || "" : product.storyZh || out.storyZh || "",
+            seoTitleRu: FORCE ? out.seoTitleRu || product.seoTitleRu || "" : product.seoTitleRu || out.seoTitleRu || "",
+            seoTitleKo: FORCE ? out.seoTitleKo || product.seoTitleKo || "" : product.seoTitleKo || out.seoTitleKo || "",
+            seoTitleZh: FORCE ? out.seoTitleZh || product.seoTitleZh || "" : product.seoTitleZh || out.seoTitleZh || "",
+            seoDescriptionRu: FORCE ? out.seoDescriptionRu || product.seoDescriptionRu || "" : product.seoDescriptionRu || out.seoDescriptionRu || "",
+            seoDescriptionKo: FORCE ? out.seoDescriptionKo || product.seoDescriptionKo || "" : product.seoDescriptionKo || out.seoDescriptionKo || "",
+            seoDescriptionZh: FORCE ? out.seoDescriptionZh || product.seoDescriptionZh || "" : product.seoDescriptionZh || out.seoDescriptionZh || "",
+            imageAltRu: FORCE ? out.imageAltRu || product.imageAltRu || "" : product.imageAltRu || out.imageAltRu || "",
+            imageAltKo: FORCE ? out.imageAltKo || product.imageAltKo || "" : product.imageAltKo || out.imageAltKo || "",
+            imageAltZh: FORCE ? out.imageAltZh || product.imageAltZh || "" : product.imageAltZh || out.imageAltZh || "",
           },
         });
         productDone += 1;

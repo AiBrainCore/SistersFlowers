@@ -160,12 +160,17 @@ function vietnamesePackaging(raw: string) {
 function packagingText(wrapping: string, locale: Locale) {
   const text = wrapping.replace(/\s+/g, " ").trim().replace(/\.$/, "");
   if (!text || !PACKAGING_HINT.test(text)) return "";
-  if (isExtraMerchantLocale(locale)) return extraPackaging(text, locale);
-  if (locale === "en") return text;
-  if (/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(text)) {
-    return text;
-  }
-  return vietnamesePackaging(text);
+  const localized = {
+    vi: /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(text)
+      ? text
+      : vietnamesePackaging(text),
+    en: text,
+    ru: extraPackaging(text, "ru"),
+    ko: extraPackaging(text, "ko"),
+    zh: extraPackaging(text, "zh"),
+  };
+  if (!localized.vi || !localized.ru || !localized.ko || !localized.zh) return "";
+  return localized[locale];
 }
 
 export function merchantProductType(productType: string, locale: Locale): string {

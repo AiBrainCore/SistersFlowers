@@ -4,7 +4,7 @@ Account: [Merchant Center overview](https://merchants.google.com/mc/overview?a=5
 
 ## Business constraints
 
-Sisters Flowers operates under one legal entity, **CÔNG TY TNHH SISTERS FLOWERS**. It sells only in **Vietnam**, currently in **Da Nang (`SF-DANANG`)** and **Da Lat (`SF-DALAT`)**. All prices are **VND**. Supported languages are Vietnamese, English, Russian, Korean, and Chinese. Language never determines the target country. Delivery and pickup follow existing city-specific rules.
+Sisters Flowers sells only in **Vietnam**, currently in **Da Nang (`SF-DANANG`)** and **Da Lat (`SF-DALAT`)**. Da Nang orders belong to **CÔNG TY TNHH SISTERS FLOWERS**. Da Lat orders belong to the existing household business **Hộ kinh doanh Sister Flower**. The shared catalog and Merchant feeds do not merge those entities. All prices are **VND**. Supported languages are Vietnamese, English, Russian, Korean, and Chinese. Language never determines the target country. Delivery and pickup follow existing city-specific rules.
 
 See [geographic targeting audit](google-merchant-geographic-audit.md) for the 27 December 2026 findings and the Merchant Center administrator procedure.
 
@@ -47,7 +47,8 @@ Query params (primary):
 - Non-ladder types → one item per SKU
 - Required Google fields: `id`, `title`, `description`, `link`, `image_link`, `availability`, `condition`, `price` (`N VND`), `brand`, `identifier_exists=no`, `google_product_category`, `product_type`
 - Descriptions are generated from the shared catalog facts: product type, flowers, colors, occasions, packaging, and size. The short SEO description is not used. Storefront product copy and SEO descriptions are unchanged.
-- `color` uses up to three stored colors, staff attributes first. `product_detail` repeats flowers, occasions, and packaging in XML and TSV. Feed descriptions are assembled by code from those facts, so they stay in `description` rather than `structured_description`. Google requires `structured_description` with `digital_source_type=trained_algorithmic_media` only when the description text itself was created by generative AI. Do not submit both attributes.
+- `color` uses up to three colors. The stored AI `dominantColor` is placed first, then the remaining stored colors. The catalog keeps every stored color. `product_detail` repeats flowers, occasions, and packaging in XML and TSV. Packaging is omitted from every language when it cannot be localized for all five languages. Feed descriptions are assembled by code from those facts, so they stay in `description` rather than `structured_description`. Google requires `structured_description` with `digital_source_type=trained_algorithmic_media` only when the description text itself was created by generative AI. Do not submit both attributes.
+- A feed language uses only that language's product name. A missing name omits the item and queues translation. The feed does not fall back to Vietnamese or English.
 - A new, imported, duplicated, or edited product uses the same fact resolver on the next feed request. Changing a color does not re-run image analysis. A missing Russian, Korean, or Chinese name omits that language and is listed in `/admin/shopping`. Catalog saves also refresh the feed routes; the public CDN cache can still serve the previous feed for up to 15 minutes.
 - A funeral stand is described for condolences even when the catalog also stores another occasion. The conflict is listed in `/admin/shopping` and is not rewritten in the database by the feed.
 - Christmas trees use `Home & Garden > Plants > Trees`. A product named as a succulent with no stored flowers uses the potted-houseplant category. Other category proposals stay in the review report until the owner approves them.

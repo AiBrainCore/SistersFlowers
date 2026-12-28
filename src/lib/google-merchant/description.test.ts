@@ -12,6 +12,7 @@ const bouquet = resolveProductFacts({
   productType: "bouquet",
   nameEn: "Lily rose bouquet",
   nameVi: "Bó hoa ly hồng",
+  contentSource: "manual",
   categories: ["birthday", "romance", "bouquet"],
   attributes: [
     { kind: "flower", slug: "lily", confidence: 0.8 },
@@ -85,6 +86,7 @@ describe("product facts", () => {
       productType: "flower-basket",
       nameEn: "Succulent vase",
       nameVi: "Chậu sen đá",
+      contentSource: "manual",
       categories: ["congratulations", "flower-basket"],
       attributes: [{ kind: "color", slug: "green", confidence: 1 }],
       analysis: {
@@ -179,6 +181,7 @@ describe("product lifecycle facts", () => {
     productType: "bouquet",
     nameEn: "Rose bouquet",
     nameVi: "Bó hoa hồng",
+    contentSource: "manual",
     categories: ["birthday"],
     attributes: [
       { kind: "flower", slug: "rose", confidence: 1 },
@@ -208,6 +211,7 @@ describe("product lifecycle facts", () => {
     const edited = resolveProductFacts({
       ...created,
       contentLocked: true,
+      contentSource: "manual",
       attributes: [
         { kind: "flower", slug: "rose", confidence: 1 },
         { kind: "color", slug: "white", confidence: 1 },
@@ -232,6 +236,58 @@ describe("product lifecycle facts", () => {
     assert.match(buildMerchantDescription({ locale: "zh", facts: edited }), /白色/);
     assert.match(buildMerchantDescription({ locale: "en", facts: edited }), /roses in white/);
     assert.doesNotMatch(buildMerchantDescription({ locale: "en", facts: edited }), /lily/);
+  });
+
+  it("does not treat AI confidence 1 as a staff confirmation", () => {
+    const facts = resolveProductFacts({
+      sku: "SF-AI",
+      slug: "ai-confidence",
+      productType: "bouquet",
+      contentSource: "ai",
+      categories: ["birthday"],
+      attributes: [{ kind: "flower", slug: "rose", confidence: 1 }],
+      analysis: {
+        mainFlowers: ["lily"],
+        secondaryFlowers: [],
+        colors: ["pink", "orange", "white", "green"],
+        dominantColor: "orange",
+        occasions: ["birthday"],
+        wrapping: "",
+        arrangementType: "bouquet",
+        confidence: 1,
+      },
+    });
+    assert.deepEqual(facts.flowers, ["lily"]);
+    assert.equal(facts.flowerSource, "analysis");
+    assert.deepEqual(facts.colors, ["orange", "pink", "white", "green"]);
+    assert.equal(merchantColor(facts.colors, "en"), "Orange/Pink/White");
+    assert.match(buildMerchantDescription({ locale: "en", facts }), /orange, pink, white and green|orange, pink, white, and green/);
+  });
+
+  it("describes a congratulatory stand when names and analysis agree against a funeral type", () => {
+    const facts = resolveProductFacts({
+      sku: "SF-1806",
+      slug: "stand-funeral-img-1806",
+      productType: "stand-funeral",
+      nameEn: "Elegant Celebration Flower Stand",
+      nameVi: "Kệ hoa chúc mừng sang trọng",
+      categories: ["congratulations", "stand-funeral"],
+      attributes: [],
+      analysis: {
+        mainFlowers: ["rose"],
+        secondaryFlowers: [],
+        colors: ["yellow", "white"],
+        occasions: ["congratulations"],
+        wrapping: "Elegant black wrapping with a sign.",
+        arrangementType: "flower-basket",
+        confidence: 0.85,
+      },
+    });
+    assert.deepEqual(facts.occasions, ["congratulations"]);
+    assert.equal(facts.productType, "stand-congrats");
+    assert.ok(facts.issues.includes("product_type_review"));
+    assert.match(buildMerchantDescription({ locale: "en", facts }), /congratulatory stand/);
+    assert.doesNotMatch(buildMerchantDescription({ locale: "en", facts }), /condolence/);
   });
 
   it("does not treat a lower-confidence AI attribute as a staff fact", () => {

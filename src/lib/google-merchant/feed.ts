@@ -169,6 +169,7 @@ export async function buildGoogleMerchantFeed(
             wrapping: true,
             arrangementType: true,
             confidence: true,
+            rawJson: true,
           },
         },
       },
@@ -244,20 +245,17 @@ export async function buildGoogleMerchantFeed(
       });
     }
 
-    const localizedName =
-      locale === "ru"
-        ? product.nameRu
-        : locale === "ko"
-          ? product.nameKo
-          : locale === "zh"
-            ? product.nameZh
-            : null;
-    const name =
-      localizedName != null
-        ? localizedName.trim()
-        : locale === "vi"
-          ? product.nameVi || product.nameEn
-          : product.nameEn || product.nameVi;
+    const name = (
+      locale === "vi"
+        ? product.nameVi
+        : locale === "en"
+          ? product.nameEn
+          : locale === "ru"
+            ? product.nameRu
+            : locale === "ko"
+              ? product.nameKo
+              : product.nameZh
+    )?.trim() || "";
     const facts = resolveProductFacts({
       sku: product.sku,
       slug: product.slug,
@@ -272,7 +270,18 @@ export async function buildGoogleMerchantFeed(
         slug: row.attribute.slug,
         confidence: row.confidence,
       })),
-      analysis: product.analysis,
+      analysis: product.analysis
+        ? {
+            ...product.analysis,
+            dominantColor:
+              product.analysis.rawJson &&
+              typeof product.analysis.rawJson === "object" &&
+              !Array.isArray(product.analysis.rawJson) &&
+              typeof (product.analysis.rawJson as { dominantColor?: unknown }).dominantColor === "string"
+                ? (product.analysis.rawJson as { dominantColor: string }).dominantColor
+                : null,
+          }
+        : null,
     });
     for (const reason of facts.issues) {
       issues.push({ sku: product.sku, slug: product.slug, reason });
@@ -284,11 +293,11 @@ export async function buildGoogleMerchantFeed(
         reason: "generation_error",
       });
     }
-    if (!name.trim()) {
+    if (!name) {
       issues.push({
         sku: product.sku,
         slug: product.slug,
-        reason: localizedName != null ? `missing_translation_${locale}` : "missing_title",
+        reason: `missing_translation_${locale}`,
       });
       continue;
     }

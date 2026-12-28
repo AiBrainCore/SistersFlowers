@@ -57,6 +57,10 @@ function product(sku: string, overrides: Record<string, any> = {}) {
     imageFallback: "",
     nameEn: `Flowers ${sku}`,
     nameVi: `Hoa ${sku}`,
+    nameRu: `Цветы ${sku}`,
+    nameKo: `꽃 ${sku}`,
+    nameZh: `鲜花 ${sku}`,
+    contentSource: "ai",
     blurbEn: "Handmade flowers",
     blurbVi: "Hoa làm thủ công",
     seoDescriptionEn: "",
@@ -474,6 +478,14 @@ describe("Google Merchant feeds for both stores", () => {
     const missing = await buildGoogleMerchantFeed({ locale: "ru", citySlug: "danang" });
     assert.equal(missing.items.length, 0);
     assert.ok(missing.issues.some((i) => i.reason === "missing_translation_ru"));
+
+    products[0].nameRu = "Букет роз";
+    products[0].nameVi = "";
+    const missingVi = await buildGoogleMerchantFeed({ locale: "vi", citySlug: "danang" });
+    assert.equal(missingVi.items.length, 0);
+    assert.ok(missingVi.issues.some((i) => i.reason === "missing_translation_vi"));
+    assert.ok(missingVi.items.every((item) => !item.title.includes("Rose bouquet")));
+    products[0].nameVi = "Bó hoa hồng";
   });
 
   it("rebuilds Merchant facts after create, edit, and a later reprocess", async () => {
@@ -484,6 +496,7 @@ describe("Google Merchant feeds for both stores", () => {
         nameRu: "Букет роз",
         nameKo: "장미 꽃다발",
         nameZh: "玫瑰花束",
+        contentSource: "manual",
         attributes: [
           { confidence: 1, attribute: { kind: "flower", slug: "rose" } },
           { confidence: 1, attribute: { kind: "color", slug: "red" } },
@@ -506,6 +519,7 @@ describe("Google Merchant feeds for both stores", () => {
     assert.match(created.items[0]?.description || "", /roses/);
     assert.doesNotMatch(created.items[0]?.description || "", /lilies|pink/);
 
+    products[0].contentSource = "manual";
     products[0].attributes = [
       { confidence: 1, attribute: { kind: "flower", slug: "rose" } },
       { confidence: 1, attribute: { kind: "color", slug: "white" } },
