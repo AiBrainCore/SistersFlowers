@@ -5,15 +5,15 @@
 Once a day, cron asks **OpenAI** (existing `OPENAI_API_KEY` + web search) to look up the live Google Maps listings, then stores:
 
 - rating + review count
-- up to five verbatim 5★ quotes, with publication dates when available
 
-in Postgres (`GooglePlaceSnapshot`). The homepage **only reads the DB** and shows **the 3 newest** quotes. No Google Places billing.
+in Postgres (`GooglePlaceSnapshot`). Review quotes always come from the verified `GUEST_REVIEW_POOL` in `src/lib/guest-reviews.ts`, and the homepage shows **the 3 newest**. Add new quotes there by hand. No Google Places billing.
 
 | Piece | Role |
 | --- | --- |
 | `GET/POST /api/cron/google-reviews` | Daily sync (Bearer `CRON_SECRET`) |
-| `GooglePlaceSnapshot` | Cached counts + quotes |
-| `GUEST_REVIEW_POOL` / `STUDIO_GOOGLE_PROFILES` | Fallback if never synced |
+| `GooglePlaceSnapshot` | Cached rating + review count |
+| `GUEST_REVIEW_POOL` | Verified quotes shown on the site |
+| `STUDIO_GOOGLE_PROFILES` | Place IDs and fallback rating/count |
 
 Sync skips when snapshots are &lt; 20h old (`?force=1` forces refresh).
 
@@ -49,8 +49,8 @@ Optional env:
 ```bash
 # already used for catalog AI
 OPENAI_API_KEY=…
-# optional override (default gpt-4.1-mini)
-# OPENAI_REVIEWS_MODEL=gpt-4.1-mini
+# optional override (default gpt-6-luna)
+# OPENAI_REVIEWS_MODEL=gpt-6-luna
 ```
 ## Quotes language
 

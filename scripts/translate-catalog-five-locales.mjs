@@ -22,7 +22,7 @@ const LIMIT = process.env.TRANSLATE_LIMIT
   ? Number(process.env.TRANSLATE_LIMIT)
   : null;
 const ONLY = (process.env.TRANSLATE_ONLY || "all").trim();
-const MODEL = process.env.TRANSLATE_MODEL || "gpt-4o-mini";
+const MODEL = process.env.TRANSLATE_MODEL || "gpt-6-luna";
 const CONCURRENCY = Number(process.env.TRANSLATE_CONCURRENCY || 2);
 
 async function loadEnvFile(filePath) {
@@ -57,10 +57,11 @@ async function openaiJson({ apiKey, messages, maxTokens = 2500 }) {
     },
     body: JSON.stringify({
       model: MODEL,
+      reasoning_effort: "none",
       temperature: 0.2,
       response_format: { type: "json_object" },
       messages,
-      max_tokens: maxTokens,
+      max_completion_tokens: maxTokens,
     }),
   });
   const body = await res.json();

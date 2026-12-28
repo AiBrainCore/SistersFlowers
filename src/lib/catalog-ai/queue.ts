@@ -3,10 +3,11 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { bumpShopCatalogCache } from "@/lib/shop-cache";
 import { aiAttributeConfidence } from "@/lib/google-merchant/product-facts";
+import { chatJsonParams, DEFAULT_OPENAI_MODEL } from "@/lib/openai-model";
+import { EXHAUSTED_PREFIX, failedAttempts, formatAttemptError, retryReady } from "./retry";
 
-const VISION_MODEL = process.env.ENRICH_VISION_MODEL || "gpt-4o-mini";
-const TRANSLATE_MODEL = process.env.TRANSLATE_MODEL || "gpt-4o-mini";
-const RETRY_AFTER_MS = 15 * 60 * 1000;
+const VISION_MODEL = process.env.ENRICH_VISION_MODEL || DEFAULT_OPENAI_MODEL;
+const TRANSLATE_MODEL = process.env.TRANSLATE_MODEL || DEFAULT_OPENAI_MODEL;
 const LOCALE_FIELDS = ["name", "tag", "blurb", "story", "seoTitle", "seoDescription", "imageAlt"] as const;
 
 type QueueProduct = {
@@ -18,6 +19,7 @@ type QueueProduct = {
   contentLocked: boolean;
   contentSource: string;
   aiStatus: string;
+  aiError: string | null;
   aiProcessedAt: Date | null;
   nameEn: string;
   nameVi: string;
@@ -75,12 +77,6 @@ function needsVision(product: QueueProduct) {
   return Boolean(product.imageHash && product.analysis.imageHash !== product.imageHash);
 }
 
-function retryReady(product: QueueProduct) {
-  if (product.aiStatus !== "error" && product.aiStatus !== "processing") return true;
-  if (!product.aiProcessedAt) return true;
-  return Date.now() - product.aiProcessedAt.getTime() >= RETRY_AFTER_MS;
-}
-
 async function openaiJson(model: string, messages: unknown[], maxTokens: number) {
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -90,15 +86,17 @@ async function openaiJson(model: string, messages: unknown[], maxTokens: number)
     },
     body: JSON.stringify({
       model,
-      temperature: 0.2,
+      ...chatJsonParams(model, maxTokens),
       response_format: { type: "json_object" },
       messages,
-      max_tokens: maxTokens,
     }),
+    signal: AbortSignal.timeout(90_000),
   });
-  const body = await response.json();
+  const body = await response.json().catch(() => null);
   if (!response.ok) throw new Error(body?.error?.message || `OpenAI HTTP ${response.status}`);
-  return JSON.parse(body?.choices?.[0]?.message?.content || "{}") as Record<string, unknown>;
+  const content = body?.choices?.[0]?.message?.content;
+  if (!content) throw new Error("OpenAI returned an empty response");
+  return JSON.parse(content) as Record<string, unknown>;
 }
 
 async function analyzeImage(imageUrl: string) {
@@ -230,7 +228,7 @@ async function storeAnalysis(product: QueueProduct, imageHash: string, json: Rec
 }
 
 async function fillMissingTranslations(product: QueueProduct) {
-  if (!missingLocales(product) || product.contentLocked) return false;
+  if (!missingLocales(product) || product.contentLocked) return;
   const translated = await translateProduct(product);
   const data: Record<string, string> = {};
   for (const locale of ["Ru", "Ko", "Zh"] as const) {
@@ -242,9 +240,14 @@ async function fillMissingTranslations(product: QueueProduct) {
       }
     }
   }
-  if (!Object.keys(data).length) return false;
-  await prisma.product.update({ where: { id: product.id }, data });
-  return true;
+  if (Object.keys(data).length) {
+    await prisma.product.update({ where: { id: product.id }, data });
+  }
+  const next = { ...product, ...data } as QueueProduct;
+  const requeued = [next.nameRu, next.nameKo, next.nameZh, next.nameEn, next.nameVi].some((name) => name === "");
+  if (requeued && missingLocales(next)) {
+    throw new Error("Translation left product fields empty");
+  }
 }
 
 export async function processCatalogQueue(limit = 5) {
@@ -252,6 +255,8 @@ export async function processCatalogQueue(limit = 5) {
   const products = (await prisma.product.findMany({
     where: {
       published: true,
+      contentLocked: false,
+      AND: [{ OR: [{ aiError: null }, { NOT: { aiError: { startsWith: EXHAUSTED_PREFIX } } }] }],
       OR: [
         { aiStatus: { in: ["pending", "error", "processing"] } },
         { analysis: null },
@@ -277,16 +282,22 @@ export async function processCatalogQueue(limit = 5) {
   let processed = 0;
   let failed = 0;
   for (const product of todo) {
+    const retrying = product.aiStatus === "error" || product.aiStatus === "processing";
+    const attempt = (retrying ? failedAttempts(product.aiError) : 0) + 1;
     const claimed = await prisma.product.updateMany({
       where: { id: product.id, aiStatus: product.aiStatus },
-      data: { aiStatus: "processing", aiProcessedAt: new Date() },
+      data: {
+        aiStatus: "processing",
+        aiError: formatAttemptError(attempt, "processing"),
+        aiProcessedAt: new Date(),
+      },
     });
     if (claimed.count !== 1) continue;
     try {
       if (needsVision(product)) {
         const rawUrl = product.imageFallback || product.image;
         const imageUrl = rawUrl.startsWith("http") ? rawUrl : `https://sistersflowers.vn${rawUrl}`;
-        const response = await fetch(imageUrl);
+        const response = await fetch(imageUrl, { signal: AbortSignal.timeout(30_000) });
         if (!response.ok) throw new Error(`image fetch ${response.status}`);
         const bytes = Buffer.from(await response.arrayBuffer());
         const imageHash = createHash("sha256").update(bytes).digest("hex");
@@ -296,7 +307,7 @@ export async function processCatalogQueue(limit = 5) {
         }
         await prisma.product.update({
           where: { id: product.id },
-          data: { imageHash, aiError: null },
+          data: { imageHash },
         });
       }
       await fillMissingTranslations(product);
@@ -311,7 +322,10 @@ export async function processCatalogQueue(limit = 5) {
         where: { id: product.id },
         data: {
           aiStatus: "error",
-          aiError: error instanceof Error ? error.message.slice(0, 500) : "catalog queue failed",
+          aiError: formatAttemptError(
+            attempt,
+            error instanceof Error ? error.message : "catalog queue failed",
+          ),
           aiProcessedAt: new Date(),
         },
       });

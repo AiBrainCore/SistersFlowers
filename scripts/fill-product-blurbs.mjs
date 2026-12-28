@@ -28,7 +28,7 @@ const LIMIT = process.env.FILL_LIMIT
   ? Number(process.env.FILL_LIMIT)
   : null;
 const PRODUCT_TYPE = (process.env.FILL_PRODUCT_TYPE || "").trim();
-const MODEL = process.env.FILL_MODEL || "gpt-4o-mini";
+const MODEL = process.env.FILL_MODEL || "gpt-6-luna";
 const CONCURRENCY = Number(process.env.FILL_CONCURRENCY || 2);
 
 const BLURB_FIELDS = [
@@ -93,10 +93,11 @@ async function openaiJson({ apiKey, messages, maxTokens = 1800 }) {
     },
     body: JSON.stringify({
       model: MODEL,
+      reasoning_effort: "none",
       temperature: 0.35,
       response_format: { type: "json_object" },
       messages,
-      max_tokens: maxTokens,
+      max_completion_tokens: maxTokens,
     }),
   });
   const body = await res.json();

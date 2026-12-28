@@ -296,7 +296,11 @@ export async function saveProductAction(formData: FormData) {
         sortOrder,
         published,
         googleShopping,
-        ...(image !== current.image && !contentLocked ? { aiStatus: "pending" } : {}),
+        ...(image !== current.image && !contentLocked
+          ? { aiStatus: "pending", aiError: null }
+          : current.aiStatus === "error" && !contentLocked
+            ? { aiError: null, aiProcessedAt: null }
+            : {}),
       },
     });
   } else {
