@@ -889,9 +889,9 @@ export const en = {
     title: "Terms of sale.",
     intro:
       "These are the general transaction conditions for Sisters Flowers online bouquet orders in Vietnam. Placing an order means you accept these terms together with our Privacy, Payment, Delivery, and Return policies.",
-    sellerTitle: "Seller",
+    sellerTitle: "Website operator",
     sellerBody:
-      "The seller is {legalName} (trade name {tradeName}), tax / enterprise code (MST) {taxCode}, registered at {address}. Studios in Da Nang and Da Lat fulfil orders under this seller. Contact: {phone} · {email}.",
+      "The website sistersflowers.vn is operated by {legalName}. Orders are fulfilled in Da Nang and Da Lat. Trade name {tradeName}, tax / enterprise code (MST) {taxCode}, registered at {address}. Contact: {phone} · {email}.",
     ordersTitle: "Orders & contract",
     ordersBody:
       "Website checkout creates an order request. The studio confirms flowers, timing, delivery fee, and the payable total before or when you pay. We may suggest stem changes if a variety is unavailable that day, with your agreement. You may cancel before payment is completed.",
@@ -921,7 +921,7 @@ export const en = {
     kicker: "Privacy",
     title: "Privacy policy.",
     intro:
-      "How {legalName} ({tradeName}) collects and uses personal data when you order online or contact the studio.",
+      "How {legalName} ({tradeName}), the operator of the sistersflowers.vn website, collects and uses personal data when you order online or contact the studio.",
     collectTitle: "What we collect",
     collectBody:
       "Name, phone, email, delivery address, recipient details, order notes, payment references, and messages you send on the website, Zalo, WhatsApp, or email. Account sign-in may also store login identifiers from email, Google, or Zalo.",
@@ -939,7 +939,7 @@ export const en = {
       "Ask us to correct contact details, or to stop non-transactional email via the unsubscribe link. For access or deletion requests related to marketing contacts, message the studio. Transactional order records may be retained where the law requires.",
     contactTitle: "Contact",
     contactBody:
-      "Privacy questions: call {phone} or email {email}, or use the Contact page. Seller: {legalName}, MST {taxCode}, {address}.",
+      "Privacy questions: call {phone} or email {email}, or use the Contact page. Website operator: {legalName}, MST {taxCode}, {address}.",
   },
   paymentPolicy: {
     kicker: "Payment",
