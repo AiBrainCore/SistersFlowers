@@ -15,6 +15,7 @@
  *   IMPORT_PRODUCT_TYPE=flower-basket IMPORT_SOURCE_DIR=./import/basket \
  *     node scripts/import-catalog-folder.mjs
  */
+import { createHash } from "crypto";
 import { createClient } from "@supabase/supabase-js";
 import { PrismaClient } from "@prisma/client";
 import { promises as fs } from "fs";
@@ -445,6 +446,16 @@ async function main() {
               data,
             })
           : await prisma.product.create({ data });
+
+        if (!existingBySource) {
+          // Placeholders are marked as replaceable so the catalog AI queue writes real copy.
+          const copy = {};
+          for (const key of ["nameEn", "nameVi", "tagEn", "tagVi", "blurbEn", "blurbVi", "storyEn", "storyVi"]) {
+            const value = createHash("sha256").update(JSON.stringify([data[key].trim()])).digest("hex").slice(0, 24);
+            copy[key] = { value, source: "import-placeholder" };
+          }
+          await prisma.catalogAiState.create({ data: { productId: product.id, copy } });
+        }
 
         await prisma.productCategory.deleteMany({
           where: { productId: product.id },

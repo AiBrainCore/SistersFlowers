@@ -120,15 +120,60 @@ export async function setAdminLocaleAction(formData: FormData) {
   redirect(next.startsWith("/admin") ? next : "/admin");
 }
 
+async function replaceAssignments(productId: string, categoryIds: string[], attributeIds: string[]) {
+  await prisma.productCategory.deleteMany({ where: { productId } });
+  if (categoryIds.length) {
+    await prisma.productCategory.createMany({
+      data: categoryIds.map((categoryId) => ({ productId, categoryId })),
+    });
+  }
+  await prisma.productAttribute.deleteMany({ where: { productId } });
+  if (attributeIds.length) {
+    await prisma.productAttribute.createMany({
+      data: attributeIds.map((attributeId) => ({ productId, attributeId, confidence: 1 })),
+    });
+  }
+}
+
+async function scheduleCatalogAi(productId: string) {
+  const { after } = await import("next/server");
+  after(async () => {
+    try {
+      const { processCatalogQueue } = await import("@/lib/catalog-ai/queue");
+      await processCatalogQueue(1, { productId });
+    } catch (error) {
+      console.error("[catalog-queue]", error);
+    }
+  });
+}
+
+export async function retryCatalogAiAction(formData: FormData) {
+  await requireAdmin("manager");
+  const id = String(formData.get("id") || "");
+  if (!id) redirect("/admin/products");
+  const { retryCatalogAi } = await import("@/lib/catalog-ai/lifecycle");
+  if (await retryCatalogAi(id)) await scheduleCatalogAi(id);
+  redirect(`/admin/products/${id}`);
+}
+
+export async function resumeCatalogAiAction() {
+  await requireAdmin("manager");
+  const { resumeQueue } = await import("@/lib/catalog-ai/budget");
+  await resumeQueue();
+  const { after } = await import("next/server");
+  after(async () => {
+    const { processCatalogQueue } = await import("@/lib/catalog-ai/queue");
+    await processCatalogQueue().catch((error) => console.error("[catalog-queue]", error));
+  });
+  redirect("/admin/products");
+}
+
 export async function saveProductAction(formData: FormData) {
   await requireAdmin("manager");
 
   const id = String(formData.get("id") || "");
   const nameEn = String(formData.get("nameEn") || "").trim();
   const nameVi = String(formData.get("nameVi") || "").trim();
-  const nameRu = String(formData.get("nameRu") || "").trim();
-  const nameKo = String(formData.get("nameKo") || "").trim();
-  const nameZh = String(formData.get("nameZh") || "").trim();
   const productTypeRaw = String(formData.get("productType") || "bouquet").trim();
   const productType = isProductTypeSlug(productTypeRaw)
     ? productTypeRaw
@@ -144,41 +189,20 @@ export async function saveProductAction(formData: FormData) {
   let slug = String(formData.get("slug") || "").trim() || slugify(nameEn || nameVi);
   const skuRaw = String(formData.get("sku") || "").trim();
   const accent = String(formData.get("accent") || "rose");
-  const tagEn = String(formData.get("tagEn") || "Wrapped bouquet");
-  const tagVi = String(formData.get("tagVi") || "Bó hoa gói giấy");
-  const tagRu = String(formData.get("tagRu") || "");
-  const tagKo = String(formData.get("tagKo") || "");
-  const tagZh = String(formData.get("tagZh") || "");
-  const blurbEn = String(formData.get("blurbEn") || "");
-  const blurbVi = String(formData.get("blurbVi") || "");
-  const blurbRu = String(formData.get("blurbRu") || "");
-  const blurbKo = String(formData.get("blurbKo") || "");
-  const blurbZh = String(formData.get("blurbZh") || "");
-  const storyEn = String(formData.get("storyEn") || "");
-  const storyVi = String(formData.get("storyVi") || "");
-  const storyRu = String(formData.get("storyRu") || "");
-  const storyKo = String(formData.get("storyKo") || "");
-  const storyZh = String(formData.get("storyZh") || "");
-  const seoTitleEn = String(formData.get("seoTitleEn") || "");
-  const seoTitleVi = String(formData.get("seoTitleVi") || "");
-  const seoTitleRu = String(formData.get("seoTitleRu") || "");
-  const seoTitleKo = String(formData.get("seoTitleKo") || "");
-  const seoTitleZh = String(formData.get("seoTitleZh") || "");
-  const seoDescriptionEn = String(formData.get("seoDescriptionEn") || "");
-  const seoDescriptionVi = String(formData.get("seoDescriptionVi") || "");
-  const seoDescriptionRu = String(formData.get("seoDescriptionRu") || "");
-  const seoDescriptionKo = String(formData.get("seoDescriptionKo") || "");
-  const seoDescriptionZh = String(formData.get("seoDescriptionZh") || "");
-  const imageAltEn = String(formData.get("imageAltEn") || "");
-  const imageAltVi = String(formData.get("imageAltVi") || "");
-  const imageAltRu = String(formData.get("imageAltRu") || "");
-  const imageAltKo = String(formData.get("imageAltKo") || "");
-  const imageAltZh = String(formData.get("imageAltZh") || "");
+  const { COPY_KEYS, readCopy } = await import("@/lib/catalog-ai/copy");
+  const rawCopy = Object.fromEntries(COPY_KEYS.map((key) => [key, String(formData.get(key) || "")]));
+  const submittedCopy = readCopy(rawCopy);
+  // Products created before automation keep their previous save behaviour.
+  const legacyCopy = {
+    ...rawCopy,
+    ...Object.fromEntries(COPY_KEYS.filter((key) => key.startsWith("name")).map((key) => [key, rawCopy[key].trim()])),
+    tagEn: rawCopy.tagEn || "Wrapped bouquet",
+    tagVi: rawCopy.tagVi || "Bó hoa gói giấy",
+  } as typeof submittedCopy;
   const contentLocked = formData.get("contentLocked") === "on";
   const sortOrder = Number(formData.get("sortOrder") || 0);
   const published = formData.get("published") === "on";
   const googleShopping = formData.get("googleShopping") === "on";
-  const existingImage = String(formData.get("existingImage") || "");
 
   if (!nameEn || !nameVi || !price || !slug) {
     redirect(id ? `/admin/products/${id}?error=1` : "/admin/products/new?error=1");
@@ -190,17 +214,24 @@ export async function saveProductAction(formData: FormData) {
     priceLg: sizePrices.lg,
   };
 
-  let image = existingImage || "/bouquets/shown/w-01.jpg";
+  const formPath = id ? `/admin/products/${id}` : "/admin/products/new";
   const file = formData.get("image") as File | null;
+  let uploaded: { image: string; imageFallback: string } | null = null;
   if (file && file.size > 0) {
-    const bytes = Buffer.from(await file.arrayBuffer());
-    const ext = path.extname(file.name || "").toLowerCase() || ".jpg";
-    const safeExt = [".jpg", ".jpeg", ".png", ".webp"].includes(ext) ? ext : ".jpg";
-    const filename = `${slug}-${Date.now()}${safeExt}`;
-    const dir = path.join(process.cwd(), "public", "bouquets", "uploads");
-    await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, filename), bytes);
-    image = `/bouquets/uploads/${filename}`;
+    const { storeProductImage, ProductImageError } = await import("@/lib/product-image");
+    try {
+      uploaded = await storeProductImage({
+        bytes: Buffer.from(await file.arrayBuffer()),
+        slug,
+        productType,
+      });
+    } catch (error) {
+      console.error("[product-image]", error);
+      const code = error instanceof ProductImageError ? error.code : "storage_failed";
+      redirect(`${formPath}?error=${code}`);
+    }
+  } else if (!id) {
+    redirect(`${formPath}?error=missing_image`);
   }
 
   const categoryIds = formData
@@ -213,54 +244,18 @@ export async function saveProductAction(formData: FormData) {
     .filter(Boolean);
 
   const seoData = {
-    seoTitleEn,
-    seoTitleVi,
-    seoTitleRu,
-    seoTitleKo,
-    seoTitleZh,
-    seoDescriptionEn,
-    seoDescriptionVi,
-    seoDescriptionRu,
-    seoDescriptionKo,
-    seoDescriptionZh,
-    imageAltEn,
-    imageAltVi,
-    imageAltRu,
-    imageAltKo,
-    imageAltZh,
     contentLocked,
     contentSource: "manual" as const,
-  };
-
-  const localeCopy = {
-    nameEn,
-    nameVi,
-    nameRu,
-    nameKo,
-    nameZh,
-    tagEn,
-    tagVi,
-    tagRu,
-    tagKo,
-    tagZh,
-    blurbEn,
-    blurbVi,
-    blurbRu,
-    blurbKo,
-    blurbZh,
-    storyEn,
-    storyVi,
-    storyRu,
-    storyKo,
-    storyZh,
   };
 
   let productId = id;
   let previousSlug: string | null = null;
   let previouslyPublished = false;
+  let queueAi = false;
+  const lifecycle = await import("@/lib/catalog-ai/lifecycle");
 
   if (id) {
-    const current = await prisma.product.findUnique({ where: { id } });
+    const current = await prisma.product.findUnique({ where: { id }, include: { catalogAi: true } });
     if (!current) redirect("/admin/products");
     previousSlug = current.slug;
     previouslyPublished = current.published;
@@ -281,28 +276,39 @@ export async function saveProductAction(formData: FormData) {
         return Boolean(row && row.id !== id);
       },
     });
-    await prisma.product.update({
-      where: { id },
-      data: {
-        slug,
-        sku,
-        price,
-        productType,
-        ...sizeData,
-        image,
-        accent,
-        ...localeCopy,
-        ...seoData,
-        sortOrder,
-        published,
-        googleShopping,
-        ...(image !== current.image && !contentLocked
-          ? { aiStatus: "pending", aiError: null }
-          : current.aiStatus === "error" && !contentLocked
-            ? { aiError: null, aiProcessedAt: null }
-            : {}),
-      },
-    });
+    const data = {
+      slug,
+      sku,
+      price,
+      productType,
+      ...sizeData,
+      ...(uploaded || {}),
+      accent,
+      ...seoData,
+      sortOrder,
+      published,
+      googleShopping,
+    };
+    if (current.catalogAi) {
+      const { parseSnapshot } = await import("@/lib/catalog-ai/staff-save");
+      const result = await lifecycle.saveEnrolledProduct({
+        productId: id,
+        data,
+        copy: current.catalogAi.mode === "full" ? submittedCopy : legacyCopy,
+        attributeIds,
+        categoryIds,
+        snapshot: parseSnapshot(formData.get("aiSnapshot")),
+        contentLocked,
+      });
+      queueAi = result.queued;
+    } else {
+      await prisma.product.update({ where: { id }, data: { ...data, ...legacyCopy } });
+      await replaceAssignments(id, categoryIds, attributeIds);
+      if (uploaded && !contentLocked) {
+        await prisma.$transaction((tx) => lifecycle.enrollImageRefresh(tx, id));
+        queueAi = true;
+      }
+    }
   } else {
     const clash = await prisma.product.findUnique({ where: { slug } });
     if (clash) slug = `${slug}-${Date.now().toString(36)}`;
@@ -317,43 +323,35 @@ export async function saveProductAction(formData: FormData) {
         return Boolean(row);
       },
     });
-    const created = await prisma.product.create({
-      data: {
-        slug,
-        sku,
-        price,
-        productType,
-        ...sizeData,
-        image,
-        accent,
-        ...localeCopy,
-        ...seoData,
-        sortOrder,
-        published,
-        googleShopping,
-        aiStatus: contentLocked ? "skipped" : "pending",
-      },
+    const created = await prisma.$transaction(async (tx) => {
+      const row = await tx.product.create({
+        data: {
+          slug,
+          sku,
+          price,
+          productType,
+          ...sizeData,
+          image: uploaded!.image,
+          imageFallback: uploaded!.imageFallback,
+          accent,
+          ...submittedCopy,
+          ...seoData,
+          sortOrder,
+          published,
+          googleShopping,
+          aiStatus: contentLocked ? "skipped" : "pending",
+          categories: { create: categoryIds.map((categoryId) => ({ categoryId })) },
+          attributes: { create: attributeIds.map((attributeId) => ({ attributeId, confidence: 1 })) },
+        },
+      });
+      await lifecycle.enrollCatalogAi(tx, row.id, contentLocked);
+      return row;
     });
     productId = created.id;
+    queueAi = !contentLocked;
   }
 
   if (productId) {
-    await prisma.productCategory.deleteMany({ where: { productId } });
-    if (categoryIds.length) {
-      await prisma.productCategory.createMany({
-        data: categoryIds.map((categoryId) => ({ productId, categoryId })),
-      });
-    }
-    await prisma.productAttribute.deleteMany({ where: { productId } });
-    if (attributeIds.length) {
-      await prisma.productAttribute.createMany({
-        data: attributeIds.map((attributeId) => ({
-          productId,
-          attributeId,
-          confidence: 1,
-        })),
-      });
-    }
     const cityStock = await readCityAvailabilityFromForm(formData);
     if (cityStock.length) {
       await upsertProductCityStock(productId, cityStock);
@@ -366,9 +364,7 @@ export async function saveProductAction(formData: FormData) {
   revalidatePath("/en/shop");
   revalidatePath("/vi/shop");
   bumpShopCatalogCache(slug);
-  void import("@/lib/catalog-ai/queue")
-    .then(({ processCatalogQueue }) => processCatalogQueue(1))
-    .catch((error) => console.error("[catalog-queue]", error));
+  if (queueAi) await scheduleCatalogAi(productId);
   {
     const { scheduleIndexNow } = await import("@/lib/indexnow/queue");
     const { productChangeUrls } = await import("@/lib/indexnow/events");
@@ -799,6 +795,7 @@ export async function saveAddonAction(formData: FormData) {
     1,
     Number(formData.get("validityDays") || 90) || 90,
   );
+
   const existingImage = String(formData.get("existingImage") || "");
 
   if (!nameEn || !nameVi || price < 0) {
