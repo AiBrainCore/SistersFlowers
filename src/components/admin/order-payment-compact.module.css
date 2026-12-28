@@ -447,9 +447,7 @@
   color: #5c574f;
 }
 
-button:focus-visible,
-a:focus-visible,
-summary:focus-visible {
+:is(.grid, .invoice, .dialog) :is(button, a, summary):focus-visible {
   outline: 2px solid #c24712;
   outline-offset: 2px;
 }
