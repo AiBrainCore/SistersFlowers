@@ -99,6 +99,7 @@ model Product {
   cityStock  ProductCityAvailability[]
   attributes ProductAttribute[]
   analysis   ProductAnalysis?
+  catalogAi  CatalogAiState?
   votes      ProductVote[]
   reviews    ProductReview[]
   promotions PromotionProduct[]
@@ -216,6 +217,52 @@ model ProductAnalysis {
   model            String   @default("")
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+}
+
+/// Automatic catalog AI queue entry. Only products enrolled here are processed.
+model CatalogAiState {
+  productId     String    @id
+  product       Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// full = new product automation; image = re-analyze a replaced photo only
+  mode          String    @default("full")
+  /// pending | processing | done | error | failed
+  status        String    @default("pending")
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now())
+  leaseToken    String?
+  leaseUntil    DateTime?
+  errorCode     String?
+  lastError     String?
+  /// AI-written copy fields: { [field]: { value: hash, source: hash } }
+  copy          Json      @default("{}")
+  /// Occasion category ids assigned by AI
+  aiCategories  String[]  @default([])
+  /// Attribute kinds or "occasion" that staff changed by hand
+  staffGroups   String[]  @default([])
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status, nextAttemptAt])
+}
+
+/// Daily catalog AI spend, keyed by the Vietnam calendar day.
+model CatalogAiUsage {
+  day          String   @id
+  requests     Int      @default(0)
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  /// Estimated cost in millionths of a US dollar
+  costMicros   Int      @default(0)
+  updatedAt    DateTime @updatedAt
+}
+
+/// Queue-wide pause after authentication, quota, or rate-limit errors.
+model CatalogAiControl {
+  id          String    @id @default("default")
+  pausedUntil DateTime?
+  pauseReason String?
+  pauseDetail String?
+  updatedAt   DateTime  @updatedAt
 }
 
 /// Batch enrichment job progress (admin / scripts).

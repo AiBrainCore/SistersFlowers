@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/app/admin/_shell";
 import { ProductForm } from "@/app/admin/products/product-form";
+import { CatalogAiPanel, ProductFormError } from "@/app/admin/products/catalog-ai-panel";
+import { prisma } from "@/lib/db";
+import { buildFormSnapshot } from "@/lib/catalog-ai/lifecycle";
 import { getProductById } from "@/lib/products";
 import { getAdminT } from "@/lib/admin-locale";
 import { listActiveCategories } from "@/lib/categories";
@@ -16,6 +19,7 @@ export default async function EditProductPage({
     returnQ?: string;
     returnStatus?: string;
     returnType?: string;
+    error?: string;
   }>;
 }) {
   const { id } = await params;
@@ -29,10 +33,15 @@ export default async function EditProductPage({
       listActiveAttributes(),
     ]);
   if (!product) notFound();
+  const aiState = await prisma.catalogAiState.findUnique({ where: { productId: id }, select: { mode: true } });
+  const aiSnapshot = aiState?.mode === "full" ? JSON.stringify(buildFormSnapshot(product, attributes)) : undefined;
 
   return (
     <AdminShell title={t.products.editTitle} section="products">
+      <ProductFormError t={t} error={sp.error} />
+      <CatalogAiPanel productId={id} locked={Boolean(product.contentLocked)} t={t} locale={locale} />
       <ProductForm
+        aiSnapshot={aiSnapshot}
         product={product}
         t={t}
         locale={locale}

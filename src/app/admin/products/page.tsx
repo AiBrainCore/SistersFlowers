@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AdminShell } from "@/app/admin/_shell";
+import { CatalogAiSummary } from "@/app/admin/products/catalog-ai-panel";
 import {
   deleteProductAction,
   quickSaveProductCityPricesAction,
@@ -109,6 +110,8 @@ export default async function AdminProductsPage({
           <span className="admin-products-saved">{t.products.priceError}</span>
         ) : null}
       </div>
+
+      <CatalogAiSummary t={t} />
 
       <form method="get" className="admin-products-filters">
         <label className="admin-filter-field">

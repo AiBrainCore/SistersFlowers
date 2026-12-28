@@ -44,6 +44,7 @@ export function ProductForm({
   returnQ = "",
   returnStatus = "all",
   returnType = "all",
+  aiSnapshot,
 }: {
   product?: Product;
   t: AdminDictionary;
@@ -54,6 +55,7 @@ export function ProductForm({
   returnQ?: string;
   returnStatus?: string;
   returnType?: string;
+  aiSnapshot?: string;
 }) {
   const [productType, setProductType] = useState(
     product?.productType || "bouquet",
@@ -71,9 +73,10 @@ export function ProductForm({
   const label = (en: string, vi: string) => (locale === "vi" ? vi : en);
   const cityLabel = (city: PricingCity) => label(city.nameEn, city.nameVi);
 
+  const aiManaged = !product || Boolean(aiSnapshot);
   const tagDefaults = {
-    en: "Wrapped bouquet",
-    vi: "Bó hoa gói giấy",
+    en: aiManaged ? "" : "Wrapped bouquet",
+    vi: aiManaged ? "" : "Bó hoa gói giấy",
     ru: "",
     ko: "",
     zh: "",
@@ -95,7 +98,7 @@ export function ProductForm({
       encType="multipart/form-data"
     >
       {product?.id ? <input type="hidden" name="id" value={product.id} /> : null}
-      <input type="hidden" name="existingImage" value={product?.image || ""} />
+      {aiSnapshot ? <input type="hidden" name="aiSnapshot" value={aiSnapshot} /> : null}
       <input type="hidden" name="returnQ" value={returnQ} />
       <input type="hidden" name="returnStatus" value={returnStatus} />
       <input type="hidden" name="returnType" value={returnType} />
@@ -205,6 +208,7 @@ export function ProductForm({
         <h2 className="admin-product-block-title">
           {t.products.copyBlockTitle}
         </h2>
+        {aiManaged ? <p className="admin-products-hint">{t.products.ai.copyHint}</p> : null}
 
         <div className="admin-locale-stack">
           {LOCALES.map((loc) => (
@@ -366,6 +370,7 @@ export function ProductForm({
             <input
               name="image"
               type="file"
+              required={!product}
               accept="image/jpeg,image/png,image/webp"
             />
           </label>

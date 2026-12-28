@@ -1,336 +1,399 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { Prisma } from "@prisma/client";
+import sharp from "sharp";
 import { prisma } from "@/lib/db";
 import { bumpShopCatalogCache } from "@/lib/shop-cache";
 import { aiAttributeConfidence } from "@/lib/google-merchant/product-facts";
-import { chatJsonParams, DEFAULT_OPENAI_MODEL } from "@/lib/openai-model";
-import { EXHAUSTED_PREFIX, failedAttempts, formatAttemptError, retryReady } from "./retry";
+import { analysisImageSource } from "@/lib/product-image";
+import { assertQueueOpen, CatalogAiHalt } from "./budget";
+import { CatalogAiApiError, openaiKey } from "./client";
+import {
+  applyCopy,
+  generationContext,
+  parseOwnership,
+  planBaseCopy,
+  planTranslations,
+  pruneOwnership,
+  readCopy,
+  type CopyOwnership,
+  type CopyTask,
+  type CopyValues,
+} from "./copy";
+import { analyzeImage, generateBaseCopy, translateCopy } from "./prompts";
+import { CATALOG_LEASE_MS, formatAttemptError, MAX_CATALOG_ATTEMPTS, retryDelayMs } from "./retry";
+import { CatalogAiValidationError, OCCASION_SLUGS, type Analysis } from "./schema";
 
-const VISION_MODEL = process.env.ENRICH_VISION_MODEL || DEFAULT_OPENAI_MODEL;
-const TRANSLATE_MODEL = process.env.TRANSLATE_MODEL || DEFAULT_OPENAI_MODEL;
-const LOCALE_FIELDS = ["name", "tag", "blurb", "story", "seoTitle", "seoDescription", "imageAlt"] as const;
+type Tx = Prisma.TransactionClient;
 
-type QueueProduct = {
-  id: string;
-  sku: string;
-  image: string;
-  imageFallback: string;
-  imageHash: string | null;
-  contentLocked: boolean;
-  contentSource: string;
-  aiStatus: string;
-  aiError: string | null;
-  aiProcessedAt: Date | null;
-  nameEn: string;
-  nameVi: string;
-  nameRu: string;
-  nameKo: string;
-  nameZh: string;
-  tagEn: string;
-  tagVi: string;
-  tagRu: string;
-  tagKo: string;
-  tagZh: string;
-  blurbEn: string;
-  blurbVi: string;
-  blurbRu: string;
-  blurbKo: string;
-  blurbZh: string;
-  storyEn: string;
-  storyVi: string;
-  storyRu: string;
-  storyKo: string;
-  storyZh: string;
-  seoTitleEn: string;
-  seoTitleVi: string;
-  seoTitleRu: string;
-  seoTitleKo: string;
-  seoTitleZh: string;
-  seoDescriptionEn: string;
-  seoDescriptionVi: string;
-  seoDescriptionRu: string;
-  seoDescriptionKo: string;
-  seoDescriptionZh: string;
-  imageAltEn: string;
-  imageAltVi: string;
-  imageAltRu: string;
-  imageAltKo: string;
-  imageAltZh: string;
-  analysis: { imageHash: string } | null;
-  attributes: Array<{ confidence: number }>;
-};
+class LeaseLost extends Error {}
+class ImageError extends Error {}
 
-function openaiKey() {
-  return process.env.OPENAI_API_KEY?.trim() || "";
+export async function lockCatalogAiState(tx: Tx, productId: string) {
+  const rows = await tx.$queryRaw<Array<{ productId: string }>>`
+    SELECT "productId" FROM "CatalogAiState" WHERE "productId" = ${productId} FOR UPDATE`;
+  if (!rows.length) return null;
+  return tx.catalogAiState.findUnique({ where: { productId } });
 }
 
-function missingLocales(product: QueueProduct) {
-  return (["Ru", "Ko", "Zh"] as const).some((locale) =>
-    LOCALE_FIELDS.some((field) => !String(product[`${field}${locale}`] || "").trim() && String(product[`${field}En`] || product[`${field}Vi`] || "").trim()),
-  );
-}
+const productInclude = {
+  analysis: true,
+  attributes: { include: { attribute: true } },
+  categories: { include: { category: true } },
+} satisfies Prisma.ProductInclude;
 
-function needsVision(product: QueueProduct) {
-  if (product.contentLocked) return false;
-  if (product.aiStatus === "pending" || product.aiStatus === "error") return true;
-  if (!product.analysis) return true;
-  return Boolean(product.imageHash && product.analysis.imageHash !== product.imageHash);
-}
+type QueueProduct = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
 
-async function openaiJson(model: string, messages: unknown[], maxTokens: number) {
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${openaiKey()}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      ...chatJsonParams(model, maxTokens),
-      response_format: { type: "json_object" },
-      messages,
-    }),
-    signal: AbortSignal.timeout(90_000),
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error?.message || `OpenAI HTTP ${response.status}`);
-  const content = body?.choices?.[0]?.message?.content;
-  if (!content) throw new Error("OpenAI returned an empty response");
-  return JSON.parse(content) as Record<string, unknown>;
-}
-
-async function analyzeImage(imageUrl: string) {
-  return openaiJson(
-    VISION_MODEL,
-    [
-      {
-        role: "system",
-        content:
-          "You are a florist photo analyst for Sisters Flowers (Vietnam). Identify only what is clearly visible. Never invent stem counts, hidden flowers, or exact dimensions. Return JSON only.",
-      },
-      {
-        role: "user",
-        content: [
-          {
-            type: "text",
-            text:
-              "Analyze this bouquet photo. Return JSON with keys: mainFlowers, secondaryFlowers, colors, styles, occasions, arrangementType, wrapping, dominantColor, confidence, warnings.",
-          },
-          { type: "image_url", image_url: { url: imageUrl, detail: "low" } },
-        ],
-      },
+function dueWhere(now: Date): Prisma.CatalogAiStateWhereInput {
+  return {
+    product: { contentLocked: false },
+    OR: [
+      { status: { in: ["pending", "error"] }, nextAttemptAt: { lte: now } },
+      { status: "processing", leaseUntil: { lt: now } },
     ],
-    800,
-  );
+  };
 }
 
-async function translateProduct(product: QueueProduct) {
-  return openaiJson(
-    TRANSLATE_MODEL,
-    [
-      {
-        role: "system",
-        content:
-          "You translate Sisters Flowers boutique product copy into Russian (ru), Korean (ko), and Simplified Chinese (zh). Keep brand names. Return JSON only with keys: nameRu,nameKo,nameZh,tagRu,tagKo,tagZh,blurbRu,blurbKo,blurbZh,storyRu,storyKo,storyZh,seoTitleRu,seoTitleKo,seoTitleZh,seoDescriptionRu,seoDescriptionKo,seoDescriptionZh,imageAltRu,imageAltKo,imageAltZh.",
+async function claim(productId: string, now = new Date()) {
+  return prisma.$transaction(async (tx) => {
+    const state = await lockCatalogAiState(tx, productId);
+    if (!state) return null;
+    const due =
+      ((state.status === "pending" || state.status === "error") && state.nextAttemptAt <= now) ||
+      (state.status === "processing" && (!state.leaseUntil || state.leaseUntil < now));
+    if (!due) return null;
+    const product = await tx.product.findUnique({ where: { id: productId }, include: productInclude });
+    if (!product || product.contentLocked) return null;
+    if (state.attempts >= MAX_CATALOG_ATTEMPTS) {
+      const message = state.lastError || "Processing was interrupted";
+      await tx.catalogAiState.update({
+        where: { productId },
+        data: { status: "failed", leaseToken: null, leaseUntil: null, errorCode: state.errorCode || "interrupted", lastError: message },
+      });
+      await tx.product.update({
+        where: { id: productId },
+        data: { aiStatus: "error", aiError: formatAttemptError(MAX_CATALOG_ATTEMPTS, message), aiProcessedAt: now },
+      });
+      return null;
+    }
+    const token = randomUUID();
+    const attempts = state.attempts + 1;
+    const claimed = await tx.catalogAiState.update({
+      where: { productId },
+      data: {
+        status: "processing",
+        attempts,
+        leaseToken: token,
+        leaseUntil: new Date(now.getTime() + CATALOG_LEASE_MS),
       },
-      {
-        role: "user",
-        content: JSON.stringify({
-          nameEn: product.nameEn,
-          nameVi: product.nameVi,
-          tagEn: product.tagEn,
-          tagVi: product.tagVi,
-          blurbEn: product.blurbEn,
-          blurbVi: product.blurbVi,
-          storyEn: product.storyEn,
-          storyVi: product.storyVi,
-          seoTitleEn: product.seoTitleEn,
-          seoTitleVi: product.seoTitleVi,
-          seoDescriptionEn: product.seoDescriptionEn,
-          seoDescriptionVi: product.seoDescriptionVi,
-          imageAltEn: product.imageAltEn,
-          imageAltVi: product.imageAltVi,
-        }),
-      },
-    ],
-    2200,
-  );
-}
-
-function text(value: unknown) {
-  return typeof value === "string" ? value.trim() : "";
-}
-
-function list(value: unknown) {
-  return Array.isArray(value) ? value.map((item) => String(item)) : [];
-}
-
-async function storeAnalysis(product: QueueProduct, imageHash: string, json: Record<string, unknown>) {
-  const confidence = aiAttributeConfidence(Number(json.confidence) || 0);
-  await prisma.productAnalysis.upsert({
-    where: { productId: product.id },
-    create: {
-      productId: product.id,
-      imageHash,
-      rawJson: json as Prisma.InputJsonValue,
-      mainFlowers: list(json.mainFlowers),
-      secondaryFlowers: list(json.secondaryFlowers),
-      colors: list(json.colors),
-      styles: list(json.styles),
-      occasions: list(json.occasions),
-      arrangementType: text(json.arrangementType) || "bouquet",
-      wrapping: text(json.wrapping),
-      confidence,
-      warnings: list(json.warnings),
-      model: VISION_MODEL,
-    },
-    update: {
-      imageHash,
-      rawJson: json as Prisma.InputJsonValue,
-      mainFlowers: list(json.mainFlowers),
-      secondaryFlowers: list(json.secondaryFlowers),
-      colors: list(json.colors),
-      styles: list(json.styles),
-      occasions: list(json.occasions),
-      arrangementType: text(json.arrangementType) || "bouquet",
-      wrapping: text(json.wrapping),
-      confidence,
-      warnings: list(json.warnings),
-      model: VISION_MODEL,
-    },
-  });
-
-  const staffOwns =
-    product.contentSource === "manual" ||
-    product.attributes.some((row) => row.confidence >= 1);
-  if (staffOwns) return;
-
-  const slugs = [
-    ...list(json.mainFlowers),
-    ...list(json.secondaryFlowers),
-    ...list(json.colors),
-    ...list(json.styles),
-    text(json.arrangementType),
-  ].filter(Boolean);
-  const attrs = await prisma.catalogAttribute.findMany({
-    where: { active: true, slug: { in: [...new Set(slugs)] } },
-  });
-  await prisma.productAttribute.deleteMany({ where: { productId: product.id } });
-  if (attrs.length) {
-    await prisma.productAttribute.createMany({
-      data: attrs.map((attr) => ({
-        productId: product.id,
-        attributeId: attr.id,
-        confidence,
-      })),
     });
+    await tx.product.update({
+      where: { id: productId },
+      data: { aiStatus: "processing", aiError: null, aiProcessedAt: now },
+    });
+    return { state: claimed, product, token };
+  });
+}
+
+/** Run writes only while this worker still holds the lease. */
+async function withLease<T>(productId: string, token: string, fn: (tx: Tx) => Promise<T>) {
+  return prisma.$transaction(async (tx) => {
+    const state = await lockCatalogAiState(tx, productId);
+    if (!state || state.leaseToken !== token) throw new LeaseLost();
+    return fn(tx);
+  });
+}
+
+async function loadImage(product: QueueProduct) {
+  const raw = analysisImageSource(product.image, product.imageFallback);
+  if (!raw) throw new ImageError("Product has no photo");
+  const url = raw.startsWith("http") ? raw : `https://sistersflowers.vn${raw}`;
+  let response: Response;
+  try {
+    response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  } catch (error) {
+    throw new ImageError(`Photo download failed: ${error instanceof Error ? error.message : "network error"}`);
+  }
+  if (!response.ok) throw new ImageError(`Photo download failed with HTTP ${response.status}`);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const hash = createHash("sha256").update(bytes).digest("hex");
+  return { bytes, hash };
+}
+
+async function visionJpeg(bytes: Buffer) {
+  try {
+    const jpeg = await sharp(bytes, { failOn: "error" })
+      .rotate()
+      .resize({ width: 768, height: 768, fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: 80 })
+      .toBuffer();
+    return jpeg.toString("base64");
+  } catch {
+    throw new ImageError("Photo could not be read");
   }
 }
 
-async function fillMissingTranslations(product: QueueProduct) {
-  if (!missingLocales(product) || product.contentLocked) return;
-  const translated = await translateProduct(product);
-  const data: Record<string, string> = {};
-  for (const locale of ["Ru", "Ko", "Zh"] as const) {
-    for (const field of LOCALE_FIELDS) {
-      const key = `${field}${locale}` as const;
-      if (!String(product[key] || "").trim()) {
-        const value = text(translated[key]);
-        if (value) data[key] = value;
-      }
+function storedAnalysis(row: NonNullable<QueueProduct["analysis"]>): Analysis {
+  const raw = (row.rawJson && typeof row.rawJson === "object" ? row.rawJson : {}) as Record<string, unknown>;
+  return {
+    mainFlowers: row.mainFlowers,
+    secondaryFlowers: row.secondaryFlowers,
+    colors: row.colors,
+    styles: row.styles,
+    occasions: row.occasions,
+    arrangementType: row.arrangementType,
+    wrapping: row.wrapping,
+    dominantColor: typeof raw.dominantColor === "string" ? raw.dominantColor : row.colors[0] || "",
+    confidence: row.confidence,
+    warnings: row.warnings,
+  };
+}
+
+async function saveAnalysis(tx: Tx, productId: string, imageHash: string, analysis: Analysis, model: string) {
+  const data = {
+    imageHash,
+    rawJson: analysis as unknown as Prisma.InputJsonValue,
+    mainFlowers: analysis.mainFlowers,
+    secondaryFlowers: analysis.secondaryFlowers,
+    colors: analysis.colors,
+    styles: analysis.styles,
+    occasions: analysis.occasions,
+    arrangementType: analysis.arrangementType,
+    wrapping: analysis.wrapping,
+    confidence: aiAttributeConfidence(analysis.confidence),
+    warnings: analysis.warnings,
+    model,
+  };
+  await tx.productAnalysis.upsert({ where: { productId }, create: { productId, ...data }, update: data });
+  await tx.product.update({ where: { id: productId }, data: { imageHash } });
+}
+
+async function applyAttributes(tx: Tx, product: QueueProduct, analysis: Analysis, staffGroups: string[]) {
+  const wanted: Record<string, string[]> = {
+    flower: [...analysis.mainFlowers, ...analysis.secondaryFlowers],
+    color: analysis.colors,
+    style: analysis.styles,
+    arrangement: analysis.arrangementType === "other" ? [] : [analysis.arrangementType],
+  };
+  const catalog = await tx.catalogAttribute.findMany({ where: { active: true } });
+  const confidence = aiAttributeConfidence(analysis.confidence);
+  for (const [kind, slugs] of Object.entries(wanted)) {
+    const current = product.attributes.filter((row) => row.attribute.kind === kind);
+    if (staffGroups.includes(kind) || current.some((row) => row.confidence >= 1)) continue;
+    const ids = catalog.filter((attr) => attr.kind === kind && slugs.includes(attr.slug)).map((attr) => attr.id);
+    await tx.productAttribute.deleteMany({
+      where: { productId: product.id, attributeId: { in: current.map((row) => row.attributeId) } },
+    });
+    if (ids.length) {
+      await tx.productAttribute.createMany({
+        data: ids.map((attributeId) => ({ productId: product.id, attributeId, confidence })),
+        skipDuplicates: true,
+      });
     }
   }
-  if (Object.keys(data).length) {
-    await prisma.product.update({ where: { id: product.id }, data });
-  }
-  const next = { ...product, ...data } as QueueProduct;
-  const requeued = [next.nameRu, next.nameKo, next.nameZh, next.nameEn, next.nameVi].some((name) => name === "");
-  if (requeued && missingLocales(next)) {
-    throw new Error("Translation left product fields empty");
-  }
 }
 
-export async function processCatalogQueue(limit = 5) {
-  if (!openaiKey()) return { ok: false, error: "openai_not_configured", processed: 0, failed: 0 };
-  const products = (await prisma.product.findMany({
-    where: {
-      published: true,
-      contentLocked: false,
-      AND: [{ OR: [{ aiError: null }, { NOT: { aiError: { startsWith: EXHAUSTED_PREFIX } } }] }],
-      OR: [
-        { aiStatus: { in: ["pending", "error", "processing"] } },
-        { analysis: null },
-        { nameRu: "" },
-        { nameKo: "" },
-        { nameZh: "" },
-        { nameEn: "" },
-        { nameVi: "" },
-      ],
-    },
-    include: {
-      analysis: { select: { imageHash: true } },
-      attributes: { select: { confidence: true } },
-    },
-    orderBy: { updatedAt: "asc" },
-    take: Math.max(limit * 4, 20),
-  })) as QueueProduct[];
+async function applyOccasions(
+  tx: Tx,
+  product: QueueProduct,
+  analysis: Analysis,
+  state: { staffGroups: string[]; aiCategories: string[] },
+) {
+  const current = product.categories.filter((row) => OCCASION_SLUGS.includes(row.category.slug));
+  const staffChose = current.some((row) => !state.aiCategories.includes(row.categoryId));
+  if (state.staffGroups.includes("occasion") || staffChose) return;
+  const categories = await tx.category.findMany({
+    where: { slug: { in: analysis.occasions }, active: true },
+    select: { id: true },
+  });
+  await tx.productCategory.deleteMany({
+    where: { productId: product.id, categoryId: { in: current.map((row) => row.categoryId) } },
+  });
+  const ids = categories.map((row) => row.id);
+  if (ids.length) {
+    await tx.productCategory.createMany({
+      data: ids.map((categoryId) => ({ productId: product.id, categoryId })),
+      skipDuplicates: true,
+    });
+  }
+  await tx.catalogAiState.update({ where: { productId: product.id }, data: { aiCategories: ids } });
+}
 
-  const todo = products
-    .filter((product) => retryReady(product) && (needsVision(product) || missingLocales(product)))
-    .slice(0, limit);
+async function saveCopy(
+  productId: string,
+  token: string,
+  values: CopyValues,
+  owned: CopyOwnership,
+  tasks: CopyTask[],
+  written: Partial<CopyValues>,
+) {
+  const next = applyCopy(values, owned, tasks, written);
+  const data = Object.fromEntries(tasks.map(({ key }) => [key, next.values[key]]));
+  await withLease(productId, token, async (tx) => {
+    await tx.product.update({ where: { id: productId }, data });
+    await tx.catalogAiState.update({ where: { productId }, data: { copy: next.owned as Prisma.InputJsonValue } });
+  });
+  return next;
+}
+
+async function runProduct(job: NonNullable<Awaited<ReturnType<typeof claim>>>) {
+  const { product, state, token } = job;
+  const image = await loadImage(product);
+  let analysis: Analysis;
+  if (product.analysis && product.analysis.imageHash === image.hash) {
+    analysis = storedAnalysis(product.analysis);
+    if (product.imageHash !== image.hash) {
+      await withLease(product.id, token, (tx) =>
+        tx.product.update({ where: { id: product.id }, data: { imageHash: image.hash } }),
+      );
+    }
+  } else {
+    const result = await analyzeImage(await visionJpeg(image.bytes), product);
+    analysis = result.analysis;
+    await withLease(product.id, token, (tx) => saveAnalysis(tx, product.id, image.hash, analysis, result.model));
+  }
+
+  if (state.mode === "full") {
+    await withLease(product.id, token, async (tx) => {
+      await applyAttributes(tx, product, analysis, state.staffGroups);
+      await applyOccasions(tx, product, analysis, state);
+    });
+
+    let values = readCopy(product);
+    let owned = pruneOwnership(values, parseOwnership(state.copy));
+    const context = generationContext(values, owned, { productType: product.productType, imageHash: image.hash });
+    const base = planBaseCopy(values, owned, context);
+    if (base.length) {
+      const written = await generateBaseCopy({ tasks: base, values, owned, analysis, productType: product.productType });
+      ({ values, owned } = await saveCopy(product.id, token, values, owned, base, written));
+    }
+    const translations = planTranslations(values, owned);
+    if (translations.length) {
+      const written = await translateCopy(translations, values);
+      ({ values, owned } = await saveCopy(product.id, token, values, owned, translations, written));
+    }
+  }
+
+  await withLease(product.id, token, async (tx) => {
+    await tx.catalogAiState.update({
+      where: { productId: product.id },
+      data: { status: "done", attempts: 0, leaseToken: null, leaseUntil: null, errorCode: null, lastError: null },
+    });
+    await tx.product.update({
+      where: { id: product.id },
+      data: { aiStatus: "applied", aiError: null, aiProcessedAt: new Date() },
+    });
+  });
+}
+
+function errorCode(error: unknown) {
+  if (error instanceof ImageError) return "image";
+  if (error instanceof CatalogAiValidationError) return "validation";
+  if (error instanceof CatalogAiApiError) return "api";
+  return "internal";
+}
+
+async function failProduct(productId: string, token: string, attempts: number, error: unknown) {
+  const message = (error instanceof Error ? error.message : "Catalog processing failed").slice(0, 400);
+  const exhausted = attempts >= MAX_CATALOG_ATTEMPTS;
+  const now = new Date();
+  await withLease(productId, token, async (tx) => {
+    await tx.catalogAiState.update({
+      where: { productId },
+      data: {
+        status: exhausted ? "failed" : "error",
+        nextAttemptAt: new Date(now.getTime() + retryDelayMs(attempts)),
+        leaseToken: null,
+        leaseUntil: null,
+        errorCode: errorCode(error),
+        lastError: message,
+      },
+    });
+    await tx.product.update({
+      where: { id: productId },
+      data: { aiStatus: "error", aiError: formatAttemptError(attempts, message), aiProcessedAt: now },
+    });
+  });
+  return message;
+}
+
+/** Put the product back without using up an attempt. */
+async function releaseProduct(productId: string, token: string, attempts: number) {
+  await withLease(productId, token, async (tx) => {
+    await tx.catalogAiState.update({
+      where: { productId },
+      data: { status: "pending", attempts: Math.max(0, attempts - 1), nextAttemptAt: new Date(), leaseToken: null, leaseUntil: null },
+    });
+    await tx.product.update({ where: { id: productId }, data: { aiStatus: "pending", aiError: null } });
+  });
+}
+
+export async function processCatalogQueue(limit = 5, opts: { productId?: string } = {}) {
+  if (!openaiKey()) return { ok: false, error: "openai_not_configured", processed: 0, failed: 0, queued: 0 };
+  const where = { ...dueWhere(new Date()), ...(opts.productId ? { productId: opts.productId } : {}) };
+  const candidates = await prisma.catalogAiState.findMany({
+    where,
+    orderBy: { nextAttemptAt: "asc" },
+    take: limit,
+    select: { productId: true },
+  });
+  if (!candidates.length) return { ok: true, processed: 0, failed: 0, queued: 0 };
+  try {
+    await assertQueueOpen();
+  } catch (error) {
+    if (error instanceof CatalogAiHalt) {
+      return { ok: false, error: error.reason, processed: 0, failed: 0, queued: candidates.length };
+    }
+    throw error;
+  }
 
   let processed = 0;
-  let failed = 0;
-  for (const product of todo) {
-    const retrying = product.aiStatus === "error" || product.aiStatus === "processing";
-    const attempt = (retrying ? failedAttempts(product.aiError) : 0) + 1;
-    const claimed = await prisma.product.updateMany({
-      where: { id: product.id, aiStatus: product.aiStatus },
-      data: {
-        aiStatus: "processing",
-        aiError: formatAttemptError(attempt, "processing"),
-        aiProcessedAt: new Date(),
-      },
-    });
-    if (claimed.count !== 1) continue;
+  const errors: Array<{ sku: string; code: string; message: string }> = [];
+  let halted: string | undefined;
+  for (const { productId } of candidates) {
+    const job = await claim(productId);
+    if (!job) continue;
     try {
-      if (needsVision(product)) {
-        const rawUrl = product.imageFallback || product.image;
-        const imageUrl = rawUrl.startsWith("http") ? rawUrl : `https://sistersflowers.vn${rawUrl}`;
-        const response = await fetch(imageUrl, { signal: AbortSignal.timeout(30_000) });
-        if (!response.ok) throw new Error(`image fetch ${response.status}`);
-        const bytes = Buffer.from(await response.arrayBuffer());
-        const imageHash = createHash("sha256").update(bytes).digest("hex");
-        if (product.analysis?.imageHash !== imageHash) {
-          const json = await analyzeImage(imageUrl);
-          await storeAnalysis(product, imageHash, json);
-        }
-        await prisma.product.update({
-          where: { id: product.id },
-          data: { imageHash },
-        });
-      }
-      await fillMissingTranslations(product);
-      await prisma.product.update({
-        where: { id: product.id },
-        data: { aiStatus: "applied", aiError: null, aiProcessedAt: new Date() },
-      });
+      await runProduct(job);
       processed += 1;
     } catch (error) {
-      failed += 1;
-      await prisma.product.update({
-        where: { id: product.id },
-        data: {
-          aiStatus: "error",
-          aiError: formatAttemptError(
-            attempt,
-            error instanceof Error ? error.message : "catalog queue failed",
-          ),
-          aiProcessedAt: new Date(),
-        },
-      });
+      if (error instanceof LeaseLost) continue;
+      try {
+        if (error instanceof CatalogAiHalt) {
+          await releaseProduct(productId, job.token, job.state.attempts);
+          halted = error.reason;
+          console.warn("[catalog-queue] halted", error.reason, error.message);
+          break;
+        }
+        const message = await failProduct(productId, job.token, job.state.attempts, error);
+        errors.push({ sku: job.product.sku, code: errorCode(error), message });
+        console.error("[catalog-queue]", job.product.sku, errorCode(error), message);
+      } catch (inner) {
+        if (!(inner instanceof LeaseLost)) throw inner;
+      }
     }
   }
-  if (processed) bumpShopCatalogCache();
-  return { ok: failed === 0, processed, failed, queued: todo.length };
+  if (processed) {
+    try {
+      bumpShopCatalogCache();
+    } catch (error) {
+      console.warn("[catalog-queue] cache refresh skipped", error instanceof Error ? error.message : error);
+    }
+  }
+  return {
+    ok: errors.length === 0 && !halted,
+    ...(halted ? { error: halted } : {}),
+    processed,
+    failed: errors.length,
+    queued: candidates.length,
+    ...(errors.length ? { errors } : {}),
+  };
+}
+
+/** Queue a product again from the start. */
+export async function requeueCatalogAi(tx: Tx, productId: string) {
+  await tx.catalogAiState.update({
+    where: { productId },
+    data: { status: "pending", attempts: 0, nextAttemptAt: new Date(), leaseToken: null, leaseUntil: null, errorCode: null, lastError: null },
+  });
+  await tx.product.update({ where: { id: productId }, data: { aiStatus: "pending", aiError: null } });
 }
