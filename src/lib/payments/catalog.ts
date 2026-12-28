@@ -4,7 +4,11 @@ import {
   type PaymentMethodDef,
   type PaymentMethodId,
 } from "@/lib/payments/methods";
-import { accountIsLive, resolvePaymentAccount } from "@/lib/payments/accounts";
+import {
+  accountIsLive,
+  pickSellerPaymentAccount,
+} from "@/lib/payments/accounts";
+import { sellerIsReady } from "@/lib/sellers";
 import { payosConfigured } from "@/lib/payments/payos";
 
 export type PaymentMethodView = PaymentMethodDef & {
@@ -50,6 +54,49 @@ export async function ensurePaymentMethodSettings() {
   }
 }
 
+/**
+ * Read the seller already linked to a city's primary studio.
+ * Payment method listing must not repair seller links or write settings.
+ */
+async function readSellerForCity(citySlug: string) {
+  const branch = await prisma.branch.findFirst({
+    where: { city: { slug: citySlug }, isPrimary: true },
+    select: { seller: true },
+  });
+  return branch?.seller ?? null;
+}
+
+async function vietqrAccountReady(citySlug: string | null | undefined) {
+  if (!citySlug) {
+    const live = await prisma.paymentAccount.count({
+      where: {
+        active: true,
+        verifiedAt: { not: null },
+        OR: [
+          { sellerId: { not: null } },
+          { citySlug: { not: null } },
+          { branchId: { not: null } },
+        ],
+      },
+    });
+    return { sellerReady: false, vietqrReady: live > 0 };
+  }
+  const seller = await readSellerForCity(citySlug);
+  if (!sellerIsReady(seller) || !seller) return { sellerReady: false, vietqrReady: false };
+  const accounts = await prisma.paymentAccount.findMany({
+    where: { active: true, sellerId: seller.id },
+    orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
+  });
+  const account = pickSellerPaymentAccount(accounts, {
+    sellerId: seller.id,
+    citySlug,
+  });
+  return {
+    sellerReady: true,
+    vietqrReady: Boolean(account && accountIsLive(account)),
+  };
+}
+
 /** One-shot: turn on VietQR only; keep unfinished methods Soon. Safe to re-run. */
 export async function applyStorefrontPaymentDefaults() {
   await ensurePaymentMethodSettings();
@@ -80,28 +127,13 @@ export async function applyStorefrontPaymentDefaults() {
 export async function listPaymentMethodsForDisplay(input?: {
   citySlug?: string | null;
 }): Promise<PaymentMethodView[]> {
-  await ensurePaymentMethodSettings();
-  const settings = await settingsMap();
-  const account = input?.citySlug
-    ? await resolvePaymentAccount({ citySlug: input.citySlug })
-    : null;
-  const vietqrReady = input?.citySlug
-    ? Boolean(account && accountIsLive(account))
-    : (
-        await prisma.paymentAccount.count({
-          where: {
-            active: true,
-            verifiedAt: { not: null },
-            OR: [
-              { sellerId: { not: null } },
-              { citySlug: { not: null } },
-              { branchId: { not: null } },
-            ],
-          },
-        })
-      ) > 0;
-  const { sellerForCity, sellerIsReady } = await import("@/lib/sellers");
-  const sellerReady = sellerIsReady(await sellerForCity(input?.citySlug));
+  // Reads use stored settings. Missing rows fall back to catalog defaults
+  // and are created only by ensurePaymentMethodSettings on admin writes.
+  const [settings, accountState] = await Promise.all([
+    settingsMap(),
+    vietqrAccountReady(input?.citySlug),
+  ]);
+  const { vietqrReady, sellerReady } = accountState;
   const payosReady = payosConfigured() && sellerReady;
 
   return PAYMENT_METHODS.map((m) => {
