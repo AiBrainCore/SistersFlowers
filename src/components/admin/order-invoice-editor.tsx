@@ -1,22 +1,33 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import s from "./order-payment-compact.module.css";
+
+const CancelContext = createContext<() => void>(() => {});
 
 export function OrderInvoiceEditor({
   children,
   actions,
   editLabel,
   initialOpen = false,
+  revision,
+  error,
 }: {
   children: ReactNode;
   actions: ReactNode;
   editLabel?: string;
   initialOpen?: boolean;
+  revision: number;
+  error?: string;
 }) {
   const [open, setOpen] = useState(initialOpen);
-  const [revision, setRevision] = useState(0);
+  const [reset, setReset] = useState(0);
   const id = useId();
+
+  useEffect(() => {
+    setOpen(Boolean(error));
+    setReset((r) => r + 1);
+  }, [revision, error]);
 
   return (
     <>
@@ -28,30 +39,36 @@ export function OrderInvoiceEditor({
             className={s.editButton}
             aria-expanded={open}
             aria-controls={id}
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => {
+              if (open) setReset((r) => r + 1);
+              setOpen(!open);
+            }}
           >
             {editLabel}
           </button>
         ) : null}
       </div>
       {editLabel ? (
-        <div
-          id={id}
-          className={s.invoiceEditorBody}
-          hidden={!open}
-          ref={(node) => {
-            if (!node) return;
-            const cancel = () => {
+        <div id={id} className={s.invoiceEditorBody} hidden={!open}>
+          <CancelContext.Provider
+            value={() => {
               setOpen(false);
-              setRevision((r) => r + 1);
-            };
-            node.addEventListener("invoice-cancel", cancel);
-            return () => node.removeEventListener("invoice-cancel", cancel);
-          }}
-        >
-          <div key={revision}>{children}</div>
+              setReset((r) => r + 1);
+            }}
+          >
+            <div key={reset}>{children}</div>
+          </CancelContext.Provider>
         </div>
       ) : null}
     </>
+  );
+}
+
+export function OrderInvoiceCancel({ label }: { label: string }) {
+  const cancel = useContext(CancelContext);
+  return (
+    <button type="button" className="admin-btn secondary admin-btn-sm" onClick={cancel}>
+      {label}
+    </button>
   );
 }

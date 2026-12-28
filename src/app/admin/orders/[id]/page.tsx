@@ -195,7 +195,7 @@ export default async function AdminOrderDetailPage({
           : t.orders.awaitingPayment;
   const displayedMethod =
     isStudio && order.paymentStatus !== "paid" && order.balanceMethod === "cash" &&
-    order.paymentStatus !== "cod"
+    order.paymentStatus !== "cod" && !depositStillDue
       ? "cash"
       : order.paymentMethod;
   const methodDefinition = PAYMENT_METHODS.find((m) => m.id === displayedMethod);
@@ -204,6 +204,8 @@ export default async function AdminOrderDetailPage({
     displayedMethod === "cash" ? t.orders.compact.cash :
     displayedMethod === "transfer" ? t.orders.compact.transfer :
     displayedMethod === "cod" ? t.orders.compact.cod :
+    displayedMethod === "cash_pickup" ? t.orders.compact.cashPickup :
+    displayedMethod === "whatsapp" ? t.orders.compact.chat :
     methodDefinition
       ? (locale === "vi" ? methodDefinition.nameVi : methodDefinition.nameEn)
       : displayedMethod;
@@ -533,8 +535,8 @@ export default async function AdminOrderDetailPage({
                               ? `${sellerDisplayName(sellerSnapshot, locale)} · ${sellerSnapshot.taxCode}`
                               : ""
                           }
-                          showAmount={visibleIntents.length > 1}
-                          showTitle={visibleIntents.length > 1}
+                          showAmount={visibleIntents.length > 1 || row.amount !== remain}
+                          showTitle={visibleIntents.length > 1 || row.amount !== remain}
                           labels={{
                             title:
                               row.purpose === "deposit"
@@ -546,6 +548,7 @@ export default async function AdminOrderDetailPage({
                             copyLink: t.orders.compact.copyLink,
                             enlarge: t.orders.compact.enlarge,
                             close: t.orders.compact.close,
+                            copyError: t.orders.compact.copyError,
                             payLink: t.orders.compact.copyLink,
                             copy: t.orders.payShareCopy,
                             copied: t.orders.payShareCopied,
@@ -572,6 +575,8 @@ export default async function AdminOrderDetailPage({
                   accountName={accountSnapshot?.accountName || ""}
                   accountNumber={accountSnapshot?.accountNumber || ""}
                   transferRef={intent.reference}
+                  showAmount={intent.amount !== remain}
+                  showTitle={intent.amount !== remain}
                   sellerLabel={
                     sellerSnapshot
                       ? `${sellerDisplayName(sellerSnapshot, locale)} · ${sellerSnapshot.taxCode}`
@@ -580,9 +585,10 @@ export default async function AdminOrderDetailPage({
                   labels={{
                     title: t.orders.payShareTitle,
                     hint: t.orders.payShareHint,
-                            copyLink: t.orders.compact.copyLink,
-                            enlarge: t.orders.compact.enlarge,
-                            close: t.orders.compact.close,
+                    copyLink: t.orders.compact.copyLink,
+                    enlarge: t.orders.compact.enlarge,
+                    close: t.orders.compact.close,
+                    copyError: t.orders.compact.copyError,
                     payLink: t.orders.compact.copyLink,
                     copy: t.orders.payShareCopy,
                     copied: t.orders.payShareCopied,

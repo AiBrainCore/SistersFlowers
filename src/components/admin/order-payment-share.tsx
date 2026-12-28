@@ -10,12 +10,16 @@ function CopyValue({
   label,
   copiedLabel,
   className,
+  replaceOnCopy = false,
+  onFailure,
 }: {
   value: string;
   children: React.ReactNode;
   label: string;
   copiedLabel: string;
   className?: string;
+  replaceOnCopy?: boolean;
+  onFailure?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
   return (
@@ -31,11 +35,12 @@ function CopyValue({
           window.setTimeout(() => setCopied(false), 1600);
         } catch {
           setCopied(false);
+          onFailure?.();
         }
       }}
     >
-      {children}
-      <span className={s.copyStatus} aria-live="polite">{copied ? copiedLabel : ""}</span>
+      {replaceOnCopy && copied ? copiedLabel : children}
+      <span className={replaceOnCopy ? s.srOnly : s.copyStatus} aria-live="polite">{copied ? copiedLabel : ""}</span>
     </button>
   );
 }
@@ -82,9 +87,11 @@ export function OrderPaymentShare({
     copyLink: string;
     enlarge: string;
     close: string;
+    copyError: string;
   };
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
   return (
     <div className={s.share}>
       {showTitle || showAmount ? (
@@ -136,7 +143,7 @@ export function OrderPaymentShare({
         </dl>
       </div>
       <div className={s.shareActions}>
-        <CopyValue value={payUrl} label={labels.payLink} copiedLabel={labels.copied} className={s.copyLink}>
+        <CopyValue value={payUrl} label={labels.payLink} copiedLabel={labels.copied} className={s.copyLink} replaceOnCopy onFailure={() => setCopyFailed(true)}>
           {labels.copyLink}
         </CopyValue>
         <div className={s.saveQr}>
@@ -149,6 +156,12 @@ export function OrderPaymentShare({
           />
         </div>
       </div>
+      {copyFailed ? (
+        <div role="alert" className={s.copyError}>
+          <span>{labels.copyError}</span>
+          <input readOnly value={payUrl} aria-label={labels.payLink} onFocus={(e) => e.currentTarget.select()} />
+        </div>
+      ) : null}
       <dialog
         ref={dialog}
         className={s.dialog}

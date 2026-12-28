@@ -10,8 +10,7 @@ import { InvoiceDetailsFields } from "@/components/invoice-details-fields";
 import { saveOrderBillingAction } from "@/app/admin/invoices/actions";
 import s from "@/app/admin/invoices/invoices.module.css";
 import compact from "./order-payment-compact.module.css";
-import { OrderInvoiceCancel } from "./order-invoice-cancel";
-import { OrderInvoiceEditor } from "./order-invoice-editor";
+import { OrderInvoiceCancel, OrderInvoiceEditor } from "./order-invoice-editor";
 import { FinanceDeliveryForm } from "./finance-delivery-form";
 
 export async function OrderInvoiceSummary({
@@ -79,6 +78,8 @@ export async function OrderInvoiceSummary({
         <OrderInvoiceEditor
           editLabel={canEditBilling(staff.role) && !official.length ? u.edit : undefined}
           initialOpen={Boolean(error)}
+          revision={evaluation.billing.revision}
+          error={error}
           actions={<>
 
           <Link href={`/admin/invoices/${order.id}`}>{u.history}</Link>
@@ -89,7 +90,7 @@ export async function OrderInvoiceSummary({
             <a href={`/api/admin/invoices/${current.id}/xml`}>{c.downloadXml}</a>
           ) : null}
           {current?.viewUrl ? (
-            <a href={current.viewUrl} target="_blank" rel="noreferrer">{c.openLookup}</a>
+            <a href={current.viewUrl} target="_blank" rel="noopener noreferrer">{c.openLookup}</a>
           ) : null}
           </>}
         >

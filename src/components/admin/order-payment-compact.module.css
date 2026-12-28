@@ -562,7 +562,7 @@ summary:focus-visible {
     gap: 6px;
   }
 
-  .actions :global(.admin-order-pay-field > span) {
+  .actions :global(.admin-order-detail-actions > .admin-order-pay-field > span:first-child) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -701,7 +701,7 @@ summary:focus-visible {
     margin: 0;
   }
 
-  .grid .actions :global(.admin-order-pay-field > span) {
+  .grid .actions :global(.admin-order-detail-actions > .admin-order-pay-field > span:first-child) {
     position: absolute !important;
   }
 
@@ -734,5 +734,231 @@ summary:focus-visible {
     margin: 0;
     padding: 0;
     border: 0;
+  }
+}
+
+.grid .actions :global(.admin-order-detail-actions > .admin-order-pay-field) {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  gap: 4px 8px;
+}
+
+.grid .actions :global(.admin-order-detail-actions > .admin-order-pay-field > span) {
+  margin: 0;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12px;
+}
+
+.grid .actions :global(.admin-order-detail-actions > .admin-order-pay-field select) {
+  flex: 1 1 120px;
+  width: auto;
+  min-width: 0;
+  border-radius: 8px;
+}
+
+.grid .actions :global(.admin-order-detail-actions > .admin-order-pay-field > span:not(:first-child)) {
+  flex: 1 1 100%;
+  opacity: 1;
+}
+
+.grid .actions :global(.admin-order-pay-row .admin-order-pay-field) {
+  flex: 0 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .payment {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: flex-start;
+    justify-content: space-between;
+    gap: 6px 8px;
+  }
+
+  .payment > * {
+    flex: 0 0 100%;
+  }
+
+  .payment > .heading,
+  .payment > .paymentSummary {
+    flex: 0 1 auto;
+  }
+
+  .payment > .paymentSummary {
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .settled {
+    align-items: center;
+  }
+
+  .settled .items {
+    display: flex;
+    gap: 4px;
+  }
+
+  .settled .items :global(.admin-order-detail-total) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 12px;
+  }
+
+  .settled .items :global(.admin-order-detail-breakline) {
+    gap: 8px;
+  }
+
+  .settled .items :global(.admin-order-detail-thumb) {
+    width: 40px;
+    height: 40px;
+  }
+
+  .settled .paymentSummary {
+    font-size: 14px;
+  }
+
+  .settled .paymentSummary strong {
+    font-size: 18px;
+  }
+
+  .settled .payment {
+    align-content: center;
+  }
+
+  .grid.settled .actions :global(.admin-btn) {
+    min-height: 34px !important;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .settled .items {
+    display: flex;
+    gap: 6px;
+  }
+  .settled .items :global(.admin-order-detail-total) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .seller {
+    padding-top: 4px;
+  }
+  .seller > span:first-child,
+  .seller strong {
+    width: auto;
+  }
+  .grid .actions :global(.admin-order-pay-field select) {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  .invoice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+  }
+  .invoiceTitle {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .invoice > .status {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .invoiceBuyer {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .invoiceNumber {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .invoiceActions {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+  .invoiceEditorBody,
+  .invoiceFull,
+  .invoice > details {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 359px) {
+  .grid .actions .documents {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+@media (min-width: 768px) {
+  .invoiceEditorBody :global([data-testid="invoice-details"] > div) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .invoiceEditorBody :global([data-testid="invoice-details"] > div > *) {
+    grid-column: 1 / -1;
+  }
+  .invoiceEditorBody :global([data-testid="invoice-details"] > div > [data-compact-option]) {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .invoiceEditorBody :global([data-testid="invoice-details"] > button) {
+    width: 44px;
+    height: 44px;
+  }
+  .invoiceEditorBody :global([data-testid="invoice-details"] > summary) {
+    min-height: 44px;
+    padding-right: 48px;
+  }
+  .invoiceEditorBody :global(fieldset label) {
+    min-height: 44px;
+  }
+}
+
+.copyError {
+  display: grid;
+  gap: 4px;
+  color: #a12d20;
+  font-size: 12px;
+}
+.copyError input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #d8cec3;
+  border-radius: 8px;
+  background: #fff;
+  color: #302b26;
+}
+
+@media (min-width: 1280px) {
+  .grid {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.3fr) minmax(230px, 1fr);
+  }
+}
+
+@media (max-width: 359px) {
+  .invoiceBuyer {
+    grid-column: 1 / -1;
+  }
+  .invoiceActions {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    justify-content: flex-start;
   }
 }
