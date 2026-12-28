@@ -46,6 +46,18 @@ export async function takeIvoryConversationAction(formData: FormData) {
   revalidatePath(`/admin/ivory/${conversation.id}`);
 }
 
+export async function closeIvoryConversationAction(formData: FormData) {
+  const id = String(formData.get("id") || "");
+  const { conversation } = await staffConversation(id);
+  if (!conversation) return;
+  await prisma.ivoryConversation.update({
+    where: { id: conversation.id },
+    data: { status: "closed", assignedStaffId: null },
+  });
+  revalidatePath("/admin/ivory");
+  revalidatePath(`/admin/ivory/${conversation.id}`);
+}
+
 export async function releaseIvoryConversationAction(formData: FormData) {
   const id = String(formData.get("id") || "");
   const { conversation } = await staffConversation(id);

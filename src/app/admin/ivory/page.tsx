@@ -1,71 +1,87 @@
 import Link from "next/link";
 import { AdminShell } from "@/app/admin/_shell";
+import { IvoryLive } from "@/components/admin/ivory-live";
+import { readAdminCityView } from "@/lib/admin-city-context";
 import { requireStaff } from "@/lib/admin-auth";
 import { getAdminT } from "@/lib/admin-locale";
 import { prisma } from "@/lib/db";
+import { ivoryPreview, ivoryTime } from "@/lib/ivory-admin";
 import { ivoryConversationWhereForCityScope } from "@/lib/staff-roles";
-import { ivoryChannelStatus } from "@/features/ivory/channels";
+
+const STATUS_ORDER: Record<string, number> = { waiting_staff: 0, staff: 1, bot: 2, closed: 3 };
 
 export default async function AdminIvoryPage() {
   const staff = await requireStaff({ minRole: "manager" });
-  const { t } = await getAdminT();
-  const channels = ivoryChannelStatus();
+  const { locale, t } = await getAdminT();
+  const cityView = await readAdminCityView(staff.cityScope);
   const conversations = await prisma.ivoryConversation.findMany({
-    where: ivoryConversationWhereForCityScope(staff.cityScope),
+    where: {
+      ...ivoryConversationWhereForCityScope(staff.cityScope),
+      ...(cityView === "all" ? {} : { citySlug: cityView }),
+    },
     orderBy: { lastMessageAt: "desc" },
-    take: 80,
+    take: 120,
     include: {
-      messages: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-      },
+      messages: { orderBy: { createdAt: "desc" }, take: 6 },
     },
   });
+  const sorted = [...conversations].sort(
+    (a, b) =>
+      (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) ||
+      b.lastMessageAt.getTime() - a.lastMessageAt.getTime(),
+  );
+  const waiting = sorted.filter((row) => row.status === "waiting_staff").length;
+
+  const statusLabel: Record<string, string> = {
+    bot: t.ivory.statusBot,
+    waiting_staff: t.ivory.statusWaiting,
+    staff: t.ivory.statusStaff,
+    closed: t.ivory.statusClosed,
+  };
 
   return (
     <AdminShell title={t.ivory.title} section="ivory">
-      <p className="mb-4 text-sm opacity-80">{t.ivory.intro}</p>
-      <p className="mb-4 text-sm">
-        {t.ivory.channels}: Messenger {channels.messenger ? t.ivory.on : t.ivory.off}
-        {" · "}Instagram {channels.instagram ? t.ivory.on : t.ivory.off}
-        {" · "}WhatsApp {channels.whatsapp ? t.ivory.on : t.ivory.off}
-        {" · "}Zalo {channels.zalo ? t.ivory.on : t.ivory.off}
-      </p>
-      <div className="admin-card" style={{ padding: 0, overflow: "hidden" }}>
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>{t.ivory.when}</th>
-              <th>{t.ivory.channel}</th>
-              <th>{t.ivory.city}</th>
-              <th>{t.ivory.status}</th>
-              <th>{t.ivory.lastMessage}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {conversations.length === 0 ? (
-              <tr>
-                <td colSpan={5} style={{ padding: 24, opacity: 0.7 }}>
-                  {t.ivory.empty}
-                </td>
-              </tr>
-            ) : (
-              conversations.map((row) => (
-                <tr key={row.id}>
-                  <td style={{ whiteSpace: "nowrap", fontSize: 12 }}>
-                    <Link href={`/admin/ivory/${row.id}`}>
-                      {row.lastMessageAt.toISOString().slice(0, 16).replace("T", " ")}
-                    </Link>
-                  </td>
-                  <td>{row.channel}</td>
-                  <td>{row.citySlug || t.ivory.unassigned}</td>
-                  <td>{row.status}</td>
-                  <td>{row.messages[0]?.body || "—"}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+      <IvoryLive />
+      <p className="admin-ivory-intro">{t.ivory.intro}</p>
+      {waiting ? (
+        <p className="admin-ivory-waiting" role="status">
+          {t.ivory.waitingCount.replace("{count}", String(waiting))}
+        </p>
+      ) : null}
+
+      <div className="admin-ivory-list">
+        {sorted.length === 0 ? <p className="admin-ivory-empty">{t.ivory.empty}</p> : null}
+        {sorted.map((row) => {
+          const lastCustomer = row.messages.find((m) => m.role === "customer");
+          const preview = ivoryPreview(lastCustomer?.body || row.messages[0]?.body);
+          const city =
+            row.citySlug === "dalat"
+              ? t.nav.cityDaLat
+              : row.citySlug === "danang"
+                ? t.nav.cityDaNang
+                : t.ivory.unassigned;
+          return (
+            <Link
+              key={row.id}
+              href={`/admin/ivory/${row.id}`}
+              className={`admin-ivory-row${row.status === "waiting_staff" ? " is-waiting" : ""}`}
+            >
+              <span className={`admin-ivory-status status-${row.status}`}>
+                {statusLabel[row.status] || row.status}
+              </span>
+              <span className="admin-ivory-main">
+                <span className="admin-ivory-preview">{preview || "—"}</span>
+                <span className="admin-ivory-meta">
+                  {city}
+                  {row.channel !== "web" ? ` · ${row.channel}` : ""}
+                  {" · "}
+                  {row.locale.toUpperCase()}
+                </span>
+              </span>
+              <span className="admin-ivory-time">{ivoryTime(row.lastMessageAt, locale)}</span>
+            </Link>
+          );
+        })}
       </div>
     </AdminShell>
   );

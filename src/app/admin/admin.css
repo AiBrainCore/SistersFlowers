@@ -5233,3 +5233,263 @@
   color: #c24712;
   text-decoration: underline;
 }
+
+/* —— Ivory chats —— */
+.admin-ivory-intro {
+  margin: 0 0 10px;
+  max-width: 720px;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.75;
+}
+
+.admin-ivory-waiting {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff0e8;
+  color: #a83d0e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-ivory-list {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-ivory-empty {
+  margin: 0;
+  padding: 16px;
+  opacity: 0.7;
+}
+
+.admin-ivory-row {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(31, 42, 36, 0.1);
+  border-radius: 12px;
+  background: #fffdf8;
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-ivory-row.is-waiting {
+  border-color: rgba(194, 71, 18, 0.45);
+  background: #fff7f1;
+}
+
+.admin-ivory-row:hover {
+  border-color: rgba(194, 71, 18, 0.5);
+}
+
+.admin-ivory-status {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f1ece5;
+  color: #5c574f;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-ivory-status.status-waiting_staff {
+  background: #c24712;
+  color: #fff;
+}
+
+.admin-ivory-status.status-staff {
+  background: #eaf4ec;
+  color: #27613a;
+}
+
+.admin-ivory-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-ivory-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.admin-ivory-row.is-waiting .admin-ivory-preview {
+  font-weight: 600;
+}
+
+.admin-ivory-meta,
+.admin-ivory-time {
+  font-size: 12px;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.admin-ivory-thread-bar,
+.admin-ivory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 0 10px;
+}
+
+.admin-ivory-messages {
+  display: grid;
+  gap: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid rgba(31, 42, 36, 0.1);
+  border-radius: 12px;
+  background: #fffdf8;
+}
+
+.admin-ivory-msg {
+  display: flex;
+}
+
+.admin-ivory-msg.from-customer {
+  justify-content: flex-start;
+}
+
+.admin-ivory-msg.from-bot,
+.admin-ivory-msg.from-staff {
+  justify-content: flex-end;
+}
+
+.admin-ivory-bubble {
+  display: grid;
+  gap: 6px;
+  max-width: min(560px, 88%);
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #f4efe8;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.admin-ivory-msg.from-bot .admin-ivory-bubble {
+  background: #fff4eb;
+}
+
+.admin-ivory-msg.from-staff .admin-ivory-bubble {
+  background: #eaf4ec;
+}
+
+.admin-ivory-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-ivory-who {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.admin-ivory-cards {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-ivory-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid rgba(31, 42, 36, 0.1);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-ivory-card img {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.admin-ivory-card span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.admin-ivory-card small {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.admin-ivory-reply {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid rgba(31, 42, 36, 0.1);
+  border-radius: 12px;
+  background: #fffdf8;
+}
+
+.admin-ivory-reply label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.admin-ivory-reply textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid rgba(31, 42, 36, 0.18);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.admin-ivory-reply .admin-btn {
+  justify-self: end;
+}
+
+@media (max-width: 640px) {
+  .admin-ivory-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .admin-ivory-status {
+    grid-column: 1;
+  }
+
+  .admin-ivory-time {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .admin-ivory-main {
+    grid-column: 1 / -1;
+  }
+
+  .admin-ivory-preview {
+    white-space: normal;
+  }
+
+  .admin-ivory-reply textarea {
+    font-size: 16px;
+  }
+
+  .admin-ivory-reply .admin-btn {
+    justify-self: stretch;
+  }
+}
