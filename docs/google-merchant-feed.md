@@ -43,7 +43,7 @@ Query params (primary):
 ## What the primary feed exports
 
 - Published products with **Google Shopping** enabled (`Product.googleShopping`, default on)
-- Bouquet size ladder → separate items (`SKU-sm`, `SKU-md`, `SKU-lg`) sharing `item_group_id` = SKU
+- Sized products (bouquets and Christmas trees) → one item for the smallest offered size, normally `SKU-sm` at the Small price, with `item_group_id` = SKU. `link` and `link_template` include `size=sm`, so the product page opens with that size selected and its structured data shows the same price. Customers can still choose a larger size on the page. Medium and Large variants are not exported.
 - Non-ladder types → one item per SKU
 - Required Google fields: `id`, `title`, `description`, `link`, `image_link`, `availability`, `condition`, `price` (`N VND`), `brand`, `identifier_exists=no`, `google_product_category`, `product_type`
 - Descriptions are generated from the shared catalog facts: product type, flowers, colors, occasions, packaging, and size. The short SEO description is not used. Storefront product copy and SEO descriptions are unchanged.
@@ -130,7 +130,7 @@ Production changes require the owner's approval.
 2. Confirm both Business Profiles are verified and linked to Merchant Center `5905263409`, and that Merchant Center shows `SF-DANANG` and `SF-DALAT`. Google recommends waiting 24 hours after linking or changing a store code before uploading inventory.
 3. Review the PR on staging. Check `/admin/shopping` and both XML and TSV feeds.
 4. After owner approval, merge and deploy. No database migration is required.
-5. After deployment and cache expiry, confirm the local inventory headers show `X-Local-Inventory-Stores: 2`. With the catalog on 27 December 2026, expect 2,460 rows: 1,230 per store.
+5. After deployment and cache expiry, confirm the local inventory headers show `X-Local-Inventory-Stores: 2`. With the 578-product catalog, expect 1,156 rows: 578 per store.
 6. In Merchant Center, update the existing primary source, wait for processing, then update the existing local inventory source.
 7. Check that both stores' products are processed, online Free listings remain active, and there are no invalid store code, duplicate ID, price, or availability errors.
 8. If local diagnostics fail, revert this change and redeploy with owner approval, then refetch the existing local source. This restores the previous Da Lat-only local feed without deleting Merchant Center data sources.

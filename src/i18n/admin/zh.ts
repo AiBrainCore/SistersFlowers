@@ -911,7 +911,7 @@ export const zh = {
   shopping: {
     title: "Google Shopping",
     intro:
-      "面向 Google Merchant Center 的实时商品信息流。将 XML URL 粘贴到 Merchant → Products → Feeds。尺码变体（Sm/Md/Lg）导出为共享同一 item_group_id（SKU）的独立条目。价格为 VND。无 GTIN — identifier_exists=no（手工花艺商品）。",
+      "面向 Google Merchant Center 的实时商品信息流。将 XML URL 粘贴到 Merchant → Products → Feeds。有尺码的商品只导出最小尺码及其价格。价格为 VND。无 GTIN — identifier_exists=no（手工花艺商品）。",
     error: "无法更新。",
     statsTitle: "信息流健康度",
     statProducts: "信息流范围内的已上架商品",

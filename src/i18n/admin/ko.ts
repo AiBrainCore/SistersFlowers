@@ -886,7 +886,7 @@ export const ko = {
   },
   shopping: {
     title: "Google Shopping",
-    intro: "Google Merchant Center용 라이브 상품 피드. XML URL을 Merchant → Products → Feeds에 붙여넣으세요. 사이즈 변형(Sm/Md/Lg)은 하나의 item_group_id(SKU)를 공유하는 별도 항목으로 내보냅니다. 가격은 VND. GTIN 없음 — identifier_exists=no(수제 플로리스트 상품).",
+    intro: "Google Merchant Center용 라이브 상품 피드. XML URL을 Merchant → Products → Feeds에 붙여넣으세요. 사이즈가 있는 상품은 가장 작은 사이즈만 해당 가격으로 내보냅니다. 가격은 VND. GTIN 없음 — identifier_exists=no(수제 플로리스트 상품).",
     error: "업데이트할 수 없습니다.",
     statsTitle: "피드 상태",
     statProducts: "피드 범위의 게시 상품",

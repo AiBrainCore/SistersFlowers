@@ -22,7 +22,7 @@ The stored `locale` records the language of the page on which the visitor submit
 Reviews belong to a product, and the database does not record which size the reviewer purchased. The feed therefore attaches each review to all exported variants of that product:
 
 - `sku`: the existing product SKU.
-- `offer_ids`: the exact `id` values exported by the combined Merchant product feed, such as `SF-0018-sm`, `SF-0018-md`, and `SF-0018-lg`, or the plain SKU for a product without sizes.
+- `offer_ids`: the exact `id` values exported by the combined Merchant product feed, such as `SF-0018-sm`, or the plain SKU for a product without sizes.
 - `item_group_ids`: the Merchant product feed's `item_group_id`.
 - `brands`: the brand configured for the Merchant product feed.
 

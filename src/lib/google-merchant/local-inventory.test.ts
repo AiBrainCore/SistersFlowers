@@ -214,10 +214,8 @@ describe("Google Merchant feeds for both stores", () => {
       local.rows.map((r) => `${r.storeCode}:${r.id}`),
       [
         "SF-DALAT:SF-1-sm",
-        "SF-DALAT:SF-1-md",
         "SF-DALAT:SF-2",
         "SF-DANANG:SF-1-sm",
-        "SF-DANANG:SF-1-md",
         "SF-DANANG:SF-3",
       ],
     );
@@ -236,10 +234,7 @@ describe("Google Merchant feeds for both stores", () => {
           primary.items
             .filter((i) => i.itemGroupId === "SF-1")
             .map((i) => [i.id, i.priceVnd]),
-          [
-            ["SF-1-sm", 450000],
-            ["SF-1-md", 600000],
-          ],
+          [["SF-1-sm", 450000]],
         );
         for (const item of primary.items) {
           assert.equal(new URL(item.link).searchParams.get("city"), store.citySlug);
@@ -247,6 +242,30 @@ describe("Google Merchant feeds for both stores", () => {
         }
         assert.equal(localItemsMissingFromPrimary(local, primary).length, 1);
       }
+    }
+  });
+
+  it("exports only the smallest offered size and preselects it on the landing page", async () => {
+    products = [
+      product("SF-A", { productType: "bouquet", priceSm: 450000, priceMd: 850000, priceLg: 1500000 }),
+      product("SF-B", { productType: "bouquet", priceSm: null, priceMd: 700000, priceLg: 900000 }),
+      product("SF-C", { productType: "christmas-tree", priceSm: 900000, priceMd: 1500000, priceLg: 3000000 }),
+      product("SF-D", { productType: "flower-basket", price: 600000, priceSm: 100000 }),
+    ];
+    for (const locale of locales) {
+      const feed = await buildCombinedMerchantFeed({ locale });
+      assert.deepEqual(
+        feed.items.map((i) => [i.id, i.priceVnd, new URL(i.link).searchParams.get("size")]),
+        [
+          ["SF-A-sm", 450000, "sm"],
+          ["SF-B-md", 700000, "md"],
+          ["SF-C-sm", 900000, "sm"],
+          ["SF-D", 600000, null],
+        ],
+      );
+      const local = await buildLocalInventoryFeed({ locale });
+      assert.equal(local.rows.length, 8);
+      assert.ok(local.rows.every((r) => feed.items.some((i) => i.id === r.id && i.priceVnd === r.priceVnd)));
     }
   });
 
@@ -259,8 +278,8 @@ describe("Google Merchant feeds for both stores", () => {
     );
     assert.equal(x.status, 200);
     assert.equal(x.headers.get("X-Local-Inventory-Stores"), "2");
-    assert.equal(x.headers.get("X-Local-Inventory-Rows"), "6");
-    assert.equal(t.headers.get("X-Local-Inventory-Rows"), "6");
+    assert.equal(x.headers.get("X-Local-Inventory-Rows"), "4");
+    assert.equal(t.headers.get("X-Local-Inventory-Rows"), "4");
     assert.match(x.headers.get("Cache-Control") || "", /s-maxage=900/);
     const xml = xmlItems(await x.text());
     const tsv = tsvItems(await t.text());
@@ -454,7 +473,7 @@ describe("Google Merchant feeds for both stores", () => {
           xml.map((i) => [i.id, i.price, i.availability]),
           baseline.items.map((i) => [i.id, `${i.priceVnd} VND`, i.availability]),
         );
-        assert.equal(xml.length, 2);
+        assert.equal(xml.length, 1);
         xml.forEach((item, index) => {
           assert.ok(item.title!.startsWith(expected[locale][0]));
           assert.ok(item.description!.includes(expected[locale][1]));
@@ -467,7 +486,7 @@ describe("Google Merchant feeds for both stores", () => {
           assert.doesNotMatch(xml[0]!.description!, /Wrapped|white paper|Rose bouquet/);
         }
         const local = await buildLocalInventoryFeed({ locale });
-        assert.equal(local.rows.length, 4);
+        assert.equal(local.rows.length, 2);
       }
     }
 
@@ -565,14 +584,18 @@ describe("Google Merchant feeds for both stores", () => {
         const items = xmlItems(await response.text());
         assert.deepEqual(
           items.map((i) => i.id),
-          ["SF-1-sm", "SF-1-md", "SF-3", "SF-2"],
+          ["SF-1-sm", "SF-3", "SF-2"],
         );
         if (baseline) assert.deepEqual(items, baseline);
         baseline = items;
-        assert.equal(items[0]!.link, `https://sistersflowers.vn/${locale}/shop/sf-1`);
-        assert.equal(items[1]!.price, "600000 VND");
-        assert.equal(items[2]!.link, `https://sistersflowers.vn/${locale}/shop/sf-3?city=danang`);
-        assert.equal(items[3]!.link, `https://sistersflowers.vn/${locale}/shop/sf-2?city=dalat`);
+        assert.equal(items[0]!.link, `https://sistersflowers.vn/${locale}/shop/sf-1?size=sm`);
+        assert.equal(items[0]!.price, "450000 VND");
+        assert.equal(
+          items[0]!.link_template,
+          `https://sistersflowers.vn/${locale}/shop/sf-1?size=sm&amp;store_code={store_code}`,
+        );
+        assert.equal(items[1]!.link, `https://sistersflowers.vn/${locale}/shop/sf-3?city=danang`);
+        assert.equal(items[2]!.link, `https://sistersflowers.vn/${locale}/shop/sf-2?city=dalat`);
         for (const item of items) {
           assert.match(item.price!, /^\d+ VND$/);
           assert.ok(item.link_template!.includes(`/${locale}/shop/`));
@@ -615,7 +638,7 @@ describe("Google Merchant feeds for both stores", () => {
     ];
     const combined = await buildCombinedMerchantFeed({ locale: "vi" });
     const shared = combined.items.find((i) => i.id === "SF-1-sm")!;
-    assert.equal(shared.link, "https://sistersflowers.vn/vi/shop/sf-1?city=danang");
+    assert.equal(shared.link, "https://sistersflowers.vn/vi/shop/sf-1?size=sm&city=danang");
     assert.equal(shared.salePriceVnd, undefined);
     const dalatOnly = combined.items.find((i) => i.id === "SF-2")!;
     assert.equal(dalatOnly.salePriceVnd, 400000);
@@ -629,8 +652,8 @@ describe("Google Merchant feeds for both stores", () => {
 
     cities[0].status = "inactive";
     const dalat = await buildCombinedMerchantFeed({ locale: "vi" });
-    assert.deepEqual(dalat.items.map((i) => i.id), ["SF-1-sm", "SF-1-md", "SF-2"]);
-    assert.ok(dalat.items.every((i) => i.link.endsWith("?city=dalat")));
+    assert.deepEqual(dalat.items.map((i) => i.id), ["SF-1-sm", "SF-2"]);
+    assert.ok(dalat.items.every((i) => new URL(i.link).searchParams.get("city") === "dalat"));
 
     cities[1].status = "inactive";
     assert.equal((await buildCombinedMerchantFeed({ locale: "vi" })).items.length, 0);
