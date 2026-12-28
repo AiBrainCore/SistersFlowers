@@ -114,7 +114,7 @@ describe("generated product reviews feed", () => {
         [...reviews[0]!.matchAll(/<offer_id>(.*?)<\/offer_id>/g)].map(
           (m) => m[1],
         ),
-        ["SF-1-sm", "SF-1-md"],
+        ["SF-1-sm"],
       );
       assert.match(reviews[0]!, /<item_group_id>SF-1<\/item_group_id>/);
       assert.match(reviews[1]!, /<offer_id>SF-2<\/offer_id>/);

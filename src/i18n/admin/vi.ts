@@ -914,7 +914,7 @@ export const vi = {
   shopping: {
     title: "Google Shopping",
     intro:
-      "Feed sản phẩm sống cho Google Merchant Center. Dán URL XML vào Merchant → Products → Feeds. Biến thể size (Sm/Md/Lg) xuất thành từng dòng, chung item_group_id (SKU). Giá VND. Không GTIN — identifier_exists=no (hoa thủ công).",
+      "Feed sản phẩm sống cho Google Merchant Center. Dán URL XML vào Merchant → Products → Feeds. Sản phẩm có size chỉ xuất size nhỏ nhất với giá của size đó. Giá VND. Không GTIN — identifier_exists=no (hoa thủ công).",
     error: "Không lưu được.",
     statsTitle: "Tình trạng feed",
     statProducts: "Sản phẩm published trong phạm vi feed",

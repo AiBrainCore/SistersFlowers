@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   getNetworkListPrice,
   getNetworkSellPrice,
+  landingNetworkPrice,
   offeredNetworkSizes,
 } from "@/lib/network-pricing";
 
@@ -64,6 +65,29 @@ describe("getNetworkListPrice", () => {
         priceLg: 900_000,
       }),
       ["sm", "lg"],
+    );
+  });
+});
+
+describe("landingNetworkPrice", () => {
+  const bouquet = {
+    price: 450_000,
+    productType: "bouquet",
+    priceSm: 450_000,
+    priceMd: 850_000,
+    priceLg: 1_500_000,
+  };
+
+  it("uses the requested size price and otherwise the list price", () => {
+    assert.equal(landingNetworkPrice(bouquet, "sm"), 450_000);
+    assert.equal(landingNetworkPrice(bouquet, "lg"), 1_500_000);
+    assert.equal(landingNetworkPrice(bouquet, undefined), 450_000);
+    assert.equal(landingNetworkPrice(bouquet, "xl"), 450_000);
+    assert.equal(landingNetworkPrice(bouquet, ["md", "lg"]), 450_000);
+    assert.equal(landingNetworkPrice({ ...bouquet, priceLg: null }, "lg"), 450_000);
+    assert.equal(
+      landingNetworkPrice({ ...bouquet, productType: "flower-basket" }, "lg"),
+      450_000,
     );
   });
 });

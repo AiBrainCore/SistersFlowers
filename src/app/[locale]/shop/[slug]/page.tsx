@@ -19,6 +19,7 @@ import {
   seoPublicUrl,
 } from "@/lib/seo";
 import { hasAnySizePrice } from "@/lib/product-sizes";
+import { landingNetworkPrice } from "@/lib/network-pricing";
 import { productGalleryImages } from "@/lib/product-gallery-images";
 import { ProductEngagementBar } from "@/components/product-engagement";
 import { ViewItemTracker } from "@/components/analytics-events";
@@ -194,14 +195,12 @@ export default async function ProductPage({
     story: productStory,
     deliveryHint: `${t.footer.flowerDeliveryDanang} · ${t.footer.flowerDeliveryDalat}`,
   });
+  const landingPrice = landingNetworkPrice(productWithPromo, query.size);
   const displayPrice =
     productWithPromo.promoPercentOff != null &&
     productWithPromo.promoPercentOff > 0
-      ? applyPercentOff(
-          productWithPromo.price,
-          productWithPromo.promoPercentOff,
-        ).price
-      : productWithPromo.price;
+      ? applyPercentOff(landingPrice, productWithPromo.promoPercentOff).price
+      : landingPrice;
   const studio = STUDIO_CONTACTS.find((item) => item.slug === activeCity.slug);
   const storeName = `Sisters Flowers ${cityDisplayName(activeCity, locale)}`;
   const storeAddress =

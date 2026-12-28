@@ -886,7 +886,7 @@ export const ru = {
   },
   shopping: {
     title: "Google Shopping",
-    intro: "Живая товарная лента для Google Merchant Center. Вставьте XML URL в Merchant → Products → Feeds. Варианты размера (Sm/Md/Lg) экспортируются отдельно с общим item_group_id (SKU). Цены в VND. Без GTIN — identifier_exists=no (handmade florist).",
+    intro: "Живая товарная лента для Google Merchant Center. Вставьте XML URL в Merchant → Products → Feeds. Для товаров с размерами экспортируется только самый маленький размер по его цене. Цены в VND. Без GTIN — identifier_exists=no (handmade florist).",
     error: "Не удалось обновить.",
     statsTitle: "Здоровье ленты",
     statProducts: "Опубликованные товары в области ленты",

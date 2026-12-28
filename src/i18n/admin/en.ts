@@ -917,7 +917,7 @@ export const en = {
   shopping: {
     title: "Google Shopping",
     intro:
-      "Live product feed for Google Merchant Center. Paste the XML URL into Merchant → Products → Feeds. Size variants (Sm/Md/Lg) export as separate items sharing one item_group_id (SKU). Prices are VND. No GTIN — identifier_exists=no (handmade florist goods).",
+      "Live product feed for Google Merchant Center. Paste the XML URL into Merchant → Products → Feeds. Sized products export only the smallest size at its price. Prices are VND. No GTIN — identifier_exists=no (handmade florist goods).",
     error: "Could not update.",
     statsTitle: "Feed health",
     statProducts: "Published products in feed scope",

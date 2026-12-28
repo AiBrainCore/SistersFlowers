@@ -78,6 +78,21 @@ export function getNetworkSellPrice(
   return Math.round(raw);
 }
 
+/** Price of a size requested in the product URL, or the product list price. */
+export function landingNetworkPrice(
+  product: NetworkPricedProduct,
+  requestedSize?: string | string[] | null,
+): number {
+  if (
+    typeof requestedSize === "string" &&
+    isProductSizeId(requestedSize) &&
+    offeredNetworkSizes(product).includes(requestedSize)
+  ) {
+    return getNetworkSellPrice(product, requestedSize) ?? product.price;
+  }
+  return product.price;
+}
+
 export function defaultNetworkSize(
   product: NetworkPricedProduct,
 ): ProductSizeId | null {

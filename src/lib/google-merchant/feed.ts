@@ -2,11 +2,8 @@ import { prisma } from "@/lib/db";
 import { BRAND } from "@/lib/brand";
 import { CHECKOUT_TEST_PRODUCT_SKU } from "@/lib/checkout-test-product";
 import { PUBLIC_SITE_ORIGIN, siteUrl } from "@/lib/seo";
-import {
-  productUsesSizeLadder,
-  sizeLabel,
-  type ProductSizeId,
-} from "@/lib/product-sizes";
+import { sizeLabel, type ProductSizeId } from "@/lib/product-sizes";
+import { getNetworkSellPrice, offeredNetworkSizes } from "@/lib/network-pricing";
 import type { Locale } from "@/i18n/config";
 import {
   listActivePromotions,
@@ -302,8 +299,11 @@ export async function buildGoogleMerchantFeed(
       continue;
     }
 
-    const link = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?city=${encodeURIComponent(citySlug)}`;
-    const linkTemplate = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?store_code={store_code}`;
+    // One offer per product: the smallest offered size, opened preselected on the page.
+    const feedSize = offeredNetworkSizes(product)[0];
+    const sizeQuery = feedSize ? `size=${feedSize}&` : "";
+    const link = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?${sizeQuery}city=${encodeURIComponent(citySlug)}`;
+    const linkTemplate = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${product.slug}?${sizeQuery}store_code={store_code}`;
     const productTypeLabel = merchantProductType(facts.productType, locale);
     const color = merchantColor(facts.colors, locale);
     const productDetails = merchantProductDetails(facts, locale);
@@ -406,32 +406,13 @@ export async function buildGoogleMerchantFeed(
     };
 
     // ONE PRICE network + optional Promotion sale_price for feed city.
-    if (productUsesSizeLadder(product.productType)) {
-      const sizes: { id: ProductSizeId; price: number | null | undefined }[] = [
-        { id: "sm", price: product.priceSm },
-        { id: "md", price: product.priceMd },
-        { id: "lg", price: product.priceLg },
-      ];
-      const offered = sizes.filter(
-        (s) => s.price != null && Number(s.price) > 0,
-      );
-      if (!offered.length) {
-        pushItem({
-          id: product.sku,
-          title: name,
-          priceVnd: product.price,
-        });
-      } else {
-        for (const size of offered) {
-          const label = sizeLabel(size.id, locale);
-          pushItem({
-            id: `${product.sku}-${size.id}`,
-            title: `${name} - ${label}`,
-            priceVnd: Number(size.price),
-            size: size.id,
-          });
-        }
-      }
+    if (feedSize) {
+      pushItem({
+        id: `${product.sku}-${feedSize}`,
+        title: `${name} - ${sizeLabel(feedSize, locale)}`,
+        priceVnd: getNetworkSellPrice(product, feedSize) ?? 0,
+        size: feedSize,
+      });
     } else {
       pushItem({
         id: product.sku,
