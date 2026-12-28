@@ -26,6 +26,7 @@ export function ProductCard({
   citySlug: _citySlug,
   storeCode,
   priority = false,
+  imageLoading,
   dictionary,
   myVote = null,
 }: {
@@ -36,6 +37,7 @@ export function ProductCard({
   storeCode?: string | null;
   /** First-row cards — improves LCP on shop. */
   priority?: boolean;
+  imageLoading?: "high" | "eager";
   dictionary?: Dictionary;
   /** Visitor's saved like/stars for this product (from sf_vote cookie). */
   myVote?: { liked: boolean; stars: number | null } | null;
@@ -83,7 +85,9 @@ export function ProductCard({
             fallback={product.imageFallback}
             alt={alt}
             fill
-            priority={priority}
+            priority={imageLoading ? undefined : priority}
+            loading={imageLoading ? "eager" : undefined}
+            fetchPriority={imageLoading === "high" ? "high" : undefined}
             className="object-cover transition duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             sizes="(min-width: 1280px) 33vw, 50vw"
           />

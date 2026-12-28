@@ -280,6 +280,10 @@ export const vi = {
     productSeoTitleSuffix: "Điện hoa Đà Nẵng & Đà Lạt | Sisters Flowers",
     intro:
       "Hoa tươi từ shop {city} — lọc theo màu, hoa, dịp và phong cách.",
+    cityIntro: "Đặt hoa tươi online tại Sisters Flowers. Bó hoa sinh nhật, giỏ hoa và hoa chúc mừng được thiết kế thủ công tại {city}. Giao hoa tận nơi hoặc nhận tại cửa hàng.",
+    freeDeliveryInfo: "Miễn phí giao hàng trong {km} km cho đơn từ {amount}.",
+    studioAddress: "Địa chỉ cửa hàng",
+    studioPhone: "Gọi cửa hàng",
     search: "Tìm",
     searchPlaceholder: "Hoa, quà, màu, dịp…",
     categories: "Dịp",
@@ -424,6 +428,9 @@ export const vi = {
       "Điền thông tin bên dưới. Thành phố này hiện chưa thanh toán online được. Giỏ hàng vẫn được giữ.",
     paymentUnavailable:
       "Thành phố này hiện chưa thanh toán online được. Giỏ hàng vẫn được giữ. Hãy nhắn studio trước khi thử thanh toán.",
+    paymentMethodsLoading: "Đang tải phương thức thanh toán…",
+    paymentMethodsError: "Không thể tải phương thức thanh toán. Giỏ hàng vẫn được giữ. Vui lòng thử lại.",
+    paymentMethodsRetry: "Thử lại",
     name: "Tên của bạn",
     phone: "Điện thoại / Zalo / WhatsApp",
     email: "Email",

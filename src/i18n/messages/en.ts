@@ -281,6 +281,10 @@ export const en = {
     productSeoTitleSuffix: "Flower delivery Da Nang & Da Lat | Sisters Flowers",
     intro:
       "Fresh flowers from our {city} shop — filter by colour, flower, occasion and style.",
+    cityIntro: "Order fresh flowers online from Sisters Flowers. Birthday bouquets, flower baskets and congratulatory flowers are handmade in {city}. Choose delivery or pickup at our store.",
+    freeDeliveryInfo: "Free delivery within {km} km on orders from {amount}.",
+    studioAddress: "Store address",
+    studioPhone: "Call the store",
     search: "Search",
     searchPlaceholder: "Flowers, gifts, colour, occasion…",
     categories: "Occasion",
@@ -425,6 +429,9 @@ export const en = {
       "Fill in the details below. Online payment is not available for this city yet. Your cart stays saved.",
     paymentUnavailable:
       "Online payment is not available for this city yet. Your cart is saved. Please message the studio before trying to pay.",
+    paymentMethodsLoading: "Loading payment methods…",
+    paymentMethodsError: "Could not load payment methods. Your cart is saved. Please try again.",
+    paymentMethodsRetry: "Try again",
     name: "Your name",
     phone: "Phone / Zalo / WhatsApp",
     email: "Email",

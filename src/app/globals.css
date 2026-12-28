@@ -686,3 +686,81 @@ body {
     font-size: 24px;
   }
 }
+
+/* Catalog: secondary seasonal offer below the products. */
+.christmas-trees-banner--compact {
+  max-width: 72rem;
+  margin: 0 16px 24px;
+  border: 1px solid rgba(194, 71, 18, 0.16);
+  border-radius: 16px;
+}
+
+.christmas-trees-banner--compact .christmas-trees-banner-inner {
+  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-areas:
+    "media start"
+    "media end";
+  column-gap: 12px;
+  row-gap: 4px;
+  max-width: none;
+  padding: 10px 44px 10px 10px;
+}
+
+.christmas-trees-banner--compact .christmas-trees-banner-media {
+  width: 72px;
+  height: 96px;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.christmas-trees-banner--compact .christmas-trees-banner-side--start {
+  justify-items: start;
+  text-align: left;
+}
+
+.christmas-trees-banner--compact .christmas-trees-banner-title {
+  font-size: 15px;
+}
+
+.christmas-trees-banner--compact .christmas-trees-banner-side--end {
+  gap: 4px;
+}
+
+.christmas-trees-banner--compact .christmas-trees-banner-cta {
+  min-height: 44px;
+}
+
+.christmas-trees-banner--compact .christmas-trees-banner-dismiss {
+  top: 2px;
+  right: 0;
+  width: 44px;
+  height: 44px;
+}
+
+@media (min-width: 640px) {
+  .christmas-trees-banner--compact {
+    margin-inline: 20px;
+  }
+
+  .christmas-trees-banner--compact .christmas-trees-banner-inner {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    grid-template-areas: "media start end";
+    column-gap: 20px;
+    padding: 12px 48px 12px 12px;
+  }
+
+  .christmas-trees-banner--compact .christmas-trees-banner-media {
+    width: 96px;
+    height: 112px;
+  }
+
+  .christmas-trees-banner--compact .christmas-trees-banner-side--end {
+    max-width: 24rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .christmas-trees-banner--compact {
+    margin-inline: auto;
+  }
+}

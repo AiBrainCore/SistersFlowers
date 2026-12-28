@@ -275,6 +275,10 @@ export const zh = {
     productSeoTitleSuffix: "岘港与大叻鲜花配送 | Sisters Flowers",
     intro:
       "来自我们 {city} 花店的鲜花——可按颜色、花材、场合与风格筛选。",
+    cityIntro: "在 Sisters Flowers 在线订购鲜花。生日花束、花篮和祝贺花艺均在{city}手工制作。可选择送货上门或到店自取。",
+    freeDeliveryInfo: "订单满 {amount}，{km} 公里内免费配送。",
+    studioAddress: "门店地址",
+    studioPhone: "致电门店",
     search: "搜索",
     searchPlaceholder: "花束、礼品、颜色、场合…",
     categories: "场合",
@@ -418,6 +422,9 @@ export const zh = {
       "请填写以下信息。该城市暂时无法在线付款。购物车会保留。",
     paymentUnavailable:
       "该城市暂时无法在线付款。购物车已保留。付款前请先联系工作室。",
+    paymentMethodsLoading: "正在加载付款方式…",
+    paymentMethodsError: "无法加载付款方式。您的购物车已保存，请重试。",
+    paymentMethodsRetry: "重试",
     name: "您的姓名",
     phone: "电话 / Zalo / WhatsApp",
     email: "邮箱",

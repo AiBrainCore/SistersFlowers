@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { Locale } from "@/i18n/config";
 
 const DISMISS_KEY = "sf_xmas_banner_dismissed_2025";
@@ -17,31 +17,45 @@ type Copy = {
   imageAlt: string;
 };
 
+function subscribe() {
+  return () => {};
+}
+
+function readVisible() {
+  try {
+    return window.localStorage.getItem(DISMISS_KEY) !== "1";
+  } catch {
+    return true;
+  }
+}
+
 /** Inline seasonal promo — no overlay, no modal, dismissible. */
 export function ChristmasTreesBanner({
   locale,
   copy,
+  compact = false,
 }: {
   locale: Locale;
   copy: Copy;
+  compact?: boolean;
 }) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    try {
-      if (window.localStorage.getItem(DISMISS_KEY) === "1") return;
-    } catch {
-      /* private mode */
-    }
-    setVisible(true);
-  }, []);
+  const [dismissedNow, setDismissedNow] = useState(false);
+  const storedVisible = useSyncExternalStore(
+    subscribe,
+    readVisible,
+    () => compact,
+  );
+  const visible = storedVisible && !dismissedNow;
 
   if (!visible) return null;
 
   const href = `/${locale}${PRODUCT_HREF}`;
 
   return (
-    <aside className="christmas-trees-banner" aria-label={copy.title}>
+    <aside
+      className={`christmas-trees-banner${compact ? " christmas-trees-banner--compact" : ""}`}
+      aria-label={copy.title}
+    >
       <div className="christmas-trees-banner-inner">
         <div className="christmas-trees-banner-side christmas-trees-banner-side--start">
           <p className="christmas-trees-banner-kicker">{copy.kicker}</p>
@@ -55,7 +69,11 @@ export function ChristmasTreesBanner({
             width={280}
             height={340}
             className="christmas-trees-banner-img"
-            sizes="(min-width: 1024px) 200px, (min-width: 768px) 160px, 96px"
+            sizes={
+              compact
+                ? "(min-width: 640px) 96px, 72px"
+                : "(min-width: 1024px) 200px, (min-width: 768px) 160px, 96px"
+            }
             quality={70}
             loading="lazy"
           />
@@ -78,7 +96,7 @@ export function ChristmasTreesBanner({
             } catch {
               /* ignore */
             }
-            setVisible(false);
+            setDismissedNow(true);
           }}
         >
           ×
