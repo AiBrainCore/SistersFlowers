@@ -29,8 +29,8 @@ const FORCE = process.env.ENRICH_FORCE === "1";
 const LIMIT = process.env.ENRICH_LIMIT
   ? Number(process.env.ENRICH_LIMIT)
   : null;
-const MODEL_VISION = process.env.ENRICH_VISION_MODEL || "gpt-4o-mini";
-const MODEL_COPY = process.env.ENRICH_COPY_MODEL || "gpt-4o-mini";
+const MODEL_VISION = process.env.ENRICH_VISION_MODEL || "gpt-6-luna";
+const MODEL_COPY = process.env.ENRICH_COPY_MODEL || "gpt-6-luna";
 const CONCURRENCY = Number(process.env.ENRICH_CONCURRENCY || 2);
 const PRODUCT_TYPE = (process.env.ENRICH_PRODUCT_TYPE || "bouquet").trim();
 
@@ -102,10 +102,11 @@ async function openaiJson({ apiKey, model, messages, maxTokens = 1200 }) {
     },
     body: JSON.stringify({
       model,
+      reasoning_effort: "none",
       temperature: 0.2,
       response_format: { type: "json_object" },
       messages,
-      max_tokens: maxTokens,
+      max_completion_tokens: maxTokens,
     }),
   });
   const body = await res.json();
@@ -205,10 +206,10 @@ async function generateCopy(apiKey, analysis, keywords) {
 }
 
 function estimateCostUsd(usageAccum) {
-  // Approximate gpt-4o-mini list rates (subject to change); tracking only.
+  // Approximate gpt-6-luna list rates (subject to change); tracking only.
   const inTok = usageAccum.prompt_tokens || 0;
   const outTok = usageAccum.completion_tokens || 0;
-  return (inTok * 0.15 + outTok * 0.6) / 1_000_000;
+  return (inTok * 0.1 + outTok * 0.5) / 1_000_000;
 }
 
 function pickKeywords(analysis) {

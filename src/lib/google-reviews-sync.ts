@@ -1,9 +1,10 @@
 /**
- * Daily Google review sync via OpenAI web_search (uses existing OPENAI_API_KEY).
- * No Google Places API. Homepage reads only from GooglePlaceSnapshot.
+ * Daily Google rating and review count sync via OpenAI web_search (uses existing OPENAI_API_KEY).
+ * No Google Places API. Review quotes always come from the verified GUEST_REVIEW_POOL.
  */
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
+import { DEFAULT_OPENAI_MODEL, searchReasoningParams } from "@/lib/openai-model";
 import {
   GUEST_REVIEW_POOL,
   STUDIO_GOOGLE_PROFILES,
@@ -19,12 +20,6 @@ const MIN_SYNC_AGE_MS = 20 * 60 * 60 * 1000;
 type StudioSyncPayload = {
   rating: number | null;
   reviewCount: number | null;
-  reviews: Array<{
-    name: string;
-    quote: string;
-    stars: number;
-    publishedAt?: string | null;
-  }>;
 };
 
 type SyncPayload = {
@@ -88,24 +83,19 @@ async function fetchReviewsViaOpenAI(): Promise<SyncPayload | null> {
   });
 
   const prompt = [
-    "Look up the current Google Maps / Google Business reviews for these two Sisters Flowers Shop listings in Vietnam.",
+    "Look up the current Google Maps / Google Business rating and review count for these two Sisters Flowers Shop listings in Vietnam.",
     "Use web search. Prefer the exact Place ID / Maps listing URLs below (do not confuse with other flower shops).",
     JSON.stringify(studios, null, 2),
     "",
     "Return ONLY a JSON object (no markdown) with this shape:",
-    "{",
-    '  "dalat": { "rating": number|null, "reviewCount": number|null, "reviews": [ {"name":"string","quote":"string","stars":5,"publishedAt":"YYYY-MM-DD or null"} ] },',
-    '  "danang": { "rating": number|null, "reviewCount": number|null, "reviews": [ {"name":"string","quote":"string","stars":5,"publishedAt":"YYYY-MM-DD or null"} ] }',
-    "}",
+    '{ "dalat": { "rating": number|null, "reviewCount": number|null }, "danang": { "rating": number|null, "reviewCount": number|null } }',
     "Rules:",
     "- rating is the live average (e.g. 4.8 or 5.0).",
     "- reviewCount is the live total number of Google reviews.",
-    "- reviews: up to 5 of the newest verbatim 5-star quotes only, newest first, original language, short author first name.",
-    "- publishedAt: the actual publication date in YYYY-MM-DD format, or null if unknown. Never invent dates.",
-    "- Never invent quotes. If you cannot verify text, return an empty reviews array but still set rating/reviewCount if visible.",
+    "- Use null for any value you cannot verify for that exact listing.",
   ].join("\n");
 
-  const model = process.env.OPENAI_REVIEWS_MODEL?.trim() || "gpt-4.1-mini";
+  const model = process.env.OPENAI_REVIEWS_MODEL?.trim() || DEFAULT_OPENAI_MODEL;
   const res = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: {
@@ -114,6 +104,7 @@ async function fetchReviewsViaOpenAI(): Promise<SyncPayload | null> {
     },
     body: JSON.stringify({
       model,
+      ...searchReasoningParams(model),
       tools: [
         {
           type: "web_search",
@@ -124,9 +115,11 @@ async function fetchReviewsViaOpenAI(): Promise<SyncPayload | null> {
           },
         },
       ],
+      tool_choice: "required",
+      max_tool_calls: 4,
       input: prompt,
-      temperature: 0.1,
     }),
+    signal: AbortSignal.timeout(120_000),
   });
   const body = await res.json().catch(() => null);
   if (!res.ok) {
@@ -141,68 +134,6 @@ async function fetchReviewsViaOpenAI(): Promise<SyncPayload | null> {
   return extractJsonObject(text);
 }
 
-function normalizeQuotes(
-  studio: "dalat" | "danang",
-  rows: StudioSyncPayload["reviews"] | undefined,
-): GuestReview[] {
-  const meta = studio === "dalat" ? "Đà Lạt" : "Đà Nẵng";
-  const out: GuestReview[] = [];
-  for (const [i, row] of (rows || []).entries()) {
-    const stars = Math.round(Number(row.stars) || 0);
-    if (stars !== 5) continue;
-    const quote = String(row.quote || "").trim();
-    const name = String(row.name || "").trim();
-    if (!quote || !name) continue;
-    out.push({
-      id: `openai-google-${studio}-${i}`,
-      quote,
-      name: name.split(/\s+/)[0] || name,
-      meta,
-      stars: 5,
-      source: "google",
-      studio,
-      ...(typeof row.publishedAt === "string" &&
-      Number.isFinite(Date.parse(row.publishedAt))
-        ? { publishedAt: new Date(row.publishedAt).toISOString() }
-        : {}),
-    });
-  }
-  return out;
-}
-
-function asGuestReviews(raw: unknown): GuestReview[] {
-  if (!Array.isArray(raw)) return [];
-  const out: GuestReview[] = [];
-  for (const row of raw) {
-    if (!row || typeof row !== "object") continue;
-    const r = row as Partial<GuestReview>;
-    if (
-      typeof r.id !== "string" ||
-      typeof r.quote !== "string" ||
-      typeof r.name !== "string" ||
-      typeof r.meta !== "string" ||
-      (r.stars !== 5 && r.stars !== 4) ||
-      (r.studio !== "dalat" && r.studio !== "danang" && r.studio !== "both")
-    ) {
-      continue;
-    }
-    out.push({
-      id: r.id,
-      quote: r.quote,
-      name: r.name,
-      meta: r.meta,
-      stars: r.stars,
-      source: r.source === "studio" ? "studio" : "google",
-      studio: r.studio,
-      ...(typeof r.publishedAt === "string" &&
-      Number.isFinite(Date.parse(r.publishedAt))
-        ? { publishedAt: r.publishedAt }
-        : {}),
-    });
-  }
-  return out;
-}
-
 /** Cron entry — one OpenAI web_search call for both studios. */
 export async function syncGoogleReviewsViaOpenAI(opts?: {
   force?: boolean;
@@ -214,7 +145,6 @@ export async function syncGoogleReviewsViaOpenAI(opts?: {
     synced: boolean;
     rating?: number | null;
     reviewCount?: number | null;
-    quotes: number;
   }>;
 }> {
   if (!openaiKey()) {
@@ -243,29 +173,24 @@ export async function syncGoogleReviewsViaOpenAI(opts?: {
     synced: boolean;
     rating?: number | null;
     reviewCount?: number | null;
-    quotes: number;
   }> = [];
 
   for (const base of STUDIO_GOOGLE_PROFILES) {
     const block = payload[base.slug] as StudioSyncPayload | undefined;
     if (!block || !base.placeId) {
-      studios.push({ id: base.slug, synced: false, quotes: 0 });
+      studios.push({ id: base.slug, synced: false });
       continue;
     }
     const rating =
-      typeof block.rating === "number" && block.rating > 0
+      typeof block.rating === "number" && block.rating > 0 && block.rating <= 5
         ? Math.round(block.rating * 10) / 10
         : null;
     const reviewCount =
       typeof block.reviewCount === "number" && block.reviewCount > 0
         ? Math.round(block.reviewCount)
         : null;
-    const quotes = normalizeQuotes(
-      base.slug,
-      Array.isArray(block.reviews) ? block.reviews.filter(Boolean) : [],
-    );
-    if (rating == null && reviewCount == null && quotes.length === 0) {
-      studios.push({ id: base.slug, synced: false, quotes: 0 });
+    if (rating == null && reviewCount == null) {
+      studios.push({ id: base.slug, synced: false });
       continue;
     }
     const previous = await prisma.googlePlaceSnapshot.findUnique({
@@ -276,29 +201,11 @@ export async function syncGoogleReviewsViaOpenAI(opts?: {
       previous.syncedAt.getTime() >= Date.parse(GOOGLE_REVIEWS_VERIFIED_AT)
         ? previous
         : null;
-    const known = GUEST_REVIEW_POOL.filter((r) => r.studio === base.slug);
-    const candidates = [
-      ...quotes,
-      ...asGuestReviews(currentPrevious?.reviewsJson),
-      ...known,
-    ];
-    // Keep known publication dates when a later lookup omits them.
-    const key = (r: GuestReview) => r.quote.replace(/\s+/g, " ").trim();
-    const dates = new Map<string, string>();
-    for (const r of candidates) {
-      if (r.publishedAt && !dates.has(key(r))) dates.set(key(r), r.publishedAt);
-    }
-    const merged = latestGuestReviews(
-      20,
-      candidates.map((r) => ({
-        ...r,
-        ...(dates.has(key(r)) ? { publishedAt: dates.get(key(r)) } : {}),
-      })),
-    );
     const savedRating =
       rating ?? currentPrevious?.rating ?? base.rating ?? null;
     const savedCount =
       reviewCount ?? currentPrevious?.reviewCount ?? base.reviewCount ?? null;
+    const reviewsJson = GUEST_REVIEW_POOL.filter((r) => r.studio === base.slug);
 
     await prisma.googlePlaceSnapshot.upsert({
       where: { id: base.slug },
@@ -307,25 +214,19 @@ export async function syncGoogleReviewsViaOpenAI(opts?: {
         placeId: base.placeId,
         rating: savedRating,
         reviewCount: savedCount,
-        reviewsJson: merged,
+        reviewsJson,
         syncedAt: new Date(),
       },
       update: {
         placeId: base.placeId,
         rating: savedRating,
         reviewCount: savedCount,
-        reviewsJson: merged,
+        reviewsJson,
         syncedAt: new Date(),
       },
     });
 
-    studios.push({
-      id: base.slug,
-      synced: true,
-      rating,
-      reviewCount,
-      quotes: quotes.length,
-    });
+    studios.push({ id: base.slug, synced: true, rating, reviewCount });
   }
 
   return { ok: true, studios };
@@ -335,48 +236,35 @@ async function loadFromDbUncached(): Promise<{
   profiles: StudioGoogleProfile[];
   reviewPool: GuestReview[];
 }> {
-  const rows = await prisma.googlePlaceSnapshot.findMany();
+  const rows = await prisma.googlePlaceSnapshot.findMany({
+    select: { id: true, rating: true, reviewCount: true, syncedAt: true },
+  });
   const byId = new Map(rows.map((r) => [r.id, r]));
-  const profiles: StudioGoogleProfile[] = [];
-  const live: GuestReview[] = [];
-
-  for (const base of STUDIO_GOOGLE_PROFILES) {
+  const profiles = STUDIO_GOOGLE_PROFILES.map((base) => {
     const snap = byId.get(base.slug);
     if (
       !snap ||
       (snap.reviewCount == null && snap.rating == null) ||
       snap.syncedAt.getTime() < Date.parse(GOOGLE_REVIEWS_VERIFIED_AT)
     ) {
-      profiles.push(base);
-      live.push(...GUEST_REVIEW_POOL.filter((r) => r.studio === base.slug));
-      continue;
+      return base;
     }
-    profiles.push({
+    return {
       ...base,
       rating: snap.rating ?? base.rating,
       reviewCount: snap.reviewCount ?? base.reviewCount,
-    });
-    const quotes = asGuestReviews(snap.reviewsJson);
-    live.push(
-      ...(quotes.length
-        ? quotes
-        : GUEST_REVIEW_POOL.filter((r) => r.studio === base.slug)),
-    );
-  }
+    };
+  });
 
-  return {
-    profiles,
-    reviewPool: live,
-  };
+  return { profiles, reviewPool: GUEST_REVIEW_POOL };
 }
 
 export const getStudioGoogleFromDb = unstable_cache(
   loadFromDbUncached,
-  ["studio-google-openai-db-v2"],
+  ["studio-google-openai-db-v3"],
   { revalidate: 60 * 15, tags: ["google-reviews"] },
 );
 
 export async function pickHomepageGuestReviews(count = 3) {
-  const { reviewPool } = await getStudioGoogleFromDb();
-  return latestGuestReviews(count, reviewPool);
+  return latestGuestReviews(count, GUEST_REVIEW_POOL);
 }

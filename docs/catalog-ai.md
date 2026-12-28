@@ -34,7 +34,9 @@ ENRICH_DRY_RUN=1 ENRICH_LIMIT=3 npm run catalog:enrich-ai
 ENRICH_APPLY=1 npm run catalog:enrich-ai
 ```
 
-Put the key in `secrets/openai.env` (see `secrets/openai.env.example`).
+Put the key in `secrets/openai.env` (see `secrets/openai.env.example`). The default model is `gpt-6-luna` with reasoning disabled.
+
+A failed catalog queue product is retried after 15 minutes and then after 1 hour. After 3 failed attempts it stops until staff save the product again in admin.
 
 ## Keyword research note
 
