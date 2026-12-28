@@ -1436,6 +1436,13 @@
   flex: 0 0 auto;
 }
 
+.admin-order-status-inline {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(31, 42, 36, 0.1);
+}
+
 .admin-order-status-form {
   display: flex;
   flex-wrap: wrap;
