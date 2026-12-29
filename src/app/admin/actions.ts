@@ -18,6 +18,7 @@ import { writeStaffAudit } from "@/lib/staff-audit";
 import { slugify } from "@/lib/products";
 import { resolveUniqueSku } from "@/lib/product-sku";
 import { makeAddonSlug } from "@/lib/addons";
+import { isOrderAcquisitionSource } from "@/lib/order-acquisition-source";
 import {
   listCitiesForPricing,
   parseOptionalVnd,
@@ -913,6 +914,18 @@ export async function createStudioOrderAction(formData: FormData) {
 
   const branchId = String(formData.get("branchId") || "").trim();
   const customerName = String(formData.get("customerName") || "").trim();
+  const acquisitionSourceRaw = String(
+    formData.get("acquisitionSource") || "",
+  ).trim();
+  if (!isOrderAcquisitionSource(acquisitionSourceRaw)) {
+    redirect("/admin/orders/new?error=source_required");
+  }
+  const acquisitionSourceDetail =
+    acquisitionSourceRaw === "other"
+      ? String(formData.get("acquisitionSourceDetail") || "")
+          .trim()
+          .slice(0, 160) || null
+      : null;
   const phone = String(formData.get("phone") || "").trim();
   const recipientName = String(formData.get("recipientName") || "").trim();
   const recipientPhone = String(formData.get("recipientPhone") || "").trim();
@@ -1153,6 +1166,8 @@ export async function createStudioOrderAction(formData: FormData) {
         reference,
         saleCode,
         source: "studio",
+        acquisitionSource: acquisitionSourceRaw,
+        acquisitionSourceDetail,
         billingDetails: { ...billing.value },
         branchId: branch.id,
         sellerId: sellerAssignment.sellerId,

@@ -71,6 +71,20 @@ export default async function AdminOrderDetailPage({
   }
 
   const isStudio = order.source === "studio";
+  const acquisitionSourceLabels: Record<string, string> = {
+    google: t.orders.acquisitionSourceGoogle,
+    instagram: t.orders.acquisitionSourceInstagram,
+    facebook: t.orders.acquisitionSourceFacebook,
+    tiktok: t.orders.acquisitionSourceTiktok,
+    zalo: t.orders.acquisitionSourceZalo,
+    referral: t.orders.acquisitionSourceReferral,
+    hotel_partner: t.orders.acquisitionSourceHotelPartner,
+    storefront: t.orders.acquisitionSourceStorefront,
+    returning_customer: t.orders.acquisitionSourceReturning,
+    website: t.orders.acquisitionSourceWebsite,
+    other: t.orders.acquisitionSourceOther,
+    unknown: t.orders.acquisitionSourceUnknown,
+  };
   const canEdit = roleAtLeast(staff.role, "manager");
   const canOps = roleAtLeast(staff.role, "florist");
   if (
@@ -419,6 +433,19 @@ export default async function AdminOrderDetailPage({
                   <a href={`tel:${order.phone}`}>{order.phone}</a>
                 ) : null}
                 {order.email ? <span>{order.email}</span> : null}
+                {isStudio ? (
+                  <span>
+                    {t.orders.acquisitionSource}:{" "}
+                    {order.acquisitionSource
+                      ? acquisitionSourceLabels[order.acquisitionSource] ||
+                        t.orders.acquisitionSourceNotRecorded
+                      : t.orders.acquisitionSourceNotRecorded}
+                    {order.acquisitionSource === "other" &&
+                    order.acquisitionSourceDetail
+                      ? ` · ${order.acquisitionSourceDetail}`
+                      : ""}
+                  </span>
+                ) : null}
                 {order.anonymousSender ? (
                   <span className="admin-order-detail-flag">
                     {t.orders.anonymousSender}
