@@ -28,17 +28,20 @@ export function StudioCustomerFields({ t }: { t: AdminDictionary }) {
       <CustomerPicker copy={c} onSelect={select} />
       <div className="admin-grid-2">
         <label className="admin-field">
-          <span>{t.studio.customer}</span>
+          <span>{t.studio.buyerNameLabel}</span>
           <input name="customerName" required value={name} onChange={(e) => setName(e.target.value)} />
+          <small className={s.muted}>{t.studio.buyerNameHint}</small>
         </label>
         <label className="admin-field">
-          <span>{t.studio.phone}</span>
+          <span>{t.studio.buyerPhoneLabel}</span>
           <input name="phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <small className={s.muted}>{t.studio.buyerPhoneHint}</small>
         </label>
       </div>
       <label className="admin-field">
-        <span>{t.studio.email}</span>
+        <span>{t.studio.buyerEmailLabel}</span>
         <input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t.studio.emailPlaceholder} />
+        <small className={s.muted}>{t.studio.buyerEmailHint}</small>
       </label>
     </div>
   );

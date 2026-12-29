@@ -274,7 +274,6 @@ export function AdminDeliveryAddressSearch({
       ) : (
         <p className="studio-address-hint">{t.studio.quotePending}</p>
       )}
-      <p className="studio-address-hint">{t.studio.feeAutoHint}</p>
       <input type="hidden" name="address" value={addressValue} />
       <input type="hidden" name="deliveryQuoteToken" value={quote?.token || ""} />
       <input
