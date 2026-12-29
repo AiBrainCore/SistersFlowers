@@ -19,6 +19,7 @@ export const ru = {
     customers: "Клиенты",
     inquiries: "Запросы",
     ivory: "Ivory",
+    ivoryWaiting: "{count} чатов ожидают ответа",
     b2bContacts: "B2B контакты",
     journal: "Журнал",
     workshops: "Мастер-классы",

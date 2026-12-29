@@ -37,6 +37,7 @@ export type AdminNavLabels = {
   customers: string;
   inquiries: string;
   ivory: string;
+  ivoryWaiting: string;
   b2bContacts: string;
   journal: string;
   workshops: string;
@@ -149,12 +150,14 @@ export function AdminNav({
   cityScope,
   staffName,
   push = null,
+  ivoryUnread = 0,
 }: {
   locale: AdminLocale;
   labels: AdminNavLabels;
   role: StaffRole;
   cityScope: CityScope;
   staffName: string;
+  ivoryUnread?: number;
   push?: {
     initiallyEnabled: boolean;
     labels: StaffPushLabels;
@@ -218,7 +221,22 @@ export function AdminNav({
               }
               onClick={() => setOpen(false)}
             >
-              {labels[item.key]}
+              <span>{labels[item.key]}</span>
+              {item.key === "ivory" && ivoryUnread > 0 ? (
+                <span
+                  className="admin-nav-badge"
+                  aria-label={labels.ivoryWaiting.replace(
+                    "{count}",
+                    String(ivoryUnread),
+                  )}
+                  title={labels.ivoryWaiting.replace(
+                    "{count}",
+                    String(ivoryUnread),
+                  )}
+                >
+                  {ivoryUnread > 99 ? "99+" : ivoryUnread}
+                </span>
+              ) : null}
             </Link>
           ))}
         </div>
