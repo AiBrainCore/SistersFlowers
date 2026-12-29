@@ -365,6 +365,9 @@ model Order {
   reference      String      @unique
   /// shop = web checkout; studio = staff phone / walk-in intake
   source         String      @default("shop")
+  /// Where the customer says they discovered Sisters Flowers. Separate from order channel.
+  acquisitionSource       String?
+  acquisitionSourceDetail String?
   /// Human sale code for studio (e.g. DN-260412-017). Shop keeps reference.
   saleCode       String?     @unique
   branchId       String?

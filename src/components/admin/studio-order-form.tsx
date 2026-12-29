@@ -12,6 +12,28 @@ import { StudioCustomerFields } from "@/components/admin/studio-customer-fields"
 import type { AdminDictionary, AdminLocale } from "@/i18n/admin-dictionaries";
 import { InvoiceDetailsFields } from "@/components/invoice-details-fields";
 import type { BillingDetails, BillingError } from "@/lib/invoices/billing";
+import {
+  ORDER_ACQUISITION_SOURCES,
+  type OrderAcquisitionSource,
+} from "@/lib/order-acquisition-source";
+
+const acquisitionSourceLabelKeys = {
+  google: "acquisitionSourceGoogle",
+  instagram: "acquisitionSourceInstagram",
+  facebook: "acquisitionSourceFacebook",
+  tiktok: "acquisitionSourceTiktok",
+  zalo: "acquisitionSourceZalo",
+  referral: "acquisitionSourceReferral",
+  hotel_partner: "acquisitionSourceHotelPartner",
+  storefront: "acquisitionSourceStorefront",
+  returning_customer: "acquisitionSourceReturning",
+  website: "acquisitionSourceWebsite",
+  other: "acquisitionSourceOther",
+  unknown: "acquisitionSourceUnknown",
+} satisfies Record<
+  OrderAcquisitionSource,
+  keyof AdminDictionary["orders"]
+>;
 
 type BranchOption = {
   id: string;
@@ -105,11 +127,13 @@ export function StudioOrderForm({
         ? t.studio.errDepositRequired
         : error === "deposit_permission"
           ? t.studio.errDepositPermission
-          : error === "quote_required"
-            ? t.studio.quoteRequired
-            : error
-              ? t.studio.error
-              : null;
+          : error === "source_required"
+            ? t.orders.acquisitionSourceRequired
+            : error === "quote_required"
+              ? t.studio.quoteRequired
+              : error
+                ? t.studio.error
+                : null;
   const [branchId, setBranchId] = useState(branches[0]?.id || "");
   const [lines, setLines] = useState<Line[]>([
     { key: "l1", name: "", qty: "1", price: "", photos: [], previews: [] },
@@ -120,6 +144,9 @@ export function StudioOrderForm({
   const [paymentStatus, setPaymentStatus] = useState<"full" | "deposit" | "cod">(
     "full",
   );
+  const [acquisitionSource, setAcquisitionSource] = useState<
+    OrderAcquisitionSource | ""
+  >("");
   const [cashReceived, setCashReceived] = useState(false);
   const [deliveryDate, setDeliveryDate] = useState(ymd(new Date()));
   const [deliveryTime, setDeliveryTime] = useState(nearestSlot());
@@ -533,6 +560,36 @@ export function StudioOrderForm({
       <section className="admin-section">
         <h2>2. {t.studio.customer}</h2>
         <StudioCustomerFields t={t} />
+        <label className="admin-field">
+          <span>{t.orders.acquisitionSource}</span>
+          <select
+            name="acquisitionSource"
+            value={acquisitionSource}
+            onChange={(event) =>
+              setAcquisitionSource(
+                event.target.value as OrderAcquisitionSource | "",
+              )
+            }
+            required
+          >
+            <option value="">{t.orders.acquisitionSourceChoose}</option>
+            {ORDER_ACQUISITION_SOURCES.map((source) => (
+              <option key={source} value={source}>
+                {t.orders[acquisitionSourceLabelKeys[source]]}
+              </option>
+            ))}
+          </select>
+        </label>
+        {acquisitionSource === "other" ? (
+          <label className="admin-field">
+            <span>{t.orders.acquisitionSourceOtherDetail}</span>
+            <input
+              name="acquisitionSourceDetail"
+              maxLength={160}
+              placeholder={t.orders.acquisitionSourceOtherPlaceholder}
+            />
+          </label>
+        ) : null}
         <label className="admin-field">
           <span>{t.studio.card}</span>
           <textarea

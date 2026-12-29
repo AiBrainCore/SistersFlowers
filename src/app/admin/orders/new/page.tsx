@@ -20,6 +20,7 @@ export default async function AdminNewOrderPage({
     errorRaw === "deposit_required" ||
     errorRaw === "deposit_permission" ||
     errorRaw === "quote_required" ||
+    errorRaw === "source_required" ||
     (typeof errorRaw === "string" && errorRaw.startsWith("billing_")) ||
     (typeof errorRaw === "string" && errorRaw.startsWith("customer_"))
       ? errorRaw
