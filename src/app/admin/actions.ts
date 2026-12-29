@@ -1089,8 +1089,6 @@ export async function createStudioOrderAction(formData: FormData) {
     }
   }
   const selectedCustomerId = String(formData.get("customerId") || "").trim();
-  const createNewCustomer = formData.get("createCustomer") === "1";
-  const crm = await import("@/lib/customer-crm");
   const { customerWhereForCityScope } = await import("@/lib/staff-roles");
   if (selectedCustomerId) {
     const selected = await prisma.customer.findFirst({
@@ -1103,19 +1101,6 @@ export async function createStudioOrderAction(formData: FormData) {
       select: { id: true },
     });
     if (!selected) redirect("/admin/orders/new?error=customer_not_found");
-  }
-  if (createNewCustomer && selectedCustomerId) {
-    redirect("/admin/orders/new?error=customer_not_found");
-  }
-  if (createNewCustomer) {
-    try {
-      crm.newCustomerData({ name: customerName, phone, email: emailRaw, locale: "vi" });
-    } catch (error) {
-      if (error instanceof crm.CrmError) {
-        redirect(`/admin/orders/new?error=customer_${error.code}`);
-      }
-      throw error;
-    }
   }
 
   const saleCode = await allocateSaleCode(branch.slug);
@@ -1131,33 +1116,14 @@ export async function createStudioOrderAction(formData: FormData) {
       : quotedAddress || "—";
 
   const { upsertBuyerCustomer } = await import("@/lib/customer-identity");
-  let customerId: string | null = selectedCustomerId || null;
-  if (createNewCustomer) {
-    try {
-      customerId = (
-        await prisma.$transaction((tx) =>
-          crm.createDistinctCustomer(tx, {
-            name: customerName,
-            phone,
-            email: emailRaw,
-            locale: "vi",
-          }),
-        )
-      ).id;
-    } catch (error) {
-      if (error instanceof crm.CrmError) {
-        redirect(`/admin/orders/new?error=customer_${error.code}`);
-      }
-      throw error;
-    }
-  } else if (!customerId) {
-    customerId = await upsertBuyerCustomer({
+  const customerId =
+    selectedCustomerId ||
+    (await upsertBuyerCustomer({
       name: customerName,
       phone: phone || null,
       email,
       preferredLocale: "vi",
-    });
-  }
+    }));
 
   let order;
   try {

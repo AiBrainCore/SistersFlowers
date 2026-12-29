@@ -241,7 +241,6 @@ export const ko = {
       suggestion_changed: "추천 연결이 변경되었습니다. 주문을 다시 확인하세요.",
       genericError: "작업을 완료할 수 없습니다. 다시 시도하세요.",
       studioCustomerHint: "기존 고객을 선택하거나 아래에 정보를 입력하세요. 자동 연결 시 전화번호와 이메일이 없는 주문은 연결되지 않은 상태로 유지됩니다.",
-      createStudioCustomer: "이 주문의 새 고객 프로필 만들기",
       orderAddress: "배송 또는 픽업 주소",
       orderNumber: "주문",
       orderDate: "주문일",

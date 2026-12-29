@@ -241,7 +241,6 @@ export const zh = {
       suggestion_changed: "建议的匹配已更改。请重新检查订单。",
       genericError: "无法完成此操作。请重试。",
       studioCustomerHint: "选择现有客户或在下方输入信息。自动匹配时，没有电话号码和电子邮箱的订单将保持未关联状态。",
-      createStudioCustomer: "为此订单创建新的客户档案",
       orderAddress: "配送或自取地址",
       orderNumber: "订单",
       orderDate: "下单日期",
