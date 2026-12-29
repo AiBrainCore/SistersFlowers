@@ -720,6 +720,7 @@ export const zh = {
     fullyPaid: "已付清",
     amountDue: "待收金额",
     awaitingPayment: "待付款",
+    paymentOverdue: "逾期未付",
     paymentMethod: "付款方式",
     paymentMethodError: "无法保存付款方式。",
     confirmDeposit: "确认定金",

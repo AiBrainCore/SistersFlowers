@@ -126,4 +126,36 @@ describe("studio payment plan", () => {
       300_000,
     );
   });
+
+  it("does not treat the COD placeholder as money received before staff confirms it", () => {
+    const codPlaceholder = {
+      kind: "cod",
+      amount: 500_000,
+      status: "confirmed",
+    };
+    assert.equal(
+      studioRemainAmount({
+        deliveryTotal: 500_000,
+        paymentStatus: "cod",
+        depositAmount: 0,
+        payments: [codPlaceholder],
+      }),
+      500_000,
+    );
+  });
+
+  it("subtracts separately confirmed deposits from a COD balance", () => {
+    assert.equal(
+      studioRemainAmount({
+        deliveryTotal: 500_000,
+        paymentStatus: "cod",
+        depositAmount: 200_000,
+        payments: [
+          { kind: "cod", amount: 500_000, status: "confirmed" },
+          { kind: "deposit", amount: 200_000, status: "confirmed" },
+        ],
+      }),
+      300_000,
+    );
+  });
 });

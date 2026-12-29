@@ -32,6 +32,7 @@ import {
   ymdInSaigon,
 } from "@/lib/saigon-date";
 import { remainAmount } from "@/lib/studio-orders";
+import { PAYMENT_METHODS } from "@/lib/payments/methods";
 import {
   orderWhereForCityScope,
   roleAtLeast,
@@ -165,6 +166,7 @@ export default async function AdminOrdersPage({
         deliveryTime: true,
         deliveryTotal: true,
         paymentStatus: true,
+        paymentMethod: true,
         depositAmount: true,
         depositRequired: true,
         items: {
@@ -435,11 +437,34 @@ export default async function AdminOrdersPage({
               const payState =
                 order.paymentStatus === "paid" || remain <= 0
                   ? t.orders.fullyPaid
-                  : order.paymentStatus === "cod"
-                    ? t.studio.cod
+                  : order.status === "delivered" || order.status === "completed"
+                    ? `${t.orders.paymentOverdue} · ${formatVnd(remain, locale)}`
                     : paidAmount > 0
                       ? `${t.orders.paidShort} ${formatVnd(paidAmount, locale)} · ${t.orders.amountDue} ${formatVnd(remain, locale)}`
                       : t.orders.awaitingPayment;
+              const methodDefinition = PAYMENT_METHODS.find(
+                (method) => method.id === order.paymentMethod,
+              );
+              const paymentMethodLabel =
+                order.paymentMethod === "vietqr"
+                  ? "VietQR"
+                  : order.paymentMethod === "cash"
+                    ? t.orders.compact.cash
+                    : order.paymentMethod === "transfer"
+                      ? t.orders.compact.transfer
+                      : order.paymentMethod === "cod"
+                        ? t.orders.compact.cod
+                        : order.paymentMethod === "cash_pickup"
+                          ? t.orders.compact.cashPickup
+                          : methodDefinition
+                            ? locale === "vi"
+                              ? methodDefinition.nameVi
+                              : methodDefinition.nameEn
+                            : order.paymentMethod;
+              const paymentOverdue =
+                remain > 0 &&
+                order.paymentStatus !== "paid" &&
+                (order.status === "delivered" || order.status === "completed");
               const when = boardWhenParts({
                 deliveryDate: order.deliveryDate,
                 deliveryTime: order.deliveryTime,
@@ -533,13 +558,20 @@ export default async function AdminOrdersPage({
                           className={`admin-order-card-paystate${
                             remain <= 0 || order.paymentStatus === "paid"
                               ? " is-paid"
-                              : paidAmount > 0
+                              : paymentOverdue
+                                ? " is-overdue"
+                                : paidAmount > 0
                                 ? " is-partial"
                                 : " is-due"
                           }`}
                         >
                           {payState}
                         </span>
+                        {paymentMethodLabel ? (
+                          <span className="admin-order-card-method">
+                            {paymentMethodLabel}
+                          </span>
+                        ) : null}
                       </div>
                     </div>
 

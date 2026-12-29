@@ -721,6 +721,7 @@ export const vi = {
     fullyPaid: "Đã trả đủ",
     amountDue: "Còn phải thu",
     awaitingPayment: "Chờ thanh toán",
+    paymentOverdue: "Quá hạn thanh toán",
     paymentMethod: "Cách thanh toán",
     paymentMethodError: "Không lưu được cách thanh toán.",
     confirmDeposit: "Xác nhận tiền cọc",

@@ -552,11 +552,27 @@
 }
 
 .admin-order-card-paystate.is-partial {
-  color: #8a6500;
+  color: #a83d0e;
 }
 
 .admin-order-card-paystate.is-due {
   color: #a63c0f;
+}
+
+.admin-order-card-paystate.is-overdue {
+  color: #a12d20;
+}
+
+.admin-order-card-method {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border: 1px solid #e0d6cb;
+  border-radius: 999px;
+  background: #fff;
+  color: #5c574f;
+  font-size: 10px;
+  line-height: 1.25;
 }
 
 .admin-order-card-body {

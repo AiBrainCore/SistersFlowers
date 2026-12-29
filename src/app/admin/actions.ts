@@ -1643,7 +1643,12 @@ export async function markStudioPaymentAction(formData: FormData) {
     redirect(`/admin/orders/${id}?err=pay_qr`);
   }
 
-  const previousDeposit = Math.max(0, order.depositAmount || 0);
+  const previousDeposit = Math.max(
+    0,
+    order.paymentStatus === "cod"
+      ? order.deliveryTotal - remain
+      : order.depositAmount || 0,
+  );
   const collected = previousDeposit + amount;
   const paymentStatus = collected >= order.deliveryTotal ? "paid" : "deposit";
   const depositAmount = collected;
@@ -1684,23 +1689,48 @@ export async function markStudioPaymentAction(formData: FormData) {
         version: { increment: 1 },
       },
     });
-    await tx.orderPayment.create({
-      data: {
-        orderId: id,
-        kind: paymentStatus === "paid" ? (previousDeposit > 0 ? "balance" : "full") : "deposit",
-        method,
-        amount,
-        sellerId: order.sellerId,
-        reference: intent?.reference || null,
-        intentId: intent?.id || null,
-        confirmedBy: staffActor(staff),
-        seenAt: new Date(),
-        note:
-          paymentStatus === "deposit"
+    const codPlaceholder =
+      order.paymentStatus === "cod"
+        ? order.payments.find(
+            (row) => row.kind === "cod" && row.status === "confirmed",
+          )
+        : null;
+    const paymentData = {
+      method,
+      amount,
+      sellerId: order.sellerId,
+      reference: intent?.reference || null,
+      intentId: intent?.id || null,
+      confirmedBy: staffActor(staff),
+      seenAt: new Date(),
+      note:
+        order.paymentStatus === "cod"
+          ? "COD payment confirmed by staff"
+          : paymentStatus === "deposit"
             ? `Deposit received ${amount}; remain ${order.deliveryTotal - collected}`
             : "Marked paid by admin",
-      },
-    });
+    };
+    if (codPlaceholder) {
+      await tx.orderPayment.update({
+        where: { id: codPlaceholder.id },
+        data: paymentData,
+      });
+    } else {
+      await tx.orderPayment.create({
+        data: {
+          orderId: id,
+          kind:
+            order.paymentStatus === "cod"
+              ? "cod"
+              : paymentStatus === "paid"
+                ? previousDeposit > 0
+                  ? "balance"
+                  : "full"
+                : "deposit",
+          ...paymentData,
+        },
+      });
+    }
       if (intent) {
         await tx.paymentIntent.update({
           where: { id: intent.id },

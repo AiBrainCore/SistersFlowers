@@ -202,11 +202,15 @@ export default async function AdminOrderDetailPage({
   const paymentStateLabel =
     remain <= 0 || order.paymentStatus === "paid"
       ? t.orders.fullyPaid
-      : order.paymentStatus === "cod"
-        ? t.studio.cod
+      : order.status === "delivered" || order.status === "completed"
+        ? t.orders.paymentOverdue
         : paidShown > 0
           ? t.orders.amountDue
           : t.orders.awaitingPayment;
+  const paymentIsOverdue =
+    remain > 0 &&
+    order.paymentStatus !== "paid" &&
+    (order.status === "delivered" || order.status === "completed");
   const displayedMethod =
     isStudio && order.paymentStatus !== "paid" && order.balanceMethod === "cash" &&
     order.paymentStatus !== "cod" && !depositStillDue
@@ -512,7 +516,7 @@ export default async function AdminOrderDetailPage({
         <div className="admin-card admin-order-detail-card admin-order-detail-card-commerce">
           <div className={compact.header}>
             <h2>{t.orders.orderPayment}</h2>
-            <span className={`${compact.status} ${order.paymentStatus === "paid" ? compact.paid : compact.pending}`}>
+            <span className={`${compact.status} ${order.paymentStatus === "paid" || remain <= 0 ? compact.paid : paymentIsOverdue ? compact.overdue : compact.pending}`}>
               {paymentStateLabel}
             </span>
           </div>
@@ -573,7 +577,10 @@ export default async function AdminOrderDetailPage({
             </div>
             <div className={compact.payment}>
               <h3 className={compact.heading}>
-                {t.orders.compact.payment}{methodLabel ? ` · ${methodLabel}` : ""}
+                {t.orders.compact.payment}
+                {methodLabel ? (
+                  <span className={compact.method}>{methodLabel}</span>
+                ) : null}
               </h3>
               <div className={compact.paymentSummary}>
                 {paidShown > 0 ? (
@@ -710,8 +717,7 @@ export default async function AdminOrderDetailPage({
                 <div className="admin-order-detail-actions">
                   {isStudio ? (
                     <>
-                      {order.paymentStatus !== "paid" &&
-                      order.paymentStatus !== "cod" ? (
+                      {order.paymentStatus !== "paid" ? (
                         <>
                           {remain > 0 &&
                           !depositStillDue ? (

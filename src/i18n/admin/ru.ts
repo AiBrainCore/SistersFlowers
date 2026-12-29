@@ -699,6 +699,7 @@ export const ru = {
     fullyPaid: "Оплачено полностью",
     amountDue: "К оплате",
     awaitingPayment: "Ожидает оплаты",
+    paymentOverdue: "Просрочено",
     paymentMethod: "Способ оплаты",
     paymentMethodError: "Не удалось сохранить способ оплаты.",
     confirmDeposit: "Подтвердить депозит",
