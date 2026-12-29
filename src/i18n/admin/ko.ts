@@ -699,6 +699,7 @@ export const ko = {
     fullyPaid: "전액 결제됨",
     amountDue: "미수금",
     awaitingPayment: "결제 대기",
+    paymentOverdue: "결제 연체",
     paymentMethod: "결제 방법",
     paymentMethodError: "결제 방법을 저장하지 못했습니다.",
     confirmDeposit: "보증금 확인",

@@ -22,13 +22,17 @@ export function studioCollectedAmount(input: {
   paymentStatus: string;
   depositAmount: number;
   deliveryTotal: number;
-  payments?: Array<{ amount: number; status?: string | null }>;
+  payments?: Array<{ amount: number; kind?: string | null; status?: string | null }>;
 }) {
   if (input.paymentStatus === "paid") {
     return Math.max(0, Math.round(input.deliveryTotal || 0));
   }
   const fromRows = (input.payments || [])
-    .filter((row) => (row.status || "confirmed") === "confirmed")
+    .filter(
+      (row) =>
+        (row.status || "confirmed") === "confirmed" &&
+        !(input.paymentStatus === "cod" && row.kind === "cod"),
+    )
     .reduce((sum, row) => sum + Math.max(0, Math.round(row.amount || 0)), 0);
   if (fromRows > 0) return fromRows;
   if (input.paymentStatus === "deposit") {
@@ -41,7 +45,7 @@ export function studioRemainAmount(input: {
   deliveryTotal: number;
   paymentStatus: string;
   depositAmount: number;
-  payments?: Array<{ amount: number; status?: string | null }>;
+  payments?: Array<{ amount: number; kind?: string | null; status?: string | null }>;
 }) {
   if (input.paymentStatus === "paid" || input.paymentStatus === "cod") {
     return input.paymentStatus === "paid"

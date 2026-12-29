@@ -724,6 +724,7 @@ export const en = {
     fullyPaid: "Fully paid",
     amountDue: "Amount due",
     awaitingPayment: "Awaiting payment",
+    paymentOverdue: "Overdue",
     paymentMethod: "Payment method",
     paymentMethodError: "Could not save the payment method.",
     confirmDeposit: "Confirm deposit",
