@@ -757,8 +757,8 @@
   }
 
   .settled .items :global(.admin-order-detail-thumb) {
-    width: 40px;
-    height: 40px;
+    width: 56px;
+    height: 56px;
   }
 
   .settled .items :global(.admin-order-detail-total) {
@@ -856,8 +856,8 @@
   }
 
   .settled .items :global(.admin-order-detail-thumb) {
-    width: 40px;
-    height: 40px;
+    width: 56px;
+    height: 56px;
   }
 
   .settled .paymentSummary {

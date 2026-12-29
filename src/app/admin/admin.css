@@ -1414,7 +1414,11 @@
 }
 
 .admin-order-detail-thumb-empty {
-  border: 1px dashed rgba(31, 42, 36, 0.14);
+  display: grid;
+  place-items: center;
+  border: 1px solid #e8ded4;
+  color: #b58b65;
+  background: #fff4eb;
 }
 
 .admin-order-detail-item-copy {

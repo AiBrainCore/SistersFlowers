@@ -524,39 +524,61 @@ export default async function AdminOrderDetailPage({
             <div className={compact.items}>
             <div className="admin-order-detail-items">
               <h3 className={compact.heading}>{t.orders.compact.items}</h3>
-              {order.items.map((item) => (
-                <div key={item.id} className="admin-order-detail-item">
-                  {item.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={item.image}
-                      alt=""
-                      width={56}
-                      height={56}
-                      className="admin-order-detail-thumb"
-                    />
-                  ) : (
-                    <div
-                      className="admin-order-detail-thumb admin-order-detail-thumb-empty"
-                      aria-hidden
-                    />
-                  )}
-                  <div className="admin-order-detail-item-copy">
-                    <strong>
-                      {item.qty}× {item.name}
-                    </strong>
-                    {item.size ? (
-                      <span className="admin-order-detail-muted">
-                        {" "}
-                        · {item.size}
-                      </span>
-                    ) : null}
-                    <div className="admin-order-detail-item-price">
-                      {formatVnd(item.price, locale)}
+              {order.items.map((item) => {
+                const itemImage =
+                  item.image ||
+                  [...item.media].sort((a, b) => a.sortOrder - b.sortOrder)[0]
+                    ?.url ||
+                  "";
+                return (
+                  <div key={item.id} className="admin-order-detail-item">
+                    {itemImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={itemImage}
+                        alt={item.name}
+                        width={56}
+                        height={56}
+                        className="admin-order-detail-thumb"
+                      />
+                    ) : (
+                      <div
+                        className="admin-order-detail-thumb admin-order-detail-thumb-empty"
+                        aria-hidden
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="22"
+                          height="22"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <rect x="3" y="4" width="18" height="16" rx="2" />
+                          <circle cx="8.5" cy="9" r="1.5" />
+                          <path d="m21 15-5-5L5 20" />
+                        </svg>
+                      </div>
+                    )}
+                    <div className="admin-order-detail-item-copy">
+                      <strong>
+                        {item.qty}× {item.name}
+                      </strong>
+                      {item.size ? (
+                        <span className="admin-order-detail-muted">
+                          {" "}
+                          · {item.size}
+                        </span>
+                      ) : null}
+                      <div className="admin-order-detail-item-price">
+                        {formatVnd(item.price, locale)}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             <div className="admin-order-detail-total">
               <div className="admin-order-detail-breakline">
