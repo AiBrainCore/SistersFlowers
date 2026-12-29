@@ -12,15 +12,11 @@ function displayPhone(phone: string | null) {
 
 export function StudioCustomerFields({ t }: { t: AdminDictionary }) {
   const c = t.customers.crm;
-  const [selected, setSelected] = useState<CustomerOption | null>(null);
-  const [createNew, setCreateNew] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
 
   function select(customer: CustomerOption | null) {
-    setSelected(customer);
-    setCreateNew(false);
     setName(customer?.name || "");
     setPhone(displayPhone(customer?.phone || null));
     setEmail(customer?.email || "");
@@ -29,7 +25,7 @@ export function StudioCustomerFields({ t }: { t: AdminDictionary }) {
   return (
     <div className={s.stack}>
       <p className={s.muted}>{c.studioCustomerHint}</p>
-      <CustomerPicker copy={c} disabled={createNew} onSelect={select} />
+      <CustomerPicker copy={c} onSelect={select} />
       <div className="admin-grid-2">
         <label className="admin-field">
           <span>{t.studio.customer}</span>
@@ -44,18 +40,6 @@ export function StudioCustomerFields({ t }: { t: AdminDictionary }) {
         <span>{t.studio.email}</span>
         <input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t.studio.emailPlaceholder} />
       </label>
-      {!selected ? (
-        <label className={s.check}>
-          <input
-            type="checkbox"
-            name="createCustomer"
-            value="1"
-            checked={createNew}
-            onChange={(e) => setCreateNew(e.target.checked)}
-          />
-          {c.createStudioCustomer}
-        </label>
-      ) : null}
     </div>
   );
 }

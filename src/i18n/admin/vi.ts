@@ -241,7 +241,6 @@ export const vi = {
       suggestion_changed: "Đề xuất liên kết đã thay đổi. Hãy kiểm tra lại đơn hàng.",
       genericError: "Không thể hoàn tất thao tác. Vui lòng thử lại.",
       studioCustomerHint: "Chọn khách hàng hiện có hoặc nhập thông tin bên dưới. Khi tự động đối chiếu, đơn hàng không có số điện thoại hoặc email sẽ chưa được liên kết.",
-      createStudioCustomer: "Tạo hồ sơ khách hàng mới cho đơn hàng này",
       orderAddress: "Địa chỉ giao hàng hoặc nhận hàng",
       orderNumber: "Đơn hàng",
       orderDate: "Ngày đặt hàng",

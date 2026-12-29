@@ -241,7 +241,6 @@ export const en = {
       suggestion_changed: "The suggested match has changed. Review the order again.",
       genericError: "Could not complete this action. Try again.",
       studioCustomerHint: "Select an existing customer or enter the details below. With automatic matching, orders without a phone number or email address remain unlinked.",
-      createStudioCustomer: "Create a new customer profile for this order",
       orderAddress: "Delivery or pickup address",
       orderNumber: "Order",
       orderDate: "Order date",
