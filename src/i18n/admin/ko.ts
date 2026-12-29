@@ -19,6 +19,7 @@ export const ko = {
     customers: "고객",
     inquiries: "문의",
     ivory: "Ivory",
+    ivoryWaiting: "답변 대기 채팅 {count}개",
     b2bContacts: "B2B 연락처",
     journal: "저널",
     workshops: "워크숍",

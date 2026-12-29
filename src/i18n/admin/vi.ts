@@ -19,6 +19,7 @@ export const vi = {
     customers: "Khách hàng",
     inquiries: "Yêu cầu",
     ivory: "Ivory",
+    ivoryWaiting: "{count} cuộc trò chuyện đang chờ",
     b2bContacts: "Liên hệ doanh nghiệp",
     journal: "Nhật ký",
     workshops: "Workshop",

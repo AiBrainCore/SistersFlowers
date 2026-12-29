@@ -19,6 +19,7 @@ export const en = {
     customers: "Customers",
     inquiries: "Inquiries",
     ivory: "Ivory",
+    ivoryWaiting: "{count} chats waiting for a reply",
     b2bContacts: "B2B Contacts",
     journal: "Journal",
     workshops: "Workshops",

@@ -19,6 +19,7 @@ export const zh = {
     customers: "客户",
     inquiries: "咨询",
     ivory: "Ivory",
+    ivoryWaiting: "{count} 个对话等待回复",
     b2bContacts: "B2B 联系人",
     journal: "日志",
     workshops: "工作坊",

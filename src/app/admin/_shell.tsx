@@ -9,6 +9,7 @@ import { getAdminT } from "@/lib/admin-locale";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { AdminCityBar } from "@/components/admin/admin-city-bar";
 import { readAdminCityView } from "@/lib/admin-city-context";
+import { prisma } from "@/lib/db";
 
 export async function AdminShell({
   children,
@@ -36,6 +37,14 @@ export async function AdminShell({
   const showPush = canEnableStaffPush(staff.role);
   const cityView = await readAdminCityView(staff.cityScope);
   const showCityBar = !hideCityBar && staff.cityScope === "both";
+  const ivoryUnread = canAccessSection(staff.role, "ivory")
+    ? await prisma.ivoryConversation.count({
+        where: {
+          status: "waiting_staff",
+          ...(cityView === "all" ? {} : { citySlug: cityView }),
+        },
+      })
+    : 0;
   // Skip DB push lookup — StaffPushToggle reads the live browser subscription.
 
   return (
@@ -45,6 +54,7 @@ export async function AdminShell({
         role={staff.role}
         cityScope={staff.cityScope}
         staffName={staff.name}
+        ivoryUnread={ivoryUnread}
         push={
           showPush
             ? {
@@ -90,6 +100,7 @@ export async function AdminShell({
           customers: t.nav.customers,
           inquiries: t.nav.inquiries,
           ivory: t.nav.ivory,
+          ivoryWaiting: t.nav.ivoryWaiting,
           b2bContacts: t.nav.b2bContacts,
           journal: t.nav.journal,
           workshops: t.nav.workshops,
