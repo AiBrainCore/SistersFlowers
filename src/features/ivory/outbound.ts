@@ -141,3 +141,18 @@ export async function sendIvoryMessengerStaffText(externalUserId:string,text:str
   if(response.status>=500) throw new Error("Messenger delivery unconfirmed");
   return response.ok;
 }
+
+/** Single optional game button appended to the handoff reply, not a second bot conversation. */
+export async function sendIvoryMessengerRush(externalUserId:string,conversationId:string,text:string,locale:Locale,stillAllowed:()=>Promise<boolean>){
+  const token=metaPageToken();if(!metaMessengerEnabled()||!token)return false;
+  const {createRushInvite,rushCampaign}=await import("./flower-rush-server");
+  const {rushCopy}=await import("./flower-rush-copy");
+  const c=rushCopy[locale],offer=await createRushInvite(conversationId).catch(()=>null);
+  if(!await stillAllowed())return true;
+  const url="https://sistersflowers.vn/"+locale+"/ivory-flower-rush"+(offer?"#play="+offer:"");
+  const prompt=text+"\n\n"+c.waiting+(offer&&rushCampaign().live?"\n"+c.terms:"");
+  const message={attachment:{type:"template",payload:{template_type:"button",text:Array.from(prompt).slice(0,640).join(""),buttons:[{type:"web_url",title:Array.from(c.play).slice(0,20).join(""),url,webview_height_ratio:"full"}]}}};
+  const response=await fetch("https://graph.facebook.com/v21.0/"+DANANG_META_PAGE_ID+"/messages",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify({recipient:{id:externalUserId},messaging_type:"RESPONSE",message})});
+  if(response.ok)return true;if(response.status!==400||!await stillAllowed())return false;
+  return sendIvoryChannelText({channel:"messenger",externalUserId,text:prompt+"\n"+url});
+}

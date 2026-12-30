@@ -110,3 +110,18 @@ export async function replyIvoryConversationAction(formData: FormData) {
   revalidatePath("/admin/ivory");
   revalidatePath(`/admin/ivory/${conversation.id}`);
 }
+
+/** Florist-assisted reward: manager manually quotes the discounted flower lines,
+ * then records the actual Da Nang Facebook order. Never change an existing payment. */
+export async function redeemFlowerRushAction(formData:FormData){
+  const id=String(formData.get("id")||"");
+  const rewardId=String(formData.get("rewardId")||"");
+  const orderReference=String(formData.get("orderReference")||"").trim().slice(0,80);
+  const {staff,conversation}=await staffConversation(id);
+  if(!conversation||conversation.channel!=="messenger"||conversation.citySlug!=="danang"||!orderReference||formData.get("confirmed")!=="on")return;
+  const {recordRushRedemption}=await import("@/features/ivory/flower-rush-server");
+  const ok=await recordRushRedemption({conversationId:id,rewardId,orderReference,staffId:staff.id});
+  const {redirect}=await import("next/navigation");
+  revalidatePath("/admin/ivory/"+id);
+  redirect("/admin/ivory/"+id+"?rush="+(ok?"redeemed":"rejected"));
+}
