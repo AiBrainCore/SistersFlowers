@@ -19,14 +19,13 @@ import { ProductContact } from "@/components/product-contact";
 import { productContactMessage } from "@/lib/product-contact";
 import { pickLocaleText } from "@/lib/locale-text";
 import {
-  defaultNetworkSize,
+  landingNetworkSize,
   getNetworkSellPrice,
   offeredNetworkSizes,
 } from "@/lib/network-pricing";
 import { applyPercentOff } from "@/lib/promotions-core";
 import {
   isOnSale,
-  isProductSizeId,
   productUsesSizeLadder,
   sizeLabel,
   type ProductSizeId,
@@ -68,12 +67,8 @@ export function ProductPurchase({
   const allowLadder = productUsesSizeLadder(product.productType);
   const sizes = allowLadder ? offeredNetworkSizes(product) : [];
   const sized = allowLadder && sizes.length > 0;
-  const requestedSize =
-    initialSize && isProductSizeId(initialSize) && sizes.includes(initialSize)
-      ? initialSize
-      : null;
   const [size, setSize] = useState<ProductSizeId | null>(
-    allowLadder ? requestedSize || defaultNetworkSize(product) : null,
+    () => landingNetworkSize(product, initialSize),
   );
 
   const networkUnit =
@@ -217,6 +212,7 @@ export function ProductPurchase({
                   key={id}
                   type="button"
                   onClick={() => setSize(id)}
+                  aria-pressed={on}
                   className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-2.5 text-center transition ${
                     on
                       ? "border-citrus bg-citrus text-ivory shadow-[0_8px_20px_rgba(176,84,44,0.16)]"
@@ -310,7 +306,7 @@ export function ProductPurchase({
       </div>
       <ProductContact slug={product.slug} locale={locale} settings={contactSettings} message={productContactMessage({
         locale, name: pickLocaleText(product.names, locale), sku: product.sku,
-        size: sized && size ? sizeLabel(size, locale) : undefined, price: unitPrice, url: publicProductUrl,
+        size: sized && size ? sizeLabel(size, locale) : undefined, sizeId: sized && size ? size : undefined, price: unitPrice, url: publicProductUrl,
         city: cityLabel,
       })} />
     </div>

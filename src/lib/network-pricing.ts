@@ -78,19 +78,42 @@ export function getNetworkSellPrice(
   return Math.round(raw);
 }
 
-/** Price of a size requested in the product URL, or the product list price. */
+/**
+ * Public product landing selection: honor a sellable URL variant (e.g. Merchant
+ * Center), otherwise select the same lowest offered price shown on catalog cards.
+ * Do not change defaultNetworkSize: assisted selling still prefers Medium.
+ */
+export function landingNetworkSize(
+  product: NetworkPricedProduct,
+  requestedSize?: string | string[] | null,
+): ProductSizeId | null {
+  const sizes = offeredNetworkSizes(product);
+  if (
+    typeof requestedSize === "string" &&
+    isProductSizeId(requestedSize) &&
+    sizes.includes(requestedSize)
+  ) {
+    return requestedSize;
+  }
+  let cheapest: ProductSizeId | null = null;
+  let cheapestPrice = Infinity;
+  for (const size of sizes) {
+    const price = getNetworkSellPrice(product, size);
+    if (price !== null && price < cheapestPrice) {
+      cheapest = size;
+      cheapestPrice = price;
+    }
+  }
+  return cheapest;
+}
+
+/** Match the price of the initially selected public product variant. */
 export function landingNetworkPrice(
   product: NetworkPricedProduct,
   requestedSize?: string | string[] | null,
 ): number {
-  if (
-    typeof requestedSize === "string" &&
-    isProductSizeId(requestedSize) &&
-    offeredNetworkSizes(product).includes(requestedSize)
-  ) {
-    return getNetworkSellPrice(product, requestedSize) ?? product.price;
-  }
-  return product.price;
+  const size = landingNetworkSize(product, requestedSize);
+  return getNetworkSellPrice(product, size) ?? getNetworkListPrice(product);
 }
 
 export function defaultNetworkSize(

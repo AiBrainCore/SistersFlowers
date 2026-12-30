@@ -68,6 +68,26 @@ export function trackEcommerce(
   });
 }
 
+/** A contact link opening is an intent signal, never an ecommerce purchase. */
+export function trackProductContactClick(input: {
+  channel: "zalo" | "whatsapp";
+  slug: string;
+  city: string;
+  locale: string;
+}) {
+  if (typeof window === "undefined" || staffVisit()) return;
+  // GA4 attaches traffic source to the session; no message, URL, phone,
+  // personal identifiers or monetary value are sent in this event.
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({
+    event: "product_contact_click",
+    contact_channel: input.channel,
+    product_slug: input.slug,
+    city: input.city,
+    locale: input.locale,
+  });
+}
+
 export function cartItems(
   items: Array<{
     sku?: string;
