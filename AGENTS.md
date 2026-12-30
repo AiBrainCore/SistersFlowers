@@ -8,6 +8,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Production infrastructure (permanent)
+
+- The live sistersflowers.vn application runs on **SUPER DATA VPS**, not Hostinger.
+- App directory: `/var/www/sisters-flowers`; runtime secrets: server-only `.env` (never print or commit values); systemd service: `sisters-flowers.service`.
+- Deployment follows `scripts/deploy-production.sh` from GitHub main. Never assume that a PR merge is non-production, and do not restart or deploy without owner approval.
+
 ## Five locales (always)
 
 Customer-facing and admin UI copy must ship in **vi / en / ru / ko / zh** together. See `.cursor/rules/i18n-five-locales.mdc`. Never add a string in only one language.

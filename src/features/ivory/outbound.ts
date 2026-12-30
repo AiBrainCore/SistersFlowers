@@ -1,6 +1,7 @@
-import type { IvoryChannel } from "./types";
+import type { IvoryChannel, IvoryQuickReply } from "./types";
+import { DANANG_META_PAGE_ID, messengerQuickReplies } from "./meta";
 import {
-  metaPageToken,
+  metaPageToken, metaMessengerEnabled,
   whatsappPhoneId,
   whatsappToken,
   zaloOaAccessToken,
@@ -23,20 +24,29 @@ export async function sendIvoryChannelText(input: {
   channel: IvoryChannel;
   externalUserId: string;
   text: string;
+  quickReplies?: IvoryQuickReply[];
 }) {
   const text = input.text.slice(0, 1000);
   if (!text || input.channel === "web") return false;
 
-  if (input.channel === "messenger" || input.channel === "instagram") {
+  if (input.channel === "instagram") return false;
+  if (input.channel === "messenger") {
     const token = metaPageToken();
-    if (!token) return false;
+    if (!metaMessengerEnabled() || !token) return false;
+    const quickReplies = messengerQuickReplies(input.quickReplies);
+    // Messenger supports a longer response than our other channels. Keep complete lines/links.
+    const lines = input.text.split("\n");
+    const messageText = lines.reduce((body, line) => {
+      const candidate = body ? body + "\n" + line : line;
+      return candidate.length <= 1900 ? candidate : body;
+    }, "") || text;
     return postJson(
-      "https://graph.facebook.com/v21.0/me/messages",
+      `https://graph.facebook.com/v21.0/${DANANG_META_PAGE_ID}/messages`,
       token,
       {
         recipient: { id: input.externalUserId },
         messaging_type: "RESPONSE",
-        message: { text },
+        message: { text: messageText, ...(quickReplies.length ? { quick_replies: quickReplies } : {}) },
       },
     );
   }

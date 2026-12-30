@@ -21,7 +21,7 @@ export async function assignIvoryCityAction(formData: FormData) {
   const id = String(formData.get("id") || "");
   const city = String(formData.get("city") || "");
   const { staff, conversation } = await staffConversation(id);
-  if (!conversation || staff.cityScope !== "both" || !isIvoryCity(city)) return;
+  if (!conversation || staff.cityScope !== "both" || !isIvoryCity(city) || (conversation.channel === "messenger" && city !== "danang")) return;
   if (conversation.status === "waiting_staff" || conversation.status === "staff") {
     await prisma.ivoryConversation.update({
       where: { id: conversation.id },
@@ -74,7 +74,7 @@ export async function replyIvoryConversationAction(formData: FormData) {
   const id = String(formData.get("id") || "");
   const body = cleanIvoryBody(formData.get("body"));
   const { staff, conversation } = await staffConversation(id);
-  if (!conversation || !body) return;
+  if (!conversation || !body || (conversation.channel === "messenger" && conversation.citySlug !== "danang")) return;
 
   await prisma.ivoryMessage.create({
     data: {

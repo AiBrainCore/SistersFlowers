@@ -35,6 +35,13 @@ export type IvoryProductCard = {
   unavailableLabel?: string;
 };
 
+export type IvoryQuickReply = { title: string };
+export type IvoryGuidancePayload = {
+  kind: "guide";
+  prompt: string;
+  options: IvoryQuickReply[];
+};
+
 export type IvoryCatalogPayload = {
   kind: "catalog";
   intro: string;
@@ -44,7 +51,10 @@ export type IvoryCatalogPayload = {
   viewAllHref: string;
   viewAllLabel: string;
   viewProductLabel: string;
+  search?: import("./search").IvorySearchRequest;
 };
+
+export type IvoryReplyPayload = IvoryCatalogPayload | IvoryGuidancePayload;
 
 export type IvoryProductHit = {
   name: string;

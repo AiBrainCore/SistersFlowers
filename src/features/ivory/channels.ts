@@ -6,16 +6,9 @@ function env(name: string) {
 
 export function ivoryChannelStatus() {
   return {
-    messenger: Boolean(
-      env("IVORY_META_VERIFY_TOKEN") &&
-        env("IVORY_META_APP_SECRET") &&
-        env("IVORY_META_PAGE_TOKEN"),
-    ),
-    instagram: Boolean(
-      env("IVORY_META_VERIFY_TOKEN") &&
-        env("IVORY_META_APP_SECRET") &&
-        env("IVORY_META_PAGE_TOKEN"),
-    ),
+    messenger: metaMessengerEnabled(),
+    // The Da Nang Page token must never be used for Instagram.
+    instagram: false,
     whatsapp: Boolean(
       env("IVORY_WHATSAPP_VERIFY_TOKEN") &&
         env("IVORY_WHATSAPP_APP_SECRET") &&
@@ -78,6 +71,13 @@ export function verifyZaloSignature(input: {
     .update(input.secret)
     .digest("hex");
   return safeEqual(expected, received);
+}
+
+/** Deliberate opt-in after review. GET verification works while outbound and inbound are disabled. */
+export function metaMessengerEnabled() {
+  return env("IVORY_META_MESSENGER_ENABLED") === "true" && Boolean(
+    metaVerifyToken() && metaAppSecret() && metaPageToken()
+  );
 }
 
 export function metaVerifyToken() {

@@ -16,9 +16,11 @@ import {
   productMatchesSearch,
   productMatchesExactSearch,
   rankIvoryProducts,
+  refineIvorySearch,
   type IvorySearchRequest,
 } from "./search";
-import type { IvoryCatalogPayload, IvoryCity, IvoryProductCard } from "./types";
+import type { IvoryCatalogPayload, IvoryCity, IvoryProductCard, IvoryReplyPayload } from "./types";
+import { interpretIvoryGuide, ivoryGuide, otherCityNotice } from "./guidance";
 
 function localeOf(value: string): Locale {
   return isLocale(value) ? value : "vi";
@@ -83,7 +85,7 @@ export function catalogPayloadText(payload: IvoryCatalogPayload, absolute: boole
     lines.push(payload.alternativesIntro || "");
     lines.push(...payload.alternatives.map((card) => cardText(card, absolute)));
   }
-  lines.push(payload.viewAllHref);
+  lines.push(absolute ? `https://sistersflowers.vn${payload.viewAllHref}` : payload.viewAllHref);
   return lines.filter(Boolean).join("\n");
 }
 
@@ -103,7 +105,7 @@ function pageReply(locale: Locale, city: IvoryCity, text: string) {
     folded.includes("liên hệ");
   if (wantsStudio) {
     const address = locale === "vi" ? studio.addressVi : studio.addressEn;
-    return `${ivoryCityName(locale, city)}: ${address}\n/${locale}/contact`;
+    return `${ivoryCityName(locale, city)}: ${address}\n/${locale}/contact?city=${city}`;
   }
   const pages: Array<[string[], string]> = [
     [["wedding", "cuoi", "cưới", "свадьб", "결혼", "婚礼"], `/${locale}/weddings`],
@@ -123,24 +125,39 @@ export async function buildIvoryReply(input: {
   city: IvoryCity;
   text: string;
   absoluteLinks?: boolean;
+  lockedCity?: boolean;
+  previousSearch?: IvorySearchRequest;
 }): Promise<{
   intent: ReturnType<typeof detectIvoryIntent>;
   body: string;
   handoff: boolean;
-  payload?: IvoryCatalogPayload;
+  payload?: IvoryReplyPayload;
 }> {
   const locale = localeOf(input.locale);
   const copy = ivoryCopy[locale];
-  const request = parseIvorySearch(input.text);
-  const city = request.city || input.city;
+  const action = interpretIvoryGuide(input.text, locale);
+  if (action.menu) {
+    const payload = ivoryGuide(locale, action.menu);
+    return { intent: "unknown", body: payload.prompt, handoff: false, payload };
+  }
+  const query = action.canonical || input.text;
+  const parsed = parseIvorySearch(query);
+  if (input.lockedCity && parsed.city && parsed.city !== input.city) {
+    return { intent: "unknown", body: otherCityNotice(locale), handoff: false, payload: ivoryGuide(locale) };
+  }
+  const city = input.lockedCity ? input.city : parsed.city || input.city;
+  const request = refineIvorySearch(parsed, input.previousSearch, city);
   const cityName = ivoryCityName(locale, city);
-  const intent = detectIvoryIntent(input.text);
+  let intent = detectIvoryIntent(query);
+  if (intent === "unknown" && (request.sku || request.flower || request.color || request.occasion || request.productType || request.budgetMaxVnd)) intent = "catalog";
+  const absolute = (href: string) => input.absoluteLinks ? `https://sistersflowers.vn${href}` : href;
 
   if (intent === "handoff") {
     return { intent, body: copy.askCity, handoff: false };
   }
   if (intent === "greeting") {
-    return { intent, body: copy.greeting, handoff: false };
+    const payload = ivoryGuide(locale);
+    return { intent, body: payload.prompt, handoff: false, payload };
   }
   if (intent === "delivery") {
     const settings = await getDeliveryEngineSettings();
@@ -152,12 +169,12 @@ export async function buildIvoryReply(input: {
       extra: formatVnd(settings.additionalKmFeeVnd, locale),
       freeFrom: formatVnd(settings.freeDeliveryThresholdVnd, locale),
     });
-    return { intent, body: `${body}\n/${locale}/delivery?city=${city}`, handoff: false };
+    return { intent, body: `${body}\n${absolute(`/${locale}/delivery?city=${city}`)}`, handoff: false };
   }
 
   const page = pageReply(locale, city, input.text);
   if (page && intent !== "catalog") {
-    return { intent: "unknown", body: page, handoff: false };
+    return { intent: "unknown", body: input.absoluteLinks ? page.replace(/(^|\n)(\/(?:vi|en|ru|ko|zh)\/)/g, "$1https://sistersflowers.vn$2") : page, handoff: false };
   }
 
   if (intent === "catalog" || request.sku) {
@@ -184,13 +201,9 @@ export async function buildIvoryReply(input: {
         : [];
     const viewAllHref = `/${locale}/shop?city=${city}`;
     if (exact.length === 0 && alternatives.length === 0) {
-      return {
-        intent: "catalog",
-        body: askedForSpecific
-          ? fill(copy.catalogNoExact, { city: cityName })
-          : fill(copy.catalogEmpty, { city: cityName }),
-        handoff: false,
-      };
+      const intro = askedForSpecific ? fill(copy.catalogNoExact, { city: cityName }) : fill(copy.catalogEmpty, { city: cityName });
+      const payload: IvoryCatalogPayload = { kind: "catalog", intro, exact: [], alternatives: [], viewAllHref, viewAllLabel: copy.viewAll, viewProductLabel: copy.viewProduct, search: { ...request, city, text: "" } };
+      return { intent: "catalog", body: catalogPayloadText(payload, Boolean(input.absoluteLinks)), handoff: false, payload };
     }
     const payload: IvoryCatalogPayload = {
       kind: "catalog",
@@ -204,6 +217,7 @@ export async function buildIvoryReply(input: {
       viewAllHref,
       viewAllLabel: copy.viewAll,
       viewProductLabel: copy.viewProduct,
+      search: { ...request, city, text: "" },
     };
     return {
       intent: "catalog",
@@ -213,5 +227,5 @@ export async function buildIvoryReply(input: {
     };
   }
 
-  return { intent, body: copy.unknown, handoff: false };
+  return { intent, body: copy.unknown, handoff: false, payload: ivoryGuide(locale) };
 }

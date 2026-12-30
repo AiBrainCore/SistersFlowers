@@ -35,7 +35,7 @@ Reconstructed from git history, docs, and PRs. Dates are commit dates unless not
 - WhatsApp as a payment method.
 - Franchise model (journal copy).
 - SQLite as production database.
-- Hostinger as current documented deploy target (README stale; scripts target VPS).
+- Former Hostinger deployment references; production is now SUPER DATA VPS.
 
 ## Lessons learned
 
