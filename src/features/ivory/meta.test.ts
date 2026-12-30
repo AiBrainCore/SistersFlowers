@@ -85,7 +85,7 @@ test("concurrent webhook deliveries claim one customer message and produce one r
   const externalUserId="ivory-test-"+randomUUID();
   const input={channel:"messenger" as const,externalUserId,locale:"vi",citySlug:"danang",text:"Hello",externalId:"m1"};
   try {
-    const results=await Promise.all([receiveIvoryCustomerMessage(input),receiveIvoryCustomerMessage(input)]);
+    const results=await Promise.all(Array.from({length:8},()=>receiveIvoryCustomerMessage(input)));
     assert.equal(results.filter(r => r.ok && r.reply).length,1);
     const thread=await prisma.ivoryConversation.findUniqueOrThrow({where:{channel_externalUserId:{channel:"messenger",externalUserId}},include:{messages:true}});
     assert.equal(thread.locale,"en");
