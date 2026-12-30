@@ -19,7 +19,7 @@ import {
   seoPublicUrl,
 } from "@/lib/seo";
 import { hasAnySizePrice } from "@/lib/product-sizes";
-import { landingNetworkPrice } from "@/lib/network-pricing";
+import { landingNetworkPrice, landingNetworkSize } from "@/lib/network-pricing";
 import { productGalleryImages } from "@/lib/product-gallery-images";
 import { ProductEngagementBar } from "@/components/product-engagement";
 import { ViewItemTracker } from "@/components/analytics-events";
@@ -195,6 +195,7 @@ export default async function ProductPage({
     story: productStory,
     deliveryHint: `${t.footer.flowerDeliveryDanang} · ${t.footer.flowerDeliveryDalat}`,
   });
+  const landingSize = landingNetworkSize(productWithPromo, query.size);
   const landingPrice = landingNetworkPrice(productWithPromo, query.size);
   const displayPrice =
     productWithPromo.promoPercentOff != null &&
@@ -255,6 +256,7 @@ export default async function ProductPage({
               city={activeCity}
               slug={slug}
               available={activeCity.acceptsOrders}
+              requestedSize={typeof query.size === "string" && query.size === landingSize ? landingSize : undefined}
             />
             <ViewItemTracker
               locale={locale}
@@ -342,12 +344,12 @@ export default async function ProductPage({
               </div>
             ) : null}
             <ProductPurchase
-              key={`buy-${productWithPromo.slug}`}
+              key={`buy-${productWithPromo.slug}-${landingSize ?? "fixed"}`}
               product={productWithPromo}
               locale={locale}
               dictionary={t}
               addons={addons}
-              initialSize={typeof query.size === "string" ? query.size : undefined}
+              initialSize={landingSize ?? undefined}
               contactSettings={contactSettings}
               publicProductUrl={seoPublicUrl(
                 `/${locale}/shop/${encodeURIComponent(slug)}?store_code=${storeCodeForCitySlug(activeCity.slug) || ""}`,

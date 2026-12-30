@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cityDisplayName } from "@/lib/city-display";
+import type { ProductSizeId } from "@/lib/product-sizes";
 import type { CityPublic } from "@/lib/locations";
 import {
   storeCodeForCitySlug,
@@ -15,12 +16,14 @@ export function ProductCitySwitch({
   city,
   slug,
   available,
+  requestedSize,
 }: {
   locale: Locale;
   dictionary: Dictionary;
   city: CityPublic;
   slug: string;
   available: boolean;
+  requestedSize?: ProductSizeId;
 }) {
   const studio = STUDIO_CONTACTS.find((item) => item.slug === city.slug);
   const cities = [
@@ -54,7 +57,7 @@ export function ProductCitySwitch({
             return (
               <Link
                 key={item.slug}
-                href={`/${locale}/shop/${slug}?${STORE_CODE_QUERY}=${code}`}
+                href={`/${locale}/shop/${slug}?${STORE_CODE_QUERY}=${code}${requestedSize ? `&size=${requestedSize}` : ""}`}
                 aria-current={selected ? "true" : undefined}
                 className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs ${
                   selected

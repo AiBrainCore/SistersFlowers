@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { cartItems, trackEcommerce, trackPurchaseOnce } from "@/lib/analytics";
+import { cartItems, trackEcommerce, trackProductContactClick, trackPurchaseOnce } from "@/lib/analytics";
 import { runInNewContext } from "node:vm";
 import { NextRequest } from "next/server";
 import { middleware } from "@/middleware";
@@ -159,6 +159,39 @@ describe("internal analytics exclusion", () => {
       assert.equal((events[1].ecommerce as Record<string, unknown>).transaction_id, "test-order");
       assert.equal(events[1].campaign_source, "google");
       assert.equal(events[1].city, "danang");
+    } finally {
+      for (const [key, descriptor] of Object.entries(previous)) {
+        if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+        else Reflect.deleteProperty(globalThis, key);
+      }
+    }
+  });
+});
+
+describe("product contact analytics", () => {
+  it("emits contact intent only and excludes staff devices", () => {
+    const globals = {
+      window: { location: { pathname: "/vi/shop/bouquet-img-1280" }, dataLayer: [] as Record<string, unknown>[] },
+      document: { cookie: "sf_staff=1" },
+    };
+    const previous = Object.fromEntries(Object.keys(globals).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+    for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+    try {
+      const input = { channel: "zalo" as const, slug: "bouquet-img-1280", city: "danang", locale: "vi" };
+      for (const cookie of ["sf_staff=1", `${INTERNAL_ANALYTICS_COOKIE}=1`]) {
+        globals.document.cookie = cookie;
+        trackProductContactClick(input);
+        assert.deepEqual(globals.window.dataLayer, []);
+      }
+      globals.document.cookie = "sf_city=danang";
+      trackProductContactClick(input);
+      assert.deepEqual(globals.window.dataLayer, [{
+        event: "product_contact_click", contact_channel: "zalo",
+        product_slug: "bouquet-img-1280", city: "danang", locale: "vi",
+      }]);
+      trackProductContactClick({ ...input, channel: "whatsapp" });
+      assert.equal(globals.window.dataLayer[1].event, "product_contact_click");
+      assert.equal(globals.window.dataLayer[1].contact_channel, "whatsapp");
     } finally {
       for (const [key, descriptor] of Object.entries(previous)) {
         if (descriptor) Object.defineProperty(globalThis, key, descriptor);
