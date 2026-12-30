@@ -7,6 +7,8 @@ import { requireStaff } from "@/lib/admin-auth";
 import { getAdminT } from "@/lib/admin-locale";
 import { prisma } from "@/lib/db";
 import { ivoryCatalogPayload, ivoryTime } from "@/lib/ivory-admin";
+import { staffRushVoucherStatus } from "@/features/ivory/flower-rush-server";
+import { rushCopy, voucherCopy } from "@/features/ivory/flower-rush-copy";
 import { staffDeliveryState } from "@/features/ivory/staff-delivery";
 import { ivoryConversationWhereForCityScope } from "@/lib/staff-roles";
 import type { IvoryProductCard } from "@/features/ivory/types";
@@ -52,7 +54,7 @@ export default async function AdminIvoryThreadPage({
   const {rush}=await searchParams;
   const conversation = await prisma.ivoryConversation.findFirst({
     where: { id, ...ivoryConversationWhereForCityScope(staff.cityScope) },
-    include: { messages: { orderBy: { createdAt: "asc" }, take: 200 }, flowerRush:{ where:{finishedAt:{not:null}},orderBy:{finishedAt:"desc"},take:5,select:{rewardCode:true,rewardPercent:true,rewardIsLive:true,rewardExpiresAt:true,redeemedAt:true,redeemedOrderId:true,state:true,id:true} } },
+    include: { messages: { orderBy: { createdAt: "asc" }, take: 200 }, flowerRush:{ where:{finishedAt:{not:null}},orderBy:{finishedAt:"desc"},take:5,select:{rewardCode:true,rewardPercent:true,rewardIsLive:true,rewardExpiresAt:true,redeemedAt:true,redeemedOrderId:true,state:true,id:true,campaign:true} } },
   });
   if (!conversation) notFound();
 
@@ -135,12 +137,14 @@ export default async function AdminIvoryThreadPage({
 
       {rush==="rejected"?<p role="alert">{locale==="vi"?"Không thể sử dụng ưu đãi. Kiểm tra mã đơn, hạn dùng và trạng thái.":"Reward not recorded. Check order reference, expiry and whether already used."}</p>:rush==="redeemed"?<p role="status">{locale==="vi"?"Đã ghi nhận ưu đãi.":"Reward recorded."}</p>:null}
       {conversation.flowerRush.map(r=>{
-        const expires=r.rewardExpiresAt?.toISOString().slice(0,16).replace("T"," ")+" UTC";
+        const expires=r.rewardExpiresAt?new Intl.DateTimeFormat(locale==="zh"?"zh-CN":locale,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Ho_Chi_Minh"}).format(r.rewardExpiresAt)+" ICT":null;
+        const voucher=staffRushVoucherStatus(r);
+        const vc=voucherCopy[locale];
         const score=(r.state as unknown as {score?:number})?.score??0;
         return <div key={r.id} className="admin-ivory-bubble" style={{border:"1px solid #b0542c",marginBottom:10,padding:12}}><strong>🌸 Flower Rush · {score} {locale==="vi"?"điểm":"points"} · {r.rewardPercent}%</strong>
-          <p>{r.rewardCode||"—"} · {r.rewardIsLive?(r.redeemedAt?(locale==="vi"?"Đã sử dụng":"Redeemed"):(locale==="vi"?"Hạn dùng ":"Expires ")+expires):(locale==="vi"?"Thử nghiệm — không áp dụng":"Test — not redeemable")}</p>
-          {r.rewardIsLive&&r.rewardExpiresAt&&!r.redeemedAt&&r.rewardPercent>0&&<p>{locale==="vi"?"Áp dụng cho một đơn hoa Đà Nẵng, tối đa 100.000đ, không cộng dồn, không gồm giao hàng.":"One Da Nang flower order, max ₫100,000, no stacking or delivery discount."}</p>}
-          {r.rewardIsLive&&r.rewardExpiresAt&&!r.redeemedAt&&r.rewardPercent>0&&<form action={redeemFlowerRushAction} style={{display:"grid",gap:8,marginTop:8}}>
+          <p>{r.rewardCode||"—"} · {voucher==="test"?rushCopy[locale].test:voucher==="available"?vc.expires+" "+expires:voucher==="expired"||voucher==="redeemed"||voucher==="inactive"?vc[voucher]:rushCopy[locale].noReward}</p>
+          {voucher==="available"&&<p>{locale==="vi"?"Áp dụng cho một đơn hoa Đà Nẵng, tối đa 100.000đ, không cộng dồn, không gồm giao hàng.":"One Da Nang flower order, max ₫100,000, no stacking or delivery discount."}</p>}
+          {voucher==="available"&&<form action={redeemFlowerRushAction} style={{display:"grid",gap:8,marginTop:8}}>
             <input type="hidden" name="id" value={conversation.id}/><input type="hidden" name="rewardId" value={r.id}/>
             <label>{locale==="vi"?"Mã đơn hàng đã giảm giá":"Discounted order reference"} <input required name="orderReference" maxLength={80}/></label>
             <label><input required type="checkbox" name="confirmed"/> {locale==="vi"?"Đã xác minh khách hàng, giảm giá đúng, không cộng dồn.":"Verified customer, correct flower discount, no stacking."}</label>

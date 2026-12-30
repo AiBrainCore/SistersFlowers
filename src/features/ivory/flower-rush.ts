@@ -26,3 +26,14 @@ export function rushMove(state:RushState,a:number,b:number):RushState|null{
 }
 export function rushPercent(score:number){return RUSH_TIERS.find(t=>score>=t.score)?.percent??0;}
 export function rushRewardAmount(subtotal:number,percent:number){return Math.min(100000,Math.floor(Math.max(0,subtotal)*Math.min(10,Math.max(0,percent))/100));}
+
+/** A test code is never a purchase offer. Status is re-evaluated at display time. */
+export type RushVoucherStatus="practice"|"none"|"test"|"expired"|"redeemed"|"inactive"|"available";
+export function rushVoucherStatus(round:{code:string|null;percent:number;live:boolean;active:boolean;redeemed:boolean;expiresAt:number|null},hasToken:boolean,now:number):RushVoucherStatus{
+  if(!hasToken)return "practice";
+  if(!round.code||round.percent<=0)return "none";
+  if(!round.live)return "test";
+  if(round.redeemed)return "redeemed";
+  if(!round.expiresAt||now>=round.expiresAt)return "expired";
+  return round.active?"available":"inactive";
+}

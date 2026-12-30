@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {randomUUID} from "node:crypto";
-import {rushStart,rushMove,rushPairs,rushPercent,rushRewardAmount} from "./flower-rush";
+import {rushStart,rushMove,rushPairs,rushPercent,rushRewardAmount,rushVoucherStatus} from "./flower-rush";
 test("boards always have a legal match, scoring is deterministic and bounded",()=>{
   for(let seed=1;seed<=50;seed++){
     let s=rushStart(seed);
@@ -26,20 +26,28 @@ test("one invitation per campaign, authoritative score, no early reward, concurr
     assert.equal(await createRushInvite(other.id),null);
     const tokens=await Promise.all(Array.from({length:4},()=>createRushInvite(thread.id)));const token=tokens.find(Boolean)!;assert.equal(tokens.filter(Boolean).length,1);
     assert.equal(await rushAction({token:"fake",action:"start"}),null);
-    let result=await rushAction({token,action:"start"});assert.ok(result?.board);
+    let result:Awaited<ReturnType<typeof rushAction>>=await rushAction({token,action:"start"});assert.ok(result?.board);
     assert.equal((await rushAction({token,action:"finish"}))?.finished,false);
     for(let i=0;i<6;i++){
-      const pair=rushPairs(result!.board!)[0];assert.ok(pair);
+      const pair:[number,number]=rushPairs(result!.board!)[0];assert.ok(pair);
       await prisma.ivoryFlowerRush.updateMany({where:{conversationId:thread.id},data:{lastMoveAt:new Date(Date.now()-250)}});
-      result=await rushAction({token,action:"move",a:pair[0],b:pair[1]});
+      const input:Parameters<typeof rushAction>[0]={token,action:"move",a:pair[0],b:pair[1],expectedMoves:i};
+      if(i===0){const both=await Promise.all([rushAction(input),rushAction(input)]);assert.ok(both.every(r=>r?.moves===1));result=both[0];}
+      else result=await rushAction(input);
+      assert.equal(result?.moves,i+1);
     }
     assert.ok(result!.score>=300);
+    const replayPair=rushPairs(result!.board!)[0];
+    await prisma.ivoryFlowerRush.updateMany({where:{conversationId:thread.id},data:{lastMoveAt:new Date(Date.now()-250)}});
+    assert.equal((await rushAction({token,action:"move",a:replayPair[0],b:replayPair[1],expectedMoves:0}))?.moves,6);
     assert.equal((await rushAction({token,action:"move",a:0,b:0}))?.score,result!.score);
     await prisma.ivoryFlowerRush.updateMany({where:{conversationId:thread.id},data:{endsAt:new Date(Date.now()-1000)}});
     const results=await Promise.all([rushAction({token,action:"finish"}),rushAction({token,action:"finish"})]);
     assert.ok(results.every(r=>r?.finished&&r.percent===5&&!r.live&&r.code));
-    assert.equal(results[0]?.code,results[1]?.code);
+    assert.equal(results[0]?.code,results[1]?.code);assert.match(results[0]!.code!,/^FR-TEST-/);assert.equal(results[0]!.active,false);assert.equal(results[0]!.redeemed,false);
     assert.equal((await rushAction({token,action:"move",a:0,b:1}))?.score,result!.score);
+    await prisma.ivoryFlowerRush.updateMany({where:{conversationId:thread.id},data:{createdAt:new Date(Date.now()-25*60*60*1000)}});
+    assert.equal((await rushAction({token,action:"view"}))?.code,results[0]?.code);
   }finally{await prisma.ivoryConversation.deleteMany({where:{id:{in:[thread.id,other.id]}}});}
 });
 
@@ -68,4 +76,16 @@ test("live reward can be recorded only once against an eligible actual DN order;
     if(previous===undefined)delete process.env.IVORY_FLOWER_RUSH_REWARD_CAMPAIGN;else process.env.IVORY_FLOWER_RUSH_REWARD_CAMPAIGN=previous;
     await prisma.ivoryConversation.delete({where:{id:c.id}});await prisma.order.delete({where:{id:order.id}});await prisma.branch.delete({where:{id:branch.id}});
   }
+});
+
+test("voucher display distinguishes practice, test, expired, used and inactive offers",()=>{
+  const now=100_000;
+  const round={code:"FR-123",percent:5,live:true,active:true,redeemed:false,expiresAt:now+1000};
+  assert.equal(rushVoucherStatus(round,false,now),"practice");
+  assert.equal(rushVoucherStatus({...round,code:null},true,now),"none");
+  assert.equal(rushVoucherStatus({...round,live:false},true,now),"test");
+  assert.equal(rushVoucherStatus({...round,redeemed:true},true,now),"redeemed");
+  assert.equal(rushVoucherStatus(round,true,now+1000),"expired");
+  assert.equal(rushVoucherStatus({...round,active:false},true,now),"inactive");
+  assert.equal(rushVoucherStatus(round,true,now),"available");
 });
