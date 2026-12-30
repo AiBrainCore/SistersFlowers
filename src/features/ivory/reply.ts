@@ -20,6 +20,7 @@ import {
   type IvorySearchRequest,
 } from "./search";
 import type { IvoryCatalogPayload, IvoryCity, IvoryProductCard, IvoryReplyPayload } from "./types";
+import { ivoryShopHref } from "./shop-link";
 import { interpretIvoryGuide, ivoryGuide, otherCityNotice, catalogUnavailable } from "./guidance";
 
 function localeOf(value: string): Locale {
@@ -142,6 +143,8 @@ export async function buildIvoryReply(input: {
   }
   const query = action.canonical || input.text;
   const parsed = parseIvorySearch(query);
+  // A guided Messenger budget is a ceiling and a target: prioritize closest real offers below it.
+  if (input.lockedCity && action.canonical && parsed.budgetMaxVnd) parsed.budgetMode = "about";
   if (input.lockedCity && parsed.city && parsed.city !== input.city) {
     return { intent: "unknown", body: otherCityNotice(locale), handoff: false, payload: ivoryGuide(locale) };
   }
@@ -178,7 +181,7 @@ export async function buildIvoryReply(input: {
   }
 
   if (intent === "catalog" || request.sku) {
-    const viewAllHref = `/${locale}/shop?city=${city}`;
+    const viewAllHref = ivoryShopHref(locale, city, input.lockedCity ? request : undefined);
     let products: Awaited<ReturnType<typeof listIvoryCatalogProducts>>;
     try {
       const cityRow = await getCityBySlug(city);
