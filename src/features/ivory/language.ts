@@ -132,6 +132,9 @@ export function detectIvoryLanguage(
   if (VI_MARKS.test(raw)) return { locale: "vi", clear: true };
 
   const folded = foldIvoryText(raw);
+  // A clear single-word greeting is enough, while a bare budget or SKU keeps the previous language.
+  if (/^(hello|hi|hey)[!?.]*$/.test(folded)) return { locale: "en", clear: true };
+  if (/^(chao|xin chao)[!?.]*$/.test(folded)) return { locale: "vi", clear: true };
   const words = folded.split(/[^a-z0-9]+/).filter(Boolean);
   if (words.length <= 1 && folded.length <= 4) {
     return { locale: fallback, clear: false };

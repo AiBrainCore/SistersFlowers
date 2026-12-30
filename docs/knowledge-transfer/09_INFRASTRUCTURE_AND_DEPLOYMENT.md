@@ -14,9 +14,13 @@
 | App bind | 127.0.0.1:3000 behind nginx | FACT from prior deploy log |
 | Service | `sisters-flowers.service` | FACT from prior deploy log |
 | OS hostname in logs | Temp-Ubuntu | FACT from prior deploy log |
-| Provider | Superdata VPS in deploy script comments; README still says Hostinger | FACT comments; README stale |
+| Provider | SUPER DATA VPS (not Hostinger) | Current deployment configuration |
 | TLS | HTTPS works; certificate issuer/expiry not inspected | LIVE_VERIFIED HTTPS; cert details UNKNOWN |
 | Node version | UNKNOWN | not exposed |
+
+## Current runtime configuration
+
+The SUPER DATA VPS stores the application at `/var/www/sisters-flowers` with server-only `.env` permissions 600 and the `sisters-flowers.service` systemd unit. Verified 2026-12-30: service active, website HTTP 200 after authorized restart. Store only variable names in documentation, never secret values.
 
 ## Pipeline
 

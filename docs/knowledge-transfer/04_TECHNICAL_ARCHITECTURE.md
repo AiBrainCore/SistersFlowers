@@ -117,7 +117,7 @@ flowchart LR
 
 - Deprecated city-price helper names remain but return network prices.
 - `docs/catalog-ai.md` still describes Grand size prices and city prices.
-- README still describes Hostinger and EN/VI.
+- Historical documentation conflict resolved: README now identifies SUPER DATA VPS and all five storefront locales.
 - Bulk pricing actions are stubs.
 - Four test files are not included in `npm test`.
 - `OrderItem.size` comment still mentions `grand`.

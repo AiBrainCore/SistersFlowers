@@ -127,6 +127,16 @@ export function parseIvorySearch(text: string): IvorySearchRequest {
   };
 }
 
+/** A budget-only follow-up refines the most recent catalogue request, without carrying stale fields into new queries. */
+export function refineIvorySearch(current: IvorySearchRequest, previous: IvorySearchRequest | undefined, city: IvoryCity): IvorySearchRequest {
+  if (!previous || previous.city !== city || current.budgetMaxVnd == null ||
+      current.sku || current.flower || current.color || current.occasion || current.style || current.productType || current.city) return current;
+  // Avoid treating an address, date, order number, or other text as a budget refinement.
+  const folded = foldIvoryText(current.text);
+  if (!/^(?:(?:under|below|around|about|budget|duoi|khoang|tam|toi da|до|около|예산|以下|预算)\s*)?[\d.,\s]+(?:k|vnd|d|₫|trieu|nghin|ngan)?[\s!?.]*$/iu.test(folded)) return current;
+  return { ...previous, budgetMaxVnd: current.budgetMaxVnd, budgetMode: current.budgetMode, text: current.text };
+}
+
 function productHaystack(product: Product) {
   const attributeText = (product.attributes || [])
     .map((attribute) => `${attribute.slug} ${attribute.nameEn} ${attribute.nameVi} ${attribute.kind}`)

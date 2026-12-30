@@ -6,6 +6,8 @@ import type { Locale } from "@/i18n/config";
 import { isLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { useLocation } from "@/context/location-context";
+import { ivoryGuide } from "@/features/ivory/guidance";
+import type { IvoryQuickReply } from "@/features/ivory/types";
 import { localeHref, switchStorefrontLocale } from "@/lib/locale-switch";
 
 const OPEN_KEY = "sf_ivory_open";
@@ -25,6 +27,8 @@ type IvoryCard = {
 
 type IvoryPayload = {
   kind?: string;
+  prompt?: string;
+  options?: IvoryQuickReply[];
   intro?: string;
   exact?: IvoryCard[];
   alternativesIntro?: string;
@@ -220,7 +224,7 @@ export function IvoryChat({
     if (pending?.endsWith(`->${locale}`)) {
       window.sessionStorage.removeItem(SWITCH_KEY);
     }
-    void loadThread();
+    const initialLoad = window.setTimeout(() => { void loadThread(); }, 0);
     const timer = window.setInterval(() => {
       void loadThread();
     }, 4000);
@@ -228,6 +232,7 @@ export function IvoryChat({
       inputRef.current?.focus({ preventScroll: true });
     }, 30);
     return () => {
+      window.clearTimeout(initialLoad);
       window.clearInterval(timer);
       window.clearTimeout(focusTimer);
     };
@@ -239,8 +244,9 @@ export function IvoryChat({
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length]);
 
-  async function send(handoffCity?: "danang" | "dalat") {
-    const body = text.trim();
+  async function send(handoffCity?: "danang" | "dalat", choice?: string) {
+    if (busy) return;
+    const body = (choice ?? text).trim();
     if (!handoffCity && !body) return;
     setBusy(true);
     setError("");
@@ -307,7 +313,7 @@ export function IvoryChat({
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
         {messages.length === 0 ? (
-          <p className="text-sm leading-6 text-moss">{t.empty}</p>
+          <p className="text-sm leading-6 text-moss">{ivoryGuide(locale).prompt}</p>
         ) : null}
         {messages.map((message) => {
           const mine = message.role === "customer";
@@ -332,6 +338,17 @@ export function IvoryChat({
             </div>
           );
         })}
+        {status === "bot" && !needsCity && !pickingCity && (messages.length === 0 || messages.at(-1)?.payload?.kind === "guide") ? (
+          <div className="flex flex-wrap gap-2">
+            {(messages.length === 0 ? ivoryGuide(locale).options : messages.at(-1)?.payload?.options || []).map(option => (
+              <button key={option.title} type="button" disabled={busy}
+                onClick={() => void send(undefined, option.title)}
+                className="inline-flex min-h-11 items-center rounded-full border border-forest/20 bg-white px-3 text-sm text-forest hover:border-citrus disabled:opacity-50">
+                {option.title}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <div ref={endRef} />
       </div>
 

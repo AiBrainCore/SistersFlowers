@@ -2,7 +2,7 @@
 
 | Topic | Older / conflicting source | Current evidence | Treat as |
 | --- | --- | --- | --- |
-| Hosting | README says Hostinger | Deploy scripts and logs target VPS `/var/www/sisters-flowers` | README stale |
+| Hosting | Former README incorrectly said Hostinger | SUPER DATA VPS `/var/www/sisters-flowers` | Resolved in current README |
 | Geography | README says Da Lat storefront | Two studios in contacts and legal disclosure | README stale |
 | Languages | README and UI rule mention EN/VI | Five locales in config and dictionaries | Older docs stale |
 | Default locale | Early setup note said `/` redirects to `/en` | `defaultLocale` is `vi` | Older note stale |
@@ -19,6 +19,6 @@
 | UI orange token | Rule cites `#C24712` | CSS `--citrus` is `#b0542c` | Token drift |
 | Facebook URL | `.env.example` optional `sistersflowers92` | Studio contacts use city pages | Example may be stale |
 | Da Nang opening | Journal seed says preparing to open | Contacts treat Da Nang as an operating studio | Seed copy may be historical narrative |
-| Hosting comments | `next.config.ts` still mentions Hostinger Node plans | Current deploy is VPS | Comment stale |
+| Hosting comments | Former hosting-specific comments in `next.config.ts` | Current deploy is SUPER DATA VPS | Resolved; no runtime change |
 
 Preserve these documents as history. Do not “fix” them during knowledge transfer unless a later approved docs task says so. This audit did not rewrite existing docs.

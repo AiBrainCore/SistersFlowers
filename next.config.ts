@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // Hostinger Node plans hit OS thread limits with default "N CPU" static workers.
+  // Limit static build workers on the production SUPER DATA VPS.
   // Keep generation sequential/low-concurrency so `next build` does not SIGABRT.
   experimental: {
     cpus: 1,
@@ -67,7 +67,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // Keep Prisma schema + SQLite assets available in the Node server bundle (Hostinger).
+  // Keep Prisma schema and required assets available in the Node server bundle.
   outputFileTracingIncludes: {
     "/**": ["./prisma/**/*"],
   },
