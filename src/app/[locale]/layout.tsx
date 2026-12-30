@@ -28,7 +28,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   // Messenger webview is a dedicated focused route, not the normal storefront.
-  if ((await headers()).get("x-pathname")?.replace(/\/$/,"") === `/${locale}/ivory-guide`) return children;
+  if ([`/${locale}/ivory-guide`,`/${locale}/ivory-flower-rush`].includes((await headers()).get("x-pathname")?.replace(/\/$/,"")||"")) return children;
   const [{ dictionary, activeCity }, categories, cities] = await Promise.all([
     getStorefrontDictionary(locale as Locale),
     listActiveCategories(),

@@ -4,7 +4,7 @@ import {
   verifyMetaChallenge,
 } from "@/features/ivory/channels";
 import { receiveIvoryCustomerMessage, ivoryReplyStillAllowed } from "@/features/ivory/converse";
-import { sendIvoryChannelText, sendIvoryMessengerCatalog, sendIvoryMessengerGuide } from "@/features/ivory/outbound";
+import { sendIvoryChannelText, sendIvoryMessengerCatalog, sendIvoryMessengerGuide, sendIvoryMessengerRush } from "@/features/ivory/outbound";
 import { danangMessengerEvents } from "@/features/ivory/meta";
 import { handleMetaWebhookPost } from "@/features/ivory/meta-webhook";
 
@@ -37,7 +37,9 @@ async function processMessengerEvents(events: ReturnType<typeof danangMessengerE
       if (result.ok && result.reply && await ivoryReplyStillAllowed(result.conversationId, result.status)) {
         try {
           const payload = "payload" in result ? result.payload : undefined;
-          const sent = payload?.kind === "catalog"
+          const sent = result.status === "waiting_staff"
+            ? await sendIvoryMessengerRush(event.sender,result.conversationId,result.reply,result.locale,()=>ivoryReplyStillAllowed(result.conversationId,result.status))
+            : payload?.kind === "catalog"
             ? await sendIvoryMessengerCatalog(event.sender, payload)
             : payload?.kind === "guide"
               ? await sendIvoryMessengerGuide(event.sender, payload, result.reply, result.locale, () => ivoryReplyStillAllowed(result.conversationId, result.status))
