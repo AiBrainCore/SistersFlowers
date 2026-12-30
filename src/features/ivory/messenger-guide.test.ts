@@ -10,10 +10,15 @@ test("all five visible welcome options, and all submenu options, are native vert
       const guide=ivoryGuide(locale,menu);
       const blocks=messengerGuideBlocks(guide,guide.prompt,locale);
       assert.deepEqual(blocks.map(b=>b.options.length),menu==="budget"?[3]:[3,2]);
-      assert.deepEqual(blocks.flatMap(b=>b.message.attachment.payload.buttons.map(x=>x.title)),guide.options.map(x=>x.title));
+      assert.deepEqual(blocks.flatMap(b=>b.plainMessage.attachment.payload.buttons.map(x=>x.title)),guide.options.map(x=>x.title));
       for(const block of blocks) {
-        assert.equal(block.message.attachment.payload.template_type,"button");
-        for(const btn of block.message.attachment.payload.buttons) {
+        const template=block.message.attachment.payload;
+        if ("elements" in template) {
+          assert.equal(menu,"home");
+          assert.equal(template.elements[0]?.image_url,"https://sistersflowers.vn/brand/wordmark-citrus-square.png");
+          assert.deepEqual(template.elements[0]?.buttons,block.plainMessage.attachment.payload.buttons);
+        } else assert.equal(template.template_type,"button");
+        for(const btn of block.plainMessage.attachment.payload.buttons) {
           assert.equal(btn.type,"postback");
           assert.equal(ivoryGuidePostbackText(btn.payload),btn.title);
           const action=interpretIvoryGuide(btn.title,locale);
@@ -25,7 +30,7 @@ test("all five visible welcome options, and all submenu options, are native vert
 });
 
 test("only valid DN guide taps are processed; repeat events are deduped but another tap is distinct",()=>{
-  const buttons=messengerGuideBlocks(ivoryGuide("en"),"Choose flowers","en")[0]!.message.attachment.payload.buttons;
+  const buttons=messengerGuideBlocks(ivoryGuide("en"),"Choose flowers","en")[0]!.plainMessage.attachment.payload.buttons;
   const event=(payload:string,timestamp=1770000000000,recipient=DANANG_META_PAGE_ID)=>({sender:{id:"123456"},recipient:{id:recipient},timestamp,postback:{mid:"m1",title:"Untrusted title",payload}});
   const good=event(buttons[0]!.payload);
   const second=event(buttons[1]!.payload,1770000000001);
@@ -54,6 +59,10 @@ test("two button blocks are sent in order; accepted blocks are not duplicated on
     assert.equal(await sendIvoryMessengerGuide("test",guide,guide.prompt,"en",async()=>true),true);
     assert.equal(messages.length,3);
     assert.ok("quick_replies" in messages[2]!);
+    messages.length=0; statuses=[400,200,200];
+    assert.equal(await sendIvoryMessengerGuide("test",guide,guide.prompt,"en",async()=>true),true);
+    assert.equal(messages.length,3);
+    assert.ok(messages.every(m=>"attachment" in m));
     messages.length=0; statuses=[500,200];
     assert.equal(await sendIvoryMessengerGuide("test",guide,guide.prompt,"en",async()=>true),false);
     assert.equal(messages.length,1);

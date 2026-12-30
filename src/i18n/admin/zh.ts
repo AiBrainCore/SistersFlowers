@@ -1272,6 +1272,10 @@ export const zh = {
     replyPlaceholder: "输入给顾客的回复",
     roleCustomer: "顾客",
     roleStaff: "店员",
+    deliveryPending: "尚未确认发送",
+    deliveryAccepted: "Messenger 已接收",
+    deliveryRejected: "未发送 — Messenger 拒绝了消息",
+    deliveryUnconfirmed: "发送未确认 — 重发前请先检查 Messenger",
   },
   cards: {
     title: "长贺卡",

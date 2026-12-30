@@ -1280,6 +1280,10 @@ export const en = {
     replyPlaceholder: "Write a reply to the customer",
     roleCustomer: "Customer",
     roleStaff: "Staff",
+    deliveryPending: "Sending not yet confirmed",
+    deliveryAccepted: "Accepted by Messenger",
+    deliveryRejected: "Not sent — Messenger rejected the reply",
+    deliveryUnconfirmed: "Delivery not confirmed — check Messenger before resending",
   },
   cards: {
     title: "Long gift cards",

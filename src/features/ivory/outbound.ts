@@ -120,7 +120,24 @@ export async function sendIvoryMessengerGuide(externalUserId: string, guide: Ivo
     if (response.ok) continue;
     // Only fall back for the rejected group, never duplicate already sent blocks.
     if (response.status !== 400 || !await stillAllowed()) return false;
+    if (block.message !== block.plainMessage) {
+      const plain = await fetch(`https://graph.facebook.com/v21.0/${DANANG_META_PAGE_ID}/messages`, {method:"POST",headers:{"content-type":"application/json",authorization:`Bearer ${token}`},body:JSON.stringify({recipient:{id:externalUserId},messaging_type:"RESPONSE",message:block.plainMessage})});
+      if (plain.ok) continue;
+      if (plain.status!==400 || !await stillAllowed()) return false;
+    }
     if (!await sendIvoryChannelText({channel:"messenger", externalUserId, text:block.prompt, quickReplies:block.options})) return false;
   }
   return true;
+}
+
+/** Staff messages need a confirmed provider result; 5xx or network failure is ambiguous. */
+export async function sendIvoryMessengerStaffText(externalUserId:string,text:string) {
+  const token=metaPageToken();
+  if(!metaMessengerEnabled() || !token || !text.trim()) return false;
+  const response=await fetch(`https://graph.facebook.com/v21.0/${DANANG_META_PAGE_ID}/messages`,{
+    method:"POST",headers:{"content-type":"application/json",authorization:`Bearer ${token}`},
+    body:JSON.stringify({recipient:{id:externalUserId},messaging_type:"RESPONSE",message:{text:text.slice(0,1000)}}),
+  });
+  if(response.status>=500) throw new Error("Messenger delivery unconfirmed");
+  return response.ok;
 }

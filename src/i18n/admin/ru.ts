@@ -1245,6 +1245,10 @@ export const ru = {
     replyPlaceholder: "Напишите ответ клиенту",
     roleCustomer: "Клиент",
     roleStaff: "Сотрудник",
+    deliveryPending: "Отправка пока не подтверждена",
+    deliveryAccepted: "Принято Messenger",
+    deliveryRejected: "Не отправлено — Messenger отклонил сообщение",
+    deliveryUnconfirmed: "Доставка не подтверждена — проверьте Messenger перед повтором",
   },
   cards: {
     title: "Длинные подарочные открытки",

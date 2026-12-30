@@ -28,20 +28,20 @@ export function messengerGuideBlocks(guide: IvoryGuidancePayload, text: string, 
   for (let i = 0; i < options.length; i += 3) {
     const group = options.slice(i, i + 3);
     const prompt = i === 0 ? text : more[locale];
-    blocks.push({
-      prompt,
-      options: group,
-      message: {
+    const buttons=group.map(({title}) => ({type:"postback", title, payload:PREFIX + title}));
+    const plainMessage = {
         attachment: {
           type: "template",
           payload: {
             template_type: "button",
             text: Array.from(prompt).slice(0, 640).join(""),
-            buttons: group.map(({title}) => ({type:"postback", title, payload:PREFIX + title})),
+            buttons,
           },
         },
-      },
-    });
+      };
+    const welcome = i===0 && guide.prompt===ivoryGuide(locale).prompt && text===guide.prompt;
+    const message = welcome ? {attachment:{type:"template",payload:{template_type:"generic",image_aspect_ratio:"horizontal",elements:[{title:"Sisters Flowers · Ivory",subtitle:Array.from(prompt).slice(0,80).join(""),image_url:"https://sistersflowers.vn/brand/wordmark-citrus-square.png",buttons}]}}} : plainMessage;
+    blocks.push({prompt,options:group,message,plainMessage});
   }
   return blocks;
 }
