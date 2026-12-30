@@ -19,6 +19,8 @@ export type IvorySearchRequest = {
   occasion?: string;
   style?: string;
   productType?: string;
+  size?: ProductSizeId;
+  excludeSlugs?: string[];
   text: string;
 };
 
@@ -264,9 +266,9 @@ function offeredPrices(product: Product): IvoryOffer[] {
 /** Size and price that satisfy the budget. About picks the closest price at or under the amount. */
 export function chooseIvoryOffer(
   product: Product,
-  request: Pick<IvorySearchRequest, "budgetMaxVnd" | "budgetMode">,
+  request: Pick<IvorySearchRequest, "budgetMaxVnd" | "budgetMode" | "size">,
 ): IvoryOffer | null {
-  const offers = offeredPrices(product);
+  const offers = offeredPrices(product).filter(offer => !request.size || offer.size===request.size);
   if (!offers.length) return null;
   const budget = request.budgetMaxVnd;
   if (budget == null) {
@@ -308,7 +310,7 @@ function matchesStyle(product: Product, style: string) {
 }
 
 function withinBudget(product: Product, request: IvorySearchRequest) {
-  if (request.budgetMaxVnd == null) return true;
+  if (request.budgetMaxVnd == null && !request.size) return true;
   return chooseIvoryOffer(product, request) != null;
 }
 
@@ -317,14 +319,14 @@ export function productMatchesSearch(
   request: IvorySearchRequest,
   options?: { ignoreBudget?: boolean },
 ) {
-  if (product.published === false || product.price <= 0) return false;
+  if (product.published === false || product.price <= 0 || request.excludeSlugs?.includes(product.slug)) return false;
   if (request.sku && (product.sku || "").toUpperCase() !== request.sku) return false;
   if (request.flower && !matchesFlower(product, request.flower)) return false;
   if (request.color && !matchesColor(product, request.color)) return false;
   if (request.occasion && !matchesOccasion(product, request.occasion)) return false;
   if (request.style && !matchesStyle(product, request.style)) return false;
   if (request.productType && product.productType !== request.productType) return false;
-  if (!options?.ignoreBudget && !withinBudget(product, request)) return false;
+  if (!withinBudget(product, options?.ignoreBudget ? {...request,budgetMaxVnd:undefined} : request)) return false;
   return true;
 }
 

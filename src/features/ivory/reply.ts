@@ -21,6 +21,7 @@ import {
 } from "./search";
 import type { IvoryCatalogPayload, IvoryCity, IvoryProductCard, IvoryReplyPayload } from "./types";
 import { ivoryShopHref } from "./shop-link";
+import { refineMessengerFollowup, sizeLimitMessage } from "./messenger-followup";
 import { interpretIvoryGuide, ivoryGuide, otherCityNotice, catalogUnavailable } from "./guidance";
 
 function localeOf(value: string): Locale {
@@ -42,7 +43,7 @@ export function toCard(
   product: Awaited<ReturnType<typeof listIvoryCatalogProducts>>[number],
   locale: Locale,
   city: IvoryCity,
-  request?: Pick<IvorySearchRequest, "budgetMaxVnd" | "budgetMode">,
+  request?: Pick<IvorySearchRequest, "budgetMaxVnd" | "budgetMode" | "size">,
 ): IvoryProductCard {
   const store = storeCodeForCitySlug(city);
   const offer = request ? chooseIvoryOffer(product, request) : null;
@@ -128,6 +129,7 @@ export async function buildIvoryReply(input: {
   absoluteLinks?: boolean;
   lockedCity?: boolean;
   previousSearch?: IvorySearchRequest;
+  previousCards?: IvoryProductCard[];
 }): Promise<{
   intent: ReturnType<typeof detectIvoryIntent>;
   body: string;
@@ -149,9 +151,11 @@ export async function buildIvoryReply(input: {
     return { intent: "unknown", body: otherCityNotice(locale), handoff: false, payload: ivoryGuide(locale) };
   }
   const city = input.lockedCity ? input.city : parsed.city || input.city;
-  const request = refineIvorySearch(parsed, input.previousSearch, city);
+  const followup = input.lockedCity ? refineMessengerFollowup(parsed, input.previousSearch, input.previousCards || [], city) : undefined;
+  if (followup?.limitReached) return {intent:"catalog",body:sizeLimitMessage(locale),handoff:false,payload:ivoryGuide(locale)};
+  const request = followup?.request || refineIvorySearch(parsed, input.previousSearch, city);
   const cityName = ivoryCityName(locale, city);
-  let intent = detectIvoryIntent(query);
+  let intent = followup ? "catalog" as const : detectIvoryIntent(query);
   if (intent === "unknown" && (request.sku || request.flower || request.color || request.occasion || request.productType || request.budgetMaxVnd)) intent = "catalog";
   const absolute = (href: string) => input.absoluteLinks ? `https://sistersflowers.vn${href}` : href;
 
@@ -193,7 +197,7 @@ export async function buildIvoryReply(input: {
     }
     const exact = rankIvoryProducts(products, request).slice(0, 5);
     const askedForSpecific =
-      Boolean(request.sku || request.flower || request.color || request.occasion || request.style || request.productType || request.budgetMaxVnd);
+      Boolean(request.sku || request.flower || request.color || request.occasion || request.style || request.productType || request.budgetMaxVnd || request.size || request.excludeSlugs?.length);
     const alternatives =
       exact.length === 0 && askedForSpecific
         ? products
@@ -219,7 +223,7 @@ export async function buildIvoryReply(input: {
           : fill(copy.catalogNoExact, { city: cityName }),
       exact: exact.map((product) => toCard(product, locale, city, request)),
       alternativesIntro: alternatives.length ? copy.catalogAlternatives : undefined,
-      alternatives: alternatives.map((product) => toCard(product, locale, city, request)),
+      alternatives: alternatives.map((product) => toCard(product, locale, city, input.lockedCity ? {...request,budgetMaxVnd:undefined} : request)),
       viewAllHref,
       viewAllLabel: copy.viewAll,
       viewProductLabel: copy.viewProduct,

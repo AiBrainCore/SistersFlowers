@@ -1277,6 +1277,10 @@ export const vi = {
     replyPlaceholder: "Viết câu trả lời cho khách",
     roleCustomer: "Khách",
     roleStaff: "Nhân viên",
+    deliveryPending: "Chưa xác nhận gửi",
+    deliveryAccepted: "Messenger đã tiếp nhận",
+    deliveryRejected: "Chưa gửi — Messenger từ chối tin nhắn",
+    deliveryUnconfirmed: "Chưa xác nhận gửi — kiểm tra Messenger trước khi gửi lại",
   },
   cards: {
     title: "Thiệp dài",

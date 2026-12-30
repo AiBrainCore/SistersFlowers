@@ -222,7 +222,7 @@ export async function receiveIvoryCustomerMessage(input: {
     return { ok: true as const, conversationId: conversation.id, status: "waiting_staff", reply: ivoryHandoffMessage(localeOf(conversation.locale), "danang"), locale: localeOf(conversation.locale), switchLocale };
   }
   const lastAssistant = await prisma.ivoryMessage.findFirst({ where: { conversationId: conversation.id, role: "assistant" }, orderBy: { createdAt: "desc" }, select: { payload: true, createdAt: true } });
-  const prior = lastAssistant?.payload as { kind?: string; search?: IvorySearchRequest } | null | undefined;
+  const prior = lastAssistant?.payload as { kind?: string; search?: IvorySearchRequest; exact?: import("./types").IvoryProductCard[]; alternatives?: import("./types").IvoryProductCard[] } | null | undefined;
   const previousSearch = prior?.kind === "catalog" && lastAssistant && Date.now() - lastAssistant.createdAt.getTime() < 15 * 60_000 ? prior.search : undefined;
   const planned = await buildIvoryReply({
     locale: conversation.locale,
@@ -231,6 +231,7 @@ export async function receiveIvoryCustomerMessage(input: {
     absoluteLinks: input.channel !== "web",
     lockedCity: input.channel === "messenger",
     previousSearch,
+    previousCards: previousSearch ? [...(prior?.exact || []), ...(prior?.alternatives || [])] : undefined,
   });
   const beforeReply = await prisma.ivoryConversation.findUnique({ where: { id: conversation.id }, select: { status: true } });
   if (beforeReply?.status !== "bot") return { ok: true as const, conversationId: conversation.id, status: beforeReply?.status || conversation.status, reply: null, locale: localeOf(conversation.locale), switchLocale };

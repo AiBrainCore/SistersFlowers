@@ -7,6 +7,7 @@ import { requireStaff } from "@/lib/admin-auth";
 import { getAdminT } from "@/lib/admin-locale";
 import { prisma } from "@/lib/db";
 import { ivoryCatalogPayload, ivoryTime } from "@/lib/ivory-admin";
+import { staffDeliveryState } from "@/features/ivory/staff-delivery";
 import { ivoryConversationWhereForCityScope } from "@/lib/staff-roles";
 import type { IvoryProductCard } from "@/features/ivory/types";
 import {
@@ -132,6 +133,8 @@ export default async function AdminIvoryThreadPage({
       <div id="ivory-messages" className="admin-ivory-messages">
         {conversation.messages.map((message) => {
           const catalog = ivoryCatalogPayload(message.payload);
+          const deliveryStatus=message.role==="staff" ? staffDeliveryState(message.payload) : undefined;
+          const deliveryLabel=deliveryStatus ? {pending:t.ivory.deliveryPending,accepted:t.ivory.deliveryAccepted,rejected:t.ivory.deliveryRejected,unconfirmed:t.ivory.deliveryUnconfirmed}[deliveryStatus] : undefined;
           const side = message.role === "customer" ? "customer" : message.role === "staff" ? "staff" : "bot";
           return (
             <div key={message.id} className={`admin-ivory-msg from-${side}`}>
@@ -147,6 +150,7 @@ export default async function AdminIvoryThreadPage({
                 ) : (
                   <p>{message.body}</p>
                 )}
+                {deliveryLabel ? <small className="admin-ivory-meta" role={deliveryStatus==="rejected" || deliveryStatus==="unconfirmed" ? "alert" : undefined}>{deliveryLabel}</small> : null}
               </div>
             </div>
           );

@@ -5,9 +5,10 @@ import { requireStaff } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { ivoryConversationWhereForCityScope } from "@/lib/staff-roles";
 import { cleanIvoryBody } from "@/features/ivory/converse";
-import { sendIvoryChannelText } from "@/features/ivory/outbound";
+import { sendIvoryChannelText, sendIvoryMessengerStaffText } from "@/features/ivory/outbound";
 import { isIvoryChannel, isIvoryCity } from "@/features/ivory/types";
 import { requestIvoryHandoff } from "@/features/ivory/converse";
+import { resolveStaffDelivery, staffDeliveryPayload } from "@/features/ivory/staff-delivery";
 
 async function staffConversation(id: string) {
   const staff = await requireStaff({ minRole: "manager" });
@@ -76,12 +77,14 @@ export async function replyIvoryConversationAction(formData: FormData) {
   const { staff, conversation } = await staffConversation(id);
   if (!conversation || !body || (conversation.channel === "messenger" && conversation.citySlug !== "danang")) return;
 
-  await prisma.ivoryMessage.create({
+  const isMessenger = conversation.channel === "messenger";
+  const message = await prisma.ivoryMessage.create({
     data: {
       conversationId: conversation.id,
       role: "staff",
       body,
       staffId: staff.id,
+      ...(isMessenger ? {payload:staffDeliveryPayload("pending")} : {}),
     },
   });
   await prisma.ivoryConversation.update({
@@ -93,7 +96,10 @@ export async function replyIvoryConversationAction(formData: FormData) {
     },
   });
 
-  if (isIvoryChannel(conversation.channel) && conversation.channel !== "web") {
+  if (isMessenger) {
+    const status = await resolveStaffDelivery(() => sendIvoryMessengerStaffText(conversation.externalUserId,body));
+    await prisma.ivoryMessage.update({where:{id:message.id},data:{payload:staffDeliveryPayload(status)}});
+  } else if (isIvoryChannel(conversation.channel) && conversation.channel !== "web") {
     await sendIvoryChannelText({
       channel: conversation.channel,
       externalUserId: conversation.externalUserId,

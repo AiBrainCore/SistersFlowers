@@ -1243,6 +1243,10 @@ export const ko = {
     replyPlaceholder: "고객에게 보낼 답변을 입력하세요",
     roleCustomer: "고객",
     roleStaff: "직원",
+    deliveryPending: "전송 확인 대기",
+    deliveryAccepted: "Messenger에서 접수함",
+    deliveryRejected: "전송 실패 — Messenger에서 거부함",
+    deliveryUnconfirmed: "전송 미확인 — 다시 보내기 전에 Messenger를 확인하세요",
   },
   cards: {
     title: "긴 선물 카드",
