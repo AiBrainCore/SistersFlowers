@@ -1,5 +1,6 @@
-import type { IvoryChannel, IvoryQuickReply } from "./types";
+import type { IvoryChannel, IvoryQuickReply, IvoryCatalogPayload } from "./types";
 import { DANANG_META_PAGE_ID, messengerQuickReplies } from "./meta";
+import { compactMessengerCatalog, messengerCatalogMessage } from "./messenger-catalog";
 import {
   metaPageToken, metaMessengerEnabled,
   whatsappPhoneId,
@@ -82,4 +83,21 @@ export async function sendIvoryChannelText(input: {
   }
 
   return false;
+}
+
+/** Prefer native cards; only use the short fallback after a definitive client-side rejection. */
+export async function sendIvoryMessengerCatalog(externalUserId: string, payload: IvoryCatalogPayload) {
+  const token = metaPageToken();
+  if (!metaMessengerEnabled() || !token) return false;
+  const message = messengerCatalogMessage(payload);
+  if (!message) return false;
+  const response = await fetch(`https://graph.facebook.com/v21.0/${DANANG_META_PAGE_ID}/messages`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    body: JSON.stringify({ recipient: { id: externalUserId }, messaging_type: "RESPONSE", message }),
+  });
+  if (response.ok) return true;
+  // A 400 is a definitive refusal of the structured message; no retries on timeouts or server errors.
+  if (response.status !== 400) return false;
+  return sendIvoryChannelText({ channel: "messenger", externalUserId, text: compactMessengerCatalog(payload) });
 }

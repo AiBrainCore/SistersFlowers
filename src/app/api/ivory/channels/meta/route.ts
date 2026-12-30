@@ -4,7 +4,7 @@ import {
   verifyMetaChallenge,
 } from "@/features/ivory/channels";
 import { receiveIvoryCustomerMessage, ivoryReplyStillAllowed } from "@/features/ivory/converse";
-import { sendIvoryChannelText } from "@/features/ivory/outbound";
+import { sendIvoryChannelText, sendIvoryMessengerCatalog } from "@/features/ivory/outbound";
 import { danangMessengerEvents } from "@/features/ivory/meta";
 import { handleMetaWebhookPost } from "@/features/ivory/meta-webhook";
 import { guideQuickReplies } from "@/features/ivory/guidance";
@@ -37,12 +37,15 @@ async function processMessengerEvents(events: ReturnType<typeof danangMessengerE
       });
       if (result.ok && result.reply && await ivoryReplyStillAllowed(result.conversationId, result.status)) {
         try {
-          const sent = await sendIvoryChannelText({
-            channel: "messenger",
-            externalUserId: event.sender,
-            text: result.reply,
-            quickReplies: guideQuickReplies("payload" in result ? result.payload : undefined),
-          });
+          const payload = "payload" in result ? result.payload : undefined;
+          const sent = payload?.kind === "catalog"
+            ? await sendIvoryMessengerCatalog(event.sender, payload)
+            : await sendIvoryChannelText({
+                channel: "messenger",
+                externalUserId: event.sender,
+                text: result.reply,
+                quickReplies: guideQuickReplies(payload),
+              });
           if (!sent) console.error("[ivory] Messenger delivery rejected");
         } catch {
           // Never resend after an ambiguous network failure.
