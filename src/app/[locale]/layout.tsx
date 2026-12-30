@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { isLocale, locales } from "@/i18n/config";
@@ -26,6 +27,8 @@ export default async function LocaleLayout({
 }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  // Messenger webview is a dedicated focused route, not the normal storefront.
+  if ((await headers()).get("x-pathname")?.replace(/\/$/,"") === `/${locale}/ivory-guide`) return children;
   const [{ dictionary, activeCity }, categories, cities] = await Promise.all([
     getStorefrontDictionary(locale as Locale),
     listActiveCategories(),
