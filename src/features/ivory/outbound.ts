@@ -1,6 +1,8 @@
-import type { IvoryChannel, IvoryQuickReply, IvoryCatalogPayload } from "./types";
+import type { IvoryChannel, IvoryQuickReply, IvoryCatalogPayload, IvoryGuidancePayload } from "./types";
 import { DANANG_META_PAGE_ID, messengerQuickReplies } from "./meta";
 import { compactMessengerCatalog, messengerCatalogMessage } from "./messenger-catalog";
+import { messengerGuideBlocks } from "./messenger-guide";
+import type { Locale } from "@/i18n/config";
 import {
   metaPageToken, metaMessengerEnabled,
   whatsappPhoneId,
@@ -100,4 +102,25 @@ export async function sendIvoryMessengerCatalog(externalUserId: string, payload:
   // A 400 is a definitive refusal of the structured message; no retries on timeouts or server errors.
   if (response.status !== 400) return false;
   return sendIvoryChannelText({ channel: "messenger", externalUserId, text: compactMessengerCatalog(payload) });
+}
+
+/** Native vertical menus; the text quick replies are only a compatibility fallback. */
+export async function sendIvoryMessengerGuide(externalUserId: string, guide: IvoryGuidancePayload, text: string, locale: Locale, stillAllowed: () => Promise<boolean>) {
+  const token = metaPageToken();
+  if (!metaMessengerEnabled() || !token) return false;
+  const blocks = messengerGuideBlocks(guide, text, locale);
+  if (!blocks.length) return sendIvoryChannelText({channel:"messenger", externalUserId, text});
+  for (const block of blocks) {
+    if (!await stillAllowed()) return true;
+    const response = await fetch(`https://graph.facebook.com/v21.0/${DANANG_META_PAGE_ID}/messages`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ recipient: { id: externalUserId }, messaging_type: "RESPONSE", message: block.message }),
+    });
+    if (response.ok) continue;
+    // Only fall back for the rejected group, never duplicate already sent blocks.
+    if (response.status !== 400 || !await stillAllowed()) return false;
+    if (!await sendIvoryChannelText({channel:"messenger", externalUserId, text:block.prompt, quickReplies:block.options})) return false;
+  }
+  return true;
 }
