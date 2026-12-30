@@ -61,6 +61,7 @@ export default async function OrderPayPage({
       <PaymentStatusRefresh active={!paid} />
       <PurchaseTracker
         paid={paid}
+        source={order.source}
         locale={locale}
         city={order.branch?.city.slug}
         sellerId={seller?.slug}

@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { cartItems, trackEcommerce, trackProductContactClick, trackPurchaseOnce } from "@/lib/analytics";
+import {
+  cartItems,
+  isOnlineShopOrder,
+  trackEcommerce,
+  trackProductContactClick,
+  trackPurchaseOnce,
+} from "@/lib/analytics";
 import { runInNewContext } from "node:vm";
 import { NextRequest } from "next/server";
 import { middleware } from "@/middleware";
@@ -88,8 +94,24 @@ describe("internal analytics exclusion", () => {
   function runBootstrap(pathname: string, cookie: string) {
     let idle: (() => void) | undefined;
     const inserted: string[] = [];
+    const assigned: string[] = [];
+    const listeners: Record<string, Array<(event?: { stopImmediatePropagation?: () => void }) => void>> = {};
+    const location = {
+      pathname,
+      href: `https://sistersflowers.vn${pathname}`,
+      origin: "https://sistersflowers.vn",
+      assign: (url: string) => assigned.push(url),
+      reload: () => assigned.push("reload"),
+    };
     const window = {
-      location: { pathname },
+      location,
+      history: {
+        pushState(..._args: unknown[]) {},
+        replaceState(..._args: unknown[]) {},
+      },
+      addEventListener: (name: string, callback: (event?: { stopImmediatePropagation?: () => void }) => void) => {
+        (listeners[name] ||= []).push(callback);
+      },
       requestIdleCallback(callback: () => void) { idle = callback; },
       dataLayer: undefined as unknown[] | undefined,
     };
@@ -98,8 +120,8 @@ describe("internal analytics exclusion", () => {
       getElementsByTagName: () => [{ parentNode: { insertBefore: (node: { src: string }) => inserted.push(node.src) } }],
       createElement: () => ({}),
     };
-    runInNewContext(gtmBootstrapScript("GTM-TEST"), { window, document });
-    return { window, document, inserted, runIdle: () => idle?.() };
+    runInNewContext(gtmBootstrapScript("GTM-TEST"), { window, document, URL });
+    return { window, document, inserted, assigned, listeners, runIdle: () => idle?.() };
   }
 
   it("does not initialize or download GTM on admin or staff-device requests", () => {
@@ -125,6 +147,30 @@ describe("internal analytics exclusion", () => {
     admin.window.location.pathname = "/admin";
     admin.runIdle();
     assert.deepEqual(admin.inserted, []);
+  });
+
+  it("forces a document navigation before an initialized GTM can cross into admin or an internal browser state", () => {
+    const customer = runBootstrap("/vi/shop", "");
+    customer.window.history.pushState({}, "", "/admin/login");
+    assert.deepEqual(customer.assigned, ["https://sistersflowers.vn/admin/login"]);
+
+    const optedIn = runBootstrap("/vi/shop", "");
+    optedIn.document.cookie = `${INTERNAL_ANALYTICS_COOKIE}=1`;
+    optedIn.window.history.pushState({}, "", "/vi");
+    assert.deepEqual(optedIn.assigned, ["https://sistersflowers.vn/vi"]);
+
+    let stopped = false;
+    customer.document.cookie = `${INTERNAL_ANALYTICS_COOKIE}=1`;
+    customer.listeners.popstate?.[0]?.({ stopImmediatePropagation: () => { stopped = true; } });
+    assert.equal(stopped, true);
+    assert.equal(customer.assigned[1], "reload");
+  });
+
+  it("counts online storefront orders only, never studio or other-origin orders", () => {
+    assert.equal(isOnlineShopOrder("shop"), true);
+    for (const source of ["studio", "admin", "phone", "zalo", "", undefined]) {
+      assert.equal(isOnlineShopOrder(source), false);
+    }
   });
 
   it("suppresses staff ecommerce/purchases without marking the transaction sent; customers still send once", () => {

@@ -45,12 +45,38 @@ export function excludeAnalyticsInBrowser(pathname: string, cookieHeader: string
 export function gtmBootstrapScript(id: string) {
   return `
 (function(w,d,s,l,i){
+  function isAdminPath(path){
+    return path==='/admin'||path.indexOf('/admin/')===0;
+  }
   function excluded(){
-    var p=w.location.pathname;
-    return p==='/admin'||p.indexOf('/admin/')===0||d.cookie.split(';').some(function(part){
+    return isAdminPath(w.location.pathname)||d.cookie.split(';').some(function(part){
       var cookie=part.trim();
       return cookie==='sf_staff=1'||cookie==='${INTERNAL_ANALYTICS_COOKIE}=1';
     });
+  }
+  function reloadForInternalNavigation(url){
+    var target;
+    try { target=new URL(url,w.location.href); } catch (_) { return false; }
+    return target.origin===w.location.origin&&(excluded()||isAdminPath(target.pathname));
+  }
+  if(w.history&&!w.__sfAnalyticsNavigationGuard){
+    ['pushState','replaceState'].forEach(function(method){
+      var original=w.history[method];
+      if(typeof original!=='function')return;
+      w.history[method]=function(state,title,url){
+        if(url!=null&&reloadForInternalNavigation(url)){
+          w.location.assign(new URL(url,w.location.href).href);
+          return;
+        }
+        return original.apply(this,arguments);
+      };
+    });
+    w.addEventListener('popstate',function(event){
+      if(!excluded())return;
+      if(event&&event.stopImmediatePropagation)event.stopImmediatePropagation();
+      w.location.reload();
+    },true);
+    w.__sfAnalyticsNavigationGuard=true;
   }
   if(excluded())return;
   w[l]=w[l]||[];

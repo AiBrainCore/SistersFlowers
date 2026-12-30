@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import {
   cartItems,
+  isOnlineShopOrder,
   trackEcommerce,
   trackPurchaseOnce,
 } from "@/lib/analytics";
@@ -117,6 +118,7 @@ export function CheckoutTracker({
 
 export function PurchaseTracker({
   paid,
+  source,
   locale,
   city,
   sellerId,
@@ -125,6 +127,7 @@ export function PurchaseTracker({
   items,
 }: {
   paid: boolean;
+  source: string;
   locale: string;
   city?: string;
   sellerId?: string;
@@ -143,7 +146,7 @@ export function PurchaseTracker({
     .map((item) => `${item.sku || item.slug}:${item.qty}:${item.price}`)
     .join("|");
   useEffect(() => {
-    if (!paid || !transactionId) return;
+    if (!paid || !isOnlineShopOrder(source) || !transactionId) return;
     trackPurchaseOnce({
       transactionId,
       value,
@@ -153,6 +156,6 @@ export function PurchaseTracker({
       storeCode: city === "dalat" ? "SF-DALAT" : city === "danang" ? "SF-DANANG" : undefined,
       items: cartItems(items),
     });
-  }, [city, itemKey, items, locale, paid, sellerId, transactionId, value]);
+  }, [city, itemKey, items, locale, paid, sellerId, source, transactionId, value]);
   return null;
 }
