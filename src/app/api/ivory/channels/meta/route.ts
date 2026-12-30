@@ -4,10 +4,9 @@ import {
   verifyMetaChallenge,
 } from "@/features/ivory/channels";
 import { receiveIvoryCustomerMessage, ivoryReplyStillAllowed } from "@/features/ivory/converse";
-import { sendIvoryChannelText, sendIvoryMessengerCatalog } from "@/features/ivory/outbound";
+import { sendIvoryChannelText, sendIvoryMessengerCatalog, sendIvoryMessengerGuide } from "@/features/ivory/outbound";
 import { danangMessengerEvents } from "@/features/ivory/meta";
 import { handleMetaWebhookPost } from "@/features/ivory/meta-webhook";
-import { guideQuickReplies } from "@/features/ivory/guidance";
 
 export const dynamic = "force-dynamic";
 
@@ -40,11 +39,12 @@ async function processMessengerEvents(events: ReturnType<typeof danangMessengerE
           const payload = "payload" in result ? result.payload : undefined;
           const sent = payload?.kind === "catalog"
             ? await sendIvoryMessengerCatalog(event.sender, payload)
-            : await sendIvoryChannelText({
+            : payload?.kind === "guide"
+              ? await sendIvoryMessengerGuide(event.sender, payload, result.reply, result.locale, () => ivoryReplyStillAllowed(result.conversationId, result.status))
+              : await sendIvoryChannelText({
                 channel: "messenger",
                 externalUserId: event.sender,
                 text: result.reply,
-                quickReplies: guideQuickReplies(payload),
               });
           if (!sent) console.error("[ivory] Messenger delivery rejected");
         } catch {
