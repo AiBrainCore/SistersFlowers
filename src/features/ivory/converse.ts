@@ -69,10 +69,15 @@ export async function getOrCreateIvoryConversation(input: {
     }
     return existing;
   }
-  return prisma.ivoryConversation.upsert({
+  // Empty-update Prisma upserts can race on a new external identity. Claim
+  // the row atomically with Postgres ON CONFLICT DO NOTHING, then read the
+  // winning conversation without resetting its status or locale.
+  await prisma.ivoryConversation.createMany({
+    data: { channel: input.channel, externalUserId: input.externalUserId, locale, citySlug, status: "bot" },
+    skipDuplicates: true,
+  });
+  return prisma.ivoryConversation.findUniqueOrThrow({
     where: { channel_externalUserId: { channel: input.channel, externalUserId: input.externalUserId } },
-    update: {},
-    create: { channel: input.channel, externalUserId: input.externalUserId, locale, citySlug, status: "bot" },
   });
 }
 
