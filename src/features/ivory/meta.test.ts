@@ -124,3 +124,33 @@ test("webhook handler verifies GET, rejects an invalid POST signature, and leave
     assert.equal(off.status,200); assert.deepEqual(await off.json(),{ok:true,ignored:true});
   } finally { keys.forEach((k,i)=>original[i]===undefined?delete process.env[k]:process.env[k]=original[i]); }
 });
+
+
+test("valid Messenger webhook acknowledges immediately and defers slow catalog work; wrong page never queues", async () => {
+  const { handleMetaWebhookPost } = await import("./meta-webhook");
+  const keys = ["IVORY_META_VERIFY_TOKEN","IVORY_META_APP_SECRET","IVORY_META_PAGE_TOKEN","IVORY_META_MESSENGER_ENABLED"];
+  const original=keys.map(k=>process.env[k]);
+  try {
+    for (const k of keys.slice(0,3)) process.env[k]="test";
+    process.env.IVORY_META_MESSENGER_ENABLED="true";
+    const callbacks: Array<() => Promise<void>>=[];
+    let processed=0;
+    let release!:()=>void;
+    const slow=new Promise<void>(resolve=>{release=resolve});
+    const work=async (events: ReturnType<typeof danangMessengerEvents>)=>{ await slow; processed+=events.length; };
+    const mkRequest=(page:string)=>{const body=JSON.stringify({object:"page",entry:[{id:page,messaging:[event("m-budget",page)]}]});
+      return new Request("https://example.test/api",{method:"POST",body,headers:{"x-hub-signature-256":"sha256="+createHmac("sha256","test").update(body).digest("hex")}});
+    };
+    const response=await handleMetaWebhookPost(mkRequest(DANANG_META_PAGE_ID), cb=>callbacks.push(cb), work);
+    assert.equal(response.status,200);
+    assert.deepEqual(await response.json(),{ok:true});
+    assert.equal(processed,0,"ack cannot wait for the slow catalog");
+    assert.equal(callbacks.length,1);
+    const running=callbacks[0]!();
+    assert.equal(processed,0);
+    release(); await running;
+    assert.equal(processed,1);
+    const wrong=await handleMetaWebhookPost(mkRequest("651380888656320"),cb=>callbacks.push(cb),work);
+    assert.equal(wrong.status,200); assert.equal(callbacks.length,1);
+  } finally {keys.forEach((k,i)=>original[i]===undefined?delete process.env[k]:process.env[k]=original[i])}
+});

@@ -554,6 +554,24 @@ export async function countShopCatalog(
   )();
 }
 
+/** Ivory uses the same city pricing and availability as the storefront,
+ * with only search/card columns. Fetch fresh: the full catalogue snapshot
+ * exceeds Next's data-cache item limit and stock/price changes matter. */
+export async function listIvoryCatalogProducts(cityId: string, citySlug: string): Promise<Product[]> {
+  const built = buildCatalogWhere({ cityId, citySlug, sort: "featured" });
+  const rows = await prisma.product.findMany({
+    where: built.where,
+    orderBy: catalogOrderBy(built.sort),
+    select: {
+      ...shopCardSelect(citySlug),
+      blurbEn: true, blurbVi: true, blurbRu: true, blurbKo: true, blurbZh: true,
+      storyEn: true, storyVi: true,
+      attributes: { select: { confidence: true, attribute: { select: { slug: true, kind: true, nameEn: true, nameVi: true } } } },
+    },
+  });
+  return rows.map(row => ({ ...withCityPrice(toProduct(row), citySlug), createdAt: undefined, updatedAt: undefined }));
+}
+
 export async function listPublishedProducts(
   query: CatalogQuery = {},
 ): Promise<Product[]> {
