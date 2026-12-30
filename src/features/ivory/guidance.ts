@@ -84,3 +84,13 @@ export function otherCityNotice(locale: Locale) {
     zh: "此 Messenger 页面仅服务岘港门店，无法转接到大叻。需要岘港门店的帮助吗？",
   } satisfies Record<Locale, string>)[locale];
 }
+
+export function catalogUnavailable(locale: Locale) {
+  return ({
+    vi: "Mình chưa thể tải danh sách hoa. Bạn có thể xem các mẫu và giá hiện tại tại đây:",
+    en: "I couldn't load the flowers right now. You can see current designs and prices here:",
+    ru: "Сейчас не удалось загрузить цветы. Актуальные варианты и цены можно посмотреть здесь:",
+    ko: "지금 꽃 목록을 불러오지 못했어요. 현재 상품과 가격은 여기에서 확인할 수 있습니다:",
+    zh: "暂时无法加载鲜花列表。你可以在这里查看当前款式和价格：",
+  } satisfies Record<Locale, string>)[locale];
+}

@@ -2,7 +2,7 @@ import { formatVnd } from "@/data/products";
 import type { Locale } from "@/i18n/config";
 import { isLocale } from "@/i18n/config";
 import { getCityBySlug } from "@/lib/locations";
-import { listPublishedProducts } from "@/lib/products";
+import { listIvoryCatalogProducts } from "@/lib/products";
 import { getDeliveryEngineSettings } from "@/lib/delivery-engine/settings";
 import { storeCodeForCitySlug } from "@/lib/local-stores";
 import { sizeLabel } from "@/lib/product-sizes";
@@ -20,7 +20,7 @@ import {
   type IvorySearchRequest,
 } from "./search";
 import type { IvoryCatalogPayload, IvoryCity, IvoryProductCard, IvoryReplyPayload } from "./types";
-import { interpretIvoryGuide, ivoryGuide, otherCityNotice } from "./guidance";
+import { interpretIvoryGuide, ivoryGuide, otherCityNotice, catalogUnavailable } from "./guidance";
 
 function localeOf(value: string): Locale {
   return isLocale(value) ? value : "vi";
@@ -38,7 +38,7 @@ function safeImage(url: string | null | undefined) {
 }
 
 export function toCard(
-  product: Awaited<ReturnType<typeof listPublishedProducts>>[number],
+  product: Awaited<ReturnType<typeof listIvoryCatalogProducts>>[number],
   locale: Locale,
   city: IvoryCity,
   request?: Pick<IvorySearchRequest, "budgetMaxVnd" | "budgetMode">,
@@ -178,12 +178,16 @@ export async function buildIvoryReply(input: {
   }
 
   if (intent === "catalog" || request.sku) {
-    const cityRow = await getCityBySlug(city);
-    const products = await listPublishedProducts({
-      cityId: cityRow?.id,
-      citySlug: city,
-      sort: "featured",
-    });
+    const viewAllHref = `/${locale}/shop?city=${city}`;
+    let products: Awaited<ReturnType<typeof listIvoryCatalogProducts>>;
+    try {
+      const cityRow = await getCityBySlug(city);
+      if (!cityRow) throw new Error("city_unavailable");
+      products = await listIvoryCatalogProducts(cityRow.id, city);
+    } catch {
+      console.error("[ivory] catalog lookup failed");
+      return { intent: "catalog", body: `${catalogUnavailable(locale)}\n${absolute(viewAllHref)}`, handoff: false };
+    }
     const exact = rankIvoryProducts(products, request).slice(0, 5);
     const askedForSpecific =
       Boolean(request.sku || request.flower || request.color || request.occasion || request.style || request.productType || request.budgetMaxVnd);
@@ -199,7 +203,6 @@ export async function buildIvoryReply(input: {
             .sort((a, b) => a.price - b.price)
             .slice(0, 5)
         : [];
-    const viewAllHref = `/${locale}/shop?city=${city}`;
     if (exact.length === 0 && alternatives.length === 0) {
       const intro = askedForSpecific ? fill(copy.catalogNoExact, { city: cityName }) : fill(copy.catalogEmpty, { city: cityName });
       const payload: IvoryCatalogPayload = { kind: "catalog", intro, exact: [], alternatives: [], viewAllHref, viewAllLabel: copy.viewAll, viewProductLabel: copy.viewProduct, search: { ...request, city, text: "" } };
