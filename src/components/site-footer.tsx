@@ -142,12 +142,32 @@ export function SiteFooter({
         </nav>
       </div>
 
-      <p
-        data-nosnippet
-        className="border-t border-forest/10 px-5 py-4 text-center text-[11px] leading-5 tracking-[0.08em] text-moss"
-      >
-        {rights}
-      </p>
+      <div data-nosnippet className="border-t border-forest/10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-4 sm:flex-row sm:px-5">
+          <p className="text-center text-[11px] leading-5 tracking-[0.08em] text-moss sm:text-left">
+            {rights}
+          </p>
+          <a
+            href="https://online.gov.vn/nen-tang/b61826be-035b-44c9-b5fd-692cc447ae96"
+            target="_blank"
+            rel="noopener"
+            title="Đã xác nhận với Bộ Công Thương"
+            className="inline-flex shrink-0 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            {/* Official ministry-hosted badge, using the supplied embed URL. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://fileserver.online.gov.vn/uploads/Resources/iconxacnhan/DaThongBao.png"
+              alt="Đã thông báo thương mại điện tử – Bộ Công Thương"
+              width={132}
+              height={44}
+              loading="lazy"
+              decoding="async"
+              className="h-11 w-[132px] object-contain"
+            />
+          </a>
+        </div>
+      </div>
     </footer>
   );
 }
