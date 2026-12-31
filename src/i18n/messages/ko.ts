@@ -157,15 +157,16 @@ export const ko = {
     personalBody:
       "크기, 색상, 포장과 리본을 고르고 — 원하시면 선물이나 추가 옵션을 더하세요.",
     personalCta: "꽃다발 만들기",
-    promisePhotoTitle: "출발 전에 확인하세요",
+    heroCarousel: { label: "추천 컬렉션", previous: "이전 배너", next: "다음 배너", slide: "배너 {total}개 중 {index}번째", pause: "자동 전환 일시 정지", resume: "자동 전환 다시 시작" },
+    promisePhotoTitle: "배송 전 사진",
     promisePhotoBody:
-      "꽃이 나가기 전에 완성된 사진을 보내 드려요 — 무엇이 도착하는지 정확히 알 수 있습니다.",
+      "배송 전에 완성된 꽃 사진을 보내 드려요.",
     promiseSameDayTitle: "원하시는 배송 시간",
     promiseSameDayBody:
-      "결제 시 {city}에서 받고 싶은 시간을 선택하세요. 그 시간대에 맞춰 배송하며 — 조정이 필요할 때만 Zalo 또는 WhatsApp으로 연락드립니다.",
+      "결제할 때 {city} 배송 시간을 선택하세요. 변경이 필요하면 알려 드려요.",
     promiseOverseasTitle: "어디서든 주문",
     promiseOverseasBody:
-      "베트남어, 영어, 러시아어, 한국어, 중국어로 쇼핑하세요. 여기서 꽃을 고르고 VietQR(은행 & MoMo)로 선결제하세요. 결제가 확인되면 시스템에 알림이 오고, 그다음 꽃다발을 만듭니다. 문의는 Zalo 또는 WhatsApp.",
+      "다섯 가지 언어로 주문하세요. 문의는 Zalo 또는 WhatsApp으로 연락해 주세요.",
     reviewsKicker: "고객 후기",
     reviewsTitle: "지역 배송으로 신뢰받습니다.",
     reviewsBody:

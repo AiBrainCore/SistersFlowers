@@ -1,0 +1,157 @@
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 1rem;
+}
+
+.rail::-webkit-scrollbar { display: none; }
+.rail:focus-visible { outline: 2px solid var(--citrus); outline-offset: 3px; }
+.panel { display: grid; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+
+.slide {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr 10rem;
+  min-width: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #f1dfd2;
+  color: var(--forest);
+}
+
+.copy {
+  z-index: 1;
+  min-width: 0;
+  align-self: center;
+  padding: clamp(1rem, 3.6vw, 3rem);
+  overflow-wrap: anywhere;
+}
+
+.kicker {
+  margin-bottom: .45rem;
+  color: var(--citrus);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+
+.title {
+  max-width: 20ch;
+  font-size: clamp(1.7rem, 4vw, 3.55rem);
+  font-weight: 650;
+  line-height: 1.07;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.identity {
+  margin-bottom: .55rem;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.body {
+  max-width: 45ch;
+  margin-top: .55rem;
+  color: var(--moss);
+  font-size: clamp(.85rem, 1.4vw, 1.03rem);
+  line-height: 1.48;
+}
+
+.identity + .body { margin-top: 0; margin-bottom: .7rem; }
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: .8rem;
+  padding: .5rem 1.15rem;
+  border-radius: 999px;
+  background: var(--citrus);
+  color: white;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.cta:hover { background: #a63a0e; }
+.cta:focus-visible, .photoLink:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.photoLink:focus-visible { outline-offset: -4px; }
+
+.photo {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  background: #eed5c3;
+}
+
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+.minimal {
+  background: #fffaf5;
+  border: 1px solid #e8d6c7;
+  grid-template-rows: 1fr 8.5rem;
+}
+
+.minimal .title { font-size: clamp(1.65rem, 3.6vw, 3.15rem); }
+.minimal .photo { margin: 0 .75rem .75rem; border-radius: .75rem; overflow: hidden; background: #f4e5da; }
+.campaign { background: #3d261e; color: #fffaf5; }
+.campaign .photo { grid-row: 1 / -1; grid-column: 1; background: #463128; }
+.campaign .copy {
+  grid-row: 1 / -1;
+  grid-column: 1;
+  margin-top: 6rem;
+  align-self: end;
+}
+.campaign .photo::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(0deg, #25150ef5 0%, #25150ee8 46%, #25150e72 76%, transparent 100%);
+}
+.campaign .body { color: #fff3e8; }
+.campaign .kicker { color: #ffd2b9; }
+
+@media (min-width: 768px) {
+  .slide {
+    grid-template-columns: 51% 49%;
+    grid-template-rows: auto;
+    min-height: clamp(360px, 30vw, 420px);
+  }
+  .minimal { grid-template-columns: 58% 42%; }
+  .minimal .photo { margin: 1.1rem; margin-inline-start: 0; }
+  .campaign { grid-template-columns: 1fr; }
+  .campaign .copy { max-width: min(60%, 44rem); margin-top: 0; align-self: center; }
+  .campaign .photo::after {
+    background: linear-gradient(90deg, #25150ef5 0%, #25150ee8 40%, #25150e70 66%, transparent 100%);
+  }
+}
+
+.controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; }
+.control { display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; color: var(--citrus); border-radius: .35rem; }
+.control:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.dot { width: .43rem; height: .43rem; border-radius: 999px; background: currentColor; opacity: .48; }
+.control[aria-current="true"] .dot { width: 1.15rem; opacity: 1; }
+.stopFlag { display: none; }
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .stopFlag { display: grid; }
+}
+@media (max-width: 479px) {
+  .dots { display: none; }
+}

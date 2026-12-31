@@ -155,15 +155,16 @@ export const zh = {
     personalBody:
       "选择尺寸、颜色、包装与丝带——也可加礼品或附加项。",
     personalCta: "开始定制花束",
-    promisePhotoTitle: "出门前先看一眼",
+    heroCarousel: { label: "精选系列", previous: "上一张横幅", next: "下一张横幅", slide: "第 {index} 张，共 {total} 张", pause: "暂停轮播", resume: "继续轮播" },
+    promisePhotoTitle: "配送前发照片",
     promisePhotoBody:
-      "花束完成出门前，我们会发照片给您——让您清楚知道送来的是什么。",
+      "送出前让您先看到成品照片。",
     promiseSameDayTitle: "您选择的送达时间",
     promiseSameDayBody:
-      "结账时您可选择希望在 {city} 送达的时段。我们按该时段配送——仅在需要调整时通过 Zalo 或 WhatsApp 联系您。",
+      "结账时可选 {city} 的配送时段。如需调整，我们会联系您。",
     promiseOverseasTitle: "随时随地下单",
     promiseOverseasBody:
-      "可用越南语、英语、俄语、韩语或中文浏览。在此选花，并通过 VietQR（银行与 MoMo）预付。系统会在收款成功后通知我们，随后再制作花束。有问题？用 Zalo 或 WhatsApp 联系。",
+      "支持五种语言下单。有问题？通过 Zalo 或 WhatsApp 联系我们。",
     reviewsKicker: "来自顾客",
     reviewsTitle: "本地配送值得信赖。",
     reviewsBody:

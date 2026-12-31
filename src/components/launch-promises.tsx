@@ -2,6 +2,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { Reveal } from "@/components/reveal";
 import {
   IconBloom,
+  IconGlobe,
   IconHeart,
   IconTruck,
 } from "@/components/nav-icons";
@@ -53,21 +54,28 @@ export function LaunchPromises({
   );
 }
 
-export function homeLaunchPromises(dictionary: Dictionary): PromiseItem[] {
+export function HomeServiceBenefits({ dictionary }: { dictionary: Dictionary }) {
   const t = dictionary.home;
-  return [
-    { title: t.promisePhotoTitle, body: t.promisePhotoBody, icon: "photo" },
-    {
-      title: t.promiseSameDayTitle,
-      body: t.promiseSameDayBody,
-      icon: "sameDay",
-    },
-    {
-      title: t.promiseOverseasTitle,
-      body: t.promiseOverseasBody,
-      icon: "chat",
-    },
+  const items = [
+    { title: t.promisePhotoTitle, body: t.promisePhotoBody, Icon: IconBloom },
+    { title: t.promiseSameDayTitle, body: t.promiseSameDayBody, Icon: IconTruck },
+    { title: t.promiseOverseasTitle, body: t.promiseOverseasBody, Icon: IconGlobe },
   ];
+  return (
+    <div className="mx-auto max-w-[75rem] px-4 pb-4 sm:px-5 sm:pb-7">
+      <ul className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain border-t border-forest/15 py-3.5 md:grid md:grid-cols-3">
+        {items.map(({ title, body, Icon }) => (
+          <li key={title} className="flex w-[13rem] shrink-0 snap-start items-start gap-2.5 md:w-auto md:min-w-0">
+            <Icon className="mt-0.5 size-5 shrink-0 text-citrus" />
+            <div className="min-w-0">
+              <h3 className="text-sm leading-snug font-semibold text-forest">{title}</h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-moss">{body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export function deliveryLaunchPromises(dictionary: Dictionary): PromiseItem[] {

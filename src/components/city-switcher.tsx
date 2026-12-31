@@ -18,8 +18,8 @@ export function CitySwitcher({
   dictionary: Dictionary;
   /** Kept for call-site compat; unused with the inline switcher */
   align?: "left" | "right";
-  /** compact = header under logo; hero = large city names in the homepage hero */
-  variant?: "compact" | "hero";
+  /** compact = header under logo; editorial = homepage delivery row */
+  variant?: "compact" | "editorial";
   /** onBrand = white type for the citrus glass header */
   tone?: "default" | "onBrand";
 }) {
@@ -27,8 +27,8 @@ export function CitySwitcher({
   const { count } = useCart();
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
   const t = dictionary.location;
-  const isHero = variant === "hero";
-  const onBrand = tone === "onBrand" && !isHero;
+  const isEditorial = variant === "editorial";
+  const onBrand = tone === "onBrand" && !isEditorial;
 
   async function applyCity(slug: string, clearCart: boolean) {
     setPendingSlug(null);
@@ -52,9 +52,7 @@ export function CitySwitcher({
   const confirmPanel =
     pendingSlug && pendingCity ? (
       <div
-        className={`glass-menu absolute z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3 ${
-          isHero ? "top-full left-0" : "top-full left-0"
-        }`}
+        className={`glass-menu absolute top-full left-0 z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3 ${isEditorial ? "sm:w-[18rem]" : ""}`}
       >
         <p className="text-[10px] tracking-[0.16em] text-moss uppercase">
           {t.switchConfirmTitle}
@@ -94,13 +92,17 @@ export function CitySwitcher({
       </div>
     ) : null;
 
-  if (isHero) {
+  if (isEditorial) {
     return (
-      <div className="relative w-full max-w-lg">
+      <div className="relative flex min-w-0 flex-wrap items-center gap-x-3">
+        <p className="flex items-center gap-1.5 text-sm text-forest">
+          <IconPin className="h-4 w-4 shrink-0 text-citrus" />
+          {t.deliveringIn}
+        </p>
         <div
           role="group"
           aria-label={t.chooseCity}
-          className="grid grid-cols-2 gap-2.5 sm:gap-3"
+          className="flex max-w-full flex-wrap gap-x-2"
         >
           {cities.map((city) => {
             const name = cityDisplayName(city, locale);
@@ -114,28 +116,15 @@ export function CitySwitcher({
                 aria-current={selected ? "true" : undefined}
                 disabled={disabled}
                 onClick={() => requestCity(city.slug)}
-                className={`relative flex min-h-12 items-center rounded-2xl px-3.5 py-3 text-left transition disabled:opacity-45 sm:min-h-[3.25rem] sm:rounded-[1.25rem] sm:px-4 ${
-                  selected
-                    ? "bg-citrus text-white shadow-[0_10px_28px_rgba(176,84,44,0.28)]"
-                    : "border border-white/70 bg-white/80 text-forest shadow-[0_8px_24px_rgba(44,41,38,0.06)] hover:bg-white"
-                }`}
+                className="group inline-flex min-h-11 items-center rounded-full focus-visible:outline-2 focus-visible:outline-citrus disabled:opacity-45"
               >
-                <span className="inline-flex items-center gap-1.5 pr-6">
-                  <IconPin
-                    className={`h-3.5 w-3.5 shrink-0 ${selected ? "text-white" : "text-citrus"}`}
-                  />
-                  <span className="serif text-lg leading-none sm:text-xl">
-                    {name}
-                  </span>
+                <span className={`inline-flex min-h-8 items-center rounded-full border px-3 py-1 text-[13px] leading-tight font-medium ${
+                  selected
+                    ? "border-citrus bg-citrus text-white"
+                    : "border-forest/15 bg-white/60 text-forest group-hover:border-citrus/60"
+                }`}>
+                  {name}
                 </span>
-                {selected ? (
-                  <span
-                    className="absolute top-1/2 right-2.5 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[11px] font-semibold text-citrus"
-                    aria-hidden
-                  >
-                    ✓
-                  </span>
-                ) : null}
               </button>
             );
           })}
