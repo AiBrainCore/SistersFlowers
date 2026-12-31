@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useMemo, useRef, type FormEvent } from "react";
 import { localeNativeLabels, locales, type Locale } from "@/i18n/config";
 import type { AdminDictionary } from "@/i18n/admin-dictionaries";
 import {
@@ -73,8 +73,11 @@ export function LayoutEditor({
 export function CampaignEditor({
   campaign, locale, t, newlySaved,
 }: { campaign?: HomeHeroCampaign; locale: Locale; t: Labels; newlySaved: boolean }) {
-  const [state, dispatch, pending] = useActionState(saveHomeHeroCampaign.bind(null, campaign?.id ?? null), {});
-  const [deleteState, dispatchDelete, deleting] = useActionState(deleteHomeHeroCampaign.bind(null, campaign?.id ?? ""), {});
+  const campaignId = campaign?.id ?? null;
+  const save = useMemo(() => saveHomeHeroCampaign.bind(null, campaignId), [campaignId]);
+  const remove = useMemo(() => deleteHomeHeroCampaign.bind(null, campaignId ?? ""), [campaignId]);
+  const [state, dispatch, pending] = useActionState(save, {});
+  const [deleteState, dispatchDelete, deleting] = useActionState(remove, {});
   const formRef = useRef<HTMLFormElement>(null);
   const c = t.homeHero;
   const busy = pending || deleting;
