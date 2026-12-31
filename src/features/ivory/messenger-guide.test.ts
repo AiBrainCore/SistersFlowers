@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import { ivoryGuide, interpretIvoryGuide } from "./guidance";
 import { messengerGuideBlocks, ivoryGuidePostbackText } from "./messenger-guide";
 import { DANANG_META_PAGE_ID, danangMessengerEvents } from "./meta";
@@ -52,4 +53,22 @@ test("single template retries only confirmed rejection, fallback retains guide U
  messages.length=0;statuses=[500,200];assert.equal(await sendIvoryMessengerGuide("test",g,g.prompt,"en",async()=>true),false);assert.equal(messages.length,1);
  messages.length=0;assert.equal(await sendIvoryMessengerGuide("test",g,g.prompt,"en",async()=>false),true);assert.equal(messages.length,0);
  }finally{globalThis.fetch=origFetch;keys.forEach((k,i)=>original[i]===undefined?delete process.env[k]:process.env[k]=original[i]);}
+});
+
+test("welcome uses the lightweight original Ivory portrait in every language, other menus remain text cards",()=>{
+ const photo=readFileSync("public/brand/ivory-messenger-welcome.jpg");
+ assert.ok(photo.length>0 && photo.length<64*1024);
+ assert.deepEqual([...photo.subarray(0,3)],[0xff,0xd8,0xff]);
+ for(const locale of ["vi","en","ru","ko","zh"] as const){
+  const guide=ivoryGuide(locale);
+  const home=messengerGuideBlocks(guide,guide.prompt,locale)[0]!;
+  const payload=home.message.attachment.payload;
+  assert.equal(payload.template_type,"generic");
+  assert.ok("elements" in payload && payload.elements);
+  assert.equal(payload.elements[0]?.image_url,"https://sistersflowers.vn/brand/ivory-messenger-welcome.jpg");
+  assert.equal(payload.elements[0]?.buttons.length,3);
+  const budget=ivoryGuide(locale,"budget");
+  assert.equal(messengerGuideBlocks(budget,budget.prompt,locale)[0]!.message.attachment.payload.template_type,"button");
+  assert.equal(home.plainMessage.attachment.payload.template_type,"button");
+ }
 });
