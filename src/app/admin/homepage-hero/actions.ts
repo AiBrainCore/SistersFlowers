@@ -123,8 +123,8 @@ export async function saveHomeHeroCampaign(
     meta: { city: data.city, active: data.active, position: data.position },
   });
   refreshHero();
-  if (!id) redirect(`${editorPath}?edit=${saved.id}&saved=1#campaign-editor`);
-  return { saved: true };
+  // Reload the persisted campaign and show confirmation even when revalidation remounts the editor.
+  redirect(`${editorPath}?edit=${saved.id}&saved=${Date.now()}#campaign-editor`);
 }
 
 export async function deleteHomeHeroCampaign(

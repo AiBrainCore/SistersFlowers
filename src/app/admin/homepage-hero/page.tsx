@@ -25,6 +25,7 @@ export default async function HomeHeroEditorPage({
   const labels = { homeHero: t.homeHero, common: t.common, nav: t.nav };
   const c = t.homeHero;
   const campaign = settings?.campaigns.find(({ id }) => id === query.edit);
+  const saved = typeof query.saved === "string" && /^\d{1,15}$/.test(query.saved) ? query.saved : "";
 
   return <AdminShell title={c.title} section="homepageHero" hideCityBar>
     {!settings ? <p role="alert" className="admin-banner-err">{c.loadFailed}</p> : (
@@ -59,8 +60,8 @@ export default async function HomeHeroEditorPage({
           ) : <p>{c.noCampaigns}</p>}
         </section>
         {query.edit && !campaign ? <p role="alert" className="admin-banner-err">{c.notFound}</p> : null}
-        {campaign || query.add === "1" ? <CampaignEditor key={campaign?.id ?? "new"}
-          campaign={campaign} locale={locale} t={labels} newlySaved={query.saved === "1"} /> : null}
+        {campaign || query.add === "1" ? <CampaignEditor key={`${campaign?.id ?? "new"}:${saved}`}
+          campaign={campaign} locale={locale} t={labels} newlySaved={Boolean(campaign && saved)} /> : null}
         <PreviewPicker key={campaign?.id ?? "default"} campaigns={settings.campaigns.map((item) => ({
           id: item.id,
           name: item.name,

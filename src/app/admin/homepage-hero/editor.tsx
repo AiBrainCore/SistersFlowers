@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useMemo, useRef, type FormEvent } from "react";
+import { startTransition, useActionState, useMemo, type FormEvent } from "react";
 import { localeNativeLabels, locales, type Locale } from "@/i18n/config";
 import type { AdminDictionary } from "@/i18n/admin-dictionaries";
 import {
@@ -78,26 +78,15 @@ export function CampaignEditor({
   const remove = useMemo(() => deleteHomeHeroCampaign.bind(null, campaignId ?? ""), [campaignId]);
   const [state, dispatch, pending] = useActionState(save, {});
   const [deleteState, dispatchDelete, deleting] = useActionState(remove, {});
-  const formRef = useRef<HTMLFormElement>(null);
   const c = t.homeHero;
   const busy = pending || deleting;
-
-  useEffect(() => {
-    if (!state.saved) return;
-    for (const key of ["desktopPhoto", "mobilePhoto", "clearMobile"]) {
-      const field = formRef.current?.elements.namedItem(key);
-      if (field instanceof HTMLInputElement) {
-        if (field.type === "file") field.value = "";
-        else field.checked = false;
-      }
-    }
-  }, [state]);
 
   return (
     <section id="campaign-editor" className={`admin-card ${styles.card}`}>
       <h2>{campaign ? c.editCampaign : c.addCampaign}</h2>
-      <form ref={formRef} action={dispatch} noValidate aria-busy={busy}
+      <form action={dispatch} noValidate aria-busy={busy}
         onSubmit={(event) => submitWithoutReset(event, dispatch)}>
+        {newlySaved && !state.issue ? <Status state={{ saved: true }} t={t} /> : null}
         <fieldset disabled={busy} className={styles.form}>
           <div className={styles.fields}>
             <label className="admin-field">
@@ -177,7 +166,7 @@ export function CampaignEditor({
           ))}
           <button type="submit" className="admin-btn">{t.common.save}</button>
         </fieldset>
-        <Status state={state.saved || state.issue ? state : newlySaved ? { saved: true } : {}} t={t} />
+        <Status state={state} t={t} />
       </form>
       {campaign ? (
         <form action={dispatchDelete} className={styles.deleteForm} aria-busy={deleting}
