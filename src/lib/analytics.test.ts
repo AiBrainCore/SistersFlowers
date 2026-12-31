@@ -106,8 +106,8 @@ describe("internal analytics exclusion", () => {
     const window = {
       location,
       history: {
-        pushState(..._args: unknown[]) {},
-        replaceState(..._args: unknown[]) {},
+        pushState(...args: unknown[]) { void args; },
+        replaceState(...args: unknown[]) { void args; },
       },
       addEventListener: (name: string, callback: (event?: { stopImmediatePropagation?: () => void }) => void) => {
         (listeners[name] ||= []).push(callback);
