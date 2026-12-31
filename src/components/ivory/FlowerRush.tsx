@@ -3,10 +3,10 @@ import {useState,useEffect,useRef,useCallback,memo} from "react";
 import Image from "next/image";
 import type {Locale} from "@/i18n/config";
 import {rushCopy,voucherCopy} from "@/features/ivory/flower-rush-copy";
-import {RUSH_SECONDS,RUSH_TIERS,rushStart,rushMove,rushPercent,rushVoucherStatus,type RushState} from "@/features/ivory/flower-rush";
+import {RUSH_SECONDS,RUSH_ATTEMPTS,RUSH_TIERS,rushStart,rushMove,rushPercent,rushVoucherStatus,type RushState} from "@/features/ivory/flower-rush";
 import styles from "./flower-rush.module.css";
-type Round={board:number[]|null;score:number;combo:number;moves:number;endsAt:number|null;finished:boolean;percent:number;code:string|null;live:boolean;active:boolean;redeemed:boolean;expiresAt:number|null};
-const initial:Round={board:null,score:0,combo:0,moves:0,endsAt:null,finished:false,percent:0,code:null,live:false,active:false,redeemed:false,expiresAt:null};
+type Round={board:number[]|null;score:number;combo:number;moves:number;attempt:number;bestScore:number;endsAt:number|null;finished:boolean;percent:number;code:string|null;live:boolean;active:boolean;redeemed:boolean;expiresAt:number|null};
+const initial:Round={board:null,score:0,combo:0,moves:0,attempt:0,bestScore:0,endsAt:null,finished:false,percent:0,code:null,live:false,active:false,redeemed:false,expiresAt:null};
 const chat="https://m.me/134018413136950";
 const flowerColors=["#c34c54","#e991ac","#edb245","#c9a5d4","#7f8ece","#f9f4e7"];
 /** Lightweight, original botanical icons. Each kind has both a shape and a colour. */
@@ -28,9 +28,9 @@ export default function FlowerRush({locale}:{locale:Locale}){
   const [now,setNow]=useState(0);
   const codeRef=useRef<HTMLInputElement>(null);
   const local=useRef<RushState|null>(null);const pending=useRef(false);
-  const call=useCallback(async(t:string,action:string,a?:number,b?:number,expectedMoves?:number)=>{
+  const call=useCallback(async(t:string,action:string,a?:number,b?:number,expectedMoves?:number,expectedAttempt?:number)=>{
     const start=performance.now();
-    const res=await fetch("/api/ivory/flower-rush",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token:t,action,a,b,expectedMoves}),cache:"no-store"});
+    const res=await fetch("/api/ivory/flower-rush",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token:t,action,a,b,expectedMoves,expectedAttempt}),cache:"no-store"});
     if(!res.ok)throw new Error("Round unavailable");const data=await res.json();if(!data.ok)throw new Error("Round unavailable");
     // Account for estimated transit time, rather than granting extra animation/network time.
     return {...data,endsAt:data.endsAt===null?null:Date.now()+Math.max(0,data.endsAt-data.serverTime-(performance.now()-start)/2)} as Round;
@@ -44,15 +44,15 @@ export default function FlowerRush({locale}:{locale:Locale}){
   })();return()=>{cancelled=true;};},[call]);
   const finish=useCallback(async()=>{
     if(pending.current)return;pending.current=true;setBusy(true);setError(false);
-    try{if(token){const data=await call(token,"finish");setRound(data);}else{setRound(r=>({...r,finished:true,percent:rushPercent(r.score)}));}setNow(Date.now());}catch{setError(true);}finally{pending.current=false;setBusy(false);}
-  },[call,token]);
+    try{if(token){const data=await call(token,"finish",undefined,undefined,undefined,round.attempt);setRound(data);}else{setRound(r=>({...r,finished:true,percent:rushPercent(r.score)}));}setNow(Date.now());}catch{setError(true);}finally{pending.current=false;setBusy(false);}
+  },[call,token,round.attempt]);
   useEffect(()=>{if(!round.endsAt||round.finished)return;const tick=()=>{const left=Math.max(0,Math.ceil((round.endsAt!-Date.now())/1000));setSeconds(left);if(left===0&&!pending.current&&!error)void finish();};const interval=setInterval(tick,100);return()=>clearInterval(interval);},[round.endsAt,round.finished,finish,error]);
   useEffect(()=>{if(round.finished){const result=Math.max(best,round.score);try{localStorage.setItem("sf-flower-rush-best",String(result));}catch{}}},[round.finished,round.score,best]);
   useEffect(()=>{if(!round.finished||!round.expiresAt)return;const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t);},[round.finished,round.expiresAt]);
   useEffect(()=>{if(!round.finished||!token)return;let active=true;const refresh=()=>{if(document.visibilityState==="visible")void call(token,"view").then(data=>{if(active){setRound(data);setNow(Date.now());}}).catch(()=>{});};document.addEventListener("visibilitychange",refresh);return()=>{active=false;document.removeEventListener("visibilitychange",refresh);};},[token,round.finished,call]);
-  async function start(practice=false){
+  async function start(replay=false){
     if(pending.current)return;pending.current=true;setBusy(true);setSelected(null);setMatching(null);setCopied(null);setError(false);setSeconds(RUSH_SECONDS);setBurst(0);
-    try{if(token&&!practice){setRound(await call(token,"start"));}else{if(practice){setBest(Math.max(best,round.score));setToken("");window.history.replaceState(null,"",window.location.pathname);}
+    try{if(token){setRound(await call(token,replay?"replay":"start",undefined,undefined,undefined,replay?round.attempt:undefined));}else{if(replay){setBest(Math.max(best,round.score));}
       local.current=rushStart(Math.floor(Math.random()*2147483647));setRound({...initial,board:local.current.board,endsAt:Date.now()+RUSH_SECONDS*1000});}}
     catch{setError(true);}finally{pending.current=false;setBusy(false);}
   }
@@ -63,7 +63,7 @@ export default function FlowerRush({locale}:{locale:Locale}){
     const near=Math.abs(selected-index)===6||(Math.abs(selected-index)===1&&Math.floor(selected/6)===Math.floor(index/6));
     if(!near||round.board[selected]!==round.board[index]){setSelected(index);return;}
     const a=selected;setSelected(null);setError(false);pending.current=true;setMatching([a,index]);
-    try{if(token){const data=await call(token,"move",a,index,round.moves);if(data.score>round.score)setBurst(x=>x+1);setRound(data);}
+    try{if(token){const data=await call(token,"move",a,index,round.moves,round.attempt);if(data.score>round.score)setBurst(x=>x+1);setRound(data);}
       else if(local.current){const next=rushMove(local.current,a,index);if(next){local.current=next;setRound(r=>({...r,board:next.board,score:next.score,combo:next.combo,moves:next.moves}));setBurst(x=>x+1);}}}
     catch{setError(true);}finally{pending.current=false;setMatching(null);}
   }
@@ -72,25 +72,28 @@ export default function FlowerRush({locale}:{locale:Locale}){
     try{await navigator.clipboard.writeText(round.code);setCopied("yes");}
     catch{codeRef.current?.focus();codeRef.current?.select();try{setCopied(document.execCommand("copy")?"yes":"failed");}catch{setCopied("failed");}}
   }
-  const progress=round.finished?round.percent:rushPercent(round.score);
+  const progress=Math.max(round.percent,rushPercent(round.score));
   const started=!!round.board&&!round.finished;
-  const nextTier=[...RUSH_TIERS].reverse().find(t=>round.score<t.score);
+  const nextTier=[...RUSH_TIERS].reverse().find(t=>(token?round.bestScore:round.score)<t.score);
   const status=rushVoucherStatus(round,!!token,now||0);
+  const prizeRound=!!token&&round.live;
+  const canReplay=!token||round.attempt<RUSH_ATTEMPTS&&!round.redeemed&&(!round.live||round.active)&&(!round.expiresAt||now<round.expiresAt);
   const expiry=round.expiresAt?new Intl.DateTimeFormat(locale==="zh"?"zh-CN":locale,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Ho_Chi_Minh"}).format(round.expiresAt)+" ICT":null;
   return <main className={styles.shell} lang={locale==="zh"?"zh-CN":locale} data-flower-rush="2">
     <header className={styles.header}><Image src="/brand/wordmark-stacked-white.png" alt="Sisters Flowers" width={118} height={75} priority/><a href={chat}>{c.back} ↗</a></header>
     <div className={styles.hero}><span className={styles.tag}>IVORY · MINI GAME</span><h1>Flower <em>Rush</em><span>✦</span></h1><p>{c.subtitle}</p></div>
     {!ready?<p className={styles.notice}>{c.loading}</p>:<>
-      <div className={styles.stats}><div><small>{c.score}</small><b>{round.score}</b></div><div className={seconds<=5&&started?styles.urgent:""}><small>{c.time}</small><b>{round.finished?0:seconds}<i>s</i></b></div><div><small>{c.best}</small><b>{Math.max(best,round.score)}</b></div></div>
+      <div className={styles.stats}><div><small>{c.score}</small><b>{round.score}</b></div><div className={seconds<=5&&started?styles.urgent:""}><small>{c.time}</small><b>{round.finished?0:seconds}<i>s</i></b></div><div><small>{c.best}</small><b>{token?round.bestScore:Math.max(best,round.score)}</b></div></div>
+      {token&&<p className={styles.instructions}>{v.attempt} {Math.max(round.attempt,1)} / {RUSH_ATTEMPTS}</p>}
       <div className={styles.timer}><span style={{width:((round.finished?0:seconds)/RUSH_SECONDS*100)+"%"}}/></div>
-      <div className={styles.progress}><strong>{nextTier?v.next+" · "+nextTier.percent+"%":v.max}</strong><div>{[...RUSH_TIERS].reverse().map(t=><span key={t.percent} className={progress>=t.percent?styles.achieved:""}>{t.percent}%</span>)}</div></div>
+      {prizeRound&&<div className={styles.progress}><strong>{nextTier?v.next+" · "+nextTier.percent+"%":v.max}</strong><div>{[...RUSH_TIERS].reverse().map(t=><span key={t.percent} className={progress>=t.percent?styles.achieved:""}>{t.percent}%</span>)}</div></div>}
       <section className={styles.stage}>
       {round.finished?<div className={styles.result}>
         <div className={styles.fireworks} aria-hidden="true">{Array.from({length:40},(_,i)=><i key={i} style={{"--angle":(i*137.5)+"deg","--distance":(95+i%6*29)+"px","--delay":(i%9*0.12)+"s","--color":["#b0542c","#e5a944","#c7658b","#66966d","#f7df9d"][i%5]} as React.CSSProperties}/>)}</div>
         <div className={styles.trophy}><Bloom kind={0}/><Bloom kind={1}/><Bloom kind={2}/></div><h2>{c.result}</h2><b className={styles.finishScore}>{round.score} <small>{c.score}</small></b>
-        {round.percent>0?<div className={styles.reward}>
+        {prizeRound&&round.percent>0?<div className={styles.reward}>
           <span className={styles.voucherBrand}>SISTERS FLOWERS · ĐÀ NẴNG</span>
-          <h3>{status==="practice"?c.practice:status==="test"?c.test:v.voucher}</h3>
+          <h3>{v.voucher}</h3>
           <div className={styles.percent}>{round.percent}<span>%</span></div>
           {round.code&&token&&<div className={styles.rewardCode}><input readOnly ref={codeRef} aria-label={v.voucher} value={round.code} onFocus={e=>e.currentTarget.select()}/><button type="button" onClick={copyCode}>{copied==="yes"?v.copied:v.copy}</button></div>}
           {copied==="failed"&&<p className={styles.notice} role="status">{v.copyFailed}</p>}
@@ -99,18 +102,18 @@ export default function FlowerRush({locale}:{locale:Locale}){
         </div>:<p>{c.noReward}</p>}
         {status==="available"&&<><p className={styles.notice}>{c.staff}</p><a className={styles.primary} href={chat}>{v.use} →</a></>}
         <a className={status==="available"?styles.secondary:styles.primary} href={shopUrl(locale,!!token)}>{v.browse} →</a>
-        <button className={styles.secondary} onClick={()=>start(true)}>{c.replay} ↻</button>
+        {canReplay&&<button className={styles.secondary} onClick={()=>start(true)}>{c.replay} ↻{token?" ("+(RUSH_ATTEMPTS-round.attempt)+" "+v.left+")":""}</button>}
         <a className={styles.back} href={chat}>{c.back} ↗</a>
       </div>:!started?<div className={styles.intro}><div className={styles.bouquet}>{[1,0,2,3,5].map(f=><span key={f}><Bloom kind={f}/></span>)}</div><h2>{c.ready}</h2><p>{c.rules}</p>
       {!error&&<button className={styles.primary} disabled={busy} onClick={()=>start()}>{c.start} ✦</button>}
-      <p className={styles.notice}>{token?(round.live?c.terms:c.test):c.practice}</p></div>:<>
+      <p className={styles.notice}>{prizeRound?c.terms:c.practice}</p></div>:<>
         <div className={styles.combo} key={burst}>{matching?v.matching:round.combo>1?("✦ "+c.combo+" ×"+round.combo):"✿"}</div>
         <div className={styles.board} aria-busy={!!matching}>{round.board?.map((f,i)=><button type="button" key={i} data-kind={f} className={matching?.includes(i)?styles.matching:selected===i?styles.selected:""} aria-pressed={selected===i} aria-label={c.flowers[f]+" "+(i+1)} onClick={()=>tap(i)} disabled={seconds===0||error}><Bloom kind={f}/></button>)}</div>
         <p className={styles.instructions}>{c.rules}</p>
       </>}
-      {error&&<div role="alert" className={styles.notice}>{c.error} <button className={styles.retry} onClick={round.endsAt&&seconds===0?finish:retry}>{v.retry}</button>{!started&&<button className={styles.retry} onClick={()=>start(true)}>{c.replay}</button>}</div>}
+      {error&&<div role="alert" className={styles.notice}>{c.error} <button className={styles.retry} onClick={round.endsAt&&seconds===0?finish:retry}>{v.retry}</button>{!started&&!token&&<button className={styles.retry} onClick={()=>start(true)}>{c.replay}</button>}</div>}
       </section>
-      <p className={styles.footer}>{token&&round.live?c.terms:token?c.test:c.practice}</p>
+      <p className={styles.footer}>{prizeRound?c.terms:c.practice}</p>
       {!round.finished&&<a className={styles.back} href={chat}>{c.back} ↗</a>}
     </>}
   </main>;
