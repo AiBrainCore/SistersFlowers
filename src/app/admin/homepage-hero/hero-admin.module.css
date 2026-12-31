@@ -1,0 +1,87 @@
+.stack,
+.form,
+.campaigns {
+  display: grid;
+  min-width: 0;
+  gap: .75rem;
+}
+
+.stack { gap: 1rem; }
+
+.card {
+  min-width: 0;
+  padding: clamp(.875rem, 3vw, 1.5rem);
+}
+
+.card h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: .75rem;
+}
+
+.sectionHeading,
+.campaigns li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+
+.sectionHeading h2 { margin: 0; }
+.campaigns { margin: .75rem 0 0; padding: 0; list-style: none; }
+.campaigns li { padding-top: .75rem; border-top: 1px solid #e8d6c7; }
+.campaigns strong { display: block; overflow-wrap: anywhere; }
+.campaigns li > div { min-width: 0; }
+.sectionHeading + p { margin-top: .75rem; }
+
+.form {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+
+.form > button { justify-self: start; }
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem 1rem;
+  min-width: 0;
+}
+
+.fields > * { min-width: 0; }
+.card :global(.admin-field) { margin-bottom: 0; }
+.card :global(.admin-field) small { display: block; margin-top: .25rem; }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  width: fit-content;
+}
+
+.check input { accent-color: #c24712; flex: none; }
+.photoLink { color: #a63a0e; text-decoration: underline; }
+.hint { color: #5c574f; font-size: .9rem; }
+
+.copyGroup { border: 1px solid #e8d6c7; border-radius: .75rem; }
+.copyGroup summary { cursor: pointer; min-height: 44px; padding: .65rem .85rem; font-weight: 600; }
+.copyGroup > .fields { padding: .4rem .85rem .85rem; }
+.deleteForm { margin-top: .75rem; }
+
+.viewport {
+  margin-top: .9rem;
+  overflow: hidden;
+  background: #fff4eb;
+  border-radius: .75rem;
+}
+
+.frame { margin-inline: auto; overflow: hidden; }
+.frame iframe { display: block; max-width: none; border: 0; transform-origin: top left; }
+.previewPage { min-height: 100vh; background: var(--color-paper); font-family: var(--font-sans), sans-serif; }
+
+@media (min-width: 680px) {
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

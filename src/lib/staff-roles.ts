@@ -52,6 +52,7 @@ export const STAFF_SECTION_MIN_ROLE: Record<string, StaffRole> = {
   invoices: "manager",
   journal: "manager",
   workshops: "manager",
+  homepageHero: "owner",
   shopping: "owner",
   staff: "owner",
   /** B2B outreach contact book — owner only in V1. */
@@ -81,6 +82,7 @@ export function staffSectionForPath(pathname: string): string | null {
   if (pathname.startsWith("/admin/invoices")) return "invoices";
   if (pathname.startsWith("/admin/journal")) return "journal";
   if (pathname.startsWith("/admin/workshops")) return "workshops";
+  if (pathname === "/admin/homepage-hero" || pathname.startsWith("/admin/homepage-hero/")) return "homepageHero";
   if (pathname.startsWith("/admin/shopping")) return "shopping";
   if (pathname.startsWith("/admin/seo")) return "shopping";
   if (pathname.startsWith("/admin/staff")) return "staff";

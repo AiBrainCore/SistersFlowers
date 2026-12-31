@@ -41,6 +41,7 @@ export type AdminNavLabels = {
   b2bContacts: string;
   journal: string;
   workshops: string;
+  homepageHero: string;
   staff: string;
   viewShop: string;
   logout: string;
@@ -118,6 +119,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     labelKey: "groupContent",
     items: [
+      { href: "/admin/homepage-hero", key: "homepageHero", section: "homepageHero" },
       { href: "/admin/journal", key: "journal", section: "journal" },
       { href: "/admin/workshops", key: "workshops", section: "workshops" },
     ],
