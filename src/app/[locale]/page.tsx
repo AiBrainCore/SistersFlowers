@@ -38,6 +38,8 @@ const studioImage = "/home/culture-vietnam.jpg";
 const personalImage = "/home/personal-custom.jpg";
 
 const EDITORIAL_COVER = "bouquet-img-0089";
+const FEATURED_IMAGE_SIZES =
+  "(min-width: 1152px) 266px, (min-width: 1024px) calc((100vw - 88px) / 4), (min-width: 768px) calc((100vw - 72px) / 3), (min-width: 640px) calc((100vw - 56px) / 2), calc((100vw - 44px) / 2)";
 
 export const dynamic = "force-dynamic";
 
@@ -223,6 +225,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               product={product}
               locale={locale}
               citySlug={activeCity.slug}
+              imageSizes={FEATURED_IMAGE_SIZES}
               dictionary={t}
               myVote={product.id ? voteByProduct.get(product.id) ?? null : null}
             />

@@ -27,6 +27,7 @@ export function ProductCard({
   storeCode,
   priority = false,
   imageLoading,
+  imageSizes = "(min-width: 1280px) 33vw, 50vw",
   dictionary,
   myVote = null,
 }: {
@@ -38,6 +39,7 @@ export function ProductCard({
   /** First-row cards — improves LCP on shop. */
   priority?: boolean;
   imageLoading?: "high" | "eager";
+  imageSizes?: string;
   dictionary?: Dictionary;
   /** Visitor's saved like/stars for this product (from sf_vote cookie). */
   myVote?: { liked: boolean; stars: number | null } | null;
@@ -89,7 +91,7 @@ export function ProductCard({
             loading={imageLoading ? "eager" : undefined}
             fetchPriority={imageLoading === "high" ? "high" : undefined}
             className="object-cover transition duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-            sizes="(min-width: 1280px) 33vw, 50vw"
+            sizes={imageSizes}
           />
           {onSale && percentOff > 0 ? (
             <span

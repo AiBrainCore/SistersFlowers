@@ -37,7 +37,7 @@ export function ShopByOccasion({
         {cards.map((card) => {
           const name = categoryDisplayName(card, locale);
           return (
-            <li key={card.slug} className="w-[5.25rem] shrink-0 snap-start lg:w-[6.25rem] xl:w-[7rem]">
+            <li key={card.slug} className="w-[4.875rem] shrink-0 snap-start lg:w-[6.25rem] xl:w-[7rem]">
               <Link href={`/${locale}/shop?category=${card.slug}`} prefetch={false}
                 className="group flex h-full flex-col items-center gap-1.5 rounded-lg text-center text-[12px] leading-snug font-medium text-forest focus-visible:outline-2 focus-visible:outline-citrus sm:text-[13px]">
                 <span className="relative block size-[4.5rem] overflow-hidden rounded-full bg-cream lg:size-[5.5rem] xl:size-[6.25rem]">
@@ -51,7 +51,7 @@ export function ShopByOccasion({
                     className="object-cover motion-safe:transition-transform lg:motion-safe:group-hover:scale-[1.04]"
                   />
                 </span>
-                <span className="w-full break-words px-0.5 group-hover:text-citrus">{name}</span>
+                <span className="w-full hyphens-auto [overflow-wrap:anywhere] group-hover:text-citrus">{name}</span>
               </Link>
             </li>
           );
