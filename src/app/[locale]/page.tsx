@@ -60,6 +60,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   if (!isLocale(locale)) notFound();
   const { dictionary: t, activeCity } = await getStorefrontDictionary(locale);
 
+  const now = new Date();
   const heroSlugs = HERO_BOUQUETS.map((entry) => entry.slug);
   const [catalog, categories, heroPublished, heroSettings] = await Promise.all([
     listShopCatalogPage({
@@ -72,7 +73,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       where: { published: true, slug: { in: [...heroSlugs] } },
       select: { slug: true, nameVi: true, nameEn: true, nameRu: true, nameKo: true, nameZh: true },
     }),
-    getHomeHeroSettings(),
+    getHomeHeroSettings(activeCity.slug, now),
   ]);
 
   const featured = await withActivePromotions(
@@ -104,7 +105,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     };
   });
   const slides = resolveHomeHeroSlides({
-    settings: heroSettings, city: activeCity.slug, locale, now: new Date(), collection,
+    settings: heroSettings, city: activeCity.slug, locale, now, collection,
     christmasCopy: t.home.christmasBanner,
   });
 
@@ -150,7 +151,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       />
       <div className="mx-auto max-w-[75rem] px-4 pt-1.5 sm:px-5 sm:pt-2">
         <div className="mb-1.5 sm:mb-2">
-          <CitySwitcher locale={locale} dictionary={t} variant="editorial" />
+          <CitySwitcher locale={locale} labels={t.location} variant="editorial" />
         </div>
         <HomeHeroCarousel
           key={`${locale}:${activeCity.slug}:${heroSettings.template}:${slides.map((slide) => slide.id).join(",")}`}

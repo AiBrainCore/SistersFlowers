@@ -10,12 +10,12 @@ import { IconPin } from "@/components/nav-icons";
 
 export function CitySwitcher({
   locale,
-  dictionary,
+  labels: t,
   variant = "compact",
   tone = "default",
 }: {
   locale: Locale;
-  dictionary: Dictionary;
+  labels: Dictionary["location"];
   /** Kept for call-site compat; unused with the inline switcher */
   align?: "left" | "right";
   /** compact = header under logo; editorial = homepage delivery row */
@@ -26,7 +26,6 @@ export function CitySwitcher({
   const { cities, activeCity, setCity, pending } = useLocation();
   const { count } = useCart();
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
-  const t = dictionary.location;
   const isEditorial = variant === "editorial";
   const onBrand = tone === "onBrand" && !isEditorial;
 

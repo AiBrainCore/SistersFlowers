@@ -19,7 +19,7 @@ function HeroPhoto({ template, slide, primary, deferPhoto }: {
   primary: boolean;
   deferPhoto: boolean;
 }) {
-  const common = { fill: true, alt: slide.copy.imageAlt, quality: 60, loading: "eager" as const };
+  const common = { fill: true, alt: slide.copy.imageAlt, quality: 50, loading: "eager" as const };
   const { props: desktop } = getImageProps({
     ...common,
     src: slide.desktopImage,
@@ -82,7 +82,7 @@ export function HomeHeroSlide({ template, slide, primary = false, deferPhoto = f
         {heading && slide.collection
           ? <h1 className={styles.title}>{heading}</h1>
           : <p className={styles.title}>{copy.title}</p>}
-        <p className={styles.body}>{copy.body}</p>
+        {copy.body && <p className={styles.body}>{copy.body}</p>}
         <Link href={slide.href} className={styles.cta} prefetch={false}>{copy.cta}</Link>
       </div>
       <HeroPhoto template={template} slide={slide} primary={primary} deferPhoto={deferPhoto} />

@@ -14,10 +14,20 @@ import {
 export const HOME_HERO_SETTING_ID = "site";
 
 /** Admin reads surface a failed query rather than showing editable, unsaved defaults. */
-export async function readHomeHeroSettings(): Promise<HomeHeroSettings> {
+export async function readHomeHeroSettings(selection?: { city: string; now: Date }): Promise<HomeHeroSettings> {
   const [setting, rows] = await Promise.all([
     prisma.homeHeroSetting.findUnique({ where: { id: HOME_HERO_SETTING_ID } }),
-    prisma.homeHeroCampaign.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] }),
+    prisma.homeHeroCampaign.findMany({
+      where: selection ? {
+        active: true,
+        city: { in: ["all", selection.city] },
+        AND: [
+          { OR: [{ startsAt: null }, { startsAt: { lte: selection.now } }] },
+          { OR: [{ endsAt: null }, { endsAt: { gt: selection.now } }] },
+        ],
+      } : undefined,
+      orderBy: [{ position: "asc" }, { id: "asc" }],
+    }),
   ]);
   const campaigns: HomeHeroCampaign[] = [];
   for (const row of rows) {
@@ -43,9 +53,9 @@ export async function readHomeHeroSettings(): Promise<HomeHeroSettings> {
 }
 
 /** Storefront-safe read, including before migration or during a database outage. */
-export async function getHomeHeroSettings(): Promise<HomeHeroSettings> {
+export async function getHomeHeroSettings(city: string, now: Date): Promise<HomeHeroSettings> {
   try {
-    return await readHomeHeroSettings();
+    return await readHomeHeroSettings({ city, now });
   } catch {
     return { ...DEFAULT_HOME_HERO_SETTINGS, campaigns: [] };
   }
