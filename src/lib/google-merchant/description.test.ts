@@ -235,6 +235,7 @@ describe("product lifecycle facts", () => {
     assert.match(buildMerchantDescription({ locale: "ko", facts: edited }), /흰색/);
     assert.match(buildMerchantDescription({ locale: "zh", facts: edited }), /白色/);
     assert.match(buildMerchantDescription({ locale: "en", facts: edited }), /roses in white/);
+    assert.match(buildMerchantDescription({ locale: "en", facts: edited }), /suitable for a birthday/);
     assert.doesNotMatch(buildMerchantDescription({ locale: "en", facts: edited }), /lily/);
   });
 
@@ -288,6 +289,7 @@ describe("product lifecycle facts", () => {
     assert.ok(facts.issues.includes("product_type_review"));
     assert.match(buildMerchantDescription({ locale: "en", facts }), /congratulatory stand/);
     assert.doesNotMatch(buildMerchantDescription({ locale: "en", facts }), /condolence/);
+    assert.doesNotMatch(buildMerchantDescription({ locale: "en", facts: bouquet }), /elegant|fresh|beautiful|thoughtful/i);
   });
 
   it("does not treat a lower-confidence AI attribute as a staff fact", () => {
