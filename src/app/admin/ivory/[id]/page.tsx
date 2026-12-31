@@ -1,3 +1,4 @@
+import { FlowerRushQuote } from "@/components/admin/flower-rush-quote";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -54,7 +55,7 @@ export default async function AdminIvoryThreadPage({
   const {rush}=await searchParams;
   const conversation = await prisma.ivoryConversation.findFirst({
     where: { id, ...ivoryConversationWhereForCityScope(staff.cityScope) },
-    include: { messages: { orderBy: { createdAt: "asc" }, take: 200 }, flowerRush:{ where:{finishedAt:{not:null}},orderBy:{finishedAt:"desc"},take:5,select:{rewardCode:true,rewardPercent:true,rewardIsLive:true,rewardExpiresAt:true,redeemedAt:true,redeemedOrderId:true,state:true,id:true,campaign:true} } },
+    include: { messages: { orderBy: { createdAt: "asc" }, take: 200 }, flowerRush:{ where:{OR:[{finishedAt:{not:null}},{rewardCode:{not:null}}]},orderBy:{finishedAt:"desc"},take:5,select:{rewardCode:true,rewardPercent:true,rewardIsLive:true,rewardExpiresAt:true,redeemedAt:true,redeemedOrderId:true,state:true,id:true,campaign:true} } },
   });
   if (!conversation) notFound();
 
@@ -135,17 +136,19 @@ export default async function AdminIvoryThreadPage({
         ) : null}
       </div>
 
-      {rush==="rejected"?<p role="alert">{locale==="vi"?"Không thể sử dụng ưu đãi. Kiểm tra mã đơn, hạn dùng và trạng thái.":"Reward not recorded. Check order reference, expiry and whether already used."}</p>:rush==="redeemed"?<p role="status">{locale==="vi"?"Đã ghi nhận ưu đãi.":"Reward recorded."}</p>:null}
+      {rush==="rejected"?<p role="alert">{locale==="vi"?"Không thể sử dụng ưu đãi. Kiểm tra mã đơn, giá hoa trước giảm, số tiền giảm và hạn dùng.":"Reward not recorded. Check order reference, original flower subtotal, discount and expiry."}</p>:rush==="redeemed"?<p role="status">{locale==="vi"?"Đã ghi nhận ưu đãi.":"Reward recorded."}</p>:null}
       {conversation.flowerRush.map(r=>{
         const expires=r.rewardExpiresAt?new Intl.DateTimeFormat(locale==="zh"?"zh-CN":locale,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Ho_Chi_Minh"}).format(r.rewardExpiresAt)+" ICT":null;
         const voucher=staffRushVoucherStatus(r);
         const vc=voucherCopy[locale];
-        const score=(r.state as unknown as {score?:number})?.score??0;
+        const state=r.state as unknown as {score?:number;bestScore?:number}|null;
+        const score=Math.max(state?.score??0,state?.bestScore??0);
         return <div key={r.id} className="admin-ivory-bubble" style={{border:"1px solid #b0542c",marginBottom:10,padding:12}}><strong>🌸 Flower Rush · {score} {locale==="vi"?"điểm":"points"} · {r.rewardPercent}%</strong>
           <p>{r.rewardCode||"—"} · {voucher==="test"?rushCopy[locale].test:voucher==="available"?vc.expires+" "+expires:voucher==="expired"||voucher==="redeemed"||voucher==="inactive"?vc[voucher]:rushCopy[locale].noReward}</p>
           {voucher==="available"&&<p>{locale==="vi"?"Áp dụng cho một đơn hoa Đà Nẵng, tối đa 100.000đ, không cộng dồn, không gồm giao hàng.":"One Da Nang flower order, max ₫100,000, no stacking or delivery discount."}</p>}
           {voucher==="available"&&<form action={redeemFlowerRushAction} style={{display:"grid",gap:8,marginTop:8}}>
             <input type="hidden" name="id" value={conversation.id}/><input type="hidden" name="rewardId" value={r.id}/>
+            <FlowerRushQuote percent={r.rewardPercent} locale={locale}/>
             <label>{locale==="vi"?"Mã đơn hàng đã giảm giá":"Discounted order reference"} <input required name="orderReference" maxLength={80}/></label>
             <label><input required type="checkbox" name="confirmed"/> {locale==="vi"?"Đã xác minh khách hàng, giảm giá đúng, không cộng dồn.":"Verified customer, correct flower discount, no stacking."}</label>
             <button className="admin-btn" type="submit">{locale==="vi"?"Ghi nhận đã sử dụng":"Record redemption"}</button>
