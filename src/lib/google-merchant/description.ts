@@ -253,11 +253,11 @@ export function buildMerchantDescription(input: {
 
   if (facts.productType === "christmas-tree") {
     const tree = {
-      vi: `Cây thông Noel thật, được trang trí tay${size ? `, kích thước ${size}` : ""}.`,
-      en: `A real Christmas pine tree, decorated by hand${size ? `, size ${size}` : ""}.`,
-      ru: `Настоящая новогодняя сосна, украшенная вручную${size ? `, размер ${size}` : ""}.`,
-      ko: `손으로 장식한 진짜 크리스마스 소나무${size ? `, 크기 ${size}` : ""}.`,
-      zh: `手工装饰的真松树圣诞树${size ? `，尺寸${size}` : ""}。`,
+      vi: `Cây thông Noel thật, được trang trí bằng tay${size ? `, kích thước ${size}` : ""}.`,
+      en: `This is a real Christmas pine tree, decorated by hand${size ? `, in size ${size}` : ""}.`,
+      ru: `Это настоящая новогодняя сосна, украшенная вручную${size ? `, размер ${size}` : ""}.`,
+      ko: `손으로 장식한 진짜 크리스마스 소나무입니다${size ? `. 크기는 ${size}입니다` : ""}.`,
+      zh: `这是一棵手工装饰的真松树圣诞树${size ? `，尺寸为${size}` : ""}。`,
     }[locale];
     return tree;
   }
@@ -265,10 +265,10 @@ export function buildMerchantDescription(input: {
   if (facts.succulent) {
     const plant = {
       vi: `Chậu sen đá${colorText ? ` màu ${colorText}` : ""}${packaging ? `. Cách gói: ${packaging}` : ""}.`,
-      en: `A potted succulent${colorText ? ` in ${colorText}` : ""}${packaging ? `. Packaging: ${packaging}` : ""}.`,
-      ru: `Суккулент в горшке${colorText ? `, цвет ${colorText}` : ""}${packaging ? `, ${packaging}` : ""}.`,
-      ko: `화분에 심은 다육식물${colorText ? `, 색상 ${colorText}` : ""}${packaging ? `, ${packaging}` : ""}.`,
-      zh: `盆栽多肉植物${colorText ? `，颜色${colorText}` : ""}${packaging ? `，${packaging}` : ""}。`,
+      en: `This potted succulent${colorText ? ` is ${colorText}` : ""}${packaging ? `. The packaging is ${packaging}` : ""}.`,
+      ru: `Это суккулент в горшке${colorText ? `, цвет ${colorText}` : ""}${packaging ? `. Упаковка: ${packaging}` : ""}.`,
+      ko: `화분에 심은 다육식물입니다${colorText ? `. 색상은 ${colorText}입니다` : ""}${packaging ? `. 포장은 ${packaging}입니다` : ""}.`,
+      zh: `这是一盆多肉植物${colorText ? `，颜色为${colorText}` : ""}${packaging ? `，包装为${packaging}` : ""}。`,
     }[locale];
     return plant;
   }
@@ -276,33 +276,35 @@ export function buildMerchantDescription(input: {
   const sentences: string[] = [];
   if (locale === "vi") {
     sentences.push(
-      `${arrangement.charAt(0).toUpperCase()}${arrangement.slice(1)}${flowerText ? ` gồm ${flowerText}` : ""}${colorText ? `, tông ${colorText}` : ""}${size ? `, kích thước ${size}` : ""}.`,
+      `${arrangement.charAt(0).toUpperCase()}${arrangement.slice(1)}${size ? ` kích thước ${size}` : ""}${flowerText ? ` được kết từ ${flowerText}` : ""}${colorText ? `, với tông ${colorText}` : ""}.`,
     );
     if (packaging) sentences.push(`Cách gói: ${packaging}.`);
-    if (occasionText) sentences.push(`Phù hợp cho ${occasionText}.`);
+    if (occasionText) sentences.push(`Đây là lựa chọn phù hợp cho ${occasionText}.`);
   } else if (locale === "en") {
     sentences.push(
-      `A ${size ? `${size.toLowerCase()} ` : ""}${arrangement}${flowerText ? ` of ${flowerText}` : ""}${colorText ? ` in ${colorText}` : ""}.`,
+      flowerText
+        ? `This ${size ? `${size.toLowerCase()} ` : ""}${arrangement} is made with ${flowerText}${colorText ? ` in ${colorText}` : ""}.`
+        : `This ${size ? `${size.toLowerCase()} ` : ""}${arrangement}${colorText ? ` is ${colorText}` : ""}.`,
     );
     if (packaging) sentences.push(`Packaging: ${packaging}.`);
-    if (occasionText) sentences.push(`Suitable for ${occasionText}.`);
+    if (occasionText) sentences.push(`It is suitable for ${occasionText}.`);
   } else if (locale === "ru") {
     sentences.push(
-      `${arrangement.charAt(0).toUpperCase()}${arrangement.slice(1)}${flowerText ? ` из ${flowerText}` : ""}${colorText ? `, цвет ${colorText}` : ""}${size ? `, размер ${size}` : ""}.`,
+      `Это ${arrangement}${flowerText ? ` из ${flowerText}` : ""}${colorText ? `, цвет ${colorText}` : ""}${size ? `, размер ${size}` : ""}.`,
     );
-    if (packaging) sentences.push(`Упаковка: ${packaging}.`);
-    if (occasionText) sentences.push(`Подходит для: ${occasionText}.`);
+    if (packaging) sentences.push(`Оформление: ${packaging}.`);
+    if (occasionText) sentences.push(`Подходит для такого случая: ${occasionText}.`);
   } else if (locale === "ko") {
     sentences.push(
-      `${flowerText ? `${flowerText} ` : ""}${arrangement}${colorText ? `, 색상 ${colorText}` : ""}${size ? `, 크기 ${size}` : ""}.`,
+      `이 상품은 ${flowerText ? `${flowerText} ` : ""}${size ? `${size} ` : ""}${arrangement}입니다${colorText ? `. 색상은 ${colorText}입니다` : ""}.`,
     );
-    if (packaging) sentences.push(`포장: ${packaging}.`);
-    if (occasionText) sentences.push(`${occasionText}에 어울립니다.`);
+    if (packaging) sentences.push(`포장은 ${packaging}입니다.`);
+    if (occasionText) sentences.push(`${occasionText} 자리에 어울립니다.`);
   } else {
     sentences.push(
-      `${flowerText || arrangement}${colorText ? `，颜色${colorText}` : ""}${size ? `，尺寸${size}` : ""}。`,
+      `这是一款${size ? `${size}` : ""}${arrangement}${flowerText ? `，由${flowerText}组成` : ""}${colorText ? `，颜色为${colorText}` : ""}。`,
     );
-    if (packaging) sentences.push(`包装：${packaging}。`);
+    if (packaging) sentences.push(`包装为${packaging}。`);
     if (occasionText) sentences.push(`适合${occasionText}。`);
   }
   return sentences.join(locale === "zh" ? "" : " ");
