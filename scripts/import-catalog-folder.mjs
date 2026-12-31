@@ -6,7 +6,7 @@
  *   IMPORT_PRODUCT_TYPE  bouquet | flower-basket | stand-congrats | …
  *   IMPORT_SOURCE_DIR    absolute path to image folder (wins if set)
  *   IMPORT_UPRIGHT_LANDSCAPE  1 = rotate wide phone shots 90° CW (default: bouquet only)
- *   IMPORT_DEFAULT_PRICE / IMPORT_MAX_EDGE / IMPORT_TARGET_BYTES
+ *   IMPORT_DEFAULT_PRICE / IMPORT_MAX_EDGE
  *   IMPORT_DRY_RUN=1  IMPORT_LIMIT=N
  *
  * Requires SUPABASE_SERVICE_ROLE_KEY + DATABASE_URL (secrets / .env.local).
@@ -31,8 +31,9 @@ const DEFAULT_PRICE = Number(process.env.IMPORT_DEFAULT_PRICE || 450_000);
 const DEFAULT_SM = Number(process.env.IMPORT_PRICE_SM || 450_000);
 const DEFAULT_MD = Number(process.env.IMPORT_PRICE_MD || 600_000);
 const DEFAULT_LG = Number(process.env.IMPORT_PRICE_LG || 850_000);
-const MAX_EDGE = Number(process.env.IMPORT_MAX_EDGE || 1800);
-const TARGET_BYTES = Number(process.env.IMPORT_TARGET_BYTES || 180_000);
+const MAX_EDGE = Number(process.env.IMPORT_MAX_EDGE || 4096);
+const WEBP_QUALITY = 90;
+const JPEG_QUALITY = 88;
 const DRY_RUN = process.env.IMPORT_DRY_RUN === "1";
 const LIMIT = process.env.IMPORT_LIMIT
   ? Number(process.env.IMPORT_LIMIT)
@@ -232,27 +233,16 @@ async function encodePair(inputPath, uprightLandscape) {
       .toBuffer({ resolveWithObject: true });
   }
 
-  let webpQ = 84;
-  let jpegQ = 82;
-  let webp = await encodeWebp(webpQ);
-  let jpeg = await encodeJpeg(jpegQ);
-
-  while (webp.info.size > TARGET_BYTES && webpQ > 68) {
-    webpQ -= 4;
-    webp = await encodeWebp(webpQ);
-  }
-  while (jpeg.info.size > TARGET_BYTES && jpegQ > 65) {
-    jpegQ -= 4;
-    jpeg = await encodeJpeg(jpegQ);
-  }
+  const webp = await encodeWebp(WEBP_QUALITY);
+  const jpeg = await encodeJpeg(JPEG_QUALITY);
 
   return {
     webp: webp.data,
     jpeg: jpeg.data,
     webpBytes: webp.info.size,
     jpegBytes: jpeg.info.size,
-    webpQ,
-    jpegQ,
+    webpQ: WEBP_QUALITY,
+    jpegQ: JPEG_QUALITY,
     width: targetW,
   };
 }

@@ -434,6 +434,8 @@ export const vi = {
     occasionsShort: "Dịp",
     attributesShort: "Thuộc tính",
     photoShort: "Ảnh",
+    photoHint:
+      "Dùng ảnh gốc có cạnh ngắn tối thiểu 1600 px. Cửa hàng giữ bản độ phân giải cao; khách vẫn nhận kích thước đã tối ưu.",
     lockShort: "Khóa AI",
     publishedShort: "Đã đăng",
     shoppingShort: "Shopping feed",

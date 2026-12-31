@@ -373,6 +373,7 @@ export function ProductForm({
               required={!product}
               accept="image/jpeg,image/png,image/webp"
             />
+            <p className="admin-field-hint">{t.products.photoHint}</p>
           </label>
           {product?.image ? (
             <div className="admin-product-thumb-preview">

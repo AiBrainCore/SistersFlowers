@@ -9,8 +9,9 @@ import {
   uploadCatalogObject,
 } from "@/lib/catalog-storage";
 
-const MAX_EDGE = 1800;
-const TARGET_BYTES = 180_000;
+const MAX_EDGE = 4096;
+const WEBP_QUALITY = 90;
+const JPEG_QUALITY = 88;
 export const PRODUCT_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 
 export class ProductImageError extends Error {
@@ -22,7 +23,18 @@ export class ProductImageError extends Error {
   }
 }
 
-export type StoredProductImage = { image: string; imageFallback: string };
+export type StoredProductImage = {
+  image: string;
+  imageFallback: string;
+  width: number;
+  height: number;
+};
+
+export const RECOMMENDED_SHORT_SIDE = 1600;
+
+export function shortSideBelowRecommendation(width: number, height: number) {
+  return Math.min(width, height) < RECOMMENDED_SHORT_SIDE;
+}
 
 /** Encode the same WebP + JPEG pair the catalog importer stores. */
 export async function encodeProductImage(bytes: Buffer) {
@@ -39,19 +51,15 @@ export async function encodeProductImage(bytes: Buffer) {
       .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
       .flatten({ background: "#ffffff" })
       .toBuffer();
-    let webpQ = 84;
-    let webp = await sharp(base).webp({ quality: webpQ, effort: 4 }).toBuffer();
-    while (webp.byteLength > TARGET_BYTES && webpQ > 68) {
-      webpQ -= 4;
-      webp = await sharp(base).webp({ quality: webpQ, effort: 4 }).toBuffer();
-    }
-    let jpegQ = 82;
-    let jpeg = await sharp(base).jpeg({ quality: jpegQ, mozjpeg: true }).toBuffer();
-    while (jpeg.byteLength > TARGET_BYTES && jpegQ > 65) {
-      jpegQ -= 4;
-      jpeg = await sharp(base).jpeg({ quality: jpegQ, mozjpeg: true }).toBuffer();
-    }
-    return { webp, jpeg };
+    const webp = await sharp(base).webp({ quality: WEBP_QUALITY, effort: 4 }).toBuffer();
+    const jpeg = await sharp(base).jpeg({ quality: JPEG_QUALITY, mozjpeg: true }).toBuffer();
+    const stored = await sharp(webp).metadata();
+    return {
+      webp,
+      jpeg,
+      width: stored.width || 0,
+      height: stored.height || 0,
+    };
   } catch (error) {
     throw new ProductImageError(
       "invalid_image",
@@ -86,7 +94,7 @@ export async function storeProductImage(
   opts: { bytes: Buffer; slug: string; productType: string },
   uploader?: Uploader,
 ): Promise<StoredProductImage> {
-  const { webp, jpeg } = await encodeProductImage(opts.bytes);
+  const { webp, jpeg, width, height } = await encodeProductImage(opts.bytes);
   const slug = opts.slug.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/(^-|-$)/g, "") || "product";
   const type = opts.productType.replace(/[^a-z0-9-]+/g, "") || "bouquet";
   const stem = `${type}/${slug}/main-${Date.now().toString(36)}${randomBytes(3).toString("hex")}`;
@@ -95,7 +103,7 @@ export async function storeProductImage(
     if (!upload) throw new Error("Catalog storage is not configured");
     const image = await upload(`${stem}.webp`, webp, "image/webp");
     const imageFallback = await upload(`${stem}.jpg`, jpeg, "image/jpeg");
-    return { image, imageFallback };
+    return { image, imageFallback, width, height };
   } catch (error) {
     throw new ProductImageError(
       "storage_failed",

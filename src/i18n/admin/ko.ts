@@ -432,6 +432,8 @@ export const ko = {
     occasionsShort: "기념일",
     attributesShort: "속성",
     photoShort: "사진",
+    photoHint:
+      "짧은 변이 최소 1600px인 원본 사진을 사용하세요. 매장은 고해상도 원본을 보관하고, 방문객에게는 최적화된 크기를 제공합니다.",
     lockShort: "AI 잠금",
     publishedShort: "게시",
     shoppingShort: "Shopping feed",

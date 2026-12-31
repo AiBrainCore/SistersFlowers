@@ -434,6 +434,8 @@ export const zh = {
     occasionsShort: "场合",
     attributesShort: "属性",
     photoShort: "照片",
+    photoHint:
+      "请使用短边至少 1600 像素的原图。商店保留高分辨率主图；访客仍会收到优化后的尺寸。",
     lockShort: "锁定 AI",
     publishedShort: "已上架",
     shoppingShort: "Shopping feed",
