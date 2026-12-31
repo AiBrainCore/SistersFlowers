@@ -25,6 +25,6 @@ export function messengerGuideBlocks(guide: IvoryGuidancePayload, text: string, 
   const welcome=start==="type"&&guide.prompt===home.prompt&&text===guide.prompt;
   const prompt=welcome?c.welcome:text;
   const plainMessage={attachment:{type:"template",payload:{template_type:"button",text:Array.from(prompt).slice(0,640).join(""),buttons}}};
-  const message=welcome?{attachment:{type:"template",payload:{template_type:"generic",image_aspect_ratio:"horizontal",elements:[{title:"Sisters Flowers · Ivory",subtitle:Array.from(prompt).slice(0,80).join(""),image_url:"https://sistersflowers.vn/brand/wordmark-citrus-square.png",buttons}]}}}:plainMessage;
+  const message=welcome?{attachment:{type:"template",payload:{template_type:"generic",image_aspect_ratio:"horizontal",elements:[{title:"Sisters Flowers · Ivory",subtitle:Array.from(prompt).slice(0,80).join(""),image_url:"https://sistersflowers.vn/brand/ivory-messenger-welcome.jpg",buttons}]}}}:plainMessage;
   return [{prompt:prompt+"\n"+url,options,message,plainMessage}];
 }
