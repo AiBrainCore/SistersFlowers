@@ -1,11 +1,11 @@
 /**
  * Production planning helpers — separate from customer delivery date/time.
  * Early-morning deliveries (before EARLY_DELIVERY_HOUR Saigon) suggest
- * previous-day production; staff may override productionDate.
+ * previous-day production only for orders received before the delivery day.
  */
 
 import type { Prisma } from "@prisma/client";
-import { addDaysYmd, parseYmd } from "@/lib/saigon-date";
+import { addDaysYmd, parseYmd, startOfDaySaigon, ymdInSaigon } from "@/lib/saigon-date";
 
 /** Deliveries before this local hour suggest production on the previous calendar day. */
 export const EARLY_DELIVERY_HOUR = 10;
@@ -34,19 +34,21 @@ export function isEarlyMorningDelivery(deliveryTime: string | null | undefined) 
 export function suggestProductionDate(input: {
   deliveryDate?: string | null;
   deliveryTime?: string | null;
-  /** Explicit override from staff (wins when valid YMD). */
+  /** Explicit override from staff, bounded by the recorded order day for current/future deliveries. */
   productionDate?: string | null;
+  createdAt?: Date;
 }) {
   const override = parseYmd(input.productionDate);
-  if (override) return override;
-
   const delivery = parseYmd(input.deliveryDate);
-  if (!delivery) return null;
-
-  if (isEarlyMorningDelivery(input.deliveryTime)) {
-    return addDaysYmd(delivery, -1);
-  }
-  return delivery;
+  if (!delivery && !override) return null;
+  const suggested = override || (isEarlyMorningDelivery(input.deliveryTime)
+    ? addDaysYmd(delivery!, -1) : delivery!);
+  // Historical backfilled orders may record an earlier actual production date.
+  // For a current/future order, an automated or staff-selected production day
+  // can never precede its actual creation day in Vietnam.
+  const received = input.createdAt ? ymdInSaigon(input.createdAt) : null;
+  if (received && (!delivery || delivery >= received) && suggested < received) return received;
+  return suggested;
 }
 
 export type OrdersCalendarMode = "work" | "delivery";
@@ -78,52 +80,31 @@ export function ordersCalendarDayWhere(input: {
     return { deliveryDate: day };
   }
 
-  // Work / production plan
+  // Legacy rows without a production date use the same rule as new orders:
+  // early orders are prep-on-previous-day only if they already existed then.
+  const early: Prisma.OrderWhereInput = {
+    OR: Array.from({ length: EARLY_DELIVERY_HOUR }, (_, h) =>
+      [String(h), String(h).padStart(2, "0")].flatMap(hour =>
+        [":", "h", "H", " :", " h", " H"].map(separator =>
+          ({ deliveryTime: { startsWith: hour + separator } }))
+      )
+    ).flat(),
+  };
+  const noProduction: Prisma.OrderWhereInput = { OR: [{ productionDate: null }, { productionDate: "" }] };
   return {
     OR: [
       { productionDate: day },
-      // Legacy rows without productionDate: treat delivery day as work day
       {
         AND: [
-          { OR: [{ productionDate: null }, { productionDate: "" }] },
+          noProduction,
           { deliveryDate: day },
+          { OR: [{ deliveryTime: null }, { NOT: early }, { createdAt: { gte: startOfDaySaigon(day) } }] },
         ],
       },
-      // Legacy early-morning next-day deliveries still need prep on `day`
       {
         AND: [
-          { OR: [{ productionDate: null }, { productionDate: "" }] },
-          { deliveryDate: nextDay },
-          {
-            OR: [
-              { deliveryTime: { startsWith: "00" } },
-              { deliveryTime: { startsWith: "01" } },
-              { deliveryTime: { startsWith: "02" } },
-              { deliveryTime: { startsWith: "03" } },
-              { deliveryTime: { startsWith: "04" } },
-              { deliveryTime: { startsWith: "05" } },
-              { deliveryTime: { startsWith: "06" } },
-              { deliveryTime: { startsWith: "07" } },
-              { deliveryTime: { startsWith: "08" } },
-              { deliveryTime: { startsWith: "09" } },
-              { deliveryTime: { startsWith: "0:" } },
-              { deliveryTime: { startsWith: "1:" } },
-              { deliveryTime: { startsWith: "2:" } },
-              { deliveryTime: { startsWith: "3:" } },
-              { deliveryTime: { startsWith: "4:" } },
-              { deliveryTime: { startsWith: "5:" } },
-              { deliveryTime: { startsWith: "6:" } },
-              { deliveryTime: { startsWith: "7:" } },
-              { deliveryTime: { startsWith: "8:" } },
-              { deliveryTime: { startsWith: "9:" } },
-              { deliveryTime: { startsWith: "7h" } },
-              { deliveryTime: { startsWith: "8h" } },
-              { deliveryTime: { startsWith: "9h" } },
-              { deliveryTime: { startsWith: "7H" } },
-              { deliveryTime: { startsWith: "8H" } },
-              { deliveryTime: { startsWith: "9H" } },
-            ],
-          },
+          noProduction, { deliveryDate: nextDay }, early,
+          { createdAt: { lt: startOfDaySaigon(nextDay) } },
         ],
       },
     ],

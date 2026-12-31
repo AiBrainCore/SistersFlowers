@@ -179,6 +179,7 @@ export function evaluateOrderProductionAlert(
     depositRequired?: number | null;
     depositAmount?: number | null;
     productionDate?: string | null;
+    createdAt?: Date;
     deliveryDate?: string | null;
     deliveryTime?: string | null;
     items?: { name: string; qty: number }[];
@@ -201,8 +202,9 @@ export function evaluateOrderProductionAlert(
 
   const nowMs = now.getTime();
   const productionYmd =
-    parseYmd(order.productionDate) ||
     suggestProductionDate({
+      createdAt: order.createdAt,
+      productionDate: order.productionDate,
       deliveryDate: order.deliveryDate,
       deliveryTime: order.deliveryTime,
     });
@@ -370,6 +372,7 @@ export async function listProductionAlerts(input?: {
       depositRequired: true,
       depositAmount: true,
       productionDate: true,
+      createdAt: true,
       deliveryDate: true,
       deliveryTime: true,
       items: { select: { name: true, qty: true }, take: 3 },

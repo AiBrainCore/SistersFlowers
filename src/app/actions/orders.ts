@@ -399,8 +399,10 @@ export async function submitOrderAction(
     );
   }
 
+  const orderReceivedAt = new Date();
   const order = await prisma.order.create({
     data: {
+      createdAt: orderReceivedAt,
       reference,
       saleCode: saleCode || undefined,
       locale: payload.locale,
@@ -433,7 +435,9 @@ export async function submitOrderAction(
           : payload.address.trim(),
       deliveryDate: payload.deliveryDate?.trim() || null,
       deliveryTime: payload.deliveryTime?.trim() || null,
-      productionDate: ivoryProductionDate ?? suggestProductionDate({
+      productionDate: suggestProductionDate({
+        createdAt: orderReceivedAt,
+        productionDate: ivoryProductionDate,
         deliveryDate: payload.deliveryDate?.trim() || null,
         deliveryTime: payload.deliveryTime?.trim() || null,
       }),
