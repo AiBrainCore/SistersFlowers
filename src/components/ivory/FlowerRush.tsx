@@ -20,7 +20,10 @@ const Bloom=memo(function Bloom({kind}:{kind:number}){
   </svg>;
 });
 function shopUrl(locale:Locale,fromMessenger:boolean){return `/${locale}/shop?city=danang`+(fromMessenger?"&utm_source=facebook&utm_medium=messenger&utm_campaign=flower_rush":"");}
-export default function FlowerRush({locale}:{locale:Locale}){
+export default function FlowerRush({locale,casualOnly=false,savedVoucher,onReturn}:{locale:Locale;casualOnly?:boolean;savedVoucher?:{round:Round;now:number};onReturn?:()=>void}){
+  // The separate local-only game never receives the Messenger invitation token.
+  // Keep the prize game mounted so its authoritative result survives any number of casual rounds.
+  const [freePlay,setFreePlay]=useState(false);
   const c=rushCopy[locale],v=voucherCopy[locale];const [token,setToken]=useState("");const [ready,setReady]=useState(false);
   const [round,setRound]=useState<Round>(initial);const [seconds,setSeconds]=useState(RUSH_SECONDS);const [selected,setSelected]=useState<number|null>(null);
   const [best,setBest]=useState(0);const [busy,setBusy]=useState(false);const [error,setError]=useState(false);const [burst,setBurst]=useState(0);
@@ -36,12 +39,13 @@ export default function FlowerRush({locale}:{locale:Locale}){
     return {...data,endsAt:data.endsAt===null?null:Date.now()+Math.max(0,data.endsAt-data.serverTime-(performance.now()-start)/2)} as Round;
   },[]);
   useEffect(()=>{let cancelled=false;void(async()=>{
-    const t=new URLSearchParams(window.location.hash.slice(1)).get("play")||"";
+    const t=casualOnly?"":new URLSearchParams(window.location.hash.slice(1)).get("play")||"";
     try{const b=Number(localStorage.getItem("sf-flower-rush-best")||0);if(!cancelled&&Number.isFinite(b))setBest(b);}catch{}
     // The shell and icons render immediately; validate an invitation before starting it.
     if(t){setToken(t);try{const data=await call(t,"view");if(!cancelled){setRound(data);setNow(Date.now());}}catch{if(!cancelled)setError(true);}}
+    if(casualOnly&&!cancelled){local.current=rushStart(Math.floor(Math.random()*2147483647));setRound({...initial,board:local.current.board,endsAt:Date.now()+RUSH_SECONDS*1000});}
     if(!cancelled)setReady(true);
-  })();return()=>{cancelled=true;};},[call]);
+  })();return()=>{cancelled=true;};},[call,casualOnly]);
   const finish=useCallback(async()=>{
     if(pending.current)return;pending.current=true;setBusy(true);setError(false);
     try{if(token){const data=await call(token,"finish",undefined,undefined,undefined,round.attempt);setRound(data);}else{setRound(r=>({...r,finished:true,percent:rushPercent(r.score)}));}setNow(Date.now());}catch{setError(true);}finally{pending.current=false;setBusy(false);}
@@ -79,9 +83,23 @@ export default function FlowerRush({locale}:{locale:Locale}){
   const prizeRound=!!token&&round.live;
   const canReplay=!token||round.attempt<RUSH_ATTEMPTS&&!round.redeemed&&(!round.live||round.active)&&(!round.expiresAt||now<round.expiresAt);
   const expiry=round.expiresAt?new Intl.DateTimeFormat(locale==="zh"?"zh-CN":locale,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Ho_Chi_Minh"}).format(round.expiresAt)+" ICT":null;
+  async function returnToPrize(){
+    setFreePlay(false);
+    if(token){try{const data=await call(token,"view");setRound(data);setNow(Date.now());}catch{/* Keep the already verified result; expiry is checked locally. */}}
+  }
+  if(freePlay&&!casualOnly)return <FlowerRush locale={locale} casualOnly savedVoucher={{round,now}} onReturn={()=>void returnToPrize()}/>;
+  const savedStatus=savedVoucher?rushVoucherStatus(savedVoucher.round,true,savedVoucher.now):"none";
   return <main className={styles.shell} lang={locale==="zh"?"zh-CN":locale} data-flower-rush="2">
     <header className={styles.header}><Image src="/brand/wordmark-stacked-white.png" alt="Sisters Flowers" width={118} height={75} priority/><a href={chat}>{c.back} ↗</a></header>
     <div className={styles.hero}><span className={styles.tag}>IVORY · MINI GAME</span><h1>Flower <em>Rush</em><span>✦</span></h1><p>{c.subtitle}</p></div>
+    {casualOnly&&savedVoucher&&<aside className={styles.savedVoucher}>
+      {savedVoucher.round.live&&savedVoucher.round.percent>0&&savedVoucher.round.code?<div>
+        <strong>{v.voucher} · {savedVoucher.round.percent}%</strong>
+        <span>{savedVoucher.round.code}</span>
+        {savedStatus==="expired"||savedStatus==="redeemed"||savedStatus==="inactive"?<small>{v[savedStatus]}</small>:null}
+      </div>:<strong>{v.freeAfter}</strong>}
+      <button type="button" className={styles.savedVoucherButton} onClick={onReturn}>{savedVoucher.round.live&&savedVoucher.round.code?v.backVoucher:v.backResult} ↗</button>
+    </aside>}
     {!ready?<p className={styles.notice}>{c.loading}</p>:<>
       <div className={styles.stats}><div><small>{c.score}</small><b>{round.score}</b></div><div className={seconds<=5&&started?styles.urgent:""}><small>{c.time}</small><b>{round.finished?0:seconds}<i>s</i></b></div><div><small>{c.best}</small><b>{token?round.bestScore:Math.max(best,round.score)}</b></div></div>
       {token&&<p className={styles.instructions}>{v.attempt} {Math.max(round.attempt,1)} / {RUSH_ATTEMPTS}</p>}
@@ -101,19 +119,20 @@ export default function FlowerRush({locale}:{locale:Locale}){
           {status==="expired"||status==="redeemed"||status==="inactive"?<p className={styles.notice}>{v[status]}</p>:null}
         </div>:<p>{c.noReward}</p>}
         {status==="available"&&<><p className={styles.notice}>{c.staff}</p><a className={styles.primary} href={chat}>{v.use} →</a></>}
-        <a className={status==="available"?styles.secondary:styles.primary} href={shopUrl(locale,!!token)}>{v.browse} →</a>
+        <a className={status==="available"?styles.secondary:styles.primary} href={shopUrl(locale,!!token||casualOnly)}>{v.browse} →</a>
         {canReplay&&<button className={styles.secondary} onClick={()=>start(true)}>{c.replay} ↻{token?" ("+(RUSH_ATTEMPTS-round.attempt)+" "+v.left+")":""}</button>}
+        {token&&!canReplay&&<button className={styles.secondary} disabled={busy} onClick={()=>setFreePlay(true)}>{v.freePlay} ↻</button>}
         <a className={styles.back} href={chat}>{c.back} ↗</a>
       </div>:!started?<div className={styles.intro}><div className={styles.bouquet}>{[1,0,2,3,5].map(f=><span key={f}><Bloom kind={f}/></span>)}</div><h2>{c.ready}</h2><p>{c.rules}</p>
       {!error&&<button className={styles.primary} disabled={busy} onClick={()=>start()}>{c.start} ✦</button>}
-      <p className={styles.notice}>{prizeRound?c.terms:c.practice}</p></div>:<>
+      <p className={styles.notice}>{prizeRound?c.terms:casualOnly?v.freeAfter:c.practice}</p></div>:<>
         <div className={styles.combo} key={burst}>{matching?v.matching:round.combo>1?("✦ "+c.combo+" ×"+round.combo):"✿"}</div>
         <div className={styles.board} aria-busy={!!matching}>{round.board?.map((f,i)=><button type="button" key={i} data-kind={f} className={matching?.includes(i)?styles.matching:selected===i?styles.selected:""} aria-pressed={selected===i} aria-label={c.flowers[f]+" "+(i+1)} onClick={()=>tap(i)} disabled={seconds===0||error}><Bloom kind={f}/></button>)}</div>
         <p className={styles.instructions}>{c.rules}</p>
       </>}
       {error&&<div role="alert" className={styles.notice}>{c.error} <button className={styles.retry} onClick={round.endsAt&&seconds===0?finish:retry}>{v.retry}</button>{!started&&!token&&<button className={styles.retry} onClick={()=>start(true)}>{c.replay}</button>}</div>}
       </section>
-      <p className={styles.footer}>{prizeRound?c.terms:c.practice}</p>
+      <p className={styles.footer}>{prizeRound?c.terms:casualOnly?v.freeAfter:c.practice}</p>
       {!round.finished&&<a className={styles.back} href={chat}>{c.back} ↗</a>}
     </>}
   </main>;
