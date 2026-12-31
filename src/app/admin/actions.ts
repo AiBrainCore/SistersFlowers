@@ -883,6 +883,7 @@ export async function redeemVoucherAdminAction(formData: FormData) {
 }
 
 export async function createStudioOrderAction(formData: FormData) {
+  const orderReceivedAt = new Date();
   const staff = await requireAdmin("florist");
 
   const {
@@ -941,6 +942,7 @@ export async function createStudioOrderAction(formData: FormData) {
   );
   const productionDate =
     suggestProductionDate({
+      createdAt: orderReceivedAt,
       deliveryDate: deliveryDate || null,
       deliveryTime: deliveryTime || null,
       productionDate: String(formData.get("productionDate") || "").trim() || null,
@@ -1132,6 +1134,7 @@ export async function createStudioOrderAction(formData: FormData) {
         reference,
         saleCode,
         source: "studio",
+        createdAt: orderReceivedAt,
         acquisitionSource: acquisitionSourceRaw,
         acquisitionSourceDetail,
         billingDetails: { ...billing.value },
@@ -2218,6 +2221,7 @@ export async function updateOrderDetailsAction(formData: FormData) {
     "@/lib/order-production-plan"
   );
   const productionDate = suggestProductionDate({
+    createdAt: order.createdAt,
     deliveryDate,
     deliveryTime,
     productionDate:

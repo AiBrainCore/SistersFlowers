@@ -885,7 +885,7 @@ export const vi = {
     dayPickWork: "Chọn ngày sản xuất / chuẩn bị",
     productionDate: "Ngày sản xuất / chuẩn bị",
     productionDateHint:
-      "Giao sáng sớm thường cần làm ngày trước. Có thể chỉnh tay.",
+      "Đơn đặt trước giao sáng sớm có thể chuẩn bị hôm trước. Đơn đặt trong ngày được làm trong ngày.",
     checklist: "Checklist chuẩn bị",
     checklistOverride: "Ghi chú override (có quyền)",
     checklistRequired:

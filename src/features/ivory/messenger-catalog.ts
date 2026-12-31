@@ -1,6 +1,7 @@
 import type { IvoryCatalogPayload } from "./types";
 import type { Locale } from "@/i18n/config";
 import { moreDesignCopy, moreDesignPayload, salesCopy, salesStaffPayload } from "./messenger-sales";
+import { markIvoryOrderUrl } from "./service-hours";
 import { ivoryGuide } from "./guidance";
 
 const SITE = "https://sistersflowers.vn";
@@ -33,13 +34,13 @@ function shopUrl(value: string, product: boolean) {
     if (!SHOP_PATH.test(url.pathname) || url.searchParams.get("city") !== "danang") return undefined;
   }
   if (url.searchParams.get("city") === "dalat" || url.searchParams.get("store_code") === "SF-DALAT") return undefined;
-  return url.href;
+  return markIvoryOrderUrl(url.href);
 }
 
 function filterUrl(value: string | undefined) {
   const url = value ? trustedUrl(value, shopOrigins) : undefined;
   if (!url || !GUIDE_PATH.test(url.pathname) || url.searchParams.get("city") !== "danang" || url.searchParams.get("store_code") === "SF-DALAT") return undefined;
-  return url.href;
+  return markIvoryOrderUrl(url.href);
 }
 type CatalogButton = {type: "web_url"; title: string; url: string; webview_height_ratio: "full"} | {type: "postback"; title: string; payload: string; url?: undefined; webview_height_ratio?: undefined};
 function webButton(title: string, url: string) {

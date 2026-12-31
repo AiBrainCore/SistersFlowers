@@ -25,9 +25,9 @@ test("Messenger shows up to five native photo cards with clear prices and full-h
     assert.equal(element.title, card.name);
     assert.equal(element.subtitle, card.priceLabel);
     assert.equal(element.image_url, "https://sistersflowers.vn/bouquets/real.jpg");
-    assert.equal(element.default_action.url, "https://sistersflowers.vn" + card.href);
+    assert.equal(element.default_action.url, "https://sistersflowers.vn" + card.href + "&ivory_order=1");
     assert.equal(element.buttons[0]?.webview_height_ratio, "full");
-    assert.equal(element.buttons[1]?.url, "https://sistersflowers.vn" + payload.viewAllHref);
+    assert.equal(element.buttons[1]?.url, "https://sistersflowers.vn" + payload.viewAllHref + "&ivory_order=1");
     assert.equal(element.buttons[0]?.title, "View product");
   }
 });

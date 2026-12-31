@@ -9,7 +9,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { formatVnd } from "@/data/products";
 import { useCart } from "@/context/cart-context";
 import { useLocation } from "@/context/location-context";
-import { submitOrderAction } from "@/app/actions/orders";
+import { submitOrderAction, previewIvoryOrderTime } from "@/app/actions/orders";
 import { DeliveryCalculator } from "@/components/delivery-calculator";
 import {
   DeliveryAddressSearch,
@@ -18,6 +18,8 @@ import {
 import { DeliveryCityBar } from "@/components/delivery-city-bar";
 import { CheckoutTracker } from "@/components/analytics-events";
 import type { DeliveryConfig, DeliveryZonePublic } from "@/lib/delivery";
+import { serviceCopy, serviceSlots, type ServiceHours } from "@/features/ivory/service-hours";
+import { ymdInSaigon } from "@/lib/saigon-date";
 import { DELIVERY_TIME_SLOTS } from "@/lib/delivery-time-slots";
 import {
   clearCheckoutHints,
@@ -38,6 +40,7 @@ export function CheckoutForm({
   deliveryV2 = false,
   paymentReady = true,
   savedBilling = [],
+  ivoryService,
 }: {
   locale: Locale;
   dictionary: Dictionary;
@@ -53,6 +56,7 @@ export function CheckoutForm({
   signedIn?: boolean;
   deliveryV2?: boolean;
   paymentReady?: boolean;
+  ivoryService?: ServiceHours;
   savedBilling?: Array<{ id: string; billing: BillingDetails }>;
 }) {
   const router = useRouter();
@@ -79,6 +83,20 @@ export function CheckoutForm({
   const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">(
     "delivery",
   );
+  const [ivoryDate,setIvoryDate]=useState("");
+  const [ivoryEstimate,setIvoryEstimate]=useState<{date:string;time:string}|null>(null);
+  const ivoryLines=useMemo(()=>items.map(({slug,qty,size,type})=>({slug,qty,size,kind:type})),[items]);
+  useEffect(()=>{
+    if(!ivoryService||!hydrated||!ivoryLines.length)return;
+    let cancelled=false;
+    const timer=setTimeout(()=>{
+      setIvoryEstimate(null);
+      void previewIvoryOrderTime({date:ivoryDate,pickup:fulfillment==="pickup",items:ivoryLines,deliveryQuoteToken:deliveryQuote?.token}).then(value=>{
+        if(!cancelled)setIvoryEstimate(value);
+      }).catch(()=>{});
+    },250);
+    return()=>{cancelled=true;clearTimeout(timer);};
+  },[ivoryService,hydrated,ivoryLines,ivoryDate,fulfillment,deliveryQuote?.token]);
   const [paymentMethod, setPaymentMethod] = useState("vietqr");
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
   const [payMethods, setPayMethods] = useState<
@@ -436,6 +454,7 @@ export function CheckoutForm({
             defaultValue="Pickup at studio"
           />
         )}
+        {ivoryService ? <p className="rounded-xl bg-rose/10 p-3 text-sm text-forest" role="note">{serviceCopy[locale].checkout}{ivoryEstimate?<strong className="mt-1 block" aria-live="polite">{serviceCopy[locale].later.replace("{date}",ivoryEstimate.date).replace("{time}",ivoryEstimate.time)}</strong>:null}</p> : null}
         <div className="grid grid-cols-2 gap-2 sm:gap-4">
           <label className="block min-w-0">
             <span className="text-[11px] tracking-[0.16em] text-moss uppercase">
@@ -444,6 +463,9 @@ export function CheckoutForm({
             <input
               name="deliveryDate"
               type="date"
+              required={Boolean(ivoryService)}
+              min={ivoryService ? ymdInSaigon() : undefined}
+              onChange={ivoryService ? e=>{setIvoryDate(e.target.value);setIvoryEstimate(null);} : undefined}
               className="mt-2 box-border min-h-11 w-full min-w-0 max-w-full rounded-2xl border border-forest/15 bg-white/70 px-2.5 py-2.5 text-sm outline-none focus:border-rose sm:rounded-full sm:px-4 sm:py-3"
             />
           </label>
@@ -453,12 +475,13 @@ export function CheckoutForm({
             </span>
             <select
               name="deliveryTime"
+              required={Boolean(ivoryService)}
               defaultValue=""
               className="mt-2 box-border min-h-11 w-full min-w-0 max-w-full rounded-2xl border border-forest/15 bg-white/70 px-2.5 py-2.5 text-sm outline-none focus:border-rose sm:rounded-full sm:px-4 sm:py-3"
             >
               <option value="">{dictionary.checkout.timeAny}</option>
-              {DELIVERY_TIME_SLOTS.map((slot) => (
-                <option key={slot} value={slot}>
+              {(ivoryService ? serviceSlots(ivoryService) : DELIVERY_TIME_SLOTS).map((slot) => (
+                <option key={slot} value={slot} disabled={Boolean(ivoryService&&ivoryEstimate&&ivoryDate&&(ivoryDate<ivoryEstimate.date||(ivoryDate===ivoryEstimate.date&&slot<ivoryEstimate.time)))}>
                   {slot}
                 </option>
               ))}

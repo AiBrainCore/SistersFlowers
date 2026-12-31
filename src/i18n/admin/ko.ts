@@ -863,7 +863,7 @@ export const ko = {
     dayPickWork: "제작/준비일 선택",
     productionDate: "제작/준비일",
     productionDateHint:
-      "이른 아침 배송은 보통 전날 준비합니다. 필요 시 수정하세요.",
+      "미리 주문한 이른 아침 배송은 전날 준비할 수 있습니다. 당일 주문은 당일 작업에 포함됩니다.",
     checklist: "이행 체크리스트",
     checklistOverride: "오버라이드 메모(권한 있음)",
     checklistRequired: "이 상태 전에 체크리스트를 완료하거나 승인된 오버라이드를 추가하세요.",

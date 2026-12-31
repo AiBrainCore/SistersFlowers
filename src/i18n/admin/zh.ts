@@ -882,7 +882,7 @@ export const zh = {
     dayPick: "选择配送日",
     dayPickWork: "选择制作/准备日",
     productionDate: "制作/准备日",
-    productionDateHint: "清晨配送通常需前一日准备。可手动调整。",
+    productionDateHint: "提前订购的清晨配送可在前一天准备。当天下单当天制作。",
     checklist: "履约清单",
     checklistOverride: "覆盖备注（已授权）",
     checklistRequired:

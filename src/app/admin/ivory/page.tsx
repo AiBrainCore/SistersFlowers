@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getIvoryServiceHours } from "@/features/ivory/service-hours-server";
+import { saveIvoryServiceHoursAction } from "./actions";
 import { AdminShell } from "@/app/admin/_shell";
 import { IvoryLive } from "@/components/admin/ivory-live";
 import { readAdminCityView } from "@/lib/admin-city-context";
@@ -10,16 +12,20 @@ import { ivoryConversationWhereForCityScope } from "@/lib/staff-roles";
 
 const STATUS_ORDER: Record<string, number> = { waiting_staff: 0, staff: 1, bot: 2, closed: 3 };
 
-export default async function AdminIvoryPage() {
+export default async function AdminIvoryPage({searchParams}:{searchParams:Promise<{hours?:string}>}) {
   const staff = await requireStaff({ minRole: "manager" });
   const { locale, t } = await getAdminT();
   const cityView = await readAdminCityView(staff.cityScope);
+  const canEditHours = staff.cityScope === "danang" || staff.cityScope === "both";
+  const hours = canEditHours ? await getIvoryServiceHours() : null;
+  const flash = (await searchParams).hours;
+  const vi = locale === "vi";
   const conversations = await prisma.ivoryConversation.findMany({
     where: {
       ...ivoryConversationWhereForCityScope(staff.cityScope),
       ...(cityView === "all" ? {} : { citySlug: cityView }),
     },
-    orderBy: { lastMessageAt: "desc" },
+    orderBy: [{nightStaffRequestedAt:{sort:"desc",nulls:"last"}},{lastMessageAt:"desc"}],
     take: 120,
     include: {
       messages: { orderBy: { createdAt: "desc" }, take: 6 },
@@ -27,6 +33,7 @@ export default async function AdminIvoryPage() {
   });
   const sorted = [...conversations].sort(
     (a, b) =>
+      Number(Boolean(b.nightStaffRequestedAt))-Number(Boolean(a.nightStaffRequestedAt)) ||
       (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9) ||
       b.lastMessageAt.getTime() - a.lastMessageAt.getTime(),
   );
@@ -43,6 +50,18 @@ export default async function AdminIvoryPage() {
     <AdminShell title={t.ivory.title} section="ivory">
       <IvoryLive />
       <p className="admin-ivory-intro">{t.ivory.intro}</p>
+      {hours ? <details className="admin-ivory-intro" open={Boolean(flash)}>
+        <summary>{vi ? "Giờ làm việc Ivory · Đà Nẵng" : "Ivory service hours · Da Nang"}</summary>
+        {flash ? <p role="status">{flash==="saved"?(vi?"Đã lưu":"Saved"):(vi?"Giờ hoặc thời lượng không hợp lệ":"Invalid hours or durations")}</p> : null}
+        <form action={saveIvoryServiceHoursAction} className="admin-ivory-actions" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))",gap:12,padding:12}}>
+          <label><input name="enabled" type="checkbox" defaultChecked={hours.enabled}/> {vi?"Bật chế độ ngoài giờ":"Enable after-hours mode"}</label>
+          <label>{vi?"Mở cửa":"Opens"}<input name="opensAt" type="time" defaultValue={hours.opensAt} required/></label>
+          <label>{vi?"Đóng cửa":"Closes"}<input name="closesAt" type="time" defaultValue={hours.closesAt} required/></label>
+          {(["simpleMinutes","mediumMinutes","complexMinutes","deliveryMinutes"] as const).map((key,i)=><label key={key}>{(vi?["Đơn giản","Vừa","Phức tạp","Giao hàng"]:["Simple","Medium","Complex","Delivery buffer"])[i]} (min)<input name={key} type="number" min={15} max={480} defaultValue={hours[key]} required/></label>)}
+          <button className="admin-btn primary" type="submit">{vi?"Lưu":"Save"}</button>
+        </form>
+        <small>{vi?"Chỉ áp dụng cho Messenger Đà Nẵng. Xác nhận lịch trước khi bật.":"Da Nang Messenger only. Confirm the schedule before enabling."}</small>
+      </details>:null}
       {waiting ? (
         <p className="admin-ivory-waiting" role="status">
           {t.ivory.waitingCount.replace("{count}", String(waiting))}
@@ -70,7 +89,7 @@ export default async function AdminIvoryPage() {
                 {statusLabel[row.status] || row.status}
               </span>
               <span className="admin-ivory-main">
-                <span className="admin-ivory-preview">{preview || "—"}</span>
+                <span className="admin-ivory-preview">{row.nightStaffRequestedAt ? (vi?"Ngoài giờ · cần nhân viên: ":"After hours · florist requested: ") : ""}{preview || "—"}</span>
                 <span className="admin-ivory-meta">
                   {city}
                   {row.channel !== "web" ? ` · ${row.channel}` : ""}

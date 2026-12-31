@@ -2370,6 +2370,7 @@ model IvoryConversation {
   /// bot | waiting_staff | staff | closed
   status          String         @default("bot")
   assignedStaffId String?
+  nightStaffRequestedAt DateTime?
   lastMessageAt   DateTime       @default(now())
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
@@ -2568,4 +2569,17 @@ model IvoryFlowerRush {
   redeemedAt DateTime?
   redeemedOrderId String? @unique
   @@unique([conversationId,campaign])
+}
+
+// Da Nang Messenger's daily service schedule. Disabled until a manager confirms it.
+model IvoryServiceSettings {
+  id String @id @default("danang")
+  enabled Boolean @default(false)
+  opensAt String @default("07:00")
+  closesAt String @default("21:00")
+  simpleMinutes Int @default(45)
+  mediumMinutes Int @default(90)
+  complexMinutes Int @default(120)
+  deliveryMinutes Int @default(45)
+  updatedAt DateTime @updatedAt
 }

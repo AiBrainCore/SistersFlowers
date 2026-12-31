@@ -888,7 +888,7 @@ export const en = {
     dayPickWork: "Choose work / production day",
     productionDate: "Production / prep day",
     productionDateHint:
-      "Early-morning deliveries often need prep the previous day. Override if needed.",
+      "Advance orders for early delivery can be prepared the previous day. Same-day orders stay on their order date.",
     checklist: "Fulfillment checklist",
     checklistOverride: "Override note (authorized)",
     checklistRequired:
