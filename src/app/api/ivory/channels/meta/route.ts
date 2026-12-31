@@ -40,7 +40,7 @@ async function processMessengerEvents(events: ReturnType<typeof danangMessengerE
           const sent = result.status === "waiting_staff"
             ? await sendIvoryMessengerRush(event.sender,result.conversationId,result.reply,result.locale,()=>ivoryReplyStillAllowed(result.conversationId,result.status))
             : payload?.kind === "catalog"
-            ? await sendIvoryMessengerCatalog(event.sender, payload)
+            ? await sendIvoryMessengerCatalog(event.sender, payload, () => ivoryReplyStillAllowed(result.conversationId, result.status))
             : payload?.kind === "guide"
               ? await sendIvoryMessengerGuide(event.sender, payload, result.reply, result.locale, () => ivoryReplyStillAllowed(result.conversationId, result.status))
               : await sendIvoryChannelText({

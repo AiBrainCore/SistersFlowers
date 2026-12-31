@@ -23,6 +23,10 @@ import type { IvoryCatalogPayload, IvoryCity, IvoryProductCard, IvoryReplyPayloa
 import { ivoryShopHref } from "./shop-link";
 import { refineMessengerFollowup, sizeLimitMessage } from "./messenger-followup";
 import { interpretIvoryGuide, ivoryGuide, otherCityNotice, catalogUnavailable } from "./guidance";
+import { salesCopy, salesRequest } from "./messenger-sales";
+import { guideHref } from "./catalog-guide";
+import { parseCatalogSearchParams } from "@/lib/catalog-query";
+import { PRODUCT_SIZES } from "@/lib/product-sizes";
 
 function localeOf(value: string): Locale {
   return isLocale(value) ? value : "vi";
@@ -130,6 +134,7 @@ export async function buildIvoryReply(input: {
   lockedCity?: boolean;
   previousSearch?: IvorySearchRequest;
   previousCards?: IvoryProductCard[];
+  loadCatalog?: (city: IvoryCity) => ReturnType<typeof listIvoryCatalogProducts>;
 }): Promise<{
   intent: ReturnType<typeof detectIvoryIntent>;
   body: string;
@@ -144,18 +149,28 @@ export async function buildIvoryReply(input: {
     return { intent: "unknown", body: payload.prompt, handoff: false, payload };
   }
   const query = action.canonical || input.text;
-  const parsed = parseIvorySearch(query);
+  const sales = input.lockedCity ? salesRequest(query, input.previousSearch, input.previousCards || []) : undefined;
+  const parsed = sales?.request || parseIvorySearch(query);
   // A guided Messenger budget is a ceiling and a target: prioritize closest real offers below it.
   if (input.lockedCity && action.canonical && parsed.budgetMaxVnd) parsed.budgetMode = "about";
   if (input.lockedCity && parsed.city && parsed.city !== input.city) {
     return { intent: "unknown", body: otherCityNotice(locale), handoff: false, payload: ivoryGuide(locale) };
   }
   const city = input.lockedCity ? input.city : parsed.city || input.city;
-  const followup = input.lockedCity ? refineMessengerFollowup(parsed, input.previousSearch, input.previousCards || [], city) : undefined;
+  const followup = input.lockedCity ? refineMessengerFollowup(parsed, input.previousSearch,
+    sales?.selected ? [sales.selected] : input.previousCards || [], city) : undefined;
   if (followup?.limitReached) return {intent:"catalog",body:sizeLimitMessage(locale),handoff:false,payload:ivoryGuide(locale)};
-  const request = followup?.request || refineIvorySearch(parsed, input.previousSearch, city);
+  const request = followup?.request || (sales ? parsed : refineIvorySearch(parsed, input.previousSearch, city));
+  if (sales?.timing) request.deliveryTimingRequested = true;
+  const hasTiming = Boolean(request.deliveryTimingRequested);
   const cityName = ivoryCityName(locale, city);
   let intent = followup ? "catalog" as const : detectIvoryIntent(query);
+  if (sales?.catalog && intent !== "handoff") intent = "catalog";
+  if (sales && (sales.order || (sales.timing && !sales.feeOnly)) && !sales.catalog && intent !== "handoff") {
+    const payload = ivoryGuide(locale);
+    const prompt = (sales.timing ? salesCopy[locale].timing + "\n" : "") + salesCopy[locale].ask;
+    return { intent: "catalog", body: prompt, handoff: false, payload: {...payload, prompt} };
+  }
   if (intent === "unknown" && (request.sku || request.flower || request.color || request.occasion || request.productType || request.budgetMaxVnd)) intent = "catalog";
   const absolute = (href: string) => input.absoluteLinks ? `https://sistersflowers.vn${href}` : href;
 
@@ -188,21 +203,35 @@ export async function buildIvoryReply(input: {
     const viewAllHref = ivoryShopHref(locale, city, input.lockedCity ? request : undefined);
     let products: Awaited<ReturnType<typeof listIvoryCatalogProducts>>;
     try {
-      const cityRow = await getCityBySlug(city);
-      if (!cityRow) throw new Error("city_unavailable");
-      products = await listIvoryCatalogProducts(cityRow.id, city);
+      if (input.loadCatalog) products = await input.loadCatalog(city);
+      else {
+        const cityRow = await getCityBySlug(city);
+        if (!cityRow) throw new Error("city_unavailable");
+        products = await listIvoryCatalogProducts(cityRow.id, city);
+      }
     } catch {
       console.error("[ivory] catalog lookup failed");
       return { intent: "catalog", body: `${catalogUnavailable(locale)}\n${absolute(viewAllHref)}`, handoff: false };
     }
-    const exact = rankIvoryProducts(products, request).slice(0, 5);
+    const salesDetails = input.lockedCity ? {
+      filterHref: guideHref(locale, {...parseCatalogSearchParams(Object.fromEntries(new URL(viewAllHref, "https://sistersflowers.vn").searchParams)),q:undefined}, "type"),
+      selected: Boolean(sales?.selected), timing: hasTiming,
+    } : undefined;
+    const exact = rankIvoryProducts(products, request).filter(p => !input.lockedCity || safeImage(p.image)).slice(0, 5);
+    const selectedOffers = sales?.selected && !followup && exact.length === 1 ? PRODUCT_SIZES.flatMap(({id}) => {
+      const offer = chooseIvoryOffer(exact[0]!, {...request, size:id});
+      return offer ? [toCard(exact[0]!, locale, city, {...request,size:id})] : [];
+    }) : [];
+    // For a fixed-size product (or no valid alternate sizes), keep its real single card.
+    const exactCards = selectedOffers.length ? selectedOffers : exact.map(product => toCard(product, locale, city, request));
+    const timingSuffix = hasTiming ? "\n" + salesCopy[locale].timing : "";
     const askedForSpecific =
       Boolean(request.sku || request.flower || request.color || request.occasion || request.style || request.productType || request.budgetMaxVnd || request.size || request.excludeSlugs?.length);
     const alternatives =
       exact.length === 0 && askedForSpecific
         ? products
             .filter((product) => {
-              if (product.published === false || product.price <= 0) return false;
+              if (product.published === false || product.price <= 0 || (input.lockedCity && !safeImage(product.image))) return false;
               if (request.sku) return false;
               return productMatchesExactSearch(product, { ...request, budgetMaxVnd: undefined })
                 || productMatchesSearch(product, { ...request, budgetMaxVnd: undefined });
@@ -212,22 +241,23 @@ export async function buildIvoryReply(input: {
         : [];
     if (exact.length === 0 && alternatives.length === 0) {
       const intro = askedForSpecific ? fill(copy.catalogNoExact, { city: cityName }) : fill(copy.catalogEmpty, { city: cityName });
-      const payload: IvoryCatalogPayload = { kind: "catalog", intro, exact: [], alternatives: [], viewAllHref, viewAllLabel: copy.viewAll, viewProductLabel: copy.viewProduct, search: { ...request, city, text: "" } };
+      const payload: IvoryCatalogPayload = { kind: "catalog", intro: intro + timingSuffix, exact: [], alternatives: [], viewAllHref, viewAllLabel: copy.viewAll, viewProductLabel: copy.viewProduct, search: { ...request, city, text: "" }, sales: salesDetails };
       return { intent: "catalog", body: catalogPayloadText(payload, Boolean(input.absoluteLinks)), handoff: false, payload };
     }
     const payload: IvoryCatalogPayload = {
       kind: "catalog",
       intro:
         exact.length > 0
-          ? fill(copy.catalogIntro, { city: cityName })
-          : fill(copy.catalogNoExact, { city: cityName }),
-      exact: exact.map((product) => toCard(product, locale, city, request)),
+          ? (sales?.selected ? salesCopy[locale].selected : fill(copy.catalogIntro, { city: cityName })) + timingSuffix
+          : fill(copy.catalogNoExact, { city: cityName }) + timingSuffix,
+      exact: exactCards,
       alternativesIntro: alternatives.length ? copy.catalogAlternatives : undefined,
       alternatives: alternatives.map((product) => toCard(product, locale, city, input.lockedCity ? {...request,budgetMaxVnd:undefined} : request)),
       viewAllHref,
       viewAllLabel: copy.viewAll,
       viewProductLabel: copy.viewProduct,
       search: { ...request, city, text: "" },
+      sales: salesDetails,
     };
     return {
       intent: "catalog",
