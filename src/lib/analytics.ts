@@ -107,6 +107,11 @@ export function cartItems(
   }));
 }
 
+/** Only storefront-origin orders represent online ecommerce purchases. */
+export function isOnlineShopOrder(source: string | null | undefined) {
+  return source === "shop";
+}
+
 export function trackPurchaseOnce(input: {
   transactionId: string;
   value: number;

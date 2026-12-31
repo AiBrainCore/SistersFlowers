@@ -79,6 +79,7 @@ export default async function CheckoutSuccessPage({
       {order ? (
         <PurchaseTracker
           paid={order.paymentStatus === "paid"}
+          source={order.source}
           locale={locale}
           city={citySlug || undefined}
           sellerId={sellerSlug}

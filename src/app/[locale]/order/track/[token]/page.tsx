@@ -176,6 +176,7 @@ export default async function OrderTrackPage({
       {gcrOptIn ? <GoogleCustomerReviewsOptIn optIn={gcrOptIn} /> : null}
       <PurchaseTracker
         paid={order.paymentStatus === "paid"}
+        source={order.source}
         locale={locale}
         city={order.branch?.city.slug}
         sellerId={sellerSlug}
