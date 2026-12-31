@@ -28,8 +28,10 @@ export default async function HomeHeroPreview({
 
   return <main className={styles.previewPage} lang={localeHtmlLang[locale]}>
     <div className="mx-auto max-w-[75rem] px-4 pt-1.5 sm:px-5 sm:pt-2">
+      <h1 className="mb-2 text-sm font-semibold">
+        {hero.titleBefore}<em>{hero.titleAccent}</em>{hero.titleAfter}
+      </h1>
       <HomeHeroSlide template={template} primary
-        heading={<>{hero.titleBefore}<em>{hero.titleAccent}</em>{hero.titleAfter}</>}
         cityLine={hero.subtitle}
         slide={{
           id: campaign.id,

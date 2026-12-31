@@ -28,10 +28,11 @@ function requestPhoto(panel?: Element) {
   }
 }
 
-export function HomeHeroCarousel({ slides, labels, autoplay }: {
+export function HomeHeroCarousel({ slides, labels, autoplay, heading }: {
   slides: { id: string; node: ReactNode }[];
   labels: HeroCarouselLabels;
   autoplay: boolean;
+  heading: ReactNode;
 }) {
   const rail = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -84,8 +85,6 @@ export function HomeHeroCarousel({ slides, labels, autoplay }: {
 
   useEffect(() => () => window.clearTimeout(settleTimer.current), []);
 
-  if (count < 2) return slides[0]?.node ?? null;
-
   const slideLabel = (position: number) => labels.slide
     .replace("{index}", String(position + 1)).replace("{total}", String(count));
 
@@ -101,6 +100,9 @@ export function HomeHeroCarousel({ slides, labels, autoplay }: {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
     >
+      <h1 className={styles.stableHeading}>{heading}</h1>
+      {count < 2 ? slides[0]?.node ?? null : (
+        <>
       <div
         ref={rail}
         className={styles.rail}
@@ -157,6 +159,8 @@ export function HomeHeroCarousel({ slides, labels, autoplay }: {
           </button>
         )}
       </div>
+        </>
+      )}
     </section>
   );
 }

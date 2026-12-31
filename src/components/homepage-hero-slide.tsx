@@ -1,6 +1,5 @@
 import { getImageProps } from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import type { HomeHeroSlideData, HomeHeroTemplate } from "@/lib/homepage-hero";
 import styles from "./homepage-hero.module.css";
 
@@ -60,28 +59,20 @@ function HeroPhoto({ template, slide, primary, deferPhoto }: {
   );
 }
 
-export function HomeHeroSlide({ template, slide, primary = false, deferPhoto = false, heading, cityLine }: {
+export function HomeHeroSlide({ template, slide, primary = false, deferPhoto = false, cityLine }: {
   template: HomeHeroTemplate;
   slide: HomeHeroSlideData;
   primary?: boolean;
   deferPhoto?: boolean;
-  heading?: ReactNode;
   cityLine?: string;
 }) {
   const { copy } = slide;
   return (
     <article data-hero-template={template} className={`${styles.slide} ${styles[template] ?? ""}`}>
       <div className={styles.copy}>
-        {heading && !slide.collection && (
-          <>
-            <h1 className={styles.identity}>{heading}</h1>
-            <p className={styles.body}>{cityLine}</p>
-          </>
-        )}
+        {cityLine && !slide.collection && <p className={styles.body}>{cityLine}</p>}
         {copy.kicker && <p className={styles.kicker}>{copy.kicker}</p>}
-        {heading && slide.collection
-          ? <h1 className={styles.title}>{heading}</h1>
-          : <p className={styles.title}>{copy.title}</p>}
+        <p className={styles.title}>{copy.title}</p>
         {copy.body && <p className={styles.body}>{copy.body}</p>}
         <Link href={slide.href} className={styles.cta} prefetch={false}>{copy.cta}</Link>
       </div>

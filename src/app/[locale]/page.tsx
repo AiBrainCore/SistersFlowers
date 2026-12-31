@@ -159,12 +159,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           key={`${locale}:${activeCity.slug}:${heroSettings.template}:${slides.map((slide) => slide.id).join(",")}`}
           autoplay={heroSettings.autoplay}
           labels={t.home.heroCarousel}
+          heading={<>{t.hero.titleBefore}<em>{t.hero.titleAccent}</em>{t.hero.titleAfter}</>}
           slides={slides.map((slide, i) => ({
             id: slide.id,
             node: (
               <HomeHeroSlide template={heroSettings.template} slide={slide} primary={i === 0} deferPhoto={i !== 0}
-                heading={i === 0 ? <>{t.hero.titleBefore}<em>{t.hero.titleAccent}</em>{t.hero.titleAfter}</> : undefined}
-                cityLine={t.hero.subtitle} />
+                cityLine={i === 0 ? t.hero.subtitle : undefined} />
             ),
           }))}
         />
