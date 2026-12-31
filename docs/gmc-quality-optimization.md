@@ -12,15 +12,29 @@ The only product with real extra frames is the decorated Christmas tree. The pro
 
 No larger originals were found in `import/`, `archive/`, Git history, or the public `catalog` bucket. Sampled folders contain only the WebP/JPEG pair. One congratulatory-stand folder has `main.webp` and no JPEG.
 
-Of 578 feed photos:
+Of 578 feed photos, the stored files measure as follows. A shorter side of 1048 px or less is a size bucket, not an automatic Google high-resolution failure.
 
-- 229 have a shorter side of 1048 px or less. 180 of those are 960×1280. All 84 funeral stands are in this group.
-- 349 have a shorter side above 1048 px.
-- 576 have at least one side above 1048 px.
-- 56 have a shorter side of at least 1600 px.
-- The smallest shorter side is 592 px, so every current photo already meets Google’s 500×500 rule that starts on 31 January 2027.
+| Check | Count |
+| --- | --- |
+| Both sides at least 500 px | 578 |
+| At least one side above 1024 px | 576 |
+| Both sides above 1024 px | 349 |
+| At least one side above 1048 px | 576 |
+| Both sides above 1048 px | 349 |
+| Shorter side 1048 px or less | 229 |
+| Of those 229, longer side above 1024 px | 227 |
+| At least one side at least 1500 px | 351 |
+| Both sides at least 1500 px | 56 |
 
-Google Store Quality describes high-resolution images as website images of more than 1048 pixels. Google’s product-image help counts an image above 1024 pixels as high resolution and recommends about 1500 px.
+180 of the 229 shorter-side photos are 960×1280, so one side is already above 1024 px. Only `SF-1852` at 720×960 and `SF-1859` at 658×978 have both sides at or below 1024 px. The smallest shorter side is 592 px, so every current photo already meets Google’s 500×500 rule that starts on 31 January 2027.
+
+Google’s published wording is not one threshold:
+
+- Minimum technical size for Merchant images becomes 500×500 px on 31 January 2027. Google also recommends about 1500×1500 px.
+- Valuable-content help says images with more than 1024 pixels are high resolution, without saying whether that means one side or both.
+- Store Quality says high-resolution website images are more than 1048 pixels, again without naming the shorter side.
+
+A 960×1280 photo therefore cannot be classed as failing every Google high-resolution reading. It does sit below the 1500×1500 recommendation.
 
 ## Website images versus stored files
 
@@ -62,7 +76,7 @@ The storefront loads merchant `5905263409` with region `VN` and position `RIGHT_
 ## Code in this change
 
 - Merchant `additional_image_link` lists only real extra frames.
-- Storefront pages send `max-image-preview: large`.
-- New admin uploads and future folder imports keep a high-resolution WebP/JPEG master, up to a 4096 px long edge, without the old ~180 KB squeeze.
-- Next.js responsive images stay in place.
+- Storefront pages send `max-image-preview: large` for Search previews and `max-image-size:large` for Merchant image use.
+- New admin uploads and future folder imports keep a high-resolution WebP/JPEG master, up to a 4096 px long edge, without the old ~180 KB squeeze. Uploads stay capped at 10 MB, and a stored master is rejected or recompressed if it would exceed Google’s 16 MB image limit.
+- The stored master is the high-resolution source. Visitors still receive Next.js responsive sizes. The original camera file is not kept as a third object.
 - Admin product photo fields recommend a shorter side of at least 1600 px in all five admin languages.

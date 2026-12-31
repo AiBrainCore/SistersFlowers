@@ -9,10 +9,13 @@ import {
   uploadCatalogObject,
 } from "@/lib/catalog-storage";
 
-const MAX_EDGE = 4096;
+export const PRODUCT_IMAGE_MAX_EDGE = 4096;
+const MAX_EDGE = PRODUCT_IMAGE_MAX_EDGE;
 const WEBP_QUALITY = 90;
 const JPEG_QUALITY = 88;
 export const PRODUCT_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+/** Google Merchant rejects a product image larger than 16 MB. */
+export const PRODUCT_IMAGE_STORED_MAX_BYTES = 16 * 1024 * 1024;
 
 export class ProductImageError extends Error {
   constructor(
@@ -51,8 +54,27 @@ export async function encodeProductImage(bytes: Buffer) {
       .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
       .flatten({ background: "#ffffff" })
       .toBuffer();
-    const webp = await sharp(base).webp({ quality: WEBP_QUALITY, effort: 4 }).toBuffer();
-    const jpeg = await sharp(base).jpeg({ quality: JPEG_QUALITY, mozjpeg: true }).toBuffer();
+    let webpQ = WEBP_QUALITY;
+    let jpegQ = JPEG_QUALITY;
+    let webp = await sharp(base).webp({ quality: webpQ, effort: 4 }).toBuffer();
+    let jpeg = await sharp(base).jpeg({ quality: jpegQ, mozjpeg: true }).toBuffer();
+    while (
+      (webp.byteLength > PRODUCT_IMAGE_STORED_MAX_BYTES ||
+        jpeg.byteLength > PRODUCT_IMAGE_STORED_MAX_BYTES) &&
+      webpQ > 72 &&
+      jpegQ > 72
+    ) {
+      webpQ -= 4;
+      jpegQ -= 4;
+      webp = await sharp(base).webp({ quality: webpQ, effort: 4 }).toBuffer();
+      jpeg = await sharp(base).jpeg({ quality: jpegQ, mozjpeg: true }).toBuffer();
+    }
+    if (
+      webp.byteLength > PRODUCT_IMAGE_STORED_MAX_BYTES ||
+      jpeg.byteLength > PRODUCT_IMAGE_STORED_MAX_BYTES
+    ) {
+      throw new Error("Encoded product image is larger than 16 MB");
+    }
     const stored = await sharp(webp).metadata();
     return {
       webp,

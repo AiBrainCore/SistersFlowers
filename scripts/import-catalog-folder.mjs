@@ -233,16 +233,32 @@ async function encodePair(inputPath, uprightLandscape) {
       .toBuffer({ resolveWithObject: true });
   }
 
-  const webp = await encodeWebp(WEBP_QUALITY);
-  const jpeg = await encodeJpeg(JPEG_QUALITY);
+  const STORED_MAX_BYTES = 16 * 1024 * 1024;
+  let webpQ = WEBP_QUALITY;
+  let jpegQ = JPEG_QUALITY;
+  let webp = await encodeWebp(webpQ);
+  let jpeg = await encodeJpeg(jpegQ);
+  while (
+    (webp.info.size > STORED_MAX_BYTES || jpeg.info.size > STORED_MAX_BYTES) &&
+    webpQ > 72 &&
+    jpegQ > 72
+  ) {
+    webpQ -= 4;
+    jpegQ -= 4;
+    webp = await encodeWebp(webpQ);
+    jpeg = await encodeJpeg(jpegQ);
+  }
+  if (webp.info.size > STORED_MAX_BYTES || jpeg.info.size > STORED_MAX_BYTES) {
+    throw new Error("Encoded product image is larger than 16 MB");
+  }
 
   return {
     webp: webp.data,
     jpeg: jpeg.data,
     webpBytes: webp.info.size,
     jpegBytes: jpeg.info.size,
-    webpQ: WEBP_QUALITY,
-    jpegQ: JPEG_QUALITY,
+    webpQ,
+    jpegQ,
     width: targetW,
   };
 }
