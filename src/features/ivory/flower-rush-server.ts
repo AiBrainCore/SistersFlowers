@@ -14,14 +14,17 @@ export function staffRushVoucherStatus(row:Pick<IvoryFlowerRush,"rewardCode"|"re
   const campaign=rushCampaign();
   return rushVoucherStatus({code:row.rewardCode,percent:row.rewardPercent,live:row.rewardIsLive,active:campaign.live&&campaign.campaign===row.campaign,redeemed:!!row.redeemedAt,expiresAt:row.rewardExpiresAt?.getTime()??null},true,Date.now());
 }
-export async function createRushInvite(conversationId:string){
+export async function createRushInvitation(conversationId:string){
   const c=await prisma.ivoryConversation.findUnique({where:{id:conversationId},select:{channel:true,citySlug:true,status:true}});
   if(c?.channel!=="messenger"||c.citySlug!=="danang"||c.status!=="waiting_staff")return null;
   const {campaign,live}=rushCampaign();
   const token=randomBytes(32).toString("base64url");
   const res=await prisma.ivoryFlowerRush.createMany({data:{conversationId,campaign,tokenHash:hash(token),rewardIsLive:live},skipDuplicates:true});
   if(res.count!==1)return null;
-  return token;
+  return {token,campaign,live};
+}
+export async function createRushInvite(conversationId:string){
+  return (await createRushInvitation(conversationId))?.token ?? null;
 }
 function view(row:IvoryFlowerRush){
   const state=row.state as unknown as RushState|null;

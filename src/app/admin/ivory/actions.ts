@@ -41,7 +41,7 @@ export async function takeIvoryConversationAction(formData: FormData) {
   if (!conversation) return;
   await prisma.ivoryConversation.update({
     where: { id: conversation.id },
-    data: { status: "staff", assignedStaffId: staff.id },
+    data: { status: "staff", assignedStaffId: staff.id, nightStaffRequestedAt:null },
   });
   revalidatePath("/admin/ivory");
   revalidatePath(`/admin/ivory/${conversation.id}`);
@@ -53,7 +53,7 @@ export async function closeIvoryConversationAction(formData: FormData) {
   if (!conversation) return;
   await prisma.ivoryConversation.update({
     where: { id: conversation.id },
-    data: { status: "closed", assignedStaffId: null },
+    data: { status: "closed", assignedStaffId: null, nightStaffRequestedAt:null },
   });
   revalidatePath("/admin/ivory");
   revalidatePath(`/admin/ivory/${conversation.id}`);
@@ -65,7 +65,7 @@ export async function releaseIvoryConversationAction(formData: FormData) {
   if (!conversation) return;
   await prisma.ivoryConversation.update({
     where: { id: conversation.id },
-    data: { status: "bot", assignedStaffId: null },
+    data: { status: "bot", assignedStaffId: null, nightStaffRequestedAt:null },
   });
   revalidatePath("/admin/ivory");
   revalidatePath(`/admin/ivory/${conversation.id}`);
@@ -92,6 +92,7 @@ export async function replyIvoryConversationAction(formData: FormData) {
     data: {
       status: "staff",
       assignedStaffId: staff.id,
+      nightStaffRequestedAt:null,
       lastMessageAt: new Date(),
     },
   });
@@ -124,4 +125,24 @@ export async function redeemFlowerRushAction(formData:FormData){
   const {redirect}=await import("next/navigation");
   revalidatePath("/admin/ivory/"+id);
   redirect("/admin/ivory/"+id+"?rush="+(ok?"redeemed":"rejected"));
+}
+
+export async function saveIvoryServiceHoursAction(form:FormData) {
+  const staff=await requireStaff({minRole:"manager"});
+  if(staff.cityScope!=="danang" && staff.cityScope!=="both")return;
+  const {validServiceHours}=await import("@/features/ivory/service-hours");
+  const {redirect}=await import("next/navigation");
+  const data={
+    enabled:form.get("enabled")==="on",
+    opensAt:String(form.get("opensAt") || ""),
+    closesAt:String(form.get("closesAt") || ""),
+    simpleMinutes:Number(form.get("simpleMinutes")),
+    mediumMinutes:Number(form.get("mediumMinutes")),
+    complexMinutes:Number(form.get("complexMinutes")),
+    deliveryMinutes:Number(form.get("deliveryMinutes")),
+  };
+  if(!validServiceHours(data))redirect("/admin/ivory?hours=invalid");
+  await prisma.ivoryServiceSettings.upsert({where:{id:"danang"},create:{id:"danang",...data},update:data});
+  revalidatePath("/admin/ivory");
+  redirect("/admin/ivory?hours=saved");
 }

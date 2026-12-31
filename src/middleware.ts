@@ -15,6 +15,7 @@ import {
   isCityQuerySlug,
 } from "@/lib/city-slugs";
 import { readStoreRequest } from "@/lib/local-stores";
+import { IVORY_ORDER_COOKIE, IVORY_ORDER_QUERY } from "@/features/ivory/service-hours";
 import { rewriteLegacyShopStyleRose } from "@/lib/catalog-query";
 
 function prefersMarkdown(accept: string | null) {
@@ -189,6 +190,10 @@ export async function middleware(request: NextRequest) {
         maxAge: 60 * 60 * 24 * 365,
         sameSite: "lax",
       });
+    }
+    // Context for the existing checkout, not an authentication credential.
+    if (cityFromRequest === "danang" && request.nextUrl.searchParams.get(IVORY_ORDER_QUERY) === "1") {
+      response.cookies.set(IVORY_ORDER_COOKIE,"1",{path:"/",maxAge:86400,sameSite:"lax",httpOnly:true,secure:process.env.NODE_ENV==="production"});
     }
     if (request.cookies.get("sf_admin")?.value) {
       response.cookies.set("sf_staff", "1", {

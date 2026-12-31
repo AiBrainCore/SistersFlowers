@@ -1,3 +1,6 @@
+import { cookies } from "next/headers";
+import { IVORY_ORDER_COOKIE } from "@/features/ivory/service-hours";
+import { getIvoryServiceHours } from "@/features/ivory/service-hours-server";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
@@ -26,6 +29,8 @@ export default async function CheckoutPage({
   if (!isLocale(locale)) notFound();
   const { dictionary: t } = await getStorefrontDictionary(locale);
   const city = await getActiveCity();
+  const ivoryContext = city.slug === "danang" && (await cookies()).get(IVORY_ORDER_COOKIE)?.value === "1";
+  const ivoryService = ivoryContext ? await getIvoryServiceHours().catch(()=>null) : null;
   const [deliveryConfig, zones, customer, seller] = await Promise.all([
     getDeliveryConfig(city.slug),
     listActiveDeliveryZones(city.slug),
@@ -85,6 +90,7 @@ export default async function CheckoutPage({
           deliveryConfig={deliveryConfig}
           zones={zones}
           deliveryV2
+          ivoryService={ivoryService?.enabled ? ivoryService : undefined}
           paymentReady={paymentReady}
           signedIn={Boolean(customer)}
           savedBilling={savedBilling}

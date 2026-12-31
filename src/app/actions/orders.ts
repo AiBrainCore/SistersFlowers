@@ -202,6 +202,39 @@ export async function submitOrderAction(
   const deliveryFee =
     fulfillment === "pickup" ? 0 : needsDeliveryQuote ? null : serverDelivery.fee;
 
+  // Messenger checkout reuses the real shop pricing, order and payment path.
+  // Do not reserve/charge before validating the requested production window.
+  let ivoryProductionDate: string | undefined;
+  const { cookies } = await import("next/headers");
+  const { IVORY_ORDER_COOKIE, serviceCopy, minutesOf, localTime, formatLocalTime } = await import("@/features/ivory/service-hours");
+  const { ymdInSaigon, addDaysYmd } = await import("@/lib/saigon-date");
+  const ivoryContext = payload.citySlug === "danang" && (await cookies()).get(IVORY_ORDER_COOKIE)?.value === "1";
+  if (ivoryContext) {
+    const copy = serviceCopy[isLocale(payload.locale) ? payload.locale : "vi"];
+    try {
+      const { getIvoryServiceHours, estimateIvoryOrder } = await import("@/features/ivory/service-hours-server");
+      const schedule = await getIvoryServiceHours();
+      if (schedule.enabled) {
+        const date = payload.deliveryDate?.trim() || "", time = payload.deliveryTime?.trim() || "";
+        const now = new Date(), today = ymdInSaigon(now);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || minutesOf(time) == null ||
+            date < today || date > addDaysYmd(today,365)) return {ok:false,error:copy.required};
+        const requested = localTime(date,time);
+        if (!Number.isFinite(requested.getTime()) || ymdInSaigon(requested)!==date) return {ok:false,error:copy.required};
+        const effective = {...schedule, deliveryMinutes: schedule.deliveryMinutes + Math.ceil((v2Quote?.distanceMeters ?? 0)/1000*2)};
+        const estimate = await estimateIvoryOrder(effective,now,date,priced.items,fulfillment==="delivery");
+        if (!estimate) return {ok:false,error:copy.unavailable};
+        if (requested > localTime(date,schedule.closesAt)) return {ok:false,error:copy.outside};
+        if (requested < estimate.earliest) {
+          return {ok:false,error:copy.later.replace("{date}",ymdInSaigon(estimate.earliest)).replace("{time}",formatLocalTime(estimate.earliest))};
+        }
+        ivoryProductionDate = estimate.productionDate;
+      }
+    } catch {
+      return {ok:false,error:copy.unavailable};
+    }
+  }
+
   type ItemCreate = {
     slug: string;
     name: string;
@@ -371,6 +404,7 @@ export async function submitOrderAction(
       reference,
       saleCode: saleCode || undefined,
       locale: payload.locale,
+      ...(ivoryContext ? {acquisitionSource:"facebook", acquisitionSourceDetail:"Ivory Messenger"} : {}),
       customerName: payload.customerName.trim(),
       phone: payload.phone.trim(),
       email,
@@ -399,7 +433,7 @@ export async function submitOrderAction(
           : payload.address.trim(),
       deliveryDate: payload.deliveryDate?.trim() || null,
       deliveryTime: payload.deliveryTime?.trim() || null,
-      productionDate: suggestProductionDate({
+      productionDate: ivoryProductionDate ?? suggestProductionDate({
         deliveryDate: payload.deliveryDate?.trim() || null,
         deliveryTime: payload.deliveryTime?.trim() || null,
       }),
@@ -627,4 +661,32 @@ export async function submitInquiryAction(formData: FormData): Promise<SubmitInq
   }
 
   return { ok: true };
+}
+
+/** Preliminary estimate for Ivory's existing checkout; final validation runs again at submission. */
+export async function previewIvoryOrderTime(input:{
+  date:string;
+  pickup:boolean;
+  items:Array<Pick<import("@/lib/orders").CheckoutItem,"slug"|"qty"|"size"|"kind">>;
+  deliveryQuoteToken?:string;
+}):Promise<{date:string;time:string}|null>{
+  const {cookies}=await import("next/headers");
+  const {IVORY_ORDER_COOKIE,localTime,formatLocalTime}=await import("@/features/ivory/service-hours");
+  if((await cookies()).get(IVORY_ORDER_COOKIE)?.value!=="1")return null;
+  if(!Array.isArray(input.items)||!input.items.length||input.items.length>50||input.items.some(i=>typeof i.slug!=="string"||i.slug.length>150||!Number.isSafeInteger(i.qty)||i.qty<1||i.qty>100))return null;
+  const {ymdInSaigon,addDaysYmd}=await import("@/lib/saigon-date");
+  const now=new Date(),today=ymdInSaigon(now),date=input.date||today;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<today||date>addDaysYmd(today,365))return null;
+  const day=localTime(date,"07:00");
+  if(!Number.isFinite(day.getTime())||ymdInSaigon(day)!==date)return null;
+  try{
+    const {getIvoryServiceHours,estimateIvoryOrder}=await import("@/features/ivory/service-hours-server");
+    const schedule=await getIvoryServiceHours();
+    if(!schedule.enabled)return null;
+    const {readDeliveryQuote}=await import("@/lib/delivery-engine/quote");
+    const quote=readDeliveryQuote(input.deliveryQuoteToken);
+    const distance=quote?.citySlug==="danang"?quote.distanceMeters:0;
+    const estimate=await estimateIvoryOrder({...schedule,deliveryMinutes:schedule.deliveryMinutes+Math.ceil(distance/1000*2)},now,date,input.items,!input.pickup);
+    return estimate?{date:ymdInSaigon(estimate.earliest),time:formatLocalTime(estimate.earliest)}:null;
+  }catch{return null;}
 }

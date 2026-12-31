@@ -7,6 +7,9 @@ import { buildIvoryReply } from "./reply";
 import { detectIvoryCityMention, type IvorySearchRequest } from "./search";
 import { interpretIvoryGuide } from "./guidance";
 import { detectIvoryIntent } from "./intent";
+import { serviceIsOpen, serviceCopy, nextOpening, formatLocalTime, type ServiceHours } from "./service-hours";
+import { getIvoryServiceHours } from "./service-hours-server";
+import { ivoryGuide } from "./guidance";
 import {
   isIvoryCity,
   type IvoryChannel,
@@ -139,6 +142,9 @@ export async function receiveIvoryCustomerMessage(input: {
   citySlug?: string | null;
   text: string;
   externalId?: string;
+  /** Optional server-side clock for deterministic tests. Never read from user input. */
+  now?: Date;
+  serviceHours?: ServiceHours;
 }) {
   const text = cleanIvoryBody(input.text);
   if (!text) return { ok: false as const, error: "empty" };
@@ -156,7 +162,7 @@ export async function receiveIvoryCustomerMessage(input: {
   }
   const guide = interpretIvoryGuide(text, localeOf(opened.locale || input.locale));
   const detected = guide.locale ? { locale: guide.locale, clear: true } : detectIvoryLanguage(text, opened.locale || input.locale);
-  const conversation =
+  let conversation =
     detected.locale !== opened.locale
       ? await prisma.ivoryConversation.update({
           where: { id: opened.id },
@@ -169,6 +175,20 @@ export async function receiveIvoryCustomerMessage(input: {
     input.channel === "web" && detected.clear && detected.locale !== siteLocale
       ? detected.locale
       : null;
+
+  // A staff-owned thread is never taken away. Only an unclaimed handoff may
+  // return to Ivory when a new customer message arrives outside working hours.
+  const now = input.now ?? new Date();
+  const service = input.channel === "messenger" && conversation.status !== "staff"
+    ? (input.serviceHours ?? await getIvoryServiceHours().catch(() => null)) : null;
+  const afterHours = Boolean(service?.enabled && !serviceIsOpen(service, now));
+  if (afterHours && conversation.status === "waiting_staff" && !conversation.assignedStaffId) {
+    await prisma.ivoryConversation.updateMany({
+      where: {id:conversation.id,status:"waiting_staff",assignedStaffId:null,channel:"messenger",citySlug:"danang"},
+      data: {status:"bot",nightStaffRequestedAt:conversation.nightStaffRequestedAt || now},
+    });
+    conversation = await prisma.ivoryConversation.findUniqueOrThrow({where:{id:conversation.id}});
+  }
 
   if (conversation.status === "staff" || conversation.status === "waiting_staff") {
     const locale = localeOf(conversation.locale);
@@ -223,6 +243,20 @@ export async function receiveIvoryCustomerMessage(input: {
       : "danang";
 
   if (input.channel === "messenger" && detectIvoryCityMention(text) !== "dalat" && detectIvoryIntent(guide.canonical || text) === "handoff") {
+    if (afterHours && service) {
+      const locale = localeOf(conversation.locale);
+      const changed = await prisma.ivoryConversation.updateMany({where:{id:conversation.id,status:"bot",assignedStaffId:null},data:{nightStaffRequestedAt:conversation.nightStaffRequestedAt || now}});
+      if (!changed.count) return {ok:true as const,conversationId:conversation.id,status:"staff",reply:null,locale,switchLocale};
+      const body = serviceCopy[locale].staff.replace("{time}",formatLocalTime(nextOpening(service,now)));
+      // Preserve selected product context when the customer asks for the florist from a card.
+      const sku = text.match(/\bSF-[A-Z0-9-]+\b/i)?.[0];
+      const chosen = sku ? await buildIvoryReply({locale,city:"danang",text:sku,absoluteLinks:true,lockedCity:true,afterHours:true}) : null;
+      const payload = chosen?.payload?.kind === "catalog"
+        ? {...chosen.payload,intro:body+"\n"+chosen.payload.intro,sales:{...chosen.payload.sales!,timing:true}}
+        : ivoryGuide(locale);
+      await appendMessage({conversationId:conversation.id,role:"assistant",body,payload});
+      return {ok:true as const,conversationId:conversation.id,status:"bot",reply:body,payload,locale,switchLocale};
+    }
     await requestIvoryHandoff(conversation.id, "danang");
     return { ok: true as const, conversationId: conversation.id, status: "waiting_staff", reply: ivoryHandoffMessage(localeOf(conversation.locale), "danang"), locale: localeOf(conversation.locale), switchLocale };
   }
@@ -235,6 +269,7 @@ export async function receiveIvoryCustomerMessage(input: {
     text,
     absoluteLinks: input.channel !== "web",
     lockedCity: input.channel === "messenger",
+    afterHours,
     previousSearch,
     previousCards: previousSearch ? [...(prior?.exact || []), ...(prior?.alternatives || [])] : undefined,
   });
@@ -292,7 +327,7 @@ export async function requestIvoryHandoff(
     conversation.status === "waiting_staff" && conversation.citySlug === citySlug;
   await prisma.ivoryConversation.update({
     where: { id: conversationId },
-    data: { status: "waiting_staff", citySlug },
+    data: { status: "waiting_staff", citySlug, nightStaffRequestedAt:null },
   });
   if (!alreadyWaiting) {
     await appendMessage({

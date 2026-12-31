@@ -26,6 +26,7 @@ import { interpretIvoryGuide, ivoryGuide, otherCityNotice, catalogUnavailable } 
 import { salesCopy, salesRequest } from "./messenger-sales";
 import { guideHref } from "./catalog-guide";
 import { parseCatalogSearchParams } from "@/lib/catalog-query";
+import { serviceCopy, markIvoryOrderUrl } from "./service-hours";
 import { PRODUCT_SIZES } from "@/lib/product-sizes";
 
 function localeOf(value: string): Locale {
@@ -132,6 +133,7 @@ export async function buildIvoryReply(input: {
   text: string;
   absoluteLinks?: boolean;
   lockedCity?: boolean;
+  afterHours?: boolean;
   previousSearch?: IvorySearchRequest;
   previousCards?: IvoryProductCard[];
   loadCatalog?: (city: IvoryCity) => ReturnType<typeof listIvoryCatalogProducts>;
@@ -143,6 +145,7 @@ export async function buildIvoryReply(input: {
 }> {
   const locale = localeOf(input.locale);
   const copy = ivoryCopy[locale];
+  const timingCopy = input.afterHours ? serviceCopy[locale].timing : salesCopy[locale].timing;
   const action = interpretIvoryGuide(input.text, locale);
   if (action.menu) {
     const payload = ivoryGuide(locale, action.menu);
@@ -168,18 +171,18 @@ export async function buildIvoryReply(input: {
   if (sales?.catalog && intent !== "handoff") intent = "catalog";
   if (sales && (sales.order || (sales.timing && !sales.feeOnly)) && !sales.catalog && intent !== "handoff") {
     const payload = ivoryGuide(locale);
-    const prompt = (sales.timing ? salesCopy[locale].timing + "\n" : "") + salesCopy[locale].ask;
+    const prompt = (sales.timing ? timingCopy + "\n" : "") + salesCopy[locale].ask;
     return { intent: "catalog", body: prompt, handoff: false, payload: {...payload, prompt} };
   }
   if (intent === "unknown" && (request.sku || request.flower || request.color || request.occasion || request.productType || request.budgetMaxVnd)) intent = "catalog";
-  const absolute = (href: string) => input.absoluteLinks ? `https://sistersflowers.vn${href}` : href;
+  const absolute = (href: string) => input.absoluteLinks ? (input.lockedCity ? markIvoryOrderUrl(`https://sistersflowers.vn${href}`) : `https://sistersflowers.vn${href}`) : href;
 
   if (intent === "handoff") {
     return { intent, body: copy.askCity, handoff: false };
   }
   if (intent === "greeting") {
     const payload = ivoryGuide(locale);
-    return { intent, body: payload.prompt, handoff: false, payload };
+    return { intent, body: input.afterHours ? serviceCopy[locale].night : payload.prompt, handoff: false, payload };
   }
   if (intent === "delivery") {
     const settings = await getDeliveryEngineSettings();
@@ -224,7 +227,7 @@ export async function buildIvoryReply(input: {
     }) : [];
     // For a fixed-size product (or no valid alternate sizes), keep its real single card.
     const exactCards = selectedOffers.length ? selectedOffers : exact.map(product => toCard(product, locale, city, request));
-    const timingSuffix = hasTiming ? "\n" + salesCopy[locale].timing : "";
+    const timingSuffix = hasTiming ? "\n" + timingCopy : "";
     const askedForSpecific =
       Boolean(request.sku || request.flower || request.color || request.occasion || request.style || request.productType || request.budgetMaxVnd || request.size || request.excludeSlugs?.length);
     const alternatives =
