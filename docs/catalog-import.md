@@ -4,7 +4,7 @@
 
 Replace mock shop products with real studio photos:
 
-- Optimize each photo to **WebP + JPEG** (~100–200 KB)
+- Keep a high-resolution **WebP + JPEG** master (long edge up to 4096 px). The storefront still serves Next.js responsive sizes. JPEG stays as `imageFallback`, not as a second Merchant photo.
 - Upload to public Supabase Storage bucket `catalog`
 - Create `Product` rows with `productType` + category + default S/M/L prices
 - Keep JPEG as `imageFallback` for clients that mishandle WebP

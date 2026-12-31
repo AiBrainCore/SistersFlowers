@@ -434,6 +434,8 @@ export const en = {
     occasionsShort: "Occasions",
     attributesShort: "Attributes",
     photoShort: "Photo",
+    photoHint:
+      "Use an original photo with the shorter side at least 1600 px. The shop keeps a high-resolution master; visitors still receive optimized sizes.",
     lockShort: "Lock AI",
     publishedShort: "Published",
     shoppingShort: "Shopping feed",

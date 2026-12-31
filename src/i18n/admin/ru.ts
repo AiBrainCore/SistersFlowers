@@ -432,6 +432,8 @@ export const ru = {
     occasionsShort: "Поводы",
     attributesShort: "Атрибуты",
     photoShort: "Фото",
+    photoHint:
+      "Используйте оригинал, у которого короткая сторона не меньше 1600 px. Магазин хранит мастер высокого разрешения; посетители по-прежнему получают оптимизированные размеры.",
     lockShort: "Блок AI",
     publishedShort: "Опубликован",
     shoppingShort: "Shopping feed",

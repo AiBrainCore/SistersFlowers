@@ -22,6 +22,7 @@ import {
 } from "@/lib/google-merchant/product-facts";
 import { parseMerchantLocale } from "@/lib/google-merchant/locale";
 import { merchantImageUrlIssue } from "./image-url";
+import { merchantAdditionalImages } from "./product-images";
 
 export type MerchantFeedOptions = {
   locale?: Locale;
@@ -37,7 +38,7 @@ export type MerchantFeedItem = {
   /** Store-specific landing page. Google replaces `{store_code}`. */
   linkTemplate: string;
   imageLink: string;
-  additionalImageLink?: string;
+  additionalImageLinks?: string[];
   /** Network / was price. */
   priceVnd: number;
   /** Active Promotion sell price when discounted. */
@@ -312,16 +313,17 @@ export async function buildGoogleMerchantFeed(
       (facts.productType === "christmas-tree" || facts.succulent)
         ? facts.proposedGoogleProductCategory
         : googleProductCategory;
-    let additionalImageLink = product.imageFallback
-      ? absoluteImageUrl(product.imageFallback)
-      : undefined;
-    if (additionalImageLink && merchantImageUrlIssue(additionalImageLink)) {
-      issues.push({
-        sku: product.sku,
-        slug: product.slug,
-        reason: "invalid_additional_image_url",
-      });
-      additionalImageLink = undefined;
+    const additionalImageLinks: string[] = [];
+    for (const url of merchantAdditionalImages(product)) {
+      if (merchantImageUrlIssue(url) || url === imageLink) {
+        issues.push({
+          sku: product.sku,
+          slug: product.slug,
+          reason: "invalid_additional_image_url",
+        });
+        continue;
+      }
+      additionalImageLinks.push(url);
     }
 
     const promo = pickPromotion(promos, {
@@ -381,10 +383,7 @@ export async function buildGoogleMerchantFeed(
         link,
         linkTemplate,
         imageLink,
-        additionalImageLink:
-          additionalImageLink && additionalImageLink !== imageLink
-            ? additionalImageLink
-            : undefined,
+        additionalImageLinks,
         priceVnd: network,
         salePriceVnd: onSale ? promoted.price : undefined,
         ...(onSale && promo
@@ -469,9 +468,9 @@ export function merchantFeedToXml(
       `<g:link_template>${xmlEscape(item.linkTemplate)}</g:link_template>`,
     );
     lines.push(`<g:image_link>${xmlEscape(item.imageLink)}</g:image_link>`);
-    if (item.additionalImageLink) {
+    for (const url of item.additionalImageLinks || []) {
       lines.push(
-        `<g:additional_image_link>${xmlEscape(item.additionalImageLink)}</g:additional_image_link>`,
+        `<g:additional_image_link>${xmlEscape(url)}</g:additional_image_link>`,
       );
     }
     lines.push(
@@ -574,7 +573,7 @@ export function merchantFeedToTsv(result: MerchantFeedResult) {
         item.link,
         item.linkTemplate,
         item.imageLink,
-        item.additionalImageLink || "",
+        (item.additionalImageLinks || []).join(","),
         item.availability,
         item.condition,
         `${item.priceVnd} VND`,

@@ -50,6 +50,16 @@ export const metadata: Metadata = {
   verification: {
     google: "x2A3Uc3EjoMkvBm5FWlpKvh1egvj4pJ0xrIiCIpF2-c",
   },
+  robots: {
+    index: true,
+    follow: true,
+    "max-image-preview": "large",
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+    },
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -83,6 +93,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${sans.variable} ${serif.variable} h-full antialiased`}
     >
       <head>
+        {/* Merchant Center asks for this directive so Google can use the
+            highest-resolution image on the page. Search preview size stays
+            controlled by max-image-preview in metadata. */}
+        <meta name="robots" content="max-image-size:large" />
         {/* Warm image origin before hero /_next/image fetches the CDN file. */}
         <link
           rel="preconnect"
