@@ -14,7 +14,7 @@ export const zh = {
     noCampaigns: "暂无自定义活动。",
     name: "活动内部名称",
     href: "按钮跳转路径",
-    hrefHint: "请填写 /shop?occasion=birthday 这样的店铺路径，不要添加语言前缀或跟踪参数。",
+    hrefHint: "请填写 /shop?category=birthday 这样的店铺路径，不要添加语言前缀或跟踪参数。",
     city: "展示城市",
     sort: "展示顺序",
     sortHint: "数字越小越靠前。",

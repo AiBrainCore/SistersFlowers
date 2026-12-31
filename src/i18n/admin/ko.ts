@@ -14,7 +14,7 @@ export const ko = {
     noCampaigns: "추가된 캠페인이 없습니다.",
     name: "내부용 캠페인 이름",
     href: "버튼 이동 경로",
-    hrefHint: "/shop?occasion=birthday처럼 사이트 내 경로를 입력하세요. 언어 접두사와 추적 매개변수는 제외하세요.",
+    hrefHint: "/shop?category=birthday처럼 사이트 내 경로를 입력하세요. 언어 접두사와 추적 매개변수는 제외하세요.",
     city: "표시할 도시",
     sort: "표시 순서",
     sortHint: "숫자가 낮을수록 먼저 표시됩니다.",

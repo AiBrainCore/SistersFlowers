@@ -16,7 +16,7 @@ function campaignForm() {
   const form = new FormData();
   for (const [field, value] of Object.entries({
     name: "  January  ",
-    href: "/shop?occasion=birthday",
+    href: "/shop?category=birthday",
     city: "dalat",
     position: "6",
     startsAt: "2027-01-03T08:30",
@@ -34,7 +34,7 @@ function campaignForm() {
 describe("homepage hero validation", () => {
   it("allows locale-rooted storefront links with ordinary catalog filters and anchors", () => {
     assert.equal(homeHeroCtaPath("/"), "/");
-    assert.equal(homeHeroCtaPath("/shop?occasion=birthday#items"), "/shop?occasion=birthday#items");
+    assert.equal(homeHeroCtaPath("/shop?category=birthday#items"), "/shop?category=birthday#items");
     assert.equal(homeHeroCtaPath("/shop/hoa-hồng"), "/shop/hoa-h%E1%BB%93ng");
   });
 

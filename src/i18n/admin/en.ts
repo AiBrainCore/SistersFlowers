@@ -14,7 +14,7 @@ export const en = {
     noCampaigns: "No custom campaigns yet.",
     name: "Internal campaign name",
     href: "Button destination",
-    hrefHint: "Use a shop path like /shop?occasion=birthday without a language prefix or tracking parameters.",
+    hrefHint: "Use a shop path like /shop?category=birthday without a language prefix or tracking parameters.",
     city: "Show in",
     sort: "Display order",
     sortHint: "Lower numbers appear first.",

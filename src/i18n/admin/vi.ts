@@ -14,7 +14,7 @@ export const vi = {
     noCampaigns: "Chưa có chiến dịch tùy chỉnh.",
     name: "Tên chiến dịch nội bộ",
     href: "Đích của nút",
-    hrefHint: "Dùng đường dẫn cửa hàng như /shop?occasion=birthday, không có tiền tố ngôn ngữ hoặc tham số theo dõi.",
+    hrefHint: "Dùng đường dẫn cửa hàng như /shop?category=birthday, không có tiền tố ngôn ngữ hoặc tham số theo dõi.",
     city: "Hiển thị tại",
     sort: "Thứ tự hiển thị",
     sortHint: "Số nhỏ hơn hiển thị trước.",
