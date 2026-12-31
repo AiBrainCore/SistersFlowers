@@ -2,7 +2,8 @@
 export const RUSH_SIZE=6;
 export const RUSH_SECONDS=30;
 export const RUSH_FLOWERS=["🌹","🌷","🌻","🌸","🪻","🌼"] as const;
-export const RUSH_TIERS=[{score:1000,percent:10},{score:600,percent:7},{score:300,percent:5},{score:100,percent:3}] as const;
+/** Higher thresholds make the top skill reward a genuine 30-second challenge. */
+export const RUSH_TIERS=[{score:1600,percent:10},{score:1200,percent:8},{score:800,percent:6},{score:500,percent:4},{score:200,percent:2}] as const;
 export type RushState={board:number[];seed:number;score:number;moves:number;combo:number};
 function next(seed:number){return (Math.imul(seed,1664525)+1013904223)>>>0;}
 function neighbor(a:number,b:number){return Math.abs(a-b)===RUSH_SIZE||(Math.abs(a-b)===1&&Math.floor(a/RUSH_SIZE)===Math.floor(b/RUSH_SIZE));}

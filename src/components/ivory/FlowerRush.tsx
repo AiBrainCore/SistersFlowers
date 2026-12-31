@@ -78,7 +78,7 @@ export default function FlowerRush({locale}:{locale:Locale}){
   const status=rushVoucherStatus(round,!!token,now||0);
   const expiry=round.expiresAt?new Intl.DateTimeFormat(locale==="zh"?"zh-CN":locale,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Ho_Chi_Minh"}).format(round.expiresAt)+" ICT":null;
   return <main className={styles.shell} lang={locale==="zh"?"zh-CN":locale} data-flower-rush="2">
-    <header className={styles.header}><Image src="/brand/wordmark-stacked-citrus-black.png" alt="Sisters Flowers" width={118} height={75} priority/><a href={chat}>{c.back} ↗</a></header>
+    <header className={styles.header}><Image src="/brand/wordmark-stacked-white.png" alt="Sisters Flowers" width={118} height={75} priority/><a href={chat}>{c.back} ↗</a></header>
     <div className={styles.hero}><span className={styles.tag}>IVORY · MINI GAME</span><h1>Flower <em>Rush</em><span>✦</span></h1><p>{c.subtitle}</p></div>
     {!ready?<p className={styles.notice}>{c.loading}</p>:<>
       <div className={styles.stats}><div><small>{c.score}</small><b>{round.score}</b></div><div className={seconds<=5&&started?styles.urgent:""}><small>{c.time}</small><b>{round.finished?0:seconds}<i>s</i></b></div><div><small>{c.best}</small><b>{Math.max(best,round.score)}</b></div></div>
