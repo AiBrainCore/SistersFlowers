@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { locales, type Locale } from "@/i18n/config";
+import { prisma } from "@/lib/db";
 import { listPublishedJournalPosts } from "@/lib/journal";
 import { shopHubPaths } from "@/lib/shop-hubs";
-import { listPublishedProducts } from "@/lib/products";
 import { seoPublicUrl } from "@/lib/seo";
 import {
   listPublicArchiveWorkshops,
@@ -84,10 +84,19 @@ function absoluteImage(src: string | undefined | null) {
   return seoPublicUrl(src.startsWith("/") ? src : `/${src}`);
 }
 
+function listSitemapProducts() {
+  // This is a read of the published catalog, not a storefront search.
+  return prisma.product.findMany({
+    where: { published: true, slug: { not: "" } },
+    select: { slug: true, image: true, updatedAt: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }, { slug: "asc" }],
+  });
+}
+
 function appendLocalePages(
   pages: MetadataRoute.Sitemap,
   locale: Locale,
-  products: Awaited<ReturnType<typeof listPublishedProducts>>,
+  products: Awaited<ReturnType<typeof listSitemapProducts>>,
   posts: Awaited<ReturnType<typeof listPublishedJournalPosts>>,
   workshops: Array<
     | Awaited<ReturnType<typeof listPublicUpcomingWorkshops>>[number]
@@ -120,14 +129,12 @@ function appendLocalePages(
   }
 
   for (const product of products) {
-    if (!product.slug || product.published === false) continue;
     const image = absoluteImage(product.image);
-    const lastModified = product.updatedAt || product.createdAt || now;
     pages.push(
       entry({
         locale,
         pathWithoutLocale: `/shop/${product.slug}`,
-        lastModified,
+        lastModified: product.updatedAt,
         changeFrequency: "weekly",
         priority: 0.8,
         images: image ? [image] : undefined,
@@ -166,14 +173,11 @@ function appendLocalePages(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Each query is isolated: a Prisma pool timeout (P2024) during deploy must
-  // not fail the whole `next build` — better a thinner sitemap than a stuck release.
+  // Products are critical: let a failed query abort generation so ISR retains
+  // the last sitemap and a failed sidecar build does not replace the live build.
   const [products, posts, upcomingWorkshops, archiveWorkshops] =
     await Promise.all([
-      listPublishedProducts().catch((err) => {
-        console.error("sitemap: products failed", err);
-        return [];
-      }),
+      listSitemapProducts(),
       listPublishedJournalPosts().catch((err) => {
         console.error("sitemap: journal failed", err);
         return [];
