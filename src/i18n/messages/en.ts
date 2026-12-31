@@ -161,15 +161,16 @@ export const en = {
     personalBody:
       "Choose size, colour, wrap and ribbon — add gifts or extras if you like.",
     personalCta: "Build your bouquet",
-    promisePhotoTitle: "See it before it leaves",
+    heroCarousel: { label: "Featured collections", previous: "Previous banner", next: "Next banner", slide: "Banner {index} of {total}", pause: "Pause rotation", resume: "Resume rotation" },
+    promisePhotoTitle: "Photo before delivery",
     promisePhotoBody:
-      "We send you a photo of the finished flowers before they head out — so you know exactly what’s arriving.",
+      "See a photo of your finished flowers before they leave.",
     promiseSameDayTitle: "Your preferred time",
     promiseSameDayBody:
-      "At checkout you choose when you want delivery in {city}. We aim for that window — we message on Zalo or WhatsApp only if we need to adjust.",
+      "Choose a delivery window in {city} at checkout. We’ll message you if it changes.",
     promiseOverseasTitle: "Order from anywhere",
     promiseOverseasBody:
-      "Shop in Vietnamese, English, Russian, Korean or Chinese. Choose flowers here and pay by prepaid VietQR (banks & MoMo). We’re notified when payment clears — then we make your bouquet. Questions? Zalo or WhatsApp.",
+      "Shop in five languages. Need help? Ask on Zalo or WhatsApp.",
     reviewsKicker: "From customers",
     reviewsTitle: "Trusted for local delivery.",
     reviewsBody:

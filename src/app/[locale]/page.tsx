@@ -1,4 +1,4 @@
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -14,15 +14,13 @@ import {
 import { ProductCard } from "@/components/product-card";
 import { withActivePromotions } from "@/lib/attach-promotions";
 import { Reveal } from "@/components/reveal";
-import { ImmersiveHero } from "@/components/immersive-hero";
-import { ChristmasTreesBanner } from "@/components/christmas-trees-banner";
+import { CitySwitcher } from "@/components/city-switcher";
+import { HomeHeroCarousel } from "@/components/homepage-hero-carousel";
+import { HomeHeroSlide } from "@/components/homepage-hero-slide";
 import { ShopByOccasion } from "@/components/shop-by-occasion";
 import { StudiosSection } from "@/components/studios-section";
 import { HomeReviews } from "@/components/home-reviews";
-import {
-  LaunchPromises,
-  homeLaunchPromises,
-} from "@/components/launch-promises";
+import { HomeServiceBenefits } from "@/components/launch-promises";
 import {
   buildPageMetadata,
   buildProductMetaDescription,
@@ -30,16 +28,18 @@ import {
   organizationJsonLd,
 } from "@/lib/seo";
 import { averageFromSums } from "@/lib/product-votes";
-import { HERO_BOUQUETS, type HeroBouquetItem } from "@/lib/hero-bouquets";
+import { HERO_BOUQUETS } from "@/lib/hero-bouquets";
+import { resolveHomeHeroSlides, type HomeHeroSlideData } from "@/lib/homepage-hero";
+import { getHomeHeroSettings } from "@/lib/homepage-hero-settings";
 import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
 import { pickLocaleText } from "@/lib/locale-text";
 
 const studioImage = "/home/culture-vietnam.jpg";
 const personalImage = "/home/personal-custom.jpg";
 
-/** Matches ImmersiveHero main bouquet stage — keep in sync for LCP preload. */
-const HERO_LCP_SIZES =
-  "(min-width: 1024px) 480px, (min-width: 640px) 400px, 320px";
+const EDITORIAL_COVER = "bouquet-img-0089";
+const FEATURED_IMAGE_SIZES =
+  "(min-width: 1152px) 266px, (min-width: 1024px) calc((100vw - 88px) / 4), (min-width: 768px) calc((100vw - 72px) / 3), (min-width: 640px) calc((100vw - 56px) / 2), calc((100vw - 44px) / 2)";
 
 export const dynamic = "force-dynamic";
 
@@ -62,8 +62,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   if (!isLocale(locale)) notFound();
   const { dictionary: t, activeCity } = await getStorefrontDictionary(locale);
 
+  const now = new Date();
   const heroSlugs = HERO_BOUQUETS.map((entry) => entry.slug);
-  const [catalog, categories, heroPublished] = await Promise.all([
+  const [catalog, categories, heroPublished, heroSettings] = await Promise.all([
     listShopCatalogPage({
       cityId: activeCity.id,
       citySlug: activeCity.slug,
@@ -72,8 +73,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     listActiveCategories(),
     prisma.product.findMany({
       where: { published: true, slug: { in: [...heroSlugs] } },
-      select: { slug: true },
+      select: { slug: true, nameVi: true, nameEn: true, nameRu: true, nameKo: true, nameZh: true },
     }),
+    getHomeHeroSettings(activeCity.slug, now),
   ]);
 
   const featured = await withActivePromotions(
@@ -85,41 +87,29 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     featured.map((p) => p.id).filter(Boolean) as string[],
     visitorKey,
   );
-  const heroOk = new Set(heroPublished.map((row) => row.slug));
-
-  const heroBouquets: HeroBouquetItem[] = HERO_BOUQUETS.map((entry) => ({
-    slug: heroOk.has(entry.slug) ? entry.slug : null,
-    image: entry.image,
-    name: locale === "vi" ? entry.nameVi : entry.nameEn,
-  }));
-
-  const firstHero = heroBouquets[0]!;
-  const { props: heroImageProps } = getImageProps({
-    src: firstHero.image,
-    alt: firstHero.name,
-    width: 640,
-    height: 800,
-    // 50 is allowlisted in next.config images.qualities (Next 16).
-    quality: 50,
-    sizes: HERO_LCP_SIZES,
+  const publishedBySlug = new Map(heroPublished.map((row) => [row.slug, row]));
+  const title = `${t.hero.titleBefore}${t.hero.titleAccent}${t.hero.titleAfter}`;
+  const collection: HomeHeroSlideData[] = [
+    ...HERO_BOUQUETS.filter((entry) => entry.slug === EDITORIAL_COVER),
+    ...HERO_BOUQUETS.filter((entry) => entry.slug !== EDITORIAL_COVER),
+  ].map((entry) => {
+    const product = publishedBySlug.get(entry.slug);
+    const imageAlt = product
+      ? ({ en: product.nameEn, vi: product.nameVi, ru: product.nameRu, ko: product.nameKo, zh: product.nameZh }[locale] || t.hero.imageAlt)
+      : t.hero.imageAlt;
+    return {
+      id: entry.slug,
+      desktopImage: entry.image,
+      href: `/${locale}/shop`,
+      imageHref: product ? `/${locale}/shop/${entry.slug}` : undefined,
+      copy: { kicker: t.hero.kicker, title, body: t.hero.subtitle, cta: t.hero.shop, imageAlt },
+      collection: true,
+    };
   });
-  // Prefer ~640w for the preload `href` — Next's default `src` can be 1600w
-  // and that oversized candidate was racing Slow-4G LCP discovery.
-  const heroPreloadHref = (() => {
-    const srcSet = heroImageProps.srcSet ?? "";
-    let bestUrl = heroImageProps.src;
-    let bestW = Number.POSITIVE_INFINITY;
-    for (const part of srcSet.split(",")) {
-      const [url, descriptor] = part.trim().split(/\s+/);
-      const width = Number.parseInt(descriptor ?? "", 10);
-      if (!url || !Number.isFinite(width)) continue;
-      if (width >= 640 && width < bestW) {
-        bestUrl = url;
-        bestW = width;
-      }
-    }
-    return bestUrl;
-  })();
+  const slides = resolveHomeHeroSlides({
+    settings: heroSettings, city: activeCity.slug, locale, now, collection,
+    christmasCopy: t.home.christmasBanner,
+  });
 
   const orgLd = organizationJsonLd(locale);
   const listLd = homepageProductListJsonLd(
@@ -153,15 +143,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <div>
-      {/* Early LCP discovery — cuts resource-load delay before React hydrates. */}
-      <link
-        rel="preload"
-        as="image"
-        href={heroPreloadHref}
-        imageSrcSet={heroImageProps.srcSet}
-        imageSizes={HERO_LCP_SIZES}
-        fetchPriority="high"
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }}
@@ -170,16 +151,24 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd) }}
       />
-      <ImmersiveHero
-        locale={locale}
-        dictionary={t}
-        bouquets={heroBouquets}
-      />
-
-      <ChristmasTreesBanner
-        locale={locale as Locale}
-        copy={t.home.christmasBanner}
-      />
+      <div className="mx-auto max-w-[75rem] px-4 pt-1.5 sm:px-5 sm:pt-2">
+        <div className="mb-1.5 sm:mb-2">
+          <CitySwitcher locale={locale} labels={t.location} variant="editorial" />
+        </div>
+        <HomeHeroCarousel
+          key={`${locale}:${activeCity.slug}:${heroSettings.template}:${slides.map((slide) => slide.id).join(",")}`}
+          autoplay={heroSettings.autoplay}
+          labels={t.home.heroCarousel}
+          slides={slides.map((slide, i) => ({
+            id: slide.id,
+            node: (
+              <HomeHeroSlide template={heroSettings.template} slide={slide} primary={i === 0} deferPhoto={i !== 0}
+                heading={i === 0 ? <>{t.hero.titleBefore}<em>{t.hero.titleAccent}</em>{t.hero.titleAfter}</> : undefined}
+                cityLine={t.hero.subtitle} />
+            ),
+          }))}
+        />
+      </div>
 
       <ShopByOccasion
         locale={locale}
@@ -187,9 +176,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         categories={categories}
       />
 
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-5 sm:py-16">
-        <LaunchPromises items={homeLaunchPromises(t)} />
-      </section>
+      <HomeServiceBenefits dictionary={t} />
 
       <section className="relative overflow-hidden">
         <div className="grid items-stretch lg:grid-cols-2">
@@ -238,6 +225,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               product={product}
               locale={locale}
               citySlug={activeCity.slug}
+              imageSizes={FEATURED_IMAGE_SIZES}
               dictionary={t}
               myVote={product.id ? voteByProduct.get(product.id) ?? null : null}
             />

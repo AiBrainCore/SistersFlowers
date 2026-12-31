@@ -2418,6 +2418,28 @@ model ProductContactSettings {
   phoneDigits String
 }
 
+/// Network-wide homepage hero settings; only the row with id "site" is valid.
+model HomeHeroSetting {
+  id               String  @id @default("site")
+  template         String  @default("editorial")
+  autoplay         Boolean @default(false)
+  christmasEnabled Boolean @default(true)
+}
+
+model HomeHeroCampaign {
+  id           String    @id @default(cuid())
+  name         String
+  desktopImage String
+  mobileImage  String    @default("")
+  href         String
+  city         String    @default("all")
+  active       Boolean   @default(false)
+  startsAt     DateTime? @db.Timestamptz(3)
+  endsAt       DateTime? @db.Timestamptz(3)
+  position     Int       @default(0)
+  copy         Json
+}
+
 /// Official or test e-invoice document. Snapshots freeze when issuance starts.
 model Invoice {
   id                String   @id @default(cuid())

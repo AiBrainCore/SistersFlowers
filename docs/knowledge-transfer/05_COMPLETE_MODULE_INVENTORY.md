@@ -8,7 +8,7 @@ Legend for the short status column: implementation / deployment / operations.
 
 ## 1. Storefront homepage
 - Purpose: Brand entry, city choice, featured products, reviews.
-- Implementation: `src/app/[locale]/page.tsx`, `immersive-hero.tsx`, `withActivePromotions`.
+- Implementation: `src/app/[locale]/page.tsx`, `homepage-hero-slide.tsx`, `homepage-hero-carousel.tsx`, `withActivePromotions`. See [Homepage Editorial Commerce](../homepage-editorial-commerce.md).
 - Routes: `/{locale}`.
 - Models: Product, Category, GooglePlaceSnapshot, Promotion.
 - Status: implemented / deployed / LIVE_VERIFIED HTTP 200.

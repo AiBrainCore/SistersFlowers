@@ -161,15 +161,16 @@ export const vi = {
     personalBody:
       "Chọn kích cỡ, màu, giấy gói và nơ — thêm quà hoặc lựa chọn khác nếu muốn.",
     personalCta: "Tạo bó hoa",
+    heroCarousel: { label: "Bộ sưu tập nổi bật", previous: "Banner trước", next: "Banner tiếp theo", slide: "Banner {index} trên {total}", pause: "Tạm dừng chuyển banner", resume: "Tiếp tục chuyển banner" },
     promisePhotoTitle: "Xem ảnh trước khi giao",
     promisePhotoBody:
-      "Chúng tôi gửi ảnh hoa đã hoàn thiện trước khi rời tiệm — bạn biết rõ món quà sẽ tới.",
+      "Xem ảnh hoa đã hoàn thiện trước khi rời tiệm.",
     promiseSameDayTitle: "Giờ giao bạn chọn",
     promiseSameDayBody:
-      "Khi thanh toán bạn chọn khung giờ muốn nhận tại {city}. Chúng tôi giao theo khung đó — chỉ nhắn Zalo hoặc WhatsApp nếu cần điều chỉnh.",
+      "Chọn giờ giao tại {city} khi thanh toán. Tiệm sẽ nhắn nếu có thay đổi.",
     promiseOverseasTitle: "Đặt từ mọi nơi",
     promiseOverseasBody:
-      "Xem shop tiếng Việt, English, русский, 한국어 hoặc 中文. Chọn hoa tại đây và thanh toán VietQR trước (ngân hàng & MoMo). Hệ thống báo khi đã nhận tiền — rồi mới làm bó hoa. Cần hỗ trợ? Zalo hoặc WhatsApp.",
+      "Đặt hoa bằng 5 ngôn ngữ. Cần hỗ trợ? Nhắn Zalo hoặc WhatsApp.",
     reviewsKicker: "Từ khách hàng",
     reviewsTitle: "Tin cậy cho giao hoa địa phương.",
     reviewsBody:

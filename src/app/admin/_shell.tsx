@@ -104,6 +104,7 @@ export async function AdminShell({
           b2bContacts: t.nav.b2bContacts,
           journal: t.nav.journal,
           workshops: t.nav.workshops,
+          homepageHero: t.homeHero.title,
           staff: t.nav.staff,
           viewShop: t.nav.viewShop,
           logout: t.nav.logout,
