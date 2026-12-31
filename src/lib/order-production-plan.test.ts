@@ -117,8 +117,11 @@ it("repairs only active orders matching the old same-day-early assignment",{skip
   const {readFileSync}=await import("node:fs");
   const prefix="prod-migration-"+randomUUID();
   const common={locale:"en",customerName:"Test",phone:"—",zone:"test",address:"test",subtotal:0,deliveryTotal:0,deliveryDate:"2027-01-01",deliveryTime:"09:30",createdAt:new Date("2027-01-01T09:00:00+07:00"),productionDate:"2026-12-31"};
-  try {
-    await prisma.order.createMany({data:[
+  // Roll back the fixture transaction instead of deleting completed records:
+  // the production financial-history guard must remain enabled.
+  const rollback=new Error("rollback isolated migration fixture");
+  await assert.rejects(prisma.$transaction(async tx => {
+    await tx.order.createMany({data:[
       {...common,reference:prefix+"-wrong",status:"confirmed"},
       {...common,reference:prefix+"-studio",source:"studio",status:"making"},
       {...common,reference:prefix+"-completed",status:"completed"},
@@ -127,10 +130,12 @@ it("repairs only active orders matching the old same-day-early assignment",{skip
     ]});
     // Execute exactly the migration predicate, scoped to these isolated test records.
     const sql=readFileSync("prisma/migrations/20261231144900_same_day_production/migration.sql","utf8").trim().replace(/;$/,"");
-    const changed=await prisma.$executeRawUnsafe(sql+' AND "reference" LIKE $1',prefix+"%");
+    const changed=await tx.$executeRawUnsafe(sql+' AND "reference" LIKE $1',prefix+"%");
     assert.equal(changed,2);
-    const records=await prisma.order.findMany({where:{reference:{startsWith:prefix}},select:{reference:true,productionDate:true}});
+    const records=await tx.order.findMany({where:{reference:{startsWith:prefix}},select:{reference:true,productionDate:true}});
     const result=Object.fromEntries(records.map(x=>[x.reference.slice(prefix.length),x.productionDate]));
     assert.deepEqual(result,{"-wrong":"2027-01-01","-studio":"2027-01-01","-completed":"2026-12-31","-advance":"2026-12-31","-override":"2026-12-30"});
-  } finally {await prisma.order.deleteMany({where:{reference:{startsWith:prefix}}});}
+    throw rollback;
+  }), error => error === rollback);
+  assert.equal(await prisma.order.count({where:{reference:{startsWith:prefix}}}),0);
 });
