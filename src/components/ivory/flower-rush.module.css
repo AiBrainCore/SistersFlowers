@@ -25,3 +25,5 @@
 .progress>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .progress span{padding:5px 6px;text-align:center;white-space:nowrap}
 @media(max-width:380px){.progress>div{width:100%}.progress strong{font-size:12px}.progress span{padding:5px 4px}}
+
+.savedVoucher{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;margin:0 0 14px;border:1px solid #d9ad78;border-radius:12px;background:#fff7e7;color:#7d3b20;font-size:14px}.savedVoucher div{min-width:0;display:grid;gap:3px}.savedVoucher span{font-size:12px;overflow-wrap:anywhere}.savedVoucher small{color:#785c4e}.savedVoucherButton{border:1px solid currentColor;border-radius:999px;background:#fffaf3;color:#a34927;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer}
