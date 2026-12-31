@@ -1,5 +1,6 @@
 import type { IvoryQuickReply } from "./types";
 import { ivoryGuidePostbackText } from "./messenger-guide";
+import { moreDesignPostbackText, salesStaffPostbackText } from "./messenger-sales";
 
 /** Page-scoped Messenger identity: never accept the Da Lat page or Instagram. */
 export const DANANG_META_PAGE_ID = "134018413136950";
@@ -29,7 +30,7 @@ export function danangMessengerEvents(payload: unknown): MetaEvent[] {
       const message = record(event?.message);
       const postback = record(event?.postback);
       const isPostback = !message && !!postback;
-      const allowedText = isPostback ? ivoryGuidePostbackText(postback?.payload) : undefined;
+      const allowedText = isPostback ? (ivoryGuidePostbackText(postback?.payload) || salesStaffPostbackText(postback?.payload) || moreDesignPostbackText(postback?.payload)) : undefined;
       const timestamp = event?.timestamp;
       const postbackMid = stringValue(postback?.mid);
       // The timestamp distinguishes different taps on the same template; retries retain it.

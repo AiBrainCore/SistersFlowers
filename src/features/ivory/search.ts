@@ -21,17 +21,22 @@ export type IvorySearchRequest = {
   productType?: string;
   size?: ProductSizeId;
   excludeSlugs?: string[];
+  deliveryTimingRequested?: boolean;
   text: string;
 };
 
 const FLOWER_SYNONYMS: Record<string, string[]> = {
-  rose: ["rose", "roses", "hong", "hoa hong", "роза", "розы", "장미", "玫瑰"],
+  rose: ["rose", "roses", "hong", "hoa hong", "роза", "розы", "роз", "장미", "玫瑰"],
   lily: ["lily", "lilies", "lily", "loa ken", "лилия", "백합", "百合"],
   tulip: ["tulip", "tulips", "hoa tulip", "тюльпан", "튤립", "郁金香"],
   sunflower: ["sunflower", "huong duong", "подсолнух", "해바라기", "向日葵"],
   orchid: ["orchid", "lan", "hoa lan", "орхидея", "난초", "兰花"],
   carnation: ["carnation", "cam chuong", "гвоздика", "카네이션", "康乃馨"],
   hydrangea: ["hydrangea", "cam tu cau", "гортензия", "수국", "绣球"],
+  gerbera: ["gerbera", "dong tien", "гербера", "거베라", "非洲菊"],
+  chrysanthemum: ["chrysanthemum", "hoa cuc", "хризантема", "국화", "菊花"],
+  "baby-breath": ["baby's breath", "baby breath", "hoa baby", "гипсофила", "안개꽃", "满天星"],
+  eucalyptus: ["eucalyptus", "bach dan", "khuynh diep", "эвкалипт", "유칼립투스", "尤加利"],
 };
 
 const COLOR_SYNONYMS: Record<string, string[]> = {
@@ -41,10 +46,14 @@ const COLOR_SYNONYMS: Record<string, string[]> = {
   yellow: ["yellow", "vang", "vàng", "желт", "노란", "黄"],
   blue: ["blue", "xanh duong", "син", "파란", "蓝"],
   purple: ["purple", "tim", "фиолет", "보라", "紫"],
+  orange: ["orange", "mau cam", "оранжев", "주황", "橙色"],
+  green: ["green", "xanh la", "зелен", "초록", "绿色"],
+  cream: ["cream", "mau kem", "кремов", "크림색", "奶油色"],
+  pastel: ["pastel", "mau pastel", "пастель", "파스텔", "粉彩"],
 };
 
 const OCCASION_SYNONYMS: Record<string, string[]> = {
-  birthday: ["birthday", "sinh nhat", "sinh nhật", "день рождения", "생일", "生日"],
+  birthday: ["birthday", "sinh nhat", "sinh nhật", "день рождения", "дня рождения", "생일", "生日"],
   anniversary: ["anniversary", "ky niem", "kỷ niệm", "годовщина", "기념일", "周年"],
   romance: ["romance", "love", "lang man", "lãng mạn", "любов", "사랑", "爱情"],
   congratulations: ["congratulations", "chuc mung", "chúc mừng", "поздрав", "축하", "祝贺"],
@@ -64,6 +73,8 @@ const TYPE_SYNONYMS: Record<string, string[]> = {
   bouquet: ["bouquet", "bo hoa", "bó hoa", "букет", "꽃다발", "花束"],
   "flower-basket": ["basket", "gio hoa", "giỏ hoa", "корзин", "바구니", "花篮"],
   "christmas-tree": ["christmas tree", "cay thong", "cây thông", "ёлка", "트리", "圣诞树"],
+  "stand-congrats": ["congratulatory stand", "ke hoa chuc mung", "ke hoa khai truong", "цветочная стойка", "축하 화환", "庆典花架"],
+  "stand-funeral": ["condolence stand", "funeral stand", "ke hoa chia buon", "ke hoa vieng", "траурный венок", "근조 화환", "悼念花圈"],
 };
 
 const CITY_SYNONYMS: Record<IvoryCity, string[]> = {
@@ -83,8 +94,13 @@ export function detectIvoryCityMention(text: string): IvoryCity | null {
 function includesPhrase(text: string, phrase: string) {
   const foldedPhrase = foldIvoryText(phrase);
   if (!foldedPhrase) return false;
+  // Chinese and Korean commonly attach words without spaces or with particles.
+  // Cyrillic matching allows inflected endings while still requiring a word start.
+  const foldedNfc = foldedPhrase.normalize("NFC");
+  if (/[\p{Script=Han}\p{Script=Hangul}]/u.test(foldedNfc)) return foldIvoryText(text).normalize("NFC").includes(foldedNfc);
   const escaped = foldedPhrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const bounded = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}(?:$|[^\\p{L}\\p{N}])`, "u");
+  const suffix = /\p{Script=Cyrillic}/u.test(foldedPhrase) ? "\\p{Script=Cyrillic}*" : "";
+  const bounded = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}${suffix}(?:$|[^\\p{L}\\p{N}])`, "u");
   return bounded.test(text) || bounded.test(foldIvoryText(text));
 }
 
@@ -110,10 +126,7 @@ export function parseIvorySearch(text: string): IvorySearchRequest {
     CITY_SYNONYMS[slug].some((phrase) => includesPhrase(folded, phrase) || includesPhrase(text.toLowerCase(), phrase)),
   );
   const flower = findSynonym(text, FLOWER_SYNONYMS);
-  let color = findSynonym(text, COLOR_SYNONYMS);
-  if (flower === "rose" && color === "pink" && !includesPhrase(text.toLowerCase(), "pink") && !includesPhrase(folded, "mau hong")) {
-    color = undefined;
-  }
+  const color = findSynonym(text, COLOR_SYNONYMS);
   const budget = parseIvoryBudgetRequest(text);
   return {
     sku: parseIvorySku(text),

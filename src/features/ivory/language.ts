@@ -16,6 +16,8 @@ const VI_PHRASES = [
   "chao em",
   "minh can",
   "minh muon",
+  "dat hoa",
+  "alo shop",
   "cho minh",
   "bo hoa",
   "gio hoa",
