@@ -17,3 +17,11 @@
 .rewardCode{display:flex;align-items:stretch;gap:6px;border-top:1px dashed #c9a373;padding-top:12px;margin:0 -1px}.rewardCode input{width:0;min-width:0;flex:1;border:1px solid #d9b98a;border-radius:8px;background:#fff9ee;padding:8px 5px;text-align:center;font-family:ui-monospace,monospace;font-size:10px;font-weight:700;color:#73351e;user-select:all}.rewardCode button,.retry{border:0;background:#b0542c;color:#fff;border-radius:8px;padding:8px;font-size:11px;font-weight:650;cursor:pointer;min-height:38px}.expiry{font-size:11px;color:#885b40;margin:10px 0 0}.primary{text-decoration:none;min-height:46px;display:flex;align-items:center;justify-content:center}.result .primary{margin-top:10px}.secondary{min-height:44px}.notice .retry{margin:4px}
 @keyframes matchblink{from{opacity:1}to{opacity:.58}}
 @media(max-width:360px){.shell{padding:10px 10px 18px}.stage{padding:9px}.board{gap:4px}.board button{border-radius:9px}.progress span{padding:4px 5px}.rewardCode{flex-wrap:wrap}.rewardCode input{flex-basis:100%;width:100%;font-size:12px}.rewardCode button{width:100%}}
+
+/* White lockup on the SF orange badge; five reward levels remain legible on phones. */
+.header img{width:80px;height:50px;padding:7px;background:#b0542c;border-radius:8px;box-sizing:border-box;flex:none}
+.hero p{font-size:15px;font-weight:600;line-height:1.4;color:#5a3021;margin:6px 0}
+.progress{flex-wrap:wrap;gap:6px}
+.progress>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.progress span{padding:5px 6px;text-align:center;white-space:nowrap}
+@media(max-width:380px){.progress>div{width:100%}.progress strong{font-size:12px}.progress span{padding:5px 4px}}

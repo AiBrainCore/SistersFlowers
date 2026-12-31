@@ -12,7 +12,9 @@ test("boards always have a legal match, scoring is deterministic and bounded",()
     assert.equal(s.board.length,36);assert.ok(s.board.every(n=>n>=0&&n<6));
   }
   const s=rushStart(1);assert.equal(rushMove(s,5,6),null);assert.equal(rushMove(s,-1,0),null);assert.equal(rushMove(s,2,2),null);
-  assert.deepEqual([0,99,100,300,600,1000,99999].map(rushPercent),[0,0,3,5,7,10,10]);
+  assert.deepEqual([0,199,200,499,500,799,800,1199,1200,1599,1600,99999].map(rushPercent),[0,0,2,2,4,4,6,6,8,8,10,10]);
+  assert.equal(rushPercent(780),4);
+  assert.equal(rushPercent(1340),8);
   assert.equal(rushRewardAmount(2000000,10),100000);
 });
 const dbUrl=process.env.DATABASE_URL||"";
@@ -36,14 +38,14 @@ test("one invitation per campaign, authoritative score, no early reward, concurr
       else result=await rushAction(input);
       assert.equal(result?.moves,i+1);
     }
-    assert.ok(result!.score>=300);
+    assert.equal(result!.score,380);
     const replayPair=rushPairs(result!.board!)[0];
     await prisma.ivoryFlowerRush.updateMany({where:{conversationId:thread.id},data:{lastMoveAt:new Date(Date.now()-250)}});
     assert.equal((await rushAction({token,action:"move",a:replayPair[0],b:replayPair[1],expectedMoves:0}))?.moves,6);
     assert.equal((await rushAction({token,action:"move",a:0,b:0}))?.score,result!.score);
     await prisma.ivoryFlowerRush.updateMany({where:{conversationId:thread.id},data:{endsAt:new Date(Date.now()-1000)}});
     const results=await Promise.all([rushAction({token,action:"finish"}),rushAction({token,action:"finish"})]);
-    assert.ok(results.every(r=>r?.finished&&r.percent===5&&!r.live&&r.code));
+    assert.ok(results.every(r=>r?.finished&&r.percent===2&&!r.live&&r.code));
     assert.equal(results[0]?.code,results[1]?.code);assert.match(results[0]!.code!,/^FR-TEST-/);assert.equal(results[0]!.active,false);assert.equal(results[0]!.redeemed,false);
     assert.equal((await rushAction({token,action:"move",a:0,b:1}))?.score,result!.score);
     await prisma.ivoryFlowerRush.updateMany({where:{conversationId:thread.id},data:{createdAt:new Date(Date.now()-25*60*60*1000)}});
