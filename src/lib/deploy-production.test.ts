@@ -23,5 +23,13 @@ describe("production deploy script", () => {
     assert.match(script, /\.deploy-built-sha/);
     assert.match(script, /Live build marker .* does not match/);
     assert.match(script, /git rev-parse HEAD > \.deploy-built-sha/);
+    assert.match(script, /cat \.next\/BUILD_ID > \.deploy-built-id/);
+  });
+
+  it("blocks risky migrations before npm run build can apply them", () => {
+    const gateAt = script.indexOf("scripts/deploy-migration-gate.ts");
+    const buildAt = script.indexOf("NODE_OPTIONS='--max-old-space-size=2048' npm run build");
+    assert.ok(gateAt > 0 && gateAt < buildAt);
+    assert.match(script, /node --env-file=\.env --import tsx scripts\/deploy-migration-gate\.ts/);
   });
 });

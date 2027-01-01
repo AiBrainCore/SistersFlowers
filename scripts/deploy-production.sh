@@ -162,6 +162,17 @@ trap 'rm -f "$LOCK_PID_FILE"' EXIT
   npm ci || npm install
   npx prisma generate
 
+  # npm run build runs prisma migrate deploy before compiling. Refuse an
+  # unknown/destructive pending migration while the previous app is live.
+  # Manual releases must first ship a compatible app version, verify an
+  # independently stored backup, and apply the migration separately.
+  echo "Checking pending migrations before the sidecar build"
+  if [ -f .env ]; then
+    node --env-file=.env --import tsx scripts/deploy-migration-gate.ts
+  else
+    node --import tsx scripts/deploy-migration-gate.ts
+  fi
+
   # tsconfig.json and next-env.d.ts typecheck the live `.next/types` tree.
   # Production compiles into `.next.new`, so refresh validators from the
   # checked-out source first. Run typegen with the default dist dir: setting
@@ -233,6 +244,7 @@ EOF
   fi
   rm -rf .next.prev
   git rev-parse HEAD > .deploy-built-sha
+  cat .next/BUILD_ID > .deploy-built-id
   systemctl --no-pager --full status sisters-flowers | head -15
 
   # Prefer nginx disk static when the HTTPS vhost still proxies /_next/static to Node.
