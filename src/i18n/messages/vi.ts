@@ -102,21 +102,6 @@ export const vi = {
     featureFresh: "Ảnh trước khi giao",
     featureHandcrafted: "Xác nhận Zalo",
   },
-  heroPreview: {
-    badge: "Gói tay tỉ mỉ",
-    hint: "Khám phá bó hoa",
-    note: "",
-    back: "Về trang chủ",
-  },
-  hero3d: {
-    badge: "Gói tay tỉ mỉ",
-    hint: "Kéo · chạm · xoay",
-    note: "PoC WebGL thật — mẫu CC0 bên thứ ba (không phải sản phẩm Sisters)",
-    disclaimer:
-      "Mô hình bó hoa này là mẫu Khronos CC0 để thử công nghệ. Sản phẩm Sisters Flowers sẽ dùng ảnh studio hoặc scan riêng.",
-    back: "Về trang chủ hiện tại",
-    compare2d: "Xem bản 2.5D",
-  },
   paths: {
     shopTitle: "Sẵn sàng tặng",
     shopBody: "Bó hoa từ cửa hàng, chụp đúng như khi rời tay chúng tôi.",

@@ -102,21 +102,6 @@ export const en = {
     featureFresh: "Photo before delivery",
     featureHandcrafted: "Zalo confirm",
   },
-  heroPreview: {
-    badge: "Finished by hand",
-    hint: "Discover the bouquet",
-    note: "",
-    back: "Back to homepage",
-  },
-  hero3d: {
-    badge: "Finished by hand",
-    hint: "Drag · pinch · rotate",
-    note: "Real WebGL PoC — third-party CC0 sample model (not a Sisters SKU)",
-    disclaimer:
-      "This bouquet model is a Khronos CC0 sample for technology testing. Sisters Flowers products will use our own studio photography or a custom scan.",
-    back: "Back to current homepage",
-    compare2d: "See 2.5D preview",
-  },
   paths: {
     shopTitle: "Ready to gift",
     shopBody: "Bouquets from the flower shop, photographed as they leave our hands.",

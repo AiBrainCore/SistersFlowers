@@ -99,21 +99,6 @@ export const zh = {
     featureFresh: "送达前发照片",
     featureHandcrafted: "Zalo 确认",
   },
-  heroPreview: {
-    badge: "亲手完成",
-    hint: "发现这束花",
-    note: "",
-    back: "返回首页",
-  },
-  hero3d: {
-    badge: "亲手完成",
-    hint: "拖动 · 捏合 · 旋转",
-    note: "真实 WebGL 概念演示 — 第三方 CC0 样例模型（非 Sisters 商品）",
-    disclaimer:
-      "此花束模型为 Khronos CC0 样例，仅用于技术测试。Sisters Flowers 商品将使用我们自己的工作室摄影或定制扫描。",
-    back: "返回当前首页",
-    compare2d: "查看 2.5D 预览",
-  },
   paths: {
     shopTitle: "即刻送礼",
     shopBody: "花店花束——离开我们双手时的真实拍摄。",

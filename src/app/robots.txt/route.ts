@@ -14,11 +14,10 @@ export function GET() {
     "/account",
     "/checkout",
     "/unsubscribe",
-    "/classic",
-    "/hero-3d",
-    "/hero-preview",
   ];
 
+  // Legacy home URLs now 308 directly to their locale home. Crawlers must
+  // be allowed to visit them to discover the redirect.
   const localeDisallows = locales.flatMap((locale) =>
     privatePaths.map((path) => `Disallow: /${locale}${path}`),
   );
