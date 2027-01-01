@@ -2,11 +2,32 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   chartCeiling,
+  dashboardOrderBatches,
   dashboardPaymentsReceived,
   orderProductValue,
   resolveDashCity,
   resolveDashRange,
 } from "./admin-dashboard-stats";
+
+describe("dashboard order paging", () => {
+  it("reads beyond the former 5,000-order cap without skipping tied timestamps", async () => {
+    const orders = Array.from({ length: 5101 }, (_, index) => ({
+      id: String(index).padStart(6, "0"),
+      createdAt: new Date("2027-01-01T00:00:00Z"),
+    }));
+    const visited: string[] = [];
+    for await (const batch of dashboardOrderBatches(
+      async (cursor) => {
+        const start = cursor ? orders.findIndex((o) => o.id === cursor) + 1 : 0;
+        return orders.slice(start, start + 500);
+      },
+      500,
+    )) {
+      visited.push(...batch.map((o) => o.id));
+    }
+    assert.deepEqual(visited, orders.map((o) => o.id));
+  });
+});
 
 describe("dashboard filters", () => {
   it("keeps delivery fees out of product value and average", () => {

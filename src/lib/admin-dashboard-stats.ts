@@ -210,6 +210,21 @@ function enumerateKeys(fromYmd: string, toYmd: string, range: DashRange) {
   return keys;
 }
 
+/** A stable compound ordering avoids a silent 5,000-order ceiling on long ranges. */
+export async function* dashboardOrderBatches<T extends { id: string }>(
+  load: (cursor?: string) => Promise<T[]>,
+  batchSize: number,
+): AsyncGenerator<T[]> {
+  let cursor: string | undefined;
+  while (true) {
+    const batch = await load(cursor);
+    if (!batch.length) return;
+    yield batch;
+    if (batch.length < batchSize) return;
+    cursor = batch[batch.length - 1].id;
+  }
+}
+
 export async function loadDashboardStats(input: {
   staffScope: CityScope;
   city: DashCity;
@@ -245,7 +260,8 @@ export async function loadDashboardStats(input: {
     createdAt: { gte: from, lte: input.to },
   };
 
-  const [orders, itemSum] = await Promise.all([
+  const batchSize = 500;
+  const loadOrders = (cursor?: string) =>
     prisma.order.findMany({
       where: rangeWhere,
       select: {
@@ -260,19 +276,19 @@ export async function loadDashboardStats(input: {
           select: { amount: true, kind: true, status: true, note: true, createdAt: true },
         },
       },
-      orderBy: { createdAt: "asc" },
-      ...(input.range === "all" ? {} : { take: 5000 }),
-    }),
-    prisma.orderItem.aggregate({
-      where: {
-        order: {
-          ...rangeWhere,
-          status: { not: "cancelled" },
-        },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: batchSize,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    });
+  const itemSumPromise = prisma.orderItem.aggregate({
+    where: {
+      order: {
+        ...rangeWhere,
+        status: { not: "cancelled" },
       },
-      _sum: { qty: true },
-    }),
-  ]);
+    },
+    _sum: { qty: true },
+  });
 
   const keys = enumerateKeys(fromYmd, input.toYmd, bucketRange);
   const map = new Map<string, DashBucket>();
@@ -299,37 +315,40 @@ export async function loadDashboardStats(input: {
   let danangCount = 0;
   let dalatCount = 0;
 
-  for (const order of orders) {
-    if (order.status === "cancelled") {
-      cancelledCount += 1;
-      continue;
-    }
-    orderCount += 1;
-    const fee = Math.max(0, order.deliveryFee ?? 0);
-    const productValue = orderProductValue(order.deliveryTotal, fee);
-    revenue += productValue;
-    deliveryFees += fee;
-    const paid = dashboardPaymentsReceived(order.payments);
-    paymentsReceived += paid;
-    outstanding += Math.max(0, order.deliveryTotal - paid);
-    const citySlug = orderCitySlug(order);
-    if (citySlug === "dalat") dalatCount += 1;
-    else if (citySlug === "danang") danangCount += 1;
+  for await (const orders of dashboardOrderBatches(loadOrders, batchSize)) {
+    for (const order of orders) {
+      if (order.status === "cancelled") {
+        cancelledCount += 1;
+        continue;
+      }
+      orderCount += 1;
+      const fee = Math.max(0, order.deliveryFee ?? 0);
+      const productValue = orderProductValue(order.deliveryTotal, fee);
+      revenue += productValue;
+      deliveryFees += fee;
+      const paid = dashboardPaymentsReceived(order.payments);
+      paymentsReceived += paid;
+      outstanding += Math.max(0, order.deliveryTotal - paid);
+      const citySlug = orderCitySlug(order);
+      if (citySlug === "dalat") dalatCount += 1;
+      else if (citySlug === "danang") danangCount += 1;
 
-    const key = bucketKey(order.createdAt, bucketRange);
-    const bucket = map.get(key);
-    if (!bucket) continue;
-    bucket.orders += 1;
-    bucket.revenue += productValue;
-    if (citySlug === "dalat") {
-      bucket.dalat += 1;
-      bucket.dalatRevenue += productValue;
-    } else if (citySlug === "danang") {
-      bucket.danang += 1;
-      bucket.danangRevenue += productValue;
+      const key = bucketKey(order.createdAt, bucketRange);
+      const bucket = map.get(key);
+      if (!bucket) continue;
+      bucket.orders += 1;
+      bucket.revenue += productValue;
+      if (citySlug === "dalat") {
+        bucket.dalat += 1;
+        bucket.dalatRevenue += productValue;
+      } else if (citySlug === "danang") {
+        bucket.danang += 1;
+        bucket.danangRevenue += productValue;
+      }
     }
   }
 
+  const itemSum = await itemSumPromise;
   const itemQty = itemSum._sum.qty || 0;
   // Spread item qty across buckets by order share (chart secondary series).
   if (orderCount > 0 && itemQty > 0) {
