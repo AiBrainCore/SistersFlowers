@@ -9,7 +9,23 @@ export const INDEXABLE_OCCASION_HUBS = [
 
 export const INDEXABLE_FLOWER_HUBS = ["rose"] as const;
 
+export const DANANG_SALES_HUBS = [
+  { facet: "type", slug: "bouquet" },
+  { facet: "type", slug: "flower-basket" },
+  { facet: "type", slug: "stand-congrats" },
+  { facet: "type", slug: "stand-funeral" },
+  { facet: "category", slug: "birthday" },
+  { facet: "flower", slug: "rose" },
+] as const;
+
+export type DanangSalesSlug = (typeof DANANG_SALES_HUBS)[number]["slug"];
+
+export function danangSalesPath(item: (typeof DANANG_SALES_HUBS)[number]) {
+  return `/shop?city=danang&${item.facet}=${item.slug}`;
+}
+
 export type ShopHub =
+  | { kind: "local"; city: "danang"; slug: DanangSalesSlug; path: string }
   | { kind: "city"; city: "dalat" | "danang"; path: string }
   | { kind: "type"; slug: string; path: string }
   | { kind: "occasion"; slug: (typeof INDEXABLE_OCCASION_HUBS)[number]; path: string }
@@ -67,6 +83,14 @@ export function resolveShopHub(raw: RawSearch): ShopHub | null {
     occasions.length ? "occasion" : "",
     flowers.length ? "flower" : "",
   ].filter(Boolean);
+  if (city === "danang" && dimensions.length === 2) {
+    const local = DANANG_SALES_HUBS.find((item) =>
+      item.facet === "type" ? item.slug === type :
+      item.facet === "category" ? occasions.length === 1 && item.slug === occasions[0] :
+      flowers.length === 1 && item.slug === flowers[0],
+    );
+    if (local) return { kind: "local", city, slug: local.slug, path: danangSalesPath(local) };
+  }
   if (dimensions.length !== 1) return null;
 
   if (dimensions[0] === "city" && (city === "dalat" || city === "danang")) {
@@ -136,5 +160,34 @@ export function shopHubPaths(): string[] {
     ...PRODUCT_TYPES.map((row) => `/shop?type=${row.slug}`),
     ...INDEXABLE_OCCASION_HUBS.map((slug) => `/shop?category=${slug}`),
     ...INDEXABLE_FLOWER_HUBS.map((slug) => `/shop?flower=${slug}`),
+    ...DANANG_SALES_HUBS.map(danangSalesPath),
   ];
+}
+
+/** Same availability rule as buildCatalogWhere: only explicit city blocks hide published products. */
+type SitemapStockProduct = {
+  productType: string;
+  cityStock: { available: boolean; city: { slug: string } }[];
+  categories: { category: { slug: string; active: boolean } }[];
+  attributes: { attribute: { slug: string; kind: string } }[];
+};
+
+export function shopHubPathsWithStock(products: readonly SitemapStockProduct[]): string[] {
+  const available = (product: SitemapStockProduct, city: string) =>
+    !product.cityStock.some((stock) => stock.city.slug === city && !stock.available);
+  return shopHubPaths().filter((path) => {
+    if (path === "/shop?type=stand-tray") {
+      return products.some((product) => product.productType === "stand-tray" &&
+        (available(product, "danang") || available(product, "dalat")));
+    }
+    const local = DANANG_SALES_HUBS.find((item) => path === danangSalesPath(item));
+    if (!local) return true;
+    return products.some((product) => available(product, "danang") && (
+      local.facet === "type" ? product.productType === local.slug :
+      local.facet === "category" ? product.categories.some(({ category }) =>
+        category.active && category.slug === local.slug) :
+      product.attributes.some(({ attribute }) =>
+        attribute.kind === "flower" && attribute.slug === local.slug)
+    ));
+  });
 }

@@ -188,13 +188,9 @@ export default async function ProductPage({
   const productTag = pickLocaleText(productWithPromo.tags, locale);
   const productAlt =
     pickLocaleText(productWithPromo.imageAlt, locale).trim() || productName;
-  const jsonLdDescription = buildProductMetaDescription({
-    name: productName,
-    seoDescription: pickLocaleText(productWithPromo.seoDescription, locale),
-    blurb: pickLocaleText(productWithPromo.blurb, locale),
-    story: productStory,
-    deliveryHint: `${t.footer.flowerDeliveryDanang} · ${t.footer.flowerDeliveryDalat}`,
-  });
+  // Structured data uses the actual product description, not the short SERP snippet.
+  const jsonLdDescription = productStory.trim() ||
+    pickLocaleText(productWithPromo.blurb, locale).trim() || productName;
   const landingSize = landingNetworkSize(productWithPromo, query.size);
   const landingPrice = landingNetworkPrice(productWithPromo, query.size);
   const displayPrice =
@@ -211,7 +207,7 @@ export default async function ProductPage({
   const jsonLd = productJsonLd({
     locale,
     name: productName,
-    description: jsonLdDescription || productStory,
+    description: jsonLdDescription,
     image: productWithPromo.image,
     price: displayPrice,
     url: pageUrl,

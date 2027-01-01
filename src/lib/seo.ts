@@ -138,6 +138,28 @@ export function localeAlternates(pathWithoutLocale: string) {
   };
 }
 
+/** Whole sentences first, otherwise a complete word plus an ellipsis. */
+function shortenSnippet(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  if (limit < 2) return "";
+  const sentenceSegments = new Intl.Segmenter(undefined, { granularity: "sentence" });
+  let complete = "";
+  for (const { segment } of sentenceSegments.segment(text)) {
+    if ((complete + segment).trim().length > limit) break;
+    complete += segment;
+  }
+  if (complete.trim().length >= limit * 0.6) return complete.trim();
+
+  // Intl.Segmenter also respects word boundaries for Chinese and Korean.
+  const words = new Intl.Segmenter(undefined, { granularity: "word" });
+  let boundary = 0;
+  for (const { index, segment, isWordLike } of words.segment(text)) {
+    if (index + segment.length >= limit) break;
+    if (isWordLike) boundary = index + segment.length;
+  }
+  return boundary > 0 ? text.slice(0, boundary).trimEnd() + "…" : complete.trim();
+}
+
 /** Locale-consistent product meta description for SERP snippets (not footer chrome). */
 export function buildProductMetaDescription({
   name,
@@ -174,17 +196,18 @@ export function buildProductMetaDescription({
   if (hint) {
     const needle = hint.slice(0, Math.min(18, hint.length)).toLocaleLowerCase();
     if (!text.toLocaleLowerCase().includes(needle)) {
-      // Keep city delivery intent in the SERP snippet whenever missing.
+      // Keep the delivery hint only if it leaves useful room for the product.
       const room = 160 - hint.length - 2;
-      const head = text
-        .replace(/[.。．!?？…]+$/u, "")
-        .slice(0, Math.max(40, room))
-        .trim();
-      text = `${head}. ${hint}`;
+      if (room >= 50) {
+        const head = shortenSnippet(text, room);
+        if (head) {
+          return `${head}${/[.。．!?？…]$/u.test(head) ? " " : ". "}${hint}`;
+        }
+      }
     }
   }
 
-  return text.replace(/\s+/g, " ").trim().slice(0, 160);
+  return shortenSnippet(text.replace(/\s+/g, " ").trim(), 160);
 }
 
 /** Keep one brand mention and stop the root title template from appending it again. */

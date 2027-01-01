@@ -250,12 +250,14 @@ export function shopPaginationHref(
   page: number,
   city?: string | string[],
 ): string {
-  const params = catalogQueryToSearchParams({
+  const filters = catalogQueryToSearchParams({
     ...query,
     page: undefined,
   });
+  const params = new URLSearchParams();
   const rawCity = (Array.isArray(city) ? city[0] : city)?.trim().toLowerCase();
   if (rawCity && isCityQuerySlug(rawCity)) params.set("city", rawCity);
+  filters.forEach((value, key) => params.set(key, value));
   if (page > 1) params.set("page", String(page));
   const qs = params.toString();
   return `/${locale}/shop${qs ? `?${qs}` : ""}`;

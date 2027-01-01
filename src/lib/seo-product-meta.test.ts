@@ -49,6 +49,32 @@ describe("buildProductMetaDescription", () => {
     assert.match(out, /birthdays/i);
   });
 
+  it("never cuts a word in the middle before a delivery hint", () => {
+    const name = "Elegant Red Rose Stand";
+    const seoDescription = "Discover the elegant red rose stand, perfect for celebrations. It adds a romantic atmosphere and is suitable for memorable occasions.";
+    const hint = "Flower delivery in Da Nang · Flower delivery in Da Lat";
+    const result = buildProductMetaDescription({ name, seoDescription, deliveryHint: hint });
+    assert.ok(result.length <= 160);
+    assert.ok(result.endsWith(hint));
+    const head = result.slice(0, -hint.length).trim().replace(/[. …]+$/u, "");
+    const words: string[] = (name + ". " + seoDescription).match(/[\p{L}]+/gu) ?? [];
+    assert.ok(words.includes(head.match(/[\p{L}]+$/u)?.[0] ?? ""));
+  });
+
+  it("retains complete Unicode word boundaries and long copy without hints", () => {
+    for (const [name, word] of [
+      ["Bó hoa hồng", "trang nhã"], ["Свежие розы", "поздравления"],
+      ["장미 꽃다발", "아름다운 꽃다발"], ["新鲜玫瑰", "美丽的花束"],
+    ]) {
+      const source = name + " " + (word + " ").repeat(50);
+      const result = buildProductMetaDescription({name, seoDescription: source});
+      assert.ok(result.length <= 160);
+      assert.ok(result.startsWith(name));
+      assert.ok(result.endsWith("…"));
+      assert.ok(!result.includes("�"));
+    }
+  });
+
   it("falls back to the product name when copy is empty", () => {
     const out = buildProductMetaDescription({
       name: "Romantic Pink Rose Bouquet",

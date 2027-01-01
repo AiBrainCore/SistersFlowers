@@ -17,6 +17,7 @@ import {
 import {
   CATALOG_PRICE_PRESETS,
   catalogQueryToSearchParams,
+  shopPaginationHref,
   type CatalogQuery,
   type CatalogSizeBand,
   type CatalogSort,
@@ -114,6 +115,7 @@ function draftToQuery(draft: Draft, q?: string): CatalogQuery {
 
 export function CatalogFilters({
   leadingToolbar,
+  city,
   showTypeChips = false,
   locale,
   dictionary,
@@ -127,6 +129,7 @@ export function CatalogFilters({
   children,
 }: {
   locale: Locale;
+  city?: string | string[];
   dictionary: Dictionary;
   categories: CategoryPublic[];
   flowerAttrs?: AttributePublic[];
@@ -175,8 +178,7 @@ export function CatalogFilters({
   }, [categories]);
 
   function pushQuery(next: CatalogQuery) {
-    const qs = catalogQueryToSearchParams(next).toString();
-    router.push(`/${locale}/shop${qs ? `?${qs}` : ""}`);
+    router.push(shopPaginationHref(locale, next, 1, city));
   }
 
   function applyDraft(nextDraft: Draft = draft) {
