@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
+import { resolveSitemap } from "next/dist/build/webpack/loaders/metadata/resolve-route-data";
 import type { Prisma } from "@prisma/client";
 import sitemap from "@/app/sitemap";
 import { prisma } from "@/lib/db";
@@ -55,7 +56,7 @@ test("sitemap emits each published product in five locales with canonical altern
     assert.equal(page.lastModified, updatedAt);
   }
   assert(pages.some(({ url }) => url === `${PUBLIC_SITE_ORIGIN}/vi/shop?city=dalat`));
-  assert.equal(pages.filter(({ url }) => url.endsWith("/shop?city=danang&type=bouquet")).length, 5);
+  assert.equal(pages.filter(({ url }) => url.endsWith("/shop?city=danang&amp;type=bouquet")).length, 5);
   assert.ok(!pages.some(({ url }) => url.endsWith("/shop?type=stand-tray")));
 });
 
@@ -72,4 +73,28 @@ test("a successful read of an empty catalog still returns the public sitemap", a
   const pages = await sitemap();
   assert(pages.some(({ url }) => url === `${PUBLIC_SITE_ORIGIN}/en/shop`));
   assert(!pages.some(({ url }) => new URL(url).pathname.includes("/shop/")));
+});
+
+test("the actual Next XML serializer escapes city facet URLs, hreflang and image query strings exactly once", async (t) => {
+  mockOtherSections(t);
+  const updatedAt = new Date("2026-12-27T00:00:00.000Z");
+  mockFindMany(t, prisma.product, async () =>
+    ["bouquet", "flower-basket", "stand-congrats", "stand-funeral"].map((productType) => ({
+      slug: productType + "-fixture", productType, updatedAt,
+      image: "https://example.com/art.webp?width=300&quality=80",
+      cityStock: [], categories: [{ category: { slug: "birthday", active: true } }],
+      attributes: [{ attribute: { slug: "rose", kind: "flower" } }],
+    })),
+  );
+  const xml = resolveSitemap(await sitemap());
+  for (const facet of ["type=bouquet", "type=flower-basket", "type=stand-congrats", "type=stand-funeral", "category=birthday", "flower=rose"]) {
+    for (const locale of ["vi", "en", "ru", "ko", "zh"]) {
+      const url = `${PUBLIC_SITE_ORIGIN}/${locale}/shop?city=danang&amp;${facet}`;
+      assert.ok(xml.includes(`<loc>${url}</loc>`), url);
+      assert.ok(xml.includes(`href="${url}"`), url);
+    }
+  }
+  assert.ok(xml.includes("<image:loc>https://example.com/art.webp?width=300&amp;quality=80</image:loc>"));
+  assert.doesNotMatch(xml, /&(?!amp;|lt;|gt;|quot;|apos;)/);
+  assert.doesNotMatch(xml, /&amp;amp;/);
 });
