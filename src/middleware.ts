@@ -46,9 +46,8 @@ function withLocaleCookie(response: NextResponse, locale: Locale) {
 }
 
 /** Auth cookie refresh — only where session actually matters. */
-function needsAuthRefresh(pathname: string) {
+export function needsAuthRefresh(pathname: string) {
   return (
-    pathname.startsWith("/admin") ||
     pathname.startsWith("/api") ||
     pathname.startsWith("/auth") ||
     /\/(account|checkout)(\/|$)/.test(pathname)
@@ -108,10 +107,13 @@ export async function middleware(request: NextRequest) {
   ) {
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-pathname", pathname);
-    return withSupabaseSession(
-      request,
-      NextResponse.next({ request: { headers: requestHeaders } }),
-    );
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
+    // Staff authentication is the signed sf_admin cookie, checked by requireStaff
+    // against StaffUser. Refreshing a separate Supabase customer session here
+    // adds a remote auth request to every admin navigation and server action.
+    return needsAuthRefresh(pathname)
+      ? withSupabaseSession(request, response)
+      : response;
   }
 
   const localeMatch = locales.find(
