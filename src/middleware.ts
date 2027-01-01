@@ -107,6 +107,9 @@ export async function middleware(request: NextRequest) {
   ) {
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-pathname", pathname);
+    if (pathname.startsWith("/admin")) {
+      requestHeaders.set("x-admin-start-ms", String(Date.now()));
+    }
     const response = NextResponse.next({ request: { headers: requestHeaders } });
     // Staff authentication is the signed sf_admin cookie, checked by requireStaff
     // against StaffUser. Refreshing a separate Supabase customer session here
