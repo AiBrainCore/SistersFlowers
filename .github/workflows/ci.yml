@@ -49,7 +49,7 @@ jobs:
       - name: Unit and integration tests
         run: |
           npm test
-          npx tsx --test src/lib/voucher-route.test.ts
+          npx tsx --test src/lib/voucher-route.test.ts src/lib/voucher-status.test.ts
           npx tsx --test src/lib/sitemap.test.ts
       - name: Isolated build
         run: npx prisma generate && NODE_OPTIONS='--max-old-space-size=1536' npx next build --webpack
