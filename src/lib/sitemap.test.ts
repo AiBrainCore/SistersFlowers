@@ -27,12 +27,17 @@ test("sitemap emits each published product in five locales with canonical altern
   mockOtherSections(t);
   const updatedAt = new Date("2026-12-27T00:00:00.000Z");
   const products = mockFindMany<Prisma.ProductFindManyArgs>(t, prisma.product, async () => [
-    { slug: "bouquet-fixture", image: "/products/bouquet.webp", updatedAt },
+    { slug: "bouquet-fixture", image: "/products/bouquet.webp", updatedAt, productType: "bouquet", cityStock: [], categories: [], attributes: [] },
   ]);
   const pages = await sitemap();
   assert.deepEqual(products.mock.calls[0]?.arguments[0], {
     where: { published: true, slug: { not: "" } },
-    select: { slug: true, image: true, updatedAt: true },
+    select: {
+      slug: true, image: true, updatedAt: true, productType: true,
+      cityStock: { select: { available: true, city: { select: { slug: true } } } },
+      categories: { select: { category: { select: { slug: true, active: true } } } },
+      attributes: { select: { attribute: { select: { slug: true, kind: true } } } },
+    },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }, { slug: "asc" }],
   });
   assert.equal(products.mock.callCount(), 1);
@@ -50,6 +55,8 @@ test("sitemap emits each published product in five locales with canonical altern
     assert.equal(page.lastModified, updatedAt);
   }
   assert(pages.some(({ url }) => url === `${PUBLIC_SITE_ORIGIN}/vi/shop?city=dalat`));
+  assert.equal(pages.filter(({ url }) => url.endsWith("/shop?city=danang&type=bouquet")).length, 5);
+  assert.ok(!pages.some(({ url }) => url.endsWith("/shop?type=stand-tray")));
 });
 
 test("a failed product read rejects sitemap generation rather than returning a partial sitemap", async (t) => {
