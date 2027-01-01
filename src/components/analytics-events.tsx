@@ -1,12 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   cartItems,
   isOnlineShopOrder,
   trackEcommerce,
   trackPurchaseOnce,
 } from "@/lib/analytics";
+import { CONSENT_EVENT } from "@/lib/cookie-consent";
+
+/** No pre-consent history is replayed; only the page/current checkout state is eligible. */
+function useConsentRevision() {
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const change = () => setRevision((value) => value + 1);
+    window.addEventListener(CONSENT_EVENT, change);
+    return () => window.removeEventListener(CONSENT_EVENT, change);
+  }, []);
+  return revision;
+}
 
 export function ViewItemTracker({
   locale,
@@ -16,11 +28,11 @@ export function ViewItemTracker({
   item: { sku?: string; slug: string; name: string; price: number };
 }) {
   const sent = useRef("");
+  const consentRevision = useConsentRevision();
   useEffect(() => {
     const key = `${item.sku || item.slug}:${item.price}:${locale}`;
     if (sent.current === key) return;
-    sent.current = key;
-    trackEcommerce(
+    if (trackEcommerce(
       "view_item",
       {
         currency: "VND",
@@ -35,8 +47,8 @@ export function ViewItemTracker({
         ],
       },
       locale,
-    );
-  }, [item.name, item.price, item.sku, item.slug, locale]);
+    )) sent.current = key;
+  }, [item.name, item.price, item.sku, item.slug, locale, consentRevision]);
   return null;
 }
 
@@ -62,6 +74,7 @@ export function CheckoutTracker({
   paymentMethod: string;
   shippingReady: boolean;
 }) {
+  const consentRevision = useConsentRevision();
   const began = useRef(false);
   const shippingKey = useRef("");
   const paymentKey = useRef("");
@@ -71,20 +84,18 @@ export function CheckoutTracker({
 
   useEffect(() => {
     if (!items.length || began.current) return;
-    began.current = true;
-    trackEcommerce(
+    if (trackEcommerce(
       "begin_checkout",
       { currency: "VND", value, items: cartItems(items) },
       locale,
-    );
-  }, [itemKey, items, locale, value]);
+    )) began.current = true;
+  }, [itemKey, items, locale, value, consentRevision]);
 
   useEffect(() => {
     if (!shippingReady || !items.length) return;
     const key = `${fulfillment}:${value}:${itemKey}`;
     if (shippingKey.current === key) return;
-    shippingKey.current = key;
-    trackEcommerce(
+    if (trackEcommerce(
       "add_shipping_info",
       {
         currency: "VND",
@@ -93,15 +104,14 @@ export function CheckoutTracker({
         items: cartItems(items),
       },
       locale,
-    );
-  }, [fulfillment, itemKey, items, locale, shippingReady, value]);
+    )) shippingKey.current = key;
+  }, [fulfillment, itemKey, items, locale, shippingReady, value, consentRevision]);
 
   useEffect(() => {
     if (!paymentMethod || !items.length) return;
     const key = `${paymentMethod}:${value}:${itemKey}`;
     if (paymentKey.current === key) return;
-    paymentKey.current = key;
-    trackEcommerce(
+    if (trackEcommerce(
       "add_payment_info",
       {
         currency: "VND",
@@ -110,8 +120,8 @@ export function CheckoutTracker({
         items: cartItems(items),
       },
       locale,
-    );
-  }, [itemKey, items, locale, paymentMethod, value]);
+    )) paymentKey.current = key;
+  }, [itemKey, items, locale, paymentMethod, value, consentRevision]);
 
   return null;
 }
@@ -142,6 +152,7 @@ export function PurchaseTracker({
     size?: string;
   }>;
 }) {
+  const consentRevision = useConsentRevision();
   const itemKey = items
     .map((item) => `${item.sku || item.slug}:${item.qty}:${item.price}`)
     .join("|");
@@ -156,6 +167,6 @@ export function PurchaseTracker({
       storeCode: city === "dalat" ? "SF-DALAT" : city === "danang" ? "SF-DANANG" : undefined,
       items: cartItems(items),
     });
-  }, [city, itemKey, items, locale, paid, sellerId, source, transactionId, value]);
+  }, [city, itemKey, items, locale, paid, sellerId, source, transactionId, value, consentRevision]);
   return null;
 }
