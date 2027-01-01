@@ -246,7 +246,7 @@ describe("internal analytics exclusion", () => {
 });
 
 describe("product contact analytics", () => {
-  it("emits contact intent only and excludes staff devices", () => {
+  it("emits contact intent only after analytics consent and excludes staff devices", () => {
     const globals = {
       window: { location: { pathname: "/vi/shop/bouquet-img-1280" }, dataLayer: [] as Record<string, unknown>[] },
       document: { cookie: "sf_staff=1" },
@@ -255,12 +255,12 @@ describe("product contact analytics", () => {
     for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
     try {
       const input = { channel: "zalo" as const, slug: "bouquet-img-1280", city: "danang", locale: "vi" };
-      for (const cookie of ["sf_staff=1", `${INTERNAL_ANALYTICS_COOKIE}=1`]) {
+      for (const cookie of ["", "sf_city=danang", consentCookie(false,false), consentCookie(false,true), "sf_staff=1; " + consentCookie(true,true), `${INTERNAL_ANALYTICS_COOKIE}=1; ${consentCookie(true,true)}`]) {
         globals.document.cookie = cookie;
         trackProductContactClick(input);
         assert.deepEqual(globals.window.dataLayer, []);
       }
-      globals.document.cookie = "sf_city=danang";
+      globals.document.cookie = "sf_city=danang; " + consentCookie(true,false);
       trackProductContactClick(input);
       assert.deepEqual(globals.window.dataLayer, [{
         event: "product_contact_click", contact_channel: "zalo",
