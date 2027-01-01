@@ -31,7 +31,6 @@ export type AdminNavLabels = {
   reports: string;
   invoices: string;
   builder: string;
-  cards: string;
   orders: string;
   studio: string;
   customers: string;
@@ -84,7 +83,6 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/products", key: "products", section: "products" },
       { href: "/admin/reviews", key: "reviews", section: "reviews" },
       { href: "/admin/builder", key: "builder", section: "builder" },
-      { href: "/admin/cards", key: "cards", section: "cards" },
       { href: "/admin/addons", key: "addons", section: "addons" },
       { href: "/admin/vouchers", key: "vouchers", section: "vouchers" },
       { href: "/admin/promotions", key: "promotions", section: "promotions" },

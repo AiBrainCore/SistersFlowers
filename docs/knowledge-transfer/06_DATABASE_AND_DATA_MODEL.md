@@ -43,7 +43,7 @@
 | JournalPostRevision | Journal snapshots |
 | EmailDeliveryLog | Mail send log |
 | EmailSuppression | Unsubscribe / suppression |
-| CardPrintProfile | Printer calibration |
+| CardPrintProfile | Retired printer calibration; pending migration archives rows in `sf_card_print_archive_20270101` before dropping the public table |
 | Workshop | Workshop event |
 | WorkshopSlugRedirect | Old workshop slugs |
 | WorkshopPartner | Workshop partners |

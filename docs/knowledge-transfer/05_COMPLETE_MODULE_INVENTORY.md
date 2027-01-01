@@ -228,12 +228,10 @@ Legend for the short status column: implementation / deployment / operations.
 - Files: `studio-contacts.ts`, `google-reviews-sync.ts`, cron route.
 - Status: PARTIALLY_IMPLEMENTED. Owner confirmed both Da Nang and Da Lat GBP profiles are verified on 27 December 2026.
 
-## 36. Card printing
-- Purpose: Long gift-card PDFs and Brother calibration.
-- Routes: `/admin/cards`, `/admin/cards/calibrate`, `POST /api/admin/cards/canva-split`.
-- Model: CardPrintProfile.
-- Status: implemented admin tool. Physical calibration UNVERIFIED.
-- Docs: `docs/CARD_PRINT.md`. Printer: Brother DCP-T430W. No direct printer network printing.
+## 36. Retired card printing
+- The Brother long-card PDF and calibration admin tool is retired; it is not the handwritten card add-on or partner vouchers.
+- The legacy `CardPrintProfile` data is archived by the pending decommission migration; see the migration and deployment notes. Do not execute it until the final production approval.
+- Historical printer layouts require private archiving before deleting the remaining public image assets.
 
 ## 37. Reports and analytics
 - Purpose: Payment/revenue report and CSV.

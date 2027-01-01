@@ -9,7 +9,7 @@
 - `src/lib/mail/public-site-url.test.ts`
 - `src/lib/product-gallery-images.test.ts`
 
-Covered areas include shop-bot recommendations, network pricing, promotions, pricing acceptance, checkout delivery, payment pricing, VietQR formatting, payment confirm flow, staff roles, staff push, order board, product votes, SEO product meta, HTML lang, dashboard stats, cards PDF, auth next-path, IndexNow, **B2B** (`src/lib/b2b/*.test.ts` — contacts/CSV/campaigns/queue; local DB integration).
+Covered areas include shop-bot recommendations, network pricing, promotions, pricing acceptance, checkout delivery, payment pricing, VietQR formatting, payment confirm flow, staff roles, staff push, order board, product votes, SEO product meta, HTML lang, dashboard stats, auth next-path, IndexNow, **B2B** (`src/lib/b2b/*.test.ts` — contacts/CSV/campaigns/queue; local DB integration). Legacy long-card printer PDF tests were removed with the retired module; order bill PDF remains separately implemented.
 
 B2B release-readiness re-run (2026-12-16, isolated local Postgres): full `npm test` **225/225**; see `docs/b2b/TEST_RESULTS.md`.
 

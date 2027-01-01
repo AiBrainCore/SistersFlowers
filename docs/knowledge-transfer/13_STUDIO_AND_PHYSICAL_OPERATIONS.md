@@ -31,16 +31,13 @@ No inventory quantity, supplier, purchase order, or waste module was found. Prod
 
 ## Printing
 
-- Brother DCP-T430W.
-- Long cards 210 × 600 mm, two Legal-size PDF passes.
-- Calibration stored in `CardPrintProfile`.
-- Print from office computer; no cloud raw printing.
-- Physical registration quality: UNVERIFIED.
-- Docs: `docs/CARD_PRINT.md`.
+The legacy Brother long-card PDF and calibration module is retired. Order bills
+still generate PDFs, and the handwritten card add-on remains available. Archive
+the original long-card designs privately before removing the public image assets.
 
 ## Gift cards and packaging
 
-Handwritten card is an add-on. Print templates live under `public/cards`. Packaging standards: UNKNOWN.
+Handwritten card is an add-on. Packaging standards: UNKNOWN.
 
 ## Workshops
 
@@ -57,7 +54,6 @@ Wedding and hotel pages collect inquiries. No event production planner was found
 - Manual delivery quote for some zones.
 - Confirm Da Nang local inventory processing in Merchant Center (GBP restored on 27 December 2026).
 - Single VPS deploy window during restart.
-- Printer calibration depends on physical paper checks.
 
 ## Hours
 
