@@ -232,13 +232,6 @@ body {
   }
 }
 
-.ih-bloom {
-  background:
-    radial-gradient(ellipse at 50% 40%, rgba(176, 84, 44, 0.22), transparent 55%),
-    radial-gradient(ellipse at 72% 68%, rgba(176, 84, 44, 0.14), transparent 50%),
-    radial-gradient(ellipse at 22% 78%, rgba(255, 244, 235, 0.7), transparent 45%);
-}
-
 @media (max-width: 767px) {
   .glass {
     background: rgba(255, 247, 241, 0.92);

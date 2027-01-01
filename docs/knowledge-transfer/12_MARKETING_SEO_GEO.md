@@ -14,7 +14,7 @@ Translation completeness: dictionaries exist for all five. A full key-by-key com
 | Canonical / metadata | Implemented | `buildPageMetadata` in `seo.ts` |
 | hreflang | Implemented in SEO helpers | verify rendered tags if changing SEO |
 | Sitemap | LIVE_VERIFIED 200 | `/sitemap.xml`, single root sitemap for Search Console |
-| robots | LIVE_VERIFIED 200 | disallows admin, api, voucher, account, checkout, classic, hero-3d |
+| robots | Historical December 2026 verification | disallowed admin, api, voucher, account, checkout, classic, hero-3d; the latter two now redirect directly to locale home and are crawlable so bots can discover the redirect |
 | Product JSON-LD | Implemented | Offer price caveats in pricing audit |
 | Local business JSON-LD | Implemented | studio addresses, foundingDate 2020 |
 | llms.txt | LIVE_VERIFIED 200 | `/llms.txt` |

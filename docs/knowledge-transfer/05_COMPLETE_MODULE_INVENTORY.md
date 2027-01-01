@@ -7,6 +7,9 @@
 > handoff storage key through `src/lib/checkout-hints.ts` so existing sessions
 > retain their hotel details. Other entries (including B2B and card printing)
 > also describe older states; verify current code before using this as a plan.
+> The Classic homepage and Hero 3D experiment were also removed in January
+> 2027. Their former public URLs (including `/hero-preview`) redirect directly
+> to the locale homepage; Homepage V2 and admin Hero preview remain active.
 
 Discovered modules: **55**. Each entry records purpose, implementation, status, and gaps. Production verification is page-level unless noted. “Deployed” means the code is on `main` and production SHA matched `main` on 2026-12-12; feature behavior beyond HTTP 200 is DEPLOYED_UNVERIFIED unless marked LIVE_VERIFIED.
 

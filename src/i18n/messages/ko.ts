@@ -101,21 +101,6 @@ export const ko = {
     featureFresh: "배송 전 사진",
     featureHandcrafted: "Zalo 확인",
   },
-  heroPreview: {
-    badge: "손으로 완성",
-    hint: "꽃다발을 발견하세요",
-    note: "",
-    back: "홈페이지로 돌아가기",
-  },
-  hero3d: {
-    badge: "손으로 완성",
-    hint: "드래그 · 핀치 · 회전",
-    note: "실제 WebGL PoC — 서드파티 CC0 샘플 모델 (Sisters SKU 아님)",
-    disclaimer:
-      "이 꽃다발 모델은 기술 테스트용 Khronos CC0 샘플입니다. Sisters Flowers 제품에는 자체 스튜디오 사진 또는 맞춤 스캔을 사용합니다.",
-    back: "현재 홈페이지로 돌아가기",
-    compare2d: "2.5D 미리보기",
-  },
   paths: {
     shopTitle: "바로 선물하기",
     shopBody: "꽃집에서 손을 떠난 그대로 촬영한 꽃다발입니다.",

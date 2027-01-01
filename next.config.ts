@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { locales } from "./src/i18n/config";
 
 /**
  * Production deploys set NEXT_DIST_DIR=.next.new so `next build` never
@@ -50,11 +51,22 @@ const nextConfig: NextConfig = {
     // to absolute Supabase URLs. Only the existing public catalog is allowed.
     const host = "vztzjqodazcolxfcljsf.supabase.co";
     const prefix = "/storage/v1/object/public/catalog";
-    return ["", "/vi", "/en", "/ru", "/ko", "/zh"].map((locale) => ({
-      source: `${locale}/https\\:/${host}${prefix}/:path+`,
-      destination: `https://${host}${prefix}/:path+`,
-      permanent: true,
-    }));
+    return [
+      ...["", ...locales.map((locale) => `/${locale}`)].map((locale) => ({
+        source: `${locale}/https\\:/${host}${prefix}/:path+`,
+        destination: `https://${host}${prefix}/:path+`,
+        permanent: true,
+      })),
+      // These public comparison URLs were reachable before Homepage V2.
+      // Redirect directly to the matching locale home, never via another page.
+      ...locales.flatMap((locale) =>
+        ["classic", "hero-3d", "hero-preview"].map((page) => ({
+          source: `/${locale}/${page}`,
+          destination: `/${locale}`,
+          permanent: true,
+        })),
+      ),
+    ];
   },
   async headers() {
     return [

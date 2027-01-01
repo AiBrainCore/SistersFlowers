@@ -15,7 +15,7 @@ Audited tree: `c340624` on 2026-12-12.
 | @supabase/ssr | 0.12.7 |
 | Node | UNKNOWN exact production version; deploy uses system Node on VPS |
 
-Other runtime libraries: nodemailer, sharp, pdf-lib, qrcode, web-push, TipTap, DOMPurify, @google/model-viewer.
+Other runtime libraries: nodemailer, sharp, pdf-lib, qrcode, web-push, TipTap, DOMPurify. The legacy 3D proof of concept and its `@google/model-viewer` dependency were removed in January 2027.
 
 `package.json` build:
 
