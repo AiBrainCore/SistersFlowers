@@ -47,6 +47,22 @@ function productName(
   return product.nameVi || product.nameEn;
 }
 
+function validFeedReview(row: { stars: number; body: string }) {
+  return Number.isInteger(row.stars) &&
+    row.stars >= 1 &&
+    row.stars <= 5 &&
+    row.body.trim().length > 0;
+}
+
+/** Admin badge count: never build two complete Merchant feeds just for a number. */
+export async function countApprovedReviewsForFeed(): Promise<number> {
+  const rows = await prisma.productReview.findMany({
+    where: { status: "approved", product: { published: true } },
+    select: { stars: true, body: true },
+  });
+  return rows.filter(validFeedReview).length;
+}
+
 export async function listApprovedReviewsForFeed(): Promise<
   ProductReviewFeedItem[]
 > {
@@ -76,7 +92,8 @@ export async function listApprovedReviewsForFeed(): Promise<
       },
     },
   });
-  if (!rows.length) return [];
+  const validRows = rows.filter(validFeedReview);
+  if (!validRows.length) return [];
   const [merchant, settings] = await Promise.all([
     buildCombinedMerchantFeed({ locale: "vi" }),
     prisma.googleMerchantSetting.findUnique({
@@ -90,34 +107,26 @@ export async function listApprovedReviewsForFeed(): Promise<
     ids.push(item.id);
     offers.set(item.itemGroupId, ids);
   }
-  return rows
-    .filter(
-      (row) =>
-        Number.isInteger(row.stars) &&
-        row.stars >= 1 &&
-        row.stars <= 5 &&
-        row.body.trim().length > 0,
-    )
-    .map((row) => {
-      const locale = ["vi", "en", "ru", "ko", "zh"].includes(row.locale)
-        ? row.locale
-        : "vi";
-      const productUrl = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${row.product.slug}`;
-      return {
-        id: row.id,
-        stars: row.stars,
-        body: row.body,
-        displayName: row.displayName,
-        locale,
-        createdAt: row.createdAt,
-        productName: productName(row.product, locale),
-        productUrl,
-        reviewUrl: `${productUrl}#review-${row.id}`,
-        sku: row.product.sku,
-        offerIds: offers.get(row.product.sku) ?? [],
-        brand: settings?.brand || merchant.meta.brand || "Sisters Flowers",
-      };
-    });
+  return validRows.map((row) => {
+    const locale = ["vi", "en", "ru", "ko", "zh"].includes(row.locale)
+      ? row.locale
+      : "vi";
+    const productUrl = `${PUBLIC_SITE_ORIGIN}/${locale}/shop/${row.product.slug}`;
+    return {
+      id: row.id,
+      stars: row.stars,
+      body: row.body,
+      displayName: row.displayName,
+      locale,
+      createdAt: row.createdAt,
+      productName: productName(row.product, locale),
+      productUrl,
+      reviewUrl: `${productUrl}#review-${row.id}`,
+      sku: row.product.sku,
+      offerIds: offers.get(row.product.sku) ?? [],
+      brand: settings?.brand || merchant.meta.brand || "Sisters Flowers",
+    };
+  });
 }
 
 export function productReviewsToXml(reviews: ProductReviewFeedItem[]) {
