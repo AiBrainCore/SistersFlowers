@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { Be_Vietnam_Pro, Source_Serif_4 } from "next/font/google";
 import {
-  GoogleTagManagerBody,
   GoogleTagManagerHead,
 } from "@/components/google-tag-manager";
 import { excludeAnalyticsOnRequest, INTERNAL_ANALYTICS_COOKIE } from "@/lib/gtm";
@@ -110,7 +109,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {!trackingExcluded && <GoogleTagManagerHead />}
       </head>
       <body className="min-h-full bg-paper font-sans text-ink">
-        {!trackingExcluded && <GoogleTagManagerBody />}
         {children}
       </body>
     </html>

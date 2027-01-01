@@ -6,6 +6,9 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { BRAND } from "@/lib/brand";
 import { SellerDisclosure } from "@/components/seller-disclosure";
 
+import { CookiePreferencesButton } from "@/components/cookie-consent";
+import { COOKIE_COPY } from "@/lib/cookie-consent-copy";
+
 const BRAND_SINCE = 2020;
 
 export function SiteFooter({
@@ -40,6 +43,7 @@ export function SiteFooter({
   const legalLinks = [
     { href: `/${locale}/terms`, label: nav.terms },
     { href: `/${locale}/privacy`, label: nav.privacy },
+    { href: `/${locale}/cookie-policy`, label: COOKIE_COPY[locale].policy },
     { href: `/${locale}/payment-policy`, label: nav.paymentPolicy },
     { href: `/${locale}/return-policy`, label: nav.returnPolicy },
     { href: `/${locale}/contact`, label: t.legalContact },
@@ -108,6 +112,7 @@ export function SiteFooter({
                 {item.label}
               </FooterLink>
             ))}
+            <CookiePreferencesButton locale={locale} className="min-h-10 text-left text-sm text-forest/80 hover:text-citrus underline underline-offset-4" />
           </FooterColumn>
         </div>
 

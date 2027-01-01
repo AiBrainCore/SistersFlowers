@@ -1,6 +1,7 @@
 "use client";
 
 import { excludeAnalyticsInBrowser } from "@/lib/gtm";
+import { browserConsent } from "@/lib/cookie-consent";
 
 type AnalyticsItem = {
   item_id: string;
@@ -16,8 +17,10 @@ declare global {
   }
 }
 
-function staffVisit() {
-  return excludeAnalyticsInBrowser(window.location.pathname, document.cookie);
+function mayTrack() {
+  return typeof window !== "undefined" &&
+    !excludeAnalyticsInBrowser(window.location.pathname, document.cookie) &&
+    browserConsent()?.analytics === true;
 }
 
 function readCookie(name: string) {
@@ -30,14 +33,15 @@ function readCookie(name: string) {
 
 function campaignContext() {
   const params = new URLSearchParams(window.location.search);
-  const stored = sessionStorage.getItem("sf_campaign");
+  let stored: string | null = null;
+  try { stored = sessionStorage.getItem("sf_campaign"); } catch { /* optional storage blocked */ }
   const current = {
     source: params.get("utm_source") || "",
     medium: params.get("utm_medium") || "",
     campaign: params.get("utm_campaign") || "",
   };
   if (current.source || current.medium || current.campaign) {
-    sessionStorage.setItem("sf_campaign", JSON.stringify(current));
+    try { sessionStorage.setItem("sf_campaign", JSON.stringify(current)); } catch { /* optional storage blocked */ }
     return current;
   }
   if (!stored) return current;
@@ -53,7 +57,7 @@ export function trackEcommerce(
   ecommerce: Record<string, unknown>,
   locale?: string,
 ) {
-  if (typeof window === "undefined" || staffVisit()) return;
+  if (!mayTrack()) return false;
   const campaign = campaignContext();
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ ecommerce: null });
@@ -66,6 +70,7 @@ export function trackEcommerce(
     campaign_name: campaign.campaign || undefined,
     ecommerce,
   });
+  return true;
 }
 
 /** A contact link opening is an intent signal, never an ecommerce purchase. */
@@ -75,7 +80,7 @@ export function trackProductContactClick(input: {
   city: string;
   locale: string;
 }) {
-  if (typeof window === "undefined" || staffVisit()) return;
+  if (!mayTrack()) return false;
   // GA4 attaches traffic source to the session; no message, URL, phone,
   // personal identifiers or monetary value are sent in this event.
   window.dataLayer = window.dataLayer || [];
@@ -86,6 +91,7 @@ export function trackProductContactClick(input: {
     city: input.city,
     locale: input.locale,
   });
+  return true;
 }
 
 export function cartItems(
@@ -121,11 +127,10 @@ export function trackPurchaseOnce(input: {
   sellerId?: string;
   storeCode?: string;
 }) {
-  if (typeof window === "undefined" || staffVisit()) return;
+  if (!mayTrack()) return false;
   const key = `sf_purchase_${input.transactionId}`;
-  if (localStorage.getItem(key)) return;
-  localStorage.setItem(key, "1");
-  trackEcommerce(
+  try { if (localStorage.getItem(key)) return false; } catch { /* optional storage blocked */ }
+  const sent = trackEcommerce(
     "purchase",
     {
       transaction_id: input.transactionId,
@@ -138,4 +143,8 @@ export function trackPurchaseOnce(input: {
     },
     input.locale,
   );
+  if (sent) {
+    try { localStorage.setItem(key, "1"); } catch { /* GA4 transaction ID deduplicates */ }
+  }
+  return sent;
 }

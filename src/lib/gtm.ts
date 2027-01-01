@@ -1,3 +1,5 @@
+import { CONSENT_COOKIE, CONSENT_EVENT, CONSENT_MAX_AGE } from "@/lib/cookie-consent";
+
 /**
  * Google Tag Manager container for Sisters Flowers.
  * Set NEXT_PUBLIC_GTM_ID="" to disable (e.g. local). Unset → default container.
@@ -79,21 +81,65 @@ export function gtmBootstrapScript(id: string) {
     w.__sfAnalyticsNavigationGuard=true;
   }
   if(excluded())return;
+  function choice(){
+    var name='${CONSENT_COOKIE}=';
+    var part=d.cookie.split(';').map(function(p){return p.trim();}).find(function(p){return p.indexOf(name)===0;});
+    var match=part&&/^v1\\.([01])\\.([01])\\.(\\d{1,12})$/.exec(part.slice(name.length));
+    var at=match&&Number(match[3])*1000, now=Date.now();
+    if(!match||!Number.isSafeInteger(at)||at>now+60000||now-at>=${CONSENT_MAX_AGE}*1000)return {analytics:false,advertising:false};
+    return {analytics:match[1]==='1',advertising:match[2]==='1'};
+  }
+  function settings(c){
+    return {analytics_storage:c.analytics?'granted':'denied',
+      ad_storage:c.advertising?'granted':'denied',
+      ad_user_data:c.advertising?'granted':'denied',
+      ad_personalization:c.advertising?'granted':'denied'};
+  }
   w[l]=w[l]||[];
   w.gtag=function(){w[l].push(arguments);};
-  w.gtag('js', new Date());
-  w[l].push({'gtm.start': new Date().getTime(),event:'gtm.js'});
+  w.gtag('consent','default',settings({analytics:false,advertising:false}));
+  w.gtag('set','ads_data_redaction',true);
+  w.gtag('set','url_passthrough',false);
+  var applied=choice(),loaded=false,scheduled=false,initialized=false;
+  w.gtag('consent','update',settings(applied));
   function load(){
-    if(excluded())return;
+    scheduled=false;
+    // Current published container only has GA4 destinations. Advertising-only
+    // preference must not start GA4. Any future custom marketing tags must be
+    // gated on ad consent in GTM, not just rely on Google defaults.
+    if(excluded()||loaded||!choice().analytics)return;
+    loaded=true;
     var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
     j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
     f.parentNode.insertBefore(j,f);
   }
-  if (w.requestIdleCallback) {
-    w.requestIdleCallback(load, { timeout: 4500 });
-  } else {
-    w.addEventListener('load', function () { setTimeout(load, 2500); });
+  function schedule(){
+    if(scheduled||loaded||excluded()||!choice().analytics)return;
+    scheduled=true;
+    if(!initialized){
+      initialized=true;
+      w.gtag('js',new Date());
+      w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+    }
+    if(w.requestIdleCallback)w.requestIdleCallback(load,{timeout:4500});
+    else if(d.readyState==='complete')w.setTimeout(load,0);
+    else w.addEventListener('load',function(){w.setTimeout(load,2500);},{once:true});
   }
+  function sync(event){
+    if(excluded())return;
+    var next=choice();
+    if(next.analytics===applied.analytics&&next.advertising===applied.advertising)return;
+    var revoked=(applied.analytics&&!next.analytics)||(applied.advertising&&!next.advertising);
+    applied=next;
+    w.gtag('consent','update',settings(next));
+    // Google tags already present cannot be fully unloaded. Reload on withdrawal
+    // after the denied signal so the next document contains no disallowed tags.
+    if(revoked&&initialized&&event&&event.type==='focus'){w.location.reload();return;}
+    schedule();
+  }
+  w.addEventListener('${CONSENT_EVENT}',sync);
+  w.addEventListener('focus',sync);
+  schedule();
 })(window,document,'script','dataLayer',${JSON.stringify(id)});
 `;
 }

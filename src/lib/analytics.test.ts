@@ -7,6 +7,8 @@ import {
   trackProductContactClick,
   trackPurchaseOnce,
 } from "@/lib/analytics";
+import { encodeConsent, readConsent, googleConsent, CONSENT_COOKIE, CONSENT_EVENT, CONSENT_MAX_AGE, OPTIONAL_DENIED } from "@/lib/cookie-consent";
+import { COOKIE_COPY } from "@/lib/cookie-consent-copy";
 import { runInNewContext } from "node:vm";
 import { NextRequest } from "next/server";
 import { middleware } from "@/middleware";
@@ -16,6 +18,9 @@ import {
   gtmBootstrapScript,
   INTERNAL_ANALYTICS_COOKIE,
 } from "@/lib/gtm";
+
+const consentCookie = (analytics: boolean, advertising: boolean, now = Date.now()) =>
+  `${CONSENT_COOKIE}=${encodeConsent({analytics, advertising}, now)}`;
 
 describe("cartItems", () => {
   it("uses SKU when present and keeps quantity and price", () => {
@@ -95,7 +100,7 @@ describe("internal analytics exclusion", () => {
     let idle: (() => void) | undefined;
     const inserted: string[] = [];
     const assigned: string[] = [];
-    const listeners: Record<string, Array<(event?: { stopImmediatePropagation?: () => void }) => void>> = {};
+    const listeners: Record<string, Array<(event?: { type?: string; stopImmediatePropagation?: () => void }) => void>> = {};
     const location = {
       pathname,
       href: `https://sistersflowers.vn${pathname}`,
@@ -109,7 +114,7 @@ describe("internal analytics exclusion", () => {
         pushState(...args: unknown[]) { void args; },
         replaceState(...args: unknown[]) { void args; },
       },
-      addEventListener: (name: string, callback: (event?: { stopImmediatePropagation?: () => void }) => void) => {
+      addEventListener: (name: string, callback: (event?: { type?: string; stopImmediatePropagation?: () => void }) => void) => {
         (listeners[name] ||= []).push(callback);
       },
       requestIdleCallback(callback: () => void) { idle = callback; },
@@ -134,19 +139,45 @@ describe("internal analytics exclusion", () => {
   });
 
   it("keeps the usual deferred GTM download for clients and rechecks the opt-out before download", () => {
-    const customer = runBootstrap("/vi/shop", "sf_city=danang");
-    assert.equal(customer.window.dataLayer?.length, 2);
+    const customer = runBootstrap("/vi/shop", "sf_city=danang; " + consentCookie(true,true));
+    assert.ok((customer.window.dataLayer?.length ?? 0) >= 6);
     assert.deepEqual(customer.inserted, []);
     customer.runIdle();
     assert.deepEqual(customer.inserted, ["https://www.googletagmanager.com/gtm.js?id=GTM-TEST"]);
-    const staff = runBootstrap("/vi/shop", "");
-    staff.document.cookie = "sf_staff=1";
+    const staff = runBootstrap("/vi/shop", consentCookie(true,true));
+    staff.document.cookie = "sf_staff=1; " + consentCookie(true,true);
     staff.runIdle();
     assert.deepEqual(staff.inserted, []);
-    const admin = runBootstrap("/vi/shop", "");
+    const admin = runBootstrap("/vi/shop", consentCookie(true,true));
     admin.window.location.pathname = "/admin";
     admin.runIdle();
     assert.deepEqual(admin.inserted, []);
+  });
+
+  it("blocks GTM and optional cookies until analytics is explicitly accepted", () => {
+    for (const cookie of ["", "sf_city=danang", consentCookie(false,false), consentCookie(false,true), consentCookie(true,true, Date.now()-CONSENT_MAX_AGE*1000-1000)]) {
+      const state = runBootstrap("/vi/shop", cookie);
+      state.runIdle();
+      assert.deepEqual(state.inserted, []);
+    }
+    const state = runBootstrap("/vi/shop", "");
+    const first = Array.from(state.window.dataLayer?.[0] as ArrayLike<unknown>);
+    assert.equal(first[0], "consent");
+    assert.equal(first[1], "default");
+    assert.equal((first[2] as Record<string, string>).analytics_storage, "denied");
+    state.document.cookie = consentCookie(true,false);
+    state.listeners[CONSENT_EVENT]?.[0]?.({type:CONSENT_EVENT});
+    state.runIdle();
+    assert.equal(state.inserted.length, 1);
+    const updates = state.window.dataLayer?.map((item) => Array.from(item as ArrayLike<unknown>)).filter((item) => item[0]==="consent" && item[1]==="update") ?? [];
+    const flags = updates.at(-1)?.[2] as Record<string,string>;
+    assert.equal(flags.analytics_storage, "granted");
+    assert.equal(flags.ad_storage, "denied");
+    assert.equal(flags.ad_user_data, "denied");
+    assert.equal(flags.ad_personalization, "denied");
+    state.document.cookie = consentCookie(false,false);
+    state.listeners.focus?.[0]?.({type:"focus"});
+    assert.deepEqual(state.assigned, ["reload"]);
   });
 
   it("forces a document navigation before an initialized GTM can cross into admin or an internal browser state", () => {
@@ -189,14 +220,14 @@ describe("internal analytics exclusion", () => {
     for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
     try {
       const order = { transactionId: "test-order", value: 500000, items: [], city: "danang" };
-      for (const cookie of ["sf_staff=1", `${INTERNAL_ANALYTICS_COOKIE}=1`]) {
+      for (const cookie of ["", consentCookie(false,false), consentCookie(false,true), "sf_staff=1; "+consentCookie(true,true), `${INTERNAL_ANALYTICS_COOKIE}=1; ${consentCookie(true,true)}`]) {
         globals.document.cookie = cookie;
         trackEcommerce("add_to_cart", { value: 500000 });
         trackPurchaseOnce(order);
         assert.deepEqual(globals.window.dataLayer, []);
         assert.equal(values.has("sf_purchase_test-order"), false);
       }
-      globals.document.cookie = "sf_city=danang";
+      globals.document.cookie = "sf_city=danang; " + consentCookie(true,true);
       trackEcommerce("add_to_cart", { value: 500000 });
       trackPurchaseOnce(order);
       trackPurchaseOnce(order);
@@ -215,7 +246,7 @@ describe("internal analytics exclusion", () => {
 });
 
 describe("product contact analytics", () => {
-  it("emits contact intent only and excludes staff devices", () => {
+  it("emits contact intent only after analytics consent and excludes staff devices", () => {
     const globals = {
       window: { location: { pathname: "/vi/shop/bouquet-img-1280" }, dataLayer: [] as Record<string, unknown>[] },
       document: { cookie: "sf_staff=1" },
@@ -224,12 +255,12 @@ describe("product contact analytics", () => {
     for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
     try {
       const input = { channel: "zalo" as const, slug: "bouquet-img-1280", city: "danang", locale: "vi" };
-      for (const cookie of ["sf_staff=1", `${INTERNAL_ANALYTICS_COOKIE}=1`]) {
+      for (const cookie of ["", "sf_city=danang", consentCookie(false,false), consentCookie(false,true), "sf_staff=1; " + consentCookie(true,true), `${INTERNAL_ANALYTICS_COOKIE}=1; ${consentCookie(true,true)}`]) {
         globals.document.cookie = cookie;
         trackProductContactClick(input);
         assert.deepEqual(globals.window.dataLayer, []);
       }
-      globals.document.cookie = "sf_city=danang";
+      globals.document.cookie = "sf_city=danang; " + consentCookie(true,false);
       trackProductContactClick(input);
       assert.deepEqual(globals.window.dataLayer, [{
         event: "product_contact_click", contact_channel: "zalo",
@@ -244,5 +275,31 @@ describe("product contact analytics", () => {
         else Reflect.deleteProperty(globalThis, key);
       }
     }
+  });
+});
+
+describe("versioned cookie preferences", () => {
+  it("never treats missing, expired, malformed or unknown versions as permission", () => {
+    const now = Date.now();
+    for (const value of ["", "sf_other=1", `${CONSENT_COOKIE}=true`, `${CONSENT_COOKIE}=v2.1.1.123`,
+      consentCookie(true,true,now - CONSENT_MAX_AGE*1000-1000)]) {
+      assert.equal(readConsent(value,now), null);
+    }
+    for (const analytics of [false,true]) for (const advertising of [false,true]) {
+      const saved = readConsent(consentCookie(analytics,advertising,now),now)!;
+      assert.equal(saved.analytics,analytics);
+      assert.equal(saved.advertising,advertising);
+      assert.equal(googleConsent(saved).analytics_storage,analytics?"granted":"denied");
+      assert.equal(googleConsent(saved).ad_user_data,advertising?"granted":"denied");
+    }
+  });
+  it("keeps the consent labels and detailed policies complete in all five languages", () => {
+    assert.deepEqual(Object.keys(COOKIE_COPY).sort(), ["en","ko","ru","vi","zh"]);
+    const keys = Object.keys(COOKIE_COPY.en).sort();
+    for (const copy of Object.values(COOKIE_COPY)) {
+      assert.deepEqual(Object.keys(copy).sort(),keys);
+      for (const value of Object.values(copy)) assert.ok(value.trim());
+    }
+    assert.deepEqual(OPTIONAL_DENIED,{analytics:false,advertising:false});
   });
 });

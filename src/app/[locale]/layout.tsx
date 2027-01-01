@@ -16,6 +16,7 @@ import { LocaleHtmlLang } from "@/components/locale-html-lang";
 import { CityQuerySync } from "@/components/city-query-sync";
 import { IvoryRoot } from "@/components/ivory/IvoryRoot";
 import { WebMcpTools } from "@/components/webmcp-tools";
+import { CookieConsent } from "@/components/cookie-consent";
 import { GoogleCustomerReviewsBadge } from "@/components/google-customer-reviews-badge";
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -28,7 +29,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   // Messenger webview is a dedicated focused route, not the normal storefront.
-  if ([`/${locale}/ivory-guide`,`/${locale}/ivory-flower-rush`].includes((await headers()).get("x-pathname")?.replace(/\/$/,"")||"")) return children;
+  if ([`/${locale}/ivory-guide`,`/${locale}/ivory-flower-rush`].includes((await headers()).get("x-pathname")?.replace(/\/$/,"")||"")) return <>{children}<CookieConsent locale={locale as Locale} standalone /></>;
   const [{ dictionary, activeCity }, categories, cities] = await Promise.all([
     getStorefrontDictionary(locale as Locale),
     listActiveCategories(),
@@ -61,6 +62,7 @@ export default async function LocaleLayout({
           <IvoryRoot locale={locale as Locale} dictionary={dictionary} />
           <WebMcpTools locale={locale as Locale} />
           <GoogleCustomerReviewsBadge />
+          <CookieConsent locale={locale as Locale} />
         </div>
       </LocationProvider>
     </CartProvider>
