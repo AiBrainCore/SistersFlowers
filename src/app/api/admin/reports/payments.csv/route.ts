@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getStaffSession } from "@/lib/admin-auth";
 import {
-  buildPaymentsReport,
+  exportPaymentsReport,
   paymentsReportToCsv,
 } from "@/lib/payments/reporting";
 import { roleAtLeast } from "@/lib/staff-roles";
@@ -25,13 +25,38 @@ export async function GET(req: Request) {
   const from = fromRaw ? new Date(fromRaw) : null;
   const to = toRaw ? new Date(toRaw) : null;
 
-  const rows = await buildPaymentsReport({
+  const batches = exportPaymentsReport({
     citySlug: city,
     from: from && !Number.isNaN(from.getTime()) ? from : null,
     to: to && !Number.isNaN(to.getTime()) ? to : null,
   });
-  const csv = paymentsReportToCsv(rows);
-  return new NextResponse(csv, {
+  const encoder = new TextEncoder();
+  let headerSent = false;
+  const stream = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        if (!headerSent) {
+          controller.enqueue(encoder.encode(`${paymentsReportToCsv([])}\n`));
+          headerSent = true;
+          return;
+        }
+        const batch = await batches.next();
+        if (batch.done) {
+          controller.close();
+          return;
+        }
+        controller.enqueue(encoder.encode(
+          `${paymentsReportToCsv(batch.value).split("\n").slice(1).join("\n")}\n`,
+        ));
+      } catch (error) {
+        controller.error(error);
+      }
+    },
+    async cancel() {
+      await batches.return(undefined);
+    },
+  });
+  return new NextResponse(stream, {
     status: 200,
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

@@ -52,9 +52,11 @@ export async function AdminShell({
     redirect("/admin?denied=1");
   }
 
-  const { locale, t } = await getAdminT();
+  const [{ locale, t }, cityView] = await Promise.all([
+    getAdminT(),
+    readAdminCityView(staff.cityScope),
+  ]);
   const showPush = canEnableStaffPush(staff.role);
-  const cityView = await readAdminCityView(staff.cityScope);
   const showCityBar = !hideCityBar && staff.cityScope === "both";
   const ivoryUnread = canAccessSection(staff.role, "ivory")
     ? await prisma.ivoryConversation.count({
