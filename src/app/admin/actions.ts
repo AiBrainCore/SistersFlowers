@@ -974,16 +974,23 @@ export async function createStudioOrderAction(formData: FormData) {
     .getAll("linePrice")
     .map((v) => String(v).trim());
   const structuredNamesVi = formData.getAll("lineNameVi").map((v) => String(v).trim().slice(0, 250));
-  const structuredLines: { name: string; nameVi?: string; qty: number; price: number }[] = [];
+  const structuredSlugs = formData.getAll("lineProductSlug").map((v) => String(v).trim());
+  const structuredLines: { name: string; nameVi?: string; qty: number; price: number; productSlug?: string }[] = [];
   for (let i = 0; i < structuredNames.length; i++) {
     const name = structuredNames[i];
     if (!name) continue;
     const qty = Math.max(1, Number(structuredQty[i]) || 1);
     const price = Math.max(0, Math.round(Number(structuredPrice[i]) || 0));
     if (!price) continue;
-    structuredLines.push({ name, nameVi: structuredNamesVi[i] || undefined, qty, price });
+    structuredLines.push({
+      name,
+      nameVi: structuredNamesVi[i] || undefined,
+      qty,
+      price,
+      productSlug: structuredSlugs[i] || undefined,
+    });
   }
-  const extraLines: { name: string; nameVi?: string; qty: number; price: number }[] =
+  const extraLines: { name: string; nameVi?: string; qty: number; price: number; productSlug?: string }[] =
     parseStudioLines(String(formData.get("lines") || ""));
   const lines = [...structuredLines, ...extraLines];
 
@@ -1253,6 +1260,15 @@ export async function createStudioOrderAction(formData: FormData) {
     saveStudioOrderPhoto,
   } = await import("@/lib/studio-order-photos");
 
+  const catalogSlugs = [...new Set(lines.map((line) => line.productSlug).filter(Boolean))] as string[];
+  const catalogProducts = catalogSlugs.length
+    ? await prisma.product.findMany({
+        where: { slug: { in: catalogSlugs }, published: true },
+        select: { slug: true, image: true },
+      })
+    : [];
+  const catalogImageBySlug = new Map(catalogProducts.map((product) => [product.slug, product.image]));
+
   const photoCounts = await Promise.all(
     lines.map(async (line, lineIndex) => {
       const files = formData
@@ -1301,12 +1317,13 @@ export async function createStudioOrderAction(formData: FormData) {
         (row): row is { url: string; mime: string; sortOrder: number } =>
           Boolean(row),
       );
-      const primaryImage = mediaCreates[0]?.url || "";
+      const catalogImage = line.productSlug ? catalogImageBySlug.get(line.productSlug) || "" : "";
+      const primaryImage = mediaCreates[0]?.url || catalogImage;
 
       const item = await prisma.orderItem.create({
         data: {
           orderId: order.id,
-          slug: `studio-line-${lineIndex + 1}`,
+          slug: line.productSlug || `studio-line-${lineIndex + 1}`,
           name: line.name,
           nameVi: studioInvoiceNames[lineIndex]?.nameVi || null,
           price: line.price,

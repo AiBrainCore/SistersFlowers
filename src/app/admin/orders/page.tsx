@@ -32,6 +32,7 @@ import {
   ymdInSaigon,
 } from "@/lib/saigon-date";
 import { remainAmount } from "@/lib/studio-orders";
+import { resolveOrderItemImage } from "@/lib/order-item-image";
 import { PAYMENT_METHODS } from "@/lib/payments/methods";
 import {
   orderWhereForCityScope,
@@ -170,8 +171,13 @@ export default async function AdminOrdersPage({
         depositAmount: true,
         depositRequired: true,
         items: {
-          take: 1,
-          select: { name: true, qty: true, image: true },
+          select: {
+            name: true,
+            qty: true,
+            image: true,
+            slug: true,
+            media: { select: { url: true, sortOrder: true }, orderBy: { sortOrder: "asc" }, take: 1 },
+          },
           orderBy: { id: "asc" },
         },
         _count: { select: { items: true } },
@@ -211,6 +217,27 @@ export default async function AdminOrdersPage({
           : staff.cityScope,
     }),
   ]);
+
+  const missingImageItems = orders.flatMap((order) =>
+    order.items.filter((item) => !resolveOrderItemImage(item)),
+  );
+  const catalogImages = missingImageItems.length
+    ? await prisma.product.findMany({
+        where: {
+          published: true,
+          OR: [
+            { slug: { in: missingImageItems.map((item) => item.slug).filter(Boolean) } },
+            { sku: { in: missingImageItems.map((item) => item.slug).filter(Boolean) } },
+            { nameVi: { in: missingImageItems.map((item) => item.name).filter(Boolean) } },
+            { nameEn: { in: missingImageItems.map((item) => item.name).filter(Boolean) } },
+            { nameRu: { in: missingImageItems.map((item) => item.name).filter(Boolean) } },
+            { nameKo: { in: missingImageItems.map((item) => item.name).filter(Boolean) } },
+            { nameZh: { in: missingImageItems.map((item) => item.name).filter(Boolean) } },
+          ],
+        },
+        select: { slug: true, sku: true, nameVi: true, nameEn: true, nameRu: true, nameKo: true, nameZh: true, image: true },
+      })
+    : [];
 
   const counts = {
     new: countNew,
@@ -307,9 +334,6 @@ export default async function AdminOrdersPage({
           canOps={canOps}
           labels={{
             title: t.orders.alertsTitle,
-            enableSound: t.orders.alertsEnableSound,
-            soundOn: t.orders.alertsSoundOn,
-            muteSound: t.orders.alertsMuteSound,
             mutedUntil: t.orders.alertsMutedUntil,
             openOrder: t.orders.alertsOpenOrder,
             startMaking: t.orders.alertsStartMaking,
@@ -319,7 +343,6 @@ export default async function AdminOrdersPage({
             urgent: t.orders.alertUrgent,
             critical: t.orders.alertCritical,
             empty: t.orders.alertsEmptyMuted,
-            soundHint: t.orders.alertsSoundHint,
             deliver: t.orders.alertsDeliver,
             timeLeft: t.orders.alertsTimeLeft,
             timeOverdue: t.orders.alertsTimeOverdue,
@@ -413,7 +436,7 @@ export default async function AdminOrdersPage({
               const stage = orderBoardStage(order);
               const code = order.saleCode || order.reference;
               const thumb =
-                order.items.map((item) => item.image || "").find(Boolean) ||
+                order.items.map((item) => resolveOrderItemImage(item, catalogImages)).find(Boolean) ||
                 "";
               const itemSummary = order.items
                 .slice(0, 1)
