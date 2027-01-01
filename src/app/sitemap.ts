@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { locales, type Locale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
 import { listPublishedJournalPosts } from "@/lib/journal";
-import { shopHubPaths } from "@/lib/shop-hubs";
+import { shopHubPathsWithStock } from "@/lib/shop-hubs";
 import { seoPublicUrl } from "@/lib/seo";
 import {
   listPublicArchiveWorkshops,
@@ -90,7 +90,12 @@ function listSitemapProducts() {
   // This is a read of the published catalog, not a storefront search.
   return prisma.product.findMany({
     where: { published: true, slug: { not: "" } },
-    select: { slug: true, image: true, updatedAt: true },
+    select: {
+      slug: true, image: true, updatedAt: true, productType: true,
+      cityStock: { select: { available: true, city: { select: { slug: true } } } },
+      categories: { select: { category: { select: { slug: true, active: true } } } },
+      attributes: { select: { attribute: { select: { slug: true, kind: true } } } },
+    },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }, { slug: "asc" }],
   });
 }
@@ -99,6 +104,7 @@ function appendLocalePages(
   pages: MetadataRoute.Sitemap,
   locale: Locale,
   products: Awaited<ReturnType<typeof listSitemapProducts>>,
+  hubPaths: string[],
   posts: Awaited<ReturnType<typeof listPublishedJournalPosts>>,
   workshops: Array<
     | Awaited<ReturnType<typeof listPublicUpcomingWorkshops>>[number]
@@ -118,7 +124,7 @@ function appendLocalePages(
     );
   }
 
-  for (const pathWithoutLocale of shopHubPaths()) {
+  for (const pathWithoutLocale of hubPaths) {
     pages.push(
       entry({
         locale,
@@ -195,8 +201,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const workshops = [...upcomingWorkshops, ...archiveWorkshops];
   const pages: MetadataRoute.Sitemap = [];
 
+  const hubPaths = shopHubPathsWithStock(products);
   for (const locale of locales) {
-    appendLocalePages(pages, locale, products, posts, workshops);
+    appendLocalePages(pages, locale, products, hubPaths, posts, workshops);
   }
 
   return pages;
