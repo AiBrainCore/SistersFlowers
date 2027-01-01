@@ -24,7 +24,7 @@ import { DELIVERY_TIME_SLOTS } from "@/lib/delivery-time-slots";
 import {
   clearCheckoutHints,
   readCheckoutHints,
-} from "@/features/shop-bot/checkout-hints";
+} from "@/lib/checkout-hints";
 import { CheckoutBuyerMode } from "@/components/checkout-buyer-mode";
 import { InvoiceDetailsFields } from "@/components/invoice-details-fields";
 import { billingFromForm, type BillingDetails } from "@/lib/invoices/billing";

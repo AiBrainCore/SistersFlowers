@@ -1,5 +1,13 @@
 # 05 — Complete Module Inventory
 
+> Historical inventory from December 2026, not the current runtime map. The
+> rule-based Shop Bot described in §14 was never mounted in the current locale
+> layout and is retired in the legacy Shop Bot cleanup. Ivory remains the live
+> web/Messenger assistant. Checkout continues to read the former Shop Bot
+> handoff storage key through `src/lib/checkout-hints.ts` so existing sessions
+> retain their hotel details. Other entries (including B2B and card printing)
+> also describe older states; verify current code before using this as a plan.
+
 Discovered modules: **55**. Each entry records purpose, implementation, status, and gaps. Production verification is page-level unless noted. “Deployed” means the code is on `main` and production SHA matched `main` on 2026-12-12; feature behavior beyond HTTP 200 is DEPLOYED_UNVERIFIED unless marked LIVE_VERIFIED.
 
 Legend for the short status column: implementation / deployment / operations.

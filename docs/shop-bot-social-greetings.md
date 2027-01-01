@@ -1,5 +1,10 @@
 # Shop Bot — social greeting templates (manual / native auto-reply)
 
+> Historical copy for the retired rule-based Shop Bot. The `/assistant` route
+> now opens Ivory; `budget`, `intent`, and `source` in these sample links do
+> not configure an Ivory recommendation. Do not copy these templates into
+> active auto-replies without rewriting them for the current experience.
+
 No Zalo / WhatsApp / Messenger / TikTok API. Paste into Business apps.
 
 Replace `https://YOUR-DOMAIN` with the live origin.
