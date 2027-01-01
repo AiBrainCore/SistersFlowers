@@ -30,7 +30,7 @@ function isBareCatalog(query: CatalogQuery) {
     !query.sizes?.length &&
     !query.colors?.length &&
     !query.attrStyles?.length &&
-    (query.page == null || query.page <= 1)
+    !query.styles?.length
   );
 }
 
@@ -52,7 +52,7 @@ export function parseShopSearch(raw: RawSearch): CatalogQuery {
   });
 }
 
-/** One indexable hub at a time. Combined filters stay canonical to /shop. */
+/** One indexable hub at a time, including its paginated sequence. */
 export function resolveShopHub(raw: RawSearch): ShopHub | null {
   const query = parseShopSearch(raw);
   if (!isBareCatalog(query)) return null;
@@ -104,6 +104,29 @@ export function resolveShopHub(raw: RawSearch): ShopHub | null {
     return { kind: "flower", slug, path: `/shop?flower=${slug}` };
   }
   return null;
+}
+
+/**
+ * A real listing page has different products from page 1. Keep its own
+ * canonical (including city or a curated facet). Other filter combinations
+ * retain the existing /shop consolidation policy.
+ * actualPage accounts for the catalog clamping an out-of-range request.
+ */
+export function shopCanonicalPath(raw: RawSearch, actualPage?: number): string {
+  const query = parseShopSearch(raw);
+  const hub = resolveShopHub(raw);
+  const plainCatalog =
+    isBareCatalog(query) &&
+    !query.productType &&
+    !query.categories?.length &&
+    !query.flowers?.length;
+  if (!hub && !plainCatalog) return "/shop";
+  const base = hub?.path ?? "/shop";
+  // Alternate sort orders are not separate indexable listing sequences.
+  const page = query.sort && query.sort !== "featured" ? 1 : (actualPage ?? query.page ?? 1);
+  return page > 1
+    ? `${base}${base.includes("?") ? "&" : "?"}page=${page}`
+    : base;
 }
 
 export function shopHubPaths(): string[] {

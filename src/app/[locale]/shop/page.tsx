@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
 import {
+  countShopCatalog,
   listProductTypesWithStock,
   listShopCatalogPage,
 } from "@/lib/products";
-import { parseShopSearch, resolveShopHub } from "@/lib/shop-hubs";
+import { parseShopSearch, resolveShopHub, shopCanonicalPath } from "@/lib/shop-hubs";
+import { SHOP_PAGE_SIZE } from "@/lib/catalog-query";
 import { shopHubCopy } from "@/lib/shop-hub-copy";
 import { listActiveCategories } from "@/lib/categories";
 import { listAttributesForFilterChips } from "@/lib/catalog-attributes";
@@ -40,17 +42,29 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/shop">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const { dictionary: t } = await getStorefrontDictionary(locale as Locale);
+  const { dictionary: t, activeCity } = await getStorefrontDictionary(locale as Locale);
   const raw = await searchParams;
-  // Indexable hubs are one city, type, occasion, or rose filter.
-  // Combined filters stay canonical to /shop to avoid thin duplicates.
-  const hub = resolveShopHub(raw as Record<string, string | string[] | undefined>);
+  // Indexable listing sequences have their own canonical for each real page.
+  // Combined filters remain consolidated under /shop.
+  const hub = resolveShopHub(raw);
   const copy = shopHubCopy(t, hub);
+  const query = parseShopSearch(raw);
+  let canonicalPath = shopCanonicalPath(raw);
+  if ((query.page ?? 1) > 1 && canonicalPath.includes("page=")) {
+    const total = await countShopCatalog({
+      ...query,
+      page: undefined,
+      cityId: activeCity.id,
+      citySlug: activeCity.slug,
+    });
+    const lastPage = Math.max(1, Math.ceil(total / SHOP_PAGE_SIZE));
+    canonicalPath = shopCanonicalPath(raw, Math.min(query.page ?? 1, lastPage));
+  }
   return buildPageMetadata({
     locale: locale as Locale,
     title: copy.seoTitle,
     description: copy.seoDescription,
-    pathWithoutLocale: copy.path,
+    pathWithoutLocale: canonicalPath,
   });
 }
 
@@ -118,7 +132,7 @@ export default async function ShopPage({
   const catalogLd = shopCatalogJsonLd(locale, {
     name: hubCopy.title,
     description: hub ? hubCopy.seoDescription : t.shop.intro,
-    url: siteUrl(`/${locale}${hubCopy.path}`),
+    url: siteUrl(`/${locale}${shopCanonicalPath(raw, page)}`),
     products: products.map((product) => {
       const name = pickLocaleText(product.names, locale);
       const list = product.price;
@@ -222,6 +236,7 @@ export default async function ShopPage({
               <CatalogPagination
                 locale={locale}
                 query={query}
+                city={raw.city}
                 page={page}
                 totalPages={totalPages}
                 labels={{

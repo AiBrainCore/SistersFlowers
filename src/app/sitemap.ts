@@ -35,6 +35,8 @@ const staticPaths: {
   { path: "/weddings", changeFrequency: "weekly", priority: 0.75 },
   { path: "/hotels", changeFrequency: "weekly", priority: 0.7 },
   { path: "/delivery", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/delivery?city=danang", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/delivery?city=dalat", changeFrequency: "weekly", priority: 0.8 },
   { path: "/about", changeFrequency: "monthly", priority: 0.6 },
   { path: "/journal", changeFrequency: "weekly", priority: 0.7 },
   { path: "/workshops", changeFrequency: "weekly", priority: 0.75 },
@@ -60,7 +62,7 @@ function languageAlternates(pathWithoutLocale: string) {
 function entry(opts: {
   pathWithoutLocale: string;
   locale: string;
-  lastModified: Date;
+  lastModified?: Date;
   changeFrequency: NonNullable<MetadataRoute.Sitemap[number]["changeFrequency"]>;
   priority: number;
   images?: string[];
@@ -68,7 +70,7 @@ function entry(opts: {
   const path = opts.pathWithoutLocale;
   return {
     url: seoPublicUrl(`/${opts.locale}${path}`),
-    lastModified: opts.lastModified,
+    ...(opts.lastModified ? { lastModified: opts.lastModified } : {}),
     changeFrequency: opts.changeFrequency,
     priority: opts.priority,
     alternates: {
@@ -102,14 +104,14 @@ function appendLocalePages(
     | Awaited<ReturnType<typeof listPublicUpcomingWorkshops>>[number]
     | Awaited<ReturnType<typeof listPublicArchiveWorkshops>>[number]
   >,
-  now: Date,
 ) {
+  // Static pages and catalog hubs have no reliable content timestamp.
+  // Omit lastmod rather than claiming they changed whenever ISR regenerates.
   for (const item of staticPaths) {
     pages.push(
       entry({
         locale,
         pathWithoutLocale: item.path,
-        lastModified: now,
         changeFrequency: item.changeFrequency,
         priority: item.priority,
       }),
@@ -121,7 +123,6 @@ function appendLocalePages(
       entry({
         locale,
         pathWithoutLocale,
-        lastModified: now,
         changeFrequency: "daily",
         priority: pathWithoutLocale.includes("city=") ? 0.9 : 0.85,
       }),
@@ -148,7 +149,7 @@ function appendLocalePages(
       entry({
         locale,
         pathWithoutLocale: `/journal/${post.slug}`,
-        lastModified: post.updatedAt || now,
+        lastModified: post.updatedAt || undefined,
         changeFrequency: "monthly",
         priority: 0.65,
       }),
@@ -161,7 +162,7 @@ function appendLocalePages(
       entry({
         locale,
         pathWithoutLocale: `/workshops/${workshop.slug}`,
-        lastModified: workshop.updatedAt || workshop.publishedAt || now,
+        lastModified: workshop.updatedAt || workshop.publishedAt || undefined,
         changeFrequency: "weekly",
         priority: 0.7,
         images: absoluteImage(workshop.coverImage)
@@ -192,11 +193,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
     ]);
   const workshops = [...upcomingWorkshops, ...archiveWorkshops];
-  const now = new Date();
   const pages: MetadataRoute.Sitemap = [];
 
   for (const locale of locales) {
-    appendLocalePages(pages, locale, products, posts, workshops, now);
+    appendLocalePages(pages, locale, products, posts, workshops);
   }
 
   return pages;
