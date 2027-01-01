@@ -57,7 +57,7 @@ describe("buildProductMetaDescription", () => {
     assert.ok(result.length <= 160);
     assert.ok(result.endsWith(hint));
     const head = result.slice(0, -hint.length).trim().replace(/[. …]+$/u, "");
-    const words = (name + ". " + seoDescription).match(/[\p{L}]+/gu) ?? [];
+    const words: string[] = (name + ". " + seoDescription).match(/[\p{L}]+/gu) ?? [];
     assert.ok(words.includes(head.match(/[\p{L}]+$/u)?.[0] ?? ""));
   });
 
