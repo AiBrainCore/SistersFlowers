@@ -3,9 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { logoutAction } from "@/app/admin/actions";
 import { AdminLangSwitch } from "@/components/admin-lang-switch";
+import {
+  NAV_EXPANSION_KEY,
+  navExpansionScope,
+  readNavExpansion,
+  writeNavExpansion,
+} from "./admin-nav-expansion";
 import { groupExpanded, hasMoreNavBelow, linkActive, visibleNavGroups } from "./admin-nav-groups";
 import {
   StaffPushToggle,
@@ -81,11 +87,18 @@ function roleLabel(role: StaffRole, labels: AdminNavLabels) {
   return labels.roleViewer;
 }
 
+function tabStorage(): Storage | null {
+  try { return window.sessionStorage; } catch { return null; }
+}
+
+const EMPTY_EXPANSION: Record<string, boolean> = {};
+
 export function AdminNav({
   locale,
   labels,
   role,
   cityScope,
+  staffId,
   staffName,
   push = null,
   ivoryUnread = 0,
@@ -94,6 +107,7 @@ export function AdminNav({
   labels: AdminNavLabels;
   role: StaffRole;
   cityScope: CityScope;
+  staffId: string;
   staffName: string;
   ivoryUnread?: number;
   push?: {
@@ -109,14 +123,40 @@ export function AdminNav({
   const panelId = useId();
   const menuButton = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLElement>(null);
-  const [expandedValues, setExpandedValues] = useState<Record<string, boolean>>({});
+  const groups = useMemo(() => visibleNavGroups(role), [role]);
+  const expandableKeys = useMemo(
+    () => groups.filter((group) => group.items.length > 0).map((group) => group.key),
+    [groups],
+  );
+  const scope = navExpansionScope(staffId, role, cityScope);
+  const [expansion, setExpansion] = useState<{
+    scope: string;
+    values: Record<string, boolean>;
+  }>({ scope: "", values: {} });
+  const expandedValues = expansion.scope === scope ? expansion.values : EMPTY_EXPANSION;
   const [moreBelow, setMoreBelow] = useState({ desktop: false, mobile: false });
   const navRefs = useRef<{ desktop: HTMLElement | null; mobile: HTMLElement | null }>({
     desktop: null, mobile: null,
   });
   const closeMenu = () => setOpenPath(null);
-  const toggleGroup = (key: string, value: boolean) =>
-    setExpandedValues((current) => ({ ...current, [key]: !value }));
+  const toggleGroup = (key: string, value: boolean) => {
+    if (!expandableKeys.includes(key)) return;
+    const values = { ...expandedValues, [key]: !value };
+    setExpansion({ scope, values });
+    const storage = tabStorage();
+    if (storage) writeNavExpansion(storage, scope, expandableKeys, values);
+  };
+
+  useEffect(() => {
+    const storage = tabStorage();
+    const values = storage ? readNavExpansion(storage, scope, expandableKeys) : {};
+    // Restore after hydration: the initial render must match server markup.
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setExpansion({ scope, values });
+    });
+    return () => { active = false; };
+  }, [scope, expandableKeys]);
 
   useEffect(() => {
     const update = () => {
@@ -184,8 +224,6 @@ export function AdminNav({
       document.body.style.overflow = prev;
     };
   }, [open]);
-
-  const groups = visibleNavGroups(role);
 
   const navLinks = (instance: "desktop" | "mobile") => (
     <div className="admin-nav-scroll">
@@ -307,7 +345,13 @@ export function AdminNav({
       </a>
       <div className="admin-nav-tools">
         <AdminLangSwitch locale={locale} />
-        <form action={logoutAction} className="admin-logout-form">
+        <form
+          action={logoutAction}
+          className="admin-logout-form"
+          onSubmit={() => {
+            try { tabStorage()?.removeItem(NAV_EXPANSION_KEY); } catch { /* unavailable */ }
+          }}
+        >
           <button type="submit" className="admin-btn secondary admin-logout">
             {labels.logout}
           </button>

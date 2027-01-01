@@ -72,6 +72,7 @@ export async function AdminShell({
         locale={locale}
         role={staff.role}
         cityScope={staff.cityScope}
+        staffId={staff.id}
         staffName={staff.name}
         ivoryUnread={ivoryUnread}
         push={
