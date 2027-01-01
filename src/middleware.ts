@@ -100,6 +100,19 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Partner voucher verification is an existing unprefixed page. The generic
+  // locale redirect otherwise sends /voucher to the nonexistent /vi/voucher.
+  if (pathname === "/voucher" || pathname === "/voucher/") {
+    return NextResponse.next();
+  }
+  if (locales.some((locale) =>
+    pathname === `/${locale}/voucher` || pathname === `/${locale}/voucher/`
+  )) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/voucher";
+    return NextResponse.redirect(url, 308);
+  }
+
   if (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/api") ||
