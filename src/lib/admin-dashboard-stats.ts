@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { Prisma } from "@prisma/client";
 import { withoutDuplicateCodPayment } from "@/lib/duplicate-cod-payment";
 import {
   orderCitySlug,
@@ -68,14 +69,15 @@ export type DashboardStats = {
 };
 
 const TZ = "Asia/Saigon";
+const dayFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
+});
+const monthFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TZ, year: "numeric", month: "2-digit",
+});
 
 function ymdInTz(d: Date) {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(d);
+  return dayFormatter.format(d);
 }
 
 function startOfDaySaigon(ymd: string) {
@@ -162,11 +164,7 @@ export function resolveDashRange(input: {
 
 function bucketKey(createdAt: Date, range: DashRange) {
   if (range === "year12" || range === "all") {
-    return new Intl.DateTimeFormat("en-CA", {
-      timeZone: TZ,
-      year: "numeric",
-      month: "2-digit",
-    }).format(createdAt);
+    return monthFormatter.format(createdAt);
   }
   return ymdInTz(createdAt);
 }
@@ -210,20 +208,38 @@ function enumerateKeys(fromYmd: string, toYmd: string, range: DashRange) {
   return keys;
 }
 
-/** A stable compound ordering avoids a silent 5,000-order ceiling on long ranges. */
-export async function* dashboardOrderBatches<T extends { id: string }>(
-  load: (cursor?: string) => Promise<T[]>,
+type DashboardCursor = { id: string; createdAt: Date };
+
+/** Keyset order includes the timestamp so each batch avoids a cursor lookup. */
+export async function* dashboardOrderBatches<T extends DashboardCursor>(
+  load: (cursor?: DashboardCursor) => Promise<T[]>,
   batchSize: number,
 ): AsyncGenerator<T[]> {
-  let cursor: string | undefined;
+  let cursor: DashboardCursor | undefined;
   while (true) {
     const batch = await load(cursor);
     if (!batch.length) return;
     yield batch;
     if (batch.length < batchSize) return;
-    cursor = batch[batch.length - 1].id;
+    const last = batch[batch.length - 1];
+    cursor = { id: last.id, createdAt: last.createdAt };
   }
 }
+
+type DashboardSqlOrder = DashboardCursor & {
+  status: string;
+  deliveryTotal: number;
+  deliveryFee: number | null;
+  zone: string;
+  citySlug: string | null;
+  payments: {
+    amount: number;
+    kind: string;
+    status: string;
+    note: string | null;
+    createdAt: string;
+  }[];
+};
 
 export async function loadDashboardStats(input: {
   staffScope: CityScope;
@@ -235,10 +251,12 @@ export async function loadDashboardStats(input: {
   toYmd: string;
   locale: string;
 }): Promise<DashboardStats> {
-  const cityWhere =
-    input.city === "all"
-      ? orderWhereForCityScope(input.staffScope)
-      : orderWhereForCityScope(input.city);
+  const scopedCity = input.staffScope === "both"
+    ? input.city
+    : input.staffScope;
+  const cityWhere = scopedCity === "all"
+    ? orderWhereForCityScope("both")
+    : orderWhereForCityScope(scopedCity);
 
   let from = input.from;
   let fromYmd = input.fromYmd;
@@ -263,25 +281,39 @@ export async function loadDashboardStats(input: {
   // Keep the per-query working set bounded while avoiding excess relation
   // round trips on long ranges. This remains independent of total history.
   const batchSize = 1000;
-  const loadOrders = (cursor?: string) =>
-    prisma.order.findMany({
-      where: rangeWhere,
-      select: {
-        id: true,
-        status: true,
-        deliveryTotal: true,
-        deliveryFee: true,
-        createdAt: true,
-        zone: true,
-        branch: { select: { city: { select: { slug: true } } } },
-        payments: {
-          select: { amount: true, kind: true, status: true, note: true, createdAt: true },
-        },
-      },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      take: batchSize,
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-    });
+  const loadOrders = (cursor?: DashboardCursor) => prisma.$queryRaw<DashboardSqlOrder[]>`
+    WITH page AS (
+      SELECT o.id, o.status, o."deliveryTotal", o."deliveryFee",
+             o."createdAt", o.zone, c.slug AS "citySlug"
+      FROM "Order" o
+      LEFT JOIN "Branch" b ON b.id = o."branchId"
+      LEFT JOIN "City" c ON c.id = b."cityId"
+      WHERE o."createdAt" >= ${from} AND o."createdAt" <= ${input.to}
+        ${scopedCity === "all" ? Prisma.empty : Prisma.sql`
+          AND (
+            c.slug = ${scopedCity}
+            OR (o."branchId" IS NULL AND o.zone IN (
+              ${scopedCity}, ${`pickup:${scopedCity}`}, ${`studio:${scopedCity}`}
+            ))
+          )
+        `}
+        ${cursor ? Prisma.sql`AND (o."createdAt", o.id) > (${cursor.createdAt}, ${cursor.id})` : Prisma.empty}
+      ORDER BY o."createdAt" ASC, o.id ASC
+      LIMIT ${batchSize}
+    )
+    SELECT page.*,
+      COALESCE((
+        SELECT jsonb_agg(jsonb_build_object(
+          'amount', p.amount, 'kind', p.kind, 'status', p.status,
+          -- Prisma interprets timestamp(3) as UTC. JSON's naive timestamp
+          -- lacks a zone, so mark it UTC before reconstructing Date in Node.
+          'note', p.note, 'createdAt',
+          to_char(p."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+        ))
+        FROM "OrderPayment" p WHERE p."orderId" = page.id
+      ), '[]'::jsonb) AS payments
+    FROM page ORDER BY page."createdAt" ASC, page.id ASC
+  `;
   const itemSumPromise = prisma.orderItem.aggregate({
     where: {
       order: {
@@ -328,10 +360,16 @@ export async function loadDashboardStats(input: {
       const productValue = orderProductValue(order.deliveryTotal, fee);
       revenue += productValue;
       deliveryFees += fee;
-      const paid = dashboardPaymentsReceived(order.payments);
+      const paid = dashboardPaymentsReceived(order.payments.map((payment) => ({
+        ...payment,
+        createdAt: new Date(payment.createdAt),
+      })));
       paymentsReceived += paid;
       outstanding += Math.max(0, order.deliveryTotal - paid);
-      const citySlug = orderCitySlug(order);
+      const citySlug = orderCitySlug({
+        zone: order.zone,
+        branch: order.citySlug ? { city: { slug: order.citySlug } } : null,
+      });
       if (citySlug === "dalat") dalatCount += 1;
       else if (citySlug === "danang") danangCount += 1;
 
@@ -362,7 +400,7 @@ export async function loadDashboardStats(input: {
 
   return {
     range: input.range,
-    city: input.city,
+    city: scopedCity,
     from: input.from,
     to: input.to,
     orderCount,

@@ -18,7 +18,9 @@ describe("dashboard order paging", () => {
     const visited: string[] = [];
     for await (const batch of dashboardOrderBatches(
       async (cursor) => {
-        const start = cursor ? orders.findIndex((o) => o.id === cursor) + 1 : 0;
+        const start = cursor
+          ? orders.findIndex((o) => o.id === cursor.id && o.createdAt.getTime() === cursor.createdAt.getTime()) + 1
+          : 0;
         return orders.slice(start, start + 500);
       },
       500,
