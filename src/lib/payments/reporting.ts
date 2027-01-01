@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { orderWhereForCityScope } from "@/lib/staff-roles";
 import type { Prisma } from "@prisma/client";
 
 export type PaymentsReportRow = {
@@ -32,7 +33,13 @@ export function paymentsReportWhere(input: PaymentsReportFilter): Prisma.OrderWh
           },
         }
       : {}),
-    ...(input.citySlug ? { branch: { city: { slug: input.citySlug } } } : {}),
+    // Keep the same authorization boundary as the order board and dashboard:
+    // legacy orders without a branch belong to their recorded zone.
+    ...(input.citySlug
+      ? input.citySlug === "danang" || input.citySlug === "dalat"
+        ? orderWhereForCityScope(input.citySlug)
+        : { branch: { city: { slug: input.citySlug } } }
+      : {}),
   };
 }
 

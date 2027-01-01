@@ -14,9 +14,20 @@ describe("reporting", () => {
     const to = new Date("2026-12-31");
     assert.deepEqual(paymentsReportWhere({ citySlug: "danang", from, to }), {
       createdAt: { gte: from, lte: to },
-      branch: { city: { slug: "danang" } },
+      OR: [
+        { branch: { is: { city: { slug: "danang" } } } },
+        {
+          AND: [
+            { branchId: null },
+            { OR: [{ zone: "danang" }, { zone: "pickup:danang" }, { zone: "studio:danang" }] },
+          ],
+        },
+      ],
     });
     assert.deepEqual(paymentsReportWhere({ citySlug: null }), {});
+    assert.deepEqual(paymentsReportWhere({ citySlug: "unknown-city" }), {
+      branch: { city: { slug: "unknown-city" } },
+    });
     assert.equal(reportPageNumber("-1"), 1);
     assert.equal(reportPageNumber("1.5"), 1);
     assert.equal(reportPageNumber("2"), 2);

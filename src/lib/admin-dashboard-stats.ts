@@ -260,7 +260,9 @@ export async function loadDashboardStats(input: {
     createdAt: { gte: from, lte: input.to },
   };
 
-  const batchSize = 500;
+  // Keep the per-query working set bounded while avoiding excess relation
+  // round trips on long ranges. This remains independent of total history.
+  const batchSize = 1000;
   const loadOrders = (cursor?: string) =>
     prisma.order.findMany({
       where: rangeWhere,
