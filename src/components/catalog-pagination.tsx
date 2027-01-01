@@ -1,17 +1,6 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
-import {
-  catalogQueryToSearchParams,
-  type CatalogQuery,
-} from "@/lib/catalog-query";
-
-function shopHref(locale: Locale, query: CatalogQuery, page: number) {
-  const qs = catalogQueryToSearchParams({
-    ...query,
-    page: page > 1 ? page : undefined,
-  }).toString();
-  return `/${locale}/shop${qs ? `?${qs}` : ""}`;
-}
+import { shopPaginationHref, type CatalogQuery } from "@/lib/catalog-query";
 
 /** Compact page window: always show first/last + neighbours around current. */
 function pageWindow(current: number, total: number): (number | "gap")[] {
@@ -42,12 +31,14 @@ function pageWindow(current: number, total: number): (number | "gap")[] {
 export function CatalogPagination({
   locale,
   query,
+  city,
   page,
   totalPages,
   labels,
 }: {
   locale: Locale;
   query: CatalogQuery;
+  city?: string | string[];
   page: number;
   totalPages: number;
   labels: {
@@ -70,7 +61,7 @@ export function CatalogPagination({
       <div className="flex flex-wrap items-center justify-center gap-2">
         {page > 1 ? (
           <Link
-            href={shopHref(locale, query, page - 1)}
+            href={shopPaginationHref(locale, query, page - 1, city)}
             className={btn}
             rel="prev"
           >
@@ -102,7 +93,7 @@ export function CatalogPagination({
           ) : (
             <Link
               key={item}
-              href={shopHref(locale, query, item)}
+              href={shopPaginationHref(locale, query, item, city)}
               className={btn}
             >
               {item}
@@ -112,7 +103,7 @@ export function CatalogPagination({
 
         {page < totalPages ? (
           <Link
-            href={shopHref(locale, query, page + 1)}
+            href={shopPaginationHref(locale, query, page + 1, city)}
             className={btn}
             rel="next"
           >
