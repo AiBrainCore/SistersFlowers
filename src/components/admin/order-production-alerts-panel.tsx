@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { AlertSeverity, ProductionAlert } from "@/lib/order-production-alerts";
 import { addDaysYmd, formatDayShort, parseYmd, ymdInSaigon } from "@/lib/saigon-date";
 import { setStudioOrderStatusAction } from "@/app/admin/actions";
@@ -9,9 +9,6 @@ import { updateShopOrderStatusAction } from "@/app/admin/payments/actions";
 
 type Labels = {
   title: string;
-  enableSound: string;
-  soundOn: string;
-  muteSound: string;
   mutedUntil: string;
   openOrder: string;
   startMaking: string;
@@ -21,7 +18,6 @@ type Labels = {
   urgent: string;
   critical: string;
   empty: string;
-  soundHint: string;
   deliver: string;
   timeLeft: string;
   timeOverdue: string;
@@ -54,7 +50,6 @@ function deliveryWhenLabel(a: ProductionAlert, tomorrowLabel: string, locale: st
 }
 
 const MUTE_KEY = "sf-prod-alert-mute";
-const SOUND_KEY = "sf-prod-alert-sound";
 
 function loadMutes(): Record<string, number> {
   try {
@@ -80,39 +75,6 @@ function saveMutes(map: Record<string, number>) {
   }
 }
 
-function beep(severity: AlertSeverity) {
-  try {
-    const Ctx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = severity === "critical" ? 880 : severity === "urgent" ? 660 : 520;
-    gain.gain.value = 0.04;
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    const pulses = severity === "critical" ? 3 : severity === "urgent" ? 2 : 1;
-    let i = 0;
-    const tick = () => {
-      i += 1;
-      gain.gain.setTargetAtTime(0.04, ctx.currentTime, 0.01);
-      setTimeout(() => {
-        gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05);
-        if (i < pulses) setTimeout(tick, 180);
-        else setTimeout(() => ctx.close(), 200);
-      }, 120);
-    };
-    tick();
-  } catch {
-    /* browser blocked audio */
-  }
-}
-
 export function OrderProductionAlertsPanel({
   alerts,
   labels,
@@ -124,53 +86,16 @@ export function OrderProductionAlertsPanel({
   locale: string;
   canOps: boolean;
 }) {
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const [mutes, setMutes] = useState<Record<string, number>>({});
-  const lastBeep = useRef(0);
 
   useEffect(() => {
     setMutes(loadMutes());
-    try {
-      setSoundEnabled(localStorage.getItem(SOUND_KEY) === "1");
-    } catch {
-      /* ignore */
-    }
   }, []);
 
   const visible = alerts.filter((a) => {
     const until = mutes[a.orderId];
     return !until || until <= Date.now();
   });
-
-  const worst = visible.reduce<AlertSeverity | null>((acc, a) => {
-    if (!acc) return a.severity;
-    const rank = { reminder: 1, urgent: 2, critical: 3 };
-    return rank[a.severity] > rank[acc] ? a.severity : acc;
-  }, null);
-
-  useEffect(() => {
-    function tick() {
-      if (!soundEnabled || !worst || worst === "reminder") return;
-      const now = Date.now();
-      if (now - lastBeep.current < 45_000) return;
-      lastBeep.current = now;
-      beep(worst);
-    }
-    tick();
-    const id = window.setInterval(tick, 50_000);
-    return () => window.clearInterval(id);
-  }, [soundEnabled, worst]);
-
-  function toggleSound() {
-    const next = !soundEnabled;
-    setSoundEnabled(next);
-    try {
-      localStorage.setItem(SOUND_KEY, next ? "1" : "0");
-    } catch {
-      /* ignore */
-    }
-    if (next && worst && worst !== "reminder") beep(worst);
-  }
 
   function muteOrder(orderId: string, minutes: number) {
     const next = { ...mutes, [orderId]: Date.now() + minutes * 60_000 };
@@ -196,31 +121,6 @@ export function OrderProductionAlertsPanel({
             <span className="admin-prod-alerts-count">{visible.length}</span>
           ) : null}
         </h2>
-        <div className="admin-prod-alerts-tools">
-          <button
-            type="button"
-            className={`admin-btn admin-btn-sm ${soundEnabled ? "" : "secondary"}`}
-            onClick={toggleSound}
-          >
-            {soundEnabled ? labels.soundOn : labels.enableSound}
-          </button>
-          {soundEnabled ? (
-            <button
-              type="button"
-              className="admin-btn admin-btn-sm secondary"
-              onClick={() => {
-                setSoundEnabled(false);
-                try {
-                  localStorage.setItem(SOUND_KEY, "0");
-                } catch {
-                  /* ignore */
-                }
-              }}
-            >
-              {labels.muteSound}
-            </button>
-          ) : null}
-        </div>
       </div>
       {visible.length === 0 ? (
         <p className="admin-prod-alerts-empty">{labels.empty}</p>

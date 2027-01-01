@@ -9,6 +9,7 @@ import {
 import { canEnableStaffPush } from "@/lib/staff-push";
 import { getAdminT } from "@/lib/admin-locale";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { AdminProductionSound } from "@/components/admin/admin-production-sound";
 import { AdminCityBar } from "@/components/admin/admin-city-bar";
 import { readAdminCityView } from "@/lib/admin-city-context";
 import { prisma } from "@/lib/db";
@@ -57,6 +58,7 @@ export async function AdminShell({
     readAdminCityView(staff.cityScope),
   ]);
   const showPush = canEnableStaffPush(staff.role);
+  const showSound = canAccessSection(staff.role, "orders");
   const showCityBar = !hideCityBar && staff.cityScope === "both";
   const ivoryUnread = canAccessSection(staff.role, "ivory")
     ? await prisma.ivoryConversation.count({
@@ -155,8 +157,17 @@ export async function AdminShell({
       <main className="admin-main">
         <div className={`admin-page-head${actions ? " has-actions" : ""}`}>
           <h1 className="admin-page-title">{title}</h1>
-          {actions || showCityBar ? (
+          {actions || showCityBar || showSound ? (
             <div className="admin-page-toolbar">
+              {showSound ? (
+                <AdminProductionSound
+                  labels={{
+                    enableSound: t.orders.alertsSoundOff,
+                    muteSound: t.orders.alertsSoundOn,
+                    soundHint: t.orders.alertsSoundHint,
+                  }}
+                />
+              ) : null}
               {actions ? <div className="admin-page-actions">{actions}</div> : null}
               {showCityBar ? (
                 <AdminCityBar

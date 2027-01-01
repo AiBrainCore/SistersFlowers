@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 
 export type StaffPushLabels = {
   enable: string;
@@ -79,7 +79,7 @@ export function StaffPushToggle({
   >("unknown");
   const [enabled, setEnabled] = useState(initiallyEnabled);
   const [hint, setHint] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     const ok =
@@ -110,7 +110,9 @@ export function StaffPushToggle({
   }, [initiallyEnabled, labels.reenableHint]);
 
   async function enable() {
+    if (pending) return;
     setHint(null);
+    setPending(true);
     try {
       if (!supported) {
         setHint(labels.unsupported);
@@ -165,114 +167,58 @@ export function StaffPushToggle({
         return;
       }
 
-      startTransition(() => {
-        void (async () => {
-          try {
-            const result = await postJson("/api/admin/push/subscribe", {
-              endpoint: json.endpoint,
-              p256dh: json.keys!.p256dh,
-              auth: json.keys!.auth,
-              userAgent: navigator.userAgent,
-              replaceEndpoint,
-            });
-            if (!result.ok) {
-              setHint(
-                result.error === "missing_vapid"
-                  ? labels.missingKeys
-                  : result.error === "auth"
-                    ? labels.sessionExpired
-                    : labels.error,
-              );
-              return;
-            }
-            setEnabled(true);
-            setHint(null);
-            if (
-              isIosSafari() &&
-              !window.matchMedia("(display-mode: standalone)").matches
-            ) {
-              setHint(labels.iosHint);
-            }
-          } catch {
-            setHint(labels.error);
-          }
-        })();
+      const result = await postJson("/api/admin/push/subscribe", {
+        endpoint: json.endpoint,
+        p256dh: json.keys.p256dh,
+        auth: json.keys.auth,
+        userAgent: navigator.userAgent,
+        replaceEndpoint,
       });
+      if (!result.ok) {
+        await subscription.unsubscribe();
+        setHint(
+          result.error === "missing_vapid"
+            ? labels.missingKeys
+            : result.error === "auth"
+              ? labels.sessionExpired
+              : labels.error,
+        );
+        return;
+      }
+      setEnabled(true);
+      if (isIosSafari() && !window.matchMedia("(display-mode: standalone)").matches) {
+        setHint(labels.iosHint);
+      }
     } catch {
       setHint(labels.error);
+    } finally {
+      setPending(false);
     }
   }
 
   async function disable() {
+    if (pending) return;
     setHint(null);
-    setEnabled(false);
+    setPending(true);
     try {
       const reg = await navigator.serviceWorker.getRegistration("/");
       const subscription = await reg?.pushManager.getSubscription();
       const endpoint = subscription?.endpoint;
-      if (subscription) {
-        try {
-          await subscription.unsubscribe();
-        } catch {
-          /* browser may already be unsubscribed */
-        }
+      const result = await postJson(
+        "/api/admin/push/unsubscribe",
+        endpoint ? { endpoint } : { clearAll: true },
+      );
+      if (!result.ok) {
+        setHint(result.error === "auth" ? labels.sessionExpired : labels.error);
+        return;
       }
-
-      startTransition(() => {
-        void (async () => {
-          try {
-            const result = await postJson(
-              "/api/admin/push/unsubscribe",
-              endpoint ? { endpoint } : { clearAll: true },
-            );
-            if (!result.ok && result.error !== "auth") {
-              setHint(labels.error);
-            }
-          } catch {
-            setHint(labels.error);
-          }
-        })();
-      });
+      if (subscription) await subscription.unsubscribe();
+      setEnabled(false);
     } catch {
       setHint(labels.error);
+    } finally {
+      setPending(false);
     }
-  }
-
-  function sendTest() {
-    setHint(null);
-    startTransition(() => {
-      void (async () => {
-        try {
-          const result = await postJson("/api/admin/push/test");
-          if (!result.ok) {
-            if (result.error === "missing_vapid") {
-              setHint(labels.missingKeys);
-            } else if (result.error === "no_device") {
-              setEnabled(false);
-              setHint(labels.testNoDevice);
-            } else if (result.error === "no_subscribers") {
-              setEnabled(false);
-              setHint(labels.testNoSubscribers);
-            } else if (result.error === "send_failed") {
-              setEnabled(false);
-              setHint(labels.testSendFailed);
-            } else if (result.error === "auth") {
-              setHint(labels.sessionExpired);
-            } else {
-              setHint(labels.testError);
-            }
-            return;
-          }
-          setHint(
-            labels.testOk
-              .replace("{staff}", String(result.staffReached ?? 0))
-              .replace("{devices}", String(result.sent ?? 0)),
-          );
-        } catch {
-          setHint(labels.testError);
-        }
-      })();
-    });
   }
 
   if (!supported) {
@@ -285,38 +231,15 @@ export function StaffPushToggle({
 
   return (
     <div className="admin-push">
-      {enabled ? (
-        <>
-          <p className="admin-push-status">{labels.enabled}</p>
-          <div className="admin-push-actions">
-            <button
-              type="button"
-              className="admin-btn admin-btn-sm admin-push-btn"
-              disabled={pending}
-              onClick={() => void sendTest()}
-            >
-              {labels.test}
-            </button>
-            <button
-              type="button"
-              className="admin-btn secondary admin-btn-sm admin-push-btn"
-              disabled={pending}
-              onClick={() => void disable()}
-            >
-              {labels.disable}
-            </button>
-          </div>
-        </>
-      ) : (
-        <button
-          type="button"
-          className="admin-btn secondary admin-btn-sm admin-push-btn"
-          disabled={pending || permission === "denied"}
-          onClick={() => void enable()}
-        >
-          {labels.enable}
-        </button>
-      )}
+      <button
+        type="button"
+        className="admin-btn secondary admin-btn-sm admin-push-btn"
+        disabled={pending || (!enabled && permission === "denied")}
+        aria-pressed={enabled}
+        onClick={() => void (enabled ? disable() : enable())}
+      >
+        {enabled ? labels.disable : labels.enable}
+      </button>
       {permission === "denied" ? (
         <p className="admin-push-hint">{labels.denied}</p>
       ) : null}

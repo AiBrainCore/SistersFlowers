@@ -49,9 +49,31 @@ type Line = {
   nameVi?: string;
   qty: string;
   price: string;
+  productSlug: string;
+  catalogImage: string;
   photos: File[];
   previews: string[];
 };
+
+type CatalogHit = {
+  slug: string;
+  sku: string;
+  nameVi: string;
+  nameEn: string;
+  nameRu: string;
+  nameKo: string;
+  nameZh: string;
+  image: string;
+  price: number;
+};
+
+function catalogHitName(product: CatalogHit, locale: AdminLocale) {
+  if (locale === "vi") return product.nameVi;
+  if (locale === "ru") return product.nameRu || product.nameEn || product.nameVi;
+  if (locale === "ko") return product.nameKo || product.nameEn || product.nameVi;
+  if (locale === "zh") return product.nameZh || product.nameEn || product.nameVi;
+  return product.nameEn || product.nameVi;
+}
 
 function ymd(d: Date) {
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -136,7 +158,7 @@ export function StudioOrderForm({
                 : null;
   const [branchId, setBranchId] = useState(branches[0]?.id || "");
   const [lines, setLines] = useState<Line[]>([
-    { key: "l1", name: "", qty: "1", price: "", photos: [], previews: [] },
+    { key: "l1", name: "", qty: "1", price: "", productSlug: "", catalogImage: "", photos: [], previews: [] },
   ]);
   const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">(
     "delivery",
@@ -152,6 +174,8 @@ export function StudioOrderForm({
   const [deliveryTime, setDeliveryTime] = useState(nearestSlot());
   const [quote, setQuote] = useState<AdminDeliveryQuoteView | null>(null);
   const [deposit, setDeposit] = useState("");
+  const [catalogQuery, setCatalogQuery] = useState<Record<string, string>>({});
+  const [catalogHits, setCatalogHits] = useState<Record<string, CatalogHit[]>>({});
   const [photoBusyKey, setPhotoBusyKey] = useState<string | null>(null);
   const [photoNotice, setPhotoNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -197,6 +221,8 @@ export function StudioOrderForm({
         name: "",
         qty: "1",
         price: "",
+        productSlug: "",
+        catalogImage: "",
         photos: [],
         previews: [],
       },
@@ -447,13 +473,71 @@ export function StudioOrderForm({
                 </button>
               ) : null}
             </div>
+            <label className="admin-field studio-catalog-search">
+              <span>{t.studio.catalogSearch}</span>
+              <input
+                value={catalogQuery[line.key] || ""}
+                placeholder={t.studio.catalogSearchPlaceholder}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setCatalogQuery((prev) => ({ ...prev, [line.key]: value }));
+                  if (value.trim().length < 2) {
+                    setCatalogHits((prev) => ({ ...prev, [line.key]: [] }));
+                    return;
+                  }
+                  void fetch(`/api/admin/products/search?q=${encodeURIComponent(value.trim())}`, {
+                    cache: "no-store",
+                  })
+                    .then((res) => res.json())
+                    .then((json: { products?: CatalogHit[] }) => {
+                      setCatalogHits((prev) => ({ ...prev, [line.key]: json.products || [] }));
+                    })
+                    .catch(() => {
+                      setCatalogHits((prev) => ({ ...prev, [line.key]: [] }));
+                    });
+                }}
+              />
+              {(catalogHits[line.key] || []).length ? (
+                <ul className="studio-catalog-results">
+                  {(catalogHits[line.key] || []).map((product) => (
+                    <li key={product.slug}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updateLine(line.key, {
+                            name: catalogHitName(product, locale),
+                            nameVi: product.nameVi,
+                            price: String(product.price || ""),
+                            productSlug: product.slug,
+                            catalogImage: product.image,
+                          });
+                          setCatalogQuery((prev) => ({ ...prev, [line.key]: "" }));
+                          setCatalogHits((prev) => ({ ...prev, [line.key]: [] }));
+                        }}
+                      >
+                        {product.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={product.image} alt="" />
+                        ) : null}
+                        <span>
+                          {product.sku} · {catalogHitName(product, locale)}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : catalogQuery[line.key]?.trim().length >= 2 ? (
+                <small>{t.studio.catalogSearchEmpty}</small>
+              ) : null}
+            </label>
+            <input type="hidden" name="lineProductSlug" value={line.productSlug} />
             <label className="admin-field">
               <span>{t.studio.lineName}</span>
               <input
                 name="lineName"
                 required={index === 0}
                 value={line.name}
-                onChange={(e) => updateLine(line.key, { name: e.target.value })}
+                onChange={(e) => updateLine(line.key, { name: e.target.value, productSlug: "", catalogImage: "" })}
                 placeholder={t.studio.lineNamePlaceholder}
               />
             </label>
@@ -504,6 +588,12 @@ export function StudioOrderForm({
                 <p className="studio-photos-busy">{t.studio.photoPreparing}</p>
               ) : null}
               <div className="studio-photo-grid">
+                {!line.photos.length && line.catalogImage ? (
+                  <div className="studio-photo">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={line.catalogImage} alt="" />
+                  </div>
+                ) : null}
                 {line.previews.map((src, i) => (
                   <div key={`${line.key}-photo-${i}`} className="studio-photo">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

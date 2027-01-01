@@ -31,6 +31,7 @@ import { evaluateOrderProductionAlert } from "@/lib/order-production-alerts";
 import { listOrderAudit } from "@/lib/staff-audit";
 import { orderMatchesCityScope, roleAtLeast } from "@/lib/staff-roles";
 import { remainAmount } from "@/lib/studio-orders";
+import { resolveOrderItemImage, type CatalogImageCandidate } from "@/lib/order-item-image";
 
 /** YYYY-MM-DD → DD-MM-YYYY for staff glance. */
 function formatOrderDate(ymd: string | null | undefined) {
@@ -170,6 +171,24 @@ export default async function AdminOrderDetailPage({
     audit: auditRows,
     history: order.statusHistory,
   });
+  const missingImageItems = order.items.filter((item) => !resolveOrderItemImage(item));
+  const catalogImages: CatalogImageCandidate[] = missingImageItems.length
+    ? await prisma.product.findMany({
+        where: {
+          published: true,
+          OR: [
+            { slug: { in: missingImageItems.map((item) => item.slug).filter(Boolean) } },
+            { sku: { in: missingImageItems.map((item) => item.slug).filter(Boolean) } },
+            { nameVi: { in: missingImageItems.map((item) => item.name).filter(Boolean) } },
+            { nameEn: { in: missingImageItems.map((item) => item.name).filter(Boolean) } },
+            { nameRu: { in: missingImageItems.map((item) => item.name).filter(Boolean) } },
+            { nameKo: { in: missingImageItems.map((item) => item.name).filter(Boolean) } },
+            { nameZh: { in: missingImageItems.map((item) => item.name).filter(Boolean) } },
+          ],
+        },
+        select: { slug: true, sku: true, nameVi: true, nameEn: true, nameRu: true, nameKo: true, nameZh: true, image: true },
+      })
+    : [];
   const productionAlert = evaluateOrderProductionAlert(order);
   const stage = orderBoardStage(order);
   const doneLabel = boardDoneLabel(order.fulfillment, {
@@ -525,11 +544,7 @@ export default async function AdminOrderDetailPage({
             <div className="admin-order-detail-items">
               <h3 className={compact.heading}>{t.orders.compact.items}</h3>
               {order.items.map((item) => {
-                const itemImage =
-                  item.image ||
-                  [...item.media].sort((a, b) => a.sortOrder - b.sortOrder)[0]
-                    ?.url ||
-                  "";
+                const itemImage = resolveOrderItemImage(item, catalogImages);
                 return (
                   <div key={item.id} className="admin-order-detail-item">
                     {itemImage ? (

@@ -127,9 +127,6 @@ export default async function AdminDashboardPage({
           canOps={canOps}
           labels={{
             title: t.orders.alertsTitle,
-            enableSound: t.orders.alertsEnableSound,
-            soundOn: t.orders.alertsSoundOn,
-            muteSound: t.orders.alertsMuteSound,
             mutedUntil: t.orders.alertsMutedUntil,
             openOrder: t.orders.alertsOpenOrder,
             startMaking: t.orders.alertsStartMaking,
@@ -139,7 +136,6 @@ export default async function AdminDashboardPage({
             urgent: t.orders.alertUrgent,
             critical: t.orders.alertCritical,
             empty: t.orders.alertsEmptyMuted,
-            soundHint: t.orders.alertsSoundHint,
             deliver: t.orders.alertsDeliver,
             timeLeft: t.orders.alertsTimeLeft,
             timeOverdue: t.orders.alertsTimeOverdue,
