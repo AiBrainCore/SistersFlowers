@@ -24,6 +24,53 @@ describe("Animation Studio decommission", () => {
     const schema = read("prisma/schema.prisma");
     assert.match(schema, /model AnimSeries /);
     assert.match(schema, /model IvoryConversation /);
+    // Phase 03: a schema deletion would become a production migration during
+    // `npm run build`. Keep the archive models until backup AND isolated restore
+    // (including private media) have been verified and separately approved.
+    const archivedModels = [...schema.matchAll(/^model (Anim\w+)\s*\{/gm)]
+      .map((match) => match[1]).sort();
+    assert.deepEqual(archivedModels, [
+      "AnimAnimationClip",
+      "AnimApproval",
+      "AnimAsset",
+      "AnimBudgetReservation",
+      "AnimBudgetWindow",
+      "AnimCharacter",
+      "AnimCharacterReference",
+      "AnimComposeLock",
+      "AnimCreativeImport",
+      "AnimCreativeRevision",
+      "AnimDialogueCue",
+      "AnimEpisode",
+      "AnimEpisodePart",
+      "AnimEpisodeProduction",
+      "AnimEpisodeVersion",
+      "AnimJob",
+      "AnimJobEvent",
+      "AnimMediaRequest",
+      "AnimMockSubmission",
+      "AnimModelComparison",
+      "AnimPilotPermit",
+      "AnimPrivateImageImport",
+      "AnimPrivateImageItem",
+      "AnimProductionPackageImport",
+      "AnimProviderAssetGrant",
+      "AnimProviderSecret",
+      "AnimScene",
+      "AnimScriptVersion",
+      "AnimSeason",
+      "AnimSeries",
+      "AnimShot",
+      "AnimShotCast",
+      "AnimStudioSetting",
+      "AnimSubtitleCue",
+      "AnimTimeline",
+      "AnimVisualCanon",
+      "AnimVisualReview",
+      "AnimVoiceProfile",
+      "AnimVoiceTake",
+      "AnimWebhookEvent",
+    ]);
 
     const nav = read("src/components/admin/admin-nav.tsx");
     assert.match(nav, /\/admin\/ivory/);
