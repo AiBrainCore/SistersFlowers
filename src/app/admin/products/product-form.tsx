@@ -44,6 +44,7 @@ export function ProductForm({
   returnQ = "",
   returnStatus = "all",
   returnType = "all",
+  returnPage = "",
   aiSnapshot,
 }: {
   product?: Product;
@@ -55,6 +56,7 @@ export function ProductForm({
   returnQ?: string;
   returnStatus?: string;
   returnType?: string;
+  returnPage?: string;
   aiSnapshot?: string;
 }) {
   const [productType, setProductType] = useState(
@@ -88,6 +90,9 @@ export function ProductForm({
     listParams.set("status", returnStatus);
   }
   if (returnType && returnType !== "all") listParams.set("type", returnType);
+  if (Number.isSafeInteger(Number(returnPage)) && Number(returnPage) > 1) {
+    listParams.set("page", returnPage);
+  }
   if (product?.id) listParams.set("focus", product.id);
   const listHref = `/admin/products${listParams.toString() ? `?${listParams}` : ""}`;
 
@@ -102,6 +107,7 @@ export function ProductForm({
       <input type="hidden" name="returnQ" value={returnQ} />
       <input type="hidden" name="returnStatus" value={returnStatus} />
       <input type="hidden" name="returnType" value={returnType} />
+      <input type="hidden" name="returnPage" value={returnPage} />
 
       {/* 1 — Identity + price + cities */}
       <section className="admin-product-block">

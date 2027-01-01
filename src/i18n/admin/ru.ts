@@ -334,6 +334,10 @@ export const ru = {
   },
   products: {
     title: "Товары",
+    previousPage: "Назад",
+    nextPage: "Вперёд",
+    pageCount: "Страница {page} из {pages}",
+    pagination: "Страницы товаров",
     add: "Добавить товар",
     newTitle: "Новый товар",
     editTitle: "Редактировать товар",

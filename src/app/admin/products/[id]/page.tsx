@@ -19,6 +19,7 @@ export default async function EditProductPage({
     returnQ?: string;
     returnStatus?: string;
     returnType?: string;
+    returnPage?: string;
     error?: string;
   }>;
 }) {
@@ -51,6 +52,7 @@ export default async function EditProductPage({
         returnQ={sp.returnQ || ""}
         returnStatus={sp.returnStatus || "all"}
         returnType={sp.returnType || "all"}
+        returnPage={sp.returnPage || ""}
       />
     </AdminShell>
   );

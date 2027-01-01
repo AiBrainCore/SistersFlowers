@@ -45,10 +45,12 @@ function bulkRedirect(formData: FormData, extra: Record<string, string> = {}) {
   const q = String(formData.get("returnQ") || "").trim();
   const status = String(formData.get("returnStatus") || "").trim();
   const type = String(formData.get("returnType") || "").trim();
+  const page = Number(formData.get("returnPage"));
   const params = new URLSearchParams(extra);
   if (q) params.set("q", q);
   if (status && status !== "all") params.set("status", status);
   if (type && type !== "all") params.set("type", type);
+  if (Number.isSafeInteger(page) && page > 1) params.set("page", String(page));
   // Changing nonce so re-saving the same product still remounts scroll restore.
   params.set("_", String(Date.now()));
   redirect(`/admin/products?${params.toString()}`);
