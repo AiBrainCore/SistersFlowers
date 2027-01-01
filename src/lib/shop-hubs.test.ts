@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { readFileSync } from "node:fs";
-import { resolveShopHub, shopHubPaths, shopCanonicalPath } from "@/lib/shop-hubs";
+import { resolveShopHub, shopHubPaths, shopCanonicalPath, parseShopSearch, DANANG_SALES_HUBS, danangSalesPath, shopHubPathsWithStock } from "@/lib/shop-hubs";
+import { shopHubCopy } from "@/lib/shop-hub-copy";
+import { getDictionary } from "@/i18n/dictionaries";
+import { locales } from "@/i18n/config";
 import { parseCatalogSearchParams, shopPaginationHref } from "@/lib/catalog-query";
 
 describe("resolveShopHub", () => {
@@ -50,7 +53,10 @@ describe("catalog canonical pagination", () => {
 
   it("does not create indexable URLs for combined, search, price, or sort filters", () => {
     for (const raw of [
-      {city: "danang", type: "bouquet", page: "2"},
+      {city: "danang", type: "bouquet", flower: "rose", page: "2"},
+      {city: "dalat", type: "bouquet", page: "2"},
+      {city: "danang", type: "christmas-tree"},
+      {city: "danang", category: "birthday,anniversary"},
       {q: "roses", page: "2"},
       {min: "500000", page: "2"},
       {sort: "price-desc", page: "2"},
@@ -84,5 +90,47 @@ describe("sitemap delivery hubs and reliable modification dates", () => {
     assert.ok(source.includes('path: "/delivery?city=dalat"'));
     assert.doesNotMatch(source, /lastModified:\s*(now|new Date\()/);
     assert.match(source, /lastModified: product\.updatedAt/);
+  });
+});
+
+describe("curated Da Nang sales categories", () => {
+  it("allows only six city plus facet combinations, all locales and pagination", () => {
+    for (const item of DANANG_SALES_HUBS) {
+      const raw = { city: "danang", [item.facet]: item.slug };
+      const hub = resolveShopHub(raw);
+      assert.equal(hub?.kind, "local");
+      assert.equal(shopCanonicalPath(raw), danangSalesPath(item));
+      assert.equal(shopCanonicalPath({...raw, page: "2"}), danangSalesPath(item) + "&page=2");
+      assert.equal(shopCanonicalPath({...raw, page: "2", sort: "price-asc"}), danangSalesPath(item));
+      assert.equal(shopCanonicalPath({...raw, color: "pink"}), "/shop");
+      for (const locale of locales) {
+        const copy = shopHubCopy(getDictionary(locale), hub, locale);
+        assert.match(copy.title, /Đà Nẵng|Da Nang|Дананге|다낭|岘港/);
+        assert.ok(copy.seoDescription.length > 30);
+        assert.equal(copy.path, danangSalesPath(item));
+        assert.equal(shopPaginationHref(locale, parseShopSearch(raw), 2, "danang"),
+          `/${locale}${danangSalesPath(item)}&page=2`);
+      }
+    }
+  });
+
+  it("filters sitemap hubs by actual published city stock, allowing restoration", () => {
+    const product = { productType: "bouquet", cityStock: [],
+      categories: [{ category: { slug: "birthday", active: true } }],
+      attributes: [{ attribute: { slug: "rose", kind: "flower" } }] };
+    const paths = shopHubPathsWithStock([product]);
+    assert.ok(paths.includes("/shop?city=danang&type=bouquet"));
+    assert.ok(paths.includes("/shop?city=danang&category=birthday"));
+    assert.ok(paths.includes("/shop?city=danang&flower=rose"));
+    assert.ok(!paths.includes("/shop?city=danang&type=flower-basket"));
+    assert.ok(!paths.includes("/shop?type=stand-tray"));
+    const noDaNang = { ...product, cityStock: [{ available: false, city: { slug: "danang" } }] };
+    assert.ok(!shopHubPathsWithStock([noDaNang]).includes("/shop?city=danang&type=bouquet"));
+    const tray = { ...noDaNang, productType: "stand-tray" };
+    assert.ok(shopHubPathsWithStock([tray]).includes("/shop?type=stand-tray"));
+    assert.ok(!shopHubPathsWithStock([{...tray, cityStock: [...tray.cityStock,
+      { available: false, city: { slug: "dalat" } }]}]).includes("/shop?type=stand-tray"));
+    assert.ok(!shopHubPathsWithStock([{...product, categories: [{category: {slug: "birthday", active: false}}]}])
+      .includes("/shop?city=danang&category=birthday"));
   });
 });
