@@ -3,6 +3,8 @@
  * Keep this free of prisma / next/headers so Client Components can import it.
  */
 
+import { isCityQuerySlug } from "@/lib/city-slugs";
+
 export type CatalogSort = "newest" | "price-asc" | "price-desc" | "featured";
 
 /**
@@ -239,4 +241,22 @@ export function catalogQueryToSearchParams(
     params.set("page", String(query.page));
   }
   return params;
+}
+
+/** Keep an explicitly chosen delivery city when following catalog page links. */
+export function shopPaginationHref(
+  locale: string,
+  query: CatalogQuery,
+  page: number,
+  city?: string | string[],
+): string {
+  const params = catalogQueryToSearchParams({
+    ...query,
+    page: undefined,
+  });
+  const rawCity = (Array.isArray(city) ? city[0] : city)?.trim().toLowerCase();
+  if (rawCity && isCityQuerySlug(rawCity)) params.set("city", rawCity);
+  if (page > 1) params.set("page", String(page));
+  const qs = params.toString();
+  return `/${locale}/shop${qs ? `?${qs}` : ""}`;
 }
