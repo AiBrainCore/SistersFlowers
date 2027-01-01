@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
+import { COOKIE_COPY } from "@/lib/cookie-consent-copy";
+import { CookiePreferencesButton } from "@/components/cookie-consent";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +30,7 @@ export default async function PrivacyPage({
   if (!isLocale(locale)) notFound();
   const { dictionary: t } = await getStorefrontDictionary(locale);
   const p = t.privacy;
+  const cookie = COOKIE_COPY[locale];
 
   const sections = [
     { title: p.collectTitle, body: p.collectBody },
@@ -53,6 +56,14 @@ export default async function PrivacyPage({
             <p className="mt-2 text-moss">{section.body}</p>
           </section>
         ))}
+        <section>
+          <h2 className="serif text-2xl text-forest">{cookie.policy}</h2>
+          <p className="mt-2 text-moss">{cookie.privacyAddendum}</p>
+          <div className="mt-2 flex flex-wrap gap-4">
+            <Link href={`/${locale}/cookie-policy`} className="text-citrus underline underline-offset-4">{cookie.policy}</Link>
+            <CookiePreferencesButton locale={locale} />
+          </div>
+        </section>
       </div>
 
       <div className="mt-12 flex flex-wrap gap-4 text-sm">
