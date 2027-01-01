@@ -615,6 +615,9 @@ async function sendLocalizedPush(input: {
             {
               TTL: 60 * 60,
               urgency: "high",
+              // A stalled push endpoint must not block staff order creation
+              // (which awaits this notification before returning a result).
+              timeout: 5000,
             },
           );
           sent += 1;

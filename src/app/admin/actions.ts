@@ -884,6 +884,13 @@ export async function redeemVoucherAdminAction(formData: FormData) {
 
 export async function createStudioOrderAction(formData: FormData) {
   const orderReceivedAt = new Date();
+  const stageMs: Record<string, number> = {};
+  let stageStarted = performance.now();
+  const finishStage = (name: string) => {
+    const now = performance.now();
+    stageMs[name] = Math.round(now - stageStarted);
+    stageStarted = now;
+  };
   const staff = await requireAdmin("florist");
 
   const {
@@ -1237,6 +1244,7 @@ export async function createStudioOrderAction(formData: FormData) {
     }
     throw error;
   }
+  finishStage("validation_and_insert");
 
   const {
     looksLikeStudioPhoto,
@@ -1324,6 +1332,7 @@ export async function createStudioOrderAction(formData: FormData) {
 
   const attachedPhotos = photoCounts.reduce((sum, row) => sum + row.attached, 0);
   const savedPhotos = photoCounts.reduce((sum, row) => sum + row.saved, 0);
+  finishStage("items_and_photos");
 
   // Must await before redirect — fire-and-forget is killed when the action returns.
   try {
@@ -1343,6 +1352,7 @@ export async function createStudioOrderAction(formData: FormData) {
   } catch (error) {
     console.error("[studio-order] staff push failed", error);
   }
+  finishStage("staff_push");
 
   try {
     const { notifyOrderEmails } = await import("@/lib/mail/order-notify");
@@ -1382,6 +1392,7 @@ export async function createStudioOrderAction(formData: FormData) {
   } catch (error) {
     console.error("[studio-order] notify emails failed", error);
   }
+  finishStage("emails");
 
   await writeStaffAudit({
     staff,
@@ -1397,6 +1408,7 @@ export async function createStudioOrderAction(formData: FormData) {
       total: order.deliveryTotal,
     },
   });
+  finishStage("staff_audit");
 
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${order.id}`);
@@ -1407,6 +1419,16 @@ export async function createStudioOrderAction(formData: FormData) {
     await syncStudioPaymentIntents(order.id);
   } catch (error) {
     console.error("[studio-order] payment QR setup failed", error);
+  }
+  finishStage("payment_setup");
+  const totalMs = Object.values(stageMs).reduce((sum, ms) => sum + ms, 0);
+  if (totalMs >= 2000) {
+    // No customer, order or payment details in performance logs.
+    console.info("[studio-order] create timing", JSON.stringify({
+      city: branch.city.slug,
+      totalMs,
+      stages: stageMs,
+    }));
   }
   const created = order.saleCode || order.reference;
   if (attachedPhotos > 0 && savedPhotos === 0) {
