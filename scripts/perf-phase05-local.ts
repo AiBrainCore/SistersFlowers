@@ -28,6 +28,15 @@ raw.$on("query", (event) => {
 });
 const db = raw.$extends({
   query: {
+    async $queryRaw({ args, query }) {
+      const result = await query(args);
+      if (active) {
+        const bytes = Buffer.byteLength(JSON.stringify(result));
+        active.resultBytes += bytes;
+        active.maxResultBytes = Math.max(active.maxResultBytes, bytes);
+      }
+      return result;
+    },
     $allModels: {
       async $allOperations({ args, query }) {
         const result = await query(args);
@@ -49,6 +58,7 @@ const { buildPaymentsReport, exportPaymentsReport, summarizePaymentsReport, paym
   await import("../src/lib/payments/reporting");
 const { loadDashboardStats, dashboardPaymentsReceived, orderProductValue } =
   await import("../src/lib/admin-dashboard-stats");
+const { orderWhereForCityScope, orderCitySlug } = await import("../src/lib/staff-roles");
 const { resolveAdminCityView, citySlugForAdminView } = await import("../src/lib/admin-city-context");
 const { roleAtLeast } = await import("../src/lib/staff-roles");
 assert.equal(roleAtLeast("manager", "manager"), true);
@@ -124,6 +134,83 @@ if ((await db.order.count({ where: { reference: { startsWith: "PERF02BD-" } } })
   }
 }
 assert.equal(await db.order.count({ where: { reference: { startsWith: "PERF02BD-" } } }), total);
+assert.equal(await db.order.count(), total, "benchmark database must contain only synthetic orders");
+
+// Boundary tie exercises the (createdAt, id) keyset, and historical COD
+// exercises the exact two-payment dedupe rule on every repeatable run.
+await db.order.update({
+  where: { id: "perf-order-001000" }, data: { createdAt: created(999) },
+});
+await db.orderPayment.update({
+  where: { id: "perf-payment-000001" },
+  data: { kind: "cod", amount: 350_000, note: "Recorded at create", createdAt: created(1) },
+});
+await db.orderPayment.upsert({
+  where: { id: "perf-confirm-000001" },
+  create: {
+    id: "perf-confirm-000001", orderId: "perf-order-000001", kind: "full",
+    amount: 350_000, note: "Marked paid by admin", createdAt: created(2),
+  },
+  update: {},
+});
+
+// Reproduce the current PR head's bounded ORM loader before this optimization.
+// The same production financial functions below compute its results.
+async function priorBatchedDashboard(from: Date, to: Date, city: "all" | "danang" | "dalat" = "all") {
+  const where = {
+    ...orderWhereForCityScope(city === "all" ? "both" : city),
+    createdAt: { gte: from, lte: to },
+  };
+  const itemSumPromise = db.orderItem.aggregate({
+    where: { order: { ...where, status: { not: "cancelled" } } },
+    _sum: { qty: true },
+  });
+  let cursor: string | undefined;
+  const totals = {
+    active: 0, cancelled: 0, productRevenue: 0, deliveryFees: 0,
+    received: 0, outstanding: 0, danang: 0, dalat: 0,
+  };
+  while (true) {
+    const orders = await db.order.findMany({
+      where, select: {
+        id: true, status: true, deliveryTotal: true, deliveryFee: true,
+        createdAt: true, zone: true,
+        branch: { select: { city: { select: { slug: true } } } },
+        payments: { select: { amount: true, kind: true, status: true, note: true, createdAt: true } },
+      },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: 1000,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    });
+    for (const order of orders) {
+      if (order.status === "cancelled") { totals.cancelled++; continue; }
+      totals.active++;
+      const fee = Math.max(0, order.deliveryFee ?? 0);
+      totals.productRevenue += orderProductValue(order.deliveryTotal, fee);
+      totals.deliveryFees += fee;
+      const received = dashboardPaymentsReceived(order.payments);
+      totals.received += received;
+      totals.outstanding += Math.max(0, order.deliveryTotal - received);
+      const slug = orderCitySlug(order);
+      if (slug === "danang") totals.danang++;
+      if (slug === "dalat") totals.dalat++;
+    }
+    if (orders.length < 1000) break;
+    cursor = orders[orders.length - 1].id;
+  }
+  return { ...totals, itemQty: (await itemSumPromise)._sum.qty || 0 };
+}
+
+function assertFinancialParity(
+  before: Awaited<ReturnType<typeof priorBatchedDashboard>>,
+  after: Awaited<ReturnType<typeof loadDashboardStats>>,
+) {
+  assert.deepEqual(before, {
+    active: after.orderCount, cancelled: after.cancelledCount, productRevenue: after.revenue,
+    deliveryFees: after.deliveryFees, received: after.paymentsReceived,
+    outstanding: after.outstanding, danang: after.danangCount,
+    dalat: after.dalatCount, itemQty: after.itemQty,
+  });
+}
 
 async function measure<T>(label: string, operation: () => Promise<T>): Promise<T> {
   global.gc?.();
@@ -214,7 +301,7 @@ for (const size of [2_101, 5_101, 10_501]) {
   assert.equal(stats.orderCount, live.length);
   assert.equal(stats.cancelledCount, size - live.length);
   assert.equal(stats.revenue, live.reduce((n, i) => n + 120_000 + i - (i % 7 === 0 ? 0 : 20_000), 0));
-  assert.equal(stats.paymentsReceived, live.filter((i) => i % 3 !== 0).length * 50_000);
+  assert.equal(stats.paymentsReceived, live.filter((i) => i % 3 !== 0).length * 50_000 + 300_000);
   assert.equal(stats.itemQty, live.reduce((n, i) => n + 1 + i % 3, 0));
   assert.equal(legacyDashboard.orders.length, Math.min(5_000, size));
   assert.equal(legacyDashboard.itemQty, stats.itemQty);
@@ -247,6 +334,37 @@ for (const size of [2_101, 5_101, 10_501]) {
     },
   }));
 }
+
+const fullFrom = created(0);
+const fullTo = created(total - 1);
+for (let repeat = 1; repeat <= 3; repeat++) {
+  const scope = "all" as const;
+  const inputs = {
+    staffScope: scope === "all" ? "both" as const : scope,
+    city: scope, range: "custom" as const, from: fullFrom, to: fullTo,
+    fromYmd: "2026-01-01", toYmd: fullTo.toISOString().slice(0, 10), locale: "en",
+  };
+  const before = await measure(`prior.batched.${scope}.${repeat}`, () =>
+    priorBatchedDashboard(fullFrom, fullTo, scope));
+  const after = await measure(`optimized.batched.${scope}.${repeat}`, () => loadDashboardStats(inputs));
+  assertFinancialParity(before, after);
+}
+for (const scope of cities) {
+  const before = await priorBatchedDashboard(fullFrom, fullTo, scope);
+  const after = await loadDashboardStats({
+    staffScope: scope, city: scope, range: "custom", from: fullFrom, to: fullTo,
+    fromYmd: "2026-01-01", toYmd: fullTo.toISOString().slice(0, 10), locale: "en",
+  });
+  assertFinancialParity(before, after);
+  console.log(JSON.stringify({ cityScope: scope, financialParity: "passed", active: after.orderCount }));
+}
+const forced = await loadDashboardStats({
+  staffScope: "danang", city: "dalat", range: "custom", from: fullFrom, to: fullTo,
+  fromYmd: "2026-01-01", toYmd: fullTo.toISOString().slice(0, 10), locale: "en",
+});
+assert.equal(forced.city, "danang");
+assert.equal(forced.orderCount, 4773);
+console.log(JSON.stringify({ forcedCityScope: "danang", requested: "dalat", active: forced.orderCount }));
 
 for (const city of cities) {
   const cityIndex = cities.indexOf(city);
