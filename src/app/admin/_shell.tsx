@@ -72,6 +72,7 @@ export async function AdminShell({
         locale={locale}
         role={staff.role}
         cityScope={staff.cityScope}
+        staffId={staff.id}
         staffName={staff.name}
         ivoryUnread={ivoryUnread}
         push={
@@ -113,26 +114,31 @@ export async function AdminShell({
           reports: t.nav.reports,
           invoices: t.nav.invoices,
           builder: t.nav.builder,
+          builderSettings: t.nav.builderSettings,
+          addonsMenu: t.nav.addonsMenu,
+          shoppingMenu: t.nav.shoppingMenu,
+          seoMenu: t.nav.seoMenu,
           orders: t.nav.orders,
           studio: t.nav.studio,
           customers: t.nav.customers,
           inquiries: t.nav.inquiries,
           ivory: t.nav.ivory,
           ivoryWaiting: t.nav.ivoryWaiting,
+          ivoryWaitingOne: t.nav.ivoryWaitingOne,
           b2bContacts: t.nav.b2bContacts,
           journal: t.nav.journal,
           workshops: t.nav.workshops,
-          homepageHero: t.homeHero.title,
+          homepageHero: t.nav.homepageHero,
           staff: t.nav.staff,
           viewShop: t.nav.viewShop,
           logout: t.nav.logout,
           menu: t.nav.menu,
           menuOpen: t.nav.menuOpen,
           menuClose: t.nav.menuClose,
-          groupCatalog: t.nav.groupCatalog,
-          groupSales: t.nav.groupSales,
-          groupOps: t.nav.groupOps,
-          groupContent: t.nav.groupContent,
+          scrollMore: t.nav.scrollMore,
+          groupMarketing: t.nav.groupMarketing,
+          groupFinance: t.nav.groupFinance,
+          groupWebsite: t.nav.groupWebsite,
           signedInAs: t.nav.signedInAs,
           cityDaNang: t.nav.cityDaNang,
           cityDaLat: t.nav.cityDaLat,

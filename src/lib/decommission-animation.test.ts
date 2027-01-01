@@ -25,7 +25,7 @@ describe("Animation Studio decommission", () => {
     assert.match(schema, /model AnimSeries /);
     assert.match(schema, /model IvoryConversation /);
 
-    const nav = read("src/components/admin/admin-nav.tsx");
+    const nav = read("src/components/admin/admin-nav-groups.ts");
     assert.match(nav, /\/admin\/ivory/);
     assert.doesNotMatch(nav, /\/admin\/animation/);
 
