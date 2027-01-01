@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import type { Prisma } from "@prisma/client";
 
 export type PaymentsReportRow = {
   reference: string;
@@ -15,34 +16,51 @@ export type PaymentsReportRow = {
   receivingAccount: string;
 };
 
-export async function buildPaymentsReport(input?: {
+export type PaymentsReportFilter = {
   citySlug?: string | null;
   from?: Date | null;
   to?: Date | null;
-}): Promise<PaymentsReportRow[]> {
-  const orders = await prisma.order.findMany({
-    where: {
-      ...(input?.from || input?.to
-        ? {
-            createdAt: {
-              ...(input.from ? { gte: input.from } : {}),
-              ...(input.to ? { lte: input.to } : {}),
-            },
-          }
-        : {}),
-      ...(input?.citySlug
-        ? { branch: { city: { slug: input.citySlug } } }
-        : {}),
-    },
-    include: {
-      branch: { include: { city: true } },
-      seller: true,
-      paymentIntents: { orderBy: { createdAt: "desc" }, take: 1 },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 2000,
-  });
+};
 
+export function paymentsReportWhere(input: PaymentsReportFilter): Prisma.OrderWhereInput {
+  return {
+    ...(input.from || input.to
+      ? {
+          createdAt: {
+            ...(input.from ? { gte: input.from } : {}),
+            ...(input.to ? { lte: input.to } : {}),
+          },
+        }
+      : {}),
+    ...(input.citySlug ? { branch: { city: { slug: input.citySlug } } } : {}),
+  };
+}
+
+export const PAYMENTS_REPORT_PAGE_SIZE = 50;
+const EXPORT_BATCH_SIZE = 200;
+
+const reportSelect = {
+  id: true,
+  reference: true,
+  source: true,
+  createdAt: true,
+  paymentStatus: true,
+  paymentMethod: true,
+  subtotal: true,
+  deliveryFee: true,
+  deliveryTotal: true,
+  branch: { select: { nameEn: true, city: { select: { nameEn: true } } } },
+  seller: { select: { legalNameVi: true } },
+  paymentIntents: {
+    orderBy: { createdAt: "desc" },
+    take: 1,
+    select: { accountSnapshot: true },
+  },
+} satisfies Prisma.OrderSelect;
+
+type ReportOrder = Prisma.OrderGetPayload<{ select: typeof reportSelect }>;
+
+function reportRows(orders: ReportOrder[]): PaymentsReportRow[] {
   return orders.map((o) => {
     const customerFee = o.deliveryFee ?? 0;
     let account = "";
@@ -75,6 +93,75 @@ export async function buildPaymentsReport(input?: {
       receivingAccount: account,
     };
   });
+}
+
+export function reportPageNumber(raw: string | undefined) {
+  const page = Number(raw);
+  return Number.isSafeInteger(page) && page > 0 ? Math.min(page, 100000) : 1;
+}
+
+export async function buildPaymentsReport(
+  input: PaymentsReportFilter,
+  page = 1,
+): Promise<PaymentsReportRow[]> {
+  const orders = await prisma.order.findMany({
+    where: paymentsReportWhere(input),
+    select: reportSelect,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip: (page - 1) * PAYMENTS_REPORT_PAGE_SIZE,
+    take: PAYMENTS_REPORT_PAGE_SIZE,
+  });
+  return reportRows(orders);
+}
+
+/** Match summarizePaidRevenue's paid/deposit statuses and monetary fields over ALL rows. */
+export async function summarizePaymentsReport(input: PaymentsReportFilter) {
+  const [total, paid] = await Promise.all([
+    prisma.order.count({ where: paymentsReportWhere(input) }),
+    prisma.order.aggregate({
+      where: {
+        AND: [paymentsReportWhere(input), { paymentStatus: { in: ["paid", "deposit"] } }],
+      },
+      _count: { _all: true },
+      _sum: { subtotal: true, deliveryFee: true, deliveryTotal: true },
+    }),
+  ]);
+  return {
+    total,
+    orderCount: paid._count._all,
+    productsRevenue: paid._sum.subtotal ?? 0,
+    deliveryFees: paid._sum.deliveryFee ?? 0,
+    gross: paid._sum.deliveryTotal ?? 0,
+  };
+}
+
+/** Cursor batches keep exports complete without loading the entire report into memory. */
+export async function* reportOrderBatches<T extends { id: string }>(
+  load: (cursor?: string) => Promise<T[]>,
+  batchSize: number,
+): AsyncGenerator<T[]> {
+  let cursor: string | undefined;
+  while (true) {
+    const orders = await load(cursor);
+    if (!orders.length) return;
+    yield orders;
+    if (orders.length < batchSize) return;
+    cursor = orders[orders.length - 1].id;
+  }
+}
+
+export async function* exportPaymentsReport(input: PaymentsReportFilter) {
+  const load = (cursor?: string) =>
+    prisma.order.findMany({
+      where: paymentsReportWhere(input),
+      select: reportSelect,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: EXPORT_BATCH_SIZE,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    });
+  for await (const orders of reportOrderBatches(load, EXPORT_BATCH_SIZE)) {
+    yield reportRows(orders);
+  }
 }
 
 export function paymentsReportToCsv(rows: PaymentsReportRow[]) {

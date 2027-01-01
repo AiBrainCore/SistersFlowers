@@ -7,7 +7,9 @@ import { formatVnd } from "@/data/products";
 import { getAdminT } from "@/lib/admin-locale";
 import {
   buildPaymentsReport,
-  summarizePaidRevenue,
+  PAYMENTS_REPORT_PAGE_SIZE,
+  reportPageNumber,
+  summarizePaymentsReport,
 } from "@/lib/payments/reporting";
 import { prisma } from "@/lib/db";
 import {
@@ -21,7 +23,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminReportsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ city?: string; from?: string; to?: string }>;
+  searchParams: Promise<{ city?: string; from?: string; to?: string; page?: string }>;
 }) {
   const { locale, t } = await getAdminT();
   const staff = await requireStaff({ minRole: "manager" });
@@ -33,12 +35,16 @@ export default async function AdminReportsPage({
     staff.cityScope,
     q.city || (await readAdminCityView(staff.cityScope)),
   );
-  const rows = await buildPaymentsReport({
+  const filter = {
     citySlug: citySlugForAdminView(view),
     from: from && !Number.isNaN(from.getTime()) ? from : null,
     to: to && !Number.isNaN(to.getTime()) ? to : null,
-  });
-  const summary = summarizePaidRevenue(rows);
+  };
+  const requestedPage = reportPageNumber(q.page);
+  const summary = await summarizePaymentsReport(filter);
+  const pages = Math.max(1, Math.ceil(summary.total / PAYMENTS_REPORT_PAGE_SIZE));
+  const page = Math.min(requestedPage, pages);
+  const rows = await buildPaymentsReport(filter, page);
   const r = t.orders;
 
   const csvParams = new URLSearchParams();
@@ -46,6 +52,11 @@ export default async function AdminReportsPage({
   else if (staff.cityScope !== "both") csvParams.set("city", staff.cityScope);
   if (q.from) csvParams.set("from", q.from);
   if (q.to) csvParams.set("to", q.to);
+  const pageParams = new URLSearchParams(csvParams);
+  const pageHref = (nextPage: number) => {
+    pageParams.set("page", String(nextPage));
+    return `/admin/reports?${pageParams.toString()}`;
+  };
 
   return (
     <AdminShell title={r.reports} section="reports">
@@ -103,7 +114,7 @@ export default async function AdminReportsPage({
 
       <p className="admin-reports-note">{r.reportNote}</p>
       {staff.role === "owner" ? <Link href="/admin/product-contacts">{settingsCopy[locale].link}</Link> : null}
-      <ProductContactReport locale={locale} city={q.city} />
+      <ProductContactReport locale={locale} city={view} />
 
       {/* Desktop table */}
       <div className="admin-card admin-reports-desktop">
@@ -194,6 +205,21 @@ export default async function AdminReportsPage({
           ))
         )}
       </div>
+      {pages > 1 ? (
+        <nav aria-label={t.customers.crm.pagination} className="admin-reports-actions">
+          {page > 1 ? (
+            <Link href={pageHref(page - 1)} className="admin-btn secondary admin-btn-sm">
+              {t.customers.crm.previous}
+            </Link>
+          ) : null}
+          <span>{t.customers.crm.page.replace("{page}", String(page)).replace("{pages}", String(pages))}</span>
+          {page < pages ? (
+            <Link href={pageHref(page + 1)} className="admin-btn secondary admin-btn-sm">
+              {t.customers.crm.next}
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </AdminShell>
   );
 }
