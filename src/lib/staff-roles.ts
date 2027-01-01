@@ -42,7 +42,6 @@ export const STAFF_SECTION_MIN_ROLE: Record<string, StaffRole> = {
   products: "manager",
   reviews: "manager",
   builder: "manager",
-  cards: "manager",
   addons: "manager",
   vouchers: "manager",
   promotions: "manager",
@@ -72,7 +71,7 @@ export function staffSectionForPath(pathname: string): string | null {
   if (pathname.startsWith("/admin/products")) return "products";
   if (pathname.startsWith("/admin/reviews")) return "reviews";
   if (pathname.startsWith("/admin/builder")) return "builder";
-  if (pathname.startsWith("/admin/cards")) return "cards";
+  if (pathname === "/admin/cards" || pathname.startsWith("/admin/cards/")) return "retiredCards";
   if (pathname.startsWith("/admin/addons")) return "addons";
   if (pathname.startsWith("/admin/vouchers")) return "vouchers";
   if (pathname.startsWith("/admin/promotions")) return "promotions";
@@ -91,7 +90,8 @@ export function staffSectionForPath(pathname: string): string | null {
 
 export function canAccessSection(role: StaffRole, section: string): boolean {
   if (role === "accountant") return section === "invoices";
-  const min = STAFF_SECTION_MIN_ROLE[section] || "owner";
+  const min = STAFF_SECTION_MIN_ROLE[section];
+  if (!min) return false;
   return roleAtLeast(role, min);
 }
 

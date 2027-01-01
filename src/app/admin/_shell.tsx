@@ -113,7 +113,6 @@ export async function AdminShell({
           reports: t.nav.reports,
           invoices: t.nav.invoices,
           builder: t.nav.builder,
-          cards: t.nav.cards,
           orders: t.nav.orders,
           studio: t.nav.studio,
           customers: t.nav.customers,

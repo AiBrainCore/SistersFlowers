@@ -27,7 +27,7 @@ Studio staff roles are viewer, florist, manager, and owner, with city scope for 
 
 The application is Next.js 16.4.5 and React 19.2.8, TypeScript, Prisma 5.22, and Supabase Postgres in Singapore. Images and uploads use Supabase Storage bucket `catalog`. Public pages are locale-prefixed: Vietnamese, English, Russian, Korean, and Simplified Chinese. Default locale is Vietnamese.
 
-The storefront includes homepage, shop, product pages, cart, checkout, account, custom builder, assistant, workshops, journal, contact, hotels, weddings, delivery, and policy pages. Admin includes dashboard, orders, products, promotions, payments, delivery, customers, inquiries, addons, vouchers, reports, journal, workshops, cards, staff, builder, and Merchant shopping settings.
+The storefront includes homepage, shop, product pages, cart, checkout, account, custom builder, assistant, workshops, journal, contact, hotels, weddings, delivery, and policy pages. Admin includes dashboard, orders, products, promotions, payments, delivery, customers, inquiries, addons, vouchers, reports, journal, workshops, staff, builder, and Merchant shopping settings. The legacy long-card printer module has been retired; handwritten cards and vouchers remain.
 
 Production runs on a VPS at DNS address 45.117.171.54, behind nginx, as systemd service `sisters-flowers`. Merges to `main` are pulled by a deploy script. The script builds into a sidecar directory and swaps only after a successful build. On 2026-12-12 the VPS reported the same git SHA as `main`, build ID `ZENSvrSAlX6GPYcCQDmJF`.
 

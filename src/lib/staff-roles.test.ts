@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  canAccessPath,
   canAccessSection,
   canSeeFinancialDashboard,
   inquiryWhereForCityScope,
@@ -32,6 +33,15 @@ describe("staff roles", () => {
     assert.equal(canAccessSection("florist", "reviews"), false);
     assert.equal(canAccessSection("owner", "b2bContacts"), true);
     assert.equal(canAccessSection("manager", "b2bContacts"), false);
+  });
+
+  it("denies retired card-print access for every role without affecting vouchers", () => {
+    for (const role of ["viewer", "florist", "manager", "owner", "accountant"] as const) {
+      assert.equal(canAccessSection(role, "cards"), false);
+      assert.equal(canAccessPath(role, "/admin/cards"), false);
+      assert.equal(canAccessPath(role, "/admin/cards/calibrate"), false);
+    }
+    assert.equal(canAccessPath("manager", "/admin/vouchers"), true);
   });
 
   it("hides financial dashboard from florist/viewer", () => {

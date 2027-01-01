@@ -21,6 +21,6 @@ Count: **18**.
 | I15 | Zalo / WhatsApp / Facebook / TikTok / Instagram links | Contact channels | Links only | |
 | I16 | GitHub | Source and deploy trigger | LIVE_VERIFIED main is pulled by VPS | |
 | I17 | Let's Encrypt or host TLS | HTTPS | LIVE_VERIFIED HTTPS; issuer UNKNOWN | |
-| I18 | Brother DCP-T430W | Card printing | Offline operational tool | Calibration UNVERIFIED |
+| I18 | Brother DCP-T430W | Retired long-card printing | Offline historical tool | No active admin integration |
 
 Not integrations: Grab is manual. MoMo app may pay a VietQR, but there is no MoMo merchant API.
