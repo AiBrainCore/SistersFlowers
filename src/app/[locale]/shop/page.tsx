@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -7,7 +8,7 @@ import {
   listProductTypesWithStock,
   listShopCatalogPage,
 } from "@/lib/products";
-import { parseShopSearch, resolveShopHub, shopCanonicalPath } from "@/lib/shop-hubs";
+import { DANANG_SALES_HUBS, danangSalesPath, parseShopSearch, resolveShopHub, shopCanonicalPath } from "@/lib/shop-hubs";
 import { SHOP_PAGE_SIZE } from "@/lib/catalog-query";
 import { shopHubCopy } from "@/lib/shop-hub-copy";
 import { listActiveCategories } from "@/lib/categories";
@@ -47,25 +48,28 @@ export async function generateMetadata({
   // Indexable listing sequences have their own canonical for each real page.
   // Combined filters remain consolidated under /shop.
   const hub = resolveShopHub(raw);
-  const copy = shopHubCopy(t, hub);
+  const copy = shopHubCopy(t, hub, locale as Locale);
   const query = parseShopSearch(raw);
   let canonicalPath = shopCanonicalPath(raw);
-  if ((query.page ?? 1) > 1 && canonicalPath.includes("page=")) {
+  let emptyLocal = false;
+  if (hub?.kind === "local" || ((query.page ?? 1) > 1 && canonicalPath.includes("page="))) {
     const total = await countShopCatalog({
       ...query,
       page: undefined,
       cityId: activeCity.id,
       citySlug: activeCity.slug,
     });
+    emptyLocal = hub?.kind === "local" && total === 0;
     const lastPage = Math.max(1, Math.ceil(total / SHOP_PAGE_SIZE));
     canonicalPath = shopCanonicalPath(raw, Math.min(query.page ?? 1, lastPage));
   }
-  return buildPageMetadata({
+  const metadata = buildPageMetadata({
     locale: locale as Locale,
     title: copy.seoTitle,
     description: copy.seoDescription,
     pathWithoutLocale: canonicalPath,
   });
+  return emptyLocal ? { ...metadata, robots: { index: false, follow: true } } : metadata;
 }
 
 export default async function ShopPage({
@@ -77,7 +81,7 @@ export default async function ShopPage({
   const { dictionary: t, activeCity } = await getStorefrontDictionary(locale);
   const raw = await searchParams;
   const hub = resolveShopHub(raw as Record<string, string | string[] | undefined>);
-  const hubCopy = shopHubCopy(t, hub);
+  const hubCopy = shopHubCopy(t, hub, locale);
   const query = parseShopSearch(
     raw as Record<string, string | string[] | undefined>,
   );
@@ -91,6 +95,17 @@ export default async function ShopPage({
   // These reads are independent of each other; only visitor votes need the
   // catalog's product IDs. Start everything as early as possible.
   const catalogPromise = listShopCatalogPage(catalogQuery);
+  const localLinksPromise = hub?.kind === "city" && hub.city === "danang"
+    ? Promise.all(DANANG_SALES_HUBS.map(async (item) => {
+        const path = danangSalesPath(item);
+        const localRaw = { city: "danang", [item.facet]: item.slug };
+        const count = await countShopCatalog({
+          ...parseShopSearch(localRaw), cityId: activeCity.id, citySlug: activeCity.slug,
+        });
+        const localHub = resolveShopHub(localRaw);
+        return { path, count, title: shopHubCopy(t, localHub, locale).title };
+      }))
+    : Promise.resolve([]);
   const votesPromise = Promise.all([catalogPromise, readVisitorKey()]).then(
     ([catalog, visitorKey]) =>
       getVisitorVotesMap(
@@ -107,6 +122,7 @@ export default async function ShopPage({
     productTypeSlugs,
     promotions,
     voteByProduct,
+    localLinks,
   ] = await Promise.all([
       catalogPromise,
       listActiveCategories(),
@@ -116,6 +132,7 @@ export default async function ShopPage({
       listProductTypesWithStock(activeCity.id),
       listActivePromotions(),
       votesPromise,
+      localLinksPromise,
     ]);
 
   const { items: catalogItems, page, totalPages, total } = catalog;
@@ -173,7 +190,7 @@ export default async function ShopPage({
         <p className="mt-1.5 max-w-2xl text-sm leading-5 text-moss sm:leading-6">
           {hub?.kind === "city"
             ? t.shop.cityIntro.replaceAll("{city}", cityDisplayName(activeCity, locale))
-            : t.shop.intro}
+            : hub?.kind === "local" ? hubCopy.seoDescription : t.shop.intro}
         </p>
         {studio && studioPhone ? (
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs leading-5 text-moss">
@@ -197,7 +214,18 @@ export default async function ShopPage({
           </div>
         ) : null}
 
+        {localLinks.some((item) => item.count > 0) && (
+          <nav className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-citrus">
+            {localLinks.filter((item) => item.count > 0).map((item) => (
+              <Link key={item.path} href={`/${locale}${item.path}`} className="underline underline-offset-2">
+                {item.title}
+              </Link>
+            ))}
+          </nav>
+        )}
+
         <CatalogFilters
+          city={raw.city}
           locale={locale}
           dictionary={t}
           categories={categories}
