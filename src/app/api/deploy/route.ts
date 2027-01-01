@@ -3,6 +3,7 @@ import { spawn } from "child_process";
 import { existsSync, readFileSync, statSync } from "fs";
 import { join } from "path";
 import { NextResponse } from "next/server";
+import { activeReleaseSha } from "@/lib/deploy-release";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -83,7 +84,7 @@ export async function POST(req: Request) {
 }
 
 /** Public health — helps diagnose HTML-ok / static-500 without SSH. */
-export async function GET() {
+export async function GET(req: Request) {
   const staticDir = join(APP_DIR, ".next/static");
   const buildIdPath = join(APP_DIR, ".next/BUILD_ID");
   let buildId: string | null = null;
@@ -107,8 +108,15 @@ export async function GET() {
     ok: true,
     service: "sisters-flowers-deploy",
     buildId,
+    releaseSha: activeReleaseSha(
+      buildId,
+      readTail(join(APP_DIR, ".deploy-built-id"), 128),
+      readTail(join(APP_DIR, ".deploy-built-sha"), 128),
+    ),
     staticDirExists: staticOk,
     deployLockAgeMinutes: lockAgeMin,
-    logTail: readTail(LOG_FILE),
+    // The deploy log contains database hostnames and operational details.
+    // Keep diagnostics behind the existing deploy bearer token.
+    ...(authorized(req) ? { logTail: readTail(LOG_FILE) } : {}),
   });
 }

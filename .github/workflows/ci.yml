@@ -40,6 +40,8 @@ jobs:
         run: npm ci
       - name: Apply migrations to the ephemeral database
         run: npx prisma migrate deploy
+      - name: Verify deploy migration preflight
+        run: node --import tsx scripts/deploy-migration-gate.ts
       - name: Generate Next.js route types
         run: npx next typegen
       - name: Typecheck
@@ -49,6 +51,7 @@ jobs:
       - name: Unit and integration tests
         run: |
           npm test
+          npx tsx --test src/lib/deploy-migration-policy.test.ts src/lib/deploy-release.test.ts
           npx tsx --test src/lib/sitemap.test.ts
       - name: Isolated build
         run: npx prisma generate && NODE_OPTIONS='--max-old-space-size=1536' npx next build --webpack
