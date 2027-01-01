@@ -47,15 +47,31 @@ const staticPaths: {
   { path: "/return-policy", changeFrequency: "yearly", priority: 0.4 },
 ];
 
+/**
+ * Next's sitemap XML serializer interpolates loc, alternate href and image
+ * URLs verbatim. Escape at this boundary only: canonical/HTML/catalog URLs
+ * remain ordinary URLs (the XML parser decodes &amp; back to &).
+ */
+function sitemapXmlUrl(value: string) {
+  const entities: Record<string, string> = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&apos;",
+  };
+  return value.replace(/[&<>"']/g, (character) => entities[character] ?? character);
+}
+
 function languageAlternates(pathWithoutLocale: string) {
   const languages: Record<string, string> = {};
   for (const locale of locales) {
     // Match buildPageMetadata / Google: zh-CN for Simplified Chinese.
     const hrefLang = locale === "zh" ? "zh-CN" : locale;
-    languages[hrefLang] = seoPublicUrl(`/${locale}${pathWithoutLocale}`);
+    languages[hrefLang] = sitemapXmlUrl(seoPublicUrl(`/${locale}${pathWithoutLocale}`));
   }
   // Prefer Vietnamese as default market for x-default.
-  languages["x-default"] = seoPublicUrl(`/vi${pathWithoutLocale}`);
+  languages["x-default"] = sitemapXmlUrl(seoPublicUrl(`/vi${pathWithoutLocale}`));
   return languages;
 }
 
@@ -69,14 +85,14 @@ function entry(opts: {
 }): MetadataRoute.Sitemap[number] {
   const path = opts.pathWithoutLocale;
   return {
-    url: seoPublicUrl(`/${opts.locale}${path}`),
+    url: sitemapXmlUrl(seoPublicUrl(`/${opts.locale}${path}`)),
     ...(opts.lastModified ? { lastModified: opts.lastModified } : {}),
     changeFrequency: opts.changeFrequency,
     priority: opts.priority,
     alternates: {
       languages: languageAlternates(path),
     },
-    ...(opts.images?.length ? { images: opts.images } : {}),
+    ...(opts.images?.length ? { images: opts.images.map(sitemapXmlUrl) } : {}),
   };
 }
 
