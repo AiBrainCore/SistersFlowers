@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { after } from "next/server";
 import { requireStaff } from "@/lib/admin-auth";
 import {
   canAccessSection,
@@ -10,6 +12,17 @@ import { AdminNav } from "@/components/admin/admin-nav";
 import { AdminCityBar } from "@/components/admin/admin-city-bar";
 import { readAdminCityView } from "@/lib/admin-city-context";
 import { prisma } from "@/lib/db";
+
+function reportSlowAdminPage(started: number, section: string) {
+  const durationMs = Date.now() - started;
+  if (durationMs >= 2500) {
+    // Only the route section and elapsed time; never log user or order data.
+    console.info("[admin-page] slow response", JSON.stringify({
+      section,
+      durationMs,
+    }));
+  }
+}
 
 export async function AdminShell({
   children,
@@ -28,6 +41,12 @@ export async function AdminShell({
   /** Primary page actions shown beside the shared city selector. */
   actions?: React.ReactNode;
 }) {
+  const requestHeaders = await headers();
+  const started = Number(requestHeaders.get("x-admin-start-ms"));
+  const sectionName = requestHeaders.get("x-pathname")?.split("/")[2] || "dashboard";
+  if (Number.isFinite(started) && started > 0) {
+    after(() => reportSlowAdminPage(started, sectionName));
+  }
   const staff = await requireStaff(minRole ? { minRole } : undefined);
   if (section && !canAccessSection(staff.role, section)) {
     redirect("/admin?denied=1");

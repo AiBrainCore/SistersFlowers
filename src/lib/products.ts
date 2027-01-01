@@ -619,7 +619,9 @@ export async function listAllProducts(): Promise<Product[]> {
  * bulk pricing redirects do not OOM or time out rebuilding the page.
  */
 export async function listAdminProducts(): Promise<Product[]> {
-  await seedProductCategoriesIfEmpty();
+  // This list does not read categories. The category backfill can perform
+  // hundreds of writes on a cold process; it belongs to catalog reads, not
+  // every admin product navigation.
   const rows = await prisma.product.findMany({
     select: {
       id: true,

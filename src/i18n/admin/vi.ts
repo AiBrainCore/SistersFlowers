@@ -335,6 +335,10 @@ export const vi = {
   },
   products: {
     title: "Sản phẩm",
+    previousPage: "Trước",
+    nextPage: "Tiếp",
+    pageCount: "Trang {page}/{pages}",
+    pagination: "Các trang sản phẩm",
     add: "Thêm sản phẩm",
     newTitle: "Sản phẩm mới",
     editTitle: "Sửa sản phẩm",

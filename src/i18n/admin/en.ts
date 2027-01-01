@@ -335,6 +335,10 @@ export const en = {
   },
   products: {
     title: "Products",
+    previousPage: "Previous",
+    nextPage: "Next",
+    pageCount: "Page {page} of {pages}",
+    pagination: "Product pages",
     add: "Add product",
     newTitle: "New product",
     editTitle: "Edit product",

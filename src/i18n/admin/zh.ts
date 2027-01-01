@@ -335,6 +335,10 @@ export const zh = {
   },
   products: {
     title: "商品",
+    previousPage: "上一页",
+    nextPage: "下一页",
+    pageCount: "第 {page} 页，共 {pages} 页",
+    pagination: "商品分页",
     add: "添加商品",
     newTitle: "新商品",
     editTitle: "编辑商品",

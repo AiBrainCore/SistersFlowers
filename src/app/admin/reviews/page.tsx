@@ -9,7 +9,7 @@ import { CopyReviewFeedLink } from "@/app/admin/reviews/copy-link";
 import { requireStaff } from "@/lib/admin-auth";
 import { getAdminT } from "@/lib/admin-locale";
 import { prisma } from "@/lib/db";
-import { listApprovedReviewsForFeed } from "@/lib/google-merchant/product-reviews";
+import { countApprovedReviewsForFeed } from "@/lib/google-merchant/product-reviews";
 import { PUBLIC_SITE_ORIGIN } from "@/lib/seo";
 import {
   getStudioGoogleFromDb,
@@ -66,7 +66,7 @@ export default async function AdminReviewsPage({
       by: ["status"],
       _count: { _all: true },
     }),
-    listApprovedReviewsForFeed(),
+    countApprovedReviewsForFeed(),
     getStudioGoogleFromDb(),
     pickHomepageGuestReviews(3),
   ]);
@@ -74,7 +74,7 @@ export default async function AdminReviewsPage({
   const counts = Object.fromEntries(
     grouped.map((row) => [row.status, row._count._all]),
   );
-  const eligibleCount = eligible.length;
+  const eligibleCount = eligible;
   const feedUrl = `${PUBLIC_SITE_ORIGIN}/feeds/google-product-reviews.xml`;
   const totalGoogle = google.profiles.reduce(
     (sum, p) => sum + (p.reviewCount ?? 0),

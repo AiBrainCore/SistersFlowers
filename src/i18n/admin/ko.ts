@@ -334,6 +334,10 @@ export const ko = {
   },
   products: {
     title: "상품",
+    previousPage: "이전",
+    nextPage: "다음",
+    pageCount: "{pages}페이지 중 {page}페이지",
+    pagination: "상품 페이지",
     add: "상품 추가",
     newTitle: "새 상품",
     editTitle: "상품 편집",

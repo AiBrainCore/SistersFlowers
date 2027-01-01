@@ -14,6 +14,8 @@ import { getAdminT } from "@/lib/admin-locale";
 import { PRODUCT_SIZES, productUsesSizeLadder } from "@/lib/product-sizes";
 import { getProductType, isProductTypeSlug, PRODUCT_TYPES } from "@/lib/product-types";
 import { localizedName, pickLocaleText } from "@/lib/locale-text";
+import { adminProductPage, ADMIN_PRODUCTS_PAGE_SIZE } from "@/lib/admin-product-pagination";
+import { requireStaff } from "@/lib/admin-auth";
 
 function fold(value: string) {
   return value
@@ -52,8 +54,10 @@ export default async function AdminProductsPage({
     type?: string;
     error?: string;
     focus?: string;
+    page?: string;
   }>;
 }) {
+  await requireStaff({ minRole: "manager", pathname: "/admin/products" });
   const [products, cities, { locale, t }] = await Promise.all([
     listAdminProducts(),
     listCitiesForPricing(),
@@ -89,9 +93,20 @@ export default async function AdminProductsPage({
     );
     return hay.includes(qFold);
   });
+  const { page, pages, offset } = adminProductPage(filtered.length, sp.page);
+  const visible = filtered.slice(offset, offset + ADMIN_PRODUCTS_PAGE_SIZE);
+  const pageHref = (nextPage: number) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (status !== "all") params.set("status", status);
+    if (typeFilter !== "all") params.set("type", typeFilter);
+    if (nextPage > 1) params.set("page", String(nextPage));
+    const query = params.toString();
+    return `/admin/products${query ? `?${query}` : ""}`;
+  };
 
   const countLabel = t.products.countShowing
-    .replace("{shown}", String(filtered.length))
+    .replace("{shown}", String(visible.length))
     .replace("{total}", String(products.length));
 
   return (
@@ -167,13 +182,13 @@ export default async function AdminProductsPage({
           <p className="admin-products-empty">{t.products.filterEmpty}</p>
         ) : null}
 
-        {filtered.map((product, index) => {
+        {visible.map((product, index) => {
           const stockBySlug = new Map(
             (product.cityStock || []).map((row) => [row.citySlug, row]),
           );
           // After delete, scroll to the next row (or previous if this was last).
           const focusAfter =
-            filtered[index + 1]?.id || filtered[index - 1]?.id || "";
+            visible[index + 1]?.id || visible[index - 1]?.id || "";
           const usesLadder = productUsesSizeLadder(product.productType);
           const anomaly = priceAnomaly(product, usesLadder);
           return (
@@ -185,10 +200,10 @@ export default async function AdminProductsPage({
               <div className="admin-product-row-body">
                 <span
                   className="admin-product-index"
-                  title={`${index + 1} / ${filtered.length}`}
-                  aria-label={`${index + 1} / ${filtered.length}`}
+                  title={`${offset + index + 1} / ${filtered.length}`}
+                  aria-label={`${offset + index + 1} / ${filtered.length}`}
                 >
-                  {index + 1}
+                  {offset + index + 1}
                 </span>
                 <div className="admin-product-thumb">
                   <Image
@@ -249,6 +264,7 @@ export default async function AdminProductsPage({
                         ...(typeFilter !== "all"
                           ? { returnType: typeFilter }
                           : {}),
+                        ...(page > 1 ? { returnPage: String(page) } : {}),
                       });
                       const qs = p.toString();
                       return `/admin/products/${product.id}${qs ? `?${qs}` : ""}`;
@@ -262,6 +278,7 @@ export default async function AdminProductsPage({
                     <input type="hidden" name="returnQ" value={q} />
                     <input type="hidden" name="returnStatus" value={status} />
                     <input type="hidden" name="returnType" value={typeFilter} />
+                    <input type="hidden" name="returnPage" value={page} />
                     <input type="hidden" name="focusAfter" value={focusAfter} />
                     <button
                       type="submit"
@@ -281,6 +298,7 @@ export default async function AdminProductsPage({
                 <input type="hidden" name="returnQ" value={q} />
                 <input type="hidden" name="returnStatus" value={status} />
                 <input type="hidden" name="returnType" value={typeFilter} />
+                <input type="hidden" name="returnPage" value={page} />
 
                 {usesLadder ? (
                 <>
@@ -375,6 +393,21 @@ export default async function AdminProductsPage({
           );
         })}
       </div>
+      {pages > 1 ? (
+        <nav className="admin-products-pagination" aria-label={t.products.pagination}>
+          {page > 1 ? (
+            <Link href={pageHref(page - 1)} className="admin-btn secondary admin-btn-sm">
+              {t.products.previousPage}
+            </Link>
+          ) : null}
+          <span>{t.products.pageCount.replace("{page}", String(page)).replace("{pages}", String(pages))}</span>
+          {page < pages ? (
+            <Link href={pageHref(page + 1)} className="admin-btn secondary admin-btn-sm">
+              {t.products.nextPage}
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </AdminShell>
   );
 }
