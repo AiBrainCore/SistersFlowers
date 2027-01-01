@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { logoutAction } from "@/app/admin/actions";
 import { AdminLangSwitch } from "@/components/admin-lang-switch";
-import { linkActive, visibleNavGroups } from "./admin-nav-groups";
+import { groupExpanded, hasMoreNavBelow, linkActive, visibleNavGroups } from "./admin-nav-groups";
 import {
   StaffPushToggle,
   type StaffPushLabels,
@@ -41,6 +41,7 @@ export type AdminNavLabels = {
   inquiries: string;
   ivory: string;
   ivoryWaiting: string;
+  ivoryWaitingOne: string;
   b2bContacts: string;
   journal: string;
   workshops: string;
@@ -51,6 +52,7 @@ export type AdminNavLabels = {
   menu: string;
   menuOpen: string;
   menuClose: string;
+  scrollMore: string;
   groupMarketing: string;
   groupFinance: string;
   groupWebsite: string;
@@ -107,16 +109,41 @@ export function AdminNav({
   const panelId = useId();
   const menuButton = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLElement>(null);
-  const [expanded, setExpanded] = useState<{
-    pathname: string;
-    values: Record<string, boolean>;
-  }>({ pathname, values: {} });
-  const expandedValues = expanded.pathname === pathname ? expanded.values : {};
-  const closeMenu = () => setOpenPath(null);
-  const toggleGroup = (key: string, value: boolean) => setExpanded({
-    pathname,
-    values: { ...expandedValues, [key]: !value },
+  const [expandedValues, setExpandedValues] = useState<Record<string, boolean>>({});
+  const [moreBelow, setMoreBelow] = useState({ desktop: false, mobile: false });
+  const navRefs = useRef<{ desktop: HTMLElement | null; mobile: HTMLElement | null }>({
+    desktop: null, mobile: null,
   });
+  const closeMenu = () => setOpenPath(null);
+  const toggleGroup = (key: string, value: boolean) =>
+    setExpandedValues((current) => ({ ...current, [key]: !value }));
+
+  useEffect(() => {
+    const update = () => {
+      const needsHint = (nav: HTMLElement | null) =>
+        !!nav && hasMoreNavBelow(nav.scrollHeight, nav.clientHeight, nav.scrollTop);
+      const desktop = needsHint(navRefs.current.desktop);
+      const mobile = needsHint(navRefs.current.mobile);
+      setMoreBelow((current) =>
+        current.desktop === desktop && current.mobile === mobile ? current : { desktop, mobile },
+      );
+    };
+    const observer = new ResizeObserver(update);
+    const navs = Object.values(navRefs.current);
+    for (const nav of navs) {
+      if (!nav) continue;
+      observer.observe(nav);
+      for (const group of nav.children) observer.observe(group);
+      nav.addEventListener("scroll", update, { passive: true });
+    }
+    update();
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+      for (const nav of navs) nav?.removeEventListener("scroll", update);
+    };
+  }, [expandedValues, pathname, open, isMobileNav, role]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 900px)");
@@ -161,12 +188,17 @@ export function AdminNav({
   const groups = visibleNavGroups(role);
 
   const navLinks = (instance: "desktop" | "mobile") => (
-    <nav className="admin-nav-links" aria-label={labels.menu}>
+    <div className="admin-nav-scroll">
+    <nav
+      ref={(node) => { navRefs.current[instance] = node; }}
+      className="admin-nav-links"
+      aria-label={labels.menu}
+    >
       {groups.map((group) => {
         const active = (group.href ? linkActive(pathname, group.href) : false)
           || group.items.some((item) => linkActive(pathname, item.href));
         const hasChildren = group.items.length > 0;
-        const isExpanded = expandedValues[group.key] ?? active;
+        const isExpanded = groupExpanded(expandedValues, group.key, active);
         const childId = `${panelId}-${instance}-${group.key}`;
         return (
         <div
@@ -183,7 +215,10 @@ export function AdminNav({
               >
                 <span>{labels[group.labelKey]}</span>
                 {group.key === "ivory" && ivoryUnread > 0 ? (
-                  <span className="admin-nav-badge" aria-label={labels.ivoryWaiting.replace("{count}", String(ivoryUnread))}>
+                  <span className="admin-nav-badge" aria-label={
+                    (ivoryUnread === 1 ? labels.ivoryWaitingOne : labels.ivoryWaiting)
+                      .replace("{count}", String(ivoryUnread))
+                  }>
                     {ivoryUnread > 99 ? "99+" : ivoryUnread}
                   </span>
                 ) : null}
@@ -197,9 +232,10 @@ export function AdminNav({
                 onClick={() => toggleGroup(group.key, isExpanded)}
               >
                 <span>{labels[group.labelKey]}</span>
+                <span aria-hidden="true">{isExpanded ? "−" : "+"}</span>
               </button>
             )}
-            {hasChildren ? (
+            {hasChildren && group.href ? (
               <button
                 type="button"
                 className="admin-nav-expand"
@@ -232,6 +268,12 @@ export function AdminNav({
         </div>
       ); })}
     </nav>
+    {moreBelow[instance] ? (
+      <div className="admin-nav-scroll-hint" aria-hidden="true">
+        {labels.scrollMore} <span>↓</span>
+      </div>
+    ) : null}
+    </div>
   );
 
   const identity = (

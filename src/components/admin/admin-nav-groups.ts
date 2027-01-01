@@ -18,11 +18,9 @@ export type NavGroup = {
 export const NAV_GROUPS: NavGroup[] = [
   { key: "dashboard", labelKey: "dashboard", href: "/admin", section: "dashboard", items: [] },
   { key: "orders", labelKey: "orders", href: "/admin/orders", section: "orders", items: [
-    { href: "/admin/orders", key: "orders", section: "orders" },
     { href: "/admin/inquiries", key: "inquiries", section: "inquiries" },
   ] },
   { key: "products", labelKey: "products", href: "/admin/products", section: "products", items: [
-    { href: "/admin/products", key: "products", section: "products" },
     { href: "/admin/builder", key: "builderSettings", section: "builder" },
     { href: "/admin/addons", key: "addonsMenu", section: "addons" },
   ] },
@@ -63,4 +61,16 @@ export function linkActive(pathname: string, href: string) {
   if (href === "/admin") return pathname === "/admin";
   if (href === "/admin/orders" && pathname.startsWith("/admin/studio-orders")) return true;
   return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function groupExpanded(
+  overrides: Record<string, boolean>,
+  key: string,
+  active: boolean,
+) {
+  return overrides[key] ?? active;
+}
+
+export function hasMoreNavBelow(scrollHeight: number, clientHeight: number, scrollTop: number) {
+  return scrollHeight - clientHeight - scrollTop > 2;
 }
