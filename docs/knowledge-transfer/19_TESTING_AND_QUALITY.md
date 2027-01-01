@@ -1,5 +1,10 @@
 # 19 — Testing and Quality
 
+> Historical December 2026 snapshot. The Shop Bot recommendation tests and
+> their old `npm test` entry are retired in the Shop Bot cleanup; checkout
+> handoff compatibility has its own `src/lib/checkout-hints.test.ts` test.
+> Test counts and past pass totals below are not current acceptance results.
+
 ## Automated tests
 
 25 `*.test.ts` files. `npm test` includes 21. Not included:
