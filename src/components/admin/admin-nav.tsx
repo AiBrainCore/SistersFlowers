@@ -196,6 +196,14 @@ export function AdminNav({
   useEffect(() => {
     if (!open) return;
     drawer.current?.querySelector<HTMLButtonElement>(".admin-drawer-close")?.focus();
+    const nav = navRefs.current.mobile;
+    const activeLink = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && activeLink) {
+      const bounds = nav.getBoundingClientRect();
+      const active = activeLink.getBoundingClientRect();
+      if (active.top < bounds.top) nav.scrollTop += active.top - bounds.top;
+      else if (active.bottom > bounds.bottom) nav.scrollTop += active.bottom - bounds.bottom;
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpenPath(null);
