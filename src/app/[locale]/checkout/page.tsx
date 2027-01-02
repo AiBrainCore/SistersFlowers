@@ -9,7 +9,9 @@ import {
   getDeliveryConfig,
   listActiveDeliveryZones,
 } from "@/lib/delivery-settings";
-import { getActiveCity } from "@/lib/locations";
+import { getActiveCity, resolveActiveCity } from "@/lib/locations";
+import { isCityQuerySlug } from "@/lib/city-slugs";
+import { readStoreRequest } from "@/lib/local-stores";
 import { getCurrentCustomer } from "@/lib/customer-session";
 
 export const dynamic = "force-dynamic";
@@ -24,11 +26,16 @@ function formatCheckoutPhone(phone: string | null | undefined) {
 
 export default async function CheckoutPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/checkout">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const { dictionary: t } = await getStorefrontDictionary(locale);
-  const city = await getActiveCity();
+  const query = await searchParams;
+  const store = readStoreRequest({ store_code: query.store_code, store: query.store });
+  const explicitCity = store.kind === "valid" ? store.citySlug
+    : store.kind === "none" && typeof query.city === "string" && isCityQuerySlug(query.city) ? query.city : null;
+  const city = explicitCity ? await resolveActiveCity(explicitCity) : await getActiveCity();
   const ivoryContext = city.slug === "danang" && (await cookies()).get(IVORY_ORDER_COOKIE)?.value === "1";
   const ivoryService = ivoryContext ? await getIvoryServiceHours().catch(()=>null) : null;
   const [deliveryConfig, zones, customer, seller] = await Promise.all([
@@ -37,7 +44,7 @@ export default async function CheckoutPage({
     getCurrentCustomer().catch(() => null),
     import("@/lib/sellers").then((mod) => mod.sellerForCity(city.slug)),
   ]);
-  const { sellerIsReady, sellerDisplayName, snapshotSeller } = await import(
+  const { sellerIsReady, snapshotSeller } = await import(
     "@/lib/sellers"
   );
   const sellerReady = sellerIsReady(seller);
@@ -63,30 +70,13 @@ export default async function CheckoutPage({
       <p className="mt-5 max-w-xl text-sm leading-7 text-moss">
         {paymentReady ? t.checkout.intro : t.checkout.introNoPayment}
       </p>
-      <div className="mt-6 max-w-xl rounded-2xl border border-forest/10 bg-white/70 px-4 py-3 text-sm leading-6 text-forest">
-        <p className="text-[11px] tracking-[0.16em] text-moss uppercase">
-          {t.seller.orderSeller}
-        </p>
-        {sellerView ? (
-          <>
-            <p className="mt-1 font-medium">{sellerDisplayName(sellerView, locale)}</p>
-            <p className="text-moss">
-              {t.seller.taxCode}: {sellerView.taxCode}
-            </p>
-            <p className="text-moss">
-              {locale === "vi" ? sellerView.addressVi : sellerView.addressEn || sellerView.addressVi}
-            </p>
-          </>
-        ) : (
-          <p className="mt-1 text-moss">{t.seller.orderSellerPending}</p>
-        )}
-      </div>
       <div className="mt-12">
         <CheckoutForm
           key={city.slug}
           locale={locale}
           dictionary={t}
           citySlug={city.slug}
+          sellerView={sellerView}
           deliveryConfig={deliveryConfig}
           zones={zones}
           deliveryV2
