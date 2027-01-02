@@ -50,7 +50,8 @@ function webButton(title: string, url: string) {
 
 export function compactMessengerCatalog(payload: IvoryCatalogPayload) {
   const url = shopUrl(payload.viewAllHref, false);
-  return [payload.intro, payload.alternatives.length ? payload.alternativesIntro : undefined, url].filter(Boolean).join("\n");
+  const chosen = payload.purchase ? payload.exact.map(card=>[card.name+" — "+card.priceLabel,shopUrl(card.href,true)].filter(Boolean).join("\n")) : [];
+  return [payload.intro,...chosen,payload.alternatives.length ? payload.alternativesIntro : undefined, payload.purchase&&chosen.length?undefined:url].filter(Boolean).join("\n");
 }
 
 const alternativeLabels = { vi: "Gợi ý khác", en: "Alternative", ru: "Альтернатива", ko: "다른 추천", zh: "备选" };
@@ -85,7 +86,8 @@ export function messengerCatalogMessage(payload: IvoryCatalogPayload) {
     }];
   }).slice(0, 5);
   if (!elements.length) {
-    return { attachment: { type: "template", payload: { template_type: "button", text: short(payload.intro, 640), buttons: [webButton(payload.viewAllLabel, browse)] } } };
+    const selected=payload.purchase && payload.exact.length===1?shopUrl(payload.exact[0]!.href,true):undefined;
+    return { attachment: { type: "template", payload: { template_type: "button", text: short(payload.intro, 640), buttons: [webButton(selected ? payload.viewProductLabel : payload.viewAllLabel, selected || browse)] } } };
   }
   return { attachment: { type: "template", payload: { template_type: "generic", image_aspect_ratio: "square", elements } } };
 }

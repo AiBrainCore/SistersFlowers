@@ -31,7 +31,7 @@ import { serviceCopy, markIvoryOrderUrl } from "./service-hours";
 import { PRODUCT_SIZES, type ProductSizeId } from "@/lib/product-sizes";
 import { listIvoryAddons } from "@/lib/addons";
 import { addonDisplayName } from "@/lib/addon-locales";
-import { addonAnswer, cardReference, catalogImageKey, dateTime, fulfilment, parseRequestedSize, productReference, purchaseCopy, wantsNewDesign, type IvoryPurchase, type PurchaseReference } from "./purchase";
+import { addonAnswer, cardReference, catalogImageKey, dateTime, fulfilment, isThisProduct, parseRequestedSize, productReference, purchaseCopy, wantsNewDesign, type IvoryPurchase, type PurchaseReference } from "./purchase";
 
 function localeOf(value: string): Locale {
   return isLocale(value) ? value : "vi";
@@ -173,8 +173,9 @@ async function exactPurchaseReply(input: {
   const continuing=input.previous?.slug===product.slug && input.previous?.city===city ? input.previous : undefined;
   const budget=input.budget??continuing?.budgetMaxVnd??(input.selectedCard?input.previousSearch?.budgetMaxVnd:undefined);
   const fitting=budget==null?offers:offers.filter(o=>o.priceVnd<=budget);
-  // Show the actual prices if none fit, and explicitly identify the mismatch.
-  const visible=fitting.length?fitting:offers;
+  // An exact design shows its entire real ladder. Mark above-budget offers
+  // explicitly; unlike discovery, don’t conceal the selected design’s sizes.
+  const visible=offers;
   const spokenSize=parseRequestedSize(input.text);
   const requested=reference.size??spokenSize;
   let targetSize=requested??continuing?.size;
@@ -188,13 +189,13 @@ async function exactPurchaseReply(input: {
   // Explicitly selected size is a choice, not inferred from the default catalog offer.
   // Respect a budget unless the customer explicitly chooses a displayed above-budget size.
   const candidate=targetSize?offers.find(o=>o.size===targetSize):undefined;
-  const chosen=candidate && (fitting.length===0 || fitting.includes(candidate) || requested)
-    ? candidate : visible.length===1 && visible[0]?.size===undefined ? visible[0] : undefined;
+  const chosen=candidate && (fitting.includes(candidate) || requested)
+    ? candidate : visible.length===1 && visible[0]?.size===undefined && fitting.includes(visible[0]) ? visible[0] : undefined;
   const unavailableSize=Boolean(requested&&(!candidate));
   const date=dateTime(input.text);
   const method=fulfilment(input.text)??continuing?.method;
   // Don't mistake a negative or positive phrase in the initial product-selection text for an addon decision.
-  let addonsAnswered=continuing?.addonsAnswered||Boolean(continuing?.stage==="addons"&&addonAnswer(input.text));
+  let addonsAnswered=continuing?.addonsAnswered||Boolean(continuing?.stage==="addons"&&(addonAnswer(input.text)||fulfilment(input.text)||date.dateKnown||date.timeKnown));
   const dateKnown=Boolean(date.dateKnown||continuing?.dateKnown);
   const timeKnown=Boolean(date.timeKnown||continuing?.timeKnown);
   const purchase:IvoryPurchase={slug:product.slug,sku:product.sku||"",city,sourceCity:input.sourceCity,
@@ -203,11 +204,12 @@ async function exactPurchaseReply(input: {
   if(!continuing || requested || chosen?.size!==continuing.size)
     lines.push(fill(c.chosen,{name:ivoryLocaleName(product,locale)||product.slug,sku:product.sku||product.slug,city:cityName}));
   if(!fitting.length&&budget!=null) lines.push(c.overBudget);
+  else if(!chosen&&fitting.length<offers.length&&budget!=null)lines.push(c.someOverBudget);
   if(chosen&&budget!=null&&chosen.priceVnd>budget&&fitting.length)lines.push(c.aboveBudget);
   if(unavailableSize)lines.push(c.notSize);
   if(!chosen) {
     purchase.stage="size";
-    lines.push(c.size);
+    lines.push(visible.length===1&&!visible[0]?.size?c.fixed:c.size);
     if(visible.filter(o=>o.size).length>1)lines.push(c.fuller);
   } else {
     if(!continuing && chosen.size===undefined)lines.push(c.fixed);
@@ -239,12 +241,16 @@ async function exactPurchaseReply(input: {
   if(purchase.stage==="checkout"&&method==="pickup")lines.push(c.pickup);
   if(dateKnown||timeKnown||input.afterHours||purchase.stage==="checkout")lines.push(c.timing);
   const displayOffers=chosen?[chosen]:visible;
-  const cards=displayOffers.map(o=>toCard(product,locale,city,{size:o.size}));
+  const cards=displayOffers.map(o=>{
+    const card=toCard(product,locale,city,{size:o.size});
+    return budget!=null&&o.priceVnd>budget?{...card,priceLabel:card.priceLabel+" · "+c.budgetTag}:card;
+  });
   const search:IvorySearchRequest={city,sku:product.sku||undefined,budgetMaxVnd:budget,size:chosen?.size,text:""};
-  const viewAllHref=ivoryShopHref(locale,city,search);
+  const viewAllHref=ivoryShopHref(locale,city,{...search,budgetMaxVnd:undefined});
+  const filterHref=ivoryShopHref(locale,city,search);
   const payload:IvoryCatalogPayload={kind:"catalog",intro:lines.join("\n"),exact:cards,alternatives:[],viewAllHref,
     viewAllLabel:copy.viewAll,viewProductLabel:c.open,search,purchase,
-    sales:input.lockedCity?{selected:true,timing:dateKnown||timeKnown,filterHref:guideHref(locale,{...parseCatalogSearchParams(Object.fromEntries(new URL(viewAllHref,"https://sistersflowers.vn").searchParams)),q:undefined},"type")}:undefined};
+    sales:input.lockedCity?{selected:true,timing:dateKnown||timeKnown,filterHref:guideHref(locale,{...parseCatalogSearchParams(Object.fromEntries(new URL(filterHref,"https://sistersflowers.vn").searchParams)),q:undefined},"type")}:undefined};
   return {intent:"catalog",body:catalogPayloadText(payload,Boolean(input.absoluteLinks)),handoff:false,payload};
 }
 
@@ -305,7 +311,8 @@ export async function buildIvoryReply(input: {
   }
   const fresh=parseIvorySearch(query);
   const newCriteria=Boolean(fresh.flower||fresh.color||fresh.occasion||fresh.productType||fresh.style);
-  const continuation=existingPurchase&&!wantsNewDesign(query)&&(!newCriteria||addonAnswer(query)||!!fulfilment(query)||!!parseRequestedSize(query));
+  const specificAddonReply=addonAnswer(query)&&!fresh.flower&&!fresh.occasion&&!fresh.productType;
+  const continuation=existingPurchase&&!wantsNewDesign(query)&&(!newCriteria||specificAddonReply||isThisProduct(query));
   const selectedRef=reference||(continuation&&existingPurchase?{sku:existingPurchase.sku||undefined,slug:existingPurchase.slug} as PurchaseReference:undefined);
   if(selectedRef && directIntent!=="handoff"){
     const branch=selectedRef.city||parsed.city||(continuation&&existingPurchase?.sourceCity===input.city?existingPurchase.city:input.city);

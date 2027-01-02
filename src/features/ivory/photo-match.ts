@@ -44,5 +44,8 @@ export async function matchVisiblePhoto(file:File,cards:Candidate[]):Promise<str
   // Images are common to all sizes: never assume a size from matching pixels.
   const productUrl=new URL(choice.href,"https://sistersflowers.vn");
   productUrl.searchParams.delete("size");
+  // A photo has no city. Revalidate the exact design in the active storefront city.
+  productUrl.searchParams.delete("city");
+  productUrl.searchParams.delete("store_code");
   return productUrl.href;
 }

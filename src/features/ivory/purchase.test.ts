@@ -95,7 +95,9 @@ test("fixed-size and unavailable tiers are never invented; explicit budget respe
  assert.ok(sized.intro.includes(purchaseCopy.en.notSize));
  const budget=catalog(await buildIvoryReply({...base,locale:"en",text:"SF-1001 under 700,000 VND"}));
  assert.equal(budget.purchase?.stage,"size");
- assert.deepEqual(budget.exact.map(x=>x.priceVnd),[400000,650000]);
+ assert.deepEqual(budget.exact.map(x=>x.priceVnd),[400000,650000,900000]);
+ assert.match(budget.exact[2]!.priceLabel,/Above budget/);
+ assert.ok(!budget.purchase?.size);
  const low=catalog(await buildIvoryReply({...base,locale:"en",text:"SF-1001 under 100k"}));
  assert.ok(low.intro.includes(purchaseCopy.en.overBudget));
  assert.ok(low.exact.every(x=>x.sku==="SF-1001"));
@@ -124,4 +126,15 @@ test("natural flower-only discovery and language keep their actual filters",asyn
  assert.deepEqual(p.exact.map(x=>x.sku),["SF-1001"]);
  assert.equal(detectIvoryLanguage("white lilies","vi").locale,"en");
  assert.equal(parseRequestedSize("SF-1001 MD"),"md");
+});
+
+test("an explicitly new flower request resets the selected design even with delivery timing; optional extras can be skipped",async()=>{
+ const selected=catalog(await buildIvoryReply({...base,locale:"en",text:"SF-1001 medium"}));
+ assert.equal(selected.purchase?.stage,"addons");
+ const newDesign=catalog(await buildIvoryReply({...base,locale:"en",text:"Red roses delivered tomorrow at 10am",previousSearch:selected.search,previousPurchase:selected.purchase,previousCards:selected.exact}));
+ assert.equal(newDesign.purchase,undefined);
+ assert.deepEqual(newDesign.exact.map(c=>c.sku),["SF-1002"]);
+ const rush=catalog(await buildIvoryReply({...base,locale:"en",text:"Delivery tomorrow at 10am",previousSearch:selected.search,previousPurchase:selected.purchase,previousCards:selected.exact}));
+ assert.equal(rush.purchase?.stage,"checkout");
+ assert.equal(rush.purchase?.addonsAnswered,true);
 });
