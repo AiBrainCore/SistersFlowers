@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
 import type { Product } from "@/data/products";
+import type { IvoryCity } from "./types";
 import { ivoryCatalogQuery,listIvoryDiscoveryCatalog,withIvoryReadDeadline } from "./catalog-read";
 import { type IvoryCatalogProduct, type IvoryCatalogRow, toIvoryCatalogProduct } from "./catalog-dto";
 import { buildIvoryReply } from "./reply";
@@ -118,10 +119,13 @@ test("actual Postgres DTO respects city stock, published status, exact SKU and f
  const {prisma}=await import("@/lib/db");
  const key=randomUUID().slice(0,8).toUpperCase();
  const created:string[]=[];
+ let cityId:string|undefined;
+ // A distinct disposable city avoids changing seeded DN/DL status while other
+ // integration workers use the same ephemeral DB. Production callers remain typed IvoryCity.
+ const fixtureCity=("ivory-speed-"+key.toLowerCase()) as IvoryCity;
  try{
-  await prisma.city.createMany({data:{slug:"danang",nameEn:"Da Nang",nameVi:"Đà Nẵng",status:"open"},skipDuplicates:true});
-  const city=await prisma.city.findUniqueOrThrow({where:{slug:"danang"}});
-  assert.equal(city.status,"open");
+  const city=await prisma.city.create({data:{slug:fixtureCity,nameEn:"Ivory test city",nameVi:"Test Ivory",status:"open"}});
+  cityId=city.id;
   const make=async(suffix:string,published=true)=>{
    const p=await prisma.product.create({data:{sku:"SF-IT-"+key+"-"+suffix,slug:"ivory-speed-"+key.toLowerCase()+"-"+suffix.toLowerCase(),price:450000,priceSm:450000,priceMd:700000,priceLg:1000000,image:"/flowers/test.jpg",productType:"bouquet",accent:"red",nameEn:"Red Celebration Design",nameVi:"Mẫu hoa đỏ",tagEn:"",tagVi:"",blurbEn:"Marketing copy ".repeat(50),blurbVi:"",storyEn:"",storyVi:"",published,imageHash:"fresh-hash"}});
    created.push(p.id);return p;
@@ -132,7 +136,7 @@ test("actual Postgres DTO respects city stock, published status, exact SKU and f
     {productId:available.id,imageHash:"fresh-hash",mainFlowers:["rose"],secondaryFlowers:["lily"],confidence:.9,rawJson:{}},
     {productId:stale.id,imageHash:"old-hash",mainFlowers:["rose"],confidence:.9,rawJson:{}},
   ]});
-  const exact=await listIvoryDiscoveryCatalog("danang",{sku:available.sku});
+  const exact=await listIvoryDiscoveryCatalog(fixtureCity,{sku:available.sku});
   assert.equal(exact.length,1);
   assert.equal(exact[0]?.sku,available.sku);
   assert.deepEqual(exact[0]?.ivoryMainFlowers,["rose"]);
@@ -140,11 +144,11 @@ test("actual Postgres DTO respects city stock, published status, exact SKU and f
   assert.equal(exact[0]?.blurb.en,"");
   assert.equal(exact[0]?.price,450000);
   assert.deepEqual(exact[0]?.sizePrices,{sm:450000,md:700000,lg:1000000});
-  assert.equal((await listIvoryDiscoveryCatalog("danang",{slug:available.slug}))[0]?.sku,available.sku);
-  assert.equal((await listIvoryDiscoveryCatalog("danang",{sku:blocked.sku})).length,0);
-  assert.equal((await listIvoryDiscoveryCatalog("danang",{sku:draft.sku})).length,0);
-  assert.deepEqual((await listIvoryDiscoveryCatalog("danang",{sku:stale.sku}))[0]?.ivoryMainFlowers,[]);
- }finally{await prisma.product.deleteMany({where:{id:{in:created}}});await prisma.$disconnect()}
+  assert.equal((await listIvoryDiscoveryCatalog(fixtureCity,{slug:available.slug}))[0]?.sku,available.sku);
+  assert.equal((await listIvoryDiscoveryCatalog(fixtureCity,{sku:blocked.sku})).length,0);
+  assert.equal((await listIvoryDiscoveryCatalog(fixtureCity,{sku:draft.sku})).length,0);
+  assert.deepEqual((await listIvoryDiscoveryCatalog(fixtureCity,{sku:stale.sku}))[0]?.ivoryMainFlowers,[]);
+ }finally{await prisma.product.deleteMany({where:{id:{in:created}}});if(cityId)await prisma.city.delete({where:{id:cityId}});await prisma.$disconnect()}
 });
 
 test("duplicate web retries create one customer turn and one assistant turn",{skip:!isTestDb},async()=>{
