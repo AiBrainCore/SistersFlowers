@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { sellerSlugMatchesCity } from "./checkout-context";
 
 export type SellerSnapshot = {
   sellerId: string;
@@ -102,7 +103,8 @@ export async function sellerForCity(citySlug: string | null | undefined) {
     where: { city: { slug: citySlug }, isPrimary: true },
     include: { seller: true, city: true },
   });
-  return branch?.seller ?? null;
+  if (!branch?.seller || !sellerSlugMatchesCity(citySlug, branch.seller.slug)) return null;
+  return branch.seller;
 }
 
 export async function sellerAssignmentForBranch(branchId: string | null | undefined) {
@@ -112,7 +114,8 @@ export async function sellerAssignmentForBranch(branchId: string | null | undefi
     where: { id: branchId },
     include: { seller: true, city: true },
   });
-  if (!branch?.seller || !sellerIsReady(branch.seller)) return null;
+  if (!branch?.seller || !sellerIsReady(branch.seller) ||
+      !sellerSlugMatchesCity(branch.city.slug, branch.seller.slug)) return null;
   const snapshot = snapshotSeller(branch.seller, {
     id: branch.id,
     citySlug: branch.city.slug,
