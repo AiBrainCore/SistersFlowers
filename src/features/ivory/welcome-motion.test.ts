@@ -144,7 +144,7 @@ test("Ivory appears in circular launcher and conversation headers with no video 
   const portrait = readFileSync("src/components/ivory/IvoryWelcomePortrait.tsx", "utf8");
   const guide = readFileSync("src/components/ivory/CatalogGuide.tsx", "utf8");
   const results = readFileSync("src/app/[locale]/ivory-guide/page.tsx", "utf8");
-  assert.match(launcher, /h-16 w-16[^"]*rounded-full/);
+  assert.match(launcher, /h-\[72px\] w-\[72px\][^"]*rounded-full/);
   assert.match(launcher, /<IvoryAvatar\s+animate=\{!open && !checkout[^}]*\}\s+defer\s+once/);
   assert.match(launcher, /animateAvatar=\{!checkout\}/);
   assert.doesNotMatch(launcher, /greetingRequested/);
@@ -158,6 +158,16 @@ test("Ivory appears in circular launcher and conversation headers with no video 
   assert.match(portrait, /src=\{animated \? IVORY_GREETING_ANIMATION : IVORY_GREETING_POSTER\}/);
   assert.match(portrait, /unoptimized/);
   assert.match(portrait, /rounded-full/);
+  const headerAvatar = portrait.slice(portrait.indexOf("export function IvoryHeaderAvatar"));
+  assert.match(headerAvatar, /h-14 w-14 bg-\[#f5e5d8\]/);
+  assert.match(headerAvatar, /h-14 w-14 shrink-0 rounded-full focus-visible:outline/);
+  assert.match(headerAvatar, /aria-label=\{label\}/);
+  assert.match(headerAvatar, /title=\{label\}/);
+  assert.match(headerAvatar, /onClick=\{\(\) => setPaused\(value => !value\)\}/);
+  assert.match(headerAvatar, /paused \? ivoryGreetingControls\[locale\]\.play : ivoryGreetingControls\[locale\]\.pause/);
+  assert.match(headerAvatar, /animate=\{motionControl && !paused\}/);
+  assert.match(headerAvatar, /if \(!motionControl\) return avatar/);
+  assert.doesNotMatch(headerAvatar, /<svg|<path|<rect|pointer-events-none/);
   assert.match(portrait, /document.readyState === "complete"/);
   assert.match(portrait, /animate && allowMotion && \(!defer \|\| idleReady\)/);
 });
