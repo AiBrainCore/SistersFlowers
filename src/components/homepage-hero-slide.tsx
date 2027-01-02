@@ -59,22 +59,30 @@ function HeroPhoto({ template, slide, primary, deferPhoto }: {
   );
 }
 
-export function HomeHeroSlide({ template, slide, primary = false, deferPhoto = false, cityLine }: {
+export function HomeHeroSlide({ template, slide, primary = false, deferPhoto = false }: {
   template: HomeHeroTemplate;
   slide: HomeHeroSlideData;
   primary?: boolean;
   deferPhoto?: boolean;
-  cityLine?: string;
 }) {
   const { copy } = slide;
+  // The first slide carries the page H1; the rest are section headings.
+  const Heading = primary ? "h1" : "h2";
   return (
-    <article data-hero-template={template} className={`${styles.slide} ${styles[template] ?? ""}`}>
+    <article data-hero-template={template} data-holiday-theme={slide.theme} className={`${styles.slide} ${styles[template] ?? ""}`}>
       <div className={styles.copy}>
-        {cityLine && !slide.collection && <p className={styles.body}>{cityLine}</p>}
         {copy.kicker && <p className={styles.kicker}>{copy.kicker}</p>}
-        <p className={styles.title}>{copy.title}</p>
+        <Heading className={styles.title}>{copy.title}</Heading>
         {copy.body && <p className={styles.body}>{copy.body}</p>}
-        <Link href={slide.href} className={styles.cta} prefetch={false}>{copy.cta}</Link>
+        {slide.badge && <p className={styles.badge}>{slide.badge}</p>}
+        <div className={styles.actions}>
+          <Link href={slide.href} className={styles.cta} prefetch={false}>{copy.cta}</Link>
+          {slide.price && (
+            <p className={styles.price}>
+              {slide.compareAt && <s>{slide.compareAt}</s>} {slide.price}
+            </p>
+          )}
+        </div>
       </div>
       <HeroPhoto template={template} slide={slide} primary={primary} deferPhoto={deferPhoto} />
     </article>

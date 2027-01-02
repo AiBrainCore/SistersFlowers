@@ -51,14 +51,6 @@
   text-wrap: balance;
 }
 
-.stableHeading {
-  margin: 0 0 .45rem clamp(1rem, 3.6vw, 3rem);
-  color: var(--forest);
-  font-size: .875rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
 .body {
   max-width: 45ch;
   margin-top: .55rem;
@@ -153,4 +145,30 @@
 }
 @media (max-width: 479px) {
   .dots { display: none; }
+}
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .9rem; }
+.actions .cta { margin-top: 0; }
+.price { font-size: .95rem; font-weight: 650; color: var(--citrus); }
+.price s { font-weight: 400; opacity: .7; margin-inline-end: .25rem; }
+.badge {
+  display: inline-block; margin-top: .6rem; padding: .2rem .65rem; border-radius: 999px;
+  background: var(--forest); color: #fff; font-size: .78rem; font-weight: 650;
+}
+.campaign .price { color: #fff; }
+
+/* Holiday palettes apply to the default editorial layout. */
+.editorial[data-holiday-theme] { background: var(--h-bg); color: var(--h-ink); }
+.editorial[data-holiday-theme] .kicker {
+  display: inline-block; margin-bottom: .7rem; padding: .25rem .7rem; border-radius: 999px;
+  border: 1px solid currentColor; color: var(--h-accent); letter-spacing: .04em;
+}
+.editorial[data-holiday-theme] .title { font-size: clamp(1.65rem, 3.7vw, 3.2rem); max-width: 18ch; }
+.editorial[data-holiday-theme] .body { color: var(--h-muted); }
+.editorial[data-holiday-theme] .price { color: var(--h-accent); }
+.editorial[data-holiday-theme] .cta { background: var(--h-cta); color: var(--h-cta-ink); }
+.editorial[data-holiday-theme] .cta:hover { filter: brightness(1.1); }
+.editorial[data-holiday-theme] .photo { background: var(--h-bg); }
+@media (min-width: 768px) {
+  .editorial[data-holiday-theme] .photo { margin: .75rem .75rem .75rem 0; border-radius: .7rem; overflow: hidden; }
 }

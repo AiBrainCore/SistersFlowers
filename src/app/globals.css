@@ -715,3 +715,11 @@ body {
     margin-inline: auto;
   }
 }
+
+/* Holiday palettes shared by homepage banners and holiday pages. */
+[data-holiday-theme] { --h-bg: #8f1d1a; --h-ink: #fff8ec; --h-muted: #f6e3d3; --h-accent: #ffd27a; --h-cta: #ffd27a; --h-cta-ink: #5c120e; }
+[data-holiday-theme="valentine"] { --h-bg: #5e1424; --h-ink: #fff5f3; --h-muted: #f1d9dc; --h-accent: #ffb9b0; --h-cta: #fff5f3; --h-cta-ink: #5e1424; }
+[data-holiday-theme="wealth"] { --h-bg: #3a2412; --h-ink: #fff6e3; --h-muted: #eadbc2; --h-accent: #f2c14e; --h-cta: #f2c14e; --h-cta-ink: #2e1c0c; }
+[data-holiday-theme="lantern"] { --h-bg: #a8431a; --h-ink: #ffffff; --h-muted: #fff1e6; --h-accent: #ffe2b8; --h-cta: #fff4eb; --h-cta-ink: #8a3412; }
+[data-holiday-theme="women"] { --h-bg: #f6dcd3; --h-ink: #2a1714; --h-muted: #5e4640; --h-accent: #9c3413; --h-cta: #a8431a; --h-cta-ink: #ffffff; }
+[data-holiday-theme="white"] { --h-bg: #f7f3ec; --h-ink: #1a1714; --h-muted: #5c574f; --h-accent: #9c3d16; --h-cta: #b0542c; --h-cta-ink: #ffffff; }

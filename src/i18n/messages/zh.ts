@@ -4,6 +4,7 @@ export const zh = {
   origin: "{city}",
   nav: {
     shop: "商店",
+    holidays: "节日鲜花",
     occasions: "场合",
     allOccasions: "全部花束",
     custom: "定制花束",

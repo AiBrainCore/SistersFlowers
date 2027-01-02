@@ -14,6 +14,13 @@ import {
 } from "@/lib/catalog-query";
 import { SHOP_CATALOG_TAG } from "@/lib/shop-cache";
 import {
+  HOLIDAYS,
+  HOLIDAY_MIN_CURATED,
+  HOLIDAY_PRODUCT_LIMIT,
+  holidayCategorySlug,
+  orderHolidayProducts,
+} from "@/lib/holidays";
+import {
   RELATED_POOL_MAX,
   rankRelatedPool,
   relatedRotationOffset,
@@ -551,6 +558,57 @@ export async function countShopCatalog(
     () => countShopCatalogUncached(query),
     shopCatalogCacheKey(query, "count"),
     { revalidate: 60, tags: [SHOP_CATALOG_TAG] },
+  )();
+}
+
+/** Curated holiday selections for one city, in a single cached read shared by banners and pages. */
+export async function listHolidayCatalog(cityId: string, citySlug: string): Promise<Record<string, Product[]>> {
+  return unstable_cache(
+    async () => {
+      const select = {
+        ...shopCardSelect(citySlug),
+        blurbEn: true, blurbVi: true, blurbRu: true, blurbKo: true, blurbZh: true,
+        imageAltEn: true, imageAltVi: true, imageAltRu: true, imageAltKo: true, imageAltZh: true,
+      };
+      const available = buildCatalogWhere({ cityId, citySlug }).where;
+      const inCategory = (slugs: string[]) => ({ categories: { some: { category: { slug: { in: slugs }, active: true } } } });
+      const rows = await prisma.product.findMany({
+        where: {
+          ...available,
+          OR: [
+            { slug: { in: [...new Set(HOLIDAYS.flatMap((holiday) => holiday.products))] } },
+            inCategory(HOLIDAYS.map((holiday) => holidayCategorySlug(holiday.slug))),
+          ],
+        },
+        select,
+        orderBy: catalogOrderBy("featured"),
+      });
+      const products = rows.map((row) => toShopCardProduct(row, citySlug));
+      const entries = await Promise.all(HOLIDAYS.map(async (holiday) => {
+        const tag = holidayCategorySlug(holiday.slug);
+        const staffPicks = products.filter((product) => product.categories?.some((c) => c.slug === tag));
+        let items = orderHolidayProducts(holiday, staffPicks, products);
+        if (items.length < HOLIDAY_MIN_CURATED) {
+          const { productTypes, colors, category } = holiday.fallback;
+          const extra = await prisma.product.findMany({
+            where: {
+              ...available,
+              productType: { in: productTypes },
+              attributes: { some: { attribute: { kind: "color", slug: { in: colors } } } },
+              ...(category ? inCategory([category]) : {}),
+            },
+            select,
+            orderBy: catalogOrderBy("featured"),
+            take: HOLIDAY_PRODUCT_LIMIT,
+          });
+          items = orderHolidayProducts(holiday, staffPicks, products, extra.map((row) => toShopCardProduct(row, citySlug)));
+        }
+        return [holiday.slug, items] as const;
+      }));
+      return Object.fromEntries(entries);
+    },
+    ["holiday-catalog-v1", cityId, citySlug],
+    { revalidate: 300, tags: [SHOP_CATALOG_TAG] },
   )();
 }
 

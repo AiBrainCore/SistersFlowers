@@ -12,10 +12,12 @@ export function ShopByOccasion({
   locale,
   dictionary,
   categories,
+  imageAlt,
 }: {
   locale: Locale;
   dictionary: Dictionary;
   categories: CategoryPublic[];
+  imageAlt: (name: string) => string;
 }) {
   const bySlug = new Map(categories.map((c) => [c.slug, c]));
   const cards = OCCASION_SHOWCASE.flatMap((entry) => {
@@ -43,7 +45,8 @@ export function ShopByOccasion({
                 <span className="relative block size-[4.5rem] overflow-hidden rounded-full bg-cream lg:size-[5.5rem] xl:size-[6.25rem]">
                   <Image
                     src={card.image}
-                    alt=""
+                    alt={imageAlt(name)}
+                    aria-hidden="true"
                     fill
                     sizes="(min-width: 1280px) 100px, (min-width: 1024px) 88px, 72px"
                     quality={55}

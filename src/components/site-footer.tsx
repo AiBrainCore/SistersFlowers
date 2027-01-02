@@ -26,6 +26,7 @@ export function SiteFooter({
 
   const shopLinks = [
     { href: `/${locale}/shop`, label: nav.shop },
+    { href: `/${locale}/holidays`, label: nav.holidays },
     { href: `/${locale}/custom`, label: nav.custom },
     { href: `/${locale}/weddings`, label: nav.servicesWeddings },
     { href: `/${locale}/hotels`, label: nav.servicesHotels },

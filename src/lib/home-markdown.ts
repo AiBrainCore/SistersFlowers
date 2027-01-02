@@ -11,6 +11,8 @@ Handcrafted flower bouquets and gifts — delivery in Da Nang and Da Lat, Vietna
 
 ## Shop
 - Bouquets: ${shop}
+- Holiday flowers in Da Nang: ${siteUrl(`/${locale}/holidays?city=danang`)}
+- Holiday flowers in Da Lat: ${siteUrl(`/${locale}/holidays?city=dalat`)}
 - Custom: ${siteUrl(`/${locale}/custom`)}
 - Delivery: ${siteUrl(`/${locale}/delivery`)}
 - Contact: ${siteUrl(`/${locale}/contact`)}
