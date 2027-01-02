@@ -25,7 +25,7 @@ test("Ivory avatar motion controls are localized in all five storefront language
   }
 });
 
-test("original Ivory avatar and poster are local alpha-channel WebPs below 160 KiB total", () => {
+test("refined Ivory avatar and poster use new content-versioned alpha-channel WebPs below 160 KiB total", () => {
   const animation = readFileSync("public" + IVORY_GREETING_ANIMATION);
   const poster = readFileSync("public" + IVORY_GREETING_POSTER);
   for (const file of [animation, poster]) {
@@ -36,14 +36,79 @@ test("original Ivory avatar and poster are local alpha-channel WebPs below 160 K
   }
   assert.ok((animation[20]! & 0x02) !== 0, "Animated WebP flag");
   assert.ok((poster[20]! & 0x02) === 0, "Poster is static");
+  assert.equal(animation.length, 145426);
+  assert.equal(poster.length, 4172);
   assert.ok(animation.length + poster.length < 160 * 1024);
+  assert.match(IVORY_GREETING_ANIMATION, /-5ded8928\.webp$/);
+  assert.match(IVORY_GREETING_POSTER, /-ba5b3197\.webp$/);
   for (const [file, hash] of [
-    [animation, "885bd7cc081ca1e2d003bf0b82ec56b442f364188d537a2a6ff1b804b034ca6b"],
-    [poster, "06779769210cab69e637d47f7bdf1575c6ed729a634f7a202a1f4d418f131a00"],
+    [animation, "5ded8928a77bda57a0e068c8d02130e22d03210fa63a9d5c3dcb981d3eb49fd0"],
+    [poster, "ba5b3197dfb0e579f4721c8ae2b5ec04677341e3548807fc391837fa45c2759f"],
   ] as const) assert.equal(createHash("sha256").update(file).digest("hex"), hash);
 });
 
-test("decode all 42 actual original avatar frames, each with transparent pixels and genuine motion", async () => {
+/** The foreground's alpha >8 pixels must form one 8-connected cutout.
+ * A navy-like outer-boundary pixel is a regression of the removed backdrop,
+ * not a color of the original hat, face, scarf, apron or hands. */
+function assertCleanMatte(raw: Buffer, width: number, height: number) {
+  const count = width * height;
+  assert.equal(raw.length, count * 4);
+  const mask = new Uint8Array(count);
+  let transparent = 0;
+  let partial = 0;
+  let foreground = 0;
+  let first = -1;
+  for (let i=0;i<count;i++) {
+    const a = raw[i*4+3]!;
+    if (a === 0) transparent++;
+    else if (a < 255) partial++;
+    if (a > 8) {
+      mask[i] = 1;
+      foreground++;
+      if (first < 0) first = i;
+    }
+  }
+  assert.ok(transparent >= 5500, "Real transparent background on every frame");
+  assert.ok(partial >= 650, "Keep natural antialiased edges");
+  assert.ok(first >= 0, "The original character must remain");
+  const seen = new Uint8Array(count);
+  const queue = new Int32Array(count);
+  let read = 0;
+  let write = 1;
+  queue[0] = first;
+  seen[first] = 1;
+  while (read < write) {
+    const i = queue[read++]!;
+    const x = i % width;
+    const y = Math.floor(i / width);
+    for (let dy=-1;dy<=1;dy++) {
+      for (let dx=-1;dx<=1;dx++) {
+        const nx = x+dx;
+        const ny = y+dy;
+        if ((dx === 0 && dy === 0) || nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+        const next = ny*width+nx;
+        if (mask[next] && !seen[next]) {
+          seen[next] = 1;
+          queue[write++] = next;
+        }
+      }
+    }
+  }
+  assert.equal(write, foreground, "No separate alpha specks outside the character");
+  let navyEdge = 0;
+  for (let i=0;i<count;i++) {
+    if (!mask[i]) continue;
+    const x=i%width,y=Math.floor(i/width);
+    const edge=x===0||x===width-1||y===0||y===height-1||
+      !mask[i-1]||!mask[i+1]||!mask[i-width]||!mask[i+width];
+    if (!edge) continue;
+    const r=raw[i*4]!,g=raw[i*4+1]!,b=raw[i*4+2]!;
+    if (b>r+7 && b>g+4) navyEdge++;
+  }
+  assert.equal(navyEdge, 0, "No navy backdrop pixels on the cutout boundary");
+}
+
+test("decode all 42 refined original avatar frames and verify clean alpha edges", async () => {
   const { default: sharp } = await import("sharp");
   const file = readFileSync("public" + IVORY_GREETING_ANIMATION);
   const metadata = await sharp(file, { animated: true }).metadata();
@@ -60,17 +125,16 @@ test("decode all 42 actual original avatar frames, each with transparent pixels 
   const distinct = new Set<string>();
   for (let frame=0;frame<42;frame++) {
     const raw = data.subarray(frame * frameSize, (frame+1)*frameSize);
-    let transparent=0, partial=0;
-    for (let p=3;p<raw.length;p+=4) {
-      const a=raw[p]!;
-      if (a === 0) transparent++;
-      else if (a < 255) partial++;
-    }
-    assert.ok(transparent > 3500, "Each frame needs a genuine cutout, not a filled rectangle");
-    assert.ok(partial > 100, "Preserve feathered alpha edges");
+    assertCleanMatte(raw, IVORY_GREETING_PIXELS, IVORY_GREETING_PIXELS);
     distinct.add(createHash("sha256").update(raw).digest("hex"));
   }
-  assert.ok(distinct.size >= 35, "Original body and face motion, not a still image");
+  assert.ok(distinct.size >= 40, "Original body and face motion, not a still image");
+  const poster = readFileSync("public" + IVORY_GREETING_POSTER);
+  const still = await sharp(poster).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.equal(still.info.width, IVORY_GREETING_PIXELS);
+  assert.equal(still.info.height, IVORY_GREETING_PIXELS);
+  assert.equal(still.info.channels, 4);
+  assertCleanMatte(still.data, IVORY_GREETING_PIXELS, IVORY_GREETING_PIXELS);
 });
 
 test("Ivory appears in circular launcher and conversation headers with no video or banner", () => {

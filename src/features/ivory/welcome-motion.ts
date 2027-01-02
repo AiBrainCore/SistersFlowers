@@ -1,7 +1,8 @@
 import type { Locale } from "@/i18n/config";
 
-export const IVORY_GREETING_POSTER = "/brand/ivory-avatar-poster.webp";
-export const IVORY_GREETING_ANIMATION = "/brand/ivory-avatar-loop.webp";
+// Content-versioned paths prevent a client cache from retaining the old matte.
+export const IVORY_GREETING_POSTER = "/brand/ivory-avatar-poster-ba5b3197.webp";
+export const IVORY_GREETING_ANIMATION = "/brand/ivory-avatar-loop-5ded8928.webp";
 export const IVORY_GREETING_DURATION_MS = 4494;
 export const IVORY_GREETING_PIXELS = 112;
 
