@@ -78,7 +78,7 @@ export function LocationProvider({
       // ?city= and store_code win over the cookie, so a switch must update the URL.
       const url = new URL(window.location.href);
       let urlChanged = false;
-      if (url.searchParams.has("city")) {
+      if (url.searchParams.has("city") || /\/checkout\/?$/.test(url.pathname)) {
         url.searchParams.set("city", slug);
         urlChanged = true;
       }
