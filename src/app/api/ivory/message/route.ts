@@ -11,6 +11,7 @@ import { allowIvoryRequest } from "@/features/ivory/rate-limit";
 import { isIvoryCity } from "@/features/ivory/types";
 import { clientIp } from "@/lib/delivery-engine/rate-limit";
 import { isLocale } from "@/i18n/config";
+import { webMessageExternalId } from "@/features/ivory/web-idempotency";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
     locale?: string;
     city?: string;
     handoff?: boolean;
+    messageId?: string;
     photo?: boolean;
     pageProduct?: string;
   } | null;
@@ -69,6 +71,7 @@ export async function POST(request: Request) {
     locale,
     citySlug: city,
     text: body?.text || "",
+    externalId: webMessageExternalId(body?.messageId),
     photo: body?.photo === true,
     pageProduct: typeof body?.pageProduct === "string" && body.pageProduct.length <= 512 ? body.pageProduct : undefined,
   });

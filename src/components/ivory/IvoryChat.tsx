@@ -8,8 +8,9 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { useLocation } from "@/context/location-context";
 import { ivoryGuide } from "@/features/ivory/guidance";
 import type { IvoryQuickReply } from "@/features/ivory/types";
-import { purchaseCopy, type IvoryPurchase } from "@/features/ivory/purchase";
+import { canonicalProductUrl, purchaseCopy, type IvoryPurchase } from "@/features/ivory/purchase";
 import { matchVisiblePhoto } from "@/features/ivory/photo-match";
+import { webMessageAttempt, type PendingWebMessage } from "@/features/ivory/web-idempotency";
 import { localeHref, switchStorefrontLocale } from "@/lib/locale-switch";
 
 const OPEN_KEY = "sf_ivory_open";
@@ -224,6 +225,7 @@ export function IvoryChat({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const composingRef = useRef(false);
   const sendingRef = useRef(false);
+  const pendingMessageRef=useRef<PendingWebMessage|null>(null);
   const statusRef = useRef("bot");
   const threadKey = `${locale}:${city}`;
   const threadScopeRef = useRef(threadKey);
@@ -306,13 +308,30 @@ export function IvoryChat({
     sendingRef.current = true;
     setBusy(true);
     setError("");
+    let timer:ReturnType<typeof setTimeout>|undefined;
     try {
       // Ensure the first GET sets the visitor cookie before the first POST.
       if (loadedScopeRef.current !== threadKey) await loadThread(true);
+      // Never post before successful visitor-cookie initialization. Include the
+      // selected page/photo context in the retry signature without transmitting any file.
+      if(loadedScopeRef.current!==threadKey){setError(t.error);return}
+      // Pass only an actual current product reference, never arbitrary page or checkout query data.
+      const pageRef=canonicalProductUrl(window.location.pathname+window.location.search);
+      const pageParams=new URLSearchParams();
+      if(pageRef?.city)pageParams.set("city",pageRef.city);
+      if(pageRef?.size)pageParams.set("size",pageRef.size);
+      const pageQuery=pageParams.toString();
+      const pageProduct=pageRef?.slug?`/${locale}/shop/${pageRef.slug}${pageQuery?"?"+pageQuery:""}`:undefined;
+      const signature=[threadKey,body,String(photo),pageProduct||""].join("\n");
+      const attempt=handoffCity?null:webMessageAttempt(pendingMessageRef.current,signature,()=>crypto.randomUUID());
+      if(attempt)pendingMessageRef.current=attempt;
+      const controller=new AbortController();
+      timer=setTimeout(()=>controller.abort(),25000);
       // A poll started before this POST must not overwrite its newer response.
       threadVersionRef.current += 1;
       const response = await fetch("/api/ivory/message", {
         method: "POST",
+        signal:controller.signal,
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           text: body,
@@ -320,7 +339,8 @@ export function IvoryChat({
           city: handoffCity || city,
           handoff: Boolean(handoffCity),
           photo,
-          pageProduct: window.location.pathname + window.location.search,
+          messageId:attempt?.id,
+          pageProduct,
         }),
       });
       if (!response.ok) {
@@ -333,6 +353,7 @@ export function IvoryChat({
         needsCity?: boolean;
         webMessages?: IvoryMessage[];
       };
+      if(attempt&&pendingMessageRef.current?.id===attempt.id)pendingMessageRef.current=null;
       if (threadScopeRef.current !== threadKey) return;
       if(!photo && choice===undefined) setText("");
       if (
@@ -359,6 +380,7 @@ export function IvoryChat({
     } catch {
       setError(t.error);
     } finally {
+      if(timer)clearTimeout(timer);
       sendingRef.current = false;
       setBusy(false);
       window.setTimeout(() => {

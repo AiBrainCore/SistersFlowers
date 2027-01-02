@@ -10,6 +10,7 @@ import { detectIvoryIntent } from "./intent";
 import { serviceIsOpen, serviceCopy, nextOpening, formatLocalTime, type ServiceHours } from "./service-hours";
 import { getIvoryServiceHours } from "./service-hours-server";
 import { ivoryGuide } from "./guidance";
+import { ivoryTiming } from "./timing";
 import { purchaseCopy, type IvoryPurchase } from "./purchase";
 import {
   isIvoryCity,
@@ -156,15 +157,17 @@ export async function receiveIvoryCustomerMessage(input: {
 }) {
   const rawText = cleanIvoryBody(input.text);
   if (!rawText && !input.photo) return { ok: false as const, error: "empty" };
-
-  let opened = await getOrCreateIvoryConversation(input);
+  const metrics=ivoryTiming(input.channel);
+  let failed=false;
+  try {
+  let opened = await metrics.measure("conversation",()=>getOrCreateIvoryConversation(input));
   // Never store Da Nang events in an existing other-city staff-owned thread.
   if (input.channel === "messenger" && opened.citySlug !== "danang") {
     return { ok: true as const, conversationId: opened.id, status: opened.status, reply: null, locale: localeOf(opened.locale), switchLocale: null };
   }
   const marker = input.photo ? (input.channel === "messenger" ? purchaseCopy[localeOf(opened.locale)].receivedMarker : purchaseCopy[localeOf(opened.locale)].photoMarker) : "";
   const text = rawText || marker;
-  const saved = await appendMessage({ conversationId: opened.id, role: "customer", body: rawText && marker ? rawText+"\n"+marker : text, externalId: input.externalId });
+  const saved = await metrics.measure("customer_save",()=>appendMessage({ conversationId: opened.id, role: "customer", body: rawText && marker ? rawText+"\n"+marker : text, externalId: input.externalId }));
   if (!saved) return { ok: true as const, conversationId: opened.id, status: opened.status, reply: null, locale: localeOf(opened.locale), switchLocale: null };
   if (input.channel === "messenger" && opened.status === "closed") {
     await prisma.ivoryConversation.updateMany({ where: { id: opened.id, status: "closed" }, data: { status: "bot" } });
@@ -174,10 +177,10 @@ export async function receiveIvoryCustomerMessage(input: {
   const detected = guide.locale ? { locale: guide.locale, clear: true } : detectIvoryLanguage(rawText.replace(/https:\/\/[^\s]+/g,""), opened.locale || input.locale);
   let conversation =
     detected.locale !== opened.locale
-      ? await prisma.ivoryConversation.update({
+      ? await metrics.measure("locale",()=>prisma.ivoryConversation.update({
           where: { id: opened.id },
           data: { locale: detected.locale },
-        })
+        }))
       : opened;
 
   const siteLocale = localeOf(input.locale);
@@ -190,7 +193,7 @@ export async function receiveIvoryCustomerMessage(input: {
   // return to Ivory when a new customer message arrives outside working hours.
   const now = input.now ?? new Date();
   const service = input.channel === "messenger" && conversation.status !== "staff"
-    ? (input.serviceHours ?? await getIvoryServiceHours().catch(() => null)) : null;
+    ? (input.serviceHours ?? await metrics.measure("service_hours",()=>getIvoryServiceHours().catch(() => null))) : null;
   const afterHours = Boolean(service?.enabled && !serviceIsOpen(service, now));
   if (afterHours && conversation.status === "waiting_staff" && !conversation.assignedStaffId) {
     await prisma.ivoryConversation.updateMany({
@@ -226,10 +229,10 @@ export async function receiveIvoryCustomerMessage(input: {
   }
 
   // Check staff ownership again after claiming this event, before creating an automatic reply.
-  const [current, lastAssistant] = await Promise.all([
+  const [current, lastAssistant] = await metrics.measure("ownership",()=>Promise.all([
     prisma.ivoryConversation.findUnique({ where: { id: conversation.id }, select: { status: true } }),
     prisma.ivoryMessage.findFirst({ where: { conversationId: conversation.id, role: "assistant" }, orderBy: { createdAt: "desc" }, select: { body: true, payload: true, createdAt: true } }),
-  ]);
+  ]));
   if (current?.status !== "bot") return { ok: true as const, conversationId: conversation.id, status: current?.status || conversation.status, reply: null, locale: localeOf(conversation.locale), switchLocale };
 
   const askedCity = input.channel !== "messenger" && lastAssistant?.body === ivoryCopy[localeOf(conversation.locale)].askCity;
@@ -260,11 +263,14 @@ export async function receiveIvoryCustomerMessage(input: {
       const body = serviceCopy[locale].staff.replace("{time}",formatLocalTime(nextOpening(service,now)));
       // Preserve selected product context when the customer asks for the florist from a card.
       const sku = text.match(/\bSF-[A-Z0-9-]+\b/i)?.[0];
-      const chosen = sku ? await buildIvoryReply({locale,city:"danang",text:sku,absoluteLinks:true,lockedCity:true,afterHours:true}) : null;
+      const chosen = sku ? await buildIvoryReply({locale,city:"danang",text:sku,absoluteLinks:true,lockedCity:true,afterHours:true,onTiming:metrics.record}) : null;
       const payload = chosen?.payload?.kind === "catalog"
         ? {...chosen.payload,intro:body+"\n"+chosen.payload.intro,sales:{...chosen.payload.sales!,timing:true}}
         : ivoryGuide(locale);
-      await appendMessage({conversationId:conversation.id,role:"assistant",body,payload});
+      // Catalog reads can take time; do not persist a bot reply after staff take over.
+      const owner=await metrics.measure("ownership_recheck",()=>prisma.ivoryConversation.findUnique({where:{id:conversation.id},select:{status:true,assignedStaffId:true}}));
+      if(owner?.status!=="bot"||owner.assignedStaffId)return {ok:true as const,conversationId:conversation.id,status:owner?.status||"staff",reply:null,locale,switchLocale};
+      await metrics.measure("assistant_save",()=>appendMessage({conversationId:conversation.id,role:"assistant",body,payload}));
       return {ok:true as const,conversationId:conversation.id,status:"bot",reply:body,payload,locale,switchLocale};
     }
     await requestIvoryHandoff(conversation.id, "danang");
@@ -272,7 +278,7 @@ export async function receiveIvoryCustomerMessage(input: {
   }
   const prior = lastAssistant?.payload as { kind?: string; search?: IvorySearchRequest; exact?: import("./types").IvoryProductCard[]; alternatives?: import("./types").IvoryProductCard[]; purchase?: IvoryPurchase } | null | undefined;
   const previousSearch = prior?.kind === "catalog" && lastAssistant && Date.now() - lastAssistant.createdAt.getTime() < 15 * 60_000 ? prior.search : undefined;
-  const planned = await buildIvoryReply({
+  const planned = await metrics.measure("plan",()=>buildIvoryReply({
     locale: conversation.locale,
     city,
     text: rawText,
@@ -284,15 +290,16 @@ export async function receiveIvoryCustomerMessage(input: {
     previousSearch,
     previousPurchase: previousSearch ? prior?.purchase : undefined,
     previousCards: previousSearch ? [...(prior?.exact || []), ...(prior?.alternatives || [])] : undefined,
-  });
-  const beforeReply = await prisma.ivoryConversation.findUnique({ where: { id: conversation.id }, select: { status: true } });
+    onTiming:metrics.record,
+  }));
+  const beforeReply = await metrics.measure("ownership_recheck",()=>prisma.ivoryConversation.findUnique({ where: { id: conversation.id }, select: { status: true } }));
   if (beforeReply?.status !== "bot") return { ok: true as const, conversationId: conversation.id, status: beforeReply?.status || conversation.status, reply: null, locale: localeOf(conversation.locale), switchLocale };
-  const assistantMessage = await appendMessage({
+  const assistantMessage = await metrics.measure("assistant_save",()=>appendMessage({
     conversationId: conversation.id,
     role: "assistant",
     body: planned.body,
     payload: planned.payload,
-  });
+  }));
   // Send the actual persisted messages with the POST. The web UI can display
   // them immediately without requesting and enriching the entire thread again.
   const webMessages = input.channel === "web" && assistantMessage
@@ -320,6 +327,7 @@ export async function receiveIvoryCustomerMessage(input: {
     locale: localeOf(conversation.locale),
     switchLocale,
   };
+  }catch(error){failed=true;throw error}finally{metrics.finish(failed)}
 }
 
 export async function requestIvoryHandoff(

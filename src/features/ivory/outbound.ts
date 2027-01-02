@@ -95,9 +95,11 @@ export async function sendIvoryMessengerCatalog(externalUserId: string, payload:
   if (!message) return false;
   if (!await stillAllowed()) return true;
   // Show the requested timing disclaimer and selection context before real cards.
-  const introSent = Boolean((payload.sales?.timing || payload.sales?.selected) && message.attachment.payload.template_type === "generic");
+  const alternativesOnly = !payload.exact.length && payload.alternatives.length>0;
+  const introSent = Boolean((payload.sales?.timing || payload.sales?.selected || alternativesOnly) && message.attachment.payload.template_type === "generic");
   if (introSent) {
-    if (!await sendIvoryChannelText({channel:"messenger",externalUserId,text:payload.intro})) return false;
+    const intro=[payload.intro,alternativesOnly?payload.alternativesIntro:undefined].filter(Boolean).join("\n");
+    if (!await sendIvoryChannelText({channel:"messenger",externalUserId,text:intro})) return false;
     if (!await stillAllowed()) return true;
   }
   const response = await fetch(`https://graph.facebook.com/v21.0/${DANANG_META_PAGE_ID}/messages`, {
@@ -117,7 +119,7 @@ export async function sendIvoryMessengerCatalog(externalUserId: string, payload:
   // A 400 is a definitive refusal of the structured message; no retries on timeouts or server errors.
   if (response.status !== 400) return false;
   if (!await stillAllowed()) return true;
-  return sendIvoryChannelText({ channel: "messenger", externalUserId, text: compactMessengerCatalog(introSent ? {...payload,intro:""} : payload) });
+  return sendIvoryChannelText({ channel: "messenger", externalUserId, text: compactMessengerCatalog(introSent ? {...payload,intro:"",...(alternativesOnly?{alternativesIntro:undefined}:{})} : payload) });
 }
 
 /** Native vertical menus; the text quick replies are only a compatibility fallback. */
