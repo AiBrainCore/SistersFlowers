@@ -1,10 +1,12 @@
 import type { Locale } from "@/i18n/config";
 
-export const IVORY_GREETING_POSTER = "/brand/ivory-web-greeting.webp";
-export const IVORY_GREETING_VIDEO = "/brand/ivory-web-greeting.mp4";
+export const IVORY_GREETING_POSTER = "/brand/ivory-avatar-poster.webp";
+export const IVORY_GREETING_ANIMATION = "/brand/ivory-avatar-loop.webp";
+export const IVORY_GREETING_DURATION_MS = 4494;
+export const IVORY_GREETING_PIXELS = 112;
 
-/** Motion is opt-out for users who prefer less movement or save data, and never
- * fetched for a background/hidden page. Server rendering always uses the poster. */
+/** Motion is disabled for users who prefer less movement or save data, and never
+ * requested by a background/hidden page. Server rendering always uses the poster. */
 export function canPlayIvoryGreeting(input: {
   reduceMotion: boolean;
   saveData?: boolean;

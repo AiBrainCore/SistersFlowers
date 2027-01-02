@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { IvoryHeaderAvatar } from "./IvoryWelcomePortrait";
 import type { Locale } from "@/i18n/config";
 import { isLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -187,10 +187,12 @@ export function IvoryChat({
   locale,
   dictionary,
   onClose,
+  animateAvatar = true,
 }: {
   locale: Locale;
   dictionary: Dictionary;
   onClose?: () => void;
+  animateAvatar?: boolean;
 }) {
   const t = dictionary.ivory;
   const { activeCity } = useLocation();
@@ -364,13 +366,7 @@ export function IvoryChat({
   return (
     <div className="flex h-full min-h-0 flex-col bg-paper">
       <div className="flex items-center gap-3 border-b border-forest/10 px-4 py-3">
-        <Image
-          src="/brand/mark-white.png"
-          alt=""
-          width={36}
-          height={36}
-          className="h-9 w-9 rounded-full bg-citrus object-contain p-1"
-        />
+        <IvoryHeaderAvatar locale={locale} animate={animateAvatar} />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-forest">{t.name}</p>
           <p className="truncate text-xs text-moss">{t.role}</p>
