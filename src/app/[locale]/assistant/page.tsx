@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
 import { IvoryChat } from "@/components/ivory/IvoryChat";
-import { IvoryWelcomePortrait } from "@/components/ivory/IvoryWelcomePortrait";
 
 export const dynamic = "force-dynamic";
 
@@ -35,11 +34,8 @@ export default async function AssistantPage({
       </div>
 
       <div className="overflow-hidden rounded-[1.75rem] border border-forest/10 bg-paper/90 shadow-[0_18px_50px_rgba(36,53,42,0.08)]">
-        <div className="flex h-[min(78dvh,720px)] flex-col">
-          <IvoryWelcomePortrait locale={locale} />
-          <div className="min-h-0 flex-1">
-            <IvoryChat locale={locale} dictionary={dictionary} />
-          </div>
+        <div className="h-[min(78dvh,720px)]">
+          <IvoryChat locale={locale} dictionary={dictionary} />
         </div>
       </div>
     </div>

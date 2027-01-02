@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IVORY_GREETING_POSTER } from "@/features/ivory/welcome-motion";
+import { IvoryHeaderAvatar } from "@/components/ivory/IvoryWelcomePortrait";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getStorefrontDictionary } from "@/lib/storefront";
@@ -53,8 +53,7 @@ export default async function IvoryGuidePage({params,searchParams}:PageProps<"/[
   return <div className="mx-auto flex min-h-[100dvh] max-w-xl flex-col bg-paper">
     <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-[#e3d5c9] bg-paper px-4 py-3">
       <a href={guideHref(locale,{...query,page:undefined},"type")} aria-label={c.back} className="text-2xl text-moss">‹</a>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={IVORY_GREETING_POSTER} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover"/>
+      <IvoryHeaderAvatar locale={locale} />
       <div className="flex-1"><div className="font-semibold text-forest">Ivory</div><div className="text-xs text-moss">SISTERS FLOWERS · ĐÀ NẴNG</div></div>
       <a href={GUIDE_CHAT} aria-label={c.chat} className="p-2 text-2xl text-forest">×</a>
     </header>
