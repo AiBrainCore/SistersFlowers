@@ -5,6 +5,7 @@ import type { AddonPublic } from "@/lib/addons";
 import { buildIvoryReply } from "./reply";
 import { canonicalProductUrl, catalogImageKey, productReference, purchaseCopy, parseRequestedSize, purchaseSelectPayload, purchaseSelectPostbackText } from "./purchase";
 import { detectIvoryLanguage } from "./language";
+import { matchVisiblePhoto } from "./photo-match";
 import { danangMessengerEvents, DANANG_META_PAGE_ID } from "./meta";
 import type { IvoryCatalogPayload } from "./types";
 
@@ -137,4 +138,30 @@ test("an explicitly new flower request resets the selected design even with deli
  const rush=catalog(await buildIvoryReply({...base,locale:"en",text:"Delivery tomorrow at 10am",previousSearch:selected.search,previousPurchase:selected.purchase,previousCards:selected.exact}));
  assert.equal(rush.purchase?.stage,"checkout");
  assert.equal(rush.purchase?.addonsAnswered,true);
+});
+
+test("web photo matching sends no customer bytes, accepts only an unambiguous exact visible image, and selects no size or city",async()=>{
+ const originalFetch=globalThis.fetch;
+ const bytes=new Uint8Array([255,216,255,217]);
+ const good=new File([bytes],"customer-photo.jpg",{type:"image/jpeg"});
+ const bad=new File([new Uint8Array([255,216,0,217])],"resized.jpg",{type:"image/jpeg"});
+ const a={slug:"white-lily",sku:"SF-1001",href:"/en/shop/white-lily?store_code=SF-DANANG&size=md",imageUrl:"/flowers/lily.jpg"};
+ const b={slug:"red-rose",sku:"SF-1002",href:"/en/shop/red-rose?store_code=SF-DALAT&size=lg",imageUrl:"/flowers/rose.jpg"};
+ const evil={...a,imageUrl:"https://evil.test/lily.jpg"};
+ const seen:string[]=[];
+ try {
+  globalThis.fetch=async(input,init)=>{
+   seen.push(String(input));
+   assert.equal(init?.credentials,"omit");
+   assert.equal(init?.body,undefined);
+   return new Response(bytes,{headers:{"content-type":"image/jpeg","content-length":String(bytes.length)}});
+  };
+  const link=await matchVisiblePhoto(good,[a,evil]);
+  assert.equal(link,"https://sistersflowers.vn/en/shop/white-lily");
+  assert.deepEqual(seen,["/flowers/lily.jpg"]);
+  assert.equal(await matchVisiblePhoto(bad,[a]),undefined);
+  assert.equal(await matchVisiblePhoto(good,[a,b]),undefined);
+  globalThis.fetch=async()=>{throw Error("CORS unavailable")};
+  assert.equal(await matchVisiblePhoto(good,[a]),undefined);
+ }finally{globalThis.fetch=originalFetch}
 });
