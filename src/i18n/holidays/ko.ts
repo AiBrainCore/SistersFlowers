@@ -32,6 +32,7 @@ export const ko: HolidayDictionary = {
     otherCity: "{other}에서 꽃이 필요하신가요?",
     upcoming: "{city}의 다른 기념일",
     allHolidays: "전체 기념일",
+    occasionAlt: "{city} {name} 꽃",
     productAlt: "{name} {product}",
     homeKicker: "꽃집 · {city}",
     homeTitle: "{city} 꽃집",

@@ -162,6 +162,9 @@ export function SiteHeader({
               </button>
               {openGroup === "occasions" ? (
                 <div className={dropdownClass}>
+                  <Link href={`/${locale}/holidays`} onClick={closeAll} className="block min-h-11 rounded-xl px-3 py-2.5 normal-case tracking-normal font-semibold text-citrus hover:bg-cream/70">
+                    {dictionary.nav.holidays}
+                  </Link>
                   {occasionList.map((item) => (
                     <Link
                       key={item.slug}
@@ -329,6 +332,9 @@ export function SiteHeader({
             </button>
             {mobileOccasions ? (
               <div className="mb-2 space-y-1 border-b border-forest/10 pb-3 pl-3">
+                <Link href={`/${locale}/holidays`} onClick={closeAll} className="flex min-h-11 items-center text-sm font-semibold text-citrus">
+                  {dictionary.nav.holidays}
+                </Link>
                 {occasionList.map((item) => (
                   <Link
                     key={item.slug}

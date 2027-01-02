@@ -6,7 +6,7 @@ import { CITY_QUERY_SLUGS } from "@/lib/city-slugs";
 import { normalizeIndexNowUrls } from "@/lib/indexnow/urls";
 import {
   HOLIDAYS, activeHolidayOffer, bannerHolidays, citySafeText, fillHolidayCopy, getHoliday,
-  holidayCity, holidaySitemapPaths, nextOccurrence, orderHolidayProducts, summarizeHolidayPrices,
+  holidayCity, holidaySitemapPaths, nextOccurrence, orderHolidayProducts, summarizeHolidayPrices, uniqueAlts,
 } from "./holidays";
 
 const jan2 = new Date("2027-01-02T14:00:00Z");
@@ -66,6 +66,10 @@ describe("holiday pages", () => {
     assert.equal(orderHolidayProducts(tet, [], curated)[0]!.slug, tet.products[0]);
     assert.equal(orderHolidayProducts(tet, [{ slug: "staff" }], curated)[0]!.slug, "staff");
     assert.equal(orderHolidayProducts(tet, [], [], [{ slug: "x" }]).length, 1);
+  });
+
+  it("disambiguates repeated alts", () => {
+    assert.deepEqual(uniqueAlts([{ alt: "A", code: "1" }, { alt: "a", code: "2" }, { alt: "B", code: "3" }]), ["A (1)", "a (2)", "B"]);
   });
 
   it("reflects promotions and dated offers only when active", () => {

@@ -43,7 +43,7 @@ export function HolidayOfferBadge({ label }: { label: string }) {
   return <p className="inline-block rounded-full bg-forest px-3 py-1 text-xs font-semibold text-white">{label}</p>;
 }
 
-export function HolidayCards({ views, locale, detailed = false }: { views: HolidayView[]; locale: Locale; detailed?: boolean }) {
+export function HolidayCards({ views, detailed = false }: { views: HolidayView[]; detailed?: boolean }) {
   const Heading = detailed ? "h2" : "h3";
   return (
     <ul className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${detailed ? "lg:gap-6" : ""}`}>

@@ -48,7 +48,7 @@ export default async function HolidaysPage({ params }: PageProps<"/[locale]/holi
         <h1 className="text-[clamp(2rem,5vw,3.25rem)] leading-[1.08] font-semibold tracking-tight text-balance text-forest">{title}</h1>
         <p className="mt-3 text-base leading-7 text-moss">{fill(ui.indexIntro)}</p>
       </header>
-      <HolidayCards views={views} locale={locale} detailed />
+      <HolidayCards views={views} detailed />
       <div className="mt-8"><OtherCityLink locale={locale} city={city} slug={null} /></div>
     </div>
   );

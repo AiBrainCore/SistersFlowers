@@ -48,6 +48,7 @@ export const en = {
     otherCity: "Need flowers in {other}?",
     upcoming: "More holidays in {city}",
     allHolidays: "All holidays",
+    occasionAlt: "Flowers for {name} in {city}",
     productAlt: "{product} for {name}",
     homeKicker: "Flower shop · {city}",
     homeTitle: "Flower shop in {city}",
@@ -70,7 +71,7 @@ export const en = {
     tet: {
       name: "Tết",
       title: "Tết flowers in {city}",
-      seoTitle: "Tết Flowers in {city} | Lunar New Year Delivery",
+      seoTitle: "Tết Flowers in {city} | Lunar New Year",
       seoDescription: "Order Tết flowers in {city}: yellow, orange and red baskets and bouquets for your home and New Year visits. Delivery or pickup.",
       banner: "Golden and red arrangements to welcome the Lunar New Year.",
       cta: "Shop Tết flowers",
@@ -124,7 +125,7 @@ export const en = {
     "lantern-festival": {
       name: "Lantern Festival",
       title: "Lantern Festival flowers in {city}",
-      seoTitle: "Lantern Festival Flowers in {city} | Rằm tháng Giêng",
+      seoTitle: "Lantern Festival Flowers in {city}",
       seoDescription: "Lilies, carnations and roses for the first full moon of the lunar year in {city}. Fresh bouquets for family with local delivery.",
       banner: "Lilies and carnations for the first full moon of the year.",
       cta: "Shop full moon flowers",
@@ -142,7 +143,7 @@ export const en = {
     "womens-day": {
       name: "Women's Day",
       title: "Women's Day flowers in {city}",
-      seoTitle: "8 March Flowers in {city} | Women's Day Bouquets",
+      seoTitle: "8 March Flowers in {city} | Women's Day",
       seoDescription: "Order Women's Day flowers in {city} for 8 March. Tulips, hydrangeas and soft pink bouquets for mothers, partners and colleagues.",
       banner: "Tulips, hydrangeas and soft pink bouquets for 8 March.",
       cta: "Shop 8 March flowers",
@@ -160,7 +161,7 @@ export const en = {
     "white-day": {
       name: "White Day",
       title: "White Day flowers in {city}",
-      seoTitle: "White Day Flowers in {city} | 14 March Bouquets",
+      seoTitle: "White Day Flowers in {city} | 14 March",
       seoDescription: "White roses and soft white bouquets for White Day on 14 March in {city}. Order online for delivery or studio pickup.",
       banner: "White roses to return the love on 14 March.",
       cta: "Shop white roses",

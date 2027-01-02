@@ -120,7 +120,7 @@ export default async function HolidayPage({ params }: PageProps<"/[locale]/holid
           {view.products.length > 0 && <p className="text-sm text-moss">{fill(ui.count, { count: String(view.products.length) })}</p>}
         </div>
         {view.products.length > 0 ? (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-4 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 [&_h3]:[overflow-wrap:anywhere] gap-x-3 gap-y-7 sm:gap-x-4 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4">
             {view.products.map((product) => (
               <ProductCard key={product.slug} product={product} locale={locale} citySlug={activeCity.slug}
                 imageSizes={CARD_SIZES} dictionary={t} myVote={product.id ? votes.get(product.id) ?? null : null} />
@@ -178,7 +178,7 @@ export default async function HolidayPage({ params }: PageProps<"/[locale]/holid
           <h2 id="more-title" className={sectionTitle}>{fill(ui.upcoming)}</h2>
           <Link href={`/${locale}${holidayPath(null, city)}`} prefetch={false} className="inline-flex min-h-11 items-center text-sm font-semibold text-citrus underline underline-offset-4">{ui.allHolidays}</Link>
         </div>
-        <HolidayCards views={more} locale={locale} />
+        <HolidayCards views={more} />
         <div className="mt-6"><OtherCityLink locale={locale} city={city} slug={holiday.slug} /></div>
       </section>
     </div>

@@ -32,6 +32,7 @@ export const zh: HolidayDictionary = {
     otherCity: "需要在{other}订花？",
     upcoming: "{city}其他节日",
     allHolidays: "全部节日",
+    occasionAlt: "{city}{name}鲜花",
     productAlt: "{name}{product}",
     homeKicker: "花店 · {city}",
     homeTitle: "{city}花店",

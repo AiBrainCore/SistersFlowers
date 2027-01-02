@@ -32,6 +32,7 @@ export const ru: HolidayDictionary = {
     otherCity: "Нужны цветы в {other}?",
     upcoming: "Другие праздники в {inCity}",
     allHolidays: "Все праздники",
+    occasionAlt: "Цветы в {inCity}: {name}",
     productAlt: "{product} — {name}",
     homeKicker: "Цветочный магазин · {city}",
     homeTitle: "Цветочный магазин в {inCity}",

@@ -6,7 +6,7 @@ import { attachPromosToProducts } from "@/lib/attach-promotions";
 import type { CityQuerySlug } from "@/lib/city-slugs";
 import {
   activeHolidayOffer, citySafeText, fillHolidayCopy, formatHolidayDate, holidayPath,
-  summarizeHolidayPrices, type HolidayOccurrence,
+  summarizeHolidayPrices, uniqueAlts, type HolidayOccurrence,
 } from "@/lib/holidays";
 import type { HomeHeroSlideData } from "@/lib/homepage-hero";
 import { pickLocaleText } from "@/lib/locale-text";
@@ -41,9 +41,13 @@ export async function loadHolidayViews(
 
   return occurrences.map(({ holiday, date, daysLeft }) => {
     const text = copy.items[holiday.slug];
-    const products = attachPromosToProducts(catalog[holiday.slug] ?? [], promos, cityId).map((product) => {
-      const name = pickLocaleText(product.names, locale);
-      const alt = citySafeText(product.imageAlt?.[locale], city, fill(copy.ui.productAlt, { product: name, name: text.name }));
+    const priced = attachPromosToProducts(catalog[holiday.slug] ?? [], promos, cityId);
+    const alts = uniqueAlts(priced.map((product) => ({
+      code: product.sku || product.slug,
+      alt: citySafeText(product.imageAlt?.[locale], city, fill(copy.ui.productAlt, { product: pickLocaleText(product.names, locale), name: text.name })),
+    })));
+    const products = priced.map((product, i) => {
+      const alt = alts[i]!;
       const description = citySafeText(product.blurb?.[locale], city, alt);
       return { ...product, imageAlt: { [locale]: alt }, blurb: { [locale]: description } } as Product;
     });

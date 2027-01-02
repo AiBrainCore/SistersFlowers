@@ -321,6 +321,13 @@ export function citySafeText(text: string | undefined, city: CityQuerySlug, fall
   return !clean || CITY_MENTION[other].test(clean) ? fallback : clean;
 }
 
+/** Distinguish repeated catalog alts on one page with the product code. */
+export function uniqueAlts(items: { alt: string; code: string }[]) {
+  const counts = new Map<string, number>();
+  for (const { alt } of items) counts.set(alt.toLowerCase(), (counts.get(alt.toLowerCase()) ?? 0) + 1);
+  return items.map(({ alt, code }) => (counts.get(alt.toLowerCase())! > 1 ? `${alt} (${code})` : alt));
+}
+
 export type HolidayPriceSummary = { price: number; compareAt: number | null; maxPercentOff: number };
 
 /** Lowest price on the page, mirroring what the product cards show. */

@@ -32,6 +32,7 @@ export const vi: HolidayDictionary = {
     otherCity: "Bạn cần hoa tại {other}?",
     upcoming: "Ngày lễ khác tại {city}",
     allHolidays: "Tất cả ngày lễ",
+    occasionAlt: "Hoa tươi chủ đề {name} tại {city}",
     productAlt: "{product} dịp {name}",
     homeKicker: "Shop hoa tươi · {city}",
     homeTitle: "Shop hoa tươi {city}",
@@ -90,7 +91,7 @@ export const vi: HolidayDictionary = {
     "god-of-wealth": {
       name: "Vía Thần Tài",
       title: "Hoa vía Thần Tài tại {city}",
-      seoTitle: "Hoa vía Thần Tài {city} | Hoa khai trương đầu năm",
+      seoTitle: "Hoa vía Thần Tài {city} | Hoa khai trương",
       seoDescription: "Hoa vía Thần Tài tại {city}: giỏ hoa, kệ hoa đỏ vàng cho cửa hàng, văn phòng và ngày khai trương đầu năm.",
       banner: "Giỏ hoa, kệ hoa đỏ vàng chúc một năm buôn may bán đắt.",
       cta: "Xem hoa Thần Tài",
@@ -108,7 +109,7 @@ export const vi: HolidayDictionary = {
     "lantern-festival": {
       name: "Rằm tháng Giêng",
       title: "Hoa Rằm tháng Giêng tại {city}",
-      seoTitle: "Hoa Rằm tháng Giêng {city} | Hoa ly, cẩm chướng",
+      seoTitle: "Hoa Rằm tháng Giêng {city} | Hoa ly",
       seoDescription: "Hoa ly, cẩm chướng và hoa hồng cho Rằm tháng Giêng tại {city}. Hoa tươi biếu gia đình, giao tận nơi.",
       banner: "Hoa ly và cẩm chướng cho đêm rằm đầu năm.",
       cta: "Xem hoa Rằm",

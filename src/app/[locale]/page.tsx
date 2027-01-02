@@ -190,6 +190,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         locale={locale}
         dictionary={t}
         categories={categories}
+        imageAlt={(name) => fill(ui.occasionAlt, { name })}
       />
 
       <HomeServiceBenefits dictionary={t} />
