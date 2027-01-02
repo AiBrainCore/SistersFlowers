@@ -331,7 +331,7 @@ export type IvoryOffer = {
   priceVnd: number;
 };
 
-function offeredPrices(product: Product): IvoryOffer[] {
+export function offeredPrices(product: Product): IvoryOffer[] {
   if (!productUsesSizeLadder(product.productType)) {
     return product.price > 0 ? [{ priceVnd: product.price }] : [];
   }

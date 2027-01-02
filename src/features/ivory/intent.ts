@@ -158,7 +158,9 @@ export function parseIvoryBudgetRequest(
 export function detectIvoryIntent(text: string): IvoryIntent {
   const folded = foldIvoryText(text);
   if (!folded) return "unknown";
-  if (hasAny(text, HANDOFF)) return "handoff";
+  // “Pickup at the studio” is a fulfillment preference, not a request to hand off.
+  const studioPickup = /\b(?:pickup|pick up|collect|nhan tai|lay tai|den lay)\b/.test(folded);
+  if (hasAny(text, HANDOFF) && !(studioPickup && !hasAny(text, HANDOFF.filter(word=>word!=="studio")))) return "handoff";
   if (hasAny(text, DELIVERY)) return "delivery";
   if (
     parseIvoryBudget(text) ||

@@ -36,6 +36,8 @@ export async function POST(request: Request) {
     city?: string;
     handoff?: boolean;
     messageId?: string;
+    photo?: boolean;
+    pageProduct?: string;
   } | null;
 
   const jar = await cookies();
@@ -70,6 +72,8 @@ export async function POST(request: Request) {
     citySlug: city,
     text: body?.text || "",
     externalId: webMessageExternalId(body?.messageId),
+    photo: body?.photo === true,
+    pageProduct: typeof body?.pageProduct === "string" && body.pageProduct.length <= 512 ? body.pageProduct : undefined,
   });
   const response = NextResponse.json(result, { status: result.ok ? 200 : 400 });
   response.cookies.set(IVORY_COOKIE, visitorId, cookieOptions());

@@ -53,6 +53,7 @@ export type IvoryCatalogPayload = {
   viewProductLabel: string;
   search?: import("./search").IvorySearchRequest;
   sales?: { filterHref: string; selected?: boolean; timing?: boolean };
+  purchase?: import("./purchase").IvoryPurchase;
 };
 
 export type IvoryReplyPayload = IvoryCatalogPayload | IvoryGuidancePayload;

@@ -73,6 +73,18 @@ const EN_WORDS = [
   "price",
   "budget",
   "red",
+  "white",
+  "pink",
+  "yellow",
+  "roses",
+  "rose",
+  "lily",
+  "lilies",
+  "tulips",
+  "orchids",
+  "sunflowers",
+  "like",
+  "would",
   "the",
   "for",
   "you",
@@ -135,7 +147,7 @@ export function detectIvoryLanguage(
 
   const folded = foldIvoryText(raw);
   // A clear single-word greeting is enough, while a bare budget or SKU keeps the previous language.
-  if (/^(hello|hi|hey)[!?.]*$/.test(folded)) return { locale: "en", clear: true };
+  if (/^(hello|hi|hey|white|pink|yellow|roses|lilies|sunflowers|orchids)[!?.]*$/.test(folded)) return { locale: "en", clear: true };
   if (/^(chao|xin chao)[!?.]*$/.test(folded)) return { locale: "vi", clear: true };
   const words = folded.split(/[^a-z0-9]+/).filter(Boolean);
   if (words.length <= 1 && folded.length <= 4) {

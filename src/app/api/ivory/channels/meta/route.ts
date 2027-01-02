@@ -32,6 +32,7 @@ async function processMessengerEvents(events: ReturnType<typeof danangMessengerE
         locale: "vi",
         citySlug: "danang",
         text: event.text,
+        photo: event.photo,
         externalId: event.mid,
       });
       if (result.ok && result.reply && await ivoryReplyStillAllowed(result.conversationId, result.status)) {

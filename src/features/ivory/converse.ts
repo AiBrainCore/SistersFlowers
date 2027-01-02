@@ -11,6 +11,7 @@ import { serviceIsOpen, serviceCopy, nextOpening, formatLocalTime, type ServiceH
 import { getIvoryServiceHours } from "./service-hours-server";
 import { ivoryGuide } from "./guidance";
 import { ivoryTiming } from "./timing";
+import { purchaseCopy, type IvoryPurchase } from "./purchase";
 import {
   isIvoryCity,
   type IvoryChannel,
@@ -148,12 +149,14 @@ export async function receiveIvoryCustomerMessage(input: {
   citySlug?: string | null;
   text: string;
   externalId?: string;
+  photo?: boolean;
+  pageProduct?: string;
   /** Optional server-side clock for deterministic tests. Never read from user input. */
   now?: Date;
   serviceHours?: ServiceHours;
 }) {
-  const text = cleanIvoryBody(input.text);
-  if (!text) return { ok: false as const, error: "empty" };
+  const rawText = cleanIvoryBody(input.text);
+  if (!rawText && !input.photo) return { ok: false as const, error: "empty" };
   const metrics=ivoryTiming(input.channel);
   let failed=false;
   try {
@@ -162,14 +165,16 @@ export async function receiveIvoryCustomerMessage(input: {
   if (input.channel === "messenger" && opened.citySlug !== "danang") {
     return { ok: true as const, conversationId: opened.id, status: opened.status, reply: null, locale: localeOf(opened.locale), switchLocale: null };
   }
-  const saved = await metrics.measure("customer_save",()=>appendMessage({ conversationId: opened.id, role: "customer", body: text, externalId: input.externalId }));
+  const marker = input.photo ? (input.channel === "messenger" ? purchaseCopy[localeOf(opened.locale)].receivedMarker : purchaseCopy[localeOf(opened.locale)].photoMarker) : "";
+  const text = rawText || marker;
+  const saved = await metrics.measure("customer_save",()=>appendMessage({ conversationId: opened.id, role: "customer", body: rawText && marker ? rawText+"\n"+marker : text, externalId: input.externalId }));
   if (!saved) return { ok: true as const, conversationId: opened.id, status: opened.status, reply: null, locale: localeOf(opened.locale), switchLocale: null };
   if (input.channel === "messenger" && opened.status === "closed") {
     await prisma.ivoryConversation.updateMany({ where: { id: opened.id, status: "closed" }, data: { status: "bot" } });
     opened = await prisma.ivoryConversation.findUniqueOrThrow({ where: { id: opened.id } });
   }
   const guide = interpretIvoryGuide(text, localeOf(opened.locale || input.locale));
-  const detected = guide.locale ? { locale: guide.locale, clear: true } : detectIvoryLanguage(text, opened.locale || input.locale);
+  const detected = guide.locale ? { locale: guide.locale, clear: true } : detectIvoryLanguage(rawText.replace(/https:\/\/[^\s]+/g,""), opened.locale || input.locale);
   let conversation =
     detected.locale !== opened.locale
       ? await metrics.measure("locale",()=>prisma.ivoryConversation.update({
@@ -258,26 +263,32 @@ export async function receiveIvoryCustomerMessage(input: {
       const body = serviceCopy[locale].staff.replace("{time}",formatLocalTime(nextOpening(service,now)));
       // Preserve selected product context when the customer asks for the florist from a card.
       const sku = text.match(/\bSF-[A-Z0-9-]+\b/i)?.[0];
-      const chosen = sku ? await buildIvoryReply({locale,city:"danang",text:sku,absoluteLinks:true,lockedCity:true,afterHours:true}) : null;
+      const chosen = sku ? await buildIvoryReply({locale,city:"danang",text:sku,absoluteLinks:true,lockedCity:true,afterHours:true,onTiming:metrics.record}) : null;
       const payload = chosen?.payload?.kind === "catalog"
         ? {...chosen.payload,intro:body+"\n"+chosen.payload.intro,sales:{...chosen.payload.sales!,timing:true}}
         : ivoryGuide(locale);
-      await appendMessage({conversationId:conversation.id,role:"assistant",body,payload});
+      // Catalog reads can take time; do not persist a bot reply after staff take over.
+      const owner=await metrics.measure("ownership_recheck",()=>prisma.ivoryConversation.findUnique({where:{id:conversation.id},select:{status:true,assignedStaffId:true}}));
+      if(owner?.status!=="bot"||owner.assignedStaffId)return {ok:true as const,conversationId:conversation.id,status:owner?.status||"staff",reply:null,locale,switchLocale};
+      await metrics.measure("assistant_save",()=>appendMessage({conversationId:conversation.id,role:"assistant",body,payload}));
       return {ok:true as const,conversationId:conversation.id,status:"bot",reply:body,payload,locale,switchLocale};
     }
     await requestIvoryHandoff(conversation.id, "danang");
     return { ok: true as const, conversationId: conversation.id, status: "waiting_staff", reply: ivoryHandoffMessage(localeOf(conversation.locale), "danang"), locale: localeOf(conversation.locale), switchLocale };
   }
-  const prior = lastAssistant?.payload as { kind?: string; search?: IvorySearchRequest; exact?: import("./types").IvoryProductCard[]; alternatives?: import("./types").IvoryProductCard[] } | null | undefined;
+  const prior = lastAssistant?.payload as { kind?: string; search?: IvorySearchRequest; exact?: import("./types").IvoryProductCard[]; alternatives?: import("./types").IvoryProductCard[]; purchase?: IvoryPurchase } | null | undefined;
   const previousSearch = prior?.kind === "catalog" && lastAssistant && Date.now() - lastAssistant.createdAt.getTime() < 15 * 60_000 ? prior.search : undefined;
   const planned = await metrics.measure("plan",()=>buildIvoryReply({
     locale: conversation.locale,
     city,
-    text,
+    text: rawText,
+    photo: input.photo,
+    pageProduct: input.pageProduct,
     absoluteLinks: input.channel !== "web",
     lockedCity: input.channel === "messenger",
     afterHours,
     previousSearch,
+    previousPurchase: previousSearch ? prior?.purchase : undefined,
     previousCards: previousSearch ? [...(prior?.exact || []), ...(prior?.alternatives || [])] : undefined,
     onTiming:metrics.record,
   }));
