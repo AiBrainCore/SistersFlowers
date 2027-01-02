@@ -120,3 +120,47 @@ test("native sales send checks staff ownership before each message, notifies tim
  assert.equal(await sendIvoryMessengerCatalog("test",p),false);assert.equal(msgs.length,2);
  }finally {globalThis.fetch=originalFetch;keys.forEach((k,i)=>old[i]===undefined?delete process.env[k]:process.env[k]=old[i]);}
 });
+
+
+test("web Ivory answers a combined shopping + delivery request with real filtered cards, not just fees", async () => {
+  const product: Product = {
+    slug: "red-birthday", sku: "SF-WEB-RED", price: 450000, image: "/rose.jpg", accent: "red",
+    names:{en:"Red Rose Birthday Bouquet",vi:"Bó hoa hồng đỏ sinh nhật"},
+    tags:{en:"",vi:""},blurb:{en:"",vi:""},story:{en:"",vi:""},
+    published:true,productType:"bouquet",sizePrices:{sm:450000,md:650000,lg:780000},
+    categories:[{id:"birthday",slug:"birthday",nameEn:"Birthday",nameVi:"Sinh nhật",sortOrder:1}],
+  };
+  const pink: Product = {...product,slug:"pink",sku:"SF-PINK",accent:"pink",names:{en:"Pink Rose Birthday Bouquet",vi:"Bó hoa hồng màu hồng sinh nhật"}};
+  const over: Product = {...product,slug:"over",sku:"SF-OVER",price:900000,sizePrices:{sm:900000,md:1100000,lg:1400000}};
+  for (const [locale,text] of [
+    ["vi","Mình muốn bó hoa hồng đỏ sinh nhật khoảng 800.000đ, giao ở Đà Nẵng hôm nay."],
+    ["en","Red rose birthday bouquet around 800k, deliver today in Da Nang"],
+    ["ru","Красные розы на день рождения, доставка завтра, до 800k"],
+    ["ko","생일 빨간 장미, 내일 배송, 800k 이하"],
+    ["zh","生日红色玫瑰，明天配送，800k以下"]
+  ] as const) {
+    const r = await buildIvoryReply({locale,city:"danang",text,absoluteLinks:false,loadCatalog:async city=>{assert.equal(city,"danang");return [product,pink,over];}});
+    assert.equal(r.intent,"catalog",text);
+    assert.equal(r.payload?.kind,"catalog",text);
+    if (r.payload?.kind !== "catalog") throw Error("no catalog");
+    assert.deepEqual(r.payload.exact.map(c=>c.sku),["SF-WEB-RED"],text);
+    assert.ok(r.payload.exact[0]!.priceVnd <= 800000);
+    assert.match(r.payload.exact[0]!.href,/store_code=SF-DANANG&size=/);
+    assert.match(r.payload.viewAllHref,/city=danang/);
+    assert.equal(r.payload.search?.flower,"rose");
+    assert.equal(r.payload.search?.color,"red");
+    assert.equal(r.payload.search?.occasion,"birthday");
+    assert.equal(r.payload.search?.budgetMaxVnd,800000);
+    assert.ok(r.body.includes(salesCopy[locale].timing),text);
+  }
+  const otherCity = await buildIvoryReply({locale:"vi",city:"danang",text:"Bó hoa hồng đỏ sinh nhật 800k ở Đà Lạt",absoluteLinks:false,loadCatalog:async city=>{assert.equal(city,"dalat");return [product];}});
+  assert.equal(otherCity.payload?.kind,"catalog");
+  if (otherCity.payload?.kind !== "catalog") throw Error("no catalog");
+  assert.equal(otherCity.payload.exact.length,1);
+  assert.ok(otherCity.payload.exact.every(card=>card.href.includes("store_code=SF-DALAT")));
+  assert.match(otherCity.payload.viewAllHref,/city=dalat/);
+  const followup = salesRequest("500k",{...prior,city:"dalat"},[],"dalat");
+  assert.equal(followup.request.flower,"rose");
+  assert.equal(followup.request.budgetMaxVnd,500000);
+  assert.equal(salesRequest("phí giao hàng 50k?",prior,cards).feeOnly,true);
+});

@@ -152,15 +152,19 @@ export async function buildIvoryReply(input: {
     return { intent: "unknown", body: payload.prompt, handoff: false, payload };
   }
   const query = action.canonical || input.text;
-  const sales = input.lockedCity ? salesRequest(query, input.previousSearch, input.previousCards || []) : undefined;
+  // The storefront is a sales channel too. Reuse the same proven multi-intent
+  // parsing as Messenger, but allow the website customer to select either city.
+  const web = !input.lockedCity && !input.absoluteLinks;
+  const usesSales = input.lockedCity || web;
+  const sales = usesSales ? salesRequest(query, input.previousSearch, input.previousCards || [], input.city) : undefined;
   const parsed = sales?.request || parseIvorySearch(query);
   // A guided Messenger budget is a ceiling and a target: prioritize closest real offers below it.
-  if (input.lockedCity && action.canonical && parsed.budgetMaxVnd) parsed.budgetMode = "about";
+  if (usesSales && action.canonical && parsed.budgetMaxVnd) parsed.budgetMode = "about";
   if (input.lockedCity && parsed.city && parsed.city !== input.city) {
     return { intent: "unknown", body: otherCityNotice(locale), handoff: false, payload: ivoryGuide(locale) };
   }
   const city = input.lockedCity ? input.city : parsed.city || input.city;
-  const followup = input.lockedCity ? refineMessengerFollowup(parsed, input.previousSearch,
+  const followup = usesSales ? refineMessengerFollowup(parsed, input.previousSearch,
     sales?.selected ? [sales.selected] : input.previousCards || [], city) : undefined;
   if (followup?.limitReached) return {intent:"catalog",body:sizeLimitMessage(locale),handoff:false,payload:ivoryGuide(locale)};
   const request = followup?.request || (sales ? parsed : refineIvorySearch(parsed, input.previousSearch, city));
@@ -169,6 +173,8 @@ export async function buildIvoryReply(input: {
   const cityName = ivoryCityName(locale, city);
   let intent = followup ? "catalog" as const : detectIvoryIntent(query);
   if (sales?.catalog && intent !== "handoff") intent = "catalog";
+  // A fee-only question (including an amount mentioned as a fee) is not a bouquet budget.
+  if (web && sales?.feeOnly && intent !== "handoff") intent = "delivery";
   if (sales && (sales.order || (sales.timing && !sales.feeOnly)) && !sales.catalog && intent !== "handoff") {
     const payload = ivoryGuide(locale);
     const prompt = (sales.timing ? timingCopy + "\n" : "") + salesCopy[locale].ask;
@@ -203,14 +209,14 @@ export async function buildIvoryReply(input: {
   }
 
   if (intent === "catalog" || request.sku) {
-    const viewAllHref = ivoryShopHref(locale, city, input.lockedCity ? request : undefined);
+    const viewAllHref = ivoryShopHref(locale, city, usesSales ? request : undefined);
     let products: Awaited<ReturnType<typeof listIvoryCatalogProducts>>;
     try {
       if (input.loadCatalog) products = await input.loadCatalog(city);
       else {
         const cityRow = await getCityBySlug(city);
         if (!cityRow) throw new Error("city_unavailable");
-        products = await listIvoryCatalogProducts(cityRow.id, city);
+        products = await listIvoryCatalogProducts(cityRow.id, city, request.productType);
       }
     } catch {
       console.error("[ivory] catalog lookup failed");
@@ -227,7 +233,14 @@ export async function buildIvoryReply(input: {
     }) : [];
     // For a fixed-size product (or no valid alternate sizes), keep its real single card.
     const exactCards = selectedOffers.length ? selectedOffers : exact.map(product => toCard(product, locale, city, request));
-    const timingSuffix = hasTiming ? "\n" + timingCopy : "";
+    const webFeeNote: Record<Locale, string> = {
+      vi: "Phí giao được tính theo địa chỉ khi đặt hàng.",
+      en: "Delivery is calculated from the address at checkout.",
+      ru: "Стоимость доставки рассчитывается по адресу при оформлении заказа.",
+      ko: "배송비는 주문 시 입력한 주소를 기준으로 계산됩니다.",
+      zh: "配送费将根据下单时填写的地址计算。",
+    };
+    const timingSuffix = (hasTiming ? "\n" + timingCopy : "") + (web && sales?.feeRequested ? "\n" + webFeeNote[locale] : "");
     const askedForSpecific =
       Boolean(request.sku || request.flower || request.color || request.occasion || request.style || request.productType || request.budgetMaxVnd || request.size || request.excludeSlugs?.length);
     const alternatives =
@@ -255,7 +268,7 @@ export async function buildIvoryReply(input: {
           : fill(copy.catalogNoExact, { city: cityName }) + timingSuffix,
       exact: exactCards,
       alternativesIntro: alternatives.length ? copy.catalogAlternatives : undefined,
-      alternatives: alternatives.map((product) => toCard(product, locale, city, input.lockedCity ? {...request,budgetMaxVnd:undefined} : request)),
+      alternatives: alternatives.map((product) => toCard(product, locale, city, usesSales ? {...request,budgetMaxVnd:undefined} : request)),
       viewAllHref,
       viewAllLabel: copy.viewAll,
       viewProductLabel: copy.viewProduct,

@@ -47,6 +47,9 @@ function withLocaleCookie(response: NextResponse, locale: Locale) {
 
 /** Auth cookie refresh — only where session actually matters. */
 export function needsAuthRefresh(pathname: string) {
+  // Public Ivory web messages use a dedicated HttpOnly visitor cookie and
+  // server rate limit; neither endpoint consumes Supabase customer auth.
+  if (pathname === "/api/ivory/message" || pathname === "/api/ivory/thread") return false;
   return (
     pathname.startsWith("/api") ||
     pathname.startsWith("/auth") ||

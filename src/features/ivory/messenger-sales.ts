@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import type { IvoryProductCard } from "./types";
+import type { IvoryProductCard, IvoryCity } from "./types";
 import { foldIvoryText, parseIvoryBudgetRequest, type IvoryBudgetMode } from "./intent";
 import { parseIvorySearch, type IvorySearchRequest } from "./search";
 import { isProductSizeId } from "@/lib/product-sizes";
@@ -67,13 +67,13 @@ export function selectedMessengerCard(text: string, cards: IvoryProductCard[]) {
   return ordinal >= 1 && ordinal <= 5 ? cards[ordinal-1] : undefined;
 }
 
-export function salesRequest(text: string, previous?: IvorySearchRequest, cards: IvoryProductCard[] = []) {
+export function salesRequest(text: string, previous?: IvorySearchRequest, cards: IvoryProductCard[] = [], activeCity: IvoryCity = "danang") {
   const request = parseIvorySearch(text);
   const budget = messengerBudget(text);
   request.budgetMaxVnd = budget?.amount;
   request.budgetMode = budget?.mode;
   const folded = foldIvoryText(text).normalize("NFC");
-  const prior = previous?.city === "danang" && !noPrior.test(folded) ? previous : undefined;
+  const prior = previous?.city === (request.city ?? activeCity) && !noPrior.test(folded) ? previous : undefined;
   const timing = timingPhrases.test(folded) && timeDetail.test(folded);
   const explicitChoose = /\b(?:mau|option|design|chon|choose|like|thich|so|number)\b|выбира|нрав|선택|좋아|选择|喜欢|款/iu.test(folded);
   const selected = prior && (!(timing || timingPhrases.test(folded)) || explicitChoose || request.sku) ? selectedMessengerCard(text, cards) : undefined;
@@ -90,9 +90,10 @@ export function salesRequest(text: string, previous?: IvorySearchRequest, cards:
   // A changed search must not keep a product SKU or exclusions from an earlier choice.
   if (onlyRefinement) { delete merged.sku; delete merged.excludeSlugs; }
   if (selected) { delete merged.excludeSlugs; delete merged.size; }
-  const feeOnly = feeQuery.test(folded) && !merged.sku && !merged.flower && !merged.color && !merged.occasion && !merged.productType && !order;
+  const feeRequested = feeQuery.test(folded);
+  const feeOnly = feeRequested && !merged.sku && !merged.flower && !merged.color && !merged.occasion && !merged.productType && !order;
   if (feeOnly) { delete merged.budgetMaxVnd; delete merged.budgetMode; }
-  return {request: merged, selected: selected || undefined, timing, order, catalog: hasCatalogCriteria(merged), feeOnly};
+  return {request: merged, selected: selected || undefined, timing, order, catalog: hasCatalogCriteria(merged), feeOnly, feeRequested};
 }
 
 export function cardSize(card: IvoryProductCard) {
