@@ -50,7 +50,7 @@ export function IvoryLauncher({
         aria-label={dictionary.ivory.open}
         title={dictionary.ivory.name}
         onClick={openPanel}
-        className="fixed right-4 z-40 inline-flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-citrus p-1 text-white ring-2 ring-paper/90 shadow-[0_14px_32px_rgba(176,84,44,0.38)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-citrus sm:right-6"
+        className="fixed right-4 z-40 inline-flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-full bg-citrus p-1 text-white ring-2 ring-paper/90 shadow-[0_14px_32px_rgba(176,84,44,0.38)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-citrus sm:right-6"
         style={{ bottom: "max(16px, env(safe-area-inset-bottom, 0px))" }}
       >
         <IvoryAvatar

@@ -50,7 +50,7 @@ function useIvoryMotionAllowed() {
  * media autoplay grant (especially useful on mobile Safari).
  */
 export function IvoryAvatar({
-  className = "h-12 w-12",
+  className = "h-14 w-14",
   animate = true,
   defer = false,
   once = false,
@@ -120,7 +120,7 @@ export function IvoryAvatar({
 }
 
 /** A compact circular conversational avatar. Tapping it pauses/resumes
- * motion; the tiny icon is a motion accessibility control, not a player. */
+ * motion through the avatar button and its localized accessible label. */
 export function IvoryHeaderAvatar({ locale, animate = true }: { locale: Locale; animate?: boolean }) {
   const allowMotion = useIvoryMotionAllowed();
   const [paused, setPaused] = useState(false);
@@ -131,7 +131,7 @@ export function IvoryHeaderAvatar({ locale, animate = true }: { locale: Locale; 
     <IvoryAvatar
       animate={motionControl && !paused}
       onMotionError={() => setFailed(true)}
-      className="h-12 w-12 bg-[#f5e5d8] ring-1 ring-citrus/20"
+      className="h-14 w-14 bg-[#f5e5d8] ring-1 ring-citrus/20"
     />
   );
   if (!motionControl) return avatar;
@@ -141,17 +141,9 @@ export function IvoryHeaderAvatar({ locale, animate = true }: { locale: Locale; 
       aria-label={label}
       title={label}
       onClick={() => setPaused(value => !value)}
-      className="relative inline-flex h-12 w-12 shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-citrus"
+      className="relative inline-flex h-14 w-14 shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-citrus"
     >
       {avatar}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-0.5 -bottom-0.5 flex h-4 w-4 items-center justify-center rounded-full border border-paper bg-citrus text-white"
-      >
-        <svg width="8" height="8" viewBox="0 0 12 12" fill="currentColor">
-          {paused ? <path d="M3 1.5 10 6l-7 4.5z" /> : <><rect x="2.5" y="2" width="2.5" height="8" rx=".7" /><rect x="7" y="2" width="2.5" height="8" rx=".7" /></>}
-        </svg>
-      </span>
     </button>
   );
 }
