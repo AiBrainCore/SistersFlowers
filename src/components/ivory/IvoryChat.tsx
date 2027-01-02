@@ -66,7 +66,7 @@ function ProductCards({
       {payload.intro ? <p>{payload.intro}</p> : null}
       {(payload.exact || []).map((card) => (
         <Card
-          key={card.slug}
+          key={card.href}
           card={card}
           label={payload.viewProductLabel || "View product"}
           unavailableFallback={unavailableFallback}
@@ -77,7 +77,7 @@ function ProductCards({
       ) : null}
       {(payload.alternatives || []).map((card) => (
         <Card
-          key={`alt-${card.slug}`}
+          key={`alt-${card.href}`}
           card={card}
           label={payload.viewProductLabel || "View product"}
           unavailableFallback={unavailableFallback}
@@ -129,12 +129,14 @@ function Card({
 export function MessageBody({
   body,
   viewLabel,
+  viewInfoLabel = "View details",
 }: {
   body: string;
   viewLabel: string;
+  viewInfoLabel?: string;
 }) {
   const parts = body.split(
-    /((?:https:\/\/sistersflowers\.vn)?\/(?:vi|en|ru|ko|zh)\/shop\/[a-z0-9-]+(?:\?[^\s]*)?)/g,
+    /((?:https:\/\/sistersflowers\.vn)?\/(?:vi|en|ru|ko|zh)\/(?:shop(?:\/[a-z0-9-]+)?|delivery|contact|weddings|hotels|custom|workshops|about)(?:\?[^\s]*)?)/g,
   );
   return (
     <>
@@ -142,14 +144,14 @@ export function MessageBody({
         const href = part.startsWith("https://sistersflowers.vn/")
           ? part.replace("https://sistersflowers.vn", "")
           : part;
-        if (/^\/(?:vi|en|ru|ko|zh)\/shop\/[a-z0-9-]+(?:\?[^\s]*)?$/.test(href) && safeHref(href)) {
+        if (/^\/(?:vi|en|ru|ko|zh)\//.test(href) && safeHref(href)) {
           return (
             <a
               key={`${href}-${index}`}
               href={href}
               className="mt-1 inline-flex min-h-11 items-center rounded-full border border-forest/15 px-3 text-xs text-forest underline"
             >
-              {viewLabel}
+              {/\/shop\/[a-z0-9-]+/.test(href) ? viewLabel : viewInfoLabel}
             </a>
           );
         }
@@ -202,31 +204,65 @@ export function IvoryChat({
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const composingRef = useRef(false);
+  const sendingRef = useRef(false);
+  const statusRef = useRef("bot");
+  const threadKey = `${locale}:${city}`;
+  const threadScopeRef = useRef(threadKey);
+  const loadedScopeRef = useRef("");
+  const threadVersionRef = useRef(0);
+  const threadRequestRef = useRef<{ scope: string; version: number; allowDuringSend: boolean; promise: Promise<void> } | null>(null);
 
-  async function loadThread() {
-    const response = await fetch(
-      `/api/ivory/thread?locale=${encodeURIComponent(locale)}&city=${city}`,
-      { cache: "no-store" },
-    );
-    if (!response.ok) return;
-    const data = (await response.json()) as {
-      status?: string;
-      needsCity?: boolean;
-      messages?: IvoryMessage[];
-    };
-    setStatus(data.status || "bot");
-    setNeedsCity(Boolean(data.needsCity));
-    setMessages(data.messages || []);
+  function loadThread(force = false): Promise<void> {
+    if (!force && sendingRef.current) return Promise.resolve();
+    const existing = threadRequestRef.current;
+    if (existing?.scope === threadKey && existing.version === threadVersionRef.current) {
+      if (force) existing.allowDuringSend = true;
+      return existing.promise;
+    }
+    const request = { scope: threadKey, version: threadVersionRef.current, allowDuringSend: force, promise: Promise.resolve() };
+    request.promise = (async () => {
+      try {
+        const response = await fetch(
+          `/api/ivory/thread?locale=${encodeURIComponent(locale)}&city=${city}`,
+          { cache: "no-store" },
+        );
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          status?: string;
+          needsCity?: boolean;
+          messages?: IvoryMessage[];
+        };
+        if (threadScopeRef.current !== threadKey || request.version !== threadVersionRef.current ||
+            (!request.allowDuringSend && sendingRef.current)) return;
+        loadedScopeRef.current = threadKey;
+        statusRef.current = data.status || "bot";
+        setStatus(statusRef.current);
+        setNeedsCity(Boolean(data.needsCity));
+        setMessages(data.messages || []);
+      } catch {
+        // A transient background refresh must not erase an open conversation.
+      } finally {
+        if (threadRequestRef.current === request) threadRequestRef.current = null;
+      }
+    })();
+    threadRequestRef.current = request;
+    return request.promise;
   }
 
   useEffect(() => {
+    threadScopeRef.current = threadKey;
+    loadedScopeRef.current = "";
     const pending = window.sessionStorage.getItem(SWITCH_KEY);
     if (pending?.endsWith(`->${locale}`)) {
       window.sessionStorage.removeItem(SWITCH_KEY);
     }
     const initialLoad = window.setTimeout(() => { void loadThread(); }, 0);
+    let ticks = 0;
     const timer = window.setInterval(() => {
-      void loadThread();
+      // Staff chat stays live. While Ivory is handling the conversation, avoid
+      // overlapping thread reads and polling the full history every four seconds.
+      ticks += 1;
+      if (statusRef.current !== "bot" || ticks % 3 === 0) void loadThread();
     }, 4000);
     const focusTimer = window.setTimeout(() => {
       inputRef.current?.focus({ preventScroll: true });
@@ -238,19 +274,24 @@ export function IvoryChat({
     };
     // City and locale identify the open thread.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locale, city]);
+  }, [locale, city, threadKey]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
-  }, [messages.length]);
+  }, [messages.length, busy]);
 
   async function send(handoffCity?: "danang" | "dalat", choice?: string) {
-    if (busy) return;
+    if (sendingRef.current) return;
     const body = (choice ?? text).trim();
     if (!handoffCity && !body) return;
+    sendingRef.current = true;
     setBusy(true);
     setError("");
     try {
+      // Ensure the first GET sets the visitor cookie before the first POST.
+      if (loadedScopeRef.current !== threadKey) await loadThread(true);
+      // A poll started before this POST must not overwrite its newer response.
+      threadVersionRef.current += 1;
       const response = await fetch("/api/ivory/message", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -265,7 +306,13 @@ export function IvoryChat({
         setError(t.error);
         return;
       }
-      const data = (await response.json()) as { switchLocale?: string | null };
+      const data = (await response.json()) as {
+        switchLocale?: string | null;
+        status?: string;
+        needsCity?: boolean;
+        webMessages?: IvoryMessage[];
+      };
+      if (threadScopeRef.current !== threadKey) return;
       setText("");
       if (
         data.switchLocale &&
@@ -275,10 +322,23 @@ export function IvoryChat({
         return;
       }
       setPickingCity(false);
-      await loadThread();
+      const webMessages = data.webMessages;
+      if (Array.isArray(webMessages) && webMessages.length) {
+        statusRef.current = data.status || "bot";
+        setStatus(statusRef.current);
+        setNeedsCity(Boolean(data.needsCity));
+        setMessages(previous => {
+          const merged = new Map(previous.map(message => [message.id, message]));
+          for (const message of webMessages) merged.set(message.id, message);
+          return [...merged.values()].sort((a,b) => a.createdAt.localeCompare(b.createdAt)).slice(-80);
+        });
+      } else {
+        await loadThread(true);
+      }
     } catch {
       setError(t.error);
     } finally {
+      sendingRef.current = false;
       setBusy(false);
       window.setTimeout(() => {
         inputRef.current?.focus({ preventScroll: true });
@@ -332,7 +392,7 @@ export function IvoryChat({
                 {message.payload?.kind === "catalog" ? (
                   <ProductCards payload={message.payload} unavailableFallback={t.unavailable} />
                 ) : (
-                  <MessageBody body={message.body} viewLabel={t.viewProduct} />
+                  <MessageBody body={message.body} viewLabel={t.viewProduct} viewInfoLabel={({vi:"Xem chi tiết",en:"View details",ru:"Подробнее",ko:"자세히 보기",zh:"查看详情"} as const)[locale]} />
                 )}
               </div>
             </div>
@@ -349,6 +409,7 @@ export function IvoryChat({
             ))}
           </div>
         ) : null}
+        {busy ? <p role="status" className="text-xs text-moss">{({vi:"Ivory đang chuẩn bị câu trả lời…",en:"Ivory is preparing your reply…",ru:"Ivory готовит ответ…",ko:"Ivory가 답변을 준비 중이에요…",zh:"Ivory 正在准备回复…"} as const)[locale]}</p> : null}
         <div ref={endRef} />
       </div>
 
@@ -400,6 +461,7 @@ export function IvoryChat({
             ref={inputRef}
             id="ivory-message"
             value={text}
+            disabled={busy}
             onChange={(event) => setText(event.target.value)}
             onCompositionStart={() => {
               composingRef.current = true;

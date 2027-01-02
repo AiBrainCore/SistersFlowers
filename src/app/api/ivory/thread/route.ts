@@ -25,8 +25,13 @@ function cookieOptions() {
 
 export async function GET(request: Request) {
   const jar = await cookies();
-  let visitorId = jar.get(IVORY_COOKIE)?.value?.trim() || "";
-  if (!visitorId || visitorId.length > 80) visitorId = newIvoryVisitorId();
+  const visitorId = jar.get(IVORY_COOKIE)?.value?.trim() || "";
+  if (!visitorId || visitorId.length > 80) {
+    // A freshly generated visitor cannot have historical DB messages.
+    const response = NextResponse.json({ status: "bot", citySlug: null, needsCity: false, messages: [] });
+    response.cookies.set(IVORY_COOKIE, newIvoryVisitorId(), cookieOptions());
+    return response;
+  }
 
   const url = new URL(request.url);
   const localeParam = url.searchParams.get("locale") || "";
@@ -48,11 +53,11 @@ export async function GET(request: Request) {
     const payload =
       message.payload && typeof message.payload === "object"
         ? message.payload
-        : await legacyCatalogPayload({
+        : message.role === "assistant" ? await legacyCatalogPayload({
             body: message.body,
             locale,
             city: isIvoryCity(conversation?.citySlug) ? conversation.citySlug : city,
-          });
+          }) : null;
     enriched.push({
       id: message.id,
       role: message.role,
