@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { checkoutHref, checkoutContextMatches, sellerSlugMatchesCity } from "./checkout-context";
 import { pickSellerPaymentAccount } from "./payments/accounts";
 import {
   parseSellerSnapshot,
@@ -24,6 +25,25 @@ const danang: SellerRecord = {
 };
 
 describe("seller separation", () => {
+  it("uses city-specific checkout URLs for both branches", () => {
+    assert.equal(checkoutHref("vi", "danang"), "/vi/checkout?city=danang");
+    assert.equal(checkoutHref("en", "dalat"), "/en/checkout?city=dalat");
+  });
+
+  it("blocks a stale checkout with a different seller or selected city", () => {
+    assert.equal(checkoutContextMatches("danang", "danang", "danang"), true);
+    assert.equal(checkoutContextMatches("dalat", "danang", "dalat"), false);
+    assert.equal(checkoutContextMatches("danang", "danang", "dalat"), false);
+    assert.equal(checkoutContextMatches("danang", "danang", null), false);
+  });
+
+  it("never accepts the other branch legal entity", () => {
+    assert.equal(sellerSlugMatchesCity("danang", "tnhh-da-nang"), true);
+    assert.equal(sellerSlugMatchesCity("dalat", "hkd-da-lat"), true);
+    assert.equal(sellerSlugMatchesCity("danang", "hkd-da-lat"), false);
+    assert.equal(sellerSlugMatchesCity("dalat", "tnhh-da-nang"), false);
+    assert.equal(sellerSlugMatchesCity("danang", null), false);
+  });
   it("treats a seller without verified legal details as not ready", () => {
     assert.equal(sellerIsReady(danang), true);
     assert.equal(

@@ -43,13 +43,15 @@ export async function submitOrderAction(
   payload: CheckoutPayload & {
     confirmPriceAdjustments?: boolean;
     confirmDeliveryFee?: boolean;
+    expectedSellerId?: string;
   },
 ): Promise<SubmitOrderResult> {
   const { parseBilling } = await import("@/lib/invoices/billing");
   const billing = parseBilling(payload.billingDetails);
   const { getDictionary } = await import("@/i18n/dictionaries");
   const { isLocale } = await import("@/i18n/config");
-  const billingCopy = getDictionary(isLocale(payload.locale) ? payload.locale : "vi").billing;
+  const dictionary = getDictionary(isLocale(payload.locale) ? payload.locale : "vi");
+  const billingCopy = dictionary.billing;
   if (!billing.ok) {
     return { ok: false, error: billingCopy.errors[billing.errors[0]] };
   }
@@ -62,6 +64,24 @@ export async function submitOrderAction(
   const fulfillment =
     payload.fulfillment === "pickup" ? "pickup" : "delivery";
   const paymentMethod = (payload.paymentMethod || "vietqr").trim();
+
+  const primaryBranch = payload.citySlug
+    ? await prisma.branch.findFirst({
+        where: { city: { slug: payload.citySlug }, isPrimary: true },
+        select: { id: true, slug: true },
+      })
+    : null;
+  const { sellerAssignmentForBranch } = await import("@/lib/sellers");
+  const sellerAssignment = await sellerAssignmentForBranch(primaryBranch?.id);
+  if (!sellerAssignment || !payload.expectedSellerId ||
+      payload.expectedSellerId !== sellerAssignment.sellerId ||
+      sellerAssignment.snapshot.citySlug !== payload.citySlug) {
+    return {
+      ok: false,
+      error: dictionary.seller.orderSellerPending,
+    };
+  }
+
 
   // Online shop: prepaid only. Cash/COD invite no-shows and unpaid bouquets.
   if (paymentMethod === "cod" || paymentMethod === "cash_pickup") {
@@ -362,20 +382,6 @@ export async function submitOrderAction(
   );
   const trackingToken = makeTrackingToken();
 
-  const primaryBranch = payload.citySlug
-    ? await prisma.branch.findFirst({
-        where: { city: { slug: payload.citySlug }, isPrimary: true },
-        select: { id: true, slug: true },
-      })
-    : null;
-  const { sellerAssignmentForBranch } = await import("@/lib/sellers");
-  const sellerAssignment = await sellerAssignmentForBranch(primaryBranch?.id);
-  if (!sellerAssignment) {
-    return {
-      ok: false,
-      error: "The seller for this city is not confirmed yet",
-    };
-  }
 
   if (billing.value.type === "retail") {
     const invoiceConfig = await prisma.sellerInvoiceConfig.findUnique({
