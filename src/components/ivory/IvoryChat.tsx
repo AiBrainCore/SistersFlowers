@@ -8,6 +8,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { useLocation } from "@/context/location-context";
 import { ivoryGuide } from "@/features/ivory/guidance";
 import type { IvoryQuickReply } from "@/features/ivory/types";
+import { webMessageAttempt, type PendingWebMessage } from "@/features/ivory/web-idempotency";
 import { localeHref, switchStorefrontLocale } from "@/lib/locale-switch";
 
 const OPEN_KEY = "sf_ivory_open";
@@ -205,6 +206,7 @@ export function IvoryChat({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const composingRef = useRef(false);
   const sendingRef = useRef(false);
+  const pendingMessageRef=useRef<PendingWebMessage|null>(null);
   const statusRef = useRef("bot");
   const threadKey = `${locale}:${city}`;
   const threadScopeRef = useRef(threadKey);
@@ -287,19 +289,30 @@ export function IvoryChat({
     sendingRef.current = true;
     setBusy(true);
     setError("");
+    let timer:ReturnType<typeof setTimeout>|undefined;
     try {
       // Ensure the first GET sets the visitor cookie before the first POST.
       if (loadedScopeRef.current !== threadKey) await loadThread(true);
+      // If the visitor-cookie initialization failed, wait for retry rather than
+      // create an untracked conversation whose response may never reach the browser.
+      if(loadedScopeRef.current!==threadKey){setError(t.error);return}
+      const attempt=handoffCity?null:webMessageAttempt(pendingMessageRef.current,threadKey+"\n"+body,()=>crypto.randomUUID());
+      if(attempt)pendingMessageRef.current=attempt;
+      const controller=new AbortController();
+      // Keep the same id on a network timeout; the server may have already saved the message.
+      timer=setTimeout(()=>controller.abort(),25000);
       // A poll started before this POST must not overwrite its newer response.
       threadVersionRef.current += 1;
       const response = await fetch("/api/ivory/message", {
         method: "POST",
+        signal:controller.signal,
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           text: body,
           locale,
           city: handoffCity || city,
           handoff: Boolean(handoffCity),
+          messageId:attempt?.id,
         }),
       });
       if (!response.ok) {
@@ -312,6 +325,7 @@ export function IvoryChat({
         needsCity?: boolean;
         webMessages?: IvoryMessage[];
       };
+      if(attempt&&pendingMessageRef.current?.id===attempt.id)pendingMessageRef.current=null;
       if (threadScopeRef.current !== threadKey) return;
       setText("");
       if (
@@ -338,6 +352,7 @@ export function IvoryChat({
     } catch {
       setError(t.error);
     } finally {
+      if(timer)clearTimeout(timer);
       sendingRef.current = false;
       setBusy(false);
       window.setTimeout(() => {

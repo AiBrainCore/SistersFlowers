@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import type { Product } from "@/data/products";
+import type { IvoryCatalogProduct } from "./catalog-dto";
 import { foldIvoryText, parseIvoryBudgetRequest, type IvoryBudgetMode } from "./intent";
 import {
   defaultNetworkSize,
@@ -26,9 +27,9 @@ export type IvorySearchRequest = {
 };
 
 const FLOWER_SYNONYMS: Record<string, string[]> = {
-  rose: ["rose", "roses", "hong", "hoa hong", "роза", "розы", "роз", "장미", "玫瑰"],
-  lily: ["lily", "lilies", "lily", "loa ken", "лилия", "백합", "百合"],
-  tulip: ["tulip", "tulips", "hoa tulip", "тюльпан", "튤립", "郁金香"],
+  rose: ["rose", "roses", "hoa hong", "роза", "розы", "роз", "장미", "玫瑰"],
+  lily: ["lily", "lilies", "hoa ly", "hoa li", "loa ken", "лилия", "лилии", "백합", "百合"],
+  tulip: ["tulip", "tulips", "hoa tulip", "hoa uat kim huong", "тюльпан", "튤립", "郁金香"],
   sunflower: ["sunflower", "huong duong", "подсолнух", "해바라기", "向日葵"],
   orchid: ["orchid", "lan", "hoa lan", "орхидея", "난초", "兰花"],
   carnation: ["carnation", "cam chuong", "гвоздика", "카네이션", "康乃馨"],
@@ -91,29 +92,50 @@ export function detectIvoryCityMention(text: string): IvoryCity | null {
   return hits.length === 1 ? hits[0]! : null;
 }
 
-function includesPhrase(text: string, phrase: string) {
-  const foldedPhrase = foldIvoryText(phrase);
-  if (!foldedPhrase) return false;
-  // Chinese and Korean commonly attach words without spaces or with particles.
-  // Cyrillic matching allows inflected endings while still requiring a word start.
-  const foldedNfc = foldedPhrase.normalize("NFC");
-  if (/[\p{Script=Han}\p{Script=Hangul}]/u.test(foldedNfc)) return foldIvoryText(text).normalize("NFC").includes(foldedNfc);
-  const escaped = foldedPhrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const suffix = /\p{Script=Cyrillic}/u.test(foldedPhrase) ? "\\p{Script=Cyrillic}*" : "";
-  const bounded = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}${suffix}(?:$|[^\\p{L}\\p{N}])`, "u");
-  return bounded.test(text) || bounded.test(foldIvoryText(text));
+const phraseMatchers=new Map<string,(text:string)=>boolean>();
+function phraseMatcher(phrase:string) {
+  const cached=phraseMatchers.get(phrase);
+  if(cached)return cached;
+  const folded=foldIvoryText(phrase).normalize("NFC");
+  const matcher=!folded ? ()=>false : /[\p{Script=Han}\p{Script=Hangul}]/u.test(folded)
+    ? (value:string)=>value.includes(folded)
+    : (() => {
+        const escaped = folded.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const suffix=/\p{Script=Cyrillic}/u.test(folded)?"\\p{Script=Cyrillic}*":"";
+        const bounded=new RegExp("(?:^|[^\\p{L}\\p{N}])"+escaped+suffix+"(?:$|[^\\p{L}\\p{N}])","u");
+        return (value:string)=>bounded.test(value);
+      })();
+  // Phrase inputs are static catalogue synonym labels; bounded anyway.
+  if(phraseMatchers.size<512)phraseMatchers.set(phrase,matcher);
+  return matcher;
+}
+function includesPhrase(text:string,phrase:string) {
+  return phraseMatcher(phrase)(foldIvoryText(text).normalize("NFC"));
 }
 
 function findSynonym(text: string, table: Record<string, string[]>) {
-  const folded = foldIvoryText(text);
-  const plain = text.toLowerCase();
+  const folded = foldIvoryText(text).normalize("NFC");
   for (const [slug, phrases] of Object.entries(table)) {
-    if (phrases.some((phrase) => includesPhrase(folded, phrase) || includesPhrase(plain, phrase))) {
+    if (phrases.some((phrase) => phraseMatcher(phrase)(folded))) {
       return slug;
     }
   }
   return undefined;
 }
+
+
+/** Vietnamese "màu hồng" describes pink, not necessarily roses. Preserve legacy
+ * bare "Hồng" titles and bare rose requests only if no other flower is named. */
+function flowerTokens(text: string) {
+  const folded=foldIvoryText(text).normalize("NFC");
+  const direct=Object.entries(FLOWER_SYNONYMS)
+    .filter(([,words])=>words.some(word=>phraseMatcher(word)(folded)))
+    .map(([slug])=>slug);
+  const withoutPink=folded.replace(/\bmau hong\b/g,"").trim();
+  if(!direct.length && /\bhong\b/.test(withoutPink)) direct.push("rose");
+  return direct;
+}
+function findFlower(text: string) { return flowerTokens(text)[0] }
 
 export function parseIvorySku(text: string) {
   const match = text.toUpperCase().match(/\bSF-[A-Z0-9-]{2,40}\b/);
@@ -125,7 +147,7 @@ export function parseIvorySearch(text: string): IvorySearchRequest {
   const city = (Object.keys(CITY_SYNONYMS) as IvoryCity[]).find((slug) =>
     CITY_SYNONYMS[slug].some((phrase) => includesPhrase(folded, phrase) || includesPhrase(text.toLowerCase(), phrase)),
   );
-  const flower = findSynonym(text, FLOWER_SYNONYMS);
+  const flower = findFlower(text);
   const color = findSynonym(text, COLOR_SYNONYMS);
   const budget = parseIvoryBudgetRequest(text);
   return {
@@ -191,19 +213,22 @@ function hasAttribute(product: Product, kind: string, slug: string) {
   );
 }
 
-function flowerNameHit(product: Product, flower: string) {
-  if (hasAttribute(product, "flower", flower)) return true;
-  const name = foldIvoryText(
-    `${product.names.en} ${product.names.vi} ${product.names.ru || ""} ${product.names.ko || ""} ${product.names.zh || ""} ${product.tags.en} ${product.tags.vi}`,
-  );
-  return (FLOWER_SYNONYMS[flower] || [flower]).some((phrase) => includesPhrase(name, phrase));
+/** Primary evidence is explicit title or current, trusted main-flower analysis.
+ * Attributes combine primary and secondary flowers, so they cannot prove that
+ * the requested flower is predominant. A title naming a different main flower
+ * overrides even conflicting analysis; keep it as a clearly labelled alternative. */
+export function flowerEvidence(product: IvoryCatalogProduct, flower: string): 0|1|2|3 {
+  const named=Object.values(product.names).filter((v):v is string=>typeof v==="string"&&v.length>0).map(v=>flowerTokens(v)).filter(v=>v.length>0);
+  const namedMatches=named.some(v=>v.includes(flower));
+  // A conflicting translation is ambiguous too. Do not show a Lily title as
+  // an exact rose merely because another locale or secondary tag says rose.
+  if(namedMatches&&named.every(v=>v.includes(flower)))return 3;
+  if(!named.length && product.ivoryMainFlowers?.includes(flower))return 2;
+  if(namedMatches||product.ivoryMainFlowers?.includes(flower)||product.ivorySecondaryFlowers?.includes(flower)||hasAttribute(product,"flower",flower))return 1;
+  const tags=Object.values(product.tags).filter(Boolean).join(" ");
+  return flowerTokens(tags).includes(flower)?1:0;
 }
-
-function matchesFlower(product: Product, flower: string) {
-  if (flowerNameHit(product, flower)) return true;
-  const hay = productHaystack(product);
-  return (FLOWER_SYNONYMS[flower] || [flower]).some((phrase) => includesPhrase(hay, phrase));
-}
+function matchesFlower(product: IvoryCatalogProduct, flower: string) {return flowerEvidence(product,flower)>0}
 
 const COLOR_SLUGS = Object.keys(COLOR_SYNONYMS);
 
@@ -333,6 +358,7 @@ export function productMatchesSearch(
   options?: { ignoreBudget?: boolean },
 ) {
   if (product.published === false || product.price <= 0 || request.excludeSlugs?.includes(product.slug)) return false;
+  if (request.city && product.cityStock?.some(stock=>stock.citySlug===request.city&&!stock.available)) return false;
   if (request.sku && (product.sku || "").toUpperCase() !== request.sku) return false;
   if (request.flower && !matchesFlower(product, request.flower)) return false;
   if (request.color && !matchesColor(product, request.color)) return false;
@@ -345,32 +371,32 @@ export function productMatchesSearch(
 
 export function productMatchesExactSearch(product: Product, request: IvorySearchRequest) {
   if (!productMatchesSearch(product, request)) return false;
-  if (request.flower && !flowerNameHit(product, request.flower)) return false;
+  if (!request.sku && request.flower && flowerEvidence(product, request.flower)<2) return false;
   return true;
 }
 
-export function rankIvoryProducts(products: Product[], request: IvorySearchRequest) {
-  return products
-    .filter((product) => productMatchesExactSearch(product, request))
-    .sort((a, b) => {
-      const nameHit = (product: Product) => {
-        if (!request.flower) return 0;
-        const name = foldIvoryText(`${product.names.en} ${product.names.vi} ${product.names.ru || ""} ${product.names.ko || ""} ${product.names.zh || ""}`);
-        return (FLOWER_SYNONYMS[request.flower] || []).some((phrase) => includesPhrase(name, phrase)) ? 1 : 0;
-      };
-      if (nameHit(b) !== nameHit(a)) return nameHit(b) - nameHit(a);
-      const ratingA = a.ratingCount ? (a.ratingSum || 0) / a.ratingCount : 0;
-      const ratingB = b.ratingCount ? (b.ratingSum || 0) / b.ratingCount : 0;
-      if (request.budgetMode === "about" && request.budgetMaxVnd != null) {
-        const priceOf = (product: Product) =>
-          chooseIvoryOffer(product, request)?.priceVnd ?? product.price;
-        const gapA = Math.abs(priceOf(a) - request.budgetMaxVnd);
-        const gapB = Math.abs(priceOf(b) - request.budgetMaxVnd);
-        if (gapA !== gapB) return gapA - gapB;
-      }
-      if (ratingB !== ratingA) return ratingB - ratingA;
-      return a.price - b.price;
-    });
+/** Calculate flower evidence, size-price and rating once per candidate, not inside O(n log n) sort. */
+export function rankIvoryProducts<T extends Product>(products:T[],request:IvorySearchRequest):T[] {
+  return products.flatMap(product=>{
+    if(!productMatchesExactSearch(product,request))return [];
+    const offer=chooseIvoryOffer(product,request);
+    return [{
+      product,evidence:request.flower?flowerEvidence(product,request.flower):0,
+      rating:product.ratingCount?(product.ratingSum||0)/product.ratingCount:0,
+      gap:request.budgetMode==="about"&&request.budgetMaxVnd!=null
+        ? Math.abs((offer?.priceVnd??product.price)-request.budgetMaxVnd):0,
+    }];
+  }).sort((a,b)=>b.evidence-a.evidence||a.gap-b.gap||b.rating-a.rating||a.product.price-b.product.price||
+    a.product.slug.localeCompare(b.product.slug)).map(x=>x.product);
+}
+
+/** Only relax flower prominence, not the actual type, color, occasion or budget.
+ * Above-budget alternatives are a separate fallback only if no offer fits. */
+export function rankIvoryAlternatives<T extends Product>(products:T[],request:IvorySearchRequest,exactSlugs:Set<string>):T[] {
+  if(request.sku)return [];
+  return products.filter(p=>!exactSlugs.has(p.slug)&&productMatchesSearch(p,request)&&
+    Boolean(request.flower)&&flowerEvidence(p,request.flower!)===1)
+    .sort((a,b)=>(chooseIvoryOffer(a,request)?.priceVnd??a.price)-(chooseIvoryOffer(b,request)?.priceVnd??b.price)||a.slug.localeCompare(b.slug));
 }
 
 export function ivoryLocaleName(product: Product, locale: Locale) {

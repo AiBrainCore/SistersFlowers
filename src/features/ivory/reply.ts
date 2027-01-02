@@ -1,8 +1,8 @@
-import { formatVnd } from "@/data/products";
+import { formatVnd, type Product } from "@/data/products";
 import type { Locale } from "@/i18n/config";
 import { isLocale } from "@/i18n/config";
-import { getCityBySlug } from "@/lib/locations";
-import { listIvoryCatalogProducts } from "@/lib/products";
+import { listIvoryDiscoveryCatalog, withIvoryReadDeadline } from "./catalog-read";
+import type { IvoryPhase } from "./timing";
 import { getDeliveryEngineSettings } from "@/lib/delivery-engine/settings";
 import { storeCodeForCitySlug } from "@/lib/local-stores";
 import { sizeLabel } from "@/lib/product-sizes";
@@ -14,8 +14,9 @@ import {
   ivoryLocaleName,
   parseIvorySearch,
   productMatchesSearch,
-  productMatchesExactSearch,
   rankIvoryProducts,
+  rankIvoryAlternatives,
+  flowerEvidence,
   refineIvorySearch,
   type IvorySearchRequest,
 } from "./search";
@@ -45,7 +46,7 @@ function safeImage(url: string | null | undefined) {
 }
 
 export function toCard(
-  product: Awaited<ReturnType<typeof listIvoryCatalogProducts>>[number],
+  product: Product,
   locale: Locale,
   city: IvoryCity,
   request?: Pick<IvorySearchRequest, "budgetMaxVnd" | "budgetMode" | "size">,
@@ -136,7 +137,8 @@ export async function buildIvoryReply(input: {
   afterHours?: boolean;
   previousSearch?: IvorySearchRequest;
   previousCards?: IvoryProductCard[];
-  loadCatalog?: (city: IvoryCity) => ReturnType<typeof listIvoryCatalogProducts>;
+  loadCatalog?: (city: IvoryCity) => Promise<Product[]>;
+  onTiming?: (phase:IvoryPhase,ms:number,rows?:number)=>void;
 }): Promise<{
   intent: ReturnType<typeof detectIvoryIntent>;
   body: string;
@@ -167,7 +169,7 @@ export async function buildIvoryReply(input: {
   const followup = usesSales ? refineMessengerFollowup(parsed, input.previousSearch,
     sales?.selected ? [sales.selected] : input.previousCards || [], city) : undefined;
   if (followup?.limitReached) return {intent:"catalog",body:sizeLimitMessage(locale),handoff:false,payload:ivoryGuide(locale)};
-  const request = followup?.request || (sales ? parsed : refineIvorySearch(parsed, input.previousSearch, city));
+  const request = { ...(followup?.request || (sales ? parsed : refineIvorySearch(parsed, input.previousSearch, city))), city };
   if (sales?.timing) request.deliveryTimingRequested = true;
   const hasTiming = Boolean(request.deliveryTimingRequested);
   const cityName = ivoryCityName(locale, city);
@@ -210,18 +212,23 @@ export async function buildIvoryReply(input: {
 
   if (intent === "catalog" || request.sku) {
     const viewAllHref = ivoryShopHref(locale, city, usesSales ? request : undefined);
-    let products: Awaited<ReturnType<typeof listIvoryCatalogProducts>>;
+    let products: Product[];
+    const readStarted=performance.now();
     try {
-      if (input.loadCatalog) products = await input.loadCatalog(city);
-      else {
-        const cityRow = await getCityBySlug(city);
-        if (!cityRow) throw new Error("city_unavailable");
-        products = await listIvoryCatalogProducts(cityRow.id, city, request.productType);
-      }
+      // The production loader performs one scoped compact SQL read. The optional
+      // injection is deadline-bound too, and only this read may be abandoned.
+      products = input.loadCatalog
+        ? await withIvoryReadDeadline(()=>input.loadCatalog!(city))
+        : await listIvoryDiscoveryCatalog(city,request);
+      input.onTiming?.("catalog_read",performance.now()-readStarted,products.length);
     } catch {
-      console.error("[ivory] catalog lookup failed");
+      input.onTiming?.("catalog_read",performance.now()-readStarted);
+      console.error("[ivory] catalog read unavailable");
+      // A truthful fallback is persisted by the ordinary conversation path;
+      // no fake 'no matching stock' and no late assistant write from this read.
       return { intent: "catalog", body: `${catalogUnavailable(locale)}\n${absolute(viewAllHref)}`, handoff: false };
     }
+    const rankStarted=performance.now();
     const salesDetails = input.lockedCity ? {
       filterHref: guideHref(locale, {...parseCatalogSearchParams(Object.fromEntries(new URL(viewAllHref, "https://sistersflowers.vn").searchParams)),q:undefined}, "type"),
       selected: Boolean(sales?.selected), timing: hasTiming,
@@ -243,18 +250,30 @@ export async function buildIvoryReply(input: {
     const timingSuffix = (hasTiming ? "\n" + timingCopy : "") + (web && sales?.feeRequested ? "\n" + webFeeNote[locale] : "");
     const askedForSpecific =
       Boolean(request.sku || request.flower || request.color || request.occasion || request.style || request.productType || request.budgetMaxVnd || request.size || request.excludeSlugs?.length);
-    const alternatives =
-      exact.length === 0 && askedForSpecific
-        ? products
-            .filter((product) => {
-              if (product.published === false || product.price <= 0 || (input.lockedCity && !safeImage(product.image))) return false;
-              if (request.sku) return false;
-              return productMatchesExactSearch(product, { ...request, budgetMaxVnd: undefined })
-                || productMatchesSearch(product, { ...request, budgetMaxVnd: undefined });
-            })
-            .sort((a, b) => a.price - b.price)
-            .slice(0, 5)
-        : [];
+    const exactSlugs=new Set(exact.map(p=>p.slug));
+    const renderable=(p:typeof products[number])=>!input.lockedCity||Boolean(safeImage(p.image));
+    const secondary=rankIvoryAlternatives(products,request,exactSlugs).filter(renderable).slice(0,Math.max(0,5-exact.length));
+    // A hard budget remains a hard budget for exact and secondary alternatives.
+    // If none fit, show actual above-budget choices as explicitly labelled alternatives only.
+    const aboveBudget = exact.length===0 && secondary.length===0 && askedForSpecific && request.budgetMaxVnd!=null && !request.sku
+      ? products.filter(p=>renderable(p)&&productMatchesSearch(p,{...request,budgetMaxVnd:undefined})&&
+          !productMatchesSearch(p,request))
+        .sort((a,b)=> (request.flower?flowerEvidence(b,request.flower)-flowerEvidence(a,request.flower):0) ||
+          (chooseIvoryOffer(a,{...request,budgetMaxVnd:Number.MAX_SAFE_INTEGER,budgetMode:"max"})?.priceVnd??a.price)-(chooseIvoryOffer(b,{...request,budgetMaxVnd:Number.MAX_SAFE_INTEGER,budgetMode:"max"})?.priceVnd??b.price))
+        .slice(0,5):[];
+    const alternateProducts=secondary.length?secondary:aboveBudget;
+    const altLabels={
+      vi:{secondary:"Các mẫu có thể chứa loài hoa bạn yêu cầu nhưng không phải hoa chính hoặc chưa chắc chắn:",budget:"Những mẫu gần nhất có giá vượt ngân sách bạn nêu. Bạn không cần tăng ngân sách.",over:"Vượt ngân sách"},
+      en:{secondary:"These designs may contain the requested flower as a secondary element, not necessarily the main flower:",budget:"These nearby alternatives exceed your stated budget. You do not need to spend more.",over:"Above budget"},
+      ru:{secondary:"В этих вариантах желаемые цветы могут быть дополнительными, а не основными:",budget:"Эти близкие варианты дороже указанного бюджета. Увеличивать бюджет не обязательно.",over:"Выше бюджета"},
+      ko:{secondary:"이 상품에는 원하시는 꽃이 보조 꽃으로 들어갈 수 있으며 주 꽃인지 확실하지 않아요:",budget:"가까운 대안이지만 말씀하신 예산을 초과해요. 예산을 늘릴 필요는 없어요.",over:"예산 초과"},
+      zh:{secondary:"这些款式可能含有所需花材，但不一定是主花：",budget:"以下相近款式超出您之前的预算，不必提高预算。",over:"超出预算"},
+    } as const;
+    const alternatives=alternateProducts.map(p=>{
+      const card=toCard(p,locale,city,aboveBudget.length?{...request,budgetMaxVnd:Number.MAX_SAFE_INTEGER,budgetMode:"max"}:request);
+      return aboveBudget.length?{...card,priceLabel:card.priceLabel+" · "+altLabels[locale].over}:card;
+    });
+    input.onTiming?.("catalog_rank",performance.now()-rankStarted);
     if (exact.length === 0 && alternatives.length === 0) {
       const intro = askedForSpecific ? fill(copy.catalogNoExact, { city: cityName }) : fill(copy.catalogEmpty, { city: cityName });
       const payload: IvoryCatalogPayload = { kind: "catalog", intro: intro + timingSuffix, exact: [], alternatives: [], viewAllHref, viewAllLabel: copy.viewAll, viewProductLabel: copy.viewProduct, search: { ...request, city, text: "" }, sales: salesDetails };
@@ -267,8 +286,8 @@ export async function buildIvoryReply(input: {
           ? (sales?.selected ? salesCopy[locale].selected : fill(copy.catalogIntro, { city: cityName })) + timingSuffix
           : fill(copy.catalogNoExact, { city: cityName }) + timingSuffix,
       exact: exactCards,
-      alternativesIntro: alternatives.length ? copy.catalogAlternatives : undefined,
-      alternatives: alternatives.map((product) => toCard(product, locale, city, usesSales ? {...request,budgetMaxVnd:undefined} : request)),
+      alternativesIntro: secondary.length ? altLabels[locale].secondary : aboveBudget.length ? altLabels[locale].budget : undefined,
+      alternatives,
       viewAllHref,
       viewAllLabel: copy.viewAll,
       viewProductLabel: copy.viewProduct,
