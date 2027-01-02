@@ -56,7 +56,7 @@ test("cards keep real priced links, selected SKU/size staff action, and localize
  for(const locale of locales){
  const p:IvoryCatalogPayload={kind:"catalog",intro:"Flowers",exact:cards,alternatives:[],viewAllHref:"/"+locale+"/shop?city=danang&max=800000",viewAllLabel:"View all",viewProductLabel:"View",sales:{filterHref:"/"+locale+"/ivory-guide?city=danang&max=800000",timing:true}};
  const m=messengerCatalogMessage(p)!;const e=m.attachment.payload.elements![1]!;
- assert.equal(e.title,"2. Rose 2");assert.equal(e.buttons.length,2);
+ assert.equal(e.title,"2. Rose 2");assert.equal(e.buttons.length,3);
  assert.equal(e.buttons[0]!.title,salesCopy[locale].order);
  assert.match(e.buttons[0]!.url!,/store_code=SF-DANANG&size=md/);
  assert.match(messengerSalesFooter(p)?.attachment.payload.buttons[1]?.url ?? "",/ivory-guide\?city=danang&max=800000/);

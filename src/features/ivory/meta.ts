@@ -1,11 +1,12 @@
 import type { IvoryQuickReply } from "./types";
 import { ivoryGuidePostbackText } from "./messenger-guide";
 import { moreDesignPostbackText, salesStaffPostbackText } from "./messenger-sales";
+import { purchaseSelectPostbackText } from "./purchase";
 
 /** Page-scoped Messenger identity: never accept the Da Lat page or Instagram. */
 export const DANANG_META_PAGE_ID = "134018413136950";
 
-type MetaEvent = { sender: string; mid: string; text: string };
+type MetaEvent = { sender: string; mid: string; text: string; photo?: true };
 function record(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
     ? value as Record<string, unknown> : null;
@@ -30,7 +31,7 @@ export function danangMessengerEvents(payload: unknown): MetaEvent[] {
       const message = record(event?.message);
       const postback = record(event?.postback);
       const isPostback = !message && !!postback;
-      const allowedText = isPostback ? (ivoryGuidePostbackText(postback?.payload) || salesStaffPostbackText(postback?.payload) || moreDesignPostbackText(postback?.payload)) : undefined;
+      const allowedText = isPostback ? (ivoryGuidePostbackText(postback?.payload) || salesStaffPostbackText(postback?.payload) || moreDesignPostbackText(postback?.payload) || purchaseSelectPostbackText(postback?.payload)) : undefined;
       const timestamp = event?.timestamp;
       const postbackMid = stringValue(postback?.mid);
       // The timestamp distinguishes different taps on the same template; retries retain it.
@@ -38,11 +39,13 @@ export function danangMessengerEvents(payload: unknown): MetaEvent[] {
         ? "pb:" + (postbackMid || sender) + ":" + timestamp + ":" + allowedText
         : stringValue(message?.mid);
       const text = isPostback ? allowedText || "" : stringValue(message?.text);
+      // Signed attachment event only. We intentionally never fetch or persist a CDN URL.
+      const photo = !isPostback && Array.isArray(message?.attachments) && message.attachments.some(a => record(a)?.type === "image");
       if (recipient !== DANANG_META_PAGE_ID || !/^\d{1,40}$/.test(sender) ||
           sender === DANANG_META_PAGE_ID || !mid || mid.length > 300 ||
-          !text || message?.is_echo === true || seen.has(mid)) continue;
+          (!text && !photo) || message?.is_echo === true || seen.has(mid)) continue;
       seen.add(mid);
-      result.push({ sender, mid, text });
+      result.push({ sender, mid, text, ...(photo ? {photo:true as const} : {}) });
     }
   }
   return result;

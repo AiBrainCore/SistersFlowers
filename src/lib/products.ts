@@ -557,12 +557,12 @@ export async function countShopCatalog(
 /** Ivory uses the same city pricing and availability as the storefront,
  * with only search/card columns. Fetch fresh: the full catalogue snapshot
  * exceeds Next's data-cache item limit and stock/price changes matter. */
-export async function listIvoryCatalogProducts(cityId: string, citySlug: string, productType?: string): Promise<Product[]> {
+export async function listIvoryCatalogProducts(cityId: string, citySlug: string, productType?: string, exact?: {sku?:string;slug?:string}): Promise<Product[]> {
   // Push only the exact type filter down to SQL; price/color/occasion matching
   // remains in Ivory so its existing size-aware rules and alternatives stay intact.
   const built = buildCatalogWhere({ cityId, citySlug, productType, sort: "featured" });
   const rows = await prisma.product.findMany({
-    where: built.where,
+    where: { ...built.where, ...(exact?.sku ? {sku: exact.sku} : {}), ...(exact?.slug ? {slug: exact.slug} : {}) },
     orderBy: catalogOrderBy(built.sort),
     select: {
       ...shopCardSelect(citySlug),

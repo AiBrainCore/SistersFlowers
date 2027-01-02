@@ -156,6 +156,12 @@ export async function listActiveAddons(): Promise<AddonPublic[]> {
   })();
 }
 
+/** Ivory only reads stock-enabled storefront extras; never seed on a chat request. */
+export async function listIvoryAddons(): Promise<AddonPublic[]> {
+  const rows = await prisma.addon.findMany({where:{active:true,kind:"extra"},orderBy:[{sortOrder:"asc"},{nameEn:"asc"}]});
+  return rows.filter(row=>row.price>0&&isStorefrontAddonSlugVisible(row.slug)).map(toPublic);
+}
+
 export async function listAllAddons() {
   await ensureDefaultAddons();
   return prisma.addon.findMany({

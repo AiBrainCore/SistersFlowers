@@ -1,0 +1,127 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Product } from "@/data/products";
+import type { AddonPublic } from "@/lib/addons";
+import { buildIvoryReply } from "./reply";
+import { canonicalProductUrl, catalogImageKey, productReference, purchaseCopy, parseRequestedSize, purchaseSelectPayload, purchaseSelectPostbackText } from "./purchase";
+import { detectIvoryLanguage } from "./language";
+import { danangMessengerEvents, DANANG_META_PAGE_ID } from "./meta";
+import type { IvoryCatalogPayload } from "./types";
+
+const products:Product[]=[
+  {slug:"white-lily",sku:"SF-1001",price:400000,image:"/flowers/lily.jpg",accent:"white",names:{en:"White lily bouquet",vi:"Bó hoa ly trắng",ru:"Белые лилии",ko:"흰 백합",zh:"白百合"},tags:{en:"",vi:""},blurb:{en:"",vi:""},story:{en:"",vi:""},published:true,productType:"bouquet",sizePrices:{sm:400000,md:650000,lg:900000}},
+  {slug:"red-rose",sku:"SF-1002",price:500000,image:"/flowers/rose.jpg",accent:"red",names:{en:"Red rose bouquet",vi:"Bó hoa hồng đỏ"},tags:{en:"",vi:""},blurb:{en:"",vi:""},story:{en:"",vi:""},published:true,productType:"bouquet",sizePrices:{sm:500000,lg:1100000}},
+  {slug:"basket",sku:"SF-1003",price:800000,image:"/flowers/basket.jpg",accent:"pink",names:{en:"Flower basket",vi:"Giỏ hoa"},tags:{en:"",vi:""},blurb:{en:"",vi:""},story:{en:"",vi:""},published:true,productType:"flower-basket"},
+];
+const addons:AddonPublic[]=[{id:"card",slug:"handwritten-card",kind:"extra",nameEn:"Handwritten card",nameVi:"Thiệp viết tay",descriptionEn:"",descriptionVi:"",price:30000,image:"",requiresNote:true,partnerName:"",partnerCategory:"",commissionPercent:0,validityDays:90,sortOrder:1}];
+const base={city:"danang" as const,loadCatalog:async()=>products,loadAddons:async()=>addons};
+function catalog(reply:Awaited<ReturnType<typeof buildIvoryReply>>):IvoryCatalogPayload{
+ assert.equal(reply.payload?.kind,"catalog");
+ if(reply.payload?.kind!=="catalog")throw Error("missing catalog");
+ return reply.payload;
+}
+const examples=[
+ ["vi","Mình muốn hoa trắng","Mình chọn SF-1001","Vừa","Có, thêm thiệp","Giao tận nơi","Ngày mai lúc 10 giờ"],
+ ["en","I want white flowers","I want SF-1001","Medium","Yes, add a card","Delivery","Tomorrow at 10am"],
+ ["ru","Хочу белые цветы","Хочу SF-1001","Средний","Да, открытку","Доставка","Завтра в 10 часов"],
+ ["ko","흰 꽃을 원해요","SF-1001 원해요","미디엄","네, 카드 추가","배송","내일 10시"],
+ ["zh","我想要白色鲜花","我想要 SF-1001","中号","好，加贺卡","配送","明天10点"],
+] as const;
+
+test("five languages keep discovery separate from an exact product and progress without re-asking known details",async()=>{
+ for(const [locale,discovery,exact,size,extra,method,date] of examples){
+  const c=purchaseCopy[locale];
+  let p=catalog(await buildIvoryReply({...base,locale,text:discovery}));
+  assert.equal(p.purchase,undefined,locale);
+  assert.equal(p.search?.color,"white");
+  assert.deepEqual(p.exact.map(x=>x.sku),["SF-1001"]);
+  const reply=async(text:string)=>catalog(await buildIvoryReply({...base,locale,text,previousSearch:p.search,previousPurchase:p.purchase,previousCards:p.exact}));
+  p=await reply(exact);
+  assert.equal(p.purchase?.stage,"size");
+  assert.equal(p.exact.length,3);
+  assert.ok(p.exact.every(x=>x.sku==="SF-1001"));
+  assert.deepEqual(p.exact.map(x=>x.priceVnd),[400000,650000,900000]);
+  assert.ok(p.intro.includes(c.fuller));
+  p=await reply(size);
+  assert.equal(p.purchase?.stage,"addons",locale);
+  assert.equal(p.purchase?.size,"md");
+  assert.equal(p.exact[0]?.priceVnd,650000);
+  assert.ok(p.intro.includes("30")&&p.intro.includes(c.note));
+  p=await reply(extra);
+  assert.equal(p.purchase?.stage,"method",locale);
+  assert.equal(p.intro.includes(c.note),false);
+  p=await reply(method);
+  assert.equal(p.purchase?.stage,"date",locale);
+  assert.equal(p.purchase?.method,"delivery");
+  assert.ok(p.intro.includes(c.fee));
+  p=await reply(date);
+  assert.equal(p.purchase?.stage,"checkout",locale);
+  assert.ok(p.intro.includes(c.ready)&&p.intro.includes(c.timing));
+  assert.ok(p.intro.includes(c.date)===false);
+  assert.match(p.exact[0]!.href,/store_code=SF-DANANG&size=md/);
+ }
+});
+
+test("a pasted first-party URL/SKU/image validates the product, city and real size",async()=>{
+ const url="https://sistersflowers.vn/vi/shop/white-lily?store_code=SF-DALAT&size=md";
+ const p=catalog(await buildIvoryReply({...base,locale:"en",text:url,loadCatalog:async city=>{assert.equal(city,"dalat");return products}}));
+ assert.equal(p.purchase?.city,"dalat");assert.equal(p.purchase?.size,"md");
+ assert.match(p.exact[0]!.href,/store_code=SF-DALAT&size=md/);
+ const linked=catalog(await buildIvoryReply({...base,locale:"en",text:"I'd like this bouquet",pageProduct:url}));
+ assert.equal(linked.purchase?.sku,"SF-1001");
+ const discovery=catalog(await buildIvoryReply({...base,locale:"en",text:"white flowers",pageProduct:url}));
+ assert.equal(discovery.purchase,undefined);
+ assert.equal(discovery.search?.color,"white");
+ const image=catalog(await buildIvoryReply({...base,locale:"en",text:"https://sistersflowers.vn/flowers/lily.jpg"}));
+ assert.equal(image.purchase?.sku,"SF-1001");
+ assert.equal(image.purchase?.size,undefined);
+ assert.equal(canonicalProductUrl("https://sistersflowers.vn.evil.test/vi/shop/white-lily"),undefined);
+ assert.equal(canonicalProductUrl("https://sistersflowers.vn/vi/shop/white-lily?store_code=SF-DANANG&city=dalat"),undefined);
+ assert.equal(catalogImageKey("https://evil.test/flowers/lily.jpg"),undefined);
+ assert.ok(productReference("SF-1001 or SF-1002").ambiguous);
+ const blocked=await buildIvoryReply({...base,locale:"en",text:url,lockedCity:true,loadCatalog:async()=>{throw Error("must not load other city")}});
+ assert.notEqual(blocked.payload?.kind,"catalog");
+ const wrong=await buildIvoryReply({...base,locale:"en",text:"https://sistersflowers.vn/en/shop/white-lily SF-1002"});
+ assert.equal(wrong.payload?.kind,"guide");
+});
+
+test("fixed-size and unavailable tiers are never invented; explicit budget respected",async()=>{
+ const fixed=catalog(await buildIvoryReply({...base,locale:"en",text:"SF-1003"}));
+ assert.equal(fixed.purchase?.stage,"addons");
+ assert.equal(fixed.exact.length,1); assert.equal(fixed.exact[0]?.priceVnd,800000);
+ const sized=catalog(await buildIvoryReply({...base,locale:"en",text:"SF-1002 medium"}));
+ assert.equal(sized.purchase?.stage,"size");
+ assert.deepEqual(sized.exact.map(x=>x.priceVnd),[500000,1100000]);
+ assert.ok(sized.intro.includes(purchaseCopy.en.notSize));
+ const budget=catalog(await buildIvoryReply({...base,locale:"en",text:"SF-1001 under 700,000 VND"}));
+ assert.equal(budget.purchase?.stage,"size");
+ assert.deepEqual(budget.exact.map(x=>x.priceVnd),[400000,650000]);
+ const low=catalog(await buildIvoryReply({...base,locale:"en",text:"SF-1001 under 100k"}));
+ assert.ok(low.intro.includes(purchaseCopy.en.overBudget));
+ assert.ok(low.exact.every(x=>x.sku==="SF-1001"));
+});
+
+test("photo-only events are accepted only on the intended page, deduplicated, and answered honestly",async()=>{
+ const event={sender:{id:"2345"},recipient:{id:DANANG_META_PAGE_ID},message:{mid:"photo-1",attachments:[{type:"image",payload:{url:"https://cdn.example.test/private.jpg"}}]}};
+ const events=danangMessengerEvents({object:"page",entry:[{id:DANANG_META_PAGE_ID,messaging:[event,event,{...event,recipient:{id:"wrong"}}]}]});
+ assert.deepEqual(events,[{sender:"2345",mid:"photo-1",text:"",photo:true}]);
+ const result=await buildIvoryReply({...base,locale:"en",text:"",photo:true,loadCatalog:async()=>{throw Error("no speculative catalogue lookup")}});
+ assert.equal(result.body,purchaseCopy.en.photo);
+ assert.equal(result.payload?.kind,"guide");
+ const exact=catalog(await buildIvoryReply({...base,locale:"en",photo:true,text:"SF-1001"}));
+ assert.equal(exact.purchase?.sku,"SF-1001");
+ const ambiguous=await buildIvoryReply({...base,locale:"en",text:"https://sistersflowers.vn/flowers/lily.jpg",loadCatalog:async()=>[...products,{...products[1]!,image:products[0]!.image}]});
+ assert.equal(ambiguous.body,purchaseCopy.en.identify);
+ const payload=purchaseSelectPayload(exact.exact[1]!)!;
+ assert.equal(purchaseSelectPostbackText(payload),"SF-1001 md");
+ assert.equal(purchaseSelectPostbackText("IVORY_SELECT_V1:SF-1001:xl"),undefined);
+});
+
+test("natural flower-only discovery and language keep their actual filters",async()=>{
+ const p=catalog(await buildIvoryReply({...base,locale:"vi",text:"hoa ly trắng"}));
+ assert.equal(p.search?.flower,"lily");
+ assert.equal(p.search?.color,"white");
+ assert.deepEqual(p.exact.map(x=>x.sku),["SF-1001"]);
+ assert.equal(detectIvoryLanguage("white lilies","vi").locale,"en");
+ assert.equal(parseRequestedSize("SF-1001 MD"),"md");
+});

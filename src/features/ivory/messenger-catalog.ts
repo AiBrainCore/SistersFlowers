@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/config";
 import { moreDesignCopy, moreDesignPayload, salesCopy, salesStaffPayload } from "./messenger-sales";
 import { markIvoryOrderUrl } from "./service-hours";
 import { ivoryGuide } from "./guidance";
+import { purchaseCopy, purchaseSelectPayload } from "./purchase";
 
 const SITE = "https://sistersflowers.vn";
 const IMAGE_ORIGINS = new Set([SITE, "https://vztzjqodazcolxfcljsf.supabase.co"]);
@@ -73,6 +74,8 @@ export function messengerCatalogMessage(payload: IvoryCatalogPayload) {
       ? [webButton(sales.order,url)]
       : [webButton(payload.viewProductLabel,url),webButton(payload.viewAllLabel,browse)];
     if (sales && staff) buttons.push({type:"postback",title:short(sales.staff,20),payload:staff});
+    const select = sales ? purchaseSelectPayload(card) : undefined;
+    if(select && buttons.length<3 && (!payload.purchase||payload.purchase.stage==="size")) buttons.push({type:"postback",title:short(payload.purchase?purchaseCopy[locale].chooseSize:purchaseCopy[locale].choose,20),payload:select});
     return [{
       title: short(sales ? (index + 1) + ". " + card.name : card.name, 80),
       subtitle: short(subtitle, 80),
@@ -89,7 +92,7 @@ export function messengerCatalogMessage(payload: IvoryCatalogPayload) {
 
 /** A single compact footer for continuing the search; no repeat of the five-item 3+2 menu. */
 export function messengerSalesFooter(payload: IvoryCatalogPayload) {
-  if (!payload.sales || (!payload.exact.length && !payload.alternatives.length)) return undefined;
+  if (!payload.sales || payload.purchase || (!payload.exact.length && !payload.alternatives.length)) return undefined;
   const filters = filterUrl(payload.sales.filterHref);
   const browse = shopUrl(payload.viewAllHref,false);
   if (!filters || !browse) return undefined;

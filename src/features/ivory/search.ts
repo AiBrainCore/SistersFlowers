@@ -27,8 +27,8 @@ export type IvorySearchRequest = {
 
 const FLOWER_SYNONYMS: Record<string, string[]> = {
   rose: ["rose", "roses", "hong", "hoa hong", "роза", "розы", "роз", "장미", "玫瑰"],
-  lily: ["lily", "lilies", "lily", "loa ken", "лилия", "백합", "百合"],
-  tulip: ["tulip", "tulips", "hoa tulip", "тюльпан", "튤립", "郁金香"],
+  lily: ["lily", "lilies", "hoa ly", "hoa li", "ly", "loa ken", "лилия", "лилии", "백합", "百合"],
+  tulip: ["tulip", "tulips", "hoa tulip", "hoa uat kim huong", "тюльпан", "튤립", "郁金香"],
   sunflower: ["sunflower", "huong duong", "подсолнух", "해바라기", "向日葵"],
   orchid: ["orchid", "lan", "hoa lan", "орхидея", "난초", "兰花"],
   carnation: ["carnation", "cam chuong", "гвоздика", "카네이션", "康乃馨"],
@@ -260,7 +260,7 @@ export type IvoryOffer = {
   priceVnd: number;
 };
 
-function offeredPrices(product: Product): IvoryOffer[] {
+export function offeredPrices(product: Product): IvoryOffer[] {
   if (!productUsesSizeLadder(product.productType)) {
     return product.price > 0 ? [{ priceVnd: product.price }] : [];
   }

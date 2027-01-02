@@ -8,6 +8,8 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { useLocation } from "@/context/location-context";
 import { ivoryGuide } from "@/features/ivory/guidance";
 import type { IvoryQuickReply } from "@/features/ivory/types";
+import { purchaseCopy, type IvoryPurchase } from "@/features/ivory/purchase";
+import { matchVisiblePhoto } from "@/features/ivory/photo-match";
 import { localeHref, switchStorefrontLocale } from "@/lib/locale-switch";
 
 const OPEN_KEY = "sf_ivory_open";
@@ -36,6 +38,7 @@ type IvoryPayload = {
   viewAllHref?: string;
   viewAllLabel?: string;
   viewProductLabel?: string;
+  purchase?: IvoryPurchase;
 };
 
 type IvoryMessage = {
@@ -55,9 +58,13 @@ function safeHref(href: string) {
 function ProductCards({
   payload,
   unavailableFallback,
+  chooseLabel,
+  onChoose,
 }: {
   payload: IvoryPayload;
   unavailableFallback: string;
+  chooseLabel: string;
+  onChoose?: (card: IvoryCard) => void;
 }) {
   const cards = [...(payload.exact || []), ...(payload.alternatives || [])];
   if (!cards.length && !payload.intro) return null;
@@ -70,6 +77,8 @@ function ProductCards({
           card={card}
           label={payload.viewProductLabel || "View product"}
           unavailableFallback={unavailableFallback}
+          chooseLabel={chooseLabel}
+          onChoose={payload.purchase && payload.purchase.stage !== "size" ? undefined : onChoose}
         />
       ))}
       {payload.alternatives?.length ? (
@@ -81,9 +90,11 @@ function ProductCards({
           card={card}
           label={payload.viewProductLabel || "View product"}
           unavailableFallback={unavailableFallback}
+          chooseLabel={chooseLabel}
+          onChoose={payload.purchase && payload.purchase.stage !== "size" ? undefined : onChoose}
         />
       ))}
-      {payload.viewAllHref && safeHref(payload.viewAllHref) ? (
+      {!payload.purchase && payload.viewAllHref && safeHref(payload.viewAllHref) ? (
         <a href={payload.viewAllHref} className="inline-flex min-h-11 items-center text-sm text-citrus underline">
           {payload.viewAllLabel || "View all flowers"}
         </a>
@@ -96,10 +107,14 @@ function Card({
   card,
   label,
   unavailableFallback,
+  chooseLabel,
+  onChoose,
 }: {
   card: IvoryCard;
   label: string;
   unavailableFallback: string;
+  chooseLabel: string;
+  onChoose?: (card: IvoryCard) => void;
 }) {
   const href = safeHref(card.href);
   if (!href) return null;
@@ -117,9 +132,10 @@ function Card({
         {card.unavailable ? (
           <p className="mt-1 text-xs text-forest">{card.unavailableLabel || unavailableFallback}</p>
         ) : (
-          <a href={href} className="mt-1 inline-flex min-h-11 items-center text-xs text-forest underline">
-            {label}
-          </a>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            {onChoose ? <button type="button" onClick={() => onChoose(card)} className="inline-flex min-h-11 items-center rounded-full bg-citrus px-3 text-xs text-white">{chooseLabel}</button> : null}
+            <a href={href} className="inline-flex min-h-11 items-center text-xs text-forest underline">{label}</a>
+          </div>
         )}
       </div>
     </div>
@@ -192,6 +208,7 @@ export function IvoryChat({
   onClose?: () => void;
 }) {
   const t = dictionary.ivory;
+  const pc = purchaseCopy[locale];
   const { activeCity } = useLocation();
   const city = activeCity.slug === "dalat" ? "dalat" : "danang";
   const [messages, setMessages] = useState<IvoryMessage[]>([]);
@@ -200,6 +217,8 @@ export function IvoryChat({
   const [pickingCity, setPickingCity] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -280,10 +299,10 @@ export function IvoryChat({
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length, busy]);
 
-  async function send(handoffCity?: "danang" | "dalat", choice?: string) {
+  async function send(handoffCity?: "danang" | "dalat", choice?: string, photo=false) {
     if (sendingRef.current) return;
     const body = (choice ?? text).trim();
-    if (!handoffCity && !body) return;
+    if (!handoffCity && !body && !photo) return;
     sendingRef.current = true;
     setBusy(true);
     setError("");
@@ -300,6 +319,8 @@ export function IvoryChat({
           locale,
           city: handoffCity || city,
           handoff: Boolean(handoffCity),
+          photo,
+          pageProduct: window.location.pathname + window.location.search,
         }),
       });
       if (!response.ok) {
@@ -313,7 +334,7 @@ export function IvoryChat({
         webMessages?: IvoryMessage[];
       };
       if (threadScopeRef.current !== threadKey) return;
-      setText("");
+      if(!photo && choice===undefined) setText("");
       if (
         data.switchLocale &&
         isLocale(data.switchLocale) &&
@@ -344,6 +365,18 @@ export function IvoryChat({
         inputRef.current?.focus({ preventScroll: true });
       }, 0);
     }
+  }
+
+  async function identifyPhoto(file: File) {
+    if(busy||photoBusy||sendingRef.current)return;
+    setPhotoBusy(true);
+    try{
+      const recent=[...messages].reverse().find(m=>m.role==="assistant"&&m.payload?.kind==="catalog")?.payload;
+      const candidates=[...(recent?.exact||[]),...(recent?.alternatives||[])];
+      const href=await matchVisiblePhoto(file,candidates).catch(()=>undefined);
+      // The image is never sent; communicate only an exact matched catalogue link or an honest unmatched marker.
+      await send(undefined,href||"",!href);
+    }finally{setPhotoBusy(false)}
   }
 
   return (
@@ -390,7 +423,9 @@ export function IvoryChat({
                 }`}
               >
                 {message.payload?.kind === "catalog" ? (
-                  <ProductCards payload={message.payload} unavailableFallback={t.unavailable} />
+                  <ProductCards payload={message.payload} unavailableFallback={t.unavailable}
+                    chooseLabel={message.payload.purchase ? pc.chooseSize : pc.choose}
+                    onChoose={status==="bot"&&!busy&&!photoBusy ? card=>void send(undefined,new URL(card.href,"https://sistersflowers.vn").href) : undefined}/>
                 ) : (
                   <MessageBody body={message.body} viewLabel={t.viewProduct} viewInfoLabel={({vi:"Xem chi tiết",en:"View details",ru:"Подробнее",ko:"자세히 보기",zh:"查看详情"} as const)[locale]} />
                 )}
@@ -447,6 +482,12 @@ export function IvoryChat({
             {t.handoff}
           </button>
         )}
+        {status==="bot" ? <div className="mb-2 flex items-center gap-2">
+          <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={event=>{const file=event.target.files?.[0];event.currentTarget.value="";if(file)void identifyPhoto(file)}} />
+          <button type="button" title={pc.photoInfo} aria-label={pc.photoLabel} disabled={busy||photoBusy} onClick={()=>photoInputRef.current?.click()} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-forest/20 bg-white px-3 text-xs text-forest disabled:opacity-50">
+            <span aria-hidden="true">▧</span>{photoBusy?pc.photoBusy:pc.photoLabel}</button>
+          <p className="text-[11px] leading-4 text-moss">{pc.photoInfo}</p>
+        </div>:null}
         <form
           className="flex items-end gap-2"
           onSubmit={(event) => {
@@ -461,7 +502,7 @@ export function IvoryChat({
             ref={inputRef}
             id="ivory-message"
             value={text}
-            disabled={busy}
+            disabled={busy||photoBusy}
             onChange={(event) => setText(event.target.value)}
             onCompositionStart={() => {
               composingRef.current = true;
@@ -484,7 +525,7 @@ export function IvoryChat({
           />
           <button
             type="submit"
-            disabled={busy || !text.trim()}
+            disabled={busy || photoBusy || !text.trim()}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-citrus px-4 text-xs tracking-[0.14em] text-white uppercase disabled:opacity-50"
           >
             {t.send}
