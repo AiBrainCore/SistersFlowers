@@ -4,6 +4,7 @@ export const vi = {
   origin: "{city}",
   nav: {
     shop: "Cửa hàng",
+    holidays: "Hoa ngày lễ",
     occasions: "Dịp",
     allOccasions: "Tất cả hoa",
     custom: "Bó theo yêu cầu",

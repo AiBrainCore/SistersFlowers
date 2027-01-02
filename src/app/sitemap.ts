@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { listPublishedJournalPosts } from "@/lib/journal";
 import { shopHubPathsWithStock } from "@/lib/shop-hubs";
 import { seoPublicUrl } from "@/lib/seo";
+import { holidaySitemapPaths } from "@/lib/holidays";
 import {
   listPublicArchiveWorkshops,
   listPublicUpcomingWorkshops,
@@ -31,6 +32,7 @@ const staticPaths: {
 }[] = [
   { path: "", changeFrequency: "daily", priority: 1 },
   { path: "/shop", changeFrequency: "daily", priority: 0.95 },
+  ...holidaySitemapPaths().map((path) => ({ path, changeFrequency: "weekly" as const, priority: 0.8 })),
   { path: "/custom", changeFrequency: "weekly", priority: 0.75 },
   { path: "/weddings", changeFrequency: "weekly", priority: 0.75 },
   { path: "/hotels", changeFrequency: "weekly", priority: 0.7 },

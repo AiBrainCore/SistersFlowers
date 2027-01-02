@@ -40,8 +40,8 @@ describe("homepage campaign scheduling", () => {
   it("selects Christmas by Vietnam dates, independently of server timezone", () => {
     assert.equal(isChristmasHeroSeason(new Date("2026-11-30T16:59:59Z")), false);
     assert.equal(isChristmasHeroSeason(new Date("2026-11-30T17:00:00Z")), true);
-    assert.equal(isChristmasHeroSeason(new Date("2027-01-06T16:59:59Z")), true);
-    assert.equal(isChristmasHeroSeason(new Date("2027-01-06T17:00:00Z")), false);
+    assert.equal(isChristmasHeroSeason(new Date("2026-12-25T16:59:59Z")), true);
+    assert.equal(isChristmasHeroSeason(new Date("2026-12-25T17:00:00Z")), false);
   });
 
   it("localizes the CTA and creative in every locale without duplicating Christmas", () => {
@@ -52,6 +52,17 @@ describe("homepage campaign scheduling", () => {
       assert.equal(slides[0].copy.title, `christmas-${locale}`);
       assert.equal(slides[0].href, `/${locale}${CHRISTMAS_HERO_PATH}?city=dalat`);
     }
+  });
+
+  it("leads with holiday banners and lets a custom campaign replace one", () => {
+    const holidays = ["tet", "valentine"].map((slug) => ({
+      id: `holiday:${slug}`, desktopImage: "/a.webp", href: `/en/holidays/${slug}?city=danang`, copy: copy(slug),
+    }));
+    const input = { settings: DEFAULT_HOME_HERO_SETTINGS, city: "danang", locale: "en" as const,
+      now: new Date("2027-01-02T05:00:00Z"), collection, christmasCopy: copy("x"), holidays };
+    assert.deepEqual(resolveHomeHeroSlides(input).map(({ id }) => id), ["holiday:tet", "holiday:valentine", "fallback"]);
+    const settings = { ...DEFAULT_HOME_HERO_SETTINGS, campaigns: [campaign("c", { href: "/holidays/tet" })] };
+    assert.deepEqual(resolveHomeHeroSlides({ ...input, settings }).map(({ id }) => id), ["campaign:c", "holiday:valentine", "fallback"]);
   });
 
   it("returns the original collection first after expiry; the built-in promo is optional", () => {

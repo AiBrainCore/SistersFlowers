@@ -1,5 +1,6 @@
 import { locales } from "@/i18n/config";
 import { seoPublicUrl } from "@/lib/seo";
+import { holidayCity, isHolidayPath } from "@/lib/holidays";
 import { INDEXNOW_HOST } from "@/lib/indexnow/config";
 import { resolveShopHub, shopHubPaths } from "@/lib/shop-hubs";
 
@@ -123,6 +124,10 @@ function normalizeOne(raw: string): string | null {
   if (!locale) return null;
 
   const rest = path.slice(locale.length + 1);
+  if (isHolidayPath(rest)) {
+    const city = holidayCity(url.searchParams.get("city")?.trim().toLowerCase());
+    return `https://${INDEXNOW_HOST}/${locale}${rest}?city=${city}`;
+  }
   const allowed =
     STATIC_PUBLIC_PATHS.has(rest) ||
     /^\/shop\/[^/]+$/.test(rest) ||

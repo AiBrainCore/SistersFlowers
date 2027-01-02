@@ -28,11 +28,10 @@ function requestPhoto(panel?: Element) {
   }
 }
 
-export function HomeHeroCarousel({ slides, labels, autoplay, heading }: {
+export function HomeHeroCarousel({ slides, labels, autoplay }: {
   slides: { id: string; node: ReactNode }[];
   labels: HeroCarouselLabels;
   autoplay: boolean;
-  heading: ReactNode;
 }) {
   const rail = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -100,7 +99,6 @@ export function HomeHeroCarousel({ slides, labels, autoplay, heading }: {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
     >
-      <h1 className={styles.stableHeading}>{heading}</h1>
       {count < 2 ? slides[0]?.node ?? null : (
         <>
       <div

@@ -31,13 +31,15 @@ import { averageFromSums } from "@/lib/product-votes";
 import { HERO_BOUQUETS } from "@/lib/hero-bouquets";
 import { resolveHomeHeroSlides, type HomeHeroSlideData } from "@/lib/homepage-hero";
 import { getHomeHeroSettings } from "@/lib/homepage-hero-settings";
+import { holidayDictionaries } from "@/i18n/holidays";
+import { bannerHolidays, citySafeText, holidayCity } from "@/lib/holidays";
+import { holidayFiller, holidayHeroSlides, loadHolidayViews } from "@/lib/holiday-storefront";
 import { STUDIO_CONTACTS } from "@/lib/studio-contacts";
 import { pickLocaleText } from "@/lib/locale-text";
 
 const studioImage = "/home/culture-vietnam.jpg";
 const personalImage = "/home/personal-custom.jpg";
 
-const EDITORIAL_COVER = "bouquet-img-0089";
 const FEATURED_IMAGE_SIZES =
   "(min-width: 1152px) 266px, (min-width: 1024px) calc((100vw - 88px) / 4), (min-width: 768px) calc((100vw - 72px) / 3), (min-width: 640px) calc((100vw - 56px) / 2), calc((100vw - 44px) / 2)";
 
@@ -63,8 +65,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { dictionary: t, activeCity } = await getStorefrontDictionary(locale);
 
   const now = new Date();
+  const city = holidayCity(activeCity.slug);
   const heroSlugs = HERO_BOUQUETS.map((entry) => entry.slug);
-  const [catalog, categories, heroPublished, heroSettings] = await Promise.all([
+  const [catalog, categories, heroPublished, heroSettings, holidayViews] = await Promise.all([
     listShopCatalogPage({
       cityId: activeCity.id,
       citySlug: activeCity.slug,
@@ -73,9 +76,16 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     listActiveCategories(),
     prisma.product.findMany({
       where: { published: true, slug: { in: [...heroSlugs] } },
-      select: { slug: true, nameVi: true, nameEn: true, nameRu: true, nameKo: true, nameZh: true },
+      select: {
+        slug: true, nameVi: true, nameEn: true, nameRu: true, nameKo: true, nameZh: true,
+        imageAltVi: true, imageAltEn: true, imageAltRu: true, imageAltKo: true, imageAltZh: true,
+      },
     }),
     getHomeHeroSettings(activeCity.slug, now),
+    loadHolidayViews(bannerHolidays(now), { locale, city, cityId: activeCity.id, now }).catch((error) => {
+      console.error("homepage: holiday banners failed", error);
+      return [];
+    }),
   ]);
 
   const featured = await withActivePromotions(
@@ -88,27 +98,35 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     visitorKey,
   );
   const publishedBySlug = new Map(heroPublished.map((row) => [row.slug, row]));
-  const title = `${t.hero.titleBefore}${t.hero.titleAccent}${t.hero.titleAfter}`;
-  const collection: HomeHeroSlideData[] = [
-    ...HERO_BOUQUETS.filter((entry) => entry.slug === EDITORIAL_COVER),
-    ...HERO_BOUQUETS.filter((entry) => entry.slug !== EDITORIAL_COVER),
-  ].map((entry) => {
-    const product = publishedBySlug.get(entry.slug);
-    const imageAlt = product
-      ? ({ en: product.nameEn, vi: product.nameVi, ru: product.nameRu, ko: product.nameKo, zh: product.nameZh }[locale] || t.hero.imageAlt)
-      : t.hero.imageAlt;
-    return {
-      id: entry.slug,
-      desktopImage: entry.image,
-      href: `/${locale}/shop`,
-      imageHref: product ? `/${locale}/shop/${entry.slug}` : undefined,
-      copy: { kicker: t.hero.kicker, title, body: t.hero.subtitle, cta: t.hero.shop, imageAlt },
-      collection: true,
-    };
-  });
+  const ui = holidayDictionaries[locale].ui;
+  const fill = holidayFiller(locale, city);
+  const holidays = holidayHeroSlides(holidayViews);
+  const evergreen = [
+    { href: `/${locale}/shop`, kicker: fill(ui.homeKicker), title: fill(ui.homeTitle), body: ui.homeBody, cta: t.hero.shop },
+    { href: `/${locale}/shop?category=birthday`, kicker: ui.birthdayKicker, title: fill(ui.birthdayTitle), body: ui.birthdayBody, cta: ui.birthdayCta },
+    { href: `/${locale}/custom`, kicker: ui.customKicker, title: fill(ui.customTitle), body: ui.customBody, cta: ui.customCta },
+  ];
+  const collection: HomeHeroSlideData[] = HERO_BOUQUETS
+    .slice(0, holidays.length >= 3 ? 1 : HERO_BOUQUETS.length)
+    .map((entry, i) => {
+      const product = publishedBySlug.get(entry.slug);
+      const suffix = ({ en: "En", vi: "Vi", ru: "Ru", ko: "Ko", zh: "Zh" } as const)[locale];
+      const imageAlt = product
+        ? citySafeText(product[`imageAlt${suffix}`], city, product[`name${suffix}`] || t.hero.imageAlt)
+        : t.hero.imageAlt;
+      const { href, ...copy } = evergreen[i]!;
+      return {
+        id: entry.slug,
+        desktopImage: entry.image,
+        href,
+        imageHref: product ? `/${locale}/shop/${entry.slug}` : undefined,
+        copy: { ...copy, imageAlt },
+        collection: true,
+      };
+    });
   const slides = resolveHomeHeroSlides({
-    settings: heroSettings, city: activeCity.slug, locale, now, collection,
-    christmasCopy: t.home.christmasBanner,
+    settings: heroSettings, city: activeCity.slug, locale, now, collection, holidays,
+    christmasCopy: { ...t.home.christmasBanner, kicker: fill(ui.seasonalKicker) },
   });
 
   const orgLd = organizationJsonLd(locale);
@@ -159,12 +177,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           key={`${locale}:${activeCity.slug}:${heroSettings.template}:${slides.map((slide) => slide.id).join(",")}`}
           autoplay={heroSettings.autoplay}
           labels={t.home.heroCarousel}
-          heading={<>{t.hero.titleBefore}<em>{t.hero.titleAccent}</em>{t.hero.titleAfter}</>}
           slides={slides.map((slide, i) => ({
             id: slide.id,
             node: (
-              <HomeHeroSlide template={heroSettings.template} slide={slide} primary={i === 0} deferPhoto={i !== 0}
-                cityLine={i === 0 ? t.hero.subtitle : undefined} />
+              <HomeHeroSlide template={heroSettings.template} slide={slide} primary={i === 0} deferPhoto={i !== 0} />
             ),
           }))}
         />

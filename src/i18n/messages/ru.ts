@@ -4,6 +4,7 @@ export const ru = {
   origin: "{city}",
   nav: {
     shop: "Магазин",
+    holidays: "Цветы к праздникам",
     occasions: "Поводы",
     allOccasions: "Все цветы",
     custom: "Букет на заказ",

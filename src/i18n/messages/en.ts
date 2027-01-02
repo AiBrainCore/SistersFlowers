@@ -4,6 +4,7 @@ export const en = {
   origin: "{city}",
     nav: {
     shop: "Shop",
+    holidays: "Holiday flowers",
     occasions: "Occasions",
     allOccasions: "All flowers",
     custom: "Custom Bouquets",

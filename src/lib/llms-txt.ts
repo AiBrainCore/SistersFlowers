@@ -5,6 +5,10 @@ import {
 } from "@/lib/free-delivery";
 import { DALAT_ORDER_SELLER, LEGAL_SELLER } from "@/lib/legal-seller";
 import { siteUrl } from "@/lib/seo";
+import { en as holidayCopy } from "@/i18n/holidays/en";
+import { CITY_QUERY_SLUGS } from "@/lib/city-slugs";
+import { CITY_LOCALE_NAMES } from "@/lib/city-display";
+import { HOLIDAY_SLUGS, fillHolidayCopy, holidayPath } from "@/lib/holidays";
 import {
   STUDIO_CONTACTS,
   STUDIO_GBP_NAME,
@@ -41,6 +45,15 @@ export function buildLlmsTxt() {
     )
     .join("\n");
 
+  const holidays = CITY_QUERY_SLUGS.flatMap((city) => [
+    link(`Holiday flowers in ${CITY_LOCALE_NAMES[city]!.en}`, `/en${holidayPath(null, city)}`, fillHolidayCopy(holidayCopy.ui.indexDescription, "en", city)),
+    ...HOLIDAY_SLUGS.map((slug) => link(
+      fillHolidayCopy(holidayCopy.items[slug].title, "en", city),
+      `/en${holidayPath(slug, city)}`,
+      fillHolidayCopy(holidayCopy.items[slug].seoDescription, "en", city),
+    )),
+  ]).join("\n");
+
   return `# Sisters Flowers
 
 > Sisters Flowers is a flower shop in Da Nang and Da Lat, Vietnam. The studios make fresh bouquets, flower baskets, and occasion flowers, with delivery or shop pickup. The website is published in Vietnamese, English, Russian, Korean, and Chinese.
@@ -60,6 +73,10 @@ ${link("Bouquets", "/vi/shop?type=bouquet", "Bouquet catalog.")}
 ${link("Birthday flowers", "/vi/shop?category=birthday", "Birthday flower catalog.")}
 ${link("Roses", "/vi/shop?flower=rose", "Rose catalog.")}
 ${link("Custom bouquets", "/vi/custom", "Custom bouquet requests.")}
+
+## Holiday flowers
+
+${holidays}
 
 ## Flower delivery and ordering
 

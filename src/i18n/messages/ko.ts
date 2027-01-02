@@ -4,6 +4,7 @@ export const ko = {
   origin: "{city}",
   nav: {
     shop: "쇼핑",
+    holidays: "기념일 꽃",
     occasions: "기념일",
     allOccasions: "모든 꽃",
     custom: "맞춤 꽃다발",

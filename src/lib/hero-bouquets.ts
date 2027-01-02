@@ -3,29 +3,9 @@
  */
 export const HERO_BOUQUETS = [
   {
-    slug: "bouquet-img-0018",
-    image:
-      "https://vztzjqodazcolxfcljsf.supabase.co/storage/v1/object/public/catalog/bouquet/bouquet-img-0018/main.webp",
-  },
-  {
-    slug: "bouquet-img-0019",
-    image:
-      "https://vztzjqodazcolxfcljsf.supabase.co/storage/v1/object/public/catalog/bouquet/bouquet-img-0019/main.webp",
-  },
-  {
-    slug: "bouquet-img-0020",
-    image:
-      "https://vztzjqodazcolxfcljsf.supabase.co/storage/v1/object/public/catalog/bouquet/bouquet-img-0020/main.webp",
-  },
-  {
     slug: "bouquet-img-0089",
     image:
       "https://vztzjqodazcolxfcljsf.supabase.co/storage/v1/object/public/catalog/bouquet/bouquet-img-0089/main.webp?v=upright1",
-  },
-  {
-    slug: "bouquet-img-0167",
-    image:
-      "https://vztzjqodazcolxfcljsf.supabase.co/storage/v1/object/public/catalog/bouquet/bouquet-img-0167/main.webp?v=upright1",
   },
   {
     slug: "bouquet-img-0177",
@@ -33,8 +13,8 @@ export const HERO_BOUQUETS = [
       "https://vztzjqodazcolxfcljsf.supabase.co/storage/v1/object/public/catalog/bouquet/bouquet-img-0177/main.webp?v=upright1",
   },
   {
-    slug: "bouquet-img-0363",
+    slug: "bouquet-img-0167",
     image:
-      "https://vztzjqodazcolxfcljsf.supabase.co/storage/v1/object/public/catalog/bouquet/bouquet-img-0363/main.webp?v=upright1",
+      "https://vztzjqodazcolxfcljsf.supabase.co/storage/v1/object/public/catalog/bouquet/bouquet-img-0167/main.webp?v=upright1",
   },
 ] as const;
