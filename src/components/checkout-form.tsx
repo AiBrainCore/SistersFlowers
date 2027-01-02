@@ -9,6 +9,8 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { formatVnd } from "@/data/products";
 import { useCart } from "@/context/cart-context";
 import { useLocation } from "@/context/location-context";
+import type { SellerSnapshot } from "@/lib/sellers";
+import { checkoutHref, checkoutContextMatches } from "@/lib/checkout-context";
 import { submitOrderAction, previewIvoryOrderTime } from "@/app/actions/orders";
 import { DeliveryCalculator } from "@/components/delivery-calculator";
 import {
@@ -33,6 +35,7 @@ export function CheckoutForm({
   locale,
   dictionary,
   citySlug,
+  sellerView,
   deliveryConfig,
   zones,
   defaults,
@@ -45,6 +48,7 @@ export function CheckoutForm({
   locale: Locale;
   dictionary: Dictionary;
   citySlug: string;
+  sellerView: SellerSnapshot | null;
   deliveryConfig: DeliveryConfig;
   zones: DeliveryZonePublic[];
   defaults?: {
@@ -61,7 +65,9 @@ export function CheckoutForm({
 }) {
   const router = useRouter();
   const { items, subtotal, clear, hydrated, applyServerPrices } = useCart();
-  const { activeCity } = useLocation();
+  const { activeCity, pending: cityPending } = useLocation();
+  const cityAligned = activeCity.slug === citySlug;
+  const checkoutReady = checkoutContextMatches(citySlug, activeCity.slug, sellerView?.citySlug) && !cityPending;
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [error, setError] = useState("");
   const [confirmPrices, setConfirmPrices] = useState(false);
@@ -108,7 +114,7 @@ export function CheckoutForm({
       comingSoon: boolean;
     }>
   >([]);
-  const paymentCity = activeCity?.slug || citySlug || "";
+  const paymentCity = citySlug;
   const [paymentRetry, setPaymentRetry] = useState(0);
   const [paymentLoad, setPaymentLoad] = useState<{
     city: string;
@@ -123,7 +129,7 @@ export function CheckoutForm({
       ? paymentLoad.status
       : "loading";
   const visiblePayMethods =
-    paymentLoadStatus === "available" && paymentReady ? payMethods : [];
+    paymentLoadStatus === "available" && paymentReady && checkoutReady ? payMethods : [];
 
   const hasHandwrittenCard = useMemo(
     () => items.some((item) => item.type === "addon" && item.slug === "handwritten-card"),
@@ -211,6 +217,11 @@ export function CheckoutForm({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!sellerView || !checkoutReady) {
+      setStatus("error");
+      setError(dictionary.seller.orderSellerPending);
+      return;
+    }
     if (deliveryV2 && fulfillment === "delivery" && !deliveryQuote) {
       setStatus("error");
       setError(dictionary.checkout.quotePending);
@@ -231,7 +242,8 @@ export function CheckoutForm({
       customerName: String(form.get("customerName") || ""),
       phone: String(form.get("phone") || ""),
       email: String(form.get("email") || "") || undefined,
-      citySlug: activeCity?.slug || citySlug,
+      citySlug,
+      expectedSellerId: sellerView.sellerId,
       zone: deliveryZone || String(form.get("deliveryZone") || ""),
       deliveryKm: fulfillment === "pickup" ? undefined : deliveryKm,
       deliveryFee: fulfillment === "pickup" ? 0 : deliveryFee ?? undefined,
@@ -322,6 +334,20 @@ export function CheckoutForm({
     );
   }
 
+  if (!cityAligned || cityPending || !sellerView || !checkoutReady) {
+    return (
+      <div role="status" className="max-w-xl rounded-2xl border border-forest/10 bg-white/70 px-4 py-3 text-sm leading-6 text-forest">
+        <p>{cityPending ? dictionary.checkout.redirecting : dictionary.seller.orderSellerPending}</p>
+        {!cityPending ? <DeliveryCityBar locale={locale} dictionary={dictionary} /> : null}
+        {!cityPending && !cityAligned ? (
+          <a className="mt-2 inline-block underline" href={checkoutHref(locale, activeCity.slug)}>
+            {dictionary.checkout.paymentMethodsRetry}
+          </a>
+        ) : null}
+      </div>
+    );
+  }
+
   const effectiveFee =
     fulfillment === "pickup" ? 0 : deliveryV2 && !deliveryQuote ? null : deliveryFee;
   const grandTotal = subtotal + (effectiveFee ?? 0);
@@ -337,6 +363,12 @@ export function CheckoutForm({
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+      <div className="max-w-xl rounded-2xl border border-forest/10 bg-white/70 px-4 py-3 text-sm leading-6 text-forest lg:col-span-2">
+        <p className="text-[11px] tracking-[0.16em] text-moss uppercase">{dictionary.seller.orderSeller}</p>
+        <p className="mt-1 font-medium">{locale === "vi" ? sellerView.legalNameVi : sellerView.legalNameEn || sellerView.legalNameVi}</p>
+        <p className="text-moss">{dictionary.seller.taxCode}: {sellerView.taxCode}</p>
+        <p className="text-moss">{locale === "vi" ? sellerView.addressVi : sellerView.addressEn || sellerView.addressVi}</p>
+      </div>
       <CheckoutTracker
         locale={locale}
         value={grandTotal}
@@ -718,7 +750,7 @@ export function CheckoutForm({
         <button
           type="submit"
           form="checkout-form"
-          disabled={status === "sending" || !acceptedPolicies || !paymentReady || visiblePayMethods.length === 0}
+          disabled={status === "sending" || !checkoutReady || !acceptedPolicies || !paymentReady || visiblePayMethods.length === 0}
           className="mt-5 w-full rounded-full bg-citrus px-8 py-3 text-[12px] tracking-[0.18em] text-ivory uppercase transition hover:bg-citrus/90 disabled:opacity-60"
         >
           {submitLabel}
