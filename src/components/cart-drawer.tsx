@@ -7,6 +7,8 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { formatVnd } from "@/data/products";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/cart-context";
+import { useLocation } from "@/context/location-context";
+import { checkoutHref } from "@/lib/checkout-context";
 import { DeliveryCityBar } from "@/components/delivery-city-bar";
 export function CartDrawer({
   locale,
@@ -16,6 +18,7 @@ export function CartDrawer({
   dictionary: Dictionary;
 }) {
   const { items, open, setOpen, remove, setQty, subtotal } = useCart();
+  const { activeCity, pending } = useLocation();
   const viewedCart = useRef(false);
   useEffect(() => {
     if (!open) {
@@ -231,8 +234,13 @@ export function CartDrawer({
           ) : null}
           {items.length > 0 ? (
             <Link
-              href={`/${locale}/checkout`}
-              onClick={() => setOpen(false)}
+              href={checkoutHref(locale, activeCity.slug)}
+              prefetch={false}
+              aria-disabled={pending}
+              onClick={(event) => {
+                if (pending) { event.preventDefault(); return; }
+                setOpen(false);
+              }}
               className="mt-4 block rounded-full bg-forest px-4 py-3 text-center text-[11px] tracking-[0.16em] text-ivory uppercase"
             >
               {dictionary.cart.checkout}
