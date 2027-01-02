@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import type { Locale } from "@/i18n/config";
+import { IVORY_GREETING_POSTER } from "@/features/ivory/welcome-motion";
+import { IvoryWelcomePortrait } from "./IvoryWelcomePortrait";
 import { catalogQueryToSearchParams, type CatalogQuery } from "@/lib/catalog-query";
 import { GUIDE_CHAT, GUIDE_STEPS, guideCopy, guideHref, type GuideStep } from "@/features/ivory/catalog-guide";
 export type GuideOption = {id:string;label:string;swatch?:string};
@@ -70,10 +72,11 @@ export default function CatalogGuide({locale,initial,options,firstStep,count,fro
     <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-[#e3d5c9] bg-paper px-4 py-3">
       <button type="button" aria-label={c.back} onClick={()=>step>0?setStep(s=>s-1):window.location.assign(GUIDE_CHAT)} className="text-2xl text-moss">‹</button>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img alt="" src="/brand/icon-192.png" width={40} height={40} className="rounded-full"/>
+      <img alt="" src={IVORY_GREETING_POSTER} width={40} height={40} className="h-10 w-10 rounded-full object-cover"/>
       <div className="flex-1"><div className="font-semibold text-forest">Ivory</div><div className="text-xs text-moss">SISTERS FLOWERS · ĐÀ NẴNG</div></div>
       <a href={GUIDE_CHAT} aria-label={c.chat} className="p-2 text-2xl text-forest">×</a>
     </header>
+    {step===GUIDE_STEPS.indexOf(firstStep)?<IvoryWelcomePortrait locale={locale}/>:null}
     <main className="flex-1 px-4 pt-5 pb-6">
       <div className="grid grid-cols-7 gap-1.5">{GUIDE_STEPS.map((s,i)=><button key={s} type="button" aria-label={c.steps.replace("{n}",String(i+1))} onClick={()=>setStep(i)} className="py-2"><span className={"block h-1 rounded-full "+(i<=step?"bg-citrus":"bg-[#e3d5c9]")}/></button>)}</div>
       <p className="mt-3 text-xs font-semibold tracking-wide text-citrus">{c.steps.replace("{n}",String(step+1))}</p>

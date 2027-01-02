@@ -1,0 +1,22 @@
+import type { Locale } from "@/i18n/config";
+
+export const IVORY_GREETING_POSTER = "/brand/ivory-web-greeting.webp";
+export const IVORY_GREETING_VIDEO = "/brand/ivory-web-greeting.mp4";
+
+/** Motion is opt-out for users who prefer less movement or save data, and never
+ * fetched for a background/hidden page. Server rendering always uses the poster. */
+export function canPlayIvoryGreeting(input: {
+  reduceMotion: boolean;
+  saveData?: boolean;
+  visible: boolean;
+}): boolean {
+  return input.visible && !input.reduceMotion && !input.saveData;
+}
+
+export const ivoryGreetingControls = {
+  vi: { play: "Phát hoạt ảnh Ivory", pause: "Tạm dừng hoạt ảnh Ivory" },
+  en: { play: "Play Ivory animation", pause: "Pause Ivory animation" },
+  ru: { play: "Воспроизвести анимацию Ivory", pause: "Приостановить анимацию Ivory" },
+  ko: { play: "Ivory 애니메이션 재생", pause: "Ivory 애니메이션 일시 정지" },
+  zh: { play: "播放 Ivory 动画", pause: "暂停 Ivory 动画" },
+} satisfies Record<Locale, { play: string; pause: string }>;

@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { IVORY_GREETING_POSTER } from "@/features/ivory/welcome-motion";
+import { IvoryWelcomePortrait } from "./IvoryWelcomePortrait";
 
 const IvoryChat = dynamic(
   () => import("./IvoryChat").then((mod) => mod.IvoryChat),
@@ -21,6 +23,7 @@ export function IvoryLauncher({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [greetingRequested, setGreetingRequested] = useState(false);
 
   useEffect(() => {
     if (window.sessionStorage.getItem("sf_ivory_open") === "1") setOpen(true);
@@ -28,11 +31,13 @@ export function IvoryLauncher({
 
   function openPanel() {
     window.sessionStorage.setItem("sf_ivory_open", "1");
+    setGreetingRequested(true);
     setOpen(true);
   }
 
   function closePanel() {
     window.sessionStorage.removeItem("sf_ivory_open");
+    setGreetingRequested(false);
     setOpen(false);
   }
   const hide =
@@ -52,11 +57,12 @@ export function IvoryLauncher({
         style={{ bottom: "max(16px, env(safe-area-inset-bottom, 0px))" }}
       >
         <Image
-          src="/brand/mark-white.png"
+          src={IVORY_GREETING_POSTER}
           alt=""
           width={40}
           height={40}
-          className="h-10 w-10 rounded-full object-contain"
+          unoptimized
+          className="h-10 w-10 rounded-full object-cover ring-1 ring-white/50"
         />
         <span className="text-sm tracking-[0.08em]">{dictionary.ivory.name}</span>
       </button>
@@ -74,11 +80,17 @@ export function IvoryLauncher({
             aria-label={dictionary.ivory.name}
             className="relative flex h-[min(92dvh,900px)] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-paper shadow-2xl sm:h-full sm:rounded-none sm:rounded-l-3xl"
           >
-            <IvoryChat
+            <IvoryWelcomePortrait
               locale={locale}
-              dictionary={dictionary}
-              onClose={closePanel}
+              animate={greetingRequested && !pathname?.includes("/checkout")}
             />
+            <div className="min-h-0 flex-1">
+              <IvoryChat
+                locale={locale}
+                dictionary={dictionary}
+                onClose={closePanel}
+              />
+            </div>
           </div>
         </div>
       ) : null}
