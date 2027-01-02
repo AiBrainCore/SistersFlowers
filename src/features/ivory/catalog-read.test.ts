@@ -9,6 +9,8 @@ import { buildIvoryReply } from "./reply";
 import { flowerEvidence,parseIvorySearch,rankIvoryProducts,rankIvoryAlternatives } from "./search";
 import { ivoryTiming } from "./timing";
 import { webMessageAttempt,webMessageExternalId } from "./web-idempotency";
+import { ATTRIBUTE_LOCALE_NAMES } from "@/lib/attribute-locales";
+import { CATALOG_TAXONOMY } from "@/lib/catalog-ai/taxonomy";
 
 const row: IvoryCatalogRow={
  id:"x",slug:"red-rose",sku:"SF-SPEED-1",price:350000,priceSm:350000,priceMd:650000,priceLg:950000,
@@ -164,4 +166,45 @@ test("duplicate web retries create one customer turn and one assistant turn",{sk
   assert.equal(thread.messages.filter(m=>m.role==="customer").length,1);
   assert.equal(thread.messages.filter(m=>m.role==="assistant").length,1);
  }finally{await prisma.ivoryConversation.deleteMany({where:{channel:"web",externalUserId}});await prisma.$disconnect()}
+});
+
+test("natural discovery covers each actual flower, colour and style taxonomy in all five languages",()=>{
+ const locales=["vi","en","ru","ko","zh"] as const;
+ for(const attr of CATALOG_TAXONOMY.filter(a=>a.kind==="flower"||a.kind==="color"||a.kind==="style")){
+  const labels=ATTRIBUTE_LOCALE_NAMES[attr.slug]!;
+  for(const locale of locales){
+   // In Vietnamese hồng alone may mean roses; explicitly ask for the pink colour.
+   const phrase=attr.kind==="color"&&attr.slug==="pink"&&locale==="vi"?"màu hồng":labels[locale]!;
+   const parsed=parseIvorySearch(phrase);
+   const actual=attr.kind==="flower"?parsed.flower:attr.kind==="color"?parsed.color:parsed.style;
+   assert.equal(actual,attr.slug,attr.kind+" "+attr.slug+" "+locale+" "+phrase);
+  }
+ }
+ assert.equal(parseIvorySearch("tìm hoa hồng").color,undefined);
+ assert.equal(parseIvorySearch("hoa cẩm tú cầu").color,undefined);
+ assert.equal(parseIvorySearch("hoa cẩm chướng").color,undefined);
+ const moods=[["blush mood","blush"],["Hồng dịu","blush"],["Румянец","blush"],["블러시","blush"],["腮红粉","blush"],["deep rose mood","rose"],["Hồng đậm","rose"],["Глубокий розовый","rose"],["딥 로즈","rose"],["深玫红","rose"],["ivory palette","ivory"],["Ngà","ivory"],["Слоновая кость","ivory"],["아이보리","ivory"],["象牙白","ivory"],["sage tone","sage"],["Xanh sage","sage"],["Шалфей","sage"],["세이지","sage"],["鼠尾草绿","sage"]] as const;
+ for(const [phrase,id] of moods)assert.equal(parseIvorySearch(phrase).accent,id);
+ assert.equal(parseIvorySearch("deep rose mood").flower,undefined);
+ assert.equal(parseIvorySearch("Hồng đậm").flower,undefined);
+ assert.equal(parseIvorySearch("Ivory").accent,undefined);
+ for(const [phrase,type] of [["bouquet","bouquet"],["flower basket","flower-basket"],["grand opening stand","stand-congrats"],["condolence stand","stand-funeral"],["flower tray stand","stand-tray"],["christmas tree","christmas-tree"]] as const)
+  assert.equal(parseIvorySearch(phrase).productType,type);
+ for(const [phrase,occasion] of [["birthday","birthday"],["anniversary","anniversary"],["grand opening","congratulations"],["wedding","wedding"],["graduation","graduation"],["condolences","condolences"],["just because","everyday"],["Christmas","christmas"],["romance","romance"]] as const)
+  assert.equal(parseIvorySearch(phrase).occasion,occasion);
+});
+test("compound non-rose filters preserve actual product type, flower, color, mood, occasion, style and price",async()=>{
+ const whiteLily:IvoryCatalogProduct={...lily,slug:"white-lily-basket",sku:"SF-SPEED-LILY",productType:"flower-basket",price:650000,sizePrices:{},accent:"blush",
+  names:{en:"Elegant White Lily Birthday Basket",vi:"Giỏ hoa ly trắng thanh lịch sinh nhật"},
+  attributes:[{slug:"lily",kind:"flower",nameEn:"Lily",nameVi:"Hoa ly"},{slug:"white",kind:"color",nameEn:"White",nameVi:"Trắng"},{slug:"elegant",kind:"style",nameEn:"Elegant",nameVi:"Thanh lịch"}],
+  ivoryMainFlowers:["lily"],ivorySecondaryFlowers:[]};
+ const r=await buildIvoryReply({locale:"en",city:"danang",text:"Elegant white lilies basket, blush mood, birthday, under 800k",loadCatalog:async()=>[rose,whiteLily,{...whiteLily,slug:"other-mood",sku:"SF-SPEED-MOOD",accent:"sage"}]});
+ assert.equal(r.payload?.kind,"catalog");
+ if(r.payload?.kind!=="catalog")throw Error("catalog missing");
+ assert.deepEqual(r.payload.exact.map(c=>c.sku),[whiteLily.sku]);
+ assert.equal(r.payload.exact[0]?.priceVnd,650000);
+ const search=r.payload.search;
+ assert.deepEqual([search?.flower,search?.color,search?.accent,search?.style,search?.occasion,search?.productType],["lily","white","blush","elegant","birthday","flower-basket"]);
+ assert.match(r.payload.viewAllHref,/accent=blush/);
+ assert.match(r.payload.viewAllHref,/attrStyle=elegant/);
 });

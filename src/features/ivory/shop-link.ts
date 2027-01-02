@@ -11,6 +11,7 @@ export function ivoryShopHref(locale: Locale, city: IvoryCity, request?: IvorySe
     productType: request?.productType,
     flowers: request?.flower ? [request.flower] : undefined,
     colors: request?.color ? [request.color] : undefined,
+    accents: request?.accent ? [request.accent] : undefined,
     attrStyles: request?.style ? [request.style] : undefined,
     maxPrice: request?.budgetMaxVnd,
     sort: request?.budgetMode === "about" ? "price-desc" : undefined,

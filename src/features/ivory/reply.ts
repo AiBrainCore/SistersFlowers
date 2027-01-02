@@ -182,7 +182,7 @@ export async function buildIvoryReply(input: {
     const prompt = (sales.timing ? timingCopy + "\n" : "") + salesCopy[locale].ask;
     return { intent: "catalog", body: prompt, handoff: false, payload: {...payload, prompt} };
   }
-  if (intent === "unknown" && (request.sku || request.flower || request.color || request.occasion || request.productType || request.budgetMaxVnd)) intent = "catalog";
+  if (intent === "unknown" && (request.sku || request.flower || request.color || request.accent || request.style || request.occasion || request.productType || request.budgetMaxVnd)) intent = "catalog";
   const absolute = (href: string) => input.absoluteLinks ? (input.lockedCity ? markIvoryOrderUrl(`https://sistersflowers.vn${href}`) : `https://sistersflowers.vn${href}`) : href;
 
   if (intent === "handoff") {
@@ -249,7 +249,7 @@ export async function buildIvoryReply(input: {
     };
     const timingSuffix = (hasTiming ? "\n" + timingCopy : "") + (web && sales?.feeRequested ? "\n" + webFeeNote[locale] : "");
     const askedForSpecific =
-      Boolean(request.sku || request.flower || request.color || request.occasion || request.style || request.productType || request.budgetMaxVnd || request.size || request.excludeSlugs?.length);
+      Boolean(request.sku || request.flower || request.color || request.accent || request.occasion || request.style || request.productType || request.budgetMaxVnd || request.size || request.excludeSlugs?.length);
     const exactSlugs=new Set(exact.map(p=>p.slug));
     const renderable=(p:typeof products[number])=>!input.lockedCity||Boolean(safeImage(p.image));
     const secondary=rankIvoryAlternatives(products,request,exactSlugs).filter(renderable).slice(0,Math.max(0,5-exact.length));

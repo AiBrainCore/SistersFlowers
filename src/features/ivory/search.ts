@@ -1,6 +1,8 @@
 import type { Locale } from "@/i18n/config";
 import type { Product } from "@/data/products";
 import type { IvoryCatalogProduct } from "./catalog-dto";
+import { ATTRIBUTE_LOCALE_NAMES } from "@/lib/attribute-locales";
+import { accentToColorSlug } from "@/lib/catalog-ai/taxonomy";
 import { foldIvoryText, parseIvoryBudgetRequest, type IvoryBudgetMode } from "./intent";
 import {
   defaultNetworkSize,
@@ -17,6 +19,7 @@ export type IvorySearchRequest = {
   city?: IvoryCity;
   flower?: string;
   color?: string;
+  accent?: string;
   occasion?: string;
   style?: string;
   productType?: string;
@@ -30,14 +33,15 @@ const FLOWER_SYNONYMS: Record<string, string[]> = {
   rose: ["rose", "roses", "hoa hong", "роза", "розы", "роз", "장미", "玫瑰"],
   lily: ["lily", "lilies", "hoa ly", "hoa li", "loa ken", "лилия", "лилии", "백합", "百合"],
   tulip: ["tulip", "tulips", "hoa tulip", "hoa uat kim huong", "тюльпан", "튤립", "郁金香"],
-  sunflower: ["sunflower", "huong duong", "подсолнух", "해바라기", "向日葵"],
-  orchid: ["orchid", "lan", "hoa lan", "орхидея", "난초", "兰花"],
-  carnation: ["carnation", "cam chuong", "гвоздика", "카네이션", "康乃馨"],
-  hydrangea: ["hydrangea", "cam tu cau", "гортензия", "수국", "绣球"],
-  gerbera: ["gerbera", "dong tien", "гербера", "거베라", "非洲菊"],
-  chrysanthemum: ["chrysanthemum", "hoa cuc", "хризантема", "국화", "菊花"],
+  sunflower: ["sunflower", "sunflowers", "huong duong", "подсолнух", "해바라기", "向日葵"],
+  orchid: ["orchid", "orchids", "lan", "hoa lan", "орхидея", "орхиде", "난초", "兰花"],
+  carnation: ["carnation", "carnations", "cam chuong", "гвоздика", "гвоздик", "카네이션", "康乃馨"],
+  hydrangea: ["hydrangea", "hydrangeas", "cam tu cau", "гортензия", "гортензи", "수국", "绣球"],
+  gerbera: ["gerbera", "gerberas", "dong tien", "гербера", "거베라", "非洲菊"],
+  chrysanthemum: ["chrysanthemum", "chrysanthemums", "hoa cuc", "хризантема", "хризантем", "국화", "菊花"],
   "baby-breath": ["baby's breath", "baby breath", "hoa baby", "гипсофила", "안개꽃", "满天星"],
   eucalyptus: ["eucalyptus", "bach dan", "khuynh diep", "эвкалипт", "유칼립투스", "尤加利"],
+  "mixed-flowers": ["mixed flowers","mixed flower","flower mix","mixed bouquet","hoa mix","hoa hon hop","микс цветов","смешанные цветы","혼합 꽃","혼합꽃","混合花材","混合鲜花"],
 };
 
 const COLOR_SYNONYMS: Record<string, string[]> = {
@@ -57,25 +61,55 @@ const OCCASION_SYNONYMS: Record<string, string[]> = {
   birthday: ["birthday", "sinh nhat", "sinh nhật", "день рождения", "дня рождения", "생일", "生日"],
   anniversary: ["anniversary", "ky niem", "kỷ niệm", "годовщина", "기념일", "周年"],
   romance: ["romance", "love", "lang man", "lãng mạn", "любов", "사랑", "爱情"],
-  congratulations: ["congratulations", "chuc mung", "chúc mừng", "поздрав", "축하", "祝贺"],
+  congratulations: ["congratulations", "opening ceremony", "grand opening", "khai truong", "chuc mung", "chúc mừng", "поздрав", "축하", "祝贺"],
   graduation: ["graduation", "tot nghiep", "tốt nghiệp", "выпуск", "졸업", "毕业"],
   wedding: ["wedding", "cuoi", "cưới", "свадьб", "결혼", "婚礼"],
-  condolences: ["condolence", "funeral", "chia buon", "chia buồn", "соболезн", "조의", "慰问"],
+  condolences: ["condolence", "condolences", "funeral", "funerals", "chia buon", "chia buồn", "соболезн", "조의", "慰问"],
   christmas: ["christmas", "giang sinh", "giáng sinh", "рождеств", "크리스마스", "圣诞"],
+  everyday:["everyday","just because","hang ngay","thuong ngay","без повода","на каждый день","일상","평소","日常"],
+  hotel:["hotel gifts","hotel flowers","hoa khach san","гостиниц","호텔 꽃","酒店鲜花"],
+  premium:["premium occasion","premium gifts","qua tang cao cap","премиум подарок","프리미엄 선물","高端礼品"],
 };
 
-const STYLE_SYNONYMS: Record<string, string[]> = {
-  wrapped: ["wrapped", "wrap", "goi", "gói"],
-  ribbon: ["ribbon", "no", "nơ"],
-  garden: ["garden", "vuon", "vườn"],
+// Use the actual active shop style attribute slugs, not retired tag-style filters.
+const STYLE_SYNONYMS:Record<string,string[]>={
+  romantic:["romantic","romantic style","phong cach lang man","lang man","романтич","로맨틱","浪漫"],
+  elegant:["elegant","elegant style","thanh lich","элегант","우아한","优雅"],
+  minimalist:["minimalist","minimal","toi gian","минимал","미니멀","极简"],
+  luxury:["luxury","luxurious","sang trong","роскош","люкс","럭셔리","奢华"],
+  natural:["natural","wildflower","wildflowers","wild flowers","tu nhien","натуральн","내추럴","自然风"],
+  modern:["modern","hien dai","современн","모던","现代"],
+  classic:["classic","co dien","классическ","클래식","经典"],
 };
+const MOOD_SYNONYMS:Record<string,string[]>={
+  blush:["blush","blush palette","blush mood","soft blush","hong phan","tong hong phan","hong diu","пудровая палитра","пудровый тон","Румянец","블러쉬 톤","블러시","腮红色调","腮红粉"],
+  rose:["deep rose","deep rose mood","rose palette","rose mood","tong do tram","tong do dam","hong dam","тёмно-розовая палитра","глубокий розовый тон","Глубокий розовый","딥 로즈 톤","딥 로즈","深玫瑰色调","深玫红"],
+  ivory:["ivory mood","ivory palette","ivory tone","ivory flowers","ivory colour","ivory color","tong ivory","tong kem nga","nga","palitra slonovoy kosti","палитра слоновой кости","айвори тон","Слоновая кость","아이보리 톤","아이보리","象牙色调","象牙白"],
+  sage:["sage","sage green","sage tone","sage mood","tong sage","xanh sage","шалфейный тон","Шалфей","세이지 톤","세이지","鼠尾草色调","鼠尾草绿"],
+};
+// Known locale names are kept by the storefront taxonomy. Add them once so
+// free text follows the same flower, colour and style labels as the shop.
+function addTaxonomyLabels(table:Record<string,string[]>,skipViPink=false){
+  for(const [slug,words] of Object.entries(table)){
+    const labels=ATTRIBUTE_LOCALE_NAMES[slug];
+    if(!labels)continue;
+    for(const [locale,label] of Object.entries(labels)){
+      if(locale==="vi"&&skipViPink&&slug==="pink")continue; // hoa hồng ≠ màu hồng
+      if(typeof label==="string"&&label.trim()&&!words.includes(label))words.push(label);
+    }
+  }
+}
+addTaxonomyLabels(FLOWER_SYNONYMS);
+addTaxonomyLabels(COLOR_SYNONYMS,true);
+addTaxonomyLabels(STYLE_SYNONYMS);
 
 const TYPE_SYNONYMS: Record<string, string[]> = {
-  bouquet: ["bouquet", "bo hoa", "bó hoa", "букет", "꽃다발", "花束"],
-  "flower-basket": ["basket", "gio hoa", "giỏ hoa", "корзин", "바구니", "花篮"],
+  bouquet: ["bouquet", "bouquets", "bo hoa", "bó hoa", "букет", "꽃다발", "花束"],
+  "flower-basket": ["basket", "baskets", "gio hoa", "giỏ hoa", "корзин", "바구니", "花篮"],
   "christmas-tree": ["christmas tree", "cay thong", "cây thông", "ёлка", "트리", "圣诞树"],
-  "stand-congrats": ["congratulatory stand", "ke hoa chuc mung", "ke hoa khai truong", "цветочная стойка", "축하 화환", "庆典花架"],
-  "stand-funeral": ["condolence stand", "funeral stand", "ke hoa chia buon", "ke hoa vieng", "траурный венок", "근조 화환", "悼念花圈"],
+  "stand-tray":["flower tray stand","tray stand","ke hoa khay","khay hoa","стойка с подносом","트레이 화환","托盘花架"],
+  "stand-congrats": ["congratulatory stand", "congratulatory stands", "opening stand", "grand opening stand", "congratulations stand", "ke hoa chuc mung", "ke hoa khai truong", "цветочная стойка", "축하 화환", "庆典花架"],
+  "stand-funeral": ["condolence stand", "condolence stands", "funeral stand", "funeral stands", "ke hoa chia buon", "ke hoa vieng", "траурный венок", "근조 화환", "悼念花圈"],
 };
 
 const CITY_SYNONYMS: Record<IvoryCity, string[]> = {
@@ -147,8 +181,14 @@ export function parseIvorySearch(text: string): IvorySearchRequest {
   const city = (Object.keys(CITY_SYNONYMS) as IvoryCity[]).find((slug) =>
     CITY_SYNONYMS[slug].some((phrase) => includesPhrase(folded, phrase) || includesPhrase(text.toLowerCase(), phrase)),
   );
-  const flower = findFlower(text);
-  const color = findSynonym(text, COLOR_SYNONYMS);
+  const accent = findSynonym(text, MOOD_SYNONYMS);
+  // “Deep rose mood” is a palette, not a request for rose stems.
+  const flowerText=accent?(MOOD_SYNONYMS[accent]||[]).slice().sort((a,b)=>b.length-a.length).reduce((value,phrase)=>value.split(foldIvoryText(phrase)).join(" "),folded):text;
+  const flower = findFlower(flowerText);
+  const color = findSynonym(colorInput(text), COLOR_SYNONYMS);
+  const style = findSynonym(text, STYLE_SYNONYMS);
+  let occasion = findSynonym(text, OCCASION_SYNONYMS);
+  if(style==="romantic"&&occasion==="romance"&&/\b(?:style|phong cach)\b|стиль|스타일|风格/iu.test(folded.normalize("NFC")))occasion=undefined;
   const budget = parseIvoryBudgetRequest(text);
   return {
     sku: parseIvorySku(text),
@@ -157,8 +197,9 @@ export function parseIvorySearch(text: string): IvorySearchRequest {
     city,
     flower,
     color,
-    occasion: findSynonym(text, OCCASION_SYNONYMS),
-    style: findSynonym(text, STYLE_SYNONYMS),
+    accent,
+    occasion,
+    style,
     productType: findSynonym(text, TYPE_SYNONYMS),
     text,
   };
@@ -167,7 +208,7 @@ export function parseIvorySearch(text: string): IvorySearchRequest {
 /** A budget-only follow-up refines the most recent catalogue request, without carrying stale fields into new queries. */
 export function refineIvorySearch(current: IvorySearchRequest, previous: IvorySearchRequest | undefined, city: IvoryCity): IvorySearchRequest {
   if (!previous || previous.city !== city || current.budgetMaxVnd == null ||
-      current.sku || current.flower || current.color || current.occasion || current.style || current.productType || current.city) return current;
+      current.sku || current.flower || current.color || current.accent || current.occasion || current.style || current.productType || current.city) return current;
   // Avoid treating an address, date, order number, or other text as a budget refinement.
   const folded = foldIvoryText(current.text);
   if (!/^(?:(?:under|below|around|about|budget|duoi|khoang|tam|toi da|до|около|예산|以下|预算)\s*)?[\d.,\s]+(?:k|vnd|d|₫|trieu|nghin|ngan)?[\s!?.]*$/iu.test(folded)) return current;
@@ -232,8 +273,13 @@ function matchesFlower(product: IvoryCatalogProduct, flower: string) {return flo
 
 const COLOR_SLUGS = Object.keys(COLOR_SYNONYMS);
 
+function colorInput(text:string) {
+  // Vietnamese cẩm chướng/cẩm tú cầu are flower names, not orange (cam);
+  // the leading verb tìm hoa means find flowers, not purple (tím).
+  return foldIvoryText(text).replace(/\bcam (?:chuong|tu cau)\b/g,"").replace(/\btim hoa\b/g,"").normalize("NFC");
+}
 function colorMentioned(text: string, color: string) {
-  return (COLOR_SYNONYMS[color] || [color]).some((phrase) => includesPhrase(text, phrase));
+  return (COLOR_SYNONYMS[color] || [color]).some((phrase) => phraseMatcher(phrase)(colorInput(text)));
 }
 
 function productNameText(product: Product) {
@@ -264,7 +310,7 @@ function attributeColors(product: Product) {
 
 function accentColor(product: Product) {
   const accent = foldIvoryText(product.accent || "");
-  return COLOR_SYNONYMS[accent] ? accent : undefined;
+  return COLOR_SYNONYMS[accent] ? accent : accentToColorSlug(accent) || undefined;
 }
 
 /**
@@ -362,6 +408,7 @@ export function productMatchesSearch(
   if (request.sku && (product.sku || "").toUpperCase() !== request.sku) return false;
   if (request.flower && !matchesFlower(product, request.flower)) return false;
   if (request.color && !matchesColor(product, request.color)) return false;
+  if (request.accent && product.accent !== request.accent) return false;
   if (request.occasion && !matchesOccasion(product, request.occasion)) return false;
   if (request.style && !matchesStyle(product, request.style)) return false;
   if (request.productType && product.productType !== request.productType) return false;

@@ -47,7 +47,7 @@ export function messengerBudget(text: string): { amount: number; mode: IvoryBudg
 }
 
 export function hasCatalogCriteria(r: IvorySearchRequest) {
-  return Boolean(r.sku || r.budgetMaxVnd || r.flower || r.color || r.occasion || r.style || r.productType || r.size);
+  return Boolean(r.sku || r.budgetMaxVnd || r.flower || r.color || r.accent || r.occasion || r.style || r.productType || r.size);
 }
 
 export function selectedMessengerCard(text: string, cards: IvoryProductCard[]) {
@@ -84,14 +84,14 @@ export function salesRequest(text: string, previous?: IvorySearchRequest, cards:
   const order = orderPhrases.test(folded);
   const onlyRefinement = prior && !request.sku && !request.city && !feeQuery.test(folded) &&
     (refinement.test(folded) || (hasCatalogCriteria(request) && !order && !request.productType && !request.occasion &&
-      Number(Boolean(request.flower)) + Number(Boolean(request.color)) + Number(Boolean(budget)) + Number(Boolean(request.style)) === 1));
+      Number(Boolean(request.flower)) + Number(Boolean(request.color)) + Number(Boolean(request.accent)) + Number(Boolean(budget)) + Number(Boolean(request.style)) === 1));
   const merge = selected || onlyRefinement || (prior && timing && !feeQuery.test(folded) && !hasCatalogCriteria(request));
   const merged = merge ? {...prior, ...Object.fromEntries(Object.entries(request).filter(([, value]) => value !== undefined)), text} as IvorySearchRequest : request;
   // A changed search must not keep a product SKU or exclusions from an earlier choice.
   if (onlyRefinement) { delete merged.sku; delete merged.excludeSlugs; }
   if (selected) { delete merged.excludeSlugs; delete merged.size; }
   const feeRequested = feeQuery.test(folded);
-  const feeOnly = feeRequested && !merged.sku && !merged.flower && !merged.color && !merged.occasion && !merged.productType && !order;
+  const feeOnly = feeRequested && !merged.sku && !merged.flower && !merged.color && !merged.accent && !merged.style && !merged.occasion && !merged.productType && !order;
   if (feeOnly) { delete merged.budgetMaxVnd; delete merged.budgetMode; }
   return {request: merged, selected: selected || undefined, timing, order, catalog: hasCatalogCriteria(merged), feeOnly, feeRequested};
 }
