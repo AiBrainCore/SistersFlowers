@@ -165,3 +165,11 @@ test("web photo matching sends no customer bytes, accepts only an unambiguous ex
   assert.equal(await matchVisiblePhoto(good,[a]),undefined);
  }finally{globalThis.fetch=originalFetch}
 });
+
+test("pickup at the studio stays in the selected-product flow instead of escalating",async()=>{
+ const selected=catalog(await buildIvoryReply({...base,locale:"en",text:"SF-1001 medium"}));
+ const p=catalog(await buildIvoryReply({...base,locale:"en",text:"Pickup at the studio tomorrow at 10am",previousSearch:selected.search,previousPurchase:selected.purchase,previousCards:selected.exact}));
+ assert.equal(p.purchase?.method,"pickup");
+ assert.equal(p.purchase?.stage,"checkout");
+ assert.ok(p.intro.includes(purchaseCopy.en.pickup));
+});
